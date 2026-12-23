@@ -29,8 +29,8 @@
 
 ### Changed: Android keeps the PlusButton centered too / Android 同样默认让 PlusButton 居中
 
-- **[EN]** `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` (configuration key `CYLPlusButtonKeepsItemsSymmetric`), default true. **Visible change for an app that only updates:** with a PlusButton the two sides of the bar show the same number of items, extra tabs fold into "More", also with `cyl_showsAllTabs` or a scroll mode, and a tap on "More" opens a sheet where the tabs can be reordered. Return false to keep the previous release's behavior. Not verified on an emulator or a device.
-- **[CN]** `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()`（配置 key `CYLPlusButtonKeepsItemsSymmetric`），默认 true。**只升级的 App 会看到变化：**有 PlusButton 时 TabBar 两侧项数相同，多出的 Tab 收进「更多」（`cyl_showsAllTabs` 或滚动模式下同样如此），点击「更多」弹出可排序 Tab 的面板。返回 false 保持上一个版本的行为。尚未在模拟器或设备上验证。
+- **[EN]** `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` (configuration key `CYLPlusButtonKeepsItemsSymmetric`), default true. **Visible change for an app that only updates:** with a PlusButton the two sides of the bar show the same number of items, extra tabs fold into "More", also with `cyl_showsAllTabs` or a scroll mode, and a tap on "More" opens a sheet where the tabs can be reordered (reordering needs a unique `CYLTabBarItemIdentifier` on every tab; without it the sheet is a plain list). Return false to keep the previous release's behavior. Not verified on an emulator or a device.
+- **[CN]** `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()`（配置 key `CYLPlusButtonKeepsItemsSymmetric`），默认 true。**只升级的 App 会看到变化：**有 PlusButton 时 TabBar 两侧项数相同，多出的 Tab 收进「更多」（`cyl_showsAllTabs` 或滚动模式下同样如此），点击「更多」弹出可排序 Tab 的面板（排序要求每个 Tab 都有不重复的 `CYLTabBarItemIdentifier`，否则面板只是普通列表）。返回 false 保持上一个版本的行为。尚未在模拟器或设备上验证。
 
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 

@@ -60,8 +60,8 @@ export type CYLTabBarPlusButton = {
   titleFont?: string | number;
   /**
    * Its place among the tabs. It acts only when `keepsItemsSymmetric` is false: while that is true (the default) the
-   * index is ignored and the button sits in the middle. iOS only for now: the Android host still uses the index.
-   * 仅在 `keepsItemsSymmetric` 为 false 时生效：为 true（默认）时忽略该索引，按钮位于正中。目前仅 iOS 如此：Android 宿主仍使用该索引。
+   * index is ignored and the button sits in the middle.
+   * 仅在 `keepsItemsSymmetric` 为 false 时生效：为 true（默认）时忽略该索引，按钮位于正中。
    */
   index?: number;
   /**
@@ -227,7 +227,7 @@ export type CYLTabBarProps = ViewProps & {
   onTabSelect?: (index: number, identifier: string) => void;
   onPlusButtonPress?: () => void;
   /**
-   * A long press on a tab (its index) or the plus button (-1), with the title it shows.
+   * A long press on a tab (its index) or the plus button (-1), with the title it shows. On Android the plus button reports only when some tab or the button has long press rows.
    */
   onTabLongPress?: (index: number, identifier: string, title: string) => void;
   /**

@@ -175,7 +175,7 @@ columns name the nearest theme roles and are not normative. The Mini Program dra
 Right to left: placement stays in physical window coordinates (the anchor is the control's frame as drawn); inside the
 card everything mirrors: the icon at the right, the dot or check mark at the left, titles aligned to the right; the
 motion starts from the corner chosen as below. The direction comes from the platform: iOS, the view's effective layout
-direction; Android, the configuration's layout direction; HarmonyOS, the component direction; Mini Program, the computed
+direction; Android, the direction of `CYLLocalization.language` when set, else the view's resolved layout direction; HarmonyOS, the component direction; Mini Program, the computed
 CSS `direction` of the bar, so the card follows what the bar looks like; React Native and Flutter, the native host. A
 Latin title in a mirrored card aligns with the row's leading edge. Mini Program insets come from the `safeArea`
 rectangle of the window information, in px (no rpx): the top is `safeArea.top - screenTop`, not below 0, because
@@ -305,10 +305,10 @@ on the state at press time.
 |:---|:---|
 | Configuration key, on each tab's dictionary and on `CYLTabBarControllerPlusButton` | `CYLTabBarItemLongPressItems`: an array of row dictionaries |
 | Row dictionary keys | `identifier`, `title`, `image`, `showsUnreadDot`, `enabled`, `kind` |
-| Component property (React Native, Flutter) | `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
+| Component property (React Native, Flutter) | (proposed, not written) `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
 | Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (proposed, not written) |
 | Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (implemented, unverified) |
-| Event, React Native and Flutter | `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
+| Event, React Native and Flutter | (proposed, not written) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
 | React Native codegen | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
 | Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
 | Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` |
@@ -382,7 +382,7 @@ supplier nothing changes. So an app that returns rows for only some tabs loses s
 | Classic `UITabBar` | the recognizer cancels the touch | selects, unless a `didLongPressControl` listener is set | that the cancel stops UIKit's selection |
 | Liquid Glass | UIKit's gesture is cancelled after the report | the same as above | the same, and the lens after the cancel. The library "More" is never cancelled: the cancel toggles UIKit's gesture, which [TabBarItem gestures](TabBarItem-Gestures.md) links to a reported stutter and freeze (#781) (step D18) |
 | FlatDesign | the recognizer cancels the button's touch | the same as above | that the button's action does not fire |
-| Host views | no supplier exists yet | unchanged | |
+| Host views on iOS | no supplier exists yet | unchanged | |
 
 On iOS, `CYLTabBarItemGestureLongPress` alone still selects on lift, except on the library "More". Android, HarmonyOS
 and the Mini Program never select after a long press on a tab. The HarmonyOS PlusButton is the exception: its `onClick`
@@ -435,8 +435,8 @@ card only. The page behind, the bar included, is hidden from the screen reader w
 Program only the bar's own root and the veil are; the page behind stays readable, because the component cannot reach the
 host page and sends no event when the card opens or closes. The Mini Program card has a one-pixel Close button of its
 own, first in the reader order and named by `strings.Close`, and its roles are `menu` and `menuitem`. The card has no
-label of its own, and after a close the focus returns to the pressed control on iOS only (screen reader, and keyboard where there is a focus
-system; not tried with either). [I]
+label of its own, and after a close the focus returns to the pressed control on iOS and Android only (iOS: screen reader, and keyboard where
+there is a focus system; not tried with either). [I]
 
 ## The library "More"
 
@@ -501,7 +501,7 @@ holds its rules, a chosen row included. A long press on "More" shows the card of
 | Android | implemented, unverified | implemented, unverified (PlusButton long press included) |
 | HarmonyOS | not started | not started |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in no simulator and on no device, unverified (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
-| React Native and Flutter on Android | implemented, unverified | implemented, unverified (`itemsForLongPressTab` and static rows) |
+| React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |
 
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
 decision. The device steps D1 to D18 and VoiceOver are not run.
@@ -577,8 +577,8 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 
 Each platform that gets the card writes its own placement test, which reads the same `card` cases, and tests for the
 supplier order, the close paths, and runs the D steps with its own tools (TalkBack for VoiceOver).
-None of those tests exists yet, except for the Mini Program: its placement, layout and component tests read the same
-`card` cases; its D steps were not run.
+Of those tests only the Android and Mini Program ones exist: placement, layout and component tests that read the same
+`card` cases. Their D steps were not run.
 
 Not tested on iOS: what a lifted finger selects, a text size change closing the card, right-to-left row content, a long
 press on UIKit's "More", and anything that needs a real touch.

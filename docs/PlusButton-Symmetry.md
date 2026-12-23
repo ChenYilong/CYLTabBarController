@@ -327,7 +327,8 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
   a folded tab's badge value as grey text in its row, and nothing on the "More" button (measured).
 - Right to left: the same counts, mirrored.
 - "More" exists today on iOS (UIKit's) and Android. The HarmonyOS library has none (the Mini Program now has one), and
-  the host views of React Native and Flutter cannot open one. The HarmonyOS demo fakes one in app code
+  the host views of React Native and Flutter open one only with the symmetric layout, as a plain
+  list ([More sheet](More-Sheet.md#platform-status)). The HarmonyOS demo fakes one in app code
   (`DemoGalleryScenes.ets:112`, `GalleryScene.ets:162-173`).
 
 ### Exceptions
@@ -628,7 +629,8 @@ One row per matrix row and `styleType`. "implemented, unverified" means the code
 has shown it; unit tests do not change that. A Mini Program row says "implemented, unverified on a device; run in the
 WeChat DevTools simulator": the simulator showed it, no device did. "verified" means its acceptance steps passed on a
 simulator or device and the OS version is recorded; no row is. The React Native and Flutter iOS rows are the host view
-and the prop; their "Card" is for a long press, which has no supplier there yet.
+and the prop; their "Card" is for a long press, which has no supplier there yet. On Android the host view has the card and
+its rows; the components' rows property and event are not written yet.
 
 | Row id / `styleType` | Platform | Layout | "More" | Card |
 |:---|:---|:---|:---|:---|

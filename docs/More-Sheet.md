@@ -245,7 +245,7 @@ count is 1.
 | Restore item | Restore order | `RestoreOrder` |
 | Trailing item | the system's own | `Done` |
 | Grabber (Mini Program only) | Expand, Collapse | `ExpandSheet`, `CollapseSheet` |
-| Reader steps (Mini Program only) | Move up, Move down | `MoveUp`, `MoveDown` |
+| Reader steps (Android, Mini Program) | Move up, Move down | `MoveUp`, `MoveDown` |
 
 ## Mini Program sheet
 
@@ -285,7 +285,9 @@ Android: a screen reader reorders with the row's actions "Move up" and "Move dow
 the first and last possible place offer only the move that works. A pinned row has neither. A change of the library's
 language (`CYLLocalization.language`) closes the sheet, as a system language change does. The sheet's direction is the
 bar's: right to left follows that language, else the system. An app whose manifest lacks `android:supportsRtl` gets an
-unmirrored sheet.
+unmirrored sheet. A folded tab's row shows its title, else its accessibility label, else its
+`CYLTabBarItemIdentifier`. With keys the sheet starts on its first row. A tap that lands on a tab or on the PlusButton
+while the sheet is open only closes it.
 
 ## Exceptions
 
@@ -352,11 +354,10 @@ explicit identifier. Also open: the texts above.
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
 | Android | order, sheet, long-press card and screen reader move actions written; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
-
-Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
-
 | HarmonyOS | planned, follow iOS |
 | Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; nothing ran in the simulator or on a device, unverified |
+
+Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
 
 ## Scoring rubric
 

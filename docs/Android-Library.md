@@ -120,7 +120,7 @@ controller.tabBar.cyl_scrollMode = CYLTabBarScrollMode.Scrollable
 controller.tabBar.cyl_updateIndicatorPosition(index, offsetPercent)   // from the app's own pager 来自 App 自己的翻页控件
 controller.cyl_setupWithViewPager2(ViewPager2(activity))              // or: the pages in a ViewPager2, in one line 或：一行代码把页面放进 ViewPager2
 controller.tabBar.cyl_itemWidthWeights = listOf(1f, 2f, 1f)          // tab widths by weight 按权重分配宽度
-controller.cyl_showsAllTabs = true                                   // every tab, no "More" past five tabs (not on a symmetric bar) 超过五个时显示全部 Tab（对称栏除外）
+controller.cyl_showsAllTabs = true                                   // every tab, no "More" past five tabs (a symmetric bar still folds an odd number) 超过五个时显示全部 Tab（对称栏的奇数个仍会折叠）
 
 // [EN] Theme values: rules that name values of the current theme (a style, a Map or a provider). [CN] 主题值：按名称引用当前主题中值的规则（style、Map 或 provider）。
 CYLThemeManagerCenter.defaultThemeManager.addThemeIdentifier("dark", CYLThemeStyle(R.style.AppTheme_Dark))

@@ -288,7 +288,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     var didSelectTab: ((index: Int, identifier: String) -> Unit)? = null
     /**
-     * [EN] A long press on a tab (its index) or on the plus button (-1), with the title it shows. [CN] 长按 Tab（其下标）或 PlusButton（-1），以及显示的标题。
+     * [EN] A long press on a tab (its index) or on the plus button (-1), with the title it shows. The plus button reports only while the
+     *      host has long press rows (`itemsForLongPressTab`, or static rows on a tab or on the button).
+     * [CN] 长按 Tab（其下标）或 PlusButton（-1），以及显示的标题。只有当宿主有长按行（`itemsForLongPressTab`，或 Tab、按钮上的静态行）时 PlusButton 才会报告。
      */
     var didLongPressTab: ((index: Int, identifier: String, title: String) -> Unit)? = null
     /**
@@ -599,7 +601,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         super.onDetachedFromWindow()
         lifecycleRelayNames.forEach { LifecycleCenter.cancelCallback(key = lifecycleRelayKey + it) }
         tabBarController?.cyl_dismissTabCard(animated = false)
-        // [EN] Rebuilt when attached again: the fragments cannot outlive the view tree. The open list of "More" closes with the controller (`removeController`), which exists only with a configuration. [CN] 再次附加时重新创建：Fragment 不能比视图树存活更久。打开的「更多」列表随控制器一起关闭（`removeController`，只有存在配置时才有控制器）。
+        // [EN] Rebuilt when attached again: the fragments cannot outlive the view tree. The "More" sheet closes when the bar leaves its window. [CN] 再次附加时重新创建：Fragment 不能比视图树存活更久。「更多」面板在 TabBar 离开窗口时关闭。
         if (tabBarController != null && effectiveConfiguration() != null) {
             // [EN] Loading the same configuration again builds the controller on the next attach.
             // [CN] 再次加载同一配置，在下次附加时重新创建控制器。

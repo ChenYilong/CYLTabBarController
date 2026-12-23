@@ -2011,7 +2011,7 @@
 
 | Android API | 说明 / Note |
 |:---|:---|
-| `CYLTabBarController.cyl_showsAllTabs` | Shows every tab instead of "More" past five view controllers / 超过五个时显示全部 Tab，不显示「更多」 |
+| `CYLTabBarController.cyl_showsAllTabs` | Shows every tab instead of "More" past five view controllers (a symmetric bar still folds an odd number) / 超过五个时显示全部 Tab，不显示「更多」（对称栏的奇数个仍会折叠） |
 | `CYLConstants.CYLTabBarControllerShowsAllTabs` | Configuration key of `cyl_showsAllTabs` / `cyl_showsAllTabs` 的配置文件键 |
 | `CYLTabBarController.cyl_isMoreSelected` | Whether the "More" list is shown / 是否正在显示「更多」列表 |
 | `CYLTabBarController.cyl_moreViewController` | The "More" list page (UIKit's `moreNavigationController` on iOS) / 「更多」列表页（iOS 由 UIKit 的 `moreNavigationController` 提供） |

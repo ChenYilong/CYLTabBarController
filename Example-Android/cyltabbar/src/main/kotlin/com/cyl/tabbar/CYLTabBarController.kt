@@ -1312,9 +1312,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     /**
      * [EN] Whether the app listens for a long press: a callback, the gesture handler, a rows supplier, or a delegate (a delegate cannot be asked
-     *      which of its optional methods it implements, so it counts as listening). Without a listener the hold on a tab or on "More" works as in
-     *      the previous release: no callback and no card, the lift in place is no tap, and a slide of more than 48 dp swipes.
-     * [CN] App 是否在监听长按：回调、手势处理器、行的提供者或代理（无法询问代理实现了哪些可选方法，因此代理视为在监听）。没有监听者时，按住 Tab 或「更多」的表现
+     *      which of its optional methods it implements, so it counts as listening). Without a listener the hold on a tab, or on the "More" of a bar
+     *      without the symmetric layout, works as in the previous release: no callback and no card, the lift in place is no tap, and a slide of more than 48 dp swipes.
+     * [CN] App 是否在监听长按：回调、手势处理器、行的提供者或代理（无法询问代理实现了哪些可选方法，因此代理视为在监听）。没有监听者时，按住 Tab，或非对称 TabBar 的「更多」，表现
      *      与上一个版本相同：没有回调与卡片，原地抬起不是点击，滑动超过 48 dp 则为滑动。
      */
     internal fun cyl_hasLongPressListener(): Boolean =

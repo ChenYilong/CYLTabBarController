@@ -1,5 +1,5 @@
 [
- {"android": "CYLTabBarController.cyl_showsAllTabs", "note": "Shows every tab instead of \"More\" past five view controllers / 超过五个时显示全部 Tab，不显示「更多」"},
+ {"android": "CYLTabBarController.cyl_showsAllTabs", "note": "Shows every tab instead of \"More\" past five view controllers (a symmetric bar still folds an odd number) / 超过五个时显示全部 Tab，不显示「更多」（对称栏的奇数个仍会折叠）"},
  {"android": "CYLConstants.CYLTabBarControllerShowsAllTabs", "note": "Configuration key of `cyl_showsAllTabs` / `cyl_showsAllTabs` 的配置文件键"},
  {"android": "CYLTabBarController.cyl_isMoreSelected", "note": "Whether the \"More\" list is shown / 是否正在显示「更多」列表"},
  {"android": "CYLTabBarController.cyl_moreViewController", "note": "The \"More\" list page (UIKit's `moreNavigationController` on iOS) / 「更多」列表页（iOS 由 UIKit 的 `moreNavigationController` 提供）"},
