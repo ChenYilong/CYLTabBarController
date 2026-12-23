@@ -183,7 +183,7 @@ class CYLTabCardTest {
 
             controller.cyl_tabButtonLongPressed(button)
             settle()
-            controller.cyl_tabButtonTapped(controller.tabBar.tabBarButtonArray[2])
+            controller.tabBar.tabBarButtonArray[2].performClick()
             settle()
             assertFalse("a tap on a tab closes it", controller.cyl_isTabCardShowing)
             assertEquals("and goes no further: the tab is not selected", 0, controller.selectedIndex)

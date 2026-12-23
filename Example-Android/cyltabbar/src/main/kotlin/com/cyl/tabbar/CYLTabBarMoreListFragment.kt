@@ -100,7 +100,7 @@ class CYLTabBarMoreListFragment : Fragment() {
                 })
             }
             contentDescription = listOfNotNull(item.accessibilityLabel ?: item.title, badge?.contentDescription).joinToString(", ")
-            setOnClickListener { controller.cyl_tabButtonTapped(button) }
+            setOnClickListener { if (!controller.cyl_closesOnly()) controller.cyl_tabButtonTapped(button) }
         }
     }
 }

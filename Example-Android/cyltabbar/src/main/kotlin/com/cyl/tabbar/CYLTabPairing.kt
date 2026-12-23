@@ -1,21 +1,78 @@
 package com.cyl.tabbar
 
 /**
- * [EN] Which old tab each new tab continues, when the tabs of a bar are built again. One result moves everything that belongs to a tab.
- *      The rules are those of iOS `cylPairing` (CYLTabBarController+CYLTabSetup.swift): first the same page object, then a unique
- *      identifier, then the same page ID in the app's own order, then the position when the count is equal and nothing else speaks.
- *      Android differs: the app gives each page with its attributes in one call, so no list is ever given up as unknown; and a bar
- *      that was not reordered pairs by position, as in the previous release (see the caller).
- * [CN] 重新构建栏上 Tab 时，每个新 Tab 接替哪个旧 Tab。属于某个 Tab 的全部内容按同一结果移动。规则与 iOS `cylPairing`
- *      （CYLTabBarController+CYLTabSetup.swift）相同：先按同一页面对象，再按唯一标识，再按 App 自身顺序中的同一页面 ID，最后在数量相同且无其他依据时按位置。
- *      Android 的差异：App 在一次调用中给出页面与其属性，因此不会把列表判为无法识别；未重排过的栏按位置对应，与上一个版本相同（见调用方）。
+ * [EN] What a new set of tabs means on a reordered bar, and which old tab each new tab is. The page object and identifier rules follow iOS
+ *      (`cylPairing` in CYLMoreSheet.swift). The page ID and position rules, and reading a list with several new pages, are Android's own: iOS
+ *      drops the reorder there.
+ * [CN] 在已重排的栏上，一组新 Tab 表示什么，以及每个新 Tab 是哪个旧 Tab。页面对象与标识规则与 iOS 一致（CYLMoreSheet.swift 中的 `cylPairing`）。
+ *      页面 ID 与位置规则，以及含多个新页面的列表的解读，是 Android 自己的：iOS 在这种情况下放弃重排。
  */
 internal object CYLTabPairing {
 
     /**
-     * [EN] For every place of `pages`, the place in `oldPages` it continues, or -1. A null page is one that is not made yet.
-     *      `appOrder` holds the old places in the app's own order.
-     * [CN] `pages` 的每个位置对应 `oldPages` 中的哪个位置，没有则为 -1。页面为 null 表示尚未创建。`appOrder` 是按 App 自身顺序排列的旧位置。
+     * [EN] How a list from the app is read. [CN] App 给出的列表的解读方式。
+     */
+    enum class Reading {
+        /**
+         * [EN] The list is the app's new order. [CN] 列表即 App 的新顺序。
+         */
+        AS_GIVEN,
+        /**
+         * [EN] The same pages: the list is the app's new order, each page with the attributes that name it. [CN] 相同的页面：列表是 App 的新顺序，每个页面取指向它的属性。
+         */
+        SAME_PAGES,
+        /**
+         * [EN] Pages were removed: the app's old order stays. [CN] 移除了页面：保持 App 原顺序。
+         */
+        REMOVAL,
+        /**
+         * [EN] The list is in the order the bar shows: a new page takes the free place in the app's order. [CN] 列表按栏上显示顺序给出：新页面接替 App 顺序中的空位。
+         */
+        AS_SHOWN,
+        /**
+         * [EN] The app's own page list with the bar's attributes: each entry goes under its page. [CN] App 自己的页面列表配栏上的属性：每个条目归到其页面。
+         */
+        APP_PAGES,
+    }
+
+    /**
+     * [EN] The reading of `pages` for a bar that shows `shown` while the app's order is `app`. A null page is one that is not made yet.
+     *      `sameIdentifiers`: the given identifiers are the shown ones, in order. `keyed`: a storage key is set.
+     * [CN] 栏显示 `shown`、App 顺序为 `app` 时对 `pages` 的解读。页面为 null 表示尚未创建。`sameIdentifiers`：给出的标识与栏上显示的一致且同序。`keyed`：设置了存储键。
+     */
+    fun <P : Any> reading(shown: List<P>, app: List<P>, pages: List<P?>, sameIdentifiers: Boolean, keyed: Boolean): Reading {
+        val kept = pages.indices.filter { index -> shown.any { it === pages[index] } }
+        if (kept.size == pages.size) {
+            return when {
+                pages.size == shown.size -> Reading.SAME_PAGES
+                pages.size < shown.size -> Reading.REMOVAL
+                else -> Reading.AS_GIVEN
+            }
+        }
+        if (pages.size != shown.size || app.size != shown.size) return Reading.AS_GIVEN
+        val inShown = kept.all { pages[it] === shown[it] }
+        val inApp = kept.all { pages[it] === app[it] }
+        if (pages.size - kept.size == 1) {
+            return when {
+                inShown -> Reading.AS_SHOWN
+                inApp && sameIdentifiers -> Reading.APP_PAGES
+                else -> Reading.AS_GIVEN
+            }
+        }
+        return when {
+            !sameIdentifiers -> Reading.AS_GIVEN
+            inShown && keyed -> Reading.AS_SHOWN
+            inApp && kept.any { app[it] !== shown[it] } -> Reading.APP_PAGES
+            else -> Reading.AS_GIVEN
+        }
+    }
+
+    /**
+     * [EN] For every place of `pages`, the place in `oldPages` whose tab it is, or -1: the same page object or unique identifier; else, only for
+     *      a tab where the old or the new side has no identifier, the same page ID in the app's order, then the position when the count is equal.
+     *      Two tabs with different identifiers are different tabs. `appOrder` holds the old places in the app's order.
+     * [CN] `pages` 的每个位置对应 `oldPages` 中哪个位置的 Tab，没有则为 -1：同一页面对象或唯一标识；否则仅当新旧一方没有标识时，按 App 顺序中的同一页面 ID，
+     *      再在数量相同时按位置。标识不同的两个 Tab 是不同的 Tab。`appOrder` 是按 App 顺序排列的旧位置。
      */
     fun <P : Any> places(oldPages: List<P>, oldIdentifiers: List<String?>, oldPageIdentifiers: List<String?>, appOrder: List<Int>,
                          pages: List<P?>, identifiers: List<String?>, pageIdentifiers: List<String?>): IntArray {
@@ -26,6 +83,7 @@ internal object CYLTabPairing {
             taken[old] = true
         }
         fun open(old: Int) = old in oldPages.indices && !taken[old]
+        fun mayBeSame(new: Int, old: Int) = identifiers[new] == null || oldIdentifiers.getOrNull(old) == null || identifiers[new] == oldIdentifiers[old]
         pages.forEachIndexed { new, page ->
             if (page == null) return@forEachIndexed
             val old = oldPages.indexOfFirst { it === page }
@@ -39,11 +97,11 @@ internal object CYLTabPairing {
         }
         pageIdentifiers.forEachIndexed { new, identifier ->
             if (places[new] >= 0 || identifier == null) return@forEachIndexed
-            appOrder.firstOrNull { open(it) && oldPageIdentifiers.getOrNull(it) == identifier }?.let { pair(new, it) }
+            appOrder.firstOrNull { open(it) && mayBeSame(new, it) && oldPageIdentifiers.getOrNull(it) == identifier }?.let { pair(new, it) }
         }
         if (pages.size == oldPages.size) {
-            for (new in places.indices) if (places[new] < 0 && open(new)) pair(new, new)
-            for (new in places.indices) if (places[new] < 0) oldPages.indices.firstOrNull { !taken[it] }?.let { pair(new, it) }
+            for (new in places.indices) if (places[new] < 0 && open(new) && mayBeSame(new, new)) pair(new, new)
+            for (new in places.indices) if (places[new] < 0) oldPages.indices.firstOrNull { !taken[it] && mayBeSame(new, it) }?.let { pair(new, it) }
         }
         return places
     }

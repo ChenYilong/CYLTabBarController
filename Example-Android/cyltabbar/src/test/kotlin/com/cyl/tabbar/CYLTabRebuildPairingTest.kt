@@ -48,7 +48,7 @@ class CYLTabRebuildPairingTest(private val step: Step, private val source: Sourc
     private val appAttributes = names.mapIndexed { index, name ->
         val tab = mapOf<String, Any?>(CYLConstants.CYLTabBarItemTitle to name, CYLConstants.CYLTabBarItemIdentifier to name,
             CYLConstants.CYLTabBarItemImage to ColorDrawable(colors[index]))
-        if (source == Source.SHARED_PAGE_ID && (name == "B" || name == "C")) tab + (CYLConstants.CYLTabBarItemPageIdentifier to "web") else tab
+        if (source == Source.SHARED_PAGE_ID && (name == "B" || name == "E")) tab + (CYLConstants.CYLTabBarItemPageIdentifier to "web") else tab
     }
     private lateinit var activity: FragmentActivity
     private lateinit var host: ActivityController<FragmentActivity>
@@ -153,6 +153,21 @@ class CYLTabRebuildPairingTest(private val step: Step, private val source: Sourc
         return names.toSet()
     }
 
+    /**
+     * [EN] The shown order after `step`: with a key the stored order, except under a new key, where nothing is stored; without one the order of the
+     *      list the app gave, the app's own order after a call of the library that sets the tabs anew.
+     * [CN] `step` 之后的显示顺序：有键时为存储的顺序（新键下没有存储时除外）；无键时为 App 所给列表的顺序，库重新设置 Tab 的调用之后为 App 顺序。
+     */
+    private fun expectedOrder(): List<String> {
+        val staysWithoutAKey = listOf(Step.SET_SHOWN_LIST, Step.SET_SHOWN_PAGES_APP_ATTRIBUTES, Step.UPDATE_ONE, Step.REPLACE_TWO_SHOWN_LIST)
+        return when {
+            step == Step.REMOVE_ONE -> userOrder - "E"
+            step == Step.KEY_CHANGE -> names
+            keyed || step in staysWithoutAKey -> userOrder
+            else -> names
+        }
+    }
+
     @Test
     fun everythingStaysWithItsTab() {
         val controller = bar()
@@ -168,6 +183,7 @@ class CYLTabRebuildPairingTest(private val step: Step, private val source: Sourc
         CYLPlusSymmetrySupport.layout(controller)
         idle()
         controller.check("after the step", expected)
+        assertEquals("the order after the step", expectedOrder(), controller.tabBarItems.map { it.title })
         controller.cyl_applyTabBarTheme(null)
         idle()
         controller.check("without the skin", expected)

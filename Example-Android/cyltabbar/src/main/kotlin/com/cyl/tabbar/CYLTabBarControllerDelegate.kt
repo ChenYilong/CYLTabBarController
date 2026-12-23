@@ -67,8 +67,9 @@ interface CYLTabBarControllerDelegate {
     fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) { /* [EN] Optional. [CN] 可选。 */ }
     /**
      * [EN] `-tabBarController:itemsForLongPressControl:`: the rows of the tab card a long press on `control` opens; null or empty for none
-     *      (the default). Asked after `tabBarController_didLongPressControl` and the gesture callback (docs/Tab-Card.md).
-     * [CN] 长按 `control` 时打开的 Tab 卡片的各行；null 或空表示没有（默认）。在 `tabBarController_didLongPressControl` 与手势回调之后询问（docs/Tab-Card.md）。
+     *      (the default). Asked after `tabBarController_didLongPressControl` and the gesture callback (docs/Tab-Card.md). For the plus button,
+     *      a returned list, also an empty one, takes the lift; null lets it click.
+     * [CN] 长按 `control` 时打开的 Tab 卡片的各行；null 或空表示没有（默认）。在 `tabBarController_didLongPressControl` 与手势回调之后询问（docs/Tab-Card.md）。对 PlusButton，返回列表（空列表也算）会接管抬起；null 则抬起即点击。
      */
     fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? = null
 

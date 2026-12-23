@@ -193,23 +193,17 @@ class CYLMoreSheetTest {
     }
 
     @Test
-    fun aResetAskedWithTheSheetOpenRunsWhenTheBarLeaves() = resetThenDiscard { controller -> (controller.view.parent as ViewGroup).removeView(controller.view) }
-
-    @Test
-    fun aResetAskedWithTheSheetOpenRunsWhenTheTabsAreSetAgain() =
-        resetThenDiscard { controller -> controller.updateTabBarItemAtIndex(0, mapOf(CYLConstants.CYLTabBarItemTitle to "Home")) }
-
-    private fun resetThenDiscard(discard: (CYLTabBarController) -> Unit) {
+    fun aResetAskedWithTheSheetOpenClosesItAndRunsAtOnce() {
         preferences.edit().putString(key, """["Tab A","Tab C","Tab B","Tab D","Tab E","Tab F"]""").commit()
         val controller = build()
         val reports = mutableListOf<List<String>>()
         controller.cyl_didReorderTabsBlock = { _, order -> reports.add(order) }
         controller.tapMore()
         controller.cyl_resetTabOrder()
-        discard(controller)
-        idle()
+        assertFalse(controller.cyl_moreSheet.isShowing)
         assertEquals(null, preferences.getString(key, null))
         assertEquals(listOf(names), reports)
+        assertEquals(names, controller.tabBarItems.map { it.title })
     }
 
     @Test

@@ -752,6 +752,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     internal fun cyl_selectSlot(slot: Int) {
         val plusIndex = plusButtonIndex()
         if (slot == plusIndex) { plusButton?.performClick(); return }
+        if (tabBarController?.cyl_closesOnly() == true) return
         val index = if (plusIndex in 0 until slot) slot - 1 else slot
         val button = slotButtons.getOrNull(index) ?: return
         val controller = tabBarController ?: return
@@ -1264,7 +1265,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             val button = CYLTabBarItemButton(context, item, index)
             button.doubleTapInterval = controller.cyl_tabBarItemDoubleTapInterval
             button.longPressDuration = controller.cyl_tabBarItemLongPressDuration
-            button.onTap = { controller.cyl_tabButtonTapped(button) }
+            button.onTap = { if (!controller.cyl_closesOnly()) controller.cyl_tabButtonTapped(button) }
             button.onDoubleTap = { controller.cyl_tabButtonDoubleTapped(button) }
             button.onLongPress = { controller.cyl_tabButtonLongPressed(button) }
             button.longPressApplies = { controller.cyl_hasLongPressListener() || controller.cyl_card.isShowing }
@@ -1278,7 +1279,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val plus = CYLPlusButton.plusButtonForTabBarContext(context_, context)
         if (plus != null) {
             (plus.parent as? ViewGroup)?.removeView(plus)
-            plus.setOnClickListener { plus.plusChildViewControllerButtonClicked() }
+            plus.setOnClickListener { if (tabBarController?.cyl_closesOnly() != true) plus.plusChildViewControllerButtonClicked() }
             addView(plus)
             plusButton = plus
             cyl_syncPlusLongPress()

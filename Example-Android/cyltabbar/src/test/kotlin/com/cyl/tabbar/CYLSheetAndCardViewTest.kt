@@ -217,7 +217,7 @@ class CYLSheetAndCardViewTest {
     fun aTabThatIsLiftedUnderTheSheetOnlyClosesIt() {
         val controller = start(8)
         openSheet(controller)
-        controller.cyl_tabButtonTapped(controller.tabBar.tabBarButtonArray[1])
+        controller.tabBar.tabBarButtonArray[1].performClick()
         lay()
         assertFalse(controller.cyl_moreSheet.isShowing)
         assertEquals(0, controller.selectedIndex)
@@ -227,7 +227,7 @@ class CYLSheetAndCardViewTest {
     fun aPlusButtonThatIsLiftedUnderTheSheetOnlyClosesIt() {
         val controller = start(8, plusPage = true)
         openSheet(controller)
-        controller.cyl_plusButtonTapped(controller.tabBar.plusButton!!)
+        controller.tabBar.plusButton!!.performClick()
         lay()
         assertFalse(controller.cyl_moreSheet.isShowing)
         assertFalse("the plus button's page is not selected", controller.tabBar.plusButtonActive)

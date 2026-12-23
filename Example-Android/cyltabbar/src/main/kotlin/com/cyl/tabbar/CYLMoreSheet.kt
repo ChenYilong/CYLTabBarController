@@ -62,7 +62,6 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
     private var back: OnBackPressedCallback? = null
     private var observer: LifecycleEventObserver? = null
     private var blocked: List<Blocked> = emptyList()
-    private var discarded: (() -> Unit)? = null
     private var unlisten: (() -> Unit)? = null
 
     /**
@@ -88,7 +87,6 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         dark: Boolean,
         onMove: (before: List<String>, order: List<String>) -> Unit,
         onFinish: (order: List<String>?, chosen: String?, chosenPosition: Int?) -> Unit,
-        onDiscard: () -> Unit,
     ): Boolean {
         if (layer != null) return false
         val decor = activity.window.decorView as? ViewGroup ?: return false
@@ -101,7 +99,6 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             if (close()) onFinish(order, chosen, position)
         }
         layer = newLayer
-        discarded = onDiscard
         // [EN] The page's keyboard would cover the sheet. [CN] 页面的键盘会盖住面板。
         (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(decor.windowToken, 0)
         decor.addView(newLayer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -132,8 +129,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
      * [EN] Removes the sheet without its finishing callback: the tabs under it were replaced. [CN] 移除面板且不回调结束步骤：其下的 Tab 已被替换。
      */
     fun discard() {
-        val callback = discarded
-        if (close()) callback?.invoke()
+        close()
     }
 
     private fun close(): Boolean {
@@ -151,7 +147,6 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             entry.focus?.let { (entry.view as? ViewGroup)?.descendantFocusability = it }
         }
         blocked = emptyList()
-        discarded = null
         return true
     }
 

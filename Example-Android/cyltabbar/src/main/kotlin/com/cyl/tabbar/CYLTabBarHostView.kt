@@ -746,8 +746,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     /**
      * [EN] Sets the controller's rows block while the host can give rows and takes it away otherwise, as the app sets or removes its supplier.
-     *      With no block the controller swallows the lift after a long press on the plus button only when a card showed.
-     * [CN] 宿主能给出各行时设置控制器的 rows block，否则取消，随 App 设置或移除提供方法而变化。没有 block 时，控制器只有在卡片显示过时才吞掉长按 PlusButton 之后的抬起。
+     *      With no block a hold on the plus button is no long press, so its lift clicks.
+     * [CN] 宿主能给出各行时设置控制器的 rows block，否则取消，随 App 设置或移除提供方法而变化。没有 block 时，按住 PlusButton 不算长按，抬起即点击。
      */
     private fun cyl_syncLongPressRowsBlock() {
         val controller = tabBarController ?: return

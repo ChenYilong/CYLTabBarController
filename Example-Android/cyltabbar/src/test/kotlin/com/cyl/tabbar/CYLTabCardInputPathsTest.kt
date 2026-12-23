@@ -487,7 +487,7 @@ class CYLTabCardInputPathsTest {
                 assertTrue(controller.cyl_isTabCardShowing)
             }
             reopen()
-            controller.cyl_tabButtonTapped(controller.tabBar.tabBarButtonArray[2])
+            controller.tabBar.tabBarButtonArray[2].performClick()
             settle()
             assertFalse(controller.cyl_isTabCardShowing)
             assertEquals("the tab is not selected", 0, controller.selectedIndex)

@@ -268,7 +268,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
         if (animated) current.exit { finish(current, after) } else finish(current, after)
     }
 
-    // [EN] Android returns the accessibility focus to the pressed control when the card is gone. docs/Tab-Card.md (accessibility) says that returning the focus is not done: a departure of Android, kept because the screen reader would otherwise start from the top of the window. [CN] Android 在卡片消失后把无障碍焦点还给被按的控件。docs/Tab-Card.md（无障碍）写的是不归还焦点：这是 Android 的偏离，保留是因为否则读屏会从窗口顶部重新开始。
+    // [EN] Android returns the accessibility focus to the pressed control when the card is gone. Without it the screen reader would start from the top of the window. [CN] Android 在卡片消失后把无障碍焦点还给被按的控件。否则读屏会从窗口顶部重新开始。
     @SuppressLint("AccessibilityFocus")
     private fun finish(current: Layer, after: () -> Unit) {
         if (layer !== current) return
