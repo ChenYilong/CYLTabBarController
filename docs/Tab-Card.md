@@ -142,10 +142,10 @@ frame. A tab with only an animation view (Lottie, PAG, Rive, SVGA) has no image 
 
 | State | Look and behavior |
 |:---|:---|
-| Pressed, hovered | the pressed fill behind the whole row; no ripple, no scale. iOS has no hover effect: not done |
+| Pressed, hovered | the pressed fill behind the whole row; no ripple, no scale. iOS: a pointer over an enabled row shows the fill (not tried with a pointer) |
 | Disabled | the whole row at 40 % opacity; it does nothing |
-| Focused | the platform's focus ring. iOS draws none of its own: not done |
-| Keyboard, D-pad | up and down move, Enter or Space chooses, Escape or Back closes. iOS: hardware Escape closes (not while a text input is editing; not tried with a keyboard); no arrow handling. The Mini Program has no keyboard handling |
+| Focused | the platform's focus ring. iOS: a 2 pt ring in the tint color on the row reached with the arrow keys (not tried with a keyboard) |
+| Keyboard, D-pad | up and down move, Enter or Space chooses, Escape or Back closes. iOS: up, down, Return, Space and Escape are key commands of the card (not while a text input is editing; not tried with a keyboard). The Mini Program has no keyboard handling |
 
 ## Colors, dark mode, skins, right to left
 
@@ -403,8 +403,8 @@ pictures press the **current** tab, so they cannot tell a highlight from the sel
 
 Also closes on: Back and the back gesture (Android, HarmonyOS), the accessibility escape, rotation or resize, a change of
 the text size (iOS), the app going to the background, and a reload of the tabs (before the reload). The overlay keeps
-catching touches while it fades out. Not handled on iOS: a push or pop in the selected tab, the bar hiding, or a page
-presented on top; the card stays and its anchor does not move. A Mini Program component cannot intercept Back [I]:
+catching touches while it fades out. iOS also closes it on a push or pop in the selected tab, when the bar hides and
+when a page is presented on top; it looks once per frame while the card is up, and leaves the focus on the new page. A Mini Program component cannot intercept Back [I]:
 there the card closes when the page hides. A programmatic selection change does not close it. A second long press cannot
 reach the bar. A card closed without a choice leaves every look as before it opened; on iOS "More" is set back to the
 library's own icon and title colors, so colors an app set on that item are lost. There is no open or close event.
@@ -434,7 +434,8 @@ card only. The page behind, the bar included, is hidden from the screen reader w
 Program only the bar's own root and the veil are; the page behind stays readable, because the component cannot reach the
 host page and sends no event when the card opens or closes. The Mini Program card has a one-pixel Close button of its
 own, first in the reader order and named by `strings.Close`, and its roles are `menu` and `menuitem`. The card has no
-label of its own, and returning focus to the pressed control after a close is not done. [I]
+label of its own, and after a close the focus returns to the pressed control on iOS only (screen reader, and keyboard where there is a focus
+system; not tried with either). [I]
 
 ## The library "More"
 

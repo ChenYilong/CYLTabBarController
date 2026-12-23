@@ -392,7 +392,7 @@ What CI tests of each criterion. CI runs unit tests on an iOS simulator without 
 | Criterion | Tested by unit tests | Not tested |
 |:---|:---|:---|
 | 1 | each way of tapping, the late touch, the E15 cases | a real finger; `onTabSelect` in React Native and Flutter |
-| 2 | without folding, on a host view: UIKit's "More", no sheet, no storage read or write | a controller built without a host view |
+| 2 | without folding, on a host view: UIKit's "More", no sheet, no storage read or write | nothing on iOS (`testWithFalseAControllerWithoutAHostViewKeepsUIKitsMore`) |
 | 3 | the recognizer's decision and the card's close | a real press; the Liquid Glass recognizers are removed in the test |
 | 4 | the case file | other platforms |
 | 5 | a changed drop, a drop on its own place | the system drag |

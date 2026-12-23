@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed: iOS tab card closes with its page and answers a keyboard / iOS Tab 卡片随页面关闭并支持键盘
+
+- **[EN]** The card also closes on a push or pop in the selected tab, when the bar hides and when a page is presented on top. Up and down arrows move over the rows with a focus ring, Return or Space chooses, a pointer shows the pressed fill. Not yet tried on a simulator screen or a device. See [Tab card](docs/Tab-Card.md).
+- **[CN]** 选中 Tab 中发生 push 或 pop、TabBar 隐藏、或有页面弹出时，卡片也会关闭。上下方向键在行间移动并显示焦点环，回车或空格选择，指针悬停显示按下的填充色。尚未在模拟器画面或真机上试过。见 [Tab card](docs/Tab-Card.md)。
+
 ### New: iOS tab card for long press, More sheet for "More" / iOS 新增长按 Tab 卡片与 "More" 面板
 
 - **[EN]** `CYLTabCardItem`, `cyl_itemsForLongPressControlBlock` and `-tabBarController:itemsForLongPressControl:` show a card of rows above a long-pressed tab; with no supplier set nothing changes (with one set, lifting after a long press selects nothing, also on tabs that get no rows). **Visible change under `keepsTabBarItemsSymmetric`:** every "More" is the library's and presents a page sheet in which the tabs can be reordered (reordering and saving need an explicit, unique `CYLTabBarItemIdentifier` on every tab, otherwise the sheet is a plain list of the folded tabs; reordering can be switched off; the saved order is applied once, after the sheet closes; `moreSheetReorderingEnabled`, `tabOrderStorageKey`, `didReorderTabsBlock`, `resetTabOrder()`), also with five or more tabs; UIKit's "More" list is not shown, a long press on "More" opens the card of the folded tabs, and `delegate` of an app that sets none returns the library's object instead of nil. Not yet verified on a simulator or device. See [Tab card](docs/Tab-Card.md) and [More sheet](docs/More-Sheet.md).

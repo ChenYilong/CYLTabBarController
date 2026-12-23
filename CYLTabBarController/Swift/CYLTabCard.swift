@@ -108,9 +108,22 @@ enum CYLTabCardMetrics {
 }
 
 /// [EN] A row: icon, title, and a dot or a check mark. [CN] 一行：图标、标题，以及圆点或勾。
-private final class CYLTabCardRow: UIControl {
+final class CYLTabCardRow: UIControl {
 
     let item: CYLTabCardItem
+    /// [EN] A pointer is over the row. [CN] 指针悬停在行上。
+    private var isHovered = false {
+        didSet { updateFill() }
+    }
+    /// [EN] The arrow keys are on the row: a ring in the tint color. [CN] 方向键停在该行：用 tintColor 画焦点环。
+    var showsKeyboardFocus = false {
+        didSet {
+            layer.cornerCurve = .continuous
+            layer.cornerRadius = 12
+            layer.borderColor = tintColor.cgColor
+            layer.borderWidth = showsKeyboardFocus ? 2 : 0
+        }
+    }
 
     init(item: CYLTabCardItem) {
         self.item = item
@@ -189,6 +202,7 @@ private final class CYLTabCardRow: UIControl {
         if showsDot {
             accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint("") as String?
         }
+        addGestureRecognizer(UIHoverGestureRecognizer(target: self, action: #selector(hover(_:))))
     }
 
     @available(*, unavailable)
@@ -197,7 +211,20 @@ private final class CYLTabCardRow: UIControl {
     }
 
     override var isHighlighted: Bool {
-        didSet { backgroundColor = isHighlighted ? .systemFill : .clear }
+        didSet { updateFill() }
+    }
+
+    @objc private func hover(_ recognizer: UIHoverGestureRecognizer) {
+        setHovered(recognizer.state == .began || recognizer.state == .changed)
+    }
+
+    /// [EN] Hover shows the pressed fill; a disabled row does not react. [CN] 悬停显示按下的填充色；禁用行无反应。
+    func setHovered(_ hovered: Bool) {
+        isHovered = hovered && isEnabled
+    }
+
+    private func updateFill() {
+        backgroundColor = isHighlighted || isHovered ? .systemFill : .clear
     }
 }
 
@@ -223,7 +250,19 @@ final class CYLTabCardView: UIView {
     private weak var previousResponder: UIView?
     /// [EN] Moves the VoiceOver focus; unit tests replace it, a posted notification cannot be read.
     /// [CN] 移动旁白焦点；单元测试会替换它，因为无法读取已发送的通知。
-    var returnFocus: (UIView) -> Void = { UIAccessibility.post(notification: .layoutChanged, argument: $0) }
+    var returnFocus: (UIView) -> Void = { view in
+        UIAccessibility.post(notification: .layoutChanged, argument: view)
+        // [EN] Keyboard focus too, where there is a focus system. [CN] 存在焦点系统时，键盘焦点也交还。
+        if #available(iOS 15.0, *) {
+            UIFocusSystem.focusSystem(for: view)?.requestFocusUpdate(to: view)
+        }
+    }
+    /// [EN] Whether the page under the card changed: a push or pop, a hidden bar or a presented page.
+    /// [CN] 卡片下方的页面是否变化：push 或 pop、TabBar 隐藏或弹出页面。
+    var pageChanged: (() -> Bool)?
+    private var pageCheck: CADisplayLink?
+    /// [EN] The row the arrow keys are on. [CN] 方向键所在的行。
+    private weak var focusedRow: CYLTabCardRow?
 
     init(items: [CYLTabCardItem], anchor: CGRect, barFrame: CGRect, raisedFrame: CGRect, onClose: (() -> Void)?) {
         self.anchor = anchor
@@ -335,6 +374,12 @@ final class CYLTabCardView: UIView {
     ///      此时 Escape 不会传到卡片。
     func open(from source: UIView?) {
         self.source = source
+        if pageChanged != nil {
+            // [EN] UIKit reports none of these changes to a view on the window: look once per frame while the card is up.
+            // [CN] UIKit 不会把这些变化通知给 window 上的视图：卡片显示期间每帧检查一次。
+            pageCheck = CADisplayLink(target: self, selector: #selector(closeIfPageChanged))
+            pageCheck?.add(to: .main, forMode: .common)
+        }
         if #available(iOS 18.0, *), let source {
             sourceStatus = source.accessibilityExpandedStatus.rawValue
             source.accessibilityExpandedStatus = .expanded
@@ -364,10 +409,67 @@ final class CYLTabCardView: UIView {
         }
     }
 
+    /// [EN] The page changed: close, and leave the focus on the new page. [CN] 页面已变化：关闭卡片，焦点留在新页面。
+    @objc private func closeIfPageChanged() {
+        guard pageChanged?() == true else { return }
+        returnFocus = { _ in /* [EN] the new page has the focus [CN] 焦点属于新页面 */ }
+        dismiss()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil {
+            stopPageCheck()
+        }
+    }
+
+    private func stopPageCheck() {
+        pageCheck?.invalidate()
+        pageCheck = nil
+    }
+
     override var canBecomeFirstResponder: Bool { true }
 
     override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(dismissByUser))]
+        let keys: [(String, Selector)] = [
+            (UIKeyCommand.inputEscape, #selector(dismissByUser)),
+            (UIKeyCommand.inputUpArrow, #selector(focusPreviousRow)),
+            (UIKeyCommand.inputDownArrow, #selector(focusNextRow)),
+            ("\r", #selector(chooseFocusedRow)),
+            (" ", #selector(chooseFocusedRow)),
+        ]
+        return keys.map { input, action in
+            let command = UIKeyCommand(input: input, modifierFlags: [], action: action)
+            if #available(iOS 15.0, *) {
+                command.wantsPriorityOverSystemBehavior = true
+            }
+            return command
+        }
+    }
+
+    @objc private func focusPreviousRow() {
+        moveFocus(by: -1)
+    }
+
+    @objc private func focusNextRow() {
+        moveFocus(by: 1)
+    }
+
+    /// [EN] Moves over the enabled rows and stops at the ends; the first press lands on the near end.
+    /// [CN] 在可用行间移动，到两端停止；首次按键落在就近的一端。
+    private func moveFocus(by step: Int) {
+        let rows = stack.arrangedSubviews.compactMap { $0 as? CYLTabCardRow }.filter { $0.isEnabled }
+        guard !rows.isEmpty else { return }
+        let current = focusedRow.flatMap { row in rows.firstIndex { $0 === row } }
+        let next = current.map { min(max($0 + step, 0), rows.count - 1) } ?? (step > 0 ? 0 : rows.count - 1)
+        focusedRow?.showsKeyboardFocus = false
+        focusedRow = rows[next]
+        rows[next].showsKeyboardFocus = true
+        scrollView.scrollRectToVisible(rows[next].convert(rows[next].bounds, to: scrollView), animated: false)
+    }
+
+    @objc private func chooseFocusedRow() {
+        focusedRow.map(choose)
     }
 
     /// [EN] Whether a close has started. [CN] 是否已开始关闭。
@@ -393,6 +495,7 @@ final class CYLTabCardView: UIView {
     func dismiss(completion: (() -> Void)? = nil) {
         guard let close = onClose else { return }
         onClose = nil
+        stopPageCheck()
         // [EN] The overlay keeps catching touches while it fades; a second close or choice does nothing.
         // [CN] 淡出期间浮层仍拦截触摸；再次关闭或选择无效。
         UIView.animate(withDuration: 0.15, animations: { self.alpha = 0 }, completion: { _ in
@@ -420,6 +523,48 @@ final class CYLTabCardView: UIView {
 }
 
 extension CYLTabBarController {
+
+    /// [EN] Remembers the page under a card; the closure says whether it changed. A selection change alone does not count.
+    /// [CN] 记录卡片下方的页面；返回的闭包判断其是否变化。仅切换选中项不算。
+    private func cylTabCardPageCheck() -> () -> Bool {
+        var selected = selectedViewController
+        var stack = cylPageStack(of: selected)
+        var presented = cylPresentedPage(over: selected)
+        let wasShown = cylIsTabBarShown
+        return { [weak self] in
+            guard let self else { return true }
+            if self.selectedViewController !== selected {
+                selected = self.selectedViewController
+                stack = self.cylPageStack(of: selected)
+                presented = self.cylPresentedPage(over: selected)
+            }
+            let over = self.cylPresentedPage(over: selected)
+            return self.cylPageStack(of: selected) != stack || (over != nil && over !== presented)
+                || (wasShown && !self.cylIsTabBarShown)
+        }
+    }
+
+    /// [EN] The pages of the selected tab's navigation stack. [CN] 选中 Tab 导航栈中的页面。
+    private func cylPageStack(of tab: UIViewController?) -> [ObjectIdentifier] {
+        ((tab as? UINavigationController)?.viewControllers ?? []).map(ObjectIdentifier.init)
+    }
+
+    /// [EN] The topmost page presented over the tab. [CN] 覆盖在 Tab 之上的最顶层弹出页面。
+    private func cylPresentedPage(over tab: UIViewController?) -> UIViewController? {
+        let page = (tab as? UINavigationController)?.topViewController ?? tab
+        var top = page?.presentedViewController ?? presentedViewController ?? view.window?.rootViewController?.presentedViewController
+        while let next = top?.presentedViewController {
+            top = next
+        }
+        return top
+    }
+
+    /// [EN] Whether the visible bar is on screen. [CN] 可见的 TabBar 是否在屏幕上。
+    private var cylIsTabBarShown: Bool {
+        let bar: UIView = cyl_tabBar ?? tabBar
+        guard !bar.isHidden, bar.alpha > 0.01, let window = bar.window else { return false }
+        return window.bounds.intersects(bar.convert(bar.bounds, to: window))
+    }
 
     /// [EN] The card on screen, or nil. [CN] 屏幕上的卡片，没有时为 nil。
     var cylPresentedTabCard: CYLTabCardView? {
@@ -449,6 +594,7 @@ extension CYLTabBarController {
         card.frame = window.bounds
         card.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.addSubview(card)
+        card.pageChanged = cylTabCardPageCheck()
         card.open(from: source)
         if cyl_tabButtonHapticFeedbackEnabled {
             cylHapticFeedbackGenerator.impactOccurred()

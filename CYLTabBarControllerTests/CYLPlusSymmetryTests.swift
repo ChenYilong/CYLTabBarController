@@ -163,7 +163,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
     func testAbsentInvalidAndUnimplementedGiveTrue() throws {
         XCTAssertTrue(CYLPlusButton.cylConfigurationPlusButtonKeepsItemsSymmetric(attributes: nil))
         XCTAssertTrue(CYLPlusButton.cylConfigurationPlusButtonKeepsItemsSymmetric(attributes: [:]))
-        for value in [Any?.none, "maybe"] {
+        for value in [Any?.none, "maybe", true] {
             let controller = makeController(tabCount: 4, requestedIndex: 0, symmetric: value)
             let button = try XCTUnwrap(controller.cylPrivate.cylContextPlusButton())
             XCTAssertTrue(button.cylKeepsTabBarItemsSymmetric(), String(describing: value))
@@ -173,7 +173,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertTrue(plain.cylKeepsTabBarItemsSymmetric())
         XCTAssertEqual(CYLTestPlusButton.cylPlusButtonIndex(forTabbarItemsCount: 4), 2)
 
-        for (text, keeps) in [("false", false), ("maybe", true)] {
+        for (text, keeps) in [("false", false), ("true", true), ("maybe", true)] {
             let json = "{\"CYLTabBarControllerPlusButton\": {\"CYLTabBarItemTitle\": \"Post\", "
                 + "\"\(cylPlusButtonKeepsItemsSymmetric)\": \"\(text)\"}}"
             let file = try CYLTabBarConfigurationParser.dictionary(with: Data(json.utf8), format: .JSON)
@@ -571,6 +571,215 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] A card over the first tab of a controller whose tabs are navigation controllers.
+    /// [CN] Tab 为导航控制器时，在其上打开一张卡片。
+    private func cardOverNavigationTabs() throws -> (CYLTabBarController, UIWindow, UINavigationController) {
+        let controller = makeController(tabCount: 2, requestedIndex: nil, symmetric: true, navigation: true)
+        let window = show(controller)
+        let navigation = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton().first as? UINavigationController)
+        return (controller, window, navigation)
+    }
+
+    private func openCard(_ controller: CYLTabBarController, items: [CYLTabCardItem]? = nil) throws -> CYLTabCardView {
+        let rows = items ?? [CYLTabCardItem(identifier: "a", title: "A", image: nil, action: nil)]
+        XCTAssertTrue(controller.cylPresentTabCard(rows, anchor: CGRect(x: 20, y: 780, width: 80, height: 49)))
+        let card = try XCTUnwrap(controller.cylPresentedTabCard)
+        card.layoutIfNeeded()
+        return card
+    }
+
+    private func assertStaysOpen(_ card: CYLTabCardView, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.6))
+        XCTAssertFalse(card.isClosing, what, file: file, line: line)
+    }
+
+    func testTheCardClosesOnAPushAndOnAPop() throws {
+        let (controller, window, navigation) = try cardOverNavigationTabs()
+        defer { window.isHidden = true }
+        var card = try openCard(controller)
+        assertStaysOpen(card, "no change")
+        navigation.pushViewController(UIViewController(), animated: false)
+        waitUntilRemoved(card, "push")
+        card = try openCard(controller)
+        navigation.popViewController(animated: false)
+        waitUntilRemoved(card, "pop")
+    }
+
+    /// [EN] A selection change keeps the card; a push in the newly selected tab closes it.
+    /// [CN] 切换选中项时卡片保留；新选中 Tab 中的 push 关闭卡片。
+    func testTheCardStaysThroughASelectionChange() throws {
+        let (controller, window, _) = try cardOverNavigationTabs()
+        defer { window.isHidden = true }
+        let second = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton().last as? UINavigationController)
+        second.pushViewController(UIViewController(), animated: false)
+        let card = try openCard(controller)
+        controller.selectedViewController = second
+        assertStaysOpen(card, "selection")
+        second.popViewController(animated: false)
+        waitUntilRemoved(card, "pop in the new tab")
+    }
+
+    func testTheCardClosesWhenTheBarHides() throws {
+        let (controller, window, _) = try cardOverNavigationTabs()
+        defer { window.isHidden = true }
+        let bar: UIView = controller.cyl_tabBar ?? controller.tabBar
+        let card = try openCard(controller)
+        bar.isHidden = true
+        waitUntilRemoved(card, "hidden bar")
+        bar.isHidden = false
+    }
+
+    func testTheCardClosesWhenAPageIsPresented() throws {
+        let (controller, window, _) = try cardOverNavigationTabs()
+        defer { window.isHidden = true }
+        let card = try openCard(controller)
+        controller.present(UIViewController(), animated: false)
+        waitUntilRemoved(card, "presented page")
+    }
+
+    /// [EN] A chosen row, a reload and a new text size close the card; a tap on the bar or the plus button lands on the veil,
+    ///      whose tap closes it.
+    /// [CN] 选中行、重新加载、字号变化会关闭卡片；对栏或 PlusButton 的点击落在蒙层上，蒙层的点击关闭卡片。
+    func testTheOtherClosePaths() throws {
+        let (controller, window, _) = try cardOverNavigationTabs()
+        defer { window.isHidden = true }
+        var chosen = 0
+        var card = try openCard(controller, items: [CYLTabCardItem(identifier: "a", title: "A", image: nil) { _ in chosen += 1 }])
+        let row = try XCTUnwrap(descendant(of: card, identifier: "cyl.tabCard.row.a") as? UIControl)
+        row.sendActions(for: .touchUpInside)
+        if !card.isClosing {
+            // [EN] No app: actions are not delivered, so send the card's own action to it. [CN] 无宿主 App：直接把动作发给卡片。
+            for target in row.allTargets {
+                for action in row.actions(forTarget: target, forControlEvent: .touchUpInside) ?? [] {
+                    _ = (target as AnyObject).perform(NSSelectorFromString(action), with: row)
+                }
+            }
+        }
+        waitUntilRemoved(card, "row")
+        XCTAssertEqual(chosen, 1)
+
+        card = try openCard(controller)
+        let bar: UIView = controller.cyl_tabBar ?? controller.tabBar
+        let plusButton = try XCTUnwrap(controller.cylPrivate.cylContextPlusButton())
+        for (what, view) in [("bar", bar), ("plus button", plusButton as UIView)] {
+            let point = view.convert(CGPoint(x: view.bounds.midX, y: view.bounds.midY), to: window)
+            let hit = try XCTUnwrap(window.hitTest(point, with: nil), what)
+            XCTAssertTrue(hit.isDescendant(of: card), what)
+            XCTAssertTrue(hit.gestureRecognizers?.contains { $0 is UITapGestureRecognizer } == true, what)
+        }
+        controller.viewControllers = controller.cylViewControllersIgnoringPlusButton()
+        waitUntilRemoved(card, "reload")
+
+        if #available(iOS 17.0, *) {
+            window.traitOverrides.preferredContentSizeCategory = .large
+            window.layoutIfNeeded()
+            card = try openCard(controller)
+            assertStaysOpen(card, "same text size")
+            window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
+            window.layoutIfNeeded()
+            waitUntilRemoved(card, "text size")
+        }
+    }
+
+    /// [EN] Up and down move over the enabled rows, Return or Space chooses, hover fills the row.
+    /// [CN] 上下键在可用行间移动，回车或空格选择，悬停时填充行。
+    func testTheCardAnswersTheKeyboardAndAPointer() throws {
+        let (controller, window, _) = try cardOverNavigationTabs()
+        defer { window.isHidden = true }
+        var chosen: [String] = []
+        let items = ["a", "b", "c"].map { name in
+            CYLTabCardItem(identifier: name, title: name, image: nil) { chosen.append($0.identifier) }
+        }
+        items[1].isEnabled = false
+        var card = try openCard(controller, items: items)
+        func press(_ input: String) throws {
+            let command = try XCTUnwrap(card.keyCommands?.first { $0.input == input }, input)
+            card.perform(try XCTUnwrap(command.action), with: command)
+        }
+        func ringed() -> [String] {
+            ["a", "b", "c"].filter { descendant(of: card, identifier: "cyl.tabCard.row.\($0)")?.layer.borderWidth == 2 }
+        }
+        try press("\r")
+        XCTAssertFalse(card.isClosing, "nothing focused")
+        XCTAssertEqual(ringed(), [])
+        try press(UIKeyCommand.inputDownArrow)
+        XCTAssertEqual(ringed(), ["a"])
+        try press(UIKeyCommand.inputDownArrow)
+        XCTAssertEqual(ringed(), ["c"], "the disabled row is passed")
+        try press(UIKeyCommand.inputDownArrow)
+        XCTAssertEqual(ringed(), ["c"], "stops at the end")
+        try press(UIKeyCommand.inputUpArrow)
+        XCTAssertEqual(ringed(), ["a"])
+
+        let row = try XCTUnwrap(descendant(of: card, identifier: "cyl.tabCard.row.a") as? CYLTabCardRow)
+        XCTAssertTrue(row.gestureRecognizers?.contains { $0 is UIHoverGestureRecognizer } == true)
+        row.setHovered(true)
+        XCTAssertEqual(row.backgroundColor, .systemFill)
+        row.setHovered(false)
+        XCTAssertEqual(row.backgroundColor, .clear)
+
+        try press(" ")
+        waitUntilRemoved(card, "space")
+        XCTAssertEqual(chosen, ["a"])
+        card = try openCard(controller, items: items)
+        try press(UIKeyCommand.inputUpArrow)
+        XCTAssertEqual(ringed(), ["c"], "up starts at the last row")
+        try press("\r")
+        waitUntilRemoved(card, "return")
+        XCTAssertEqual(chosen, ["a", "c"])
+    }
+
+    /// [EN] With false, a controller built without a host view keeps UIKit's "More": no library "More", no sheet, and the
+    ///      tap is UIKit's.
+    /// [CN] 返回 false 时，不使用宿主视图构建的控制器保留 UIKit 的「更多」：没有库「更多」、没有面板，点击由 UIKit 处理。
+    func testWithFalseAControllerWithoutAHostViewKeepsUIKitsMore() throws {
+        let controller = makeController(tabCount: 8, requestedIndex: nil)
+        var storage = 0
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in storage += 1; return nil },
+                                                              write: { _, _ in storage += 1 })
+        let window = show(controller)
+        defer { window.isHidden = true }
+        XCTAssertNil(controller.cylLibraryMore)
+        let more = controller.moreNavigationController
+        XCTAssertTrue((controller.tabBar.items ?? []).contains(more.tabBarItem))
+        XCTAssertTrue(controller.tabBarController(controller, shouldSelect: more))
+        XCTAssertNil(controller.cylPresentedMoreSheet)
+        XCTAssertEqual(storage, 0)
+    }
+
+    /// [EN] Right to left keeps the plus button in the middle in FlatDesign.
+    /// [CN] 扁平样式下从右到左时 PlusButton 仍居中。
+    func testThePlusButtonIsCenteredRightToLeftInFlatDesign() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else { throw XCTSkip("FlatDesign is not compiled into this target") }
+        guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
+        for tabCount in [2, 4, 6] {
+            let controller = makeController(tabCount: tabCount, requestedIndex: 0, symmetric: true, style: "flatDesign")
+            controller.traitOverrides.layoutDirection = .rightToLeft
+            try assertPlusButtonCentered(controller, "right to left, n \(tabCount)")
+        }
+    }
+
+    /// [EN] An inset on one side is used on both: with only a left or only a right inset the layout starts after it, and
+    ///      with false it starts at the left inset alone. The classic layout is chosen with
+    ///      `CYLUtils.liquidGlassActiveOverride`; the test host still draws the system's bar, so the library's computed
+    ///      start is checked, not positions on screen.
+    /// [CN] 单侧空白按两侧处理：只有左空白或只有右空白时，布局都从该空白之后开始；返回 false 时只从左空白开始。经典布局通过
+    ///      `CYLUtils.liquidGlassActiveOverride` 选择；测试宿主仍绘制系统的栏，因此检查库计算出的起点，不检查屏幕位置。
+    func testAnInsetOnOneSideIsUsedOnBoth() {
+        CYLUtils.liquidGlassActiveOverride = false
+        defer { CYLUtils.liquidGlassActiveOverride = nil }
+        for (symmetric, left, right, start) in [(true, 40, 0, 40), (true, 0, 40, 40), (false, 0, 40, 0), (false, 40, 0, 40)] {
+            let controller = makeController(tabCount: 4, requestedIndex: 0, symmetric: symmetric)
+            controller.tabBar.cylItemEdgeInsets = UIEdgeInsets(top: 0, left: CGFloat(left), bottom: 0, right: CGFloat(right))
+            let window = show(controller)
+            defer { window.isHidden = true }
+            controller.tabBar.setNeedsLayout()
+            window.layoutIfNeeded()
+            XCTAssertEqual(controller.tabBar.cylTabBarStorage.itemLayoutLeading, CGFloat(start),
+                           "symmetric \(symmetric), left \(left), right \(right)")
+        }
+    }
+
     /// [EN] After every way of closing: the source is expanded only while the card is open, and gets the focus back.
     /// [CN] 每种关闭途径之后：仅在卡片打开时控件为展开状态，关闭后焦点返回该控件。
     func testTheSourceIsExpandedWhileTheCardIsOpenAndFocusedAfter() throws {
@@ -864,7 +1073,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
 
     /// [EN] `symmetric` is the key's value; nil leaves the key out. [CN] `symmetric` 为该 key 的值；nil 表示不设置。
     private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Any? = false, style: String? = nil,
-                                plusPage: Bool = false, firstTitle: String = "T0",
+                                plusPage: Bool = false, firstTitle: String = "T0", navigation: Bool = false,
                                 plusAction: (@convention(block) (CYLPlusButton) -> Void)? = nil) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)",
@@ -880,7 +1089,9 @@ final class CYLPlusSymmetryTests: XCTestCase {
         if let requestedIndex {
             plusButton[cylPlusButtonIndexInTabBar] = requestedIndex
         }
-        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
+        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in
+            navigation ? UINavigationController(rootViewController: UIViewController()) : UIViewController()
+        }
         var configuration: [String: Any] = [
             cylTabBarControllerContext: newContext(),
             cylTabBarControllerTabBarItemsAttributes: tabs,
