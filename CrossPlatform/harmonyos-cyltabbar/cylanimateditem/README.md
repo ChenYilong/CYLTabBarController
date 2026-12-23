@@ -104,9 +104,14 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
 - Accessory: a `Leading` or `Trailing` one sits at the item's edge on both axes; a picture accessory is tapped on its
   picture, a text accessory on at least 44 x 44. With a label (`accessoryAccessibilityText`, or the accessory text) it
   is its own screen reader focus and the item is no longer one grouped element.
-- Own animation view: `context.setHoldHandler((progress: number) => { … })` is called for `stopAnimation()`,
-  `showAnimationLastFrame()` and the resting progress (not for a .riv file, Rive has no progress); a view that registers while a hold is outstanding is called at
-  once. An own view that draws `CYLRiveIcon` passes its `registerHold`.
+- New optional names:
+
+  | Name | Contract |
+  | --- | --- |
+  | `CYLAnimatedItemAnimationContext.setHoldHandler` | An own `animationBuilder` registers `(progress: number) => void` and stops on that progress. It gets the resting progress for `stopAnimation()` (0 when `drivesAnimationPlayback` is false) and 1 for `showAnimationLastFrame()`. While the item drives its playback and nothing plays, it also gets `animationRestingProgress` (not for a .riv file, Rive has no progress): at registration (so an item that is not selected calls it at once), when the value changes and on deselection. The same value can come more than once. A hold asked before the registration is delivered at registration instead. |
+  | `CYLRiveIcon.registerHold` | An own view that draws `CYLRiveIcon` passes `context.setHoldHandler` through it. Rive has no progress: every value rests the icon. |
+  | `CYLAnimatedItemStackItem.controller` | A `CYLAnimatedItemController` for that item alone; set it before the stack draws the item. |
+
 - A GIF ignores `animationRestingProgress` and rests on its first frame. A Rive item has no progress: it rests.
 - Stack: `CYLAnimatedItemStackItem.controller` stops or restarts one item. With `dispatchesItemTaps: false` an item with
   an action keeps its own tap (override `CYLAnimatedItemStackModel.tapItem` to change that) and the background action
@@ -121,8 +126,14 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
 
 - 附件：`Leading` 或 `Trailing` 附件在两个轴向上都位于条目边缘；图片附件在图片上响应点击，文字附件的点击区域至少 44 x 44。
   带标签（`accessoryAccessibilityText` 或附件文字）的附件是独立的屏幕朗读焦点，条目不再是单个组合元素。
-- 自定义动画视图：`context.setHoldHandler((progress: number) => { … })` 在 `stopAnimation()`、`showAnimationLastFrame()`
-  以及静止进度（.riv 文件除外，Rive 没有进度）时被调用；停住尚未结束时注册的视图会立即收到。绘制 `CYLRiveIcon` 的自定义视图传入它的 `registerHold`。
+- 新增的可选名称：
+
+  | 名称 | 约定 |
+  | --- | --- |
+  | `CYLAnimatedItemAnimationContext.setHoldHandler` | 自定义 `animationBuilder` 注册 `(progress: number) => void`，并停在该进度。`stopAnimation()` 传静止进度（`drivesAnimationPlayback` 为 false 时传 0），`showAnimationLastFrame()` 传 1。条目自行播放且没有在播放时，还会传 `animationRestingProgress`（.riv 文件除外，Rive 没有进度）：注册时（因此未选中的条目会立即调用）、值变化时与取消选中时。同一个值可能传来多次。注册之前请求的停住改在注册时送达。 |
+  | `CYLRiveIcon.registerHold` | 绘制 `CYLRiveIcon` 的自定义视图通过它传递 `context.setHoldHandler`。Rive 没有进度：任何值都让图标回到静止。 |
+  | `CYLAnimatedItemStackItem.controller` | 仅用于该条目的 `CYLAnimatedItemController`；请在堆叠绘制条目之前设置。 |
+
 - GIF 忽略 `animationRestingProgress`，停在第一帧。Rive 条目没有进度：回到静止状态。
 - 堆叠：`CYLAnimatedItemStackItem.controller` 单独停止或重播一个条目。`dispatchesItemTaps: false` 时带动作的条目保留自己的
   点击（要改变这一点，重写 `CYLAnimatedItemStackModel.tapItem`），背景动作仍执行；没有背景动作的堆叠不接收条目之外以及无动作条目上的点击。
