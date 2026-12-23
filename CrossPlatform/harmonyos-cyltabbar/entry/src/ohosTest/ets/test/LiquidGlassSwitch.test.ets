@@ -6,11 +6,12 @@ const CYL_SW_URL: string = 'testability/pages/LiquidGlassSwitch';
 const CYL_SW_PROBE: string = 'cyl-sw-state';
 
 /**
- * [EN] Opens the fixture page, vetoes the tab `veto` ('' = none), makes the tab `login` need a login ('' = none; the user is then logged out) and resets its counters and selection (a reset writes selectedIndex 0 from the parent).
- * [CN] 打开夹具页面，设置被拒绝的 Tab `veto`（'' 表示无），让 Tab `login` 需要登录（'' 表示无，此时用户未登录），并重置计数与选中项（重置由父组件写入 selectedIndex 0）。
+ * [EN] Opens the fixture page, vetoes the tab `veto` ('' = none), makes the tab `login` need a login ('' = none; the user is then logged out), disables the tab `disabled` ('' = none) and resets its counters and selection (a reset writes selectedIndex 0 from the parent).
+ * [CN] 打开夹具页面，设置被拒绝的 Tab `veto`（'' 表示无），让 Tab `login` 需要登录（'' 表示无，此时用户未登录），禁用 Tab `disabled`（'' 表示无），并重置计数与选中项（重置由父组件写入 selectedIndex 0）。
  */
-async function cylOpenSwitch(veto: string, login: string = ''): Promise<Driver> {
+async function cylOpenSwitch(veto: string, login: string = '', disabled: string = ''): Promise<Driver> {
   AppStorage.setOrCreate('cylTestSwVeto', veto);
+  AppStorage.setOrCreate('cylTestSwDisabled', disabled);
   AppStorage.setOrCreate('cylTestSwLogin', login);
   const driver = await cylOpenScreen(CYL_SW_URL, CYL_SW_PROBE);
   await cylClick(driver, 'cyl-sw-reset');
@@ -187,6 +188,43 @@ export default function liquidGlassSwitchTest() {
       cylExpect('nothing was selected', cylCount(text, 'selected') === 0, text);
       cylExpect('no animation, didSelectControl or didSelect', cylCount(text, 'control') === 0 && cylCount(text, 'select') === 0 &&
         cylCount(text, 'deselect') === 0 && cylCount(text, 'did') === 0, text);
+      done();
+    });
+
+    it('a drag released over a disabled tab selects nothing, a drag over an enabled tab selects it', 0, async (done: Function) => {
+      const driver = await cylOpenSwitch('', '', 'cylSwB');
+      const a = await cylBounds(driver, 'cyl-tab-cylSwA');
+      const b = await cylBounds(driver, 'cyl-tab-cylSwB');
+      const c = await cylBounds(driver, 'cyl-tab-cylSwC');
+      const y = Math.round((a.top + a.bottom) / 2);
+      await driver.swipe(Math.round((a.left + a.right) / 2), y, Math.round((b.left + b.right) / 2), y, 300);
+      await driver.delayMs(1200);
+      const refused = await cylReadout(driver);
+      cylExpect('the drag over the disabled tab B selected nothing', cylCount(refused, 'selected') === 0 && cylCount(refused, 'control') === 0, refused);
+      await driver.swipe(Math.round((a.left + a.right) / 2), y, Math.round((c.left + c.right) / 2), y, 300);
+      await driver.delayMs(1200);
+      const allowed = await cylReadout(driver);
+      cylExpect('the drag over the enabled tab C selected it', cylCount(allowed, 'selected') === 2, allowed);
+      done();
+    });
+
+    it('a swipe of the page skips a disabled tab', 0, async (done: Function) => {
+      const driver = await cylOpenSwitch('', '', 'cylSwB');
+      const display = await driver.getDisplaySize();
+      const y = Math.round(display.y * 0.45);
+      await driver.swipe(Math.round(display.x * 0.85), y, Math.round(display.x * 0.15), y, 900);
+      await driver.delayMs(1200);
+      const text = await cylReadout(driver);
+      cylExpect('the swipe to the next tab went past the disabled tab B to C', cylCount(text, 'selected') === 2, text);
+      done();
+    });
+
+    it('a select request for a disabled tab selects nothing', 0, async (done: Function) => {
+      const driver = await cylOpenSwitch('', '', 'cylSwB');
+      await cylClick(driver, 'cyl-sw-request');
+      await driver.delayMs(1200);
+      const text = await cylReadout(driver);
+      cylExpect('the request did not select the disabled tab B', cylCount(text, 'selected') === 0, text);
       done();
     });
   });

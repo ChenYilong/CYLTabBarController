@@ -1,5 +1,5 @@
 import { CYLTabBarController, CYLTabBarItemAttributes, CYLTabBarStyleType, CYLTabBarMinimizeBehavior, CYLTabButtonAnimation,
-  CYLTabButtonView, cyl_reportScroll } from 'cyl-tab-bar-controller';
+  CYLTabButtonView, cyl_reportScroll, cyl_selectTabBarItemWithIdentifier } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] Four tabs and a selectable plus button at index 2 (slots: A, B, plus, C, D), for `LiquidGlassSwitch.test`. Plain English titles and ids,
@@ -12,6 +12,19 @@ const CYL_SW_TABS: CYLTabBarItemAttributes[] = [
   { title: 'C', image: $r('app.media.startIcon'), identifier: 'cylSwC' },
   { title: 'D', image: $r('app.media.startIcon'), identifier: 'cylSwD' },
 ];
+
+/**
+ * [EN] The tabs, with the tab named by AppStorage `cylTestSwDisabled` ('' = none) disabled (`enabled: false`).
+ * [CN] Tab 列表；AppStorage `cylTestSwDisabled`（'' 表示无）指定的 Tab 为不可用（`enabled: false`）。
+ */
+function cylSwTabs(): CYLTabBarItemAttributes[] {
+  const disabled: string = AppStorage.get<string>('cylTestSwDisabled') ?? '';
+  const tabs: CYLTabBarItemAttributes[] = [];
+  CYL_SW_TABS.forEach((tab: CYLTabBarItemAttributes) => {
+    tabs.push({ title: tab.title, image: tab.image, identifier: tab.identifier, enabled: tab.identifier !== disabled });
+  });
+  return tabs;
+}
 
 /**
  * [EN] Counts what the controller plays on a tap: the select and the deselect animation of `tabButtonAnimation`.
@@ -94,6 +107,9 @@ struct LiquidGlassSwitchFixture {
   @State previous: number = -9;
   private pendingLogin: ((loggedIn: boolean) => void) | undefined = undefined;
   private counter: CYLSwitchCounter = new CYLSwitchCounter();
+  // [EN] The page is reused by the next case, so a reset reads the tabs and the swipe flag again. [CN] 页面会被下一个用例复用，所以重置时重新读取 Tab 与滑动开关。
+  @State tabs: CYLTabBarItemAttributes[] = cylSwTabs();
+  @State swipeOn: boolean = (AppStorage.get<string>('cylTestSwDisabled') ?? '') !== '';
 
   aboutToAppear(): void {
     this.counter.onPlay = (selected: boolean): void => {
@@ -154,14 +170,25 @@ struct LiquidGlassSwitchFixture {
             this.built = '';
             this.loginCount = 0;
             this.previous = -9;
+            this.tabs = cylSwTabs();
+            this.swipeOn = (AppStorage.get<string>('cylTestSwDisabled') ?? '') !== '';
             this.generation += 1;
+          })
+      }
+      // [EN] A second row, so that the reset button stays on the display. [CN] 第二行，使重置按钮保持在屏幕内。
+      Row({ space: 8 }) {
+        Button('request')
+          .id('cyl-sw-request')
+          .onClick(() => {
+            cyl_selectTabBarItemWithIdentifier(AppStorage.get<string>('cylTestSwDisabled') ?? '');
           })
       }
       // [EN] Each reset builds a new controller, so no page of an earlier case stays loaded. [CN] 每次重置都会创建新的控制器，前一个用例的页面不会保留。
       ForEach([this.generation], (generation: number) => {
       CYLTabBarController({
         tabBarStyleType: CYLTabBarStyleType.LiquidGlass,
-        tabBarItemsAttributes: CYL_SW_TABS,
+        tabBarItemsAttributes: this.tabs,
+        swipeToSwitchTabEnabled: this.swipeOn,
         plusButton: { title: 'Add', index: 2, identifier: 'cylSwPlus', selectable: true },
         selectedIndex: $selectedIndex,
         // [EN] AppStorage `cylTestSwLogin` ('' = none) names the tab that needs a login; then the user is logged out. [CN] AppStorage `cylTestSwLogin`（'' 表示无）指定需要登录的 Tab；此时用户处于未登录状态。
