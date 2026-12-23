@@ -251,6 +251,8 @@ export struct ParityBatch4Content {
         this.caption(CYLLocalizedString('dragMovesView true without isDragEnabled: no drag begins'))
         CYLAnimatedItemView({
           itemTitle: CYLLocalizedString('Drag: not enabled'), sizesToContent: true, isDragEnabled: false, dragMovesView: true,
+          // [EN] To see by hand whether the pressed color stays while the page scrolls. [CN] 用于手工查看页面滚动时按下颜色是否保留。
+          itemHighlightedBackgroundColor: '#66FF9500',
           onItemDragStart: () => this.onStart(this.nodrag),
           onItemDragMove: () => this.onMove(this.nodrag),
           onItemDragEnd: () => this.onEnd(this.nodrag),
