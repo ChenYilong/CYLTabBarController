@@ -584,7 +584,7 @@ export default function parityBatch3Test() {
       const d = display.getDefaultDisplaySync().densityPixels;
       const size = (id: string): number[] => [(cylRect(id).right - cylRect(id).left) / d, (cylRect(id).bottom - cylRect(id).top) / d];
       const none = size('cyl-pp-c-none');
-      for (const id of ['cyl-pp-c-top', 'cyl-pp-c-hidden']) {
+      for (const id of ['cyl-pp-c-top', 'cyl-pp-c-hidden', 'cyl-pp-c-text']) {
         cylExpectNear(`${id}: as wide as without an accessory`, size(id)[0], none[0], 1);
         cylExpectNear(`${id}: as high as without an accessory`, size(id)[1], none[1], 1);
       }

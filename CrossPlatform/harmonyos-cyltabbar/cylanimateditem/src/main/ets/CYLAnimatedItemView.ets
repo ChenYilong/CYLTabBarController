@@ -2199,7 +2199,8 @@ export struct CYLAnimatedItemView {
    */
   @Builder
   cylCornerIcon() {
-    Stack() {
+    // [EN] A Row, not a Stack: a Stack counts a child that has a `position` in its own size, a Row does not. [CN] 使用 Row 而非 Stack：Stack 会把设置了 `position` 的子组件计入自身尺寸，Row 不会。
+    Row() {
       if (this.cylShowsIcon()) {
         this.cylIcon()
       } else {
@@ -2220,7 +2221,7 @@ export struct CYLAnimatedItemView {
         .alignContent(Alignment.TopEnd)
         .width(this.iconSize)
         .height(this.iconSize)
-        .margin(this.cylBadgeReserve())
+        .position({ start: LengthMetrics.vp(this.cylBadgeReserve()), top: LengthMetrics.vp(this.cylBadgeReserve()) })
         .hitTestBehavior(HitTestMode.None)
         .visibility(this.iconHidden ? Visibility.Hidden : Visibility.Visible)
       }

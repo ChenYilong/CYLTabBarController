@@ -134,6 +134,11 @@ export struct ParityPlacementContent {
         accessoryImage: $r('app.media.home_highlight'), accessoryWidth: 28, accessoryHeight: 28,
         accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
       })
+      // [EN] A text accessory, larger than the icon. [CN] 比图标大的文字附件。
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-c-text', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true,
+        accessoryText: 'New', accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+      })
     }
     Row({ space: 16 }) {
       CYLAnimatedItemView({

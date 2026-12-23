@@ -213,6 +213,8 @@ test('a TopTrailing accessory is centred on the icon corner, outside the icon st
   const corner = part('  cylCornerIcon() {', 'private cylCornerPosition()');
   assert.match(corner, /this\.cylIcon\(\)[\s\S]*this\.cylAccessory\(\)[\s\S]*CYLBadgeView\(\{[\s\S]*\.hitTestBehavior\(HitTestMode\.None\)\s*\.visibility\(this\.iconHidden \? Visibility\.Hidden : Visibility\.Visible\)/);
   assert.match(corner, /\.position\(this\.cylCornerPosition\(\)\)/);
+  assert.match(corner, /^  cylCornerIcon\(\) \{\s*(?:\/\/.*\s*)?Row\(\) \{/, 'a Stack would count the positioned accessory in its size');
+  assert.doesNotMatch(corner, /\.margin\(/, 'the badge layer is positioned, so it takes no room in the Row');
   assert.match(view, /return \{ end: LengthMetrics\.vp\(corner - width \/ 2\), top: LengthMetrics\.vp\(corner - height \/ 2 \+ shift\) \};/);
   assert.match(view, /\.clip\(this\.cylItemGlassDrawn\(\) && this\.cylBadge\.value === null &&\s*!\(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing && this\.cylHasAccessory\(\)\)\)/);
   // [EN] Without an icon it is not dropped: the branch does not need an icon. [CN] 没有图标时不丢弃：该分支不要求有图标。
