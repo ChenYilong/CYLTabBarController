@@ -4,6 +4,7 @@
 import './cyl-ts-import.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 const { CYLAnimatedItemReadout: R } = await import('../src/main/ets/CYLAnimatedItemReadout.ts');
@@ -141,4 +142,27 @@ test('the controller records the calls and the item delivers the kept one after 
   assert.match(view, /stopAnimation\(\): void \{\s*this\.cylReadout\.noteHoldRequest\(false\);/);
   assert.match(view, /showAnimationLastFrame\(\): void \{\s*this\.cylReadout\.noteHoldRequest\(true\);/);
   assert.match(view, /this\.cylAnimationDidChange\(\);\s*\/\/[^\n]*\n\s*const lastFrameAsked[\s\S]*?this\.controller\?\.cylHold\(lastFrameAsked\);/);
+});
+
+test('the seconds left are read from the clock while running, as iOS', () => {
+  const r = new R();
+  let left = 5;
+  r.noteCountdown(1, 5, () => left);
+  assert.equal(r.countdownRemainingSeconds, 5);
+  left = 4;
+  assert.equal(r.countdownRemainingSeconds, 4, 'no second note is needed');
+  for (const bad of [NaN, -1, Infinity]) {
+    left = bad;
+    assert.equal(r.countdownRemainingSeconds, 0);
+  }
+  left = 3;
+  r.noteCountdown(2, 0, () => left);
+  assert.equal(r.countdownRemainingSeconds, 0, 'finished');
+  r.noteCountdown(0, 0);
+  left = 9;
+  assert.equal(r.countdownRemainingSeconds, 0, 'detached');
+});
+
+test('the item hands the readout a reader of its clock', () => {
+  assert.match(view, /noteCountdown\(this\.cylCountdown\.state, this\.cylCountdown\.remainingSeconds,\s*\(\) => this\.cylCountdown\?\.remainingSeconds \?\? 0\);/);
 });

@@ -17,6 +17,7 @@ import parityBatch2Test from './ParityBatch2.test';
 import parityBatch3Test from './ParityBatch3.test';
 import parityBatch4Test from './ParityBatch4.test';
 import parityBatch5Test from './ParityBatch5.test';
+import cylCountdownRoundUpTest from './CYLCountdownRoundUp.test';
 import cylTagListFirstMeasureTest from './CYLTagListFirstMeasure.test';
 
 export default function testsuite() {
@@ -35,10 +36,11 @@ export default function testsuite() {
   cylPlusButtonTitleBadgeAnchorTest();
   cylSkinUserInterfaceStyleTest();
   cylTabSlotWidthsTest();
-  // [EN] Last: these five suites replace the test window's page (testability/pages/Index) with fixture pages; the UI tests above read that page. [CN] 最后运行：这五个套件会把测试窗口的页面（testability/pages/Index）替换为夹具页面；上面的 UI 测试读取的是该页面。
+  // [EN] Last: these six suites replace the test window's page (testability/pages/Index) with fixture pages; the UI tests above read that page. [CN] 最后运行：这六个套件会把测试窗口的页面（testability/pages/Index）替换为夹具页面；上面的 UI 测试读取的是该页面。
   parityBatch2Test();
   parityBatch3Test();
   parityBatch4Test();
   parityBatch5Test();
+  cylCountdownRoundUpTest();
   cylTagListFirstMeasureTest();
 }

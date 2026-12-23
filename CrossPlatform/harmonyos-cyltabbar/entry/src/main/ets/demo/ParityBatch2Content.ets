@@ -5,11 +5,11 @@ import {
 
 /**
  * [EN] HarmonyOS parity batch 2: what a parent reads from `CYLAnimatedItemController`: `animationReady`, `animationFailed`,
- *      `animationRestartCount`, `countdownState` and `countdownRemainingSeconds`. The values are snapshots, so the page polls them every
+ *      `animationRestartCount`, `countdownState` and `countdownRemainingSeconds`. None of them triggers a render, so the page polls them every
  *      300 ms into the labels (ids `cyl-p2-*`); the buttons call `restartAnimation()`, `startCountdown(5)` and `resetCountdown()`.
  *      Shown by pages/ParityBatch2 (`cylScreen parity-batch-2`) and by the ohosTest fixture page; `ParityBatch2.test` drives it with the UI driver.
  * [CN] 鸿蒙对等批次 2：父组件从 `CYLAnimatedItemController` 读取的状态：`animationReady`、`animationFailed`、`animationRestartCount`、
- *      `countdownState`、`countdownRemainingSeconds`。这些值是快照，因此页面每 300 ms 轮询一次并写入标签（id `cyl-p2-*`）；按钮调用
+ *      `countdownState`、`countdownRemainingSeconds`。它们都不会触发渲染，因此页面每 300 ms 轮询一次并写入标签（id `cyl-p2-*`）；按钮调用
  *      `restartAnimation()`、`startCountdown(5)` 与 `resetCountdown()`。由 pages/ParityBatch2（`cylScreen parity-batch-2`）与 ohosTest 的夹具页面显示；`ParityBatch2.test`用 UI 驱动操作它。
  */
 interface CYLP2Row {

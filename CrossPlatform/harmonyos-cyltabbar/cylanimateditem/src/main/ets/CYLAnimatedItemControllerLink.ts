@@ -128,15 +128,7 @@ export class CYLAnimatedItemControllerLink {
     if (this.resume !== undefined && controller.cylResume === this.resume) {
       controller.cylResume = cylControllerNoResume;
     }
-    if (this.startCountdown !== undefined && controller.cylStartCountdown === this.startCountdown) {
-      controller.cylStartCountdown = cylControllerNoStartCountdown;
-    }
-    if (this.resetCountdown !== undefined && controller.cylResetCountdown === this.resetCountdown) {
-      controller.cylResetCountdown = cylControllerNoResetCountdown;
-    }
-    if (this.refreshCountdown !== undefined && controller.cylRefreshCountdown === this.refreshCountdown) {
-      controller.cylRefreshCountdown = cylControllerNoRefreshCountdown;
-    }
+    this.detachCountdown(controller);
     if (ownsReadout) {
       controller.cylReadout.resetAnimation();
       controller.cylReadout.noteCountdown(0, 0);
@@ -149,5 +141,18 @@ export class CYLAnimatedItemControllerLink {
     this.startCountdown = undefined;
     this.resetCountdown = undefined;
     this.refreshCountdown = undefined;
+  }
+
+  /** [EN] The three countdown members of `detach()`. [CN] `detach()` 中的三个倒计时成员。 */
+  private detachCountdown(controller: CYLAnimatedItemControllerTarget): void {
+    if (this.startCountdown !== undefined && controller.cylStartCountdown === this.startCountdown) {
+      controller.cylStartCountdown = cylControllerNoStartCountdown;
+    }
+    if (this.resetCountdown !== undefined && controller.cylResetCountdown === this.resetCountdown) {
+      controller.cylResetCountdown = cylControllerNoResetCountdown;
+    }
+    if (this.refreshCountdown !== undefined && controller.cylRefreshCountdown === this.refreshCountdown) {
+      controller.cylRefreshCountdown = cylControllerNoRefreshCountdown;
+    }
   }
 }

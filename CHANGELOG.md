@@ -79,6 +79,11 @@
     - （4）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemControllerLink.test.mjs`（它用桩控制器测试条目的 link，而不是真实的控制器或视图：`a late teardown of the first item does not detach a second item that attached the same controller`、`the controller the closures were installed on is detached, not the one the item holds at teardown`、`only the members another item replaced are kept, and the readout stays with the owner of the restart closure`）与 `CYLAnimatedItemReadout.test.mjs`（它读取 `CYLAnimatedItemView.ets` 的源码文本，检查 link 的调用位置与 detach 的顺序：`the item installs its closures through the link and detaches through it after the didStop event (the behaviour is in CYLAnimatedItemControllerLink.test.mjs)`），没有模拟器用例断言它。
   - `shouldBeginDrag` 与 `onItemDragEndWithCancel` 是新增的，所以（2）中对已发布用户只有 `isDragEnabled` 的规则变化。
 
+### Changed: HarmonyOS `countdownRemainingSeconds` is read from the clock, as iOS / 变更：鸿蒙 `countdownRemainingSeconds` 与 iOS 一样按时钟读取
+
+- **[EN]** `CYLAnimatedItemController.countdownRemainingSeconds` is computed on each read; before, it was the value stored at the last change, which could be late by a timer tick. The getter is not in the tag 1.101.2. Not run on an emulator yet.
+- **[CN]** `CYLAnimatedItemController.countdownRemainingSeconds` 在每次读取时计算；此前是上一次变化时保存的值，最多滞后一个定时器周期。该 getter 不在标签 1.101.2 中。尚未在模拟器上运行。
+
 ### Changed: HarmonyOS `CYLAnimatedItemView` content insets, accessory size and the badge of a hidden icon, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的内容内边距、附件尺寸与隐藏图标的角标和 iOS 一致
 
 None of these members is in the tag 1.101.2, so released items look as before. Not run on an emulator yet. / 这些成员都不在标签 1.101.2 中，因此已发布的条目外观不变。尚未在模拟器上运行。

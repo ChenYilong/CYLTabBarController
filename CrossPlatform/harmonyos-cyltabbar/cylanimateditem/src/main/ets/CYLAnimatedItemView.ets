@@ -214,13 +214,14 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
   }
 
   /**
-   * [EN] What the attached item reports: a snapshot copied by the item, not a state that renders. Internal: the item writes it, an app
+   * [EN] What the attached item reports: a snapshot copied by the item (only the countdown's seconds left are read from the clock),
+   *      not a state that renders. Internal: the item writes it, an app
    *      reads the five getters below (`animationReady`, `animationFailed`, `animationRestartCount`, `countdownState`,
    *      `countdownRemainingSeconds`) and never touches this field. One controller serves ONE item: two items that share a controller
    *      share this readout and the last writer wins. The item wires the controller once, in `aboutToAppear`; a controller replaced
    *      at runtime (a new `controller` prop) is not wired and keeps its idle readout, as `restartAnimation()` and the other members
    *      already do.
-   * [CN] 所关联条目报告的状态：由条目复制的快照，不是会触发渲染的状态。内部成员：由条目写入，应用只读取下面五个 getter
+   * [CN] 所关联条目报告的状态：由条目复制的快照（只有倒计时的剩余秒数按时钟读取），不是会触发渲染的状态。内部成员：由条目写入，应用只读取下面五个 getter
    *      （`animationReady`、`animationFailed`、`animationRestartCount`、`countdownState`、`countdownRemainingSeconds`），不要访问此字段。
    *      一个控制器只对应一个条目：两个条目共用一个控制器时共用此读数，后写者生效。条目只在 `aboutToAppear` 中关联一次控制器；
    *      运行时替换的控制器（新的 `controller` prop）不会被关联，读数保持待机状态，`restartAnimation()` 等其他成员同样如此。
@@ -1347,7 +1348,9 @@ export struct CYLAnimatedItemView {
     }
     this.cylCountdownState = this.cylCountdown.state;
     this.cylCountdownSeconds = this.cylCountdown.shownSeconds;
-    this.controller?.cylReadout.noteCountdown(this.cylCountdown.state, this.cylCountdown.remainingSeconds);
+    // [EN] The closure lets the controller read the seconds left from the clock at any time. [CN] 该闭包使控制器随时按时钟读取剩余秒数。
+    this.controller?.cylReadout.noteCountdown(this.cylCountdown.state, this.cylCountdown.remainingSeconds,
+      () => this.cylCountdown?.remainingSeconds ?? 0);
     if (this.cylCountdown.state === CYLCountdownRunning) {
       if (this.cylCountdownTimer < 0) {
         this.cylCountdownTimer = setInterval(() => {
