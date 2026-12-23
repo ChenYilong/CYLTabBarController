@@ -180,6 +180,8 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
 - While the bar is reordered, `viewControllers` and `tabBarItemsAttributes` follow the displayed order. Setting those
   tabs again keeps each tab with its own attributes.
 - Give the controller its own `tabOrderStorageKey` before its first appearance.
+- On Android, a bar already on screen that shares the key with the bar just reordered keeps its old order until its own
+  sheet opens; the sheet reads the saved order first.
 - With a nil key only the bar holds the order: a reload, a replacement, setting the tabs again or turning the switch off
   and on, or a page that finishes loading, shows the app's own order until the app sets the saved one.
 - One new tab among the shown ones (a loaded page) takes the place and the attributes of the one it replaces. An app that
@@ -279,6 +281,10 @@ Unverified until VoiceOver is used:
 that the escape gesture reaches the action and how a row is read. Text follows the system size. Right to left and dark
 mode come from the system.
 
+Android: a screen reader reorders with the row's actions "Move up" and "Move down"; the focus stays on the moved tab, and
+the first and last possible place offer only the move that works. A pinned row has neither. A change of the library's
+language (`CYLLocalization.language`) closes the sheet, as a system language change does.
+
 ## Exceptions
 
 Departures from the design reference, accepted by the owner: the sheet covers the tab bar, and the grip is the table's
@@ -342,7 +348,7 @@ explicit identifier. Also open: the texts above.
 |:---|:---|
 | iOS | built, unverified until the simulator steps run |
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
-| Android | order, sheet and long-press card written; accessibility move actions not yet; unverified |
+| Android | order, sheet, long-press card and screen reader move actions written; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
 | HarmonyOS | planned, follow iOS |
 | Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; nothing ran in the simulator or on a device, unverified |

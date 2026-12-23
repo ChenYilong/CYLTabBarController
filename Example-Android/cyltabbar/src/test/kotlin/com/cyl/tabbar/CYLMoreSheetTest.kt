@@ -229,6 +229,47 @@ class CYLMoreSheetTest {
         assertEquals(android.widget.Button::class.java.name, current.createAccessibilityNodeInfo().className)
     }
 
+    private fun actions(controller: CYLTabBarController, row: String): List<String> =
+        find(controller.cyl_moreSheet.layerView!!, row)!!.createAccessibilityNodeInfo().actionList.mapNotNull { it.label?.toString() }
+
+    @Test
+    fun aRowOffersOnlyTheStepsThatMoveIt() {
+        val controller = build()
+        controller.tapMore()
+        assertEquals("pinned", emptyList<String>(), actions(controller, "Tab A, Pinned"))
+        assertEquals("the first movable place", listOf("Move down"), actions(controller, "Tab B"))
+        assertEquals(listOf("Move up", "Move down"), actions(controller, "Tab C"))
+        assertEquals("the last place", listOf("Move up"), actions(controller, "Tab F"))
+    }
+
+    @Test
+    fun aStepMovesTheTabSavesAndKeepsTheFocusOnIt() {
+        shadowOf(activity.getSystemService(android.view.accessibility.AccessibilityManager::class.java)).apply {
+            setEnabled(true)
+            setTouchExplorationEnabled(true)
+        }
+        val controller = build()
+        controller.tapMore()
+        grips(controller)
+        assertTrue(find(controller.cyl_moreSheet.layerView!!, "Tab C")!!.performAccessibilityAction(R.id.cyl_more_sheet_move_down, null))
+        idle()
+        assertEquals("""["Tab A","Tab B","Tab D","Tab C","Tab E","Tab F"]""", preferences.getString(key, null))
+        assertTrue(find(controller.cyl_moreSheet.layerView!!, "Tab C")!!.isAccessibilityFocused)
+    }
+
+    @Test
+    fun aLibraryLanguageChangeClosesTheSheet() {
+        val controller = build()
+        try {
+            controller.tapMore()
+            CYLLocalization.language = "fr"
+            idle()
+            assertFalse(controller.cyl_moreSheet.isShowing)
+        } finally {
+            CYLLocalization.language = null
+        }
+    }
+
     @Test
     fun theSheetIsGivenTheWindowInsets() {
         val controller = build()

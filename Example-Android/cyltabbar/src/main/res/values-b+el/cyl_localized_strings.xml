@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Χειροκίνητα: %1$s</string>
     <string name="cyl_scroll_title_real">Πραγματικό: %1$s</string>
     <string name="cyl_scroll_title_self_test">Αυτοέλεγχος: εκτέλεση όλων των αυτόματων προσομοιώσεων, αναφορά PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Μετακίνηση επάνω</string>
+    <string name="cyl_more_sheet_move_down">Μετακίνηση κάτω</string>
 </resources>

@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">يدوي: %1$s</string>
     <string name="cyl_scroll_title_real">حقيقي: %1$s</string>
     <string name="cyl_scroll_title_self_test">اختبار ذاتي: تشغيل كل المحاكاة التلقائية والإبلاغ عن PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">نقل لأعلى</string>
+    <string name="cyl_more_sheet_move_down">نقل لأسفل</string>
 </resources>

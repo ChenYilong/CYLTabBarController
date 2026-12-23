@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuel: %1$s</string>
     <string name="cyl_scroll_title_real">Gerçek: %1$s</string>
     <string name="cyl_scroll_title_self_test">Otomatik test: tüm otomatik simülasyonları çalıştır, PASS / FAIL bildir</string>
+    <string name="cyl_more_sheet_move_up">Yukarı taşı</string>
+    <string name="cyl_more_sheet_move_down">Aşağı taşı</string>
 </resources>

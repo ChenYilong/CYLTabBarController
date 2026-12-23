@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuel: %1$s</string>
     <string name="cyl_scroll_title_real">Ægte: %1$s</string>
     <string name="cyl_scroll_title_self_test">Selvtest: kør alle automatiske simuleringer, rapportér PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Flyt op</string>
+    <string name="cyl_more_sheet_move_down">Flyt ned</string>
 </resources>

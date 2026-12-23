@@ -58,6 +58,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
     private var observer: LifecycleEventObserver? = null
     private var blocked: List<Blocked> = emptyList()
     private var discarded: (() -> Unit)? = null
+    private var unlisten: (() -> Unit)? = null
 
     /** [EN] What the sheet takes from a view of the window, given back when it is gone. [CN] 面板从窗口中某个视图拿走的东西，面板消失后归还。 */
     private class Blocked(val view: View, val accessibility: Int, val focus: Int?)
@@ -99,6 +100,9 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         }.also { activity.onBackPressedDispatcher.addCallback(activity, it) }
         observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) discard() }
             .also { activity.lifecycle.addObserver(it) }
+        // [EN] The library's own language changed: the texts are stale, as after a system language change.
+        // [CN] 库自身的语言改变：文字已过期，与系统语言改变相同处理。
+        unlisten = CYLLocalization.addLanguageListener { newLayer.post { newLayer.finish() } }
         newLayer.requestFocus()
         return true
     }
@@ -121,6 +125,8 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         back = null
         observer?.let { activity.lifecycle.removeObserver(it) }
         observer = null
+        unlisten?.invoke()
+        unlisten = null
         (current.parent as? ViewGroup)?.removeView(current)
         for (entry in blocked) {
             entry.view.importantForAccessibility = entry.accessibility
@@ -148,6 +154,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         private var order: List<String>? = content.identifiers
         private val entries = content.identifiers?.zip(content.entries)?.toMap()
         private var rows: List<CYLMoreSheetRow> = emptyList()
+        private val rowViews = HashMap<String, View>()
         private var large = false
         private var topInset = 0
         private var ended = false
@@ -293,6 +300,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
 
         private fun reload() {
             list.removeAllViews()
+            rowViews.clear()
             val shown = order
             if (shown == null) {
                 restore.visibility = GONE
@@ -316,7 +324,9 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                     continue
                 }
                 val entry = entries!!.getValue(identifier)
-                list.addView(row(entry, locked = row is CYLMoreSheetRow.Locked, movable = row !is CYLMoreSheetRow.Locked) { finish(chosen = identifier) })
+                val view = row(entry, locked = row is CYLMoreSheetRow.Locked, movable = row !is CYLMoreSheetRow.Locked, identifier) { finish(chosen = identifier) }
+                rowViews[identifier] = view
+                list.addView(view)
             }
         }
 
@@ -330,8 +340,29 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             reload()
         }
 
+        /** [EN] One screen reader step of a row: the action's id and text, and the order after it. [CN] 一行的读屏单步操作：操作的 id、文字与移动后的顺序。 */
+        private class Step(val id: Int, val label: String, val next: List<String>)
+
+        // [EN] "Move up" and "Move down" (docs/More-Sheet.md, "Accessibility"): only the ones that move the row.
+        // [CN] 「上移」与「下移」（docs/More-Sheet.md「Accessibility」）：只提供能移动该行的操作。
+        private fun steps(identifier: String): List<Step> {
+            val shown = order ?: return emptyList()
+            val index = shown.indexOf(identifier)
+            return listOfNotNull(
+                CYLMoreSheetOrder.moveStep(shown, index, -1, content.locked)?.let { Step(R.id.cyl_more_sheet_move_up, string(R.string.cyl_more_sheet_move_up), it) },
+                CYLMoreSheetOrder.moveStep(shown, index, 1, content.locked)?.let { Step(R.id.cyl_more_sheet_move_down, string(R.string.cyl_more_sheet_move_down), it) },
+            )
+        }
+
+        // [EN] The rows are rebuilt: the focus goes to the moved tab's new row. [CN] 各行会重建：焦点移到被移动 Tab 的新行。
+        private fun step(identifier: String, next: List<String>) {
+            change(next)
+            val view = rowViews[identifier] ?: return
+            view.post { view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
+        }
+
         @SuppressLint("ClickableViewAccessibility")
-        private fun row(entry: CYLMoreSheetEntry, locked: Boolean, movable: Boolean, choose: () -> Unit): View = LinearLayout(context).apply {
+        private fun row(entry: CYLMoreSheetEntry, locked: Boolean, movable: Boolean, identifier: String? = null, choose: () -> Unit): View = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(56)
@@ -341,10 +372,18 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             isFocusable = true
             setOnClickListener { choose() }
             isSelected = entry.isCurrent
+            val steps = if (movable && identifier != null) steps(identifier) else emptyList()
             accessibilityDelegate = object : AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     info.className = android.widget.Button::class.java.name
+                    steps.forEach { info.addAction(AccessibilityNodeInfo.AccessibilityAction(it.id, it.label)) }
+                }
+
+                override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                    val step = steps.firstOrNull { it.id == action } ?: return super.performAccessibilityAction(host, action, args)
+                    step(identifier!!, step.next)
+                    return true
                 }
             }
             addView(ImageView(context).apply {

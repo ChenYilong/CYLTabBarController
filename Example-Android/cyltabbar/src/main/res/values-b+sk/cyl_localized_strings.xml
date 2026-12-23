@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Ručne: %1$s</string>
     <string name="cyl_scroll_title_real">Skutočné: %1$s</string>
     <string name="cyl_scroll_title_self_test">Autotest: spustiť všetky automatické simulácie, hlásiť PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Posunúť nahor</string>
+    <string name="cyl_more_sheet_move_down">Posunúť nadol</string>
 </resources>

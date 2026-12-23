@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Ręcznie: %1$s</string>
     <string name="cyl_scroll_title_real">Rzeczywiste: %1$s</string>
     <string name="cyl_scroll_title_self_test">Autotest: uruchom wszystkie automatyczne symulacje, zgłoś PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Przenieś w górę</string>
+    <string name="cyl_more_sheet_move_down">Przenieś w dół</string>
 </resources>

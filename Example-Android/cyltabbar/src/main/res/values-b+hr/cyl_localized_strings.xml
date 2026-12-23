@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Ručno: %1$s</string>
     <string name="cyl_scroll_title_real">Stvarno: %1$s</string>
     <string name="cyl_scroll_title_self_test">Samotest: pokreni sve automatske simulacije, prijavi PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Pomakni gore</string>
+    <string name="cyl_more_sheet_move_down">Pomakni dolje</string>
 </resources>

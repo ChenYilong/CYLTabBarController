@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">수동: %1$s</string>
     <string name="cyl_scroll_title_real">실제: %1$s</string>
     <string name="cyl_scroll_title_self_test">자체 테스트: 모든 자동 시뮬레이션을 실행하고 PASS / FAIL 보고</string>
+    <string name="cyl_more_sheet_move_up">위로 이동</string>
+    <string name="cyl_more_sheet_move_down">아래로 이동</string>
 </resources>

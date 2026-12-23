@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manual: %1$s</string>
     <string name="cyl_scroll_title_real">Real: %1$s</string>
     <string name="cyl_scroll_title_self_test">Autoprueba: ejecutar todas las simulaciones automáticas e informar PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Mover arriba</string>
+    <string name="cyl_more_sheet_move_down">Mover abajo</string>
 </resources>

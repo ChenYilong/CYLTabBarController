@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuaalinen: %1$s</string>
     <string name="cyl_scroll_title_real">Todellinen: %1$s</string>
     <string name="cyl_scroll_title_self_test">Itsetesti: suorita kaikki automaattiset simulaatiot, raportoi PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Siirrä ylös</string>
+    <string name="cyl_more_sheet_move_down">Siirrä alas</string>
 </resources>

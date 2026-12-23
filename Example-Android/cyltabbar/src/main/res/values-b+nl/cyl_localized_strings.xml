@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Handmatig: %1$s</string>
     <string name="cyl_scroll_title_real">Echt: %1$s</string>
     <string name="cyl_scroll_title_self_test">Zelftest: alle automatische simulaties uitvoeren, PASS / FAIL melden</string>
+    <string name="cyl_more_sheet_move_up">Omhoog verplaatsen</string>
+    <string name="cyl_more_sheet_move_down">Omlaag verplaatsen</string>
 </resources>

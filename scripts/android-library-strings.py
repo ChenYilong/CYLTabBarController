@@ -51,6 +51,34 @@ STRINGS = {
     'cyl_scroll_title_real': '实测：%@',
     'cyl_scroll_title_self_test': '自测：依次运行所有自动模拟，报告 PASS / FAIL',
 }
+# [EN] Texts only Android has (iOS gets them from the system): resource name -> {iOS language: text}. Every language of the bundle
+#      needs its own text; a missing or extra one fails, with and without `--check`.
+# [CN] 仅 Android 需要的文字（iOS 由系统提供）：资源名 -> {iOS 语言: 文字}。资源包的每种语言都必须有自己的文字；缺少或多余都会报错，
+#      无论是否带 `--check`。
+ANDROID_ONLY = {
+    'cyl_more_sheet_move_up': {
+        'en': 'Move up', 'ar': 'نقل لأعلى', 'ca': 'Mou amunt', 'cs': 'Přesunout nahoru',
+        'da': 'Flyt op', 'de': 'Nach oben verschieben', 'el': 'Μετακίνηση επάνω', 'es': 'Mover arriba',
+        'fi': 'Siirrä ylös', 'fr': 'Déplacer vers le haut', 'he': 'העברה למעלה', 'hi': 'ऊपर ले जाएँ',
+        'hr': 'Pomakni gore', 'hu': 'Mozgatás felfelé', 'id': 'Pindahkan ke atas', 'it': 'Sposta su',
+        'ja': '上に移動', 'ko': '위로 이동', 'ms': 'Alih ke atas', 'nb': 'Flytt opp',
+        'nl': 'Omhoog verplaatsen', 'pl': 'Przenieś w górę', 'pt-BR': 'Mover para cima', 'ro': 'Mutați în sus',
+        'ru': 'Переместить вверх', 'sk': 'Posunúť nahor', 'sv': 'Flytta upp', 'th': 'ย้ายขึ้น',
+        'tr': 'Yukarı taşı', 'uk': 'Перемістити вгору', 'vi': 'Di chuyển lên', 'zh-Hans': '上移',
+        'zh-Hant': '上移',
+    },
+    'cyl_more_sheet_move_down': {
+        'en': 'Move down', 'ar': 'نقل لأسفل', 'ca': 'Mou avall', 'cs': 'Přesunout dolů',
+        'da': 'Flyt ned', 'de': 'Nach unten verschieben', 'el': 'Μετακίνηση κάτω', 'es': 'Mover abajo',
+        'fi': 'Siirrä alas', 'fr': 'Déplacer vers le bas', 'he': 'העברה למטה', 'hi': 'नीचे ले जाएँ',
+        'hr': 'Pomakni dolje', 'hu': 'Mozgatás lefelé', 'id': 'Pindahkan ke bawah', 'it': 'Sposta giù',
+        'ja': '下に移動', 'ko': '아래로 이동', 'ms': 'Alih ke bawah', 'nb': 'Flytt ned',
+        'nl': 'Omlaag verplaatsen', 'pl': 'Przenieś w dół', 'pt-BR': 'Mover para baixo', 'ro': 'Mutați în jos',
+        'ru': 'Переместить вниз', 'sk': 'Posunúť nadol', 'sv': 'Flytta ned', 'th': 'ย้ายลง',
+        'tr': 'Aşağı taşı', 'uk': 'Перемістити вниз', 'vi': 'Di chuyển xuống', 'zh-Hans': '下移',
+        'zh-Hant': '下移',
+    },
+}
 PAIR = re.compile(r'^"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)";', re.M)
 
 
@@ -71,11 +99,22 @@ def android_text(text):
     return escape(text).replace("'", "\\'").replace('"', '\\"')
 
 
+def languages():
+    return [name[:-len('.lproj')] for name in sorted(os.listdir(BUNDLE)) if name.endswith('.lproj') and not name.startswith('._')]
+
+
+def android_only_errors():
+    wanted = set(languages())
+    for resource, texts in ANDROID_ONLY.items():
+        for language in sorted(wanted - set(texts)):
+            yield f'error: ANDROID_ONLY {resource} has no text for {language}'
+        for language in sorted(set(texts) - wanted):
+            yield f'error: ANDROID_ONLY {resource} has a text for {language}, which the bundle does not have'
+
+
 def files():
-    for name in sorted(os.listdir(BUNDLE)):
-        if not name.endswith('.lproj') or name.startswith('._'):
-            continue
-        language = name[:-len('.lproj')]
+    for language in languages():
+        name = language + '.lproj'
         table = dict(PAIR.findall(open(os.path.join(BUNDLE, name, 'CYLTabBarController.strings'), encoding='utf-8').read()))
         for res_root, file_name, wanted in ((RES, FILE, lambda r: r not in BADGE_KEYS), (RES_BADGE, FILE_BADGE, lambda r: r in BADGE_KEYS)):
             lines = ['<?xml version="1.0" encoding="utf-8"?>',
@@ -85,6 +124,9 @@ def files():
             for resource, key in STRINGS.items():
                 if wanted(resource):
                     lines.append('    <string name="%s">%s</string>' % (resource, android_text(table.get(key, key))))
+            for resource, texts in ANDROID_ONLY.items():
+                if wanted(resource):
+                    lines.append('    <string name="%s">%s</string>' % (resource, android_text(texts[language])))
             lines += ['</resources>', '']
             yield os.path.join(res_root, folder(language), file_name), '\n'.join(lines)
 
@@ -104,6 +146,10 @@ def keys_file():
 
 
 def main():
+    errors = list(android_only_errors())
+    if errors:
+        print('\n'.join(errors))
+        return 1
     stale = []
     for path, text in list(files()) + [keys_file()]:
         current = open(path, encoding='utf-8').read() if os.path.exists(path) else None

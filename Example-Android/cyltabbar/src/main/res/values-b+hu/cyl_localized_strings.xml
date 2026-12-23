@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Kézi: %1$s</string>
     <string name="cyl_scroll_title_real">Valós: %1$s</string>
     <string name="cyl_scroll_title_self_test">Önteszt: az összes automatikus szimuláció futtatása, PASS / FAIL jelentése</string>
+    <string name="cyl_more_sheet_move_up">Mozgatás felfelé</string>
+    <string name="cyl_more_sheet_move_down">Mozgatás lefelé</string>
 </resources>

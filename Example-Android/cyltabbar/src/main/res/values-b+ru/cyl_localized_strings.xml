@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Вручную: %1$s</string>
     <string name="cyl_scroll_title_real">Реально: %1$s</string>
     <string name="cyl_scroll_title_self_test">Самопроверка: запустить все автоматические симуляции, сообщить PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Переместить вверх</string>
+    <string name="cyl_more_sheet_move_down">Переместить вниз</string>
 </resources>

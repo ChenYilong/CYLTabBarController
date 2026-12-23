@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">ידני: %1$s</string>
     <string name="cyl_scroll_title_real">אמיתי: %1$s</string>
     <string name="cyl_scroll_title_self_test">בדיקה עצמית: הרצת כל ההדמיות האוטומטיות ודיווח PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">העברה למעלה</string>
+    <string name="cyl_more_sheet_move_down">העברה למטה</string>
 </resources>

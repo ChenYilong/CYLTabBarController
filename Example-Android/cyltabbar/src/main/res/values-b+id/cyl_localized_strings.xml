@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manual: %1$s</string>
     <string name="cyl_scroll_title_real">Nyata: %1$s</string>
     <string name="cyl_scroll_title_self_test">Uji mandiri: jalankan semua simulasi otomatis, laporkan PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Pindahkan ke atas</string>
+    <string name="cyl_more_sheet_move_down">Pindahkan ke bawah</string>
 </resources>

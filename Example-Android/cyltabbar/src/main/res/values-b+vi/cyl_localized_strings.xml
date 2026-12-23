@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Thủ công: %1$s</string>
     <string name="cyl_scroll_title_real">Thực tế: %1$s</string>
     <string name="cyl_scroll_title_self_test">Tự kiểm tra: chạy mọi mô phỏng tự động, báo cáo PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Di chuyển lên</string>
+    <string name="cyl_more_sheet_move_down">Di chuyển xuống</string>
 </resources>

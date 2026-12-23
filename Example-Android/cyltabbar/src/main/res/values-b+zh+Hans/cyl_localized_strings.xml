@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">手动：%1$s</string>
     <string name="cyl_scroll_title_real">实测：%1$s</string>
     <string name="cyl_scroll_title_self_test">自测：依次运行所有自动模拟，报告 PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">上移</string>
+    <string name="cyl_more_sheet_move_down">下移</string>
 </resources>

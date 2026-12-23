@@ -23,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manual: %1$s</string>
     <string name="cyl_scroll_title_real">Real: %1$s</string>
     <string name="cyl_scroll_title_self_test">Autoprova: executa totes les simulacions automàtiques i informa PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Mou amunt</string>
+    <string name="cyl_more_sheet_move_down">Mou avall</string>
 </resources>
