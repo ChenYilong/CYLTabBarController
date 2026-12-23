@@ -179,9 +179,12 @@ export struct CYLRiveIcon {
       if (player !== undefined) {
         const held: number | undefined = this.pendingHold;
         player.loops = this.loops;
-        this.cylUpdate();
         if (held !== undefined) {
+          this.pendingHold = undefined;
+          this.wasSelected = this.selected;
           this.cylHold(held);
+        } else {
+          this.cylUpdate();
         }
       }
     };

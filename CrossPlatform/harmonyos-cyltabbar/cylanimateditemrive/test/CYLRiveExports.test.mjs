@@ -53,3 +53,8 @@ test('a Rive icon rests on a stop and on a last frame, as iOS, and takes a hold 
   assert.match(icon, /player\.stopAtProgress\(progress\);/);
   assert.match(read('../src/main/ets/CYLRiveAnimationBuilder.ets'), /registerHold: \(hold: \(progress: number\) => void\) => context\.setHoldHandler\?\.\(hold\),/);
 });
+
+test('a hold asked before the player was ready rests the icon without playing it first', () => {
+  const icon = readFileSync(new URL('../src/main/ets/CYLRiveIcon.ets', import.meta.url), 'utf8');
+  assert.match(icon, /if \(held !== undefined\) \{\s*this\.pendingHold = undefined;\s*this\.wasSelected = this\.selected;\s*this\.cylHold\(held\);\s*\} else \{\s*this\.cylUpdate\(\);\s*\}/);
+});

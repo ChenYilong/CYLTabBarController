@@ -457,6 +457,12 @@ export struct CYLTabBarController {
    */
   @Prop userInterfaceStyle: string = '';
   @State private replayTokens: number[] = [];
+  /**
+   * [EN] The tab selected at launch shows the last frame of its animation instead of playing it (iOS #389); -1 after the first
+   *      selection change. A re-tap still plays. Not run on an emulator yet.
+   * [CN] 启动时选中的 Tab 显示动画最后一帧而不播放（iOS #389）；第一次切换选中后为 -1。再次点击仍会播放。尚未在模拟器上运行。
+   */
+  @State private cylLaunchIndex: number = -1;
   imageSize: number = 26;
   /**
    * [EN] -[CYLTabBarController cyl_loginRequiredTabBarItemIdentifiers] (issue #19): tabs that need a login. While
@@ -633,6 +639,7 @@ export struct CYLTabBarController {
     // [CN] 安装了 x86_64 调试引擎包的 HAP：Rive 也能在 x86_64 模拟器上播放。
     CYLAnimatedItemEngines.loadX86_64DebugEngines(this.getUIContext().getHostContext());
     this.loaded = [this.selectedIndex];
+    this.cylLaunchIndex = this.selectedIndex;
     this.cylGIFPlayback.loops = this.tabBarItemAnimationLoops;
     this.cylLoadGIFImages();
     while (this.badges.length < this.tabBarItemsAttributes.length) {
@@ -1017,6 +1024,7 @@ export struct CYLTabBarController {
 
   /** [EN] A tab change from code is an interruption too (issue #13). [CN] 代码切换 Tab 也视为意外情况。 */
   cylOnSelectedIndexChange(): void {
+    this.cylLaunchIndex = -1;
     this.cylGlassMoveLens();
     this.cylRestoreFromScroll();
   }
@@ -1847,6 +1855,13 @@ export struct CYLTabBarController {
         replayToken: context.restartToken,
         loops: context.loops,
         registerReplay: (replay: () => void) => context.setRestartHandler(replay),
+        // [EN] The launch tab rests instead of playing: Rive has no progress to show a last frame with (iOS #389).
+        // [CN] 启动 Tab 静止而不播放：Rive 没有可用于显示最后一帧的进度（iOS #389）。
+        registerHold: (hold: (progress: number) => void) => {
+          if (this.cylLaunchIndex === index) {
+            hold(1);
+          }
+        },
         onLoaded: () => context.onLoaded(),
         onEnded: () => context.onEnded(),
         onLoadError: (_message: string) => {
@@ -1937,6 +1952,7 @@ export struct CYLTabBarController {
               animationUrl: this.cylTabAnimationPath(index),
               iconSize: this.cylTabAnimationSize(index),
               isItemSelected: this.selectedIndex === index,
+              showsLastFrameWhenSelected: this.cylLaunchIndex === index,
               animationTint: this.cylTabTintOption(this.cylTabAnimationPath(index), CYLTabBarAnimationOptionTint),
               animationDarkTint: this.cylTabTintOption(this.cylTabAnimationPath(index), CYLTabBarAnimationOptionDarkTint),
               iconColor: this.cylTabItemIconColor(index, false),
@@ -1956,6 +1972,7 @@ export struct CYLTabBarController {
             animationUrl: this.cylTabAnimationPath(index),
             iconSize: this.cylTabAnimationSize(index),
             isItemSelected: this.selectedIndex === index,
+            showsLastFrameWhenSelected: this.cylLaunchIndex === index,
             animationTint: this.cylTabTintOption(this.cylTabAnimationPath(index), CYLTabBarAnimationOptionTint),
             animationDarkTint: this.cylTabTintOption(this.cylTabAnimationPath(index), CYLTabBarAnimationOptionDarkTint),
             iconColor: this.cylTabItemIconColor(index, false),
