@@ -1040,7 +1040,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
     ///      must not answer nil meanwhile (`CYLTabHandOverTests`).
     /// [CN] 库「更多」在设置、重新设置和重排 Tab 时交给 UIKit 一个较短的列表：期间 `viewControllers` 不能返回 nil
     ///      （见 `CYLTabHandOverTests`）。
-    func testUIKitNeverReadsAnEmptyListWhileItTakesTheLibraryMore() throws {
+    func testViewControllersIsNotNilWhileUIKitTakesTheLibraryMore() throws {
         let controller = try XCTUnwrap(makeController(tabCount: 8, requestedIndex: nil, symmetric: true,
                                                       recordingReads: true) as? CYLTabListReads)
         XCTAssertNotNil(controller.cylLibraryMore)
@@ -1057,6 +1057,33 @@ final class CYLPlusSymmetryTests: XCTestCase {
         controller.resetTabOrder()
         XCTAssertNotEqual(controller.viewControllers, saved, "the reset reorders")
         XCTAssertFalse(controller.reads?.contains { $0 == nil } ?? true, "reorder")
+    }
+
+    /// [EN] A new assignment on screen keeps the library "More": the same items, the selection, also of a folded tab, and the
+    ///      first page on screen when it stays selected.
+    /// [CN] 显示中重新赋值保留库「更多」：item 数量与选中项（含被折叠的 Tab）不变，第一个页面仍选中时保持显示。
+    func testANewAssignmentKeepsTheLibraryMore() throws {
+        for index in [0, 1, 7] {
+            let controller = makeController(tabCount: 8, requestedIndex: nil, symmetric: true)
+            let window = show(controller)
+            defer { window.isHidden = true }
+            XCTAssertNotNil(controller.cylLibraryMore)
+            let pages = (controller.viewControllers ?? []).filter { !$0.cyl_isPlaceholder }
+            controller.selectedViewController = pages[index]
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            let items = controller.tabBar.items?.count
+            let selectedIndex = controller.selectedIndex
+            controller.viewControllers = pages
+            window.layoutIfNeeded()
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            XCTAssertNotNil(controller.cylLibraryMore, "tab \(index)")
+            XCTAssertEqual(controller.tabBar.items?.count, items, "tab \(index)")
+            XCTAssertEqual(controller.selectedIndex, selectedIndex, "tab \(index)")
+            XCTAssertTrue(controller.selectedViewController === pages[index], "tab \(index)")
+            if index == 0 {
+                XCTAssertNotNil(pages[0].viewIfLoaded?.window, "tab \(index)")
+            }
+        }
     }
 
     private func shownController() -> (CYLTabBarController, UIWindow) {
