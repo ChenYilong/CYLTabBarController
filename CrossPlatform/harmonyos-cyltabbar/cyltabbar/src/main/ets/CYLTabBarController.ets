@@ -164,7 +164,8 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      surviving controller with `drawsPagesUnderTabBar` true that reported most recently (its latest report, even one that wrote nothing), or 0 when none is left; a value another controller has put there since is left alone. A
  *      controller reports 0 before its bar has been laid out; with `drawsPagesUnderTabBar` true such a report, like a hidden bar, registers an owner with the value 0. A default-mode controller
  *      creates the key with 0 when it is absent and never overwrites a value another controller put there.
- *      Padding: with one tab bar controller a host may pad the end of its content with this key (@StorageProp). With several controllers, pad from the
+ *      Padding: with `drawsPagesUnderTabBar` true the host has to pad the end of its content; without that padding the last row stays under the bar. With one tab
+ *      bar controller it can take the number from this key (@StorageProp). With several controllers, pad from the
  *      `onBottomOverlayInsetChange` of your own controller, which carries only that controller's value, not from the shared key.
  *      A controller that has gone away reports nothing, writes nothing and does not register again (a flag read in the report, pinned by a source guard and a
  *      node model, without a device case). Without a test: rotation (the landscape case only logs without display rotation), a start with a hidden bar, and the keyboard
@@ -178,7 +179,7 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      （路由栈）：滚动、恢复 TabBar、键盘与属性变化都会使它报告。键中值所属的控制器消失或切换到默认模式时，键取仍存活的、开启 `drawsPagesUnderTabBar` 的控制器中最近一次报告者（按其最后一次报告，即使那次没有写入任何内容）
  *      的值，没有则为 0；此后被其他控制器写入的值保持不变。控制器在 TabBar 布局之前报告 0；`drawsPagesUnderTabBar` 为 true 时，这样的报告与 TabBar 隐藏一样，以值 0 登记拥有者。默认模式的控制器在键不存在时
  *      以 0 创建它，从不覆盖其他控制器写入的值。
- *      设置内边距：只有一个 TabBar 控制器时，宿主可以用此键（@StorageProp）设置内容末尾的内边距。有多个控制器时，请用自己控制器的 `onBottomOverlayInsetChange`
+ *      设置内边距：`drawsPagesUnderTabBar` 为 true 时，宿主必须设置内容末尾的内边距；不设置时最后一行会留在 TabBar 下面。只有一个 TabBar 控制器时，可以用此键（@StorageProp）的数值。有多个控制器时，请用自己控制器的 `onBottomOverlayInsetChange`
  *      （它只携带该控制器自己的值），而不是共享的键。
  *      已消失的控制器不再报告、不再写入、不再登记（在报告中读取的一个标志，由源码守卫与 node 模型钉住，没有设备用例）。没有测试的情形：旋转（没有显示旋转时横屏用例只记录
  *      日志）、TabBar 隐藏时启动，以及页面内边距与报告内边距的键盘因子。
@@ -434,21 +435,22 @@ export struct CYLTabBarController {
    * [EN] `drawsPagesUnderTabBar`: whether the pages of the FlatDesign and Liquid Glass styles are full height under the bar,
    *      so the content scrolls behind the glass. false (default): every page ends at the bar's top edge (its bottom keeps the bar's height free; for the
    *      minimized Liquid Glass ball, the ball's height), so the bar never covers the last row of a long page (a raised plus button rises over the content) and the host needs no code. true: the pages reach under
-   *      the bar, to the bottom of the screen (the Liquid Glass bar's container then expands into the bottom safe area; its capsule stays where it is; with the bar hidden the page ends at the bottom safe area again, as in FlatDesign), and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
-   *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
+   *      the bar, to the bottom of the screen (the Liquid Glass bar's container then expands into the bottom safe area; its capsule stays where it is; with the bar hidden the page ends at the bottom safe area again, as in FlatDesign), and the host has to pad the end of its scrollable content itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
+   *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List); without that padding the last row stays under the bar. The Default and System pages end above the bar in both
    *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has a switch that makes these pages end above the bar.
-   *      With true, a Liquid Glass capsule without barTintColor is clearer in light mode (#C7FAFAFC instead of #DBFAFAFC; dark mode is unchanged), and the minimized ball takes the touch that starts on it: a click on it does not reach the page row under it and a swipe that starts on it does not scroll the page. Everything outside the ball reaches the pages.
    *      On Android the pages run behind the bar and the page pads its
    *      scroll content by the bar height; on iOS FlatDesign the scroll content is padded by the bar height (additionalSafeAreaInsets). true lets the pages run behind the bar here
    *      too and the host pads with the reported inset.
+   *      With true, a Liquid Glass capsule without barTintColor is clearer in light mode (#C7FAFAFC instead of #DBFAFAFC; dark mode is unchanged), and the minimized ball takes the touch that starts on it: a click on it does not reach the page row under it and a swipe that starts on it does not scroll the page. Everything outside the ball reaches the pages.
    * [CN] `drawsPagesUnderTabBar`：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
    *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），TabBar 不会遮住长页面的最后一行（凸起的加号按钮盖在内容之上），宿主无需任何代码。
-   *      true：页面延伸到 TabBar 下方直到屏幕底部（此时液态玻璃的 TabBar 容器扩展到底部安全区，胶囊位置不变；TabBar 隐藏时页面与 FlatDesign 一样重新止于底部安全区之上），宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
-   *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
+   *      true：页面延伸到 TabBar 下方直到屏幕底部（此时液态玻璃的 TabBar 容器扩展到底部安全区，胶囊位置不变；TabBar 隐藏时页面与 FlatDesign 一样重新止于底部安全区之上），宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾设置内边距
+   *      （例如 List 的 `contentEndOffset(16 + inset)`），这是必须的：不设置时最后一行会留在 TabBar 下面。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
    *      两个平台库都没有让这些页面止于 TabBar 之上的开关。
-   *      为 true 时，没有设置 barTintColor 的液态玻璃胶囊在浅色模式下更清透（#C7FAFAFC，而不是 #DBFAFAFC；深色模式不变），缩小成球的 TabBar 接收从球上开始的触摸：点击球不会点到其下的页面行，从球上开始的滑动不会滚动页面；球之外的触摸仍传给页面。在 Android 上页面延伸到 TabBar 之后，
+   *      在 Android 上页面延伸到 TabBar 之后，
    *      由页面自己按 TabBar 的高度设置滚动内容的内边距；在 iOS FlatDesign 上滚动内容按 TabBar 的高度设置内边距（additionalSafeAreaInsets）。true 让页面在这里也延伸到 TabBar 之后，
    *      宿主用报告的内边距设置内边距。
+   *      为 true 时，没有设置 barTintColor 的液态玻璃胶囊在浅色模式下更清透（#C7FAFAFC，而不是 #DBFAFAFC；深色模式不变），缩小成球的 TabBar 接收从球上开始的触摸：点击球不会点到其下的页面行，从球上开始的滑动不会滚动页面；球之外的触摸仍传给页面。
    */
   @Prop @Watch('cylReportBottomOverlayInset') drawsPagesUnderTabBar: boolean = false;
   /**
