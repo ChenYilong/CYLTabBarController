@@ -1,0 +1,414 @@
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
+import { CYLAnimatedItemAlignment, CYLAnimatedItemAxis, CYLAnimatedItemView } from 'cyl-animated-item';
+import { componentUtils } from '@kit.ArkUI';
+
+/** [EN] A `$rect` of the component tree, in px. [CN] 组件树中的 `$rect`（px）。 */
+interface CYLP3Rect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  container?: CYLP3Rect;
+}
+
+/** [EN] The rect of the first Text of `node` (getFilteredInspectorTree) that shows `content`. [CN] `node` 中第一个显示 `content` 的 Text 的矩形。 */
+function cylP3TextRect(node: Object, content: string, parent?: Object): CYLP3Rect | undefined {
+  const record = node as Record<string, Object>;
+  const attrs = (record['$attrs'] ?? record) as Record<string, Object>;
+  if (record['$type'] === 'Text' && attrs['content'] === content) {
+    const rect: CYLP3Rect = cylP3Rect(record);
+    if (parent !== undefined) {
+      rect.container = cylP3Rect(parent as Record<string, Object>);
+    }
+    return rect;
+  }
+  const children = (record['$children'] ?? []) as Object[];
+  for (const child of children) {
+    const found = cylP3TextRect(child, content, node);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return undefined;
+}
+
+/** [EN] The `$rect` of a node of the component tree, in px. [CN] 组件树节点的 `$rect`（px）。 */
+function cylP3Rect(record: Record<string, Object>): CYLP3Rect {
+  const n: number[] = ((record['$rect'] as string).match(/-?[0-9]+(\.[0-9]+)?/g) ?? []).map((value: string) => Number(value));
+  return { left: n[0], top: n[1], right: n[2], bottom: n[3] };
+}
+
+/** [EN] The values the page gives its items; `cyl-p3-props` shows them so the test computes its expectations from them. [CN] 页面传给各条目的值；`cyl-p3-props` 显示它们，测试据此计算期望值。 */
+const CYL_P3_ITEM_WIDTH: number = 260;
+const CYL_P3_INSET_TOP: number = 40;
+const CYL_P3_INSET_BOTTOM: number = 20;
+const CYL_P3_INSET_LEFT: number = 8;
+const CYL_P3_INSET_RIGHT: number = 12;
+const CYL_P3_ACCESSORY_WIDTH: number = 80;
+const CYL_P3_ACCESSORY_HEIGHT: number = 60;
+const CYL_P3_ACCESSORY_SMALL: number = 28;
+const CYL_P3_SIDE_TOP: number = 40;
+const CYL_P3_SIDE_LEFT: number = 20;
+
+/** [EN] One label row: the label text, the value and the id of the value text. [CN] 一个标签行：标签文字、值与值文本的 id。 */
+interface CYLP3Row {
+  label: string;
+  value: string;
+  id: string;
+}
+
+/**
+ * [EN] HarmonyOS parity batch 3: the layout props of `CYLAnimatedItemView`: `alignment` (Center / Leading), `contentInsetTop /
+ *      Bottom / Left / Right`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
+ *      (the button "Measure", also run once after 1 s) and writes values into labels (ids `cyl-p3-*`): a title's distance from the
+ *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
+ *      during and after the drag. A host `Text` (`cyl-p3-icon-host`) is stacked at the icon rect of the `iconHidden` item. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) presses Measure, reads the labels and the bounds of components and drags items.
+ *      The labels with the ids `cyl-p3-*` (the value rows and `cyl-p3-props`, not the host view) carry machine-readable English text on purpose (the ohosTest parses it). They are not marked `accessibilityLevel('no')`: on the emulator the UI driver reads a label marked that way as empty text.
+ * [CN] 鸿蒙对等批次 3：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
+ *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把值写入标签
+ *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。一个宿主 `Text`（`cyl-p3-icon-host`）叠放在 `iconHidden` 条目的图标矩形处。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的夹具页面显示；
+ *      `ParityBatch3.test`（ohosTest）点 Measure，读取这些标签与组件边界并拖动条目。
+ *      id 为 `cyl-p3-*`（数值行与 `cyl-p3-props`，不含宿主视图）的标签有意携带可由机器解析的英文文字（ohosTest 会解析它）。它们没有标记 `accessibilityLevel('no')`：在模拟器上，UI 驱动把这样标记的标签读成空文字。
+ */
+@Component
+export struct ParityBatch3Content {
+  @State centerLeft: string = '?';
+  @State leadingLeft: string = '?';
+  @State sideSizes: string = '?';
+  @State insetW: string = '?';
+  @State insetH: string = '?';
+  @State plainW: string = '?';
+  @State plainH: string = '?';
+  @State accW: string = '?';
+  @State accH: string = '?';
+  @State accSmallW: string = '?';
+  @State accSmallH: string = '?';
+  @State accDefaultW: string = '?';
+  @State accDefaultH: string = '?';
+  @State edgeGaps: string = '?';
+  @State stillDx: string = '?';
+  @State stillShift: string = '?';
+  @State hiddenW: string = '?';
+  @State hiddenH: string = '?';
+  @State shownW: string = '?';
+  @State shownH: string = '?';
+  @State dragDx: string = '?';
+  @State dragShift: string = '?';
+  @State dragAfter: string = '?';
+  @State dragCount: string = '0';
+  @State stillBase: string = '?';
+  @State accImages: string = '?';
+  @State edgesSize: string = '?';
+  @State centerGaps: string = '?';
+  @State hostX: number = 0;
+  @State hostY: number = 0;
+  @State hostW: number = 0;
+  @State hostH: number = 0;
+  @State hostClicks: number = 0;
+  @State vCenterTitle: string = '?';
+  @State vLeadingTitle: string = '?';
+  private dragCountValue: number = 0;
+  private dragMaxShift: number = 0;
+  private dragBaseLeft: number = 0;
+  private stillMaxShift: number = 0;
+  private stillBaseLeft: number = 0;
+  private timers: number[] = [];
+
+  aboutToAppear(): void {
+    this.timers.push(setTimeout(() => this.measure(), 1000));
+  }
+
+  /**
+   * [EN] Clears the timers this page started (the first measure and the reads after a drag end), so none runs after the page is gone.
+   * [CN] 清除本页启动的定时器（首次测量与拖动结束后的读取），页面销毁后没有定时器再运行。
+   */
+  aboutToDisappear(): void {
+    for (const timer of this.timers) {
+      clearTimeout(timer);
+    }
+    this.timers = [];
+  }
+
+  private px(value: number): string {
+    return `${Math.round(value)}`;
+  }
+
+  /** [EN] The item `id`'s rectangle in px (window offset and size). [CN] 条目 `id` 的矩形（px，窗口偏移与尺寸）。 */
+  private rectOf(id: string): componentUtils.ComponentInfo {
+    try {
+      return this.getUIContext().getComponentUtils().getRectangleById(id);
+    } catch (error) {
+      console.error(`[ParityBatch3Content] no rectangle of ${id}: ${error}`);
+      throw error as Error;
+    }
+  }
+
+  /**
+   * [EN] The left edge (px) of the title `content` in the component tree, which includes the item's translate; NaN when the title is not in the tree
+   *      (so a failed lookup shows as NaN in a label and fails a comparison, and never reads as "did not move").
+   * [CN] 组件树中标题 `content` 的左边缘（px），包含条目的位移；标题不在树中时为 NaN（查找失败在标签中显示为 NaN 并使比较失败，不会被当作“没有移动”）。
+   */
+  private dragTitleLeft(content: string = 'Drag me'): number {
+    const title = cylP3TextRect(JSON.parse(this.getUIContext().getFilteredInspectorTree(['content'])) as Object, CYLLocalizedString(content));
+    return title === undefined ? Number.NaN : title.left;
+  }
+
+  /**
+   * [EN] The gaps (px) from the left, right, top and bottom edges of the parent node of the title `content` (looked up in `tree`; for the title-only item of this page, the item's root Flex) to that title: "l / r / t / b", or 'missing'.
+   * [CN] 标题 `content`（在 `tree` 中查找）的父节点（本页仅有标题的条目中，即条目的根 Flex）的左、右、上、下边缘到该标题的间距（px）：“l / r / t / b”，找不到时为 'missing'。
+   */
+  private gapsOf(tree: Object, content: string): string {
+    const title = cylP3TextRect(tree, CYLLocalizedString(content));
+    const item = title?.container;
+    // [EN] The title's parent is the item's root Flex (its frame is the item's, padding included): both rects come from the same tree, so the scroll offset cancels out. [CN] 标题的父节点是条目的根 Flex（其框架就是条目的，含内边距）：两个矩形来自同一棵树，滚动偏移相互抵消。
+    return title === undefined || item === undefined ? 'missing' : [
+      title.left - item.left,
+      item.right - title.right,
+      title.top - item.top,
+      item.bottom - title.bottom
+    ].map((gap: number) => this.px(gap)).join(' / ');
+  }
+
+  /**
+   * [EN] "title left in the item / title width / item width" (px) of the title `content` of the item `id`, or 'missing'.
+   * [CN] 条目 `id` 的标题 `content`：“标题在条目内的左位置 / 标题宽度 / 条目宽度”（px），找不到时为 'missing'。
+   */
+  private titleBox(tree: Object, content: string, id: string): string {
+    const title = cylP3TextRect(tree, CYLLocalizedString(content));
+    const item = this.rectOf(id);
+    return title === undefined ? 'missing'
+      : `${this.px(title.left - item.windowOffset.x)} / ${this.px(title.right - title.left)} / ${this.px(item.size.width)}`;
+  }
+
+  /** [EN] Writes the measurements into the labels. [CN] 把测量值写入标签。 */
+  private measure(): void {
+    const tree = JSON.parse(this.getUIContext().getFilteredInspectorTree(['content'])) as Object;
+    const centerTitle = cylP3TextRect(tree, CYLLocalizedString('Centered'));
+    const leadingTitle = cylP3TextRect(tree, CYLLocalizedString('Leading'));
+    const centerItem = this.rectOf('cyl-p3-center');
+    const leadingItem = this.rectOf('cyl-p3-leading');
+    this.centerLeft = centerTitle === undefined ? 'missing' : this.px(centerTitle.left - centerItem.windowOffset.x);
+    this.leadingLeft = leadingTitle === undefined ? 'missing' : this.px(leadingTitle.left - leadingItem.windowOffset.x);
+    // [EN] "left gap / right gap" (px) of the Center title inside its item. [CN] 居中标题在其条目内的“左间距 / 右间距”（px）。
+    this.centerGaps = centerTitle === undefined ? 'missing'
+      : `${this.px(centerTitle.left - centerItem.windowOffset.x)} / ${this.px(centerItem.windowOffset.x + centerItem.size.width - centerTitle.right)}`;
+    this.vCenterTitle = this.titleBox(tree, 'VCenter', 'cyl-p3-vcenter');
+    this.vLeadingTitle = this.titleBox(tree, 'VLeading', 'cyl-p3-vleading');
+    this.edgeGaps = this.gapsOf(tree, 'Edges');
+    this.edgesSize = `${this.px(this.rectOf('cyl-p3-edges').size.width)} / ${this.px(this.rectOf('cyl-p3-edges').size.height)}`;
+    // [EN] The size (px) of each one-sided inset item, then of its reference without insets (same title): "w h ; w h ; ...", 8 pairs. [CN] 每个单边内边距条目的尺寸（px），然后是同标题、无内边距的参照条目的尺寸：“w h ; w h ; ...”，共 8 对。
+    this.sideSizes = ['top', 'bottom', 'left', 'right', 'ref-top', 'ref-bottom', 'ref-left', 'ref-right']
+      .map((name: string) => `${this.px(this.rectOf('cyl-p3-side-' + name).size.width)} ${this.px(this.rectOf('cyl-p3-side-' + name).size.height)}`).join(' ; ');
+    this.insetW = this.px(this.rectOf('cyl-p3-inset').size.width);
+    this.insetH = this.px(this.rectOf('cyl-p3-inset').size.height);
+    this.plainW = this.px(this.rectOf('cyl-p3-plain').size.width);
+    this.plainH = this.px(this.rectOf('cyl-p3-plain').size.height);
+    this.accW = this.px(this.rectOf('cyl-p3-accessory').size.width);
+    this.accH = this.px(this.rectOf('cyl-p3-accessory').size.height);
+    this.accSmallW = this.px(this.rectOf('cyl-p3-accessory-small').size.width);
+    this.accSmallH = this.px(this.rectOf('cyl-p3-accessory-small').size.height);
+    this.accDefaultW = this.px(this.rectOf('cyl-p3-accessory-default').size.width);
+    this.accDefaultH = this.px(this.rectOf('cyl-p3-accessory-default').size.height);
+    // [EN] The sizes (px) of the accessory images and of the default accessory box: "w h ; w h ; w h ; w h" (80 x 60, small, default, default box); the UI driver only finds components that are on screen, the layout rectangle does not depend on that. [CN] 附件图片与默认附件框的尺寸（px）：“w h ; w h ; w h ; w h”（80 x 60、小、默认、默认框）；UI 驱动只能找到屏幕上的组件，而布局矩形与此无关。
+    this.accImages = ['cyl-p3-accessory-accessory-image', 'cyl-p3-accessory-small-accessory-image', 'cyl-p3-accessory-default-accessory-image', 'cyl-p3-accessory-default-accessory']
+      .map((id: string) => `${this.px(this.rectOf(id).size.width)} ${this.px(this.rectOf(id).size.height)}`).join(' ; ');
+    this.hiddenW = this.px(this.rectOf('cyl-p3-icon-hidden').size.width);
+    this.hiddenH = this.px(this.rectOf('cyl-p3-icon-hidden').size.height);
+    this.shownW = this.px(this.rectOf('cyl-p3-icon-shown').size.width);
+    this.shownH = this.px(this.rectOf('cyl-p3-icon-shown').size.height);
+    // [EN] The host view `cyl-p3-icon-host` is placed at the rect (vp, relative to its item) of the iconHidden item's icon group `cyl-p3-icon-hidden-icon`, which keeps its layout while hidden. [CN] 宿主视图 `cyl-p3-icon-host` 放在 iconHidden 条目的图标组 `cyl-p3-icon-hidden-icon` 的矩形处（vp，相对其条目）；图标组隐藏时仍保留布局。
+    const hiddenItem = this.rectOf('cyl-p3-icon-hidden');
+    const hiddenIcon = this.rectOf('cyl-p3-icon-hidden-icon');
+    const ui = this.getUIContext();
+    this.hostX = ui.px2vp(hiddenIcon.windowOffset.x - hiddenItem.windowOffset.x);
+    this.hostY = ui.px2vp(hiddenIcon.windowOffset.y - hiddenItem.windowOffset.y);
+    this.hostW = ui.px2vp(hiddenIcon.size.width);
+    this.hostH = ui.px2vp(hiddenIcon.size.height);
+  }
+
+  @Builder
+  caption(text: string) {
+    Text(text).fontSize(13).fontColor($r('app.color.cyl_inset_caption')).margin({ top: 14, bottom: 4 })
+  }
+
+  @Builder
+  value(item: CYLP3Row) {
+    Row() {
+      Text(item.label).fontSize(13).width(170).fontColor($r('app.color.cyl_label'))
+      Text(item.value).fontSize(13).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id(item.id)
+    }
+    .width('100%')
+    .padding({ left: 16 })
+    .accessibilityGroup(true)
+    .accessibilityText(`${item.label}: ${item.value}`)
+  }
+
+  build() {
+    Scroll() {
+      Column() {
+        Button(CYLLocalizedString('Measure')).accessibilityText(CYLLocalizedString('Measure')).accessibilityDescription(CYLLocalizedString('Measures the items and writes the values into the rows')).id('cyl-p3-measure').margin({ top: 8 }).onClick(() => this.measure())
+
+        this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left'))
+        Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
+          CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
+        // [EN] The sizes of the two iconHidden items, whose row follows (below) these two rows. [CN] 两个 iconHidden 条目的尺寸；两个条目所在的行在这两行之下。
+        this.caption(CYLLocalizedString('sizes of the iconHidden items below'))
+        this.value({ label: CYLLocalizedString('hidden w / h (px)'), value: `${this.hiddenW} / ${this.hiddenH}`, id: 'cyl-p3-icon-hidden-size' })
+        this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
+        this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
+        Row({ space: 16 }) {
+          // [EN] A host view (`cyl-p3-icon-host`, text "H" and the number of its clicks) stacked at the hidden icon's rect; the host lies inside the item's rect, so the Stack and the row are as high as the item. [CN] 叠放在隐藏图标矩形处的宿主视图（`cyl-p3-icon-host`，文字为 “H” 加其被点击次数）；宿主视图位于条目的矩形之内，所以 Stack 与该行和条目一样高。
+          Stack({ alignContent: Alignment.TopStart }) {
+            CYLAnimatedItemView({
+              itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
+            }).id('cyl-p3-icon-hidden')
+            Text(`H${this.hostClicks}`).fontSize(14).textAlign(TextAlign.Center)
+              .width(this.hostW).height(this.hostH).position({ x: this.hostX, y: this.hostY })
+              .backgroundColor('#55FF8800').fontColor($r('app.color.cyl_label'))
+              .accessibilityText(CYLLocalizedString('Host view in the place of the hidden icon'))
+              .id('cyl-p3-icon-host').onClick(() => { this.hostClicks += 1; })
+          }
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-icon-shown', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon shown'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true,
+          }).id('cyl-p3-icon-shown')
+        }
+        .padding({ left: 16 })
+
+        // [EN] The iconHidden row and the two drag items come first, below the label rows at the top of the page. [CN] iconHidden 行与两个拖动条目排在最前面，位于页面顶部的标签行之下。
+        this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
+        CYLAnimatedItemView({
+          itemTitle: CYLLocalizedString('Drag me'), sizesToContent: true, isDragEnabled: true, dragMovesView: true,
+          onItemDragStart: () => {
+            this.dragBaseLeft = this.dragTitleLeft();
+            this.dragMaxShift = 0;
+          },
+          onItemDragMove: (dx: number) => {
+            this.dragDx = this.px(dx);
+            this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
+            this.dragShift = this.px(this.dragMaxShift);
+          },
+          onItemDragEnd: (dx: number) => {
+            this.dragCountValue += 1;
+            this.dragCount = `${this.dragCountValue}`;
+            this.dragDx = this.px(dx);
+            this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
+            this.dragShift = this.px(this.dragMaxShift);
+            this.timers.push(setTimeout(() => {
+              this.dragAfter = this.px(this.dragTitleLeft() - this.dragBaseLeft);
+            }, 700));
+          },
+        })
+          .id('cyl-p3-drag')
+          .margin({ left: 16 })
+        this.value({ label: CYLLocalizedString('drags that ended'), value: this.dragCount, id: 'cyl-p3-drag-count' })
+        this.value({ label: CYLLocalizedString('last reported dx (vp)'), value: this.dragDx, id: 'cyl-p3-drag-dx' })
+        this.value({ label: CYLLocalizedString('largest title shift seen (px)'), value: this.dragShift, id: 'cyl-p3-drag-shift' })
+        this.value({ label: CYLLocalizedString('title shift after the end (px)'), value: this.dragAfter, id: 'cyl-p3-drag-after' })
+
+        this.caption(CYLLocalizedString('dragMovesView false (control): the item reports the drag but does not move'))
+        CYLAnimatedItemView({
+          itemTitle: CYLLocalizedString('Still'), sizesToContent: true, isDragEnabled: true, dragMovesView: false,
+          onItemDragStart: () => {
+            this.stillBaseLeft = this.dragTitleLeft('Still');
+            this.stillBase = this.px(this.stillBaseLeft);
+            this.stillMaxShift = 0;
+          },
+          onItemDragMove: (dx: number) => {
+            this.stillDx = this.px(dx);
+            this.stillMaxShift = Math.max(this.stillMaxShift, Math.abs(this.dragTitleLeft('Still') - this.stillBaseLeft));
+            this.stillShift = this.px(this.stillMaxShift);
+          },
+        })
+          .id('cyl-p3-still')
+          .margin({ left: 16 })
+        this.value({ label: CYLLocalizedString('control: title left at the start (px)'), value: this.stillBase, id: 'cyl-p3-still-base' })
+        this.value({ label: CYLLocalizedString('control: last reported dx (vp)'), value: this.stillDx, id: 'cyl-p3-still-dx' })
+        this.value({ label: CYLLocalizedString('control: largest title shift (px)'), value: this.stillShift, id: 'cyl-p3-still-shift' })
+
+
+        this.caption(CYLLocalizedString('the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)'))
+        CYLAnimatedItemView({
+          itemTitle: CYLLocalizedString('Edges'), sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
+          contentInsetLeft: CYL_P3_INSET_LEFT, contentInsetRight: CYL_P3_INSET_RIGHT,
+        }).id('cyl-p3-edges').margin({ left: 16 })
+        this.value({ label: CYLLocalizedString('title gaps l / r / t / b (px)'), value: this.edgeGaps, id: 'cyl-p3-edges-gaps' })
+        this.value({ label: CYLLocalizedString('Edges item w / h (px)'), value: this.edgesSize, id: 'cyl-p3-edges-size' })
+
+        this.caption(CYLLocalizedString('alignment: Center (default) / Leading, items 260 vp wide'))
+        CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Centered'), alignment: CYLAnimatedItemAlignment.Center }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-center')
+        CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Leading'), alignment: CYLAnimatedItemAlignment.Leading }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-leading')
+        this.value({ label: CYLLocalizedString('title left, Center (px)'), value: this.centerLeft, id: 'cyl-p3-center-left' })
+        this.value({ label: CYLLocalizedString('title gaps l / r, Center (px)'), value: this.centerGaps, id: 'cyl-p3-center-gaps' })
+        this.value({ label: CYLLocalizedString('title left, Leading (px)'), value: this.leadingLeft, id: 'cyl-p3-leading-left' })
+
+        this.caption(CYLLocalizedString('vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge'))
+        CYLAnimatedItemView({
+          itemId: 'cyl-p3-vcenter', itemTitle: CYLLocalizedString('VCenter'), image: $r('app.media.startIcon'), iconSize: 28, axis: CYLAnimatedItemAxis.Vertical,
+          alignment: CYLAnimatedItemAlignment.Center,
+        }).width(CYL_P3_ITEM_WIDTH).height(90).id('cyl-p3-vcenter')
+        CYLAnimatedItemView({
+          itemId: 'cyl-p3-vleading', itemTitle: CYLLocalizedString('VLeading'), image: $r('app.media.startIcon'), iconSize: 28, axis: CYLAnimatedItemAxis.Vertical,
+          alignment: CYLAnimatedItemAlignment.Leading,
+        }).width(CYL_P3_ITEM_WIDTH).height(90).id('cyl-p3-vleading')
+        this.value({ label: CYLLocalizedString('title left / width / item width, VCenter (px)'), value: this.vCenterTitle, id: 'cyl-p3-vcenter-title' })
+        this.value({ label: CYLLocalizedString('title left / width / item width, VLeading (px)'), value: this.vLeadingTitle, id: 'cyl-p3-vleading-title' })
+
+        this.caption(CYLLocalizedString('contentInset top 40, bottom 20, left 8, right 12 vs none (sizesToContent, same title)'))
+        Row({ space: 16 }) {
+          CYLAnimatedItemView({
+            itemTitle: CYLLocalizedString('Item'), sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
+            contentInsetLeft: CYL_P3_INSET_LEFT, contentInsetRight: CYL_P3_INSET_RIGHT,
+          }).id('cyl-p3-inset')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Item'), sizesToContent: true }).id('cyl-p3-plain')
+        }
+        .padding({ left: 16 })
+        Row({ space: 12 }) {
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true }).id('cyl-p3-side-ref-top')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true }).id('cyl-p3-side-ref-bottom')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Left'), sizesToContent: true }).id('cyl-p3-side-ref-left')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Right'), sizesToContent: true }).id('cyl-p3-side-ref-right')
+        }
+        .padding({ left: 16 })
+        this.value({ label: CYLLocalizedString('inset items, then the same items without insets: w h (px)'), value: this.sideSizes, id: 'cyl-p3-side-sizes' })
+        this.value({ label: CYLLocalizedString('inset w / h (px)'), value: `${this.insetW} / ${this.insetH}`, id: 'cyl-p3-inset-size' })
+        this.value({ label: CYLLocalizedString('plain w / h (px)'), value: `${this.plainW} / ${this.plainH}`, id: 'cyl-p3-plain-size' })
+
+        this.caption(CYLLocalizedString('one inset per item, the others 0: top 40, bottom 40, left 20, right 20 (the gap on that side is larger than on the opposite one)'))
+        Row({ space: 12 }) {
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true, contentInsetTop: CYL_P3_SIDE_TOP }).id('cyl-p3-side-top')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true, contentInsetBottom: CYL_P3_SIDE_TOP }).id('cyl-p3-side-bottom')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Left'), sizesToContent: true, contentInsetLeft: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-left')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Right'), sizesToContent: true, contentInsetRight: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-right')
+        }
+        .padding({ left: 16 })
+
+        this.caption(CYLLocalizedString('accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)'))
+        Row({ space: 16 }) {
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-accessory', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 80 x 60'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            accessoryWidth: CYL_P3_ACCESSORY_WIDTH, accessoryHeight: CYL_P3_ACCESSORY_HEIGHT,
+          }).id('cyl-p3-accessory')
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-accessory-small', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 28 x 28'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            accessoryWidth: CYL_P3_ACCESSORY_SMALL, accessoryHeight: CYL_P3_ACCESSORY_SMALL,
+          }).id('cyl-p3-accessory-small')
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-accessory-default', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Default accessory'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+          }).id('cyl-p3-accessory-default')
+        }
+        .padding({ left: 16 })
+        this.value({ label: CYLLocalizedString('80 x 60 item w / h (px)'), value: `${this.accW} / ${this.accH}`, id: 'cyl-p3-accessory-size' })
+        this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
+        this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
+        this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
+        // [EN] The page ends with this 500 vp spacer, so no row that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的行都不在滚动内容最后的 500 vp 之内。
+        Column().width('100%').height(500).accessibilityLevel('no')
+      }
+      .width('100%')
+      .padding({ bottom: 40 })
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('app.color.cyl_grouped_background'))
+  }
+}

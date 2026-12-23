@@ -21,6 +21,8 @@ on:
       - "scripts/harmonyos-parity.py"
       - "scripts/harmonyos-parity.json"
       - "scripts/configuration-tests/**"
+      - "scripts/fetch-classifymenu.sh"
+      - "CrossPlatform/harmonyos-cyltabbar/classifymenu.pin"
       - ".github/workflows/android.yml"
   push:
     branches: [master]
@@ -36,6 +38,8 @@ on:
       - "scripts/harmonyos-parity.py"
       - "scripts/harmonyos-parity.json"
       - "scripts/configuration-tests/**"
+      - "scripts/fetch-classifymenu.sh"
+      - "CrossPlatform/harmonyos-cyltabbar/classifymenu.pin"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 

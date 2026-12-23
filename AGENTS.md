@@ -111,7 +111,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - The HarmonyOS component (`CrossPlatform/harmonyos-cyltabbar/cyltabbar`) and its example (`entry`) always stay in the repository and buildable; build from an ASCII path (for example `C:\cyl-hm`).
 - DevEco Studio: Hyper-V features and a Windows restart, region CN, Huawei sign-in; the emulator installs unsigned HAPs. Accessibility, localization (`scripts/harmonyos-l10n.py`), and UI tests by label: `cyl-harmonyos-a11y-l10n`.
-- The local emulator is x86_64: Rive and PAG are arm64-only (see `instructions.md`, "windows-harmonyos").
+- The local emulator is x86_64: the stock Rive and PAG libraries are arm64-only; the debug engine kit lets the emulator play them (`cylanimateditem/README.md` section 5; see `instructions.md`, "windows-harmonyos").
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Testing, CI and commands (tag: `testing`)
