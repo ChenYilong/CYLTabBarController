@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS swipe to switch tabs passes over a disabled tab / 修复：iOS 左右滑动切换跳过被禁用的 Tab
+
+- **[EN]** With `cyl_swipeToSwitchTabEnabled`, a swipe (and `cyl_switchToAdjacentTab(withStep:animated:)`) could select a tab whose item is disabled. It now goes to the next enabled tab in the same direction, or stays when there is none, as a tap on a disabled item does nothing.
+- **[CN]** 开启 `cyl_swipeToSwitchTabEnabled` 后，滑动（以及 `cyl_switchToAdjacentTab(withStep:animated:)`）可能选中 item 被禁用的 Tab。现在会选中同一方向上下一个可用的 Tab，没有时保持不动，与点击被禁用的 item 无反应一致。
+
 ### Added: iOS CI runs the host view tests on iOS 17.5 / 新增：iOS CI 在 iOS 17.5 上运行宿主视图测试
 
 - **[EN]** The new job `Unit tests (iOS 17.5)` downloads that runtime and runs the `CYLTabBarHostView` tests on an iPhone 15: the runner image has iOS 26 runtimes only, where a fault in how a Swift closure is stored does not show (docs/Mac-CI-CD.md).

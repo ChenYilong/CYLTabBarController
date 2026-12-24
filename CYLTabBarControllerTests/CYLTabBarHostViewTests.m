@@ -431,6 +431,56 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     XCTAssertTrue(tabBarController.cyl_swipeToSwitchTabEnabled);
 }
 
+/// [EN] A swipe agrees with a tap: a tab whose item is disabled is passed over for the next enabled one in the same
+///      direction, and with none the selection stays. The system bar's item is `tabBarItem`; a FlatDesign button follows
+///      `cyl_tabBarItem`.
+/// [CN] 滑动与点击一致：item 被禁用的 Tab 会被越过，选中同一方向上下一个可用的 Tab；没有时保持原选中。系统 TabBar 的 item 是
+///      `tabBarItem`；扁平样式按钮以 `cyl_tabBarItem` 为准。
+- (void)testASwipeSkipsADisabledTab {
+    NSLog(@"swipe test: Liquid Glass active %d", [CYLUtils isLiquidGlassActive]);
+    for (NSNumber *style in @[ @(CYLTabBarStyleTypeDefault), @(CYLTabBarStyleTypeFlatDesign) ]) {
+        BOOL flat = style.integerValue == CYLTabBarStyleTypeFlatDesign;
+        CYLTabBarController *tabBarController = [[CYLTabBarController alloc]
+            initWithViewControllers:@[ [UIViewController new], [UIViewController new], [UIViewController new] ]
+              tabBarItemsAttributes:@[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" }, @{ CYLTabBarItemTitle : @"C" } ]
+                          styleType:style.integerValue
+                            context:[NSUUID UUID].UUIDString];
+        if (flat && tabBarController.tabBarStyleType != CYLTabBarStyleTypeFlatDesign) {
+            continue;
+        }
+        self.window.hidden = YES;
+        self.window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+        self.window.rootViewController = tabBarController;
+        self.window.hidden = NO;
+        [self.window layoutIfNeeded];
+        XCTAssertEqual(tabBarController.viewControllers.count, 3u, @"style %@", style);
+        UIViewController *middle = tabBarController.viewControllers[1];
+        UIViewController *last = tabBarController.viewControllers[2];
+        if (flat) {
+            middle.cyl_tabBarItem.enabled = NO;
+            XCTAssertNotNil(middle.cyl_tabButton);
+            XCTAssertFalse(middle.cyl_tabButton.enabled, @"the flat button, which a tap checks, follows its item");
+        } else {
+            middle.tabBarItem.enabled = NO;
+        }
+
+        XCTAssertTrue([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        XCTAssertEqual(tabBarController.selectedIndex, 2u, @"style %@: forward passes over the disabled tab", style);
+        XCTAssertFalse([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        XCTAssertEqual(tabBarController.selectedIndex, 2u, @"style %@: the last tab stays", style);
+        XCTAssertTrue([tabBarController cyl_switchToAdjacentTabWithStep:-1 animated:NO], @"style %@", style);
+        XCTAssertEqual(tabBarController.selectedIndex, 0u, @"style %@: back passes over the disabled tab", style);
+
+        if (flat) {
+            last.cyl_tabBarItem.enabled = NO;
+        } else {
+            last.tabBarItem.enabled = NO;
+        }
+        XCTAssertFalse([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        XCTAssertEqual(tabBarController.selectedIndex, 0u, @"style %@: no enabled tab ahead, so it stays", style);
+    }
+}
+
 - (void)testInvalidAppearanceValuesAreIgnored {
     CYLTabBarController *tabBarController = [CYLTabBarController tabBarControllerWithConfiguration:@{
         CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
