@@ -29,6 +29,8 @@ NO_LOTTIE_CASES=(
     "NoLottieBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView"
     "NoLottieFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
     "NoRiveKeyControl:CYLAnimatedItem:CYLAnimatedItem:CYLTabBarAnimationOption.riveArtboard"
+    "NoPagKeyControl:CYLAnimatedItem:CYLAnimatedItem:CYLTabBarPAGURL"
+    "NoSvgaKeyControl:CYLAnimatedItem:CYLAnimatedItem:CYLTabBarSVGAURL"
 )
 
 # [EN] Writes the package of `dir` (traits argument, then the cases) and builds each target. [CN] 写入 `dir` 的包（traits 参数，然后是各个用例）并逐个编译 target。
@@ -86,13 +88,17 @@ run_package() {
 
 run_package "$WORK/default" "" "${ALL_CASES[@]}"
 run_package "$WORK/nolottie" ", traits: []" "${NO_LOTTIE_CASES[@]}"
-# [EN] Control for `RiveItemStrict` below: without the trait `Rive` the same key must warn, so a log with no warning means something.
-# [CN] 下面 `RiveItemStrict` 的对照：不开 trait `Rive` 时同一个 key 必须警告，这样“日志里没有警告”才有意义。
-if ! grep -q 'Rive is not part of this build' "$WORK/nolottie-NoRiveKeyControl.log"; then
-    echo "error: NoRiveKeyControl did not warn 'Rive is not part of this build'" >&2
-    exit 1
-fi
-echo "NoRiveKeyControl: warns 'Rive is not part of this build', as it must"
+# [EN] Controls for `RiveItemStrict`, `PagItemStrict` and `SvgaItemStrict` below: without its trait the same engine's key must warn, so a log
+#      with no warning means something.
+# [CN] 下面 `RiveItemStrict`、`PagItemStrict`、`SvgaItemStrict` 的对照：不开对应 trait 时同一引擎的 key 必须警告，这样“日志里没有警告”才有意义。
+for control in NoRiveKeyControl:Rive NoPagKeyControl:PAG NoSvgaKeyControl:SVGA; do
+    name="${control%%:*}" engine="${control##*:}"
+    if ! grep -q "$engine is not part of this build" "$WORK/nolottie-$name.log"; then
+        echo "error: $name did not warn '$engine is not part of this build'" >&2
+        exit 1
+    fi
+    echo "$name: warns '$engine is not part of this build', as it must"
+done
 # [EN] Trait `Rive` alone: rive-ios (RiveRuntime) is downloaded and the Rive animator and views are built. [CN] 只开 trait `Rive`：下载 rive-ios（RiveRuntime），并编译 Rive 动画器与视图。
 # [EN] More than one case: a package with one product has one scheme, "Consumer". `RiveItemStrict` is an app with the CYLAnimatedItem product
 #      alone, warnings as errors: a key of an engine that is in the build (Rive, GIF) must not warn "… is not part of this build".
@@ -108,12 +114,15 @@ run_package "$WORK/pair" ', traits: [.trait(name: "Lottie"), .trait(name: "Rive"
     "PairBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
     "PairFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 
-# [EN] Traits `PAG` and `SVGA`, each alone, and all four together (owner, 2026-12-04). [CN] `PAG` 与 `SVGA` 各自单开，以及四个全开。
+# [EN] Traits `PAG` and `SVGA`, each alone, and all four together (owner, 2026-12-04). `PagItemStrict` and `SvgaItemStrict` are as `RiveItemStrict`.
+# [CN] `PAG` 与 `SVGA` 各自单开，以及四个全开。`PagItemStrict`、`SvgaItemStrict` 与 `RiveItemStrict` 相同。
 run_package "$WORK/pag" ', traits: [.trait(name: "PAG")]' \
     "PagBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
+    "PagItemStrict:CYLAnimatedItem:CYLAnimatedItem:(CYLTabBarPAGURL, CYLTabBarGIFURL)" \
     "PagFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 run_package "$WORK/svga" ', traits: [.trait(name: "SVGA")]' \
     "SvgaBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
+    "SvgaItemStrict:CYLAnimatedItem:CYLAnimatedItem:(CYLTabBarSVGAURL, CYLTabBarGIFURL)" \
     "SvgaFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 run_package "$WORK/all" ', traits: [.trait(name: "Lottie"), .trait(name: "Rive"), .trait(name: "PAG"), .trait(name: "SVGA")]' \
     "AllBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
