@@ -1374,9 +1374,10 @@ extension CYLPlusButton {
         if !bounds.contains(rect) {
             return true
         }
-        // [EN] The button's radius too: a container of UIKit can follow the button's corners without a radius of its own.
-        // [CN] 同时考虑按钮的圆角半径：UIKit 的容器可能跟随按钮的圆角而自身没有半径。
-        var radius = max(container.layer.cornerRadius, layer.cornerRadius)
+        // [EN] The container's own shape only (its layer's radius; on iOS 26 also its corner configuration). The button's radius
+        //      does not cut a title in a square container.
+        // [CN] 只看容器自身的形状（其 layer 的圆角半径；iOS 26 上还有其圆角配置）。按钮的圆角不会裁掉直角容器中的标题。
+        var radius = container.layer.cornerRadius
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             radius = max(radius, container.effectiveRadius(corner: .bottomLeft), container.effectiveRadius(corner: .bottomRight))

@@ -200,6 +200,12 @@ final class CYLFlatDesignPlusButtonTitleTests: XCTestCase {
         XCTAssertEqual(label.text, title)
         XCTAssertGreaterThanOrEqual(label.bounds.width, label.intrinsicContentSize.width - 1, "the label is as wide as its text")
         let container = try XCTUnwrap(label.superview)
+        // [EN] In the CI log: how UIKit rounds the containers the real title is in. [CN] 写入 CI 日志：UIKit 如何给真实标题所在的容器做圆角。
+        var real: UIView? = container
+        while let view = real {
+            print("plus title container: \(type(of: view)) \(view.frame.size) clips \(view.clipsToBounds) \(radii(of: view))")
+            real = view === button ? nil : view.superview
+        }
         let onLine = label.center
         let frame = label.frame
         let box = UIView(frame: frame.union(frame.offsetBy(dx: 0, dy: -raise)).insetBy(dx: -1, dy: -1))
@@ -217,6 +223,16 @@ final class CYLFlatDesignPlusButtonTitleTests: XCTestCase {
         XCTAssertEqual(box.convert(label.center, to: container).y, onLine.y, accuracy: 0.6, "the title is on the tab titles' line")
         XCTAssertTrue(box.bounds.contains(label.frame), "inside the box's rectangle, so only a corner can cut it")
         return (box, label)
+    }
+
+    private func radii(of view: UIView) -> String {
+        var text = "layer radius \(view.layer.cornerRadius)"
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            text += ", effective \(view.effectiveRadius(corner: .bottomLeft))"
+        }
+        #endif
+        return text
     }
 
     private let titles = ["Publish a new post", "منشور جديد", "gjpqy"]
@@ -237,7 +253,7 @@ final class CYLFlatDesignPlusButtonTitleTests: XCTestCase {
 
     func testAContainerThatShowsTheWholeTitleKeepsClipping() throws {
         let result = try alignInsideBox(title: "gjpqy", raise: 0, cornerRadius: 0)
-        XCTAssertTrue(result.box.clipsToBounds)
+        XCTAssertTrue(result.box.clipsToBounds, "a square container keeps its clip; \(radii(of: result.box))")
     }
 }
 
