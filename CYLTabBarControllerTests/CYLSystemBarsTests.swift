@@ -385,7 +385,10 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
         let tabs = try XCTUnwrap(controller.viewControllers, name)
         let items = try XCTUnwrap(controller.tabBar.items, name)
-        XCTAssertGreaterThan(items.count, target, name)
+        guard items.count > target else {
+            XCTFail("\(items.count) items on the bar, \(name)")
+            return
+        }
         controller.tabBar.perform(tap, with: items[target])
         spin(controller)
         XCTAssertTrue(controller.selectedViewController === tabs[target], "tap, \(name)")
@@ -400,7 +403,10 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
         let tabs = try XCTUnwrap(controller.viewControllers, name)
         let items = try XCTUnwrap(controller.tabBar.items, name)
-        XCTAssertGreaterThan(items.count, index, name)
+        guard items.count > index else {
+            XCTFail("\(items.count) items on the bar, \(name)")
+            return
+        }
         controller.tabBar.perform(tap, with: items[index])
         spin(controller)
         XCTAssertTrue(controller.selectedViewController === tabs[index], name)

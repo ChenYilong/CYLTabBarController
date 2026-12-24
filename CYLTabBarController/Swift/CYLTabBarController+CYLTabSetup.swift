@@ -406,10 +406,12 @@ extension CYLTabBarController {
     }
 
     /**
-     [EN] `-setViewControllers:`. The classic style and Liquid Glass install each tab with `-addChildViewController:` (CYL's own
-          list, `@synthesize viewControllers = _viewControllers`); FlatDesign in the FlatDesign subspec. Then the tab icons
-          of `CYLTabBarItemImageURL` are loaded (issue #601).
-     [CN] `-setViewControllers:`。经典样式与液态玻璃用 `-addChildViewController:` 添加每个 Tab（CYL 自己的数组）；扁平样式由扁平样式子库处理。
+     [EN] `-setViewControllers:`. In the classic style and Liquid Glass the first tabs are added with `-addChildViewController:`,
+          and more than five are then handed to UIKit's own setter (`cylHandToUIKit`); five or fewer that replace earlier tabs
+          go to that setter in one call. CYL keeps its own list (`@synthesize viewControllers = _viewControllers`). FlatDesign
+          in the FlatDesign subspec. Then the tab icons of `CYLTabBarItemImageURL` are loaded (issue #601).
+     [CN] `-setViewControllers:`。经典样式与液态玻璃中，首次的 Tab 用 `-addChildViewController:` 添加，超过五个时再交给 UIKit 自身的 setter
+          （`cylHandToUIKit`）；替换已有 Tab 且不超过五个时，一次调用该 setter 完成。CYL 保留自己的数组。扁平样式由扁平样式子库处理。
           之后加载 `CYLTabBarItemImageURL` 的 Tab 图标（issue #601）。
      */
     @objc(cyl_setViewControllers:)
@@ -449,9 +451,9 @@ extension CYLTabBarController {
                     plusChild.view.removeFromSuperview()
                     plusChild.removeFromParent()
                 }
-                // FIX: issue #608 — clear UIKit's tab list too, so the new tabs are installed as on the first assignment (the
-                // old items crashed the next tap on iOS 16: "No view controller matches the UITabBarItem").
-                // [CN] 同时清空 UIKit 的 Tab 列表，让新 Tab 与首次赋值时一样安装（旧的 item 曾使 iOS 16 下一次点击崩溃）。
+                // FIX: issue #608 — clear UIKit's tab list too, so no old item stays on the bar (the old items crashed the next tap
+                // on iOS 16: "No view controller matches the UITabBarItem").
+                // [CN] 同时清空 UIKit 的 Tab 列表，使 TabBar 上不留旧的 item（旧的 item 曾使 iOS 16 下一次点击崩溃）。
                 cylHandToUIKit(nil)
             }
         }
