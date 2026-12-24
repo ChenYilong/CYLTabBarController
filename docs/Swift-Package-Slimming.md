@@ -1085,10 +1085,9 @@ Verified later on 2026-12-06: the four iOS examples (`Example-Swift-02`, `Exampl
 
 #### iOS examples take the library by a local path, published ones by the mirror (2026-12-24)
 
-This replaces the rows above that say the root demo, `Example-Swift-04` or the React Native examples build the published mirror. The Flutter examples keep the mirror: they are published inside the pub.dev package, where a path into this repository does not exist.
-
 | 中文 | English |
 |:---|:---|
+| 本节取代上文中关于根目录演示、`Example-Swift-04` 或 React Native 示例使用已发布镜像构建的条目。Flutter 示例保留镜像：它们随 pub.dev 包发布，包内不存在指向本仓库的路径。 | This replaces the rows above that say the root demo, `Example-Swift-04` or the React Native examples build the published mirror. The Flutter examples keep the mirror: they are published inside the pub.dev package, where a path into this repository does not exist. |
 | 负责人要求（原话）：“本项目根目录的iOS 演示 CYLTabBarController.xcodeproj 需要改为 spm”；“所有 iOS 的所有 Example，所使用的 spm，需要改为本地路径。方便调试。如果改不了不支持 spm，可以改为镜像spm库”。另一条要求：解决引入 SPM 库后的编译警告。 | Owner's requirements: the iOS demo at the root uses SPM; every iOS example takes its Swift packages by a local path, for debugging, with the mirror as the fallback; fix the compile warnings seen through SPM. |
 | 根目录 `CYLTabBarController.xcodeproj` 已没有演示 App（`4e9c476`，#832 起移到 `Example/`）。它的 framework 与测试 target 供 Carthage、CI、脚本使用，保持不变。 | The root `CYLTabBarController.xcodeproj` has no demo app any more (moved to `Example/` in `4e9c476`, #832). Its framework and test targets serve Carthage, CI and the scripts, and stay as they are. |
 | `Example/`、`Example-Swift-04` 与三个 React Native 示例改为本地路径：经由软链接 `Example-Swift/LocalPackages/CYLTabBarController-Swift`，使本地包与镜像同名。三个 Flutter 示例随 pub.dev 包发布，保留镜像。其他示例原本已是本地路径。`Example-Swift-04` 另引用 `CYLDemoLottieTrait`（原因见 `Example-Swift`）。 | `Example/`, `Example-Swift-04` and the three React Native examples now use the local path, through the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift`, so the local package has the mirror's name. The three Flutter examples are published inside the pub.dev package and keep the mirror. The other examples already did. `Example-Swift-04` also references `CYLDemoLottieTrait` (as `Example-Swift` does). |
