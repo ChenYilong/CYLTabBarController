@@ -367,7 +367,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     ///      UIKit reads the property to build the list it selects from. FlatDesign does not use it.
     /// [CN] `cylHandToUIKit` 执行期间（经典样式与液态玻璃），`viewControllers` 返回 UIKit 自己的列表：UIKit 读取该属性来生成
     ///      它用于选中的列表。扁平样式不使用它。
-    private var isHandingTabsToUIKit = false
+    private(set) var isHandingTabsToUIKit = false
 
     /// [EN] `-setViewControllers:animated:` of UITabBarController. UIKit must read its own list here: with more than five tabs
     ///      `viewControllers` used to answer nil during this call, UIKit built an empty list from it, and refusing a tab tap
