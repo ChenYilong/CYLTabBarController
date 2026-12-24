@@ -258,6 +258,9 @@ jobs:
         demo:
           - Example-Swift
           - Example-Swift-03
+          # [EN] Takes the library by local path and CollectionViewClassifyMenu-Swift by version (added 2026-12-25).
+          # [CN] 按本地路径使用本库，按版本使用 CollectionViewClassifyMenu-Swift（2026-12-25 加入）。
+          - Example-Swift-04
           - Example-SwiftUI
           - Example-Swift-SwiftManager
           - Example-Swift-SwiftManager-FlatDesign
