@@ -695,18 +695,19 @@ open class CYLTabBarHostView: UIView {
             configuration[cylTabBarControllerContext] = "CYLTabBarHostView-\(Unmanaged.passUnretained(self).toOpaque())"
         }
         // [EN] The pages belong to the host: each tab gets an empty, transparent one. [CN] 页面由宿主绘制：每个 Tab 得到一个透明的空页面。
-        // [EN] `@convention(block)`: a plain Swift closure in a `[String: Any]` is not an Objective-C block for the controller.
-        // [CN] `@convention(block)`：`[String: Any]` 中的普通 Swift 闭包对 controller 而言不是 Objective-C block。
+        // FIX: on iOS 17.5 the host view added no tab bar: the resolver was dropped, so every tab was skipped.
+        // [EN] Both blocks are stored as the block objects: there a `@convention(block)` closure held as `Any` is not an `NSBlock`.
+        // [CN] 两个 block 都以 block 对象本身存入：在 iOS 17.5 上，以 `Any` 保存的 `@convention(block)` 闭包不是 `NSBlock`。
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in
             let page = UIViewController()
             page.view.backgroundColor = .clear
             return page
         }
-        configuration[cylTabBarControllerPageResolver] = resolver
+        configuration[cylTabBarControllerPageResolver] = unsafeBitCast(resolver, to: AnyObject.self)
         configuration[cylTabBarControllerPageLookupOrder] = [cylTabBarPageSourceResolver]
         if let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any] {
             let action: @convention(block) (CYLPlusButton) -> Void = { [weak self] _ in self?.didTapPlusButton?() }
-            configuration[cylTabBarControllerPlusButtonAction] = action
+            configuration[cylTabBarControllerPlusButtonAction] = unsafeBitCast(action, to: AnyObject.self)
             // [EN] Reported with index -1: `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`, as on Android.
             // [CN] 下标 -1 时报告的标识：`CYLTabBarItemIdentifier`，没有时为 `CYLTabBarItemPageIdentifier`，与 Android 相同。
             plusButtonIdentifier = [cylTabBarItemIdentifier, cylTabBarItemPageIdentifier]

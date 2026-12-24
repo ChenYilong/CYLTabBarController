@@ -1311,6 +1311,39 @@ extension CYLTabBarController {
         return (value as AnyObject).isKind(of: blockClass)
     }
 
+    /**
+     * FIX: a page resolver or plus button action written in Swift was dropped, so the controller had no pages and
+     *      `CYLTabBarHostView` added no tab bar (seen on iOS 17.5).
+     * [EN] Those two values, when they are Swift closures, as Objective-C blocks. Read before the dictionary is bridged to
+     *      `NSDictionary`: held as `Any`, a Swift closure is not always an `NSBlock`: a plain one (also one typed
+     *      `CYLTabBarPageProvider`) on no iOS version, a `@convention(block)` one not on iOS 17.5.
+     * [CN] 这两个值若是 Swift 闭包，则转为 Objective-C block。须在字典桥接为 `NSDictionary` 之前读取：以 `Any` 保存的 Swift 闭包不一定是
+     *      `NSBlock`：普通闭包（包括标注为 `CYLTabBarPageProvider` 的）在任何 iOS 版本上都不是，`@convention(block)` 闭包在 iOS 17.5 上不是。
+     */
+    private static func cylSwiftClosureBlocks(in configuration: Any?) -> [String: AnyObject] {
+        typealias PageBlock = @convention(block) (String, [String: Any]) -> UIViewController?
+        typealias ActionBlock = @convention(block) (CYLPlusButton) -> Void
+        guard let dictionary = configuration as? [String: Any] else { return [:] }
+        var blocks: [String: AnyObject] = [:]
+        if let value = dictionary[cylTabBarControllerPageResolver] {
+            if let block = value as? PageBlock {
+                blocks[cylTabBarControllerPageResolver] = unsafeBitCast(block, to: AnyObject.self)
+            } else if let closure = value as? CYLTabBarPageProvider {
+                let block: PageBlock = { closure($0, $1) }
+                blocks[cylTabBarControllerPageResolver] = unsafeBitCast(block, to: AnyObject.self)
+            }
+        }
+        if let value = dictionary[cylTabBarControllerPlusButtonAction] {
+            if let block = value as? ActionBlock {
+                blocks[cylTabBarControllerPlusButtonAction] = unsafeBitCast(block, to: AnyObject.self)
+            } else if let closure = value as? ((CYLPlusButton) -> Void) {
+                let block: ActionBlock = { closure($0) }
+                blocks[cylTabBarControllerPlusButtonAction] = unsafeBitCast(block, to: AnyObject.self)
+            }
+        }
+        return blocks
+    }
+
     class func cylNormalizedConfiguration(_ configuration: Any?) -> [String: Any] {
         var normalized: [String: Any] = [:]
         if let dictionary = configuration as? NSDictionary {
@@ -1320,6 +1353,9 @@ extension CYLTabBarController {
         } else {
             // E.g. an untyped JSON result that is a list (B18). 例如类型不明、实际为数组的 JSON 结果（B18）。
             Values.logInvalid("configuration", configuration)
+        }
+        for (key, block) in cylSwiftClosureBlocks(in: configuration) {
+            normalized[key] = block
         }
         // [EN] The routed file first, then its localized texts. [CN] 先读取路由指向的文件，再本地化文本。
         CYLConfigurationLocalization.applyRoutes(&normalized)

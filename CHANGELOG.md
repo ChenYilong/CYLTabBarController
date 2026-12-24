@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a resolver or plus button action written in Swift was dropped / 修复：iOS 用 Swift 编写的页面解析器与 PlusButton 回调被丢弃
+
+- **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) added no tab bar on iOS 17.5: its page resolver was dropped from the configuration, so every tab was skipped. An app's own plain Swift closure for `CYLTabBarControllerPageResolver` (also one typed `CYLTabBarPageProvider`) or `CYLTabBarControllerPlusButtonAction` was dropped the same way on every iOS version. Both are now turned into Objective-C blocks. The iOS 17.5 case was reported from a run of 1.101.2.
+- **[CN]** `CYLTabBarHostView`（React Native 与 Flutter 组件使用）在 iOS 17.5 上不添加任何 TabBar：页面解析器从配置中被丢弃，所有 Tab 都被跳过。App 自己用普通 Swift 闭包（包括标注为 `CYLTabBarPageProvider` 的）提供的 `CYLTabBarControllerPageResolver` 或 `CYLTabBarControllerPlusButtonAction`，在任何 iOS 版本上都同样被丢弃。现在两者都会转为 Objective-C block。iOS 17.5 的现象来自对 1.101.2 的一次运行报告。
+
 ### Added: iOS FlatDesign tabs that scroll sideways / 新增：iOS 扁平样式可横向滚动的 Tab
 
 - **[EN]** `CYLTabBarController.cyl_scrollMode` (`fixed`, the default, or `scrollable`) and `cyl_itemSpaceInScrollMode` (default 24), configuration keys `CYLTabBarControllerScrollMode` and `CYLTabBarControllerItemSpaceInScrollMode`. Tabs keep their own width and the row scrolls when it does not fit; the plus button moves with them, and no "More" tab is made. Only the FlatDesign bar scrolls; in the styles that use UIKit's `UITabBar` the mode does nothing and is logged. Rules: [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md). The demo row "Scrolling tabs and page swipes" in `Example/` shows it.
@@ -44,8 +49,8 @@
 
 ### Added: iOS CI runs the host view tests on iOS 17.5 / 新增：iOS CI 在 iOS 17.5 上运行宿主视图测试
 
-- **[EN]** The new job `Unit tests (iOS 17.5)` downloads that runtime and runs the `CYLTabBarHostView` tests on an iPhone 15: the runner image has iOS 26 runtimes only, where a fault in how a Swift closure is stored does not show (docs/Mac-CI-CD.md).
-- **[CN]** 新增的 `Unit tests (iOS 17.5)` job 下载该运行时，在 iPhone 15 上运行 `CYLTabBarHostView` 测试：runner 镜像只有 iOS 26 运行时，Swift 闭包存储方式的问题在那里表现不出来（docs/Mac-CI-CD.md）。
+- **[EN]** The new job `Unit tests (iOS 17.5)` downloads that runtime and runs the `CYLTabBarHostView` and configuration closure tests on an iPhone 15: the runner image has iOS 26 runtimes only, where a fault in how a Swift closure is stored does not show (docs/Mac-CI-CD.md).
+- **[CN]** 新增的 `Unit tests (iOS 17.5)` job 下载该运行时，在 iPhone 15 上运行 `CYLTabBarHostView` 与配置闭包测试：runner 镜像只有 iOS 26 运行时，Swift 闭包存储方式的问题在那里表现不出来（docs/Mac-CI-CD.md）。
 
 ### Fixed: Android shows a selected PlusButton's selected image on Liquid Glass too / Android 液态玻璃下选中的 PlusButton 也显示选中图片
 
