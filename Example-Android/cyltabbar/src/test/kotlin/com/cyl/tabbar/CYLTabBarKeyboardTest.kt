@@ -355,6 +355,156 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         assertFalse(screen.controller.isTabBarCoveredByKeyboard)
     }
 
+    // [EN] Edge to edge under AppCompat's action bar layout: the insets handed to the controller count the keyboard into the system bars.
+    // [CN] edge-to-edge 且使用 AppCompat 的 ActionBar 布局：传给控制器的 insets 把键盘计入系统栏。
+    @Test
+    @Config(sdk = [30, 34])
+    fun aKeyboardCountedIntoTheSystemBarsLeavesNoStripAboveIt() = withActivity { activity ->
+        for (style in listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.System)) {
+            val screen = show(activity, style)
+            val view = screen.controller.view
+            val pages = screen.controller.pagesContainer
+            val list = android.widget.ScrollView(activity).apply {
+                addView(View(activity).apply { minimumHeight = 6000 }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 6000))
+            }
+            (screen.controller.viewControllers[0].view as FrameLayout).addView(list)
+            ViewCompat.dispatchApplyWindowInsets(view, window(0))
+            idle()
+            frame(screen)
+            list.scrollTo(0, 100000)
+            idle()
+            val atRest = pages.bottom
+            val atEnd = list.scrollY
+            screen.insets = window(keyboard)
+            ViewCompat.dispatchApplyWindowInsets(view, window(keyboard, navigation = keyboard))
+            idle()
+            repeat(2) { frame(screen) }
+            assertTrue("$style: covered", screen.controller.isTabBarCoveredByKeyboard)
+            assertEquals("$style: the pages reach the keyboard", view.height - keyboard, pages.bottom)
+            screen.insets = window(0)
+            ViewCompat.dispatchApplyWindowInsets(view, window(0))
+            idle()
+            repeat(2) { frame(screen) }
+            assertEquals("$style: as before", atRest, pages.bottom)
+            assertEquals("$style: still at its end", atEnd, list.scrollY)
+        }
+    }
+
+    // [EN] The same window with the bar hidden by the app: it takes no area, the pages keep the whole height.
+    // [CN] 同一窗口下 App 隐藏了 TabBar：它不占区域，页面保持完整高度。
+    @Test
+    @Config(sdk = [30, 34])
+    fun aHiddenBarLeavesThePagesTheWholeViewUnderACountedKeyboard() = withActivity { activity ->
+        val screen = show(activity)
+        val view = screen.controller.view
+        screen.controller.setTabBarHidden(true, false)
+        ViewCompat.dispatchApplyWindowInsets(view, window(0))
+        idle()
+        frame(screen)
+        screen.insets = window(keyboard)
+        ViewCompat.dispatchApplyWindowInsets(view, window(keyboard, navigation = keyboard))
+        idle()
+        repeat(2) { frame(screen) }
+        assertEquals(view.height, screen.controller.pagesContainer.bottom)
+    }
+
+    // [EN] The demo page's arithmetic (`ime` minus the room below the page) in that window: no padding, the field at the keyboard's top.
+    // [CN] 该窗口下演示页面的算法（`ime` 减去页面下方的空间）：不留白，输入框位于键盘顶部。
+    @Test
+    @Config(sdk = [30, 34])
+    fun aPageThatHandlesACountedKeyboardPadsNothing() = withActivity { activity ->
+        val screen = show(activity)
+        val view = screen.controller.view
+        val field = View(activity)
+        val page = FrameLayout(activity).apply {
+            addView(field, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100, android.view.Gravity.BOTTOM))
+        }
+        (screen.controller.viewControllers[0].view as FrameLayout).addView(page)
+        ViewCompat.dispatchApplyWindowInsets(view, window(0))
+        idle()
+        frame(screen)
+        screen.insets = window(keyboard)
+        ViewCompat.dispatchApplyWindowInsets(view, window(keyboard, navigation = keyboard))
+        idle()
+        repeat(2) { frame(screen) }
+        // [EN] The page's bottom edge in the controller's view, which ends where the window does. [CN] 页面底边在控制器视图中的位置；该视图结束于窗口底部。
+        fun bottomOf(child: View): Int {
+            var end = child.height
+            var at = child
+            while (at !== view) {
+                val parent = at.parent as View
+                end += at.top - parent.scrollY
+                at = parent
+            }
+            return end
+        }
+        page.setPadding(0, 0, 0, maxOf(0, keyboard - (view.height - bottomOf(page))))
+        idle()
+        assertEquals("padding", 0, page.paddingBottom)
+        assertEquals("the field ends at the keyboard's top", view.height - keyboard, bottomOf(field))
+    }
+
+    // [EN] The same window in a scrolling parent: the controller keeps its content's height, not 0 and not the size hint.
+    // [CN] 同一窗口、位于滚动父视图中：控制器保持内容高度，而非 0 或尺寸提示。
+    @Test
+    @Config(sdk = [30, 34])
+    fun anUnspecifiedHeightKeepsItsContentUnderACountedKeyboard() = withActivity { activity ->
+        for (style in listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.System)) {
+            val screen = show(activity, style)
+            val view = screen.controller.view
+            screen.insets = window(keyboard)
+            ViewCompat.dispatchApplyWindowInsets(view, window(keyboard, navigation = keyboard))
+            idle()
+            for (hint in listOf(0, 500)) {
+                view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(hint, View.MeasureSpec.UNSPECIFIED))
+                assertTrue("$style, hint $hint: ${view.measuredHeight}", view.measuredHeight > keyboard)
+            }
+        }
+    }
+
+    // [EN] A parent with 100 px below the controller hands down reduced insets: the pages still reach the keyboard.
+    // [CN] 控制器下方有 100 px 内容的父视图向下传递缩减后的 insets：页面仍延伸到键盘。
+    @Test
+    @Config(sdk = [30, 34])
+    fun aParentThatReducesTheCountedInsetsLeavesNoStripEither() = withActivity { activity ->
+        val below = 100
+        val screen = show(activity, viewHeight = height - below)
+        val view = screen.controller.view
+        ViewCompat.dispatchApplyWindowInsets(view, window(0, navigation = 0))
+        idle()
+        frame(screen)
+        screen.insets = window(keyboard)
+        ViewCompat.dispatchApplyWindowInsets(view, window(keyboard - below, navigation = keyboard - below))
+        idle()
+        repeat(2) { frame(screen) }
+        assertEquals("the pages reach the keyboard", height - keyboard, screen.controller.pagesContainer.bottom)
+    }
+
+    // [EN] The same window with a floating bar: the pages' bottom inset is the keyboard, not the bar grown by it.
+    // [CN] 同一窗口下的浮动 TabBar：页面的底部 inset 是键盘高度，而非随之增高的 TabBar。
+    @Test
+    @Config(sdk = [30, 34])
+    fun aKeyboardCountedIntoTheSystemBarsIsTheInsetUnderAFloatingBar() = withActivity { activity ->
+        for (style in listOf(CYLEnums.CYLTabBarStyleType.FlatDesign, CYLEnums.CYLTabBarStyleType.LiquidGlass)) {
+            val screen = show(activity, style)
+            val view = screen.controller.view
+            ViewCompat.dispatchApplyWindowInsets(view, window(0))
+            idle()
+            frame(screen)
+            val atRest = screen.pagesBottomInset
+            screen.insets = window(keyboard)
+            ViewCompat.dispatchApplyWindowInsets(view, window(keyboard, navigation = keyboard))
+            idle()
+            repeat(2) { frame(screen) }
+            assertEquals("$style: the keyboard", keyboard, screen.pagesBottomInset)
+            screen.insets = window(0)
+            ViewCompat.dispatchApplyWindowInsets(view, window(0))
+            idle()
+            repeat(2) { frame(screen) }
+            assertEquals("$style: as before", atRest, screen.pagesBottomInset)
+        }
+    }
+
     // [EN] A container that passes down only the insets it did not cover: the bar has no safe area while the view is short.
     // [CN] 容器只向下传递自己未覆盖的 insets：视图偏短期间 TabBar 没有安全区。
     @Test

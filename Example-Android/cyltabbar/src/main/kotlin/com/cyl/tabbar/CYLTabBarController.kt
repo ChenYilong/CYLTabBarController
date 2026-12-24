@@ -120,8 +120,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     private fun pagesBottomInset(): Int = when {
         !tabBar.styleRenderer.drawsPagesUnderTabBar || (android.os.Build.VERSION.SDK_INT >= 30 && isRoomMadeForKeyboard && keyboardHeight() > 0) -> 0
-        // [EN] A bar the app hid covers only the navigation bar's area. [CN] App 隐藏的 TabBar 只剩导航栏区域。
-        isHiddenByApp -> tabBar.cyl_safeAreaBottom
+        // [EN] A bar the app hid covers only the navigation bar's area; under a keyboard counted there, the keyboard's. [CN] App 隐藏的 TabBar 只剩导航栏区域；键盘计入其中时为键盘区域。
+        isHiddenByApp || keyboardInSafeArea() > 0 -> tabBar.cyl_safeAreaBottom
         else -> maxOf(cyl_overlayTabBarHeight(), tabBar.height)
     }
 
@@ -202,6 +202,19 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     // [CN] 没有键盘而仍保留空间（收起中）时，分步恢复高度的视图不能让经典 TabBar 的页面高于静止时：位于底部的列表会被移动。
     //      返回视图静止时的高度，否则为 null。
     internal fun restingHeightWhileClosing(): Int? = if (isRoomMadeForKeyboard && keyboardHeight() == 0) restingHeight else null
+
+    // [EN] Edge to edge under AppCompat's action bar layout the system bars' inset holds the keyboard, and a covered bar grows by
+    //      it: the pages end above that area, not above the bar. 0 in every other window.
+    // [CN] edge-to-edge 且使用 AppCompat 的 ActionBar 布局时，系统栏 inset 包含键盘，被盖住的 TabBar 随之增高：页面止于该区域之上，
+    //      而非 TabBar 之上。其他窗口返回 0。
+    internal fun keyboardInSafeArea(): Int {
+        val keyboard = keyboardHeight()
+        // [EN] Compared within the same insets: a parent with something below this view may have reduced them.
+        // [CN] 在同一组 insets 内比较：下方还有内容的父视图可能缩减过它们。
+        val given = receivedInsets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+        val counted = android.os.Build.VERSION.SDK_INT >= 30 && !isRoomMadeForKeyboard && keyboard > 0 && given > 0 && tabBar.cyl_safeAreaBottom >= given
+        return if (counted) tabBar.cyl_safeAreaBottom else 0
+    }
 
     // [EN] Someone made room for the keyboard: a view this high, where it is now, ends at or above the keyboard's top.
     // [CN] 有人已为键盘留出空间：这个高度的视图（按当前位置）结束于键盘顶部或其上方。
@@ -2576,13 +2589,19 @@ class CYLTabBarControllerView(context: Context) : LinearLayout(context) {
         val controller = controller
         // [EN] An unspecified height (in a scroll view) is never short of a keyboard. [CN] 高度未指定（位于滚动视图中）时不视为为键盘缩短。
         controller?.updateRoomForKeyboard(if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) 0 else MeasureSpec.getSize(heightMeasureSpec))
-        if ((!overlaysPages && !roomMadeForKeyboard) || controller == null) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        // [EN] A hidden bar takes no area: the pages keep the whole height, and a page that handles the keyboard pads by all of it.
+        // [CN] 隐藏的 TabBar 不占区域：页面保持完整高度，自己处理键盘的页面按键盘全高留白。
+        // [EN] With an unspecified height the views wrap their content, so no area is taken either.
+        // [CN] 高度未指定时视图按内容取高，同样不扣除区域。
+        val takesNoArea = overlaysPages || controller?.tabBar?.visibility == GONE || MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED
+        val keyboardArea = if (takesNoArea) 0 else controller?.keyboardInSafeArea() ?: 0
+        if ((!overlaysPages && !roomMadeForKeyboard && keyboardArea == 0) || controller == null) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
         val innerWidth = MeasureSpec.makeMeasureSpec(width - paddingLeft - paddingRight, MeasureSpec.EXACTLY)
         val bar = controller.tabBar
         bar.measure(innerWidth, MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST))
-        var pagesHeight = height - paddingTop
+        var pagesHeight = (height - paddingTop - keyboardArea).coerceAtLeast(0)
         val atRest = if (overlaysPages) null else controller.restingHeightWhileClosing()
         if (atRest != null) {
             val barHeight = if (bar.visibility == GONE) 0 else maxOf(bar.measuredHeight, controller.restingBarHeight)
