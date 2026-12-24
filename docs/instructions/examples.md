@@ -2,6 +2,8 @@
 
 - **Read this file in full before any example operation (owner, 2026-12-09).** Before you create, change, build, run or
   screenshot an example, read every line of this file (the `examples` tag file), then do the example work. Not optional.
+- **Examples take this library by a local path (owner, 2026-12-24, for debugging; replaces the mirror for CYLTabBarController in
+  the rule below; an example published inside a package, today the three Flutter ones, keeps the mirror).** How to wire it: [dependencies.md](dependencies.md), "Mirrors instead of library repositories", rule 4.
 - **Examples and the core's sub-components depend on the `-Swift` mirrors, never on the library repositories (owner,
   2026-12-09; issue 826).** A mirror is named `<library>-Swift` (`CYLTabBarController-Swift`, `CYLDeallocBlockExecutor-Swift`,
   `CollectionViewClassifyMenu-Swift`, `CYLTableViewPlaceHolder-Swift`, `CYLSearchViewController-Swift`; list:
@@ -183,14 +185,16 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
 - **Updated 2026-12-06 (owner's task "replace CocoaPods with SwiftPM, write the code statically"):** PAG and SVGA now have SwiftPM
   traits, so `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive` use SwiftPM (a local `CYLTraits` package asks
   for the traits). **UNVERIFIED**; the owner can revert it. This replaces the 2026-12-04 line that kept them on CocoaPods.
-- **Kept on CocoaPods (decision 2026-12-06, advisor; the owner can overrule):** the repository is used by a relative path (AGENTS.md, `dependencies`), and SwiftPM refuses it together with the
+- **Superseded 2026-12-24 (the next point and "Also still CocoaPods" are history):** the root demo (`Example/`) and `Example-Swift-04`
+  use SwiftPM with the local package through the symlink ([dependencies.md](dependencies.md), rule 4), so SwiftPM accepts the pair. `Example-Swift-04` is still not in the CI demo matrix.
+- **History. Kept on CocoaPods (decision 2026-12-06, advisor; the owner can overrule):** the repository is used by a relative path (AGENTS.md, `dependencies`), and SwiftPM refuses it together with the
   `-Swift` mirror. The root demo and `Example-Swift-04` stay CocoaPods-only and out of the CI demo matrix and README. Do not
   add binary targets to `Package.swift`.
 - `pod lib lint` stays in CI: it checks the published podspecs and is not a demo (the owner can overrule).
 - **Cross-platform examples (owner, 2026-12-04):** try Flutter's Swift Package Manager support; leave React Native as it is (React
   Native has no SwiftPM path yet), so its examples and CI keep CocoaPods. Earlier note that Flutter turns SwiftPM off for the PAG and
   Rive subspecs (`cyl-new-project`) still describes those two engines until the trial shows otherwise.
-- **Also still CocoaPods (found 2026-12-04):** `Example-Swift-04`. It needs the local library and `CollectionViewClassifyMenu-Swift`,
+- **History. Also still CocoaPods (found 2026-12-04):** `Example-Swift-04`. It needs the local library and `CollectionViewClassifyMenu-Swift`,
   which depends on the `-Swift` mirror; SwiftPM refuses the two packages together ("multiple similar targets").
   **Way around it, RAN 2026-12-08 in `Example-Swift`:** a local package takes its identity from the last path component, so the
   project links the library through the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift -> ../..`; that local package

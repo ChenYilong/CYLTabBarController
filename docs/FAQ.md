@@ -59,8 +59,8 @@
 | 中文 | English |
 |:---|:---|
 | 来源：[#398](https://github.com/ChenYilong/CYLTabBarController/issues/398)、[#506](https://github.com/ChenYilong/CYLTabBarController/issues/506) | Source: [#398](https://github.com/ChenYilong/CYLTabBarController/issues/398), [#506](https://github.com/ChenYilong/CYLTabBarController/issues/506) |
-| 1. 在仓库根目录执行 `pod install`，然后打开 `CYLTabBarController.xcworkspace`（不是 `.xcodeproj`）； | 1. Run `pod install` in the repository root, then open `CYLTabBarController.xcworkspace` (not the `.xcodeproj`). |
-| 2. 如果 `pod install` 报错，请把完整日志贴到新 issue。 | 2. If `pod install` fails, post the full log in a new issue. |
+| 1. 打开 `Example/CYLTabBarControllerDemo.xcodeproj`，Xcode 会解析 Swift 包依赖（不需要 `pod install`，仓库根目录没有 workspace）； | 1. Open `Example/CYLTabBarControllerDemo.xcodeproj`; Xcode resolves the Swift packages (no `pod install`, and there is no workspace in the repository root). |
+| 2. 如果依赖解析或构建报错，请把完整日志贴到新 issue。 | 2. If package resolution or the build fails, post the full log in a new issue. |
 | 早期版本的 Demo 存在资源路径问题（[#367](https://github.com/ChenYilong/CYLTabBarController/issues/367)），当前版本的示例源码已统一整理，请使用最新代码。 | Early versions of the demo had broken resource paths ([#367](https://github.com/ChenYilong/CYLTabBarController/issues/367)). The example sources have since been reorganized; use the latest code. |
 
 ### [CN]有 Swift 版本吗？
