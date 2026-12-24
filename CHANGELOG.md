@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a host view could take the plus button of a released one / 修复：iOS 宿主视图可能带上已释放宿主视图的 PlusButton
+
+- **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) named its default context after its own address. A plus button registered for it stays after the view is released, so a later host view at the same address could show it. Each host view now has its own context. Found from a unit test failure and by reading the code.
+- **[CN]** `CYLTabBarHostView`（React Native 与 Flutter 组件使用）以自身地址命名默认 context。为它注册的 PlusButton 在视图释放后仍然保留，之后分配在同一地址的宿主视图可能显示它。现在每个宿主视图有自己的 context。根据一次单元测试失败并阅读代码发现。
+
 ### Fixed: iOS a late touch no longer selects a disabled tab / 修复：iOS 延迟触摸不再选中被禁用的 Tab
 
 - **[EN]** In Liquid Glass, a touch that a host delivers late (Flutter's `UiKitView`, a simulator's one-event tap) could select a tab whose item is disabled. It now does nothing, as a tap does, and the delegate is not asked. Selecting a tab in code is unchanged.

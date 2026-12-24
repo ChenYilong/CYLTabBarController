@@ -573,6 +573,13 @@ open class CYLTabBarHostView: UIView {
 
     // MARK: State
 
+    // FIX: the context was made from the host's address. A plus button registration stays after its host view is released,
+    //      so a later host view at the same address showed that plus button.
+    // [EN] The context of a configuration that gives none: one per host view, kept across its rebuilds.
+    // [CN] 配置未给出 context 时使用的 context：每个宿主视图一个，重建时保持不变。以前用宿主视图的地址生成：PlusButton 的注册在宿主视图释放后仍然
+    //      保留，之后分配在同一地址的宿主视图会显示那个 PlusButton。
+    private let defaultContext = "CYLTabBarHostView-\(UUID().uuidString)"
+
     /// [EN] Bumped by every new configuration, so a slow image load of an older one is dropped. [CN] 每份新配置加一，较早配置的慢速图片加载结果会被丢弃。
     private var generation = 0
     /// [EN] The configuration with its images loaded, waiting for a window and a width. [CN] 已加载图片、等待 window 与宽度的配置。
@@ -692,7 +699,7 @@ open class CYLTabBarHostView: UIView {
         // [EN] Every tab bar keeps its own plus button: a context of its own unless the configuration gives one.
         // [CN] 每个 TabBar 保留自己的 PlusButton：配置没有给出 context 时使用自己的 context。
         if !(configuration[cylTabBarControllerContext] is String) {
-            configuration[cylTabBarControllerContext] = "CYLTabBarHostView-\(Unmanaged.passUnretained(self).toOpaque())"
+            configuration[cylTabBarControllerContext] = defaultContext
         }
         // [EN] The pages belong to the host: each tab gets an empty, transparent one. [CN] 页面由宿主绘制：每个 Tab 得到一个透明的空页面。
         // [EN] `@convention(block)`: a plain Swift closure in a `[String: Any]` is not an Objective-C block for the controller.

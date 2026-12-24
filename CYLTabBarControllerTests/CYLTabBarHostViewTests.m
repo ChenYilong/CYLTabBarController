@@ -911,6 +911,9 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     hostView.selectedIndex = 1;
     [self waitForTabBarControllerOf:hostView];
     CYLTabBarController *tabBarController = hostView.tabBarController;
+    // [EN] No plus button is configured, so there are two tabs; the context tells whose button showed up otherwise.
+    // [CN] 没有配置 PlusButton，因此应为两个 Tab；否则 context 可说明出现的是谁的按钮。
+    XCTAssertEqual(tabBarController.viewControllers.count, 2u, @"context %@", tabBarController.context);
     XCTAssertEqual(tabBarController.selectedIndex, 1u);
     UIViewController *first = tabBarController.viewControllers.firstObject;
     // [EN] Every tap is reported (`-tabBarController:didSelectControl:`), also again on the selected tab.
