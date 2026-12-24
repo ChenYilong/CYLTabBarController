@@ -412,9 +412,6 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         return neighbor < tabs.count ? neighbor : index
     }
 
-    /// [EN] The last assignment was UIKit's own replacement. [CN] 最近一次赋值由 UIKit 自己完成替换。
-    var cylUIKitReplacedTabs = false
-
     /// [EN] Tabs were emptied: the next tabs replace earlier ones too. [CN] Tab 曾被清空：下一组 Tab 同样视为替换。
     var cylTabsWereEmptied = false
 
@@ -433,7 +430,6 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         isUIKitReplacingTabs = true
         cylHandToUIKit(tabs)
         isUIKitReplacingTabs = wasReplacing
-        cylUIKitReplacedTabs = true
         cylPrivate.cylSetSelectedViewControllerStorage(super.selectedViewController)
     }
 
