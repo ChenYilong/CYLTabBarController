@@ -797,8 +797,8 @@ final class CYLRiveTintOverlay {
     }
 }
 
-// [EN] The Rive option keys. Under Swift Package Manager this target's importer does not see the Rive animator header, so it marks these keys "Rive is not part of this build" even here, where Rive is. The keys are read in one place, through a protocol witness, which gives no warning.
-// [CN] Rive 的选项 key。在 Swift Package Manager 下，本 target 的导入器看不到 Rive 的 animator 头文件，因此即使在本文件（Rive 已参与构建）也会把这些 key 标记为 "Rive is not part of this build"。这里集中在一处、经由协议见证读取，不产生警告。
+// [EN] The Rive option keys, read in one place through a protocol witness, which gives no warning even in a build whose importer does not find the Rive animator header and so marks them "Rive is not part of this build". Under Swift Package Manager `CYLAnimatedItem/include` links to that header.
+// [CN] Rive 的选项 key，集中在一处、经由协议见证读取：即使某种构建的导入器找不到 Rive 的 animator 头文件、从而把它们标记为 "Rive is not part of this build"，这里也不产生警告。Swift Package Manager 下 `CYLAnimatedItem/include` 链接了该头文件。
 private struct CYLRiveOptionKeys {
     let artboard: String
     let stateMachine: String

@@ -28,6 +28,7 @@ ALL_CASES=(
 NO_LOTTIE_CASES=(
     "NoLottieBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView"
     "NoLottieFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
+    "NoRiveKeyControl:CYLAnimatedItem:CYLAnimatedItem:CYLTabBarAnimationOption.riveArtboard"
 )
 
 # [EN] Writes the package of `dir` (traits argument, then the cases) and builds each target. [CN] 写入 `dir` 的包（traits 参数，然后是各个用例）并逐个编译 target。
@@ -47,7 +48,9 @@ run_package() {
         echo '], dependencies: [.package(name: "CYLTabBarController", path: "'"$ROOT"'"'"$traits"')], targets: ['
         for entry in "$@"; do
             IFS=: read -r name product module expression <<<"$entry"
-            echo "    .target(name: \"$name\", dependencies: [.product(name: \"$product\", package: \"CYLTabBarController\")]),"
+            local settings=""
+            if [[ "$name" == *Strict ]]; then settings=', swiftSettings: [.unsafeFlags(["-warnings-as-errors"])]'; fi
+            echo "    .target(name: \"$name\", dependencies: [.product(name: \"$product\", package: \"CYLTabBarController\")]$settings),"
         done
         echo '])'
     } > "$dir/Package.swift"
@@ -62,20 +65,42 @@ run_package() {
         local status=0
         (cd "$dir" && xcodebuild build -scheme "$name" -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$WORK/dd-$name" -clonedSourcePackagesDirPath "$WORK/sp-$key" CODE_SIGNING_ALLOWED=NO \
-            COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tail -n 5) || status=$?
+            COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tee "$WORK/$key-$name.log" | tail -n 5) || status=$?
         if [[ "$status" -ne 0 ]]; then
+            grep -E 'error:' "$WORK/$key-$name.log" | sort -u | head -n 10 >&2 || true
             echo "error: $name does not build" >&2
             exit "$status"
+        fi
+        if [[ "$name" == *Strict ]]; then
+            local flagged warned
+            flagged="$(grep -c -e '-warnings-as-errors' "$WORK/$key-$name.log" || true)"
+            warned="$(grep -c 'is not part of this build' "$WORK/$key-$name.log" || true)"
+            echo "$name: log lines with -warnings-as-errors: $flagged, with 'is not part of this build': $warned"
+            if [[ "$flagged" -eq 0 ]]; then
+                echo "error: $name was not built with -warnings-as-errors" >&2
+                exit 1
+            fi
         fi
     done
 }
 
 run_package "$WORK/default" "" "${ALL_CASES[@]}"
 run_package "$WORK/nolottie" ", traits: []" "${NO_LOTTIE_CASES[@]}"
+# [EN] Control for `RiveItemStrict` below: without the trait `Rive` the same key must warn, so a log with no warning means something.
+# [CN] 下面 `RiveItemStrict` 的对照：不开 trait `Rive` 时同一个 key 必须警告，这样“日志里没有警告”才有意义。
+if ! grep -q 'Rive is not part of this build' "$WORK/nolottie-NoRiveKeyControl.log"; then
+    echo "error: NoRiveKeyControl did not warn 'Rive is not part of this build'" >&2
+    exit 1
+fi
+echo "NoRiveKeyControl: warns 'Rive is not part of this build', as it must"
 # [EN] Trait `Rive` alone: rive-ios (RiveRuntime) is downloaded and the Rive animator and views are built. [CN] 只开 trait `Rive`：下载 rive-ios（RiveRuntime），并编译 Rive 动画器与视图。
-# [EN] Two cases: a package with one product has one scheme, "Consumer". [CN] 两个用例：只有一个 product 的包只有一个 scheme，名为 "Consumer"。
+# [EN] More than one case: a package with one product has one scheme, "Consumer". `RiveItemStrict` is an app with the CYLAnimatedItem product
+#      alone, warnings as errors: a key of an engine that is in the build (Rive, GIF) must not warn "… is not part of this build".
+# [CN] 需要多于一个用例：只有一个 product 的包只有一个 scheme，名为 "Consumer"。`RiveItemStrict` 是只依赖 CYLAnimatedItem product 的 App，警告视为错误：
+#      构建中已有的引擎（Rive、GIF）的 key 不得警告 "… is not part of this build"。
 run_package "$WORK/rive" ', traits: [.trait(name: "Rive")]' \
     "RiveBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
+    "RiveItemStrict:CYLAnimatedItem:CYLAnimatedItem:(CYLTabBarAnimationOption.riveArtboard, CYLTabBarGIFURL)" \
     "RiveFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 # [EN] The pair `Lottie` + `Rive` (naming a trait replaces the default one, so both are named): both packages are downloaded and the tab bar builds. Row 5b of docs/Swift-Package-Slimming.md.
 # [CN] `Lottie` 加 `Rive` 两个 trait 一起开（写了 trait 就会替换默认的 trait，所以两个都要写）：两个包都下载，TabBar 能编译。docs/Swift-Package-Slimming.md 的 5b 行。

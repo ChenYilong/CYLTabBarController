@@ -7,6 +7,11 @@
 - **[EN]** With `cyl_swipeToSwitchTabEnabled`, a swipe (and `cyl_switchToAdjacentTab(withStep:animated:)`) could select a tab whose item is disabled. It now goes to the next enabled tab in the same direction, or stays when there is none, as a tap on a disabled item does nothing.
 - **[CN]** 开启 `cyl_swipeToSwitchTabEnabled` 后，滑动（以及 `cyl_switchToAdjacentTab(withStep:animated:)`）可能选中 item 被禁用的 Tab。现在会选中同一方向上下一个可用的 Tab，没有时保持不动，与点击被禁用的 item 无反应一致。
 
+### Fixed: SwiftPM, `CYLAnimatedItem` alone no longer says Rive or GIF is not part of the build / 修复：SwiftPM 下只依赖 `CYLAnimatedItem` 时不再提示 Rive 或 GIF 未参与构建
+
+- **[EN]** An app that depends on the `CYLAnimatedItem` product alone got "… is not part of this build" warnings on the Rive keys (with the `Rive` trait) and on the GIF keys, though the engines were in the build. The same applied to the PAG and SVGA keys. The component's public header folder now links the animator headers.
+- **[CN]** 只依赖 `CYLAnimatedItem` product 的 App 在使用 Rive key（开启 `Rive` trait 时）和 GIF key 时得到 "… is not part of this build" 警告，而引擎其实已参与构建；PAG 与 SVGA 的 key 同样如此。现在组件的公开头文件目录链接了各 animator 头文件。
+
 ### Fixed: iOS plus button title could lose its first and last letters / 修复：iOS PlusButton 标题首尾字母可能缺失
 
 - **[EN]** A plus button title lined up with the tab titles sits low in the button, where the rounded corners of UIKit's content container could cut its first and last letters (seen in FlatDesign). That container no longer clips when it would cut the title. The title does not move or change size.
