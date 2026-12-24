@@ -781,9 +781,10 @@ extension CYLTabBarController {
     /**
      * [EN] Selects the tab under `windowPoint` as UIKit selects a tapped tab: the delegate (with the login check and the tap
      *      report) is asked first, then the tab is selected and the delegate told. The selected tab and the plus button are left
-     *      alone (their taps are reported when the gesture begins). See `-[CYLTabBar cyl_touchWindowLocationOfGestureRecognizer:]`.
+     *      alone (their taps are reported when the gesture begins), and so is a disabled tab, before the delegate is asked, as a
+     *      tap on it does nothing. See `-[CYLTabBar cyl_touchWindowLocationOfGestureRecognizer:]`.
      * [CN] 像系统选中被点击的 Tab 一样选中 `windowPoint` 处的 Tab：先询问代理（含登录检查与点击上报），再选中并通知代理。已选中的 Tab 与 PlusButton
-     *      不处理（它们的点击在手势开始时上报）。
+     *      不处理（它们的点击在手势开始时上报）；被禁用的 Tab 在询问代理之前就不处理，与点击它没有任何反应一致。
      */
     private func cylSelectTabAfterLostTouch(atWindowPoint windowPoint: CGPoint) {
         guard let control = cylLiquidGlassTabControl(atWindowPoint: windowPoint), !control.cylIsPlusButton(),
@@ -791,7 +792,7 @@ extension CYLTabBarController {
                   candidate.cyl_tabButton === control || cylTabButtons(of: candidate).contains { $0 === control }
               }) else { return }
         let viewController = viewControllers[index]
-        guard viewController !== selectedViewController else { return }
+        guard viewController !== selectedViewController, cylTabItemIsEnabled(viewController) else { return }
         guard delegate?.tabBarController?(self, shouldSelect: viewController) ?? true else { return }
         selectedViewController = viewController
         delegate?.tabBarController?(self, didSelect: viewController)

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a late touch no longer selects a disabled tab / 修复：iOS 延迟触摸不再选中被禁用的 Tab
+
+- **[EN]** In Liquid Glass, a touch that a host delivers late (Flutter's `UiKitView`, a simulator's one-event tap) could select a tab whose item is disabled. It now does nothing, as a tap does, and the delegate is not asked. Selecting a tab in code is unchanged.
+- **[CN]** 液态玻璃下，宿主延迟交付的触摸（Flutter 的 `UiKitView`、模拟器的单事件点击）可能选中 item 被禁用的 Tab。现在与点击一样没有任何反应，也不询问代理。用代码选中 Tab 的行为不变。
+
 ### Fixed: iOS swipe to switch tabs passes over a disabled tab / 修复：iOS 左右滑动切换跳过被禁用的 Tab
 
 - **[EN]** With `cyl_swipeToSwitchTabEnabled`, a swipe (and `cyl_switchToAdjacentTab(withStep:animated:)`) could select a tab whose item is disabled. It now goes to the next enabled tab in the same direction, or stays when there is none, as a tap on a disabled item does nothing.
