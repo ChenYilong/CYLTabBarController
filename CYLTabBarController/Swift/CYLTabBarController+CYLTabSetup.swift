@@ -114,6 +114,11 @@ extension CYLTabBarController {
     /// [CN] 与重新设置一组 Tab 相同：Tab 按钮、Lottie 视图、封面与角标重新设置。
     private func cylResetTabBarItemContent() {
         cylRearmViewDidLayoutSubviewsBlockInvokeOnce()
+        cylResetTabBarItemAnimations()
+    }
+
+    /// [EN] New tabs get their animation views again. [CN] 新 Tab 重新创建动画视图。
+    private func cylResetTabBarItemAnimations() {
         cylPrivate.cylSetTabBarItemAnimationViewAdded(false)
         cylPrivate.cylTabBarItemAnimationURLs().removeAllObjects()
         cylPrivate.cylTabBarItemAnimationSizes().removeAllObjects()
@@ -142,15 +147,16 @@ extension CYLTabBarController {
         var selected: UIViewController? = (index >= 0 && index < current.count) ? current[index] : nil
         var superView = selected?.view.superview
         var tabs = resolvedPages ?? current
-        if resolvedPages != nil, let page = selected, !tabs.contains(where: { $0 === page }) {
+        if resolvedPages != nil, let page = selected, page !== cylPrivate.cylContextPlusChildViewController(),
+           !tabs.contains(where: { $0 === page }) {
             // [EN] The selected tab is gone: select the first one. [CN] 选中的 Tab 已不存在：选中第一个。
             selected = nil
             superView = nil
             index = 0
-            // [EN] A kept page is selected before the assignment, so UIKit does not show another page in between.
-            // [CN] 赋值前先选中一个保留的页面，避免 UIKit 中途显示其他页面。
-            if tabBarStyleType != .flatDesign, let kept = tabs.first(where: { current.contains($0) }) {
-                cylSelectInUIKitWithoutReport(kept)
+            // [EN] A kept first tab is selected before the assignment, so UIKit does not show another page in between.
+            // [CN] 第一个 Tab 是保留页面时，赋值前先选中它，避免 UIKit 中途显示其他页面。
+            if tabBarStyleType != .flatDesign, let first = tabs.first, current.contains(first) {
+                cylSelectInUIKitWithoutReport(first)
             }
         }
         if resolvedPages == nil, let plusChild = cylPrivate.cylContextPlusChildViewController(),
@@ -160,6 +166,10 @@ extension CYLTabBarController {
         }
         viewControllers = tabs
         cylAdoptPendingPages()
+        // [EN] The selected page may have moved: it is selected where it is now. [CN] 选中页面可能已移动：按其现在的位置选中。
+        if let selected, let newIndex = (viewControllers ?? []).firstIndex(of: selected) {
+            index = newIndex
+        }
         // FIX: issue #433
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
         view.setNeedsLayout()
@@ -405,6 +415,7 @@ extension CYLTabBarController {
     @objc(cyl_setViewControllers:)
     func cylSetViewControllers(_ newViewControllers: [UIViewController]?) {
         let newTabs = newViewControllers ?? []
+        cylUIKitReplacedTabs = false
         // [EN] Known from now on (`+cyl_tabBarControllerForContext:`); not on a tear-down (nil / empty), when no weak
         //      reference may be formed. [CN] 从现在起可以被查到；销毁过程中（nil / 空数组）不记录，此时不能再建立弱引用。
         if !newTabs.isEmpty {
@@ -424,7 +435,6 @@ extension CYLTabBarController {
         // [EN] Counted as `cylHandTabsToUIKitIfMoreThanFive` counts: with the plus slot. [CN] 与 `cylHandTabsToUIKitIfMoreThanFive` 计数一致：含 PlusButton slot。
         let newCount = newTabs.isEmpty ? 0 : cylViewControllersByRemovingPlusSlot(newTabs).count + (cylPlusSlotViewController() == nil ? 0 : 1)
         let uiKitReplaces = (!oldTabs.isEmpty || cylTabsWereEmptied) && newCount <= 5
-        cylUIKitReplacedTabs = false
         cylTabsWereEmptied = newTabs.isEmpty && (!oldTabs.isEmpty || cylTabsWereEmptied)
         if !uiKitReplaces {
             if !oldTabs.isEmpty {
@@ -459,11 +469,8 @@ extension CYLTabBarController {
         cylSetsUpTabItemsOnly = uiKitReplaces
         defer { cylSetsUpTabItemsOnly = false }
         if uiKitReplaces {
-            // [EN] New tabs get their animation views again; a layout block that runs on every layout keeps doing so.
-            // [CN] 新 Tab 重新创建动画视图；每次布局都执行的布局 block 保持该模式。
-            let invokeOnce = invokeOnceViewDidLayoutSubViewsBlock
-            cylResetTabBarItemContent()
-            invokeOnceViewDidLayoutSubViewsBlock = invokeOnce
+            // [EN] The app's one-time layout block is not armed again. [CN] 不重新启用 App 的单次布局 block。
+            cylResetTabBarItemAnimations()
         }
         cylTabSetupStorage.cylSetViewControllersStorage(cylViewControllersAligningPlusSlot(with: newTabs))
         #if DEBUG || BETA
@@ -532,7 +539,7 @@ extension CYLTabBarController {
             tab.removeFromParent()
         }
         cylHandToUIKit(tabs)
-        cylTabSetupStorage.cylSetViewControllersStorage(tabs)
+        cylTabSetupStorage.cylSetViewControllersStorage(cylUIKitTabs)
     }
 
     // MARK: - Tab icons from URLs (issue #601)

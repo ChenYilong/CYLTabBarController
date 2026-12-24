@@ -393,6 +393,25 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     ///      and nothing is reported. [CN] UIKit 自己替换 Tab 期间（`cylReplaceTabsInUIKit`）：getter 返回 UIKit 自己的列表与选中，且不上报。
     private(set) var isUIKitReplacingTabs = false
 
+    /// [EN] UIKit's selection and the plus slot before `cylReplaceTabsInUIKit`. [CN] `cylReplaceTabsInUIKit` 之前 UIKit 的选中与 PlusButton slot。
+    private var cylBeforeReplacing: (index: Int, page: UIViewController?, slot: Int?) = (0, nil, nil)
+
+    private func cylIsPlusSlot(_ viewController: UIViewController) -> Bool {
+        viewController.cyl_isPlaceholder || viewController === cylPrivate.cylContextPlusChildViewController()
+    }
+
+    /// [EN] UIKit keeps the old number while it replaces the tabs, and the plus slot may have moved there: the neighbour that
+    ///      has the same number among the app's own tabs.
+    /// [CN] UIKit 替换 Tab 时沿用原来的下标，而 PlusButton slot 可能移到了该位置：取 App 自己的 Tab 中序号相同的相邻页面。
+    func cylIndexBesidePlusSlot(_ index: Int) -> Int {
+        let tabs = viewControllers ?? []
+        guard isUIKitReplacingTabs, index >= 0, index < tabs.count, cylIsPlusSlot(tabs[index]),
+              tabs[index] !== cylBeforeReplacing.page else { return index }
+        let slotWasBefore = cylBeforeReplacing.slot.map { $0 < cylBeforeReplacing.index } ?? false
+        let neighbor = index == 0 || !slotWasBefore ? index + 1 : index - 1
+        return neighbor < tabs.count ? neighbor : index
+    }
+
     /// [EN] The last assignment was UIKit's own replacement. [CN] 最近一次赋值由 UIKit 自己完成替换。
     var cylUIKitReplacedTabs = false
 
@@ -408,6 +427,9 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     ///      之后库从 UIKit 取回列表与选中。
     func cylReplaceTabsInUIKit(_ tabs: [UIViewController]?) {
         let wasReplacing = isUIKitReplacingTabs
+        let old = super.viewControllers ?? []
+        let oldIndex = super.selectedIndex
+        cylBeforeReplacing = (oldIndex, old.indices.contains(oldIndex) ? old[oldIndex] : nil, old.firstIndex(where: cylIsPlusSlot))
         isUIKitReplacingTabs = true
         cylHandToUIKit(tabs)
         isUIKitReplacingTabs = wasReplacing

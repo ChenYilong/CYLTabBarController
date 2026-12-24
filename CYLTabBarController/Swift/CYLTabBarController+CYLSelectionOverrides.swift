@@ -155,6 +155,8 @@ extension CYLTabBarController {
     func cylSetSelectedIndex(_ selectedIndex: UInt) {
         cylSetNeedsUpdateTabBarItemIconViews()
         cylSetNeedsUpdateSelectedBackgroundColors()
+        let selectedIndex = isUIKitReplacingTabs && selectedIndex <= UInt(Int.max)
+            ? UInt(cylIndexBesidePlusSlot(Int(selectedIndex))) : selectedIndex
         let viewControllers = self.viewControllers ?? []
         if selectedIndex < UInt(viewControllers.count), viewControllers[Int(selectedIndex)].cyl_isPlaceholder {
             #if DEBUG
