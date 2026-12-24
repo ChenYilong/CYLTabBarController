@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: Android a host view could take the plus button of a released one / 修复：Android 宿主视图可能带上已释放宿主视图的 PlusButton
+
+- **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) named its default context after its identity hash, which is not unique. A plus button registered for it stayed after the view was released, so a later host view with the same hash could show it. Each host view now counts its own number. Such a collision is very unlikely and was not reproduced; found by reading the code.
+- **[CN]** `CYLTabBarHostView`（React Native 与 Flutter 组件使用）以 identity hash 命名默认 context，而它并不唯一。当时为它注册的 PlusButton 在视图释放后仍然保留，之后 hash 相同的宿主视图可能显示它。现在每个宿主视图使用自己的计数编号。这种冲突极少见，没有复现；阅读代码发现。
+
 ### Fixed: iOS a resolver or plus button action written in Swift was dropped / 修复：iOS 用 Swift 编写的页面解析器与 PlusButton 回调被丢弃
 
 - **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) added no tab bar on iOS 17.5: its page resolver was dropped from the configuration, so every tab was skipped. An app's own plain Swift closure for `CYLTabBarControllerPageResolver` (also one typed `CYLTabBarPageProvider`) or `CYLTabBarControllerPlusButtonAction` was dropped the same way on every iOS version. Both are now turned into Objective-C blocks. The iOS 17.5 case was reported from a run of 1.101.2.
@@ -91,6 +96,7 @@
 
 - **[EN]** About 500 public Swift names (functions and properties of the `cyl_` extensions, the `CYL…` global functions, the `CYL…` configuration keys and notification names) have a lowerCamelCase replacement (`cyl_isTabButton()` to `cylIsTabButton()`, `CYLScreenWidth()` to `cylScreenWidth()`, `CYLTabBarItemTitle` to `cylTabBarItemTitle`). Every old Swift name still compiles: it is a deprecated forward (`@available(*, deprecated, renamed:)`, Xcode offers the fix-it) in the `Deprecated/` folders of each subspec, and they are removed at the next major version. Objective-C is not affected: every selector and `@_cdecl` name is unchanged. Names that apps override or implement (open members, the requirements of public protocols) keep their names. List and rule: `docs/Swift-Coding-Style.md`, "Sonar naming rename".
 - **[CN]** 约 500 个公开 Swift 名称（`cyl_` 扩展的方法与属性、`CYL…` 全局函数、`CYL…` 配置键与通知名）有了 lowerCamelCase 的新名称（`cyl_isTabButton()` 改为 `cylIsTabButton()`，`CYLScreenWidth()` 改为 `cylScreenWidth()`，`CYLTabBarItemTitle` 改为 `cylTabBarItemTitle`）。所有旧的 Swift 名称仍可编译：它们是各子库 `Deprecated/` 文件夹中已废弃的转发（`@available(*, deprecated, renamed:)`，Xcode 提供一键修复），将在下一个主版本移除。Objective-C 不受影响：所有 selector 与 `@_cdecl` 名称均不变。App 会重写或实现的名称（open 成员、公开协议的要求）保持原名。清单与规则见 `docs/Swift-Coding-Style.md` 的 “Sonar naming rename”。
+
 ### Changed: Android manifest downloads are bounded and checked before they are kept / 变更：Android 清单下载有上限，并在保存前检查
 
 - **[EN]** `CYLTabBarManifestLoader` (Android), found by code review of pull request 813 (2026-12-10): (1) a manifest `version` must be a plain folder name (letters, digits, `.`, `_`, `+`, `-`, not starting with a dot); `"."` used to delete the whole manifest cache. (2) One asset may have at most 10 MB and the manifest 5 MB, and one download may take at most 60 s (checked between reads). (3) A downloaded manifest must also read as a configuration before it is cached (an icon path with a bad `%` escape is refused instead of crashing later). (4) A failed load leaves no staging folder, and staging folders older than 10 minutes are removed. (5) A manifest that arrives as the `CYLTabBarManifest` parameter of Remote Config (`loadManifestWithDictionary`, new) needs a `hash` per asset and downloads over http or https only; a manifest loaded from its own URL is unchanged in this (a `hash` stays optional, `file:` stays allowed). Unit tests on the JVM (Robolectric); not run on a device.

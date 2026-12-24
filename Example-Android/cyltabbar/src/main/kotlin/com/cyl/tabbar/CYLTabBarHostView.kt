@@ -129,7 +129,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
     }
 
-    private val lifecycleRelayKey = "cyl.hostview.relay.${System.identityHashCode(this)}."
+    // [EN] One number per host view, never given twice in a process: it names this view's default context and its lifecycle
+    //      subscriptions. The identity hash could repeat, and a plus button registration stayed after its host view was gone.
+    // [CN] 每个宿主视图一个编号，进程内不会重复：用于命名本视图的默认 context 与生命周期订阅。identity hash 可能重复，而 PlusButton
+    //      的注册在宿主视图释放后曾一直保留。
+    private val hostViewNumber = hostViewCount.incrementAndGet()
+    private val lifecycleRelayKey = "cyl.hostview.relay.$hostViewNumber."
     private val lifecycleRelayNames = listOf(
         "cyl.animation.didStart", "cyl.animation.didPause", "cyl.animation.didResume", "cyl.animation.didStop",
         "cyl.badge.didShow", "cyl.badge.didClear", "cyl.badge.didBecomeReady",
@@ -622,7 +627,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         removeController()
         val configuration = source.toMutableMap()
         if (configuration[CYLConstants.CYLTabBarControllerContext] !is String) {
-            configuration[CYLConstants.CYLTabBarControllerContext] = "CYLTabBarHostView-${System.identityHashCode(this)}"
+            configuration[CYLConstants.CYLTabBarControllerContext] = "CYLTabBarHostView-$hostViewNumber"
         }
         configuration[CYLConstants.CYLTabBarControllerPageResolver] = { _: String, _: Map<String, Any?> -> CYLTabBarHostEmptyPage() }
         configuration[CYLConstants.CYLTabBarControllerPageLookupOrder] = listOf(CYLTabBarPageSource.RESOLVER.key)
@@ -947,6 +952,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     }
 
     companion object {
+        private val hostViewCount = java.util.concurrent.atomic.AtomicLong()
+
         /**
          * [EN] Keys of [badgeAttributes] / [plusButtonBadgeAttributes], as on iOS. [CN] [badgeAttributes] / [plusButtonBadgeAttributes] 的键，与 iOS 相同。
          */

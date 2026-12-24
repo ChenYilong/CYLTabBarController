@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import androidx.fragment.app.FragmentActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -320,6 +321,35 @@ class CYLTabBarHostViewTest {
         val controller = waitForController(host)
         assertEquals(1, calls)
         assertSame(drawable, controller.tabBarItems[0].image)
+    }
+
+    // [EN] A plus button registration stayed after its host view was gone, so a context must never be given twice. Two views with
+    //      the same identity hash cannot be produced in a test: the check that fails with a hash is that the numbers are counted.
+    //      The other assertions hold with a hash too, as long as it does not collide.
+    // [CN] PlusButton 的注册在宿主视图释放后曾一直保留，因此 context 绝不能重复。测试无法造出 identity hash 相同的两个视图：
+    //      用 hash 时会失败的检查是编号连续计数。其他断言在 hash 不冲突时同样成立。
+    @Test
+    fun eachHostViewHasItsOwnContextForItsLife() = withActivity { activity ->
+        val tabs = items("Home", "Me")
+        val first = hostView(activity)
+        first.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to tabs,
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post", CYLConstants.CYLTabBarItemImage to image(activity)),
+        )
+        val built = waitForController(first)
+        assertNotNull(built.tabBar.plusButton)
+        val context = built.context
+        first.configuration = first.configuration!! + (CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Mine"))
+        waitUntil { first.tabBarController !== built }
+        assertEquals("kept across a rebuild", context, waitForController(first).context)
+        (first.parent as ViewGroup).removeView(first)
+
+        val second = hostView(activity)
+        second.configuration = mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to tabs)
+        val later = waitForController(second)
+        assertNotEquals(context, later.context)
+        assertNull("no plus button of the released view", later.tabBar.plusButton)
+        assertEquals("counted, not hashed", context!!.substringAfterLast('-').toLong() + 1, later.context!!.substringAfterLast('-').toLong())
     }
 
     @Test
