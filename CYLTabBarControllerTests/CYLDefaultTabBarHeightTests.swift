@@ -84,3 +84,30 @@ final class CYLDefaultTabBarHeightTests: XCTestCase {
         }
     }
 }
+
+/// [EN] A subclass written before the rename: it overrides only the deprecated names. [CN] 改名之前编写的子类：只重写已废弃的名称。
+private final class CYLOldAnimationNamesController: CYLTabBarController {
+    var speedSet: CGFloat = 0
+
+    @available(*, deprecated)
+    override var lottieAnimationSpeed: CGFloat {
+        get { 2.5 }
+        set { speedSet = newValue }
+    }
+
+    @available(*, deprecated)
+    override func lottieAnimationViewContentMode() -> UIView.ContentMode {
+        .center
+    }
+}
+
+/// [EN] The new names still go through the deprecated ones, so an old override is honoured. [CN] 新名称仍经由已废弃的名称，旧的重写依然生效。
+final class CYLDeprecatedAnimationNamesTests: XCTestCase {
+    func testNewNamesReachOldOverrides() {
+        let controller = CYLOldAnimationNamesController()
+        XCTAssertEqual(controller.tabBarItemAnimationSpeed, 2.5)
+        XCTAssertEqual(controller.tabBarItemAnimationViewContentMode(), .center)
+        controller.tabBarItemAnimationSpeed = 3
+        XCTAssertEqual(controller.speedSet, 3)
+    }
+}

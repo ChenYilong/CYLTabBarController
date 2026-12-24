@@ -192,11 +192,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: pod install
       - run: |
           xcodebuild build \
-            -workspace CYLTabBarController.xcworkspace \
-            -scheme CYLTabBarController \
+            -project Example/CYLTabBarControllerDemo.xcodeproj \
+            -scheme CYLTabBarControllerDemo \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
 ```

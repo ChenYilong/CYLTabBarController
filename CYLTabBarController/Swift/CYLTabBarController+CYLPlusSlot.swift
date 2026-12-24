@@ -199,7 +199,7 @@ extension CYLTabBarController {
         #if DEBUG
         guard UIDevice.current.userInterfaceIdiom == .phone else { return }
         let names = tabs.indices.map { index -> String in
-            let attributes = index < tabBarItemsAttributes.count ? tabBarItemsAttributes[index] as? [AnyHashable: Any] : nil
+            let attributes = index < tabBarItemsAttributes.count ? tabBarItemsAttributes[index] : nil
             let name = [cylTabBarItemIdentifier, cylTabBarItemTitle].lazy.compactMap { attributes?[$0] as? String }.first { !$0.isEmpty }
             return name ?? "tab \(index)"
         }

@@ -11,6 +11,8 @@ Every new demo in this repository is created with this skill. Source of truth: c
 
 ## 1. Choose the integration
 
+Examples in this repository take CYLTabBarController by a local path, for debugging (owner, 2026-12-24; an example published inside a package, such as the Flutter ones, keeps the mirror); where another package asks for the mirror, through the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift` (`docs/instructions/dependencies.md`, rule 4).
+
 **SwiftPM first (owner, 2026-12-04).** A new example takes the library through Swift Package Manager (local package `relativePath = ..`;
 other libraries by version `from:`), never a Podfile. Read `docs/instructions/examples.md` in full first. ChenYilong libraries come
 from their `<library>-Swift` mirror, never the library repository (owner, 2026-12-09; `scripts/latest-cyl-commit.sh --package`). Non-default traits come from a local wrapper package (`CYLTraits/`, see `Example-Rive`), because Xcode projects cannot name traits.
@@ -105,7 +107,7 @@ in the demo. AGENTS.md, tag `examples` (`docs/instructions/examples.md`).
 
 ### CYLTableViewPlaceHolder in the root demo
 
-The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples use only this repository's package (the local package and the published mirror cannot be combined). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
+The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples do not use it (the local package and the published mirror are combined only through the `Example-Swift/LocalPackages/CYLTabBarController-Swift` symlink, which replaces the mirror). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
 
 ## A new published package: its license notice
 
