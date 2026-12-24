@@ -929,7 +929,7 @@ control.cylIsPlusControl()          // [CN] PlusButton 或其子控制器的按�
 | [`Example-Swift`](../Example-Swift) | CocoaPods `LottieSwift` + `use_frameworks!` | 子类初始化、Liquid Glass、Lottie 速度与深色颜色、PlusButton、SceneDelegate | Subclass initializers, Liquid Glass, Lottie speed and dark colors, PlusButton, SceneDelegate |
 | [`Example-Swift-02`](../Example-Swift-02) | CocoaPods + `use_frameworks!` | Tab 标识、按标识 Pop / Push、`didSelect control` 回调 | Tab identifiers, pop / push by identifier, `didSelect control` callback |
 | [`Example-Swift-03`](../Example-Swift-03) | CocoaPods Core + 桥接头 / bridging header | 自定义 PlusButton、手写属性字典、切换根控制器 | Custom PlusButton, attribute dictionaries by hand, replacing the root |
-| [`Example-Swift-04`](../Example-Swift-04) | CocoaPods + `use_frameworks!` | AppDelegate 中构建、`UITabBar.appearance()` | Building in AppDelegate, `UITabBar.appearance()` |
+| [`Example-Swift-04`](../Example-Swift-04) | SPM（本地包 / local package） | AppDelegate 中构建、`UITabBar.appearance()` | Building in AppDelegate, `UITabBar.appearance()` |
 | [`Example-Swift-SwiftManager`](../Example-Swift-SwiftManager) | SPM + `@import` 桥接头 / bridging header | SPM 混编、单元测试 | SPM in a mixed project, unit tests |
 | [`Example-Swift-SwiftManager-FlatDesign`](../Example-Swift-SwiftManager-FlatDesign) | SPM（本地包 / local package） | FlatDesign、主题切换、Lottie URL、导航栏角标 | FlatDesign, theme switching, Lottie URLs, navigation bar badges |
 | [`Example-Shared/CYLPlusButtonBadgeDemo.swift`](../Example-Shared/CYLPlusButtonBadgeDemo.swift) | — | 所有 Swift Demo 共用的 PlusButton 角标 | The plus button badge shared by every Swift demo |
