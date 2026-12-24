@@ -83,31 +83,32 @@ struct CYLRiveTabBarItemAnimationConfiguration {
 
     init(fileURL: URL, options: [String: String]) {
         self.fileURL = fileURL
-        artboardName = options[CYLTabBarAnimationOption.riveArtboard.rawValue]
-        stateMachineName = options[CYLTabBarAnimationOption.riveStateMachine.rawValue]
-        activePropertyPath = options[CYLTabBarAnimationOption.riveActiveProperty.rawValue] ?? "active"
+        let keys = cylRiveOptionKeys(CYLDeclaredRiveOptionKeys.self)
+        artboardName = options[keys.artboard]
+        stateMachineName = options[keys.stateMachine]
+        activePropertyPath = options[keys.activeProperty] ?? "active"
         // [EN] 1 second by default, at most a minute; 0 keeps it YES until the animation stops.
         // [CN] 默认 1 秒，最长一分钟；0 表示保持 YES，直到动画停止。
-        if let duration = Double(options[CYLTabBarAnimationOption.riveActiveDuration.rawValue] ?? ""), duration >= 0 {
+        if let duration = Double(options[keys.activeDuration] ?? ""), duration >= 0 {
             activeDuration = min(duration, 60)
         } else {
             activeDuration = 1
         }
-        triggerPropertyPath = options[CYLTabBarAnimationOption.riveTriggerProperty.rawValue]
-        lightColor = options[CYLTabBarAnimationOption.riveColor.rawValue].flatMap(Self.color(hex:))
-        stateMachineInput = options[CYLTabBarAnimationOption.riveInput.rawValue]
-        triggerInput = options[CYLTabBarAnimationOption.riveTriggerInput.rawValue]
-        animationName = options[CYLTabBarAnimationOption.riveAnimation.rawValue]
-        forcesLegacyRuntime = options[CYLTabBarAnimationOption.riveLegacyRuntime.rawValue] == "1"
-        numberInput = options[CYLTabBarAnimationOption.riveNumberInput.rawValue]
+        triggerPropertyPath = options[keys.triggerProperty]
+        lightColor = options[keys.color].flatMap(Self.color(hex:))
+        stateMachineInput = options[keys.input]
+        triggerInput = options[keys.triggerInput]
+        animationName = options[keys.animation]
+        forcesLegacyRuntime = options[keys.legacyRuntime] == "1"
+        numberInput = options[keys.numberInput]
         let tint = options[CYLTabBarAnimationOption.tint.rawValue]?.trimmingCharacters(in: .whitespaces)
         tintFollowsTitle = tint == "title"
         let lightTint = tint.flatMap { $0 == "title" ? nil : Self.color(hex: $0) }
         let darkTint = options[CYLTabBarAnimationOption.darkTint.rawValue].flatMap { Self.color(hex: $0.trimmingCharacters(in: .whitespaces)) }
         fixedTintColor = Self.dynamicColor(light: lightTint, dark: darkTint)
-        viewModelInstanceName = options[CYLTabBarAnimationOption.riveViewModelInstance.rawValue].flatMap { $0.isEmpty ? nil : $0 }
-        darkViewModelInstanceName = options[CYLTabBarAnimationOption.riveDarkViewModelInstance.rawValue].flatMap { $0.isEmpty ? nil : $0 }
-        numberValues = (options[CYLTabBarAnimationOption.riveNumberValues.rawValue] ?? "").split(separator: ",")
+        viewModelInstanceName = options[keys.viewModelInstance].flatMap { $0.isEmpty ? nil : $0 }
+        darkViewModelInstanceName = options[keys.darkViewModelInstance].flatMap { $0.isEmpty ? nil : $0 }
+        numberValues = (options[keys.numberValues] ?? "").split(separator: ",")
             .compactMap { Float($0.trimmingCharacters(in: .whitespaces)) }
     }
 
@@ -796,3 +797,37 @@ final class CYLRiveTintOverlay {
     }
 }
 
+// [EN] The Rive option keys. Under Swift Package Manager this target's importer does not see the Rive animator header, so it marks these keys "Rive is not part of this build" even here, where Rive is. The keys are read in one place, through a protocol witness, which gives no warning.
+// [CN] Rive 的选项 key。在 Swift Package Manager 下，本 target 的导入器看不到 Rive 的 animator 头文件，因此即使在本文件（Rive 已参与构建）也会把这些 key 标记为 "Rive is not part of this build"。这里集中在一处、经由协议见证读取，不产生警告。
+private struct CYLRiveOptionKeys {
+    let artboard, stateMachine, activeProperty, activeDuration, triggerProperty, color, input, triggerInput, animation, legacyRuntime, numberInput, viewModelInstance, darkViewModelInstance, numberValues: String
+}
+
+private protocol CYLRiveOptionKeySource {
+    static var keys: CYLRiveOptionKeys { get }
+}
+
+private enum CYLDeclaredRiveOptionKeys: CYLRiveOptionKeySource {
+    @available(*, deprecated)
+    static var keys: CYLRiveOptionKeys {
+        CYLRiveOptionKeys(
+            artboard: CYLTabBarAnimationOption.riveArtboard.rawValue,
+            stateMachine: CYLTabBarAnimationOption.riveStateMachine.rawValue,
+            activeProperty: CYLTabBarAnimationOption.riveActiveProperty.rawValue,
+            activeDuration: CYLTabBarAnimationOption.riveActiveDuration.rawValue,
+            triggerProperty: CYLTabBarAnimationOption.riveTriggerProperty.rawValue,
+            color: CYLTabBarAnimationOption.riveColor.rawValue,
+            input: CYLTabBarAnimationOption.riveInput.rawValue,
+            triggerInput: CYLTabBarAnimationOption.riveTriggerInput.rawValue,
+            animation: CYLTabBarAnimationOption.riveAnimation.rawValue,
+            legacyRuntime: CYLTabBarAnimationOption.riveLegacyRuntime.rawValue,
+            numberInput: CYLTabBarAnimationOption.riveNumberInput.rawValue,
+            viewModelInstance: CYLTabBarAnimationOption.riveViewModelInstance.rawValue,
+            darkViewModelInstance: CYLTabBarAnimationOption.riveDarkViewModelInstance.rawValue,
+            numberValues: CYLTabBarAnimationOption.riveNumberValues.rawValue)
+    }
+}
+
+private func cylRiveOptionKeys<Source: CYLRiveOptionKeySource>(_ source: Source.Type) -> CYLRiveOptionKeys {
+    source.keys
+}

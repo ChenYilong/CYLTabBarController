@@ -146,14 +146,14 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
 
     /// [EN] How the animation views of the tabs are scaled (through the deprecated name, so an old override keeps working). [CN] Tab 动画视图的缩放方式（经由已废弃的名称，旧的重写仍然有效）。
     @objc open dynamic func tabBarItemAnimationViewContentMode() -> UIView.ContentMode {
-        lottieAnimationViewContentMode()
+        (self as CYLDeprecatedAnimationNames).lottieAnimationViewContentMode()
     }
 
     /// [EN] The speed of the tab animations. [CN] Tab 动画的速度。
     @objc open var tabBarItemAnimationSpeed: CGFloat {
-        get { lottieAnimationSpeed }
+        get { (self as CYLDeprecatedAnimationNames).lottieAnimationSpeed }
         set {
-            lottieAnimationSpeed = newValue
+            (self as CYLDeprecatedAnimationNames).lottieAnimationSpeed = newValue
             cylApplyTabBarItemAnimationPlayback()
         }
     }
@@ -618,3 +618,11 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     optional func cylFlatDesignViewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator)
 }
 
+/// [EN] The deprecated animation names, declared again without the mark: a call through this protocol gives no compiler warning and, being an Objective-C message, still reaches an old override.
+/// [CN] 不带废弃标记地重新声明已废弃的动画名称：经由本协议调用不会产生编译警告，且仍是 Objective-C 消息，旧的重写依然生效。
+@objc private protocol CYLDeprecatedAnimationNames {
+    var lottieAnimationSpeed: CGFloat { get set }
+    func lottieAnimationViewContentMode() -> UIView.ContentMode
+}
+
+extension CYLTabBarController: CYLDeprecatedAnimationNames {}
