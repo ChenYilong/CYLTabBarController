@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS plus button title could lose its first and last letters / 修复：iOS PlusButton 标题首尾字母可能缺失
+
+- **[EN]** A plus button title lined up with the tab titles sits low in the button, where the rounded corners of UIKit's content container could cut its first and last letters (seen in FlatDesign). That container no longer clips when it would cut the title. The title does not move or change size.
+- **[CN]** 与 Tab 标题对齐的 PlusButton 标题位于按钮下部，UIKit 内容容器的圆角可能切掉它的首尾字母（见于扁平样式）。当容器会裁掉标题时不再裁剪。标题的位置与大小不变。
+
 ### Fixed: HarmonyOS tab bar above the keyboard / 修复：HarmonyOS TabBar 出现在键盘上方
 
 - **[EN]** While the keyboard is up, the tab bar stays at its place behind it, as on iOS, in every style. With `KeyboardAvoidMode.OFFSET` (the default) it used to move up with the page and showed above the keyboard; with `KeyboardAvoidMode.RESIZE` the Liquid Glass and FlatDesign bars flashed above their place while the keyboard opened or closed. Once the keyboard covers it, the bar takes no touches and is not in the accessibility tree; in `OFFSET` mode it is back as soon as the keyboard starts to go. In `OFFSET` mode with a field right above the bar, the strip between the field and the keyboard shows the page, or the background behind the controller under a classic bar. An app that lifts the whole controller above the keyboard itself should set `KeyboardAvoidMode.NONE` (API 14 and later; on API 12 and 13 `RESIZE`, without its own padding). Known limits in `RESIZE` mode: a keyboard that the app draws itself (`customKeyboard` with `supportAvoidance`) is not followed, so set `tabBarHidden` while it is up; and a controller that appears while the keyboard of its own window is up may show the bar for the first frames. A controller that appears while another window of the app is on top (a splash or a login in a sub-window) now follows the keyboard of its own window, and takes the height of the gesture bar from it. No API change.

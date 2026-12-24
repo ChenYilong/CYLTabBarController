@@ -1343,20 +1343,51 @@ extension CYLPlusButton {
             }
         }
         let titleCenter = titleLabel.center
-        if abs(titleCenter.y - itemTitleCenter.y) < 0.5 {
-            return
+        if abs(titleCenter.y - itemTitleCenter.y) >= 0.5 {
+            titleLabel.center = CGPoint(x: titleCenter.x, y: itemTitleCenter.y)
         }
-        titleLabel.center = CGPoint(x: titleCenter.x, y: itemTitleCenter.y)
-        // [EN] With UIButtonConfiguration the title sits in a container that clips to the button: let those containers show it.
-        // [CN] 使用 UIButtonConfiguration 时标题位于裁剪到按钮的容器中：让这些容器显示它。
-        var view: UIView? = titleSuperview
+        // [EN] Also when the title was on the line already: UIKit's own layout can leave it in a container that cuts it.
+        // [CN] 标题原本就在该线上时也要执行：UIKit 自身的布局同样可能把标题放在会裁掉它的容器中。
+        cylShowWholeTitle(titleLabel)
+    }
+
+    /**
+     * [EN] With UIButtonConfiguration the title sits in a container that clips to the button, and whose rounded corners cut the
+     *      first and last letters of a title low in the button. Each container that cuts the title stops clipping; one that
+     *      shows the whole title keeps its clip.
+     * [CN] 使用 UIButtonConfiguration 时标题位于裁剪到按钮的容器中，容器的圆角会切掉按钮下部标题的首尾字母。裁掉标题的容器不再裁剪；完整显示标题的
+     *      容器保持裁剪。
+     */
+    private func cylShowWholeTitle(_ titleLabel: UILabel) {
+        var view = titleLabel.superview
         while let container = view, container !== self {
-            let titleFrame = titleSuperview.convert(titleLabel.frame, to: container)
-            if container.clipsToBounds && !container.bounds.contains(titleFrame) {
+            if container.clipsToBounds && cylClip(of: container, cuts: titleLabel.convert(titleLabel.bounds, to: container)) {
                 container.clipsToBounds = false
             }
             view = container.superview
         }
+    }
+
+    /** [EN] Whether `container`, clipping, hides a part of `rect`: outside its bounds, or in a rounded corner. [CN] `container` 裁剪时是否遮住 `rect` 的一部分：超出 bounds，或落在圆角处。 */
+    private func cylClip(of container: UIView, cuts rect: CGRect) -> Bool {
+        let bounds = container.bounds
+        if !bounds.contains(rect) {
+            return true
+        }
+        // [EN] The button's radius too: a container of UIKit can follow the button's corners without a radius of its own.
+        // [CN] 同时考虑按钮的圆角半径：UIKit 的容器可能跟随按钮的圆角而自身没有半径。
+        var radius = max(container.layer.cornerRadius, layer.cornerRadius)
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            radius = max(radius, container.effectiveRadius(corner: .bottomLeft), container.effectiveRadius(corner: .bottomRight))
+        }
+        #endif
+        radius = min(radius, bounds.width / 2, bounds.height / 2)
+        // [EN] How far `rect` reaches into the corner square, at its nearest corner; cut when that point is outside the arc.
+        // [CN] `rect` 最靠近圆角的顶点伸入圆角正方形的距离；该点在圆弧之外即被裁掉。
+        let dx = radius - min(rect.minX - bounds.minX, bounds.maxX - rect.maxX)
+        let dy = radius - min(rect.minY - bounds.minY, bounds.maxY - rect.maxY)
+        return dx > 0 && dy > 0 && dx * dx + dy * dy > radius * radius
     }
 
     /**

@@ -26,6 +26,8 @@ Read [PlusButton](../../../docs/PlusButton.md) before changing its images, its s
 
 With YES on Liquid Glass the title moves into the tab item under the button (#636), so the system draws it in both layers, and `currentTitle` is nil on the button. Read `tabBarItem.title` of the child view controller instead.
 
+An aligned title is shown whole: a UIKit content container whose rounded corners would cut it stops clipping (the title does not move or widen). The button's own `clipsToBounds` is left to the app.
+
 - Mini program (`cylPlusSlot` in `CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js`): the title is aligned with the tab titles only when `plus.alignsTitle && titleHeight` (a title that is kept visible); otherwise the button is centered by `centerY - imageHeight / 2`. When aligned, the plus title is raised by the image height **only when the plus button shows an image** (`image`, or `selectedImage` while the plus page is selected); with none, the title sits on the tab titles' line by itself (PR 859, measured 801 vs 801 px; before 745). Unit test: `CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_bar_plus_title_alignment.test.js`. Known gap: `cylTitleLine` reads only the first tab (the first slot that is not the plus button) and assumes its icon box is drawn (default icon height 28, or that tab's configured size), but the item draws the box only with an image or an animation. When that first tab has no icon, its title is centered alone and the plus title ends half the icon height lower: 14 px with the default 28. The other tabs do not change this gap.
 
 ## Liquid Glass (iOS 26+, not FlatDesign), with a plus child view controller

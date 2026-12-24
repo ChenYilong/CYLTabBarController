@@ -135,3 +135,109 @@ final class CYLUnselectedTintLiquidGlassTests: XCTestCase {
         }
     }
 }
+
+/**
+ [EN] The title under a raised plus button stays whole (CYLSearchViewController pull request 107): a container that clips the title with
+      a rounded bottom corner cut its first and last letters, though the title was inside the container's rectangle.
+ [CN] 凸起 PlusButton 下方的标题保持完整（CYLSearchViewController 的 PR 107）：标题虽在容器矩形内，但容器以圆角裁剪时首尾字母被切掉。
+ */
+final class CYLFlatDesignPlusButtonTitleTests: XCTestCase {
+    private var windows: [UIWindow] = []
+    private var contexts: [String] = []
+
+    override func tearDown() {
+        windows.forEach { $0.isHidden = true }
+        windows = []
+        contexts.forEach { CYLPlusButton.remove(forTabBarContext: $0) }
+        contexts = []
+        super.tearDown()
+    }
+
+    private func icon() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { context in
+            UIColor.blue.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        }
+    }
+
+    private func settle(_ view: UIView) {
+        for _ in 0..<3 {
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        }
+    }
+
+    private func flatDesignPlusButton(titled title: String) throws -> CYLPlusButton {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else {
+            throw XCTSkip("FlatDesign is not compiled into this target")
+        }
+        let context = UUID().uuidString
+        contexts.append(context)
+        CYLPlusButton.cyl_register(attributes: [cylTabBarItemTitle: title, cylTabBarItemImage: icon()], action: nil, context: context)
+        let attributes: [[AnyHashable: Any]] = [
+            [cylTabBarItemTitle: "A", cylTabBarItemImage: icon()],
+            [cylTabBarItemTitle: "B", cylTabBarItemImage: icon()],
+        ]
+        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
+                                             tabBarItemsAttributes: attributes, styleType: .flatDesign, context: context)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller.view)
+        return try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+    }
+
+    /// [EN] Puts the title in a clipping box of the test's own around its line, then runs the plus button's title alignment.
+    ///      `raise` starts the title that far above its line (0: already on it). [CN] 把标题放进测试自建的裁剪容器（围绕其所在线），再执行
+    ///      PlusButton 的标题对齐。`raise` 为标题起始时高出该线的距离（0：已在线上）。
+    private func alignInsideBox(title: String, raise: CGFloat, cornerRadius: CGFloat) throws -> (box: UIView, label: UILabel) {
+        let align = NSSelectorFromString("cyl_plusButtonLayoutSublayers")
+        let button = try flatDesignPlusButton(titled: title)
+        _ = button.perform(align)
+        let label = try XCTUnwrap(button.titleLabel)
+        XCTAssertEqual(label.text, title)
+        XCTAssertGreaterThanOrEqual(label.bounds.width, label.intrinsicContentSize.width - 1, "the label is as wide as its text")
+        let container = try XCTUnwrap(label.superview)
+        let onLine = label.center
+        let frame = label.frame
+        let box = UIView(frame: frame.union(frame.offsetBy(dx: 0, dy: -raise)).insetBy(dx: -1, dy: -1))
+        container.addSubview(box)
+        box.addSubview(label)
+        button.layoutIfNeeded()
+        if label.superview !== box {
+            box.addSubview(label)
+        }
+        label.center = box.convert(CGPoint(x: onLine.x, y: onLine.y - raise), from: container)
+        box.layer.cornerRadius = cornerRadius
+        box.clipsToBounds = true
+        _ = button.perform(align)
+        XCTAssertTrue(label.superview === box, "UIKit left the title in the test's box, so the box's clip is the one under test")
+        XCTAssertEqual(box.convert(label.center, to: container).y, onLine.y, accuracy: 0.6, "the title is on the tab titles' line")
+        XCTAssertTrue(box.bounds.contains(label.frame), "inside the box's rectangle, so only a corner can cut it")
+        return (box, label)
+    }
+
+    private let titles = ["Publish a new post", "منشور جديد", "gjpqy"]
+
+    func testARoundedContainerDoesNotCutATitleAlreadyOnTheTabTitlesLine() throws {
+        for title in titles {
+            let result = try alignInsideBox(title: title, raise: 0, cornerRadius: 17)
+            XCTAssertFalse(result.box.clipsToBounds, "rounded corners would cut '\(title)'")
+        }
+    }
+
+    func testARoundedContainerDoesNotCutATitleMovedToTheTabTitlesLine() throws {
+        for title in titles {
+            let result = try alignInsideBox(title: title, raise: 12, cornerRadius: 17)
+            XCTAssertFalse(result.box.clipsToBounds, "rounded corners would cut '\(title)'")
+        }
+    }
+
+    func testAContainerThatShowsTheWholeTitleKeepsClipping() throws {
+        let result = try alignInsideBox(title: "gjpqy", raise: 0, cornerRadius: 0)
+        XCTAssertTrue(result.box.clipsToBounds)
+    }
+}
+

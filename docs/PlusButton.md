@@ -46,6 +46,7 @@
 | 中文 | English |
 |:---|:---|
 | **App 主动要求标题对齐（实现 `+alignsTitleWithTabBarItemTitles`）时，替身与真实 PlusButton 只对齐图标**：提取图标的坐标，不考虑其他子视图。其他布局（没有标题、标题画在背景图上）对齐按钮中心。 | **When the app asks for the title to be aligned (it implements `+alignsTitleWithTabBarItemTitles`), the stand-in and the real plus button line up by icon only**: take the icon's coordinates and ignore the other subviews. Other layouts (no title, a title drawn over the background image) align the button centers. |
+| **对齐后的标题完整显示**：使用 `UIButtonConfiguration` 时，标题位于 UIKit 的一个裁剪到按钮的容器中，容器的圆角会切掉按钮下部标题的首尾字母。裁掉标题的容器不再裁剪，完整显示标题的容器保持裁剪；标题的位置与大小不变。按钮自身的 `clipsToBounds` 由 App 决定，库不修改。 | **The aligned title is shown whole**: with `UIButtonConfiguration` the title sits in a UIKit container that clips to the button, and its rounded corners cut the first and last letters of a title low in the button. A container that cuts the title stops clipping, one that shows the whole title keeps its clip; the title does not move or change size. The button's own `clipsToBounds` is the app's choice and is not changed. |
 
 ## [CN]什么场景下选中态图片被忽略
 ## [EN]When a selected image is ignored
