@@ -421,6 +421,16 @@ extension CYLTabBarController {
 
     /// [EN] The classic style and Liquid Glass; false when `-setViewControllers:` stops here. [CN] 经典样式与液态玻璃；在此结束时返回 false。
     private func cylSetClassicViewControllers(_ newTabs: [UIViewController]) -> Bool {
+        // [EN] Assigned while UIKit takes an earlier assignment (a page's `viewDidLoad` / `viewWillAppear`): ignored before
+        //      anything changes. A plain `UITabBarController` crashes there.
+        // [CN] UIKit 接收上一次赋值期间（页面的 `viewDidLoad` / `viewWillAppear`）再赋值：在任何改动之前忽略。原生
+        //      `UITabBarController` 在此处崩溃。
+        guard !isHandingTabsToUIKit else {
+            #if DEBUG || BETA
+            NSLog("🔴[CYL] viewControllers was assigned while an earlier assignment was being handed to UIKit (for example in a page's viewDidLoad or viewWillAppear): ignored. Assign it later, for example with DispatchQueue.main.async.")
+            #endif
+            return false
+        }
         let oldTabs = viewControllers ?? []
         // [EN] Tabs that replace earlier ones, or follow nil or an empty list, are replaced by UIKit, whatever their number.
         // [CN] 替换已有 Tab，或在 nil、空数组之后赋的 Tab，无论数量都由 UIKit 完成替换。

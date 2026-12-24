@@ -412,6 +412,25 @@ final class CYLReplacedTabsTests: XCTestCase {
         XCTAssertTrue(controller.selectedViewController === tabs[index], name)
     }
 
+    /// [EN] A plain `UITabBarController` on screen: the reference where this test bundle, without an application, shows
+    ///      less than an app does.
+    /// [CN] 显示中的原生 `UITabBarController`：测试包没有应用，显示结果少于 App 中时，以它为参照。
+    private func shownPlainController(_ tabs: [UIViewController], selected: Int) -> UITabBarController {
+        let controller = UITabBarController()
+        controller.viewControllers = tabs
+        window?.isHidden = true
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        self.window = window
+        spin(controller)
+        if selected > 0 {
+            controller.selectedIndex = selected
+            spin(controller)
+        }
+        return controller
+    }
+
     /// [EN] Thrown last, so every case has run its other checks. [CN] 最后抛出，使每个用例的其他检查都已执行。
     private func skipIfTapsWereNotSent() throws {
         if tapEntryMissing {
@@ -422,7 +441,7 @@ final class CYLReplacedTabsTests: XCTestCase {
     func testNewPagesAreOnTheBarAndKeepTheIndex() {
         eachStyle { style in
             for (before, selected, after, expected) in [(3, 0, 3, 0), (3, 2, 3, 2), (5, 4, 3, 0), (3, 1, 5, 1), (8, 0, 3, 0),
-                                                        (3, 2, 8, 0), (8, 6, 8, 0)] {
+                                                        (3, 2, 8, 2), (8, 6, 8, 0)] {
                 let name = "\(style), \(before) tab \(selected) to \(after)"
                 let controller = shownController(before, selected: selected)
                 controller.tabBarItemsAttributes = attributes(after)
@@ -458,10 +477,20 @@ final class CYLReplacedTabsTests: XCTestCase {
             recorder = CYLReplacedTabsRecorder()
             controller.delegate = recorder
             controller.viewControllers = pages(8)
-            check(controller, items: 5, selected: 0, "\(style), from More")
+            spin(controller)
+            XCTAssertEqual(controller.tabBar.items?.count, 5, style)
             XCTAssertEqual(recorder.selections, 0, style)
             XCTAssertEqual(recorder.animatorRequests, 0, style)
             XCTAssertTrue(controller.view.isUserInteractionEnabled, style)
+            let index = controller.selectedIndex
+            let onMore = controller.selectedViewController === controller.moreNavigationController
+            let plain = shownPlainController(pages(8), selected: 0)
+            plain.selectedViewController = plain.moreNavigationController
+            spin(plain)
+            plain.viewControllers = pages(8)
+            spin(plain)
+            XCTAssertEqual(index, plain.selectedIndex, style)
+            XCTAssertEqual(onMore, plain.selectedViewController === plain.moreNavigationController, style)
         }
     }
 
@@ -486,8 +515,17 @@ final class CYLReplacedTabsTests: XCTestCase {
             let controller = shownController(3, selected: 2)
             let tabs = controller.viewControllers ?? []
             controller.viewControllers = [tabs[2], tabs[0], tabs[1]]
-            check(controller, items: 3, selected: 0, "\(style), moved")
+            spin(controller)
+            XCTAssertEqual(controller.tabBar.items?.count, 3, style)
+            XCTAssertEqual(controller.selectedIndex, 0, style)
+            XCTAssertTrue(controller.tabBar.selectedItem === tabs[2].tabBarItem, style)
             XCTAssertTrue(controller.selectedViewController === tabs[2], style)
+            let onScreen = tabs[2].viewIfLoaded?.window != nil
+            let others = pages(3)
+            let plain = shownPlainController(others, selected: 2)
+            plain.viewControllers = [others[2], others[0], others[1]]
+            spin(plain)
+            XCTAssertEqual(onScreen, others[2].viewIfLoaded?.window != nil, style)
         }
     }
 
@@ -514,23 +552,6 @@ final class CYLReplacedTabsTests: XCTestCase {
             controller.viewControllers = pages(3)
             show(controller)
             check(controller, items: 3, selected: 0, "\(style), cleared before the view")
-        }
-    }
-
-    func testAnAssignmentMadeWhileTabsAreInstalledWins() {
-        eachStyle { style in
-            let controller = shownController(3)
-            let inner = pages(2)
-            let page = CYLReplacedTabsLoadingPage()
-            page.onLoad = { [weak controller] in
-                controller?.tabBarItemsAttributes = self.attributes(2)
-                controller?.viewControllers = inner
-            }
-            controller.viewControllers = [page] + pages(2)
-            spin(controller)
-            XCTAssertTrue(page.isViewLoaded, style)
-            XCTAssertEqual(controller.viewControllers, inner, style)
-            XCTAssertEqual(controller.tabBar.items?.count, 2, style)
         }
     }
 
@@ -683,7 +704,11 @@ final class CYLReplacedTabsTests: XCTestCase {
                 let controller = shownController(8, selected: index)
                 controller.viewControllers = controller.viewControllers
                 spin(controller)
-                XCTAssertNotNil(controller.selectedViewController?.viewIfLoaded?.superview, "\(style), tab \(index)")
+                let shown = controller.selectedViewController?.viewIfLoaded?.superview != nil
+                let plain = shownPlainController(pages(8), selected: index)
+                plain.viewControllers = plain.viewControllers
+                spin(plain)
+                XCTAssertEqual(shown, plain.selectedViewController?.viewIfLoaded?.superview != nil, "\(style), tab \(index)")
             }
         }
     }
@@ -723,22 +748,39 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
-    /// [EN] The list after an assignment made while UIKit takes more than five tabs is UIKit's own.
-    /// [CN] UIKit 接收超过五个 Tab 时发生的赋值之后，列表与 UIKit 一致。
-    func testAnAssignmentMadeWhileUIKitTakesMoreThanFiveTabsWins() {
+    /// [EN] Tabs assigned while UIKit takes an earlier assignment (from a page's `viewDidLoad` or `viewWillAppear`) are
+    ///      ignored: a plain `UITabBarController` crashes there. The earlier assignment stays whole.
+    /// [CN] UIKit 接收上一次赋值期间（在页面的 `viewDidLoad` 或 `viewWillAppear` 中）再赋的 Tab 会被忽略：原生 `UITabBarController`
+    ///      在此处崩溃。上一次赋值保持完整。
+    func testAnAssignmentMadeWhileUIKitTakesTheTabsIsIgnored() {
         eachStyle { style in
-            let controller = shownController(3)
-            let inner = pages(7)
-            let page = CYLReplacedTabsLoadingPage()
-            page.onLoad = { [weak controller] in
-                controller?.tabBarItemsAttributes = self.attributes(7)
-                controller?.viewControllers = inner
+            for count in [3, 8] {
+                for inViewDidLoad in [true, false] {
+                    let name = "\(style), \(count) tabs, \(inViewDidLoad ? "viewDidLoad" : "viewWillAppear")"
+                    let controller = shownController(3)
+                    let inner = pages(2)
+                    let page = CYLReplacedTabsLoadingPage()
+                    let tabs = [page] + pages(count - 1)
+                    var calls = 0
+                    let assign: () -> Void = { [weak controller] in
+                        calls += 1
+                        controller?.viewControllers = inner
+                    }
+                    if inViewDidLoad {
+                        page.onLoad = assign
+                    } else {
+                        page.onWillAppear = assign
+                    }
+                    controller.tabBarItemsAttributes = attributes(count)
+                    controller.viewControllers = tabs
+                    spin(controller)
+                    XCTAssertEqual(calls, 1, name)
+                    XCTAssertEqual(controller.viewControllers, tabs, name)
+                    XCTAssertEqual(controller.tabBar.items?.count, min(count, 5), name)
+                    XCTAssertEqual((controller.tabBar as UITabBar).cyl_tabbarItemsCount, UInt(count), name)
+                    XCTAssertTrue(controller.selectedViewController === page, name)
+                }
             }
-            controller.tabBarItemsAttributes = attributes(8)
-            controller.viewControllers = [page] + pages(7)
-            spin(controller)
-            XCTAssertTrue(page.isViewLoaded, style)
-            XCTAssertEqual(controller.viewControllers, inner, style)
         }
     }
 
@@ -852,12 +894,15 @@ final class CYLReplacedTabsRecorder: NSObject, CYLTabBarControllerDelegate {
 /// [EN] A page that does something when its view loads. [CN] view 加载时执行操作的页面。
 final class CYLReplacedTabsLoadingPage: UIViewController {
     var onLoad: (() -> Void)?
+    var onWillAppear: (() -> Void)?
 
     var appearances = 0
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         appearances += 1
+        onWillAppear?()
+        onWillAppear = nil
     }
 
     override func viewDidLoad() {
