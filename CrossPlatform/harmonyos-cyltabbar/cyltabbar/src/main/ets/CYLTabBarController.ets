@@ -324,6 +324,12 @@ class CYLSlot {
  */
 export const CYLPlusButtonPageIndex: number = -1;
 
+/** [EN] The value of `KeyboardAvoidMode.OFFSET_WITH_CARET`: the name is API 14, this module supports 12. [CN] `KeyboardAvoidMode.OFFSET_WITH_CARET` 的值：该名称自 API 14 起提供，而本模块支持 12。 */
+const CYLKeyboardAvoidModeOffsetWithCaret: number = 2;
+
+/** [EN] In ms: by then the keyboard has come up or gone, and the page has moved with it, but for the last vp. [CN] 毫秒：此时键盘已弹出或收起完毕，页面也已随之移动，只差最后约 1 vp。 */
+const CYLKeyboardAnimationDuration: number = 400;
+
 /**
  * [EN] CYLTabBarController for HarmonyOS: the tab bar and the pages of the tabs. Pages are built by `pageBuilder`
  *      (index, identifier) the first time their tab is selected, then kept (as iOS keeps its view controllers).
@@ -584,11 +590,27 @@ export struct CYLTabBarController {
   @State private loaded: number[] = [];
   @State private plusPressed: boolean = false;
   /**
-   * [EN] Issue list #31: the keyboard is up and the page is resized for it (KeyboardAvoidMode other than OFFSET). The tab bar then
-   *      leaves the layout instead of riding up on top of the keyboard: like iOS, it stays where it is, behind the keyboard.
-   * [CN] 问题清单 #31：键盘弹出且页面为键盘缩小（避让模式不是 OFFSET）。此时 TabBar 退出布局，不随键盘上移：与 iOS 相同，留在原处被键盘遮住。
+   * [EN] Issue list #31: the keyboard is up and does not move the page (KeyboardAvoidMode other than OFFSET and OFFSET_WITH_CARET). The tab bar then
+   *      leaves the layout instead of riding up on top of the keyboard: like iOS, it stays where it is, behind the keyboard. RESIZE and
+   *      RESIZE_WITH_CARET resize the page. NONE does neither, and is handled like them for an app that lifts the whole controller itself: such an app
+   *      sets NONE (API 14), or RESIZE without its own padding on API 12 and 13.
+   * [CN] 问题清单 #31：键盘弹出但不上移页面（避让模式不是 OFFSET 与 OFFSET_WITH_CARET）。此时 TabBar 退出布局，不随键盘上移：与 iOS 相同，留在原处被键盘遮住。
+   *      RESIZE 与 RESIZE_WITH_CARET 会缩小页面。NONE 两者都不做，但按相同方式处理，供自行抬高整个控制器的 App 使用：这类 App 应设置 NONE（API 14），
+   *      在 API 12 与 13 上则使用 RESIZE 并去掉自己的内边距。
    */
   @State @Watch('cylReportBottomOverlayInset') private keyboardCoversTabBar: boolean = false;
+  /**
+   * [EN] Issue list #63, #64: the bar's content is not drawn, takes no touches and is not in the accessibility tree; its place in the layout stays.
+   *      It is on a node between the container and the row: a visibility change of the container runs its slide, and a change on the row writes the row's
+   *      attributes again, which takes the fill from the Liquid Glass capsule.
+   * [CN] 问题清单 #63、#64：TabBar 的内容不绘制、不接收触摸，也不在无障碍树中；布局中的位置保留。它作用于容器与 Row 之间的节点：容器的可见性变化会触发其滑动动画，
+   *      而 Row 上的变化会重新写入 Row 的属性，使液态玻璃胶囊失去填充色。
+   */
+  @State private cylKeyboardHidesTabBar: boolean = false;
+  /** [EN] KeyboardAvoidMode.OFFSET and OFFSET_WITH_CARET: the keyboard moves the whole page up instead of resizing it. [CN] KeyboardAvoidMode.OFFSET 与 OFFSET_WITH_CARET：键盘把整个页面上移，而不是缩小页面。 */
+  @State private cylKeyboardMovesPage: boolean = true;
+  private cylKeyboardTimer: number = -1;
+  private cylKeyboardReadTimer: number = -1;
   private cylKeyboardWindow: window.Window | undefined = undefined;
   /**
    * [EN] CYLDeallocBlockExecutor's controller of this page (iOS: the layout block; here the keyboard listener, as a keyed
@@ -598,22 +620,100 @@ export struct CYLTabBarController {
    */
   private cylLifecycle: LifecycleController<CYLTabBarController> | undefined = undefined;
   private cylKeyboardListener: (height: number) => void = (height: number) => {
-    let mode = KeyboardAvoidMode.OFFSET;
-    try {
-      mode = this.getUIContext().getKeyboardAvoidMode();
-    } catch (error) {
-      mode = KeyboardAvoidMode.OFFSET;
-    }
     // [EN] As iOS (restoreTabBar(for:) on UIKeyboardWillShowNotification): the keyboard coming up is an interruption that
     //      shows a scroll-hidden bar again; its going away is not.
     // [CN] 与 iOS 相同（UIKeyboardWillShowNotification）：键盘弹出是一次打断，会重新显示被滚动隐藏的 TabBar；键盘收起不算打断。
     if (height > 0 && !this.cylKeyboardShown && this.scrollHidden) {
       this.cylRestoreFromScroll();
     }
-    this.cylKeyboardShown = height > 0;
-    this.keyboardCoversTabBar = height > 0 && mode !== KeyboardAvoidMode.OFFSET;
+    const shown = height > 0;
+    this.cylKeyboardShown = shown;
+    this.cylKeyboardMovesPage = this.cylReadKeyboardMovesPage();
+    this.keyboardCoversTabBar = shown && !this.cylKeyboardMovesPage;
+    // [EN] A page that is moved: the bar keeps its place on the screen (expandSafeArea), so the keyboard slides over it and off it; it is hidden once
+    //      it is covered and shown at once. A page that is resized: the bar would move with the page's bottom, so it is hidden at once and shown once
+    //      the page has its size back.
+    // [CN] 页面上移时：TabBar 留在屏幕上的原位（expandSafeArea），由键盘滑过来盖住、再滑开；被盖住后才隐藏，键盘收起时立即显示。页面缩小时：TabBar 会跟随页面底部移动，
+    //      因此立即隐藏，等页面恢复大小后再显示。
+    clearTimeout(this.cylKeyboardTimer);
+    clearTimeout(this.cylKeyboardReadTimer);
+    if (shown === this.cylKeyboardMovesPage) {
+      this.cylKeyboardTimer = setTimeout(() => {
+        this.cylKeyboardHidesTabBar = shown;
+      }, CYLKeyboardAnimationDuration);
+    } else {
+      this.cylKeyboardHidesTabBar = shown;
+    }
   };
   private cylKeyboardShown: boolean = false;
+  /**
+   * [EN] Issue list #64: on API 21 ArkUI lays out the page for the keyboard right after this event and before the frame that writes the state above, so the
+   *      bar would be visible above the keyboard until then. `animateTo` writes the state at once. The closure is empty: a change of the visibility inside
+   *      it would fade the bar. In the public source of API 12 to 18 the page is laid out before the event comes, and the call only saves the wait for the
+   *      next frame; API 12 to 20 were not run. Only for the event: a reading of the window can come while the page is still being built.
+   * [CN] 问题清单 #64：在 API 21 上，ArkUI 在此事件之后立即为键盘布局页面，早于写入上述状态的那一帧，因此 TabBar 会在此之前可见地位于键盘上方。`animateTo` 会立即写入状态。
+   *      闭包为空：在其中改变可见性会使 TabBar 淡出。在 API 12 到 18 的公开源码中，页面在事件到来之前已完成布局，此调用只是省去等待下一帧；API 12 到 20 未运行验证。
+   *      仅用于该事件：读取窗口时页面可能仍在构建。
+   */
+  private cylKeyboardHeightListener: (height: number) => void = (height: number) => {
+    this.cylKeyboardListener(height);
+    if (height > 0) {
+      this.getUIContext().animateTo({ duration: 0 }, () => {});
+    }
+  };
+  /**
+   * [EN] The keyboard of another window (a dialog's sub-window, the other app of a split screen) sends no height event here when it goes, but its avoid
+   *      area goes to 0: this is the way back. In a page that is resized the bar must not be back before the page has grown, so there it waits, and a
+   *      height event comes first.
+   * [CN] 其他窗口（对话框子窗口、分屏中的另一个 App）的键盘收起时不会向本窗口发送高度事件，但其避让区域会变为 0：由此恢复。若页面是缩小的，TabBar 不能先于页面恢复高度返回，因此先等待，高度事件优先。
+   */
+  private cylAvoidAreaListener: (options: window.AvoidAreaOptions) => void = (options: window.AvoidAreaOptions) => {
+    if (options.type !== window.AvoidAreaType.TYPE_KEYBOARD || options.area.bottomRect.height > 0 || !this.cylKeyboardShown) {
+      return;
+    }
+    if (this.cylKeyboardMovesPage) {
+      // [EN] Reads the window: a late 0 may come after the keyboard has opened again. [CN] 读取窗口：迟到的 0 可能在键盘再次弹出之后才到来。
+      this.cylWindowListener();
+    } else {
+      this.cylReadKeyboardAgain();
+    }
+  };
+  /**
+   * [EN] The keyboard can go without a `keyboardHeightChange` (the app goes to the background, the window loses the focus): reads the window and shows the bar
+   *      again if there is no keyboard. It never hides the bar: when a dialog's sub-window closes, this comes while the window still reports its keyboard.
+   * [CN] 键盘可能在没有 `keyboardHeightChange` 的情况下消失（App 进入后台、窗口失去焦点）：读取窗口，若已没有键盘则重新显示 TabBar。它从不隐藏 TabBar：对话框子窗口关闭时，
+   *      此调用到来时窗口仍会报告该子窗口的键盘。
+   */
+  private cylWindowListener: () => void = () => {
+    if (this.cylKeyboardShown && this.cylReadKeyboardHeight() === 0) {
+      this.cylKeyboardListener(0);
+    }
+  };
+
+  /** [EN] The height of the keyboard of any window on the display, as far as it covers this window. [CN] 屏幕上任意窗口的键盘覆盖本窗口的高度。 */
+  private cylReadKeyboardHeight(): number {
+    try {
+      return this.cylKeyboardWindow?.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect.height ?? 0;
+    } catch (error) {
+      // [EN] The window is gone and sends no event that could show the bar again: no keyboard. [CN] 窗口已销毁，不会再有事件让 TabBar 重新显示：视为没有键盘。
+      return 0;
+    }
+  }
+
+  /** [EN] Shows the bar again if the keyboard has gone by the end of its animation; a height event before that clears the timer. [CN] 若键盘在其动画结束时已消失，则重新显示 TabBar；此前到来的高度事件会清除此定时器。 */
+  private cylReadKeyboardAgain(): void {
+    clearTimeout(this.cylKeyboardReadTimer);
+    this.cylKeyboardReadTimer = setTimeout(this.cylWindowListener, CYLKeyboardAnimationDuration);
+  }
+
+  private cylReadKeyboardMovesPage(): boolean {
+    try {
+      const mode: number = this.getUIContext().getKeyboardAvoidMode();
+      return mode === KeyboardAvoidMode.OFFSET || mode === CYLKeyboardAvoidModeOffsetWithCaret;
+    } catch (error) {
+      return true;
+    }
+  }
 
   @Builder
   cylEmptyPage(index: number, identifier: string) {
@@ -667,8 +767,12 @@ export struct CYLTabBarController {
    * [CN] 移除键盘监听（带 key 的 dealloc 回调 `cyl.core.keyboardListener`）。
    */
   private cylRemoveKeyboardListener(): void {
+    clearTimeout(this.cylKeyboardTimer);
+    clearTimeout(this.cylKeyboardReadTimer);
     try {
-      this.cylKeyboardWindow?.off('keyboardHeightChange', this.cylKeyboardListener);
+      this.cylKeyboardWindow?.off('keyboardHeightChange', this.cylKeyboardHeightListener);
+      this.cylKeyboardWindow?.off('avoidAreaChange', this.cylAvoidAreaListener);
+      this.cylKeyboardWindow?.off('windowEvent', this.cylWindowListener);
     } catch (error) {
       // [EN] The window is already gone. [CN] 窗口已销毁。
     }
@@ -676,16 +780,50 @@ export struct CYLTabBarController {
   }
 
   /**
+   * [EN] The window this controller is in, by the name its UI context knows. `getLastWindow` gives the top window of the app, which is another one while a
+   *      sub-window (a splash, a dialog, a login) is above this page, so it is only used when no window is found by name.
+   * [CN] 本控制器所在的窗口，按其 UI 上下文中的窗口名查找。`getLastWindow` 返回的是 App 最上层的窗口：当子窗口（启动页、对话框、登录）位于本页面上方时，它是另一个窗口，因此仅在按名称找不到窗口时使用。
+   */
+  private async cylFindOwnWindow(context: Context): Promise<window.Window | undefined> {
+    try {
+      const name = this.getUIContext().getWindowName();
+      if (name !== undefined) {
+        return window.findWindow(name);
+      }
+    } catch (error) {
+      // [EN] No window of that name. [CN] 没有该名称的窗口。
+    }
+    try {
+      return await window.getLastWindow(context);
+    } catch (error) {
+      // [EN] No window (e.g. the previewer): the bar keeps its normal layout. [CN] 没有窗口（如预览器）：TabBar 保持普通布局。
+      return undefined;
+    }
+  }
+
+  /**
    * [EN] Follows the keyboard height of the window (issue list #31). [CN] 监听窗口的键盘高度（问题清单 #31）。
    */
   private cylObserveKeyboard(): void {
+    this.cylKeyboardMovesPage = this.cylReadKeyboardMovesPage();
     const context = this.getUIContext().getHostContext();
     if (context === undefined) {
       return;
     }
-    window.getLastWindow(context).then((found: window.Window) => {
+    this.cylFindOwnWindow(context).then((found: window.Window | undefined) => {
+      if (found === undefined) {
+        return;
+      }
       this.cylKeyboardWindow = found;
-      found.on('keyboardHeightChange', this.cylKeyboardListener);
+      found.on('keyboardHeightChange', this.cylKeyboardHeightListener);
+      found.on('avoidAreaChange', this.cylAvoidAreaListener);
+      found.on('windowEvent', this.cylWindowListener);
+      // [EN] The keyboard can be up already. It may be the one of another window, so it is read again. [CN] 键盘可能已经弹出。它可能属于其他窗口，因此会再读取一次。
+      const height = this.cylReadKeyboardHeight();
+      if (height > 0) {
+        this.cylKeyboardListener(height);
+        this.cylReadKeyboardAgain();
+      }
       // [EN] If the component already disappeared (the window came late), the page is already torn down, so a new callback would never run: remove now.
       // [CN] 若组件已消失（窗口回调较晚），此时新回调不会再执行：立即移除。
       const lifecycle = this.cylLifecycle;
@@ -701,7 +839,7 @@ export struct CYLTabBarController {
         this.glassGestureBarHeight = 0;
       }
     }).catch(() => {
-      // [EN] No window (e.g. the previewer): the bar keeps its normal layout. [CN] 没有窗口（如预览器）：TabBar 保持普通布局。
+      // [EN] The window is already gone. [CN] 窗口已销毁。
     });
   }
 
@@ -2263,6 +2401,19 @@ export struct CYLTabBarController {
     return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass || this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
   }
 
+  /**
+   * [EN] The classic and FlatDesign bars reach under the gesture bar. With SafeAreaType.KEYBOARD a node keeps its place on the screen while the keyboard
+   *      moves the page (issue list #63); in a page that is resized it would grow under the keyboard instead, so it is left out there.
+   * [CN] 经典与扁平样式延伸到手势条下方。使用 SafeAreaType.KEYBOARD 时，键盘上移页面期间节点留在屏幕上的原位（问题清单 #63）；若页面是缩小的，节点会改为向键盘下方延伸，因此不使用。
+   */
+  private cylContainerSafeAreaTypes(): SafeAreaType[] {
+    const types: SafeAreaType[] = this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM];
+    if (this.cylKeyboardMovesPage) {
+      types.push(SafeAreaType.KEYBOARD);
+    }
+    return types;
+  }
+
   cylReportBottomOverlayInset(): void {
     const covers = this.cylPagesUnderTabBar() && !this.tabBarHidden && !this.scrollHidden && !this.keyboardCoversTabBar;
     const inset = covers ? this.cylBarHeight : 0;
@@ -2301,6 +2452,8 @@ export struct CYLTabBarController {
         // [EN] A container that insets the floating Liquid Glass capsule (16 vp at the sides, 8 vp above the gesture bar);
         //      the classic and FlatDesign bars fill it and reach under the gesture bar.
         // [CN] 容器：为悬浮的液态玻璃胶囊留出边距（两侧 16 vp，距手势条 8 vp）；经典与扁平样式铺满并延伸到手势条下方。
+        Column() {
+        // [EN] As large as the row; only there to hide it for the keyboard (cylKeyboardHidesTabBar). [CN] 与 Row 同大小；仅用于在键盘弹出时隐藏它（cylKeyboardHidesTabBar）。
         Column() {
         Row() {
           // [EN] Liquid Glass: the lens under the tabs and the sheen over them are real children placed absolutely, so they
@@ -2384,6 +2537,10 @@ export struct CYLTabBarController {
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .id('cyl-tab-bar')
         }
+        // [EN] Issue list #63, #64: the row holds the tabs, the plus button, the capsule and the minimized ball of every style.
+        // [CN] 问题清单 #63、#64：各样式的 Tab、加号按钮、胶囊与缩小后的球都在此 Row 内。
+        .visibility(this.cylKeyboardHidesTabBar ? Visibility.Hidden : Visibility.Visible)
+        }
         .width('100%')
         // [EN] Liquid Glass (reference geometry): 11 vp at the sides, 24 vp above the screen's bottom (gesture bar included);
         //      minimized, the ball sits 22 vp from the leading edge.
@@ -2397,10 +2554,10 @@ export struct CYLTabBarController {
         .attributeModifier(new CYLLiquidGlassContainerModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass))
         // [EN] The bar color continues under the gesture bar (classic and FlatDesign); clear around the Liquid Glass capsule.
         // [CN] 经典与扁平样式的 TabBar 颜色延伸到手势条下方；液态玻璃胶囊四周透明。
-        .backgroundColor(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? Color.Transparent
+        .backgroundColor(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass || this.cylKeyboardHidesTabBar ? Color.Transparent
           : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.cylIsDarkBar() ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
             : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.cylIsDarkBar())))
-        .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+        .expandSafeArea(this.cylContainerSafeAreaTypes(), [SafeAreaEdge.BOTTOM])
         // [EN] Issue list #31: out of the layout while a resizing keyboard is up, so it never moves above the keyboard.
         // [CN] 问题清单 #31：缩小页面的键盘弹出时退出布局，因此不会移到键盘上方。
         .visibility(this.keyboardCoversTabBar ? Visibility.None : Visibility.Visible)
