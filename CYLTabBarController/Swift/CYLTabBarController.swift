@@ -381,6 +381,14 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         super.setViewControllers(tabs, animated: false)
     }
 
+    /// [EN] Selects with UIKit's own setter; nothing is reported. [CN] 使用 UIKit 自身的 setter 选中，不上报。
+    func cylSelectInUIKitWithoutReport(_ viewController: UIViewController) {
+        let wasHanding = isHandingTabsToUIKit
+        isHandingTabsToUIKit = true
+        defer { isHandingTabsToUIKit = wasHanding }
+        super.selectedViewController = viewController
+    }
+
     /// [EN] While UIKit replaces the tabs itself (`cylReplaceTabsInUIKit`): the getters answer UIKit's own list and selection,
     ///      and nothing is reported. [CN] UIKit 自己替换 Tab 期间（`cylReplaceTabsInUIKit`）：getter 返回 UIKit 自己的列表与选中，且不上报。
     private(set) var isUIKitReplacingTabs = false

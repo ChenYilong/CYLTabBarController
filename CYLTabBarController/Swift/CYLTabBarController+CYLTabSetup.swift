@@ -147,6 +147,11 @@ extension CYLTabBarController {
             selected = nil
             superView = nil
             index = 0
+            // [EN] A kept page is selected before the assignment, so UIKit does not show another page in between.
+            // [CN] 赋值前先选中一个保留的页面，避免 UIKit 中途显示其他页面。
+            if tabBarStyleType != .flatDesign, let kept = tabs.first(where: { current.contains($0) }) {
+                cylSelectInUIKitWithoutReport(kept)
+            }
         }
         if resolvedPages == nil, let plusChild = cylPrivate.cylContextPlusChildViewController(),
            let plusChildIndex = tabs.firstIndex(of: plusChild) {

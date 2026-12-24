@@ -193,7 +193,9 @@ extension CYLTabBarController {
         }
         self.viewControllers = viewControllers
         let count = self.viewControllers?.count ?? 0
-        if wasSelected && count > 0 {
+        // [EN] UIKit already selected the arriving page: setting the index again would report a tap nobody made.
+        // [CN] UIKit 已选中到达的页面：再次设置下标会上报一次没有发生的点击。
+        if wasSelected && count > 0 && !(page != nil && selectedViewController === page) {
             selectedIndex = min(index, count - 1)
         }
         let delegate = cylDelegate
