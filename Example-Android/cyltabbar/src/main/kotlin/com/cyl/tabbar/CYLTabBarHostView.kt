@@ -635,7 +635,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             configuration[CYLConstants.CYLTabBarControllerPlusButtonAction] = plusButtonAction(plus)
         }
         val controller = CYLTabBarController.tabBarControllerWithConfiguration(activity, configuration)
-        if (controller.viewControllers.isEmpty()) return
+        // [EN] No tab: no bar is shown, so the plus button registered just now is taken back. [CN] 没有 Tab：不显示 TabBar，撤销刚注册的 PlusButton。
+        if (controller.viewControllers.isEmpty()) return removeController()
         // [EN] The shared theme manager keeps the skin chosen before, so a configuration that now names ANOTHER skin (Remote Config
         //      changed it) is applied here; the same skin as last time leaves the app's own choice alone.
         // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
@@ -700,6 +701,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             ?: (plus[CYLConstants.CYLTabBarItemPageIdentifier] as? String).orEmpty()
 
     private fun removeController() {
+        // [EN] With the controller, also on detach and before a rebuild, which registers it again: what this view registered under
+        //      its default context. The registration outlived the view and kept it, and its activity, alive. A context the
+        //      configuration or a manifest gives belongs to the app, as on iOS: other views may use it, so it stays.
+        // [CN] 随控制器一起撤销本视图在默认 context 下的注册（包括从窗口移除时与重建前，重建会重新注册）。否则注册比视图存活更久，使视图及其
+        //      Activity 无法回收。配置或清单给出的 context 属于 App（与 iOS 相同）：其他视图可能在用，因此保留。
+        CYLPlusButton.removeRegistration("CYLTabBarHostView-$hostViewNumber")
         val controller = tabBarController ?: return
         val activity = controller.activity
         if (!activity.isFinishing && !activity.supportFragmentManager.isStateSaved) {

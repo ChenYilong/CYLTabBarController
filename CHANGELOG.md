@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: Android a host view takes back its own plus button / 修复：Android 宿主视图收回自己的 PlusButton
+
+- **[EN]** `CYLTabBarHostView` kept the plus button it registered under its own context: a new configuration without a plus button (or with an empty tab list) still showed or kept the earlier one, and the registration kept the removed view, and so its activity, alive. It is now taken back before each build and on removal from the window, and registered again when it is built again. A context that the configuration or a manifest gives belongs to the app: its registration stays, and keeps the view that made it, until `removePlusButtonForTabBarContext` is called. The retention was found by reading the code.
+- **[CN]** `CYLTabBarHostView` 曾一直保留以自己的 context 注册的 PlusButton：新配置没有 PlusButton（或 Tab 列表为空）时仍显示或保留之前的按钮，且该注册使已移除的视图及其 Activity 无法回收。现在每次创建前与从窗口移除时都会撤销，重建时重新注册。配置或清单给出的 context 属于 App：其注册一直保留（并使注册它的视图无法回收），直到调用 `removePlusButtonForTabBarContext`。无法回收的问题通过阅读代码发现。
+
 ### Fixed: Android a host view could take the plus button of a released one / 修复：Android 宿主视图可能带上已释放宿主视图的 PlusButton
 
 - **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) named its default context after its identity hash, which is not unique. A plus button registered for it stayed after the view was released, so a later host view with the same hash could show it. Each host view now counts its own number. Such a collision is very unlikely and was not reproduced; found by reading the code.

@@ -478,6 +478,13 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
             CYLTabBarController.cyl_tabBarControllerForContext(key)?.tabBar?.cyl_reloadTabButtons()
         }
 
+        // [EN] Takes back what a host view registered under its default context. No reload: its controller goes with it.
+        // [CN] 撤销宿主视图在默认 context 下的注册。不重新加载：其控制器随之移除。
+        internal fun removeRegistration(context: String) = synchronized(providers) {
+            providers.remove(context)
+            buttons.remove(context)
+        }
+
         /**
          * [EN] `+plusButtonForTabBarContext:`: the button created for a context, or null. [CN] 某 context 已创建的按钮，没有则为 null。
          */

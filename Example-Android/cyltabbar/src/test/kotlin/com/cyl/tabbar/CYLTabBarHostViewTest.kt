@@ -352,6 +352,103 @@ class CYLTabBarHostViewTest {
         assertEquals("counted, not hashed", context!!.substringAfterLast('-').toLong() + 1, later.context!!.substringAfterLast('-').toLong())
     }
 
+    private fun plusConfiguration(activity: FragmentActivity) = mapOf(
+        CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+        CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post", CYLConstants.CYLTabBarItemImage to image(activity)),
+    )
+
+    /** [EN] Sets `configuration` and waits for the controller built from it. [CN] 设置 `configuration` 并等待由它创建的控制器。 */
+    private fun rebuild(host: CYLTabBarHostView, configuration: Map<String, Any?>): CYLTabBarController {
+        val old = host.tabBarController
+        host.configuration = configuration
+        waitUntil { host.tabBarController !== old }
+        return waitForController(host)
+    }
+
+    @Test
+    fun aConfigurationWithoutAPlusButtonTakesItBack() = withActivity { activity ->
+        val host = hostView(activity)
+        val first = rebuild(host, plusConfiguration(activity))
+        assertNotNull(first.tabBar.plusButton)
+        val later = rebuild(host, mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me")))
+        assertNull(later.tabBar.plusButton)
+        assertEquals(-1, later.tabBar.plusButtonIndex())
+        assertNull(CYLPlusButton.providerForTabBarContext(later.context))
+    }
+
+    @Test
+    fun aPlusButtonTheAppRegisteredForItsContextStays() = withActivity { activity ->
+        val context = "host-test-app-plus"
+        @Suppress("UNCHECKED_CAST")
+        val attributes = plusConfiguration(activity)[CYLConstants.CYLTabBarControllerPlusButton] as Map<String, Any?>
+        CYLPlusButton.cyl_registerPlusButtonWithAttributes(activity, attributes, null, context)
+        try {
+            val provider = CYLPlusButton.providerForTabBarContext(context)
+            val host = hostView(activity)
+            val configuration = mapOf(
+                CYLConstants.CYLTabBarControllerContext to context,
+                CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            )
+            assertNotNull(rebuild(host, configuration).tabBar.plusButton)
+            assertNotNull(rebuild(host, configuration + (CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Mine"))).tabBar.plusButton)
+            (host.parent as ViewGroup).removeView(host)
+            assertSame(provider, CYLPlusButton.providerForTabBarContext(context))
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext(context)
+        }
+    }
+
+    // [EN] A removed view may be attached again, so what it registered is taken back at each removal and registered again.
+    // [CN] 移除的视图可能重新附加，因此每次移除时撤销注册，附加时重新注册。
+    @Test
+    fun aRemovedHostViewLeavesNoPlusButtonBehindAndGetsItBack() = withActivity { activity ->
+        val host = hostView(activity)
+        val first = rebuild(host, plusConfiguration(activity))
+        val context = first.context
+        assertNotNull(CYLPlusButton.plusButtonForTabBarContext(context))
+        val root = host.parent as ViewGroup
+        root.removeView(host)
+        assertNull(CYLPlusButton.providerForTabBarContext(context))
+        assertNull(CYLPlusButton.plusButtonForTabBarContext(context))
+        root.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300))
+        waitUntil { host.tabBarController.let { it != null && it !== first } }
+        assertNotNull(waitForController(host).tabBar.plusButton)
+    }
+
+    // [EN] Two host views on one named context: removing one leaves the registration the other one uses.
+    // [CN] 两个宿主视图使用同一个命名 context：移除其中一个不影响另一个使用的注册。
+    @Test
+    fun removingOneOfTwoHostViewsOnANamedContextKeepsItsPlusButton() = withActivity { activity ->
+        val context = "host-test-shared-plus"
+        val configuration = plusConfiguration(activity) + (CYLConstants.CYLTabBarControllerContext to context)
+        try {
+            val first = hostView(activity)
+            val firstController = rebuild(first, configuration)
+            val root = first.parent as ViewGroup
+            val second = CYLTabBarHostView(activity)
+            root.addView(second, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300))
+            root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(2000, android.view.View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            rebuild(second, configuration)
+            root.removeView(second)
+            assertNotNull(CYLPlusButton.providerForTabBarContext(context))
+            firstController.tabBar.cyl_reloadTabButtons()
+            assertNotNull(firstController.tabBar.plusButton)
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext(context)
+        }
+    }
+
+    @Test
+    fun aHostViewWithoutTabsKeepsNoPlusButtonRegistered() = withActivity { activity ->
+        val host = hostView(activity)
+        val context = rebuild(host, plusConfiguration(activity)).context
+        host.configuration = plusConfiguration(activity) + (CYLConstants.CYLTabBarControllerTabBarItemsAttributes to emptyList<Map<String, Any?>>())
+        waitUntil { host.tabBarController == null }
+        assertNull(CYLPlusButton.providerForTabBarContext(context))
+        assertNotNull(rebuild(host, plusConfiguration(activity)).tabBar.plusButton)
+    }
+
     @Test
     fun plusButtonKeyRegistersAPlusButtonWithItsAction() = withActivity { activity ->
         val host = hostView(activity)
