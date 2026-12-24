@@ -992,7 +992,7 @@ export struct CYLAnimatedItemView {
    *      that size, as iOS; a text accessory keeps at least 44 x 44 (not run on an emulator yet). `accessoryPlacement`: `Leading` and `Trailing`
    *      sit at the left or right edge of the item on both axes (mirrored in right-to-left) and the icon and title are aligned in the rest;
    *      `TopTrailing` is centred on the icon's top trailing corner, adds no size, keeps its top inside the item, lies under the badge and stays
-   *      when the icon is hidden, as iOS (not run on an emulator yet). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
+   *      when the icon is hidden, as iOS, except that without an icon it covers the badge of a short title (not run on an emulator yet). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
    *      and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
    *      on every move and at the end, as iOS. With Reduce Motion iOS puts the item back without animation, while here the spring back stays animated:
@@ -1005,7 +1005,7 @@ export struct CYLAnimatedItemView {
    *      宿主用 `.height()` 设置的高度不会传到横排条目，条目高度是内容加上下内边距，而 iOS 会填满宿主高度（读自 ArkUI 文档，未运行）；
    *      负数、NaN 或无穷大按 0。纯图标条目上它们加到图标尺寸之外。`accessoryWidth` / `accessoryHeight`（vp，默认 18）：0 不绘制图片，宽度为 0 时还去掉
    *      `spacing`，负数按 0，NaN 或无穷大按 18；图片附件的框（即点击区域）就是该尺寸，与 iOS 一致；文字附件至少 44 x 44（尚未在模拟器上运行）。`accessoryPlacement`：`Leading` 与 `Trailing` 在两个轴向上都位于条目的左或右边缘
-   *      （从右到左时镜像），图标与标题在剩余空间内对齐；`TopTrailing` 居中于图标的尾部上角，不占尺寸，顶部留在条目内，位于角标之下，图标隐藏时保留，与 iOS 一致（尚未在模拟器上运行）。`iconHidden` 隐藏图标与角标
+   *      （从右到左时镜像），图标与标题在剩余空间内对齐；`TopTrailing` 居中于图标的尾部上角，不占尺寸，顶部留在条目内，位于角标之下，图标隐藏时保留，与 iOS 一致，但没有图标且标题较短时它会盖住角标（尚未在模拟器上运行）。`iconHidden` 隐藏图标与角标
    *      （包括没有图标的条目标题上的角标），但保留它们的大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。开启「减弱动态效果」时 iOS 回位不做动画，这里回弹仍做动画：API 23 之前没有读取该设置的公开 API
    *      （`accessibility.isAnimationReduceEnabledSync()`）；所有者于 2026-12-24 接受了这一差异。回弹与拖动中切换尚未在模拟器上运行。
@@ -2177,10 +2177,10 @@ export struct CYLAnimatedItemView {
         .opacity(this.animationLoaded && !this.cylShowsImageAfterEnd ? this.cylAnimationAlpha() : 0)
         .accessibilityLevel('no-hide-descendants')
       }
-      // [EN] The badge, last but one in the stack so it is above the icon and the animation: in a layer as large as the icon, so a wide badge adds no size, not touchable, hidden from accessibility.
-      // [CN] 角标，位于 Stack 的倒数第二层，在图标与动画之上：位于与图标等大的层中，较宽的角标不增加尺寸，不可点击、对无障碍隐藏。
+      // [EN] The badge, last in the stack so it is above the icon and the animation: in a layer as large as the icon, so a wide badge adds no size, not touchable, hidden from accessibility.
+      // [CN] 角标，位于 Stack 的最后一层，在图标与动画之上：位于与图标等大的层中，较宽的角标不增加尺寸，不可点击、对无障碍隐藏。
       if (this.cylBadge.value !== null && this.accessoryPlacement !== CYLAnimatedItemAccessoryPlacement.TopTrailing) {
-        // [EN] No modifiers here (see CYLBadgeView): they would move the badge off the icon's corner. [CN] 此处不加修饰符（见 CYLBadgeView）：否则角标会偏离图标角点。
+        // [EN] No modifiers on CYLBadgeView itself (see there): they would move the badge off the icon's corner. [CN] CYLBadgeView 本身不加修饰符（见其说明）：否则角标会偏离图标角点。
         Stack() {
           CYLBadgeView({ badge: this.cylBadge, anchorWidth: this.iconSize, mirrorsInRightToLeft: true })
         }
@@ -2318,7 +2318,7 @@ export struct CYLAnimatedItemView {
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())
-        // [EN] No `zIndex`: a TopTrailing accessory lies above the title and takes the taps there, as iOS. On a very short title it also covers the badge (iOS keeps the badge on top). [CN] 不设置 `zIndex`：TopTrailing 附件位于标题之上并接收该处的点击，与 iOS 一致。标题很短时它也会盖住角标（iOS 的角标仍在最上层）。
+        // [EN] No `zIndex`: a TopTrailing accessory lies above the title and takes the taps there, as iOS. On a short title it also covers the badge (iOS keeps the badge on top). [CN] 不设置 `zIndex`：TopTrailing 附件位于标题之上并接收该处的点击，与 iOS 一致。标题较短时它也会盖住角标（iOS 的角标仍在最上层）。
       } else {
         this.cylTitleLabel()
       }

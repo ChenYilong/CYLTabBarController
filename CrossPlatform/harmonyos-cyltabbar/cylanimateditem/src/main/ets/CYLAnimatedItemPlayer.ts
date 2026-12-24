@@ -417,8 +417,8 @@ export class CYLAnimatedItemPlaybackDriver {
       player.supportsProgress && (playback.selected ?
         !player.isPlaying && playback.showsLastFrameWhenSelected !== true && ((playback.holdToken ?? 0) !== 0 || !player.paused) :
         !player.isPlaying || playback.showsLastFrameWhenSelected === true)) {
-      // [EN] A new resting progress moves what does not play, also a selected item that was stopped or has ended, as iOS.
-      // [CN] 新的静止进度移动没有在播放的内容，包括已停住或播放结束的选中条目，与 iOS 一致。
+      // [EN] A new resting progress moves what does not play, also a selected item that was stopped or has ended, and with the last-frame flag an unselected item that plays, as iOS.
+      // [CN] 新的静止进度移动没有在播放的内容，包括已停住或播放结束的选中条目；带最后一帧标志时也移动正在播放的未选中条目，与 iOS 一致。
       player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
     }
   }

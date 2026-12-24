@@ -53,7 +53,7 @@ export class CYLAnimatedItemStackItem {
   title: string = '';
   /** [EN] The static icon (a `ResourceStr`: a `$r(...)` resource or a path); '' for none. [CN] 静态图标（`ResourceStr`）；'' 表示没有。 */
   image: Object | string = '';
-  /** [EN] The animation file, played by the view's `animationBuilder`; '' for none. [CN] 动画文件，由视图的 `animationBuilder` 播放；'' 表示没有。 */
+  /** [EN] The animation file, drawn by the stack view's `animationBuilder`, or by the built-in engine without one; '' for none. [CN] 动画文件，由堆叠视图的 `animationBuilder` 绘制，未传入时由内置引擎绘制；'' 表示没有。 */
   animationUrl: string = '';
   /** [EN] The icon size in vp. [CN] 图标尺寸（vp）。 */
   iconSize: number = 48;
