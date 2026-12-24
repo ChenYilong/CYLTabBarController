@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -926,6 +927,34 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         }
     }
 
+    // [EN] The app cancels its own animations on the bar: the library's show arrives all the same.
+    // [CN] App 取消自己在 TabBar 上的动画：库的显示动画仍会到达。
+    @Test
+    fun aCancelOnTheBarsAnimatorDoesNotStopTheShow() = withActivity { activity ->
+        val controller = show(activity).controller
+        controller.setTabBarHidden(true, true)
+        idle()
+        controller.setTabBarHidden(false, true)
+        // [EN] Before any frame: Robolectric ends an animation on the next one. [CN] 在任何帧之前：Robolectric 会在下一帧结束动画。
+        controller.tabBar.animate().cancel()
+        idle()
+        assertEquals(View.VISIBLE, controller.tabBar.visibility)
+        assertEquals("at its place", 0f, controller.tabBar.translationY, 0f)
+    }
+
+    // [EN] An animation the app started just before the show runs beside it. [CN] App 在显示之前刚启动的动画与之并行。
+    @Test
+    fun theAppsOwnAnimationOnTheBarRunsBesideTheShow() = withActivity { activity ->
+        val controller = show(activity).controller
+        controller.setTabBarHidden(true, true)
+        idle()
+        controller.tabBar.alpha = 0f
+        controller.tabBar.animate().alpha(1f)
+        controller.setTabBarHidden(false, true)
+        idle()
+        assertEquals("the app's animation arrived", 1f, controller.tabBar.alpha, 0f)
+        assertEquals("at its place", 0f, controller.tabBar.translationY, 0f)
+    }
     // [EN] A window that stopped dispatching (edge to edge switched off) leaves old received insets. [CN] 停止分发的窗口（关闭 edge-to-edge）留下旧的 insets。
     @Test
     @Config(sdk = [30, 34])
@@ -1042,6 +1071,62 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         activity.setContentView(parent)
         idle()
         assertEquals(controller.view.rootWindowInsets, controller.windowInsets()?.toWindowInsets())
+    }
+
+    // [EN] A scroll listener asks on every event: the running animation is left to arrive. [CN] 滚动监听每个事件都调用：让进行中的动画到达终点。
+    @Test
+    fun askingAgainForTheSameAnimationDoesNotRestartIt() = withActivity { activity ->
+        val screen = show(activity)
+        val controller = screen.controller
+        controller.setTabBarHidden(true, false)
+        controller.setTabBarHidden(false, true)
+        // [EN] The library's own animator: the second call keeps it. [CN] 库自己的动画对象：第二次调用保留它。
+        val field = CYLTabBarController::class.java.getDeclaredField("barAnimator").apply { isAccessible = true }
+        val running = field.get(controller) as android.animation.ObjectAnimator
+        controller.setTabBarHidden(false, true)
+        assertSame(running, field.get(controller))
+        assertTrue("still running", running.isStarted)
+    }
+
+    @Test
+    fun scrollingDuringTheAppsHideAnimationLeavesTheBarHidden() = withActivity { activity ->
+        val screen = show(activity)
+        val controller = screen.controller
+        controller.cyl_hidesTabBarOnScroll = true
+        controller.setTabBarHidden(true, true)
+        controller.cyl_scrollDidChange(10)
+        controller.cyl_scrollDidChange(-10)
+        idle()
+        assertEquals(View.GONE, controller.tabBar.visibility)
+    }
+
+    @Test
+    fun aShowDuringTheHideAnimationKeepsTheBar() = withActivity { activity ->
+        val screen = show(activity)
+        screen.controller.setTabBarHidden(true, true)
+        screen.controller.setTabBarHidden(false, true)
+        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
+        assertEquals(View.VISIBLE, screen.controller.tabBar.visibility)
+        assertEquals(0f, screen.controller.tabBar.translationY, 0f)
+    }
+
+    @Test
+    fun aShowWithoutAnimationDuringTheHideAnimationStays() = withActivity { activity ->
+        val screen = show(activity)
+        screen.controller.setTabBarHidden(true, true)
+        screen.controller.setTabBarHidden(false, false)
+        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
+        assertEquals(View.VISIBLE, screen.controller.tabBar.visibility)
+    }
+
+    @Test
+    fun aHideWithoutAnimationDuringTheShowAnimationStays() = withActivity { activity ->
+        val screen = show(activity)
+        screen.controller.setTabBarHidden(true, false)
+        screen.controller.setTabBarHidden(false, true)
+        screen.controller.setTabBarHidden(true, false)
+        shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
+        assertEquals(View.GONE, screen.controller.tabBar.visibility)
     }
 
     @Test

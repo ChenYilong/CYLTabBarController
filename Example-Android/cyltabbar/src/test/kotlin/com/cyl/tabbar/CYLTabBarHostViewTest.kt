@@ -603,6 +603,115 @@ class CYLTabBarHostViewTest {
         assertEquals(1, taps)
     }
 
+    // [EN] No layout follows the end of the show animation: the touch areas are right from its start.
+    // [CN] 显示动画结束后不会再布局：触摸区域从动画开始时就是正确的。
+    @Test
+    fun aBarShownAgainWithAnimationTakesTouchesAtItsPlace() = withActivity { activity ->
+        val root = FrameLayout(activity)
+        activity.setContentView(root)
+        val host = CYLTabBarHostView(activity).apply { heightIncludesOverflow = true }
+        root.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400))
+        fun layOut() {
+            root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(2000, android.view.View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        layOut()
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post",
+                CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)),
+                CYLConstants.CYLPlusButtonCenterYMultiplier to 0.0),
+        )
+        val controller = waitForController(host)
+        val density = activity.resources.displayMetrics.density
+        repeat(3) {
+            layOut()
+            host.layoutParams = host.layoutParams.apply { height = (host.preferredHeight * density).toInt() }
+        }
+        layOut()
+        val before = host.touchableRects
+        assertEquals(2, before.size)
+        host.tabBarHidden = true
+        shadowOf(Looper.getMainLooper()).idle()
+        host.tabBarHidden = false
+        assertTrue("the animation still holds the bar shifted", controller.tabBar.translationY > 0)
+        assertEquals(before, host.touchableRects)
+    }
+
+    /** [EN] A host with a raised plus button, laid out at its preferred height. [CN] 带凸出 PlusButton、按首选高度布局的宿主。 */
+    private fun hostWithPlusButton(activity: FragmentActivity): Pair<CYLTabBarHostView, () -> Unit> {
+        val root = FrameLayout(activity)
+        activity.setContentView(root)
+        val host = CYLTabBarHostView(activity).apply { heightIncludesOverflow = true }
+        root.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400))
+        fun layOut() {
+            root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(2000, android.view.View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        layOut()
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post",
+                CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)),
+                CYLConstants.CYLPlusButtonCenterYMultiplier to 0.0),
+        )
+        waitForController(host)
+        repeat(3) {
+            layOut()
+            host.layoutParams = host.layoutParams.apply { height = (host.preferredHeight * activity.resources.displayMetrics.density).toInt() }
+        }
+        layOut()
+        return host to ::layOut
+    }
+
+    // [EN] A bar the app moved itself takes touches where it is drawn. [CN] App 自己移动的 TabBar 在其绘制位置接收触摸。
+    @Test
+    fun aBarTheAppMovedTakesTouchesWhereItIsDrawn() = withActivity { activity ->
+        val (host, layOut) = hostWithPlusButton(activity)
+        val before = host.touchableRects[0].top
+        host.tabBarController!!.tabBar.translationY = -8f
+        host.requestLayout()
+        layOut()
+        host.layout(host.left, host.top, host.right, host.bottom + 1)
+        assertEquals(before - 8 / activity.resources.displayMetrics.density, host.touchableRects[0].top, 0.5f)
+    }
+
+    // [EN] A bar hidden through the controller (scrolling hides it the same way) takes no touches. [CN] 由控制器隐藏（滚动隐藏同理）的 TabBar 不接收触摸。
+    @Test
+    fun aBarHiddenThroughTheControllerTakesNoTouches() = withActivity { activity ->
+        val (host, layOut) = hostWithPlusButton(activity)
+        var taps = 0
+        host.didTapPlusButton = { taps++ }
+        val before = host.touchableRects
+        assertEquals(2, before.size)
+        val density = activity.resources.displayMetrics.density
+        val x = before[1].centerX() * density
+        val y = (before[1].top + (before[0].top - before[1].top) / 2) * density
+        fun tap() {
+            for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                val event = android.view.MotionEvent.obtain(0, 0, action, x, y, 0)
+                host.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        tap()
+        assertEquals("the tap reaches the plus button", 1, taps)
+        for (animated in listOf(true, false)) {
+            host.tabBarController!!.setTabBarHidden(true, animated)
+            shadowOf(Looper.getMainLooper()).idle()
+            layOut()
+            assertTrue("animated=$animated: ${host.touchableRects}", host.touchableRects.isEmpty())
+            tap()
+            assertEquals("animated=$animated", 1, taps)
+            host.tabBarController!!.setTabBarHidden(false, false)
+            layOut()
+            assertEquals("animated=$animated: back", before, host.touchableRects)
+        }
+    }
+
     @Test
     fun theKeyboardCoveringTheBarEndsTheHostViewsTouches() = withActivity { activity ->
         val root = FrameLayout(activity)

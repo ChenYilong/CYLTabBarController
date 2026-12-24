@@ -883,15 +883,39 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     // [EN] Where a running hide or show animation is going, null when none runs. [CN] 正在进行的显示或隐藏动画的目标，无动画时为 null。
     private var animatingToHidden: Boolean? = null
+    // [EN] The library's own show animation is running. [CN] 库自己的显示动画正在进行。
+    internal val isShowingWithAnimation: Boolean get() = animatingToHidden == false
+
+    // [EN] The library's own animator, not `tabBar.animate()`: what the app runs, cancels or listens to there is left alone,
+    //      and only this class cancels this one.
+    // [CN] 库自己的动画对象，而不是 `tabBar.animate()`：App 在那里运行、取消或监听的动画不受影响，本动画只由本类取消。
+    private var barAnimator: android.animation.ObjectAnimator? = null
 
     private fun applyTabBarHidden(hidden: Boolean, animated: Boolean) {
-        val wasHidden = tabBar.visibility != View.VISIBLE
-        if (wasHidden == hidden) return
+        // [EN] During a hide animation the bar is still VISIBLE: the target counts. [CN] 隐藏动画期间 TabBar 仍为 VISIBLE：以目标状态为准。
+        // [EN] While one runs the call starts again from where the bar is. [CN] 动画进行中时，从 TabBar 当前位置重新开始。
+        if (animatingToHidden == null && (tabBar.visibility != View.VISIBLE) == hidden) return
+        // [EN] Already on its way there: starting again on every call (a scroll listener) would never let it arrive.
+        // [CN] 已在前往该状态：每次调用（如滚动监听）都重新开始会使它永远无法到达。
+        if (animated && animatingToHidden == hidden) return
+        // [EN] Its end would undo this call; a cancel ends it too, so the listener goes first. [CN] 否则其结束回调会撤销本次调用；取消也会触发结束回调，故先移除监听器。
+        barAnimator?.removeAllListeners()
+        barAnimator?.cancel()
+        barAnimator = null
+        animatingToHidden = null
         if (animated) {
-            tabBar.animate().translationY(if (hidden) tabBar.height.toFloat() else 0f).setDuration(250).withEndAction {
-                tabBar.visibility = if (hidden) View.GONE else View.VISIBLE
-            }.start()
+            animatingToHidden = hidden
+            val animator = android.animation.ObjectAnimator.ofFloat(tabBar, View.TRANSLATION_Y, if (hidden) tabBar.height.toFloat() else 0f)
+            animator.duration = 250
+            animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    animatingToHidden = null
+                    tabBar.visibility = if (hidden) View.GONE else View.VISIBLE
+                }
+            })
+            barAnimator = animator
             if (!hidden) tabBar.visibility = View.VISIBLE
+            animator.start()
         } else {
             tabBar.translationY = 0f
             tabBar.visibility = if (hidden) View.GONE else View.VISIBLE
@@ -2153,6 +2177,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (!cyl_hidesTabBarOnScroll || cyl_tabBarMinimizeBehavior == CYLEnums.CYLTabBarMinimizeBehavior.Never) return
         // [EN] With the keyboard up the bar stays (iOS does not hide it while typing). [CN] 键盘弹出时 TabBar 保持显示（iOS 输入时不隐藏）。
         if (isKeyboardVisible()) return
+        // [EN] During the app's own hide animation the bar is still VISIBLE. [CN] App 自己的隐藏动画期间 TabBar 仍为 VISIBLE。
+        if (isHiddenByApp) return
         val down = delta > 0
         val hide = when (cyl_tabBarMinimizeBehavior) { CYLEnums.CYLTabBarMinimizeBehavior.OnScrollUp -> !down; else -> down }
         // [EN] The app hid the bar itself: scrolling does not show it. [CN] App 自己隐藏了 TabBar：滚动不会显示它。

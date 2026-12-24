@@ -24,6 +24,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import com.chenyilong.cyldeallocblockexecutor.LifecycleCenter
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 /**
  * [EN] The page of every tab of a [CYLTabBarHostView]: the host draws the pages, so it is empty. [CN] [CYLTabBarHostView] 每个 Tab 的页面：页面由宿主绘制，因此为空。
@@ -884,6 +885,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     private fun updateTouchableRects() {
         val tabBar = tabBarController?.tabBar
+        // [EN] A hidden bar, on scroll or through the controller, takes no touches either. [CN] 被滚动或控制器隐藏的 TabBar 同样不接收触摸。
         val rects = mutableListOf<Rect>()
         // [EN] A bar under the keyboard takes no touches either; a press on the plus button ends now, its delegate goes away.
         // [CN] 键盘下的 TabBar 同样不接收触摸；PlusButton 上的按压在此结束，它的代理即将移除。
@@ -892,11 +894,14 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             pressed.dispatchTouchEvent(cancel)
             cancel.recycle()
         }
-        if (tabBar != null && tabBar.isLaidOut && !tabBarHidden && !barCoveredByKeyboard) {
-            rects += rectInView(tabBar, Rect(0, 0, tabBar.width, tabBar.height))
+        if (tabBar != null && tabBar.isLaidOut && !tabBarHidden && !barCoveredByKeyboard && tabBar.visibility == VISIBLE) {
+            // [EN] Where the bar will be: a show animation still holds it shifted here, and no layout follows its end.
+            // [CN] 取 TabBar 的最终位置：此时显示动画仍使它偏移，而动画结束后不会再布局。
+            val shift = if (tabBarController?.isShowingWithAnimation == true) -tabBar.translationY.roundToInt() else 0
+            rects += rectInView(tabBar, Rect(0, 0, tabBar.width, tabBar.height)).apply { offset(0, shift) }
             val plusButton = tabBar.plusButton?.takeIf { it.isAttachedToWindow && it.visibility == VISIBLE }
             if (plusButton != null) {
-                val plusRect = rectInView(plusButton, plusButtonFrame(plusButton))
+                val plusRect = rectInView(plusButton, plusButtonFrame(plusButton)).apply { offset(0, shift) }
                 rects += plusRect
                 // [EN] The part of the plus button in the strip lies outside the content: this view hands its touches over.
                 // [CN] PlusButton 位于透明区域中的部分在内容之外：由本视图转交其触摸。
