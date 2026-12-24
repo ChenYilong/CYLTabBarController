@@ -405,8 +405,12 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
         }
     }
 
-    func tabBarController(_ tabBarController: UITabBarController, didSelect control: UIControl) {
-        guard let tabBarController = tabBarController as? CYLTabBarController else { return }
+    /// [EN] `CYLTabBarControllerDelegate`: every tap on a tab button or the plus button. The first parameter has to be a
+    ///      `CYLTabBarController`: with another type the method is not the delegate callback and is never called.
+    /// [CN] `CYLTabBarControllerDelegate`：每次点击 Tab 按钮或 PlusButton。第一个参数必须是 `CYLTabBarController`：
+    ///      使用其他类型时，该方法不是代理回调，永远不会被调用。
+    @objc(tabBarController:didSelectControl:)
+    func tabBarController(_ tabBarController: CYLTabBarController, didSelect control: UIControl) {
         cylLogTabBarItemIdentifiers(of: tabBarController, selectedControl: control)
         var animationView: UIView?
         // [EN] #535: the plus button's badge changes on every tap; checked first (before iOS 26 `cyl_isTabButton` is also true
