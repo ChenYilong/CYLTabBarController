@@ -107,7 +107,7 @@ in the demo. AGENTS.md, tag `examples` (`docs/instructions/examples.md`).
 
 ### CYLTableViewPlaceHolder in the root demo
 
-The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples use only this repository's package (the local package and the published mirror cannot be combined). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
+The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples do not use it (the local package and the published mirror are combined only through the `Example-Swift/LocalPackages/CYLTabBarController-Swift` symlink, which replaces the mirror). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
 
 ## A new published package: its license notice
 
