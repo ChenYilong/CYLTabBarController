@@ -21,6 +21,13 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-trait-helpers.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 swift --version 2>&1 | head -2
 
+# [EN] A helper names the local library by a relative path, which does not survive the copy to $WORK: point the copy at this checkout.
+# [CN] helper 用相对路径引用本地库，复制到 $WORK 后失效：让副本指向当前仓库。
+absolute_library_path() {
+  sed "s|\"[./]*/Example-Swift/LocalPackages/|\"$ROOT/Example-Swift/LocalPackages/|" "$1" > "$1.tmp"
+  mv "$1.tmp" "$1"
+}
+
 # [EN] resolve <name> <helper folder> <the component's real Package.swift>: an app with the component and the helper.
 # [CN] resolve <名称> <helper 目录> <组件真实的 Package.swift>：一个同时使用组件与 helper 的 App。
 resolve() {
@@ -31,6 +38,7 @@ resolve() {
   echo "    component: $dependency"
   mkdir -p "$dir/App/Sources/App" "$dir/Component/Sources/Component"
   cp -R "$helper" "$dir/CYLTabBarTraits"
+  absolute_library_path "$dir/CYLTabBarTraits/Package.swift"
   touch "$dir/App/Sources/App/App.swift" "$dir/Component/Sources/Component/Component.swift"
   cat > "$dir/Component/Package.swift" <<EOP
 $tools

@@ -1,6 +1,9 @@
 // swift-tools-version:6.1
 // [EN] An Xcode project cannot name package traits: this local package asks for them. Resolves with Swift 6.3 (scripts/spm-trait-helpers-resolve.sh, 2026-12-10); built for the simulator on a Mac (Xcode 27.2, 2026-12-10, not launched); never built on CI.
 // [CN] Xcode 工程无法指定 package trait：由这个本地包声明。可用 Swift 6.3 解析（scripts/spm-trait-helpers-resolve.sh，2026-12-10）；已在 Mac 上为模拟器构建（Xcode 27.2，2026-12-10，未启动）；从未在 CI 上构建。
+// [EN] The library is the local checkout, so it can be debugged from the example. The symlink gives the path package the
+//      mirror's name (CYLTabBarController-Swift), so it replaces the mirror that other packages in this graph ask for.
+// [CN] 库使用本地仓库源码，便于在示例中调试。软链接使本地包与镜像同名（CYLTabBarController-Swift），从而替代依赖图中其他包所要求的镜像。
 import PackageDescription
 
 let package = Package(
@@ -8,7 +11,7 @@ let package = Package(
     platforms: [.iOS("15.0")],
     products: [.library(name: "CYLTabBarTraits", targets: ["CYLTabBarTraits"])],
     dependencies: [
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6", traits: [.defaults, "Rive", "SVGA"]),
+        .package(path: "../../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift", traits: [.defaults, "Rive", "SVGA"]),
         // [EN] The engine packages are named here too: the component asks for CYLTabBarController-Swift without traits, and Swift 6.3 (the failure also seen with Xcode 26.6 on CI)
         //      then leaves a trait's package out of the graph and stops with "exhausted attempts to resolve the dependencies graph"
         //      (scripts/spm-trait-helpers-resolve.sh).
