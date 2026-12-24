@@ -442,7 +442,6 @@ extension CYLTabBarController {
             if !oldTabs.isEmpty {
                 for tab in oldTabs {
                     tab.willMove(toParent: nil)
-                    tab.view.removeFromSuperview()
                     tab.removeFromParent()
                 }
                 if hasPlusChildViewController() && !cylIsPlusViewControllerAdded(oldTabs),
