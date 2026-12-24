@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a resolver or plus button action written in Swift was dropped / 修复：iOS 用 Swift 编写的页面解析器与 PlusButton 回调被丢弃
+
+- **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) added no tab bar on iOS 17.5: its page resolver was dropped from the configuration, so every tab was skipped. An app's own plain Swift closure for `CYLTabBarControllerPageResolver` (also one typed `CYLTabBarPageProvider`) or `CYLTabBarControllerPlusButtonAction` was dropped the same way on every iOS version. Both are now turned into Objective-C blocks. The iOS 17.5 case was reported from a run of 1.101.2.
+- **[CN]** `CYLTabBarHostView`（React Native 与 Flutter 组件使用）在 iOS 17.5 上不添加任何 TabBar：页面解析器从配置中被丢弃，所有 Tab 都被跳过。App 自己用普通 Swift 闭包（包括标注为 `CYLTabBarPageProvider` 的）提供的 `CYLTabBarControllerPageResolver` 或 `CYLTabBarControllerPlusButtonAction`，在任何 iOS 版本上都同样被丢弃。现在两者都会转为 Objective-C block。iOS 17.5 的现象来自对 1.101.2 的一次运行报告。
+
 ### Fixed: Android shows a selected PlusButton's selected image on Liquid Glass too / Android 液态玻璃下选中的 PlusButton 也显示选中图片
 
 - **[EN]** All platforms except iOS Liquid Glass show the selected image of a selected PlusButton. **Visible change on Android, also with `keepsTabBarItemsSymmetric` false:** on Liquid Glass a plus button with a page now changes to its selected image; a selected title without a color of its own takes the selected tab title color or the tint (a configured normal title color no longer stays, except on a background image); an aligned title keeps its own selected color; removing the selected image of a selected button shows the normal one again. No API change.
