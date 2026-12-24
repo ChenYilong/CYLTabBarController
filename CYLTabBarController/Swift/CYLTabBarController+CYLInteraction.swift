@@ -840,6 +840,19 @@ extension CYLTabBarController {
     }
 
     /**
+     * [EN] NO when a tap on the tab does nothing because its item is disabled. The system bar follows `UITabBarItem.isEnabled`;
+     *      a FlatDesign button follows its own item (`cyl_tabBarItem`), which its tap checks, not the `UITabBarItem`.
+     * [CN] 因 item 被禁用而点击无效时返回 NO。系统 TabBar 以 `UITabBarItem.isEnabled` 为准；扁平样式按钮以它自己的 item（`cyl_tabBarItem`）为准，
+     *      其点击检查的正是它，而不是 `UITabBarItem`。
+     */
+    private func cylTabItemIsEnabled(_ viewController: UIViewController) -> Bool {
+        if cylIsFlatDesignStyleTabBar() {
+            return viewController.cyl_tabButton?.isEnabled ?? true
+        }
+        return viewController.tabBarItem.isEnabled
+    }
+
+    /**
      * [EN] Asks the delegate, as a tap does: a swipe is a tap on the tab it selects. The tab bar controller's own
      *      `-tabBarController:shouldSelectViewController:` runs the login check itself.
      * [CN] 与点击一样询问代理：滑动等同于点击它所选中的 Tab。TabBarController 自身的 `-tabBarController:shouldSelectViewController:` 会自己做登录检查。
@@ -862,19 +875,21 @@ extension CYLTabBarController {
         let direction = step > 0 ? 1 : -1
         var index = selectedIndex + direction
         var toViewController: UIViewController?
-        // [EN] The next tab that can be selected. A tab the delegate refuses is skipped; a tab that needs login stops the swipe there and
+        // [EN] The next tab that can be selected. A tab whose item is disabled is skipped, before the login check: a tap on it does
+        //      nothing (the plus child is selected by the plus button, not by its item). A tab the delegate refuses is skipped; a tab that needs login stops the swipe there and
         //      starts the login, as a tap does (FIX: issue #19 / #118). A plus button with a child view controller is a tab too: a swipe
         //      selects its page without asking the delegate, as a tap on the plus button does.
-        // [CN] 下一个可以选中的 Tab。代理拒绝的 Tab 会被跳过；需要登录的 Tab 与点击一样，停在该处并发起登录（FIX: issue #19 / #118）。带子控制器的
+        // [CN] 下一个可以选中的 Tab。item 被禁用的 Tab 在登录检查之前跳过：点击它没有任何反应（PlusButton 子控制器由 PlusButton 选中，与其
+        //      item 无关）。代理拒绝的 Tab 会被跳过；需要登录的 Tab 与点击一样，停在该处并发起登录（FIX: issue #19 / #118）。带子控制器的
         //      PlusButton 也是一个 Tab：滑动选中其页面且不询问代理，与点击 PlusButton 相同。
         while index >= 0 && index < viewControllers.count {
             let candidate = viewControllers[index]
-            if cylCanSwipe(to: candidate) {
+            let plusChild = hasPlusChildViewController() ? cylPrivate.cylContextPlusChildViewController() : nil
+            let isPlusChildViewController = plusChild.map { candidate.cylIsEqual(to: $0) } ?? false
+            if cylCanSwipe(to: candidate) && (isPlusChildViewController || cylTabItemIsEnabled(candidate)) {
                 if cyl_interceptLoginIfNeeded(for: candidate) {
                     return false
                 }
-                let plusChild = hasPlusChildViewController() ? cylPrivate.cylContextPlusChildViewController() : nil
-                let isPlusChildViewController = plusChild.map { candidate.cylIsEqual(to: $0) } ?? false
                 if isPlusChildViewController || cylShouldSwipeSelect(candidate) {
                     toViewController = candidate
                     break

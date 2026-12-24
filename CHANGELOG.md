@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS swipe to switch tabs passes over a disabled tab / 修复：iOS 左右滑动切换跳过被禁用的 Tab
+
+- **[EN]** With `cyl_swipeToSwitchTabEnabled`, a swipe (and `cyl_switchToAdjacentTab(withStep:animated:)`) could select a tab whose item is disabled. It now goes to the next enabled tab in the same direction, or stays when there is none, as a tap on a disabled item does nothing.
+- **[CN]** 开启 `cyl_swipeToSwitchTabEnabled` 后，滑动（以及 `cyl_switchToAdjacentTab(withStep:animated:)`）可能选中 item 被禁用的 Tab。现在会选中同一方向上下一个可用的 Tab，没有时保持不动，与点击被禁用的 item 无反应一致。
+
 ### Fixed: iOS plus button title could lose its first and last letters / 修复：iOS PlusButton 标题首尾字母可能缺失
 
 - **[EN]** A plus button title lined up with the tab titles sits low in the button, where the rounded corners of UIKit's content container could cut its first and last letters (seen in FlatDesign). That container no longer clips when it would cut the title. The title does not move or change size.
