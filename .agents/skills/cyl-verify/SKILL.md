@@ -9,7 +9,7 @@ Say plainly what could not be verified. Never call something fixed from a build 
 
 ## Before every build of a project that depends on CYLTabBarController
 
-The examples of this repository take CYLTabBarController by a local path (owner, 2026-12-24; `docs/instructions/dependencies.md`, rule 4). Any other consumer depends on the `-Swift` mirror, never on the library repository (owner, 2026-12-09; issue 826): find the newest release
+The examples of this repository take CYLTabBarController by a local path (owner, 2026-12-24; `docs/instructions/dependencies.md`, rule 4), except the Flutter examples, which are published inside the pub.dev package and keep the mirror. Any other consumer depends on the `-Swift` mirror, never on the library repository (owner, 2026-12-09; issue 826): find the newest release
 again, every time, with `scripts/latest-cyl-commit.sh --package` (it prints
 `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "<tag>")` from `git ls-remote` on the
 mirror, in about 2 s; `CYL_REPO_URL=<library url>` for another library such as CYLTableViewPlaceHolder). A project named

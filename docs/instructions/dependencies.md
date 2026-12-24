@@ -10,7 +10,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 
 This rule replaces the commit pins below (the CocoaPods text stays as history).
 
-1. **Every dependency on a ChenYilong library goes through its `-Swift` mirror**: in examples, in the core's
+1. **Every dependency on a ChenYilong library goes through its `-Swift` mirror**: in examples (except those of rule 4), in the core's
    sub-components (`Package.swift`, `Package.resolved`, the wrapper packages `CYLTraits/` and `CYLTabBarTraits/`), in
    React Native and Flutter iOS packages, and in scripts. The mirror is the library URL with `-Swift`
    (`https://github.com/ChenYilong/CYLTabBarController-Swift.git`). Find the mirrors with
@@ -22,8 +22,10 @@ This rule replaces the commit pins below (the CocoaPods text stays as history).
 3. **Version**: SwiftPM `from: "<tag>"` with the mirror's newest release tag. `scripts/latest-cyl-commit.sh --package` prints
    the line (`git ls-remote` on the mirror: no commits or files are downloaded, about 2 s); `CYL_REPO_URL=<library url>`
    picks another library. `--source-commit` keeps the old full-repository fetch, only to check an unreleased change.
-4. **Exceptions**: this repository's own demos use the local package by relative path, **every iOS example included (owner, 2026-12-24, for debugging)**.
-   Where another package in the same graph asks for the mirror (ClassifyMenu, CYLTableViewPlaceHolder, the Flutter plugin, the React
+4. **Exceptions**: this repository's own demos use the local package by relative path, **every iOS example included (owner, 2026-12-24, for debugging)**, except an example that is published inside a package:
+   a local path cannot work there, so it keeps the mirror URL (the three Flutter `ios/CYLTabBarTraits`, shipped in the pub.dev package
+   `cyl_tab_bar_controller`; the npm package does not ship the React Native examples, `package.json` `files`).
+   Where another package in the same graph asks for the mirror (ClassifyMenu, CYLTableViewPlaceHolder, the React
    Native package), the path is the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift` (`-> ../..`), so that the local
    package has the mirror's name and replaces it (SwiftPM warns "Conflicting identity"). Published manifests keep the mirror URL. A library without a
    mirror, or a non-iOS port that the mirror does not contain (the HarmonyOS and Mini Program folders that

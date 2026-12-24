@@ -11,7 +11,7 @@ Every new demo in this repository is created with this skill. Source of truth: c
 
 ## 1. Choose the integration
 
-Examples in this repository take CYLTabBarController by a local path, for debugging (owner, 2026-12-24); where another package asks for the mirror, through the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift` (`docs/instructions/dependencies.md`, rule 4).
+Examples in this repository take CYLTabBarController by a local path, for debugging (owner, 2026-12-24; an example published inside a package, such as the Flutter ones, keeps the mirror); where another package asks for the mirror, through the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift` (`docs/instructions/dependencies.md`, rule 4).
 
 **SwiftPM first (owner, 2026-12-04).** A new example takes the library through Swift Package Manager (local package `relativePath = ..`;
 other libraries by version `from:`), never a Podfile. Read `docs/instructions/examples.md` in full first. ChenYilong libraries come
