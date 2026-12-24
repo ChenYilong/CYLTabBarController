@@ -1576,7 +1576,7 @@ extension CYLTabBar {
             tabBarButtons = cylVisibleControls() ?? []
         }
         for tabBarButton in tabBarButtons {
-            let imageView = tabBarButton is UIControl ? tabBarButton.cyl_getActualBadgeSuperView() as? UIView : nil
+            let imageView = (tabBarButton as? UIControl)?.cylHitTestBadgeHost()
             // FIX: issue #653 — in Liquid Glass the tab buttons live in the platter, not in this tab bar, so their `frame`
             // is in the platter's coordinate space while `point` is in this tab bar's. On the unfolded iPhone Duo the platter
             // is centered with a large horizontal offset, so a tap on the 2nd tab hit-tested as another tab and a repeat tap on

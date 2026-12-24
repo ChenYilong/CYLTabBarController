@@ -872,6 +872,116 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         XCTAssertTrue(badges(controller, "3").isEmpty, "cleared on every host")
     }
 
+    // MARK: - [EN] A tab title takes no constraint [CN] Tab 标题不加任何约束
+
+    private func makeCutTitleController(classic: Bool) -> CYLTabBarController {
+        CYLUtils.liquidGlassActiveOverride = classic ? false : nil
+        addTeardownBlock { CYLUtils.liquidGlassActiveOverride = nil }
+        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController(), UIViewController()],
+                                             tabBarItemsAttributes: (0..<3).map { [cylTabBarItemTitle: "cyl-arriving-liquid glass-\($0)"] },
+                                             styleType: .default, context: UUID().uuidString)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller.view)
+        return controller
+    }
+
+    private func allViews(_ root: UIView) -> [UIView] { [root] + root.subviews.flatMap { allViews($0) } }
+
+    private func titleLabels(_ controller: UIViewController) -> [UILabel] {
+        allViews(controller.view).compactMap { $0 as? UILabel }.filter { $0.text?.hasPrefix("cyl-arriving") == true }
+    }
+
+    /// [EN] A constraint that names a tab title overflows the stack on the next layout of an iOS 26 bar. So the constraints
+    ///      are counted before any layout, and switched off so that a failure does not end the whole run.
+    /// [CN] 指向 Tab 标题的约束会在 iOS 26 TabBar 下一次布局时导致栈溢出。因此在任何布局之前计数，并随即停用，避免失败时整个测试进程崩溃。
+    private func assertNoConstraintNamesATitle(_ controller: UIViewController, _ message: String, line: UInt = #line) {
+        let labels = titleLabels(controller)
+        XCTAssertFalse(labels.isEmpty, "\(message): no title label", line: line)
+        let naming = allViews(controller.view).flatMap { $0.constraints }.filter { constraint in
+            constraint.isActive && labels.contains { $0 === constraint.firstItem || $0 === constraint.secondItem }
+        }
+        XCTAssertEqual(naming.count, 0, "\(message): \(naming)", line: line)
+        NSLayoutConstraint.deactivate(naming)
+    }
+
+    private func checkHitTest(classic: Bool) throws {
+        let controller = makeCutTitleController(classic: classic)
+        let tabBar = controller.tabBar
+        for label in titleLabels(controller) {
+            let point = label.convert(CGPoint(x: label.bounds.midX, y: label.bounds.midY), to: tabBar)
+            let before = allViews(tabBar).count
+            _ = tabBar.hitTest(point, with: nil)
+            XCTAssertEqual(allViews(tabBar).count, before, "the hit test added a view")
+            assertNoConstraintNamesATitle(controller, "after the hit test")
+        }
+    }
+
+    func testTheHitTestOfATitleOnlyTabAddsNothing() throws {
+        try checkHitTest(classic: false)
+    }
+
+    func testTheHitTestOfATitleOnlyTabAddsNothingInTheClassicStyle() throws {
+        try checkHitTest(classic: true)
+    }
+
+    func testNewTabsAndAReloadPinNothingToATitle() throws {
+        let controller = makeCutTitleController(classic: false)
+        let kept = try XCTUnwrap(controller.viewControllers)
+        controller.viewControllers = [kept[0], kept[1], UIViewController()]
+        assertNoConstraintNamesATitle(controller, "after new tabs")
+        settle(controller.view)
+        controller.reloadTabBarItems(withAttributes: (0..<3).map { [cylTabBarItemTitle: "cyl-arriving-liquid glass-\($0)"] })
+        assertNoConstraintNamesATitle(controller, "after a reload")
+        settle(controller.view)
+        assertNoConstraintNamesATitle(controller, "after the layout")
+    }
+
+    private func checkBadge(classic: Bool) throws {
+        let controller = makeCutTitleController(classic: classic)
+        let first = try XCTUnwrap(controller.viewControllers?.first)
+        first.cyl_showBadgeValue("3", animationType: .none)
+        assertNoConstraintNamesATitle(controller, "a badge is shown")
+        func check(_ message: String, _ title: String = "cyl-arriving-liquid glass-0") {
+            settle(controller.view)
+            assertNoConstraintNamesATitle(controller, message)
+            let found = badges(controller, "3")
+            XCTAssertFalse(found.isEmpty, "\(message): no visible badge")
+            for badge in found {
+                // [EN] The top right corner of the title, within 1 pt of where the badge is placed on any host. [CN] 标题右上角。
+                var view: UIView? = badge
+                while let current = view, !(current.superview is UILabel) { view = current.superview }
+                guard let anchor = view, let label = anchor.superview as? UILabel else {
+                    XCTFail("\(message): the badge is not on a title")
+                    continue
+                }
+                XCTAssertEqual(label.text, title, message)
+                let corner = anchor.convert(CGPoint(x: anchor.bounds.maxX, y: anchor.bounds.minY), to: label)
+                XCTAssertEqual(corner.x, label.bounds.maxX, accuracy: 1, message)
+                XCTAssertEqual(corner.y, label.bounds.minY, accuracy: 1, message)
+            }
+        }
+        check("shown")
+        controller.selectedIndex = 1
+        check("after the selection changed")
+        controller.view.window?.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+        check("turned")
+        controller.view.window?.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        check("turned back")
+        first.tabBarItem.title = "cyl-arriving-liquid glass-9"
+        check("the title changed", "cyl-arriving-liquid glass-9")
+    }
+
+    func testABadgeOnACutTitleTakesNoConstraint() throws {
+        try checkBadge(classic: false)
+    }
+
+    func testABadgeOnACutTitleTakesNoConstraintInTheClassicStyle() throws {
+        try checkBadge(classic: true)
+    }
+
     func testASystemTabWithNoIconShowsItsBadgeOnTheTitle() throws {
         try check(style: .default)
     }

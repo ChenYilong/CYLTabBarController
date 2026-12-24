@@ -293,6 +293,20 @@ extension UIControl {
     }
 
     /**
+     * [EN] The view whose frame the tab bar's hit test adds to the button's. For a tab with a title only it is the title
+     *      itself: a hit test adds no view and no constraint.
+     * [CN] TabBar 点击判定时与按钮一起使用其 frame 的视图。只有标题的 Tab 直接使用标题：点击判定不添加任何视图和约束。
+     */
+    func cylHitTestBadgeHost() -> UIView? {
+        let className = NSStringFromClass(type(of: self))
+        if className.contains("TabButton") || className.contains("TabBarButton"), cylAnimatedItemBadgeHost() == nil,
+           let label = cylTitleOnlyTabLabel {
+            return label
+        }
+        return cyl_getActualBadgeSuperView() as? UIView
+    }
+
+    /**
      * [EN] A tab with a title and no icon at all (not an icon hidden for a view shown in its place, #601).
      * [CN] 只有标题、完全没有图标的 Tab（不包括为替换显示而隐藏的图标，#601）。
      */
@@ -374,7 +388,7 @@ extension UIControl {
                   let label = cylTitleOnlyTabLabel {
             // [EN] No icon: a transparent anchor over the title, so the badge sits at the top right of the text.
             // [CN] 没有图标：在标题上放一个透明锚点，使角标位于文字右上角。
-            return cylBadgeAnchorViewAligned(to: label)
+            return cylBadgeAnchorView(inTitle: label)
         } else if let animationView, !animationView.cylIsInvisiable() || animationView.cyl_badgeHostReplacedByIconView {
             actualBadgeSuperView = animationView
         } else if let tabImageView, !tabImageView.cylIsInvisiable() || tabImageView.cyl_badgeHostReplacedByIconView {
@@ -406,17 +420,12 @@ extension UIControl {
      */
     @objc(cyl_badgeAnchorViewAlignedToView:)
     dynamic func cylBadgeAnchorViewAligned(to referenceView: UIView?) -> UIView {
-        let anchorView: UIView
-        if let existing = objc_getAssociatedObject(self, CYLControlBadgeKeys.anchorView) as? UIView {
-            anchorView = existing
-        } else {
-            anchorView = CYLBadgeAnchorView(frame: bounds)
-            anchorView.backgroundColor = .clear
-            anchorView.isUserInteractionEnabled = false
-            anchorView.clipsToBounds = false
-            anchorView.isAccessibilityElement = false
+        let anchorView = cylBadgeAnchor()
+        // [EN] It was inside a tab title until the tab got an icon. [CN] Tab 有图标之前它位于标题内部。
+        if anchorView.translatesAutoresizingMaskIntoConstraints {
+            anchorView.removeFromSuperview()
+            anchorView.autoresizingMask = []
             anchorView.translatesAutoresizingMaskIntoConstraints = false
-            objc_setAssociatedObject(self, CYLControlBadgeKeys.anchorView, anchorView, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
         let controlClips = clipsToBounds || layer.masksToBounds || layer.mask != nil
         let container: UIView = controlClips ? (superview ?? self) : self
@@ -487,6 +496,52 @@ extension UIControl {
                                      height: unitRect.height * targetSize.height)
             anchorView.frame = target.convert(visibleRect, to: container)
         }
+        return anchorView
+    }
+
+    private func cylBadgeAnchor() -> UIView {
+        if let existing = objc_getAssociatedObject(self, CYLControlBadgeKeys.anchorView) as? UIView {
+            return existing
+        }
+        let anchorView = CYLBadgeAnchorView(frame: bounds)
+        anchorView.backgroundColor = .clear
+        anchorView.isUserInteractionEnabled = false
+        anchorView.clipsToBounds = false
+        anchorView.isAccessibilityElement = false
+        anchorView.translatesAutoresizingMaskIntoConstraints = false
+        objc_setAssociatedObject(self, CYLControlBadgeKeys.anchorView, anchorView, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return anchorView
+    }
+
+    /**
+     * FIX: a tab without an icon and with a cut title overflowed the stack on iOS 26 (Liquid Glass)
+     * [EN] The anchor of a tab title is its subview and follows it by autoresizing. A constraint that names UIKit's tab
+     *      title puts that label into Auto Layout; when its text is cut, UIKit then lays it out again and again. When UIKit
+     *      replaced the label, the next call moves the anchor into the new one.
+     * [CN] Tab 标题的锚点是标题的子视图，通过 autoresizing 跟随标题。任何指向 UIKit Tab 标题的约束都会让该 label 进入 Auto Layout；
+     *      文字被截断时 UIKit 会无限地重新布局它。UIKit 换掉 label 后，下一次调用把锚点移入新的 label。
+     */
+    private func cylBadgeAnchorView(inTitle label: UILabel) -> UIView {
+        let anchorView = cylBadgeAnchor()
+        if let constraints = objc_getAssociatedObject(anchorView, CYLControlBadgeKeys.anchorView) as? [NSLayoutConstraint] {
+            NSLayoutConstraint.deactivate(constraints)
+            objc_setAssociatedObject(anchorView, CYLControlBadgeKeys.anchorView, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            if let badgeAnchorView = anchorView as? CYLBadgeAnchorView {
+                badgeAnchorView.cylTarget = nil
+                badgeAnchorView.leadingConstraint = nil
+                badgeAnchorView.topConstraint = nil
+            }
+        }
+        if anchorView.superview !== label {
+            anchorView.removeFromSuperview()
+            anchorView.translatesAutoresizingMaskIntoConstraints = true
+            anchorView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            anchorView.layer.zPosition = 0
+            anchorView.isHidden = false
+            anchorView.alpha = 1
+            label.addSubview(anchorView)
+        }
+        anchorView.frame = label.bounds
         return anchorView
     }
 
