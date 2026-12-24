@@ -1,4 +1,4 @@
-# local-run-environment: macOS 27.3 (26C5035r), Xcode 27.2 (27B52)
+# local-run-environment: macOS 27.4 (26D5036l), Xcode 27.2 (27B52)
 # [EN] iOS CI on GitHub-hosted macOS runners (free for this public repository). See docs/Mac-CI-CD.md.
 #      Runner: `macos-26` (Apple Silicon, stable image, default Xcode 26.x). To use another runner without editing this
 #      file, set the repository variable MACOS_RUNNER (Settings → Secrets and variables → Actions → Variables), e.g.
@@ -151,13 +151,19 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       # [EN] CLAUDE.md: no build or analyzer warnings in the library's own sources. The count was 0 on the first green run.
       # [CN] CLAUDE.md：本库源码不允许有构建或静态分析警告。首次全绿运行时数量为 0。
+      # [EN] Swift counts too, for this checkout's CYLTabBarController/ only: package checkouts are under build/DerivedData.
+      # [CN] Swift 警告同样计入，但只算本次检出的 CYLTabBarController/：依赖包的检出位于 build/DerivedData 下。
       - name: Fail on warnings
         if: needs.changes.outputs.code == 'true'
         run: |
-          COUNT=$(grep -h '\.[mh]:[0-9]*:[0-9]*: warning: ' build/framework.log build/analyze.log | sort -u | wc -l | tr -d ' ')
+          OBJC='\.[mh]:[0-9]*:[0-9]*: warning: '
+          SWIFT="$PWD/CYLTabBarController/[^:]*\.swift:[0-9]*:[0-9]*: warning: "
+          COUNT=$(grep -h "$OBJC" build/framework.log build/analyze.log | sort -u | wc -l | tr -d ' ')
+          SWIFT_COUNT=$(grep -h "$SWIFT" build/framework.log build/analyze.log | sort -u | wc -l | tr -d ' ')
           echo "Source warnings: $COUNT"
-          if [[ "$COUNT" -gt 0 ]]; then
-            grep -h '\.[mh]:[0-9]*:[0-9]*: warning: ' build/framework.log build/analyze.log | sort -u
+          echo "Swift source warnings: $SWIFT_COUNT"
+          if [[ "$COUNT" -gt 0 || "$SWIFT_COUNT" -gt 0 ]]; then
+            grep -h -e "$OBJC" -e "$SWIFT" build/framework.log build/analyze.log | sort -u
             exit 1
           fi
       - uses: actions/upload-artifact@v4

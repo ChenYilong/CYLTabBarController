@@ -74,7 +74,7 @@ it.
 |:---|:---|
 | shellcheck | `shellcheck scripts/*.sh` |
 | SwiftPM lint | `scripts/spm-lint.sh` |
-| Framework build and analyze | its two `xcodebuild` commands, then its warning count, which must be 0 |
+| Framework build and analyze | its two `xcodebuild` commands, then the two counts of its `Fail on warnings` step (`.m` / `.h`, and Swift under `CYLTabBarController/`), which must be 0 |
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
 | Carthage | `scripts/release.sh xcframework`, then the job's `unzip` and JSON checks |
 | Demo jobs | `scripts/ci-build-example.sh <demo>` for each demo (the SwiftPM demos may fail, as on CI) |
