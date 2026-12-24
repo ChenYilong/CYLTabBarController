@@ -1,10 +1,14 @@
 package com.cyl.tabbar
 
+import android.os.Bundle
 import android.os.Looper
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -100,6 +104,35 @@ class CYLTabBarPushedPageInsetsTest : CYLRobolectricTestCase() {
             }
             (controller.viewControllers[0].view as FrameLayout).addView(view)
             ViewCompat.requestApplyInsets(view)
+        }
+    }
+
+    // [EN] A page whose view only listens for the insets and never asks for them. [CN] 页面视图只监听 insets，从不主动请求。
+    class Listening : Fragment() {
+        var bottom = -1
+
+        override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+            View(requireContext()).also { view ->
+                ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
+                    bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+                    insets
+                }
+            }
+    }
+
+    @Test
+    fun pagesSetLaterGetTheFloatingBarsInset() = withActivity { activity ->
+        for (style in listOf(CYLEnums.CYLTabBarStyleType.FlatDesign, CYLEnums.CYLTabBarStyleType.LiquidGlass)) {
+            val before = Pushed(activity, style, attributes("Home", "Mine"))
+            before.show()
+            idle()
+            val pages = listOf(Listening(), Listening())
+            before.controller.setViewControllers(pages, attributes("Home", "Mine"))
+            idle()
+            assertEquals("$style: the selected page", before.controller.cyl_overlayTabBarHeight(), pages[0].bottom)
+            before.controller.selectedIndex = 1
+            idle()
+            assertEquals("$style: a tab selected later", before.controller.cyl_overlayTabBarHeight(), pages[1].bottom)
         }
     }
 
