@@ -61,7 +61,7 @@ Properties: `tabBarHeight` (px; the default, 0, is 48 px, the WeChat native tab 
 `loggedIn`, `appVersion`. Events: `select`, `reselect`, `plustap`, `loginrequired` (detail: `index`, `identifier`,
 `pageIdentifier`, `pageParameters`, `context`, `isPlusButton`). Methods: `cylSelectIdentifier`, `cylShowBadgeValue`,
 `cylShowBadge`, `cylClearBadge`, `cylSetThemeIdentifier`, `cylThemeIdentifiers`, `cylPlayLottie`,
-`cylSelectAdjacent`, `cylSetItemStyle`, `cylSetGlassLensStyle`, `cylTabBarPlayAll`, `cylSetAnimationSpeed`, `cylSetAnimationLoop`, `cylSetHiddenIdentifiers` (property `hiddenIdentifiers`: tabs or the plus button left out of the bar, e.g. by user role), `cylSetTabBarHidden` (property `tabBarHidden`: hides the bar of one page). Page behavior for swiping between tabs: `cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_swipe_behavior`.
+`cylSelectAdjacent`, `cylSetItemStyle`, `cylSetGlassLensStyle`, `cylTabBarPlayAll`, `cylSetAnimationSpeed`, `cylSetAnimationLoop`, `cylSetHiddenIdentifiers` (property `hiddenIdentifiers`: tabs or the plus button left out of the bar, e.g. by user role), `cylSetTabBarHidden` (property `tabBarHidden`: hides the bar of one page; the bar does not listen to the keyboard, because WeChat keeps one `wx.onKeyboardHeightChange` listener for the whole Mini Program: to hide the bar while typing, call it in the app's own listener). Page behavior for swiping between tabs: `cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_swipe_behavior`.
 
 ## The icon + title component: `cyl-animated-item`
 
