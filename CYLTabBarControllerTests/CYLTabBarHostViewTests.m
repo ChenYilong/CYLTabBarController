@@ -445,6 +445,7 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
         if (flat && tabBarController.tabBarStyleType != CYLTabBarStyleTypeFlatDesign) {
             continue;
         }
+        NSLog(@"swipe test: ran style %@ flat %d", style, flat);
         self.window.hidden = YES;
         self.window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
         self.window.rootViewController = tabBarController;
@@ -461,11 +462,21 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
             middle.tabBarItem.enabled = NO;
         }
 
+        // [EN] Let a switch finish before the next one. [CN] 等一次切换结束后再做下一次。
+        void (^settle)(void) = ^{
+            NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:2];
+            while (tabBarController.transitionCoordinator && deadline.timeIntervalSinceNow > 0) {
+                [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+            }
+        };
+
         XCTAssertTrue([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        settle();
         XCTAssertEqual(tabBarController.selectedIndex, 2u, @"style %@: forward passes over the disabled tab", style);
         XCTAssertFalse([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
         XCTAssertEqual(tabBarController.selectedIndex, 2u, @"style %@: the last tab stays", style);
         XCTAssertTrue([tabBarController cyl_switchToAdjacentTabWithStep:-1 animated:NO], @"style %@", style);
+        settle();
         XCTAssertEqual(tabBarController.selectedIndex, 0u, @"style %@: back passes over the disabled tab", style);
 
         if (flat) {
