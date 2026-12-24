@@ -120,6 +120,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     private fun pagesBottomInset(): Int = when {
         !tabBar.styleRenderer.drawsPagesUnderTabBar || (android.os.Build.VERSION.SDK_INT >= 30 && isRoomMadeForKeyboard && keyboardHeight() > 0) -> 0
+        // [EN] A bar the app hid covers only the navigation bar's area. [CN] App 隐藏的 TabBar 只剩导航栏区域。
+        isHiddenByApp -> tabBar.cyl_safeAreaBottom
         else -> maxOf(cyl_overlayTabBarHeight(), tabBar.height)
     }
 
@@ -255,7 +257,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             attached || lastPagesKeyboardInset > 0 -> keyboardOverView()
             else -> 0
         }
-        ViewCompat.dispatchApplyWindowInsets(pagesContainer, pagesInsets(insets, keyboard))
+        var given = pagesInsets(insets, keyboard)
+        // [EN] Built from the window's insets, they would keep its "keyboard visible" with no keyboard inset, past its closing.
+        // [CN] 由窗口 insets 构造时会在没有键盘 inset 的情况下保留其“键盘可见”，且收起后仍保留。
+        if (received == null && keyboard == 0) given = WindowInsetsCompat.Builder(given).setVisible(WindowInsetsCompat.Type.ime(), false).build()
+        ViewCompat.dispatchApplyWindowInsets(pagesContainer, given)
     }
 
     // [EN] The view's place in its window by the layout alone: `getLocationInWindow` also moves with a window panned for the keyboard.
@@ -316,6 +322,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     internal var windowInsets: () -> WindowInsetsCompat? = { ViewCompat.getRootWindowInsets(view) }
     private var tabBarImportantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
     private var tabBarFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+    // [EN] The app hid the bar (`setTabBarHidden`); hiding on scroll is not this. [CN] App 隐藏了 TabBar（`setTabBarHidden`）；滚动隐藏不算。
+    private var isHiddenByApp = false
 
     /**
      * [EN] Asked before every frame, whatever the window does for the keyboard (resize, pan, nothing, edge to edge): a frame
@@ -389,6 +397,25 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             (receivedInsets == null && lastPagesKeyboardInset > 0 && keyboardOverView() != lastPagesKeyboardInset))
         if (give) dispatchPagesInsets()
         !changed && !give && !held
+    }
+
+    private var pagesInsetsPosted = false
+
+    /**
+     * [EN] A view of a page asks for insets. A view above this controller may consume the window's (a window that is not edge
+     *      to edge) or pass them down only when they change, so a page or view added later (a push) never learned the floating
+     *      bar's height and its last rows stayed under the bar: the pages get the insets again.
+     * [CN] 页面中的某个视图请求 insets。上层视图可能消费窗口的 insets（非 edge-to-edge 窗口），或只在其变化时向下传递，之后添加的页面或视图
+     *      （push）得不到浮动 TabBar 的高度，最后几行留在 TabBar 下面：因此再次分发给页面。
+     */
+    internal fun pageRequestedInsets() {
+        if (pagesInsetsPosted) return
+        pagesInsetsPosted = true
+        view.post {
+            if (view.isAttachedToWindow) dispatchPagesInsets()
+            // [EN] Cleared after: a page that asks again while it gets them does not loop. [CN] 分发后再清除：页面在接收时再次请求不会形成循环。
+            pagesInsetsPosted = false
+        }
     }
 
     /**
@@ -597,6 +624,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             tabBar.styleRenderer = CYLTabBarStyleRenderer.forStyle(value)
             cylSyncThemeInterfaceStyle()
             ViewCompat.requestApplyInsets(view)
+            // [EN] And directly: a view above may not pass them down again. [CN] 同时直接分发：上层视图可能不会再次向下传递。
+            pageRequestedInsets()
             view.requestLayout()
             if (changed) CYLNotificationCenter.post(CYLConstants.CYLTabBarStyleTypeDidChangeNotification, this)
         }
@@ -846,7 +875,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     fun setTabBarHidden(hidden: Boolean, animated: Boolean) {
         cyl_isTabBarHiddenByScroll = false
         applyTabBarHidden(hidden, animated)
+        if (isHiddenByApp != hidden) {
+            isHiddenByApp = hidden
+            pageRequestedInsets()
+        }
     }
+
+    // [EN] Where a running hide or show animation is going, null when none runs. [CN] 正在进行的显示或隐藏动画的目标，无动画时为 null。
+    private var animatingToHidden: Boolean? = null
 
     private fun applyTabBarHidden(hidden: Boolean, animated: Boolean) {
         val wasHidden = tabBar.visibility != View.VISIBLE

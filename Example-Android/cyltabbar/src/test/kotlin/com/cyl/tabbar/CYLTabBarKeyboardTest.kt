@@ -64,6 +64,7 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
     private class Screen(val controller: CYLTabBarController, var insets: WindowInsetsCompat) {
         var pagesBottomInset = -1
         var pagesKeyboardInset = -1
+        var pagesSeeKeyboard = false
     }
 
     private fun show(activity: FragmentActivity, style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default,
@@ -75,6 +76,7 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         ViewCompat.setOnApplyWindowInsetsListener(controller.pagesContainer) { _, insets ->
             screen.pagesBottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             screen.pagesKeyboardInset = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            screen.pagesSeeKeyboard = insets.isVisible(WindowInsetsCompat.Type.ime())
             insets
         }
         parent.addView(controller.view, FrameLayout.LayoutParams(viewWidth, viewHeight))
@@ -654,6 +656,21 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         assertEquals("while it is up", screen.controller.cyl_overlayTabBarHeight(), bottom)
     }
 
+    @Test
+    @Config(sdk = [23, 29])
+    fun belowApi30ADispatchOfTheControllersOwnWaitsForTheKeyboardToGo() = withActivity { activity ->
+        val screen = show(activity, CYLEnums.CYLTabBarStyleType.FlatDesign, parent = consumingParent(activity))
+        var deliveries = 0
+        ViewCompat.setOnApplyWindowInsetsListener(screen.controller.pagesContainer) { _, insets -> deliveries++; insets }
+        keyboardUp(screen, resized = true)
+        askAgain(screen)
+        frame(screen)
+        assertEquals(0, deliveries)
+        keyboardDown(screen)
+        frame(screen)
+        assertTrue("given once it is gone", deliveries > 0)
+    }
+
     private fun askAgain(screen: Screen) {
         val asking = View(screen.controller.view.context)
         (screen.controller.viewControllers[0].view as FrameLayout).addView(asking)
@@ -860,6 +877,18 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         assertFalse(screen.controller.isTabBarCoveredByKeyboard)
     }
 
+    @Test
+    @Config(sdk = [30, 34])
+    fun aPageThatAsksWhileTheKeyboardIsUpDoesNotGoOnSeeingIt() = withActivity { activity ->
+        val screen = show(activity, parent = consumingParent(activity))
+        screen.insets = window(keyboard)
+        frame(screen)
+        askAgain(screen)
+        screen.insets = window(0)
+        frame(screen)
+        assertFalse(screen.pagesSeeKeyboard)
+    }
+
     // [EN] A floating keyboard with gesture navigation reports its own navigation bar. [CN] 手势导航下悬浮键盘会报告它自己的导航栏。
     @Test
     fun aKeyboardNoHigherThanTheNavigationBarCoversNothing() = withActivity { activity ->
@@ -895,6 +924,21 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
             frame(screen)
             assertFalse("scrolling=$scrolling", frame(screen))
         }
+    }
+
+    // [EN] A window that stopped dispatching (edge to edge switched off) leaves old received insets. [CN] 停止分发的窗口（关闭 edge-to-edge）留下旧的 insets。
+    @Test
+    @Config(sdk = [30, 34])
+    fun oldReceivedInsetsGiveNoKeyboardTheWindowDoesNotHave() = withActivity { activity ->
+        val screen = show(activity, parent = consumingParent(activity))
+        screen.insets = window(keyboard)
+        deliver(screen)
+        frame(screen)
+        assertEquals(keyboard, screen.pagesKeyboardInset)
+        screen.insets = window(0)
+        frame(screen)
+        askAgain(screen)
+        assertEquals(0, screen.pagesKeyboardInset)
     }
 
     @Test

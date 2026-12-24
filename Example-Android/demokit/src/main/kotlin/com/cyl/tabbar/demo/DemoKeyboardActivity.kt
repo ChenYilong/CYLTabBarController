@@ -9,6 +9,7 @@ import android.view.WindowManager
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ListView
 import androidx.appcompat.app.AppCompatActivity
@@ -26,10 +27,12 @@ import com.cyl.tabbar.demokit.R
 /**
  * [EN] The keyboard and the tab bar (docs/Android-Library.md): a scrolling list with a text field at the bottom of the page.
  *      The keyboard comes up over the tab bar in every window mode, edge to edge or not, in every style, with or without
- *      the plus button. The buttons switch these; their labels are the Android names. The extra `noActionBar` picks a theme without
- *      AppCompat's action bar layout, which passes insets on differently.
+ *      the plus button. The buttons switch these; their labels are the Android names. "push" adds a page later, scrolled to
+ *      its last row, which stays above a floating bar. The extra `noActionBar` picks a theme without AppCompat's action bar
+ *      layout, which passes insets on differently.
  * [CN] 键盘与 TabBar（docs/Android-Library.md）：滚动列表，页面底部是输入框。无论窗口模式、是否 edge-to-edge、何种样式、有无 PlusButton，键盘都盖住
- *      TabBar。按钮用于切换这些条件，按钮文字是 Android 的名称。启动参数 `noActionBar` 使用不带 AppCompat ActionBar 布局的主题（它向下传递 insets 的方式不同）。
+ *      TabBar。按钮用于切换这些条件，按钮文字是 Android 的名称。“push” 在之后添加一个滚动到最后一行的页面，该行保持在浮动 TabBar 之上。启动参数
+ *      `noActionBar` 使用不带 AppCompat ActionBar 布局的主题（它向下传递 insets 的方式不同）。
  */
 class DemoKeyboardActivity : AppCompatActivity() {
 
@@ -122,6 +125,13 @@ class DemoKeyboardActivity : AppCompatActivity() {
                     activity.recreate()
                 })
             }
+            val root = FrameLayout(context)
+            switches.addView(button({ "push" }) {
+                val pushed = pushedList(context)
+                // [EN] A tap on a row takes the pushed page away. [CN] 点击任一行移除该页面。
+                pushed.setOnItemClickListener { _, _, _, _ -> root.removeView(pushed) }
+                root.addView(pushed)
+            })
             val list = ListView(context).apply { adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, (1..40).map { "Row $it" }) }
             val field = EditText(context).apply {
                 hint = "EditText"
@@ -183,7 +193,28 @@ class DemoKeyboardActivity : AppCompatActivity() {
                 override fun onViewAttachedToWindow(v: View) = ViewCompat.requestApplyInsets(v)
                 override fun onViewDetachedFromWindow(v: View) = Unit
             })
-            return page
+            root.addView(page)
+            return root
+        }
+
+        // [EN] A page added later: its bottom inset is what it gets then. [CN] 之后添加的页面：底部 inset 以它当时收到的为准。
+        private fun pushedList(context: android.content.Context) = ListView(context).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_list_item_1, (1..40).map { "Row $it" })
+            background = cylDemoPlate(context)
+            clipToPadding = false
+            ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+                // [EN] Both types: on API 23 to 29 a floating bar's whole height is in `ime()`. [CN] 两种类型一起取：API 23 至 29 上浮动 TabBar 的完整高度在 `ime()` 中。
+                view.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()).bottom)
+                (view as ListView).post { view.setSelection(view.count - 1) }
+                insets
+            }
+            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    setSelection(count - 1)
+                    ViewCompat.requestApplyInsets(v)
+                }
+                override fun onViewDetachedFromWindow(v: View) = Unit
+            })
         }
     }
 
