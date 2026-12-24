@@ -22,7 +22,10 @@ This rule replaces the commit pins below (the CocoaPods text stays as history).
 3. **Version**: SwiftPM `from: "<tag>"` with the mirror's newest release tag. `scripts/latest-cyl-commit.sh --package` prints
    the line (`git ls-remote` on the mirror: no commits or files are downloaded, about 2 s); `CYL_REPO_URL=<library url>`
    picks another library. `--source-commit` keeps the old full-repository fetch, only to check an unreleased change.
-4. **Exceptions**: this repository's own demos use the local package by relative path (`..`), as before. A library without a
+4. **Exceptions**: this repository's own demos use the local package by relative path, **every iOS example included (owner, 2026-12-24, for debugging)**.
+   Where another package in the same graph asks for the mirror (ClassifyMenu, CYLTableViewPlaceHolder, the Flutter plugin, the React
+   Native package), the path is the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift` (`-> ../..`), so that the local
+   package has the mirror's name and replaces it (SwiftPM warns "Conflicting identity"). Published manifests keep the mirror URL. A library without a
    mirror, or a non-iOS port that the mirror does not contain (the HarmonyOS and Mini Program folders that
    `scripts/fetch-classifymenu.sh` and `scripts/sync-cyldeallocblockexecutor.sh` copy), keeps its repository; say so in the
    script's comment. Never mix a mirror and its library repository in one package graph (SwiftPM: "multiple similar targets").

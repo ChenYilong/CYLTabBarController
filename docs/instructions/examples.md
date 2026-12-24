@@ -2,6 +2,8 @@
 
 - **Read this file in full before any example operation (owner, 2026-12-09).** Before you create, change, build, run or
   screenshot an example, read every line of this file (the `examples` tag file), then do the example work. Not optional.
+- **Examples take this library by a local path (owner, 2026-12-24, for debugging; replaces the mirror for CYLTabBarController in
+  the rule below).** How to wire it: [dependencies.md](dependencies.md), "Mirrors instead of library repositories", rule 4.
 - **Examples and the core's sub-components depend on the `-Swift` mirrors, never on the library repositories (owner,
   2026-12-09; issue 826).** A mirror is named `<library>-Swift` (`CYLTabBarController-Swift`, `CYLDeallocBlockExecutor-Swift`,
   `CollectionViewClassifyMenu-Swift`, `CYLTableViewPlaceHolder-Swift`, `CYLSearchViewController-Swift`; list:
