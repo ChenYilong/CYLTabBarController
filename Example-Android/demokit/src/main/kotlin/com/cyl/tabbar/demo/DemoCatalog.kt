@@ -85,6 +85,9 @@ object DemoCatalog {
             MESSAGE -> {
                 // [EN] Not on the first tab (AGENTS.md "Demo table rows"). [CN] 不放在第一个 Tab（AGENTS.md「Demo table rows」）。
                 sections += playbackSection()
+                sections += DemoSection("windowSoftInputMode", listOf(DemoRow("windowSoftInputMode", { "adjustResize · adjustPan · adjustUnspecified · adjustNothing" }) {
+                    startActivity(android.content.Intent(requireContext(), DemoKeyboardActivity::class.java))
+                }))
                 sections += DemoSection(cylDemoText("Badges"), messageRows() + badgeRows(page, maxOf(15, cylBadgeStyleCount())).drop(2))
             }
             DISCOVER -> sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(15, cylBadgeStyleCount())))

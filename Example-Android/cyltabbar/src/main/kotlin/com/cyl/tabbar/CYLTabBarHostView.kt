@@ -489,7 +489,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         // [EN] A hidden tab bar takes no touches: they go to the page under it. [CN] 隐藏的 TabBar 不接收触摸：交给其下方的页面。
-        if (event.actionMasked == MotionEvent.ACTION_DOWN && tabBarHidden) return false
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && (tabBarHidden || barCoveredByKeyboard)) return false
         if (event.actionMasked == MotionEvent.ACTION_DOWN && heightIncludesOverflow && touchableRectsInPixels.isNotEmpty() &&
             touchableRectsInPixels.none { it.contains(event.x.toInt(), event.y.toInt()) }) return false
         return super.dispatchTouchEvent(event)
@@ -880,10 +880,19 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         content.layoutParams = params
     }
 
+    private val barCoveredByKeyboard: Boolean get() = tabBarController?.isTabBarCoveredByKeyboard == true
+
     private fun updateTouchableRects() {
         val tabBar = tabBarController?.tabBar
         val rects = mutableListOf<Rect>()
-        if (tabBar != null && tabBar.isLaidOut && !tabBarHidden) {
+        // [EN] A bar under the keyboard takes no touches either; a press on the plus button ends now, its delegate goes away.
+        // [CN] 键盘下的 TabBar 同样不接收触摸；PlusButton 上的按压在此结束，它的代理即将移除。
+        if (barCoveredByKeyboard && touchDelegate != null) tabBar?.plusButton?.let { pressed ->
+            val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+            pressed.dispatchTouchEvent(cancel)
+            cancel.recycle()
+        }
+        if (tabBar != null && tabBar.isLaidOut && !tabBarHidden && !barCoveredByKeyboard) {
             rects += rectInView(tabBar, Rect(0, 0, tabBar.width, tabBar.height))
             val plusButton = tabBar.plusButton?.takeIf { it.isAttachedToWindow && it.visibility == VISIBLE }
             if (plusButton != null) {

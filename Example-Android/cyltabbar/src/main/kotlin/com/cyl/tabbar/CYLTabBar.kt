@@ -300,6 +300,10 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         item.cyl_viewDidLayoutSubviewsBlock?.let { block -> tabBar?.let { block(it, item, index) } }
     }
 
+    internal fun cyl_cancelPendingLongPress() {
+        removeCallbacks(longPressRunnable)
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -1536,7 +1540,12 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         return handled
     }
 
+    // [EN] The long press of a finger already down is not to fire for a bar the keyboard covered. [CN] 已按下的手指不应在被键盘盖住的 TabBar 上触发长按。
+    internal fun cyl_cancelPendingLongPresses() = buttons.forEach { it.cyl_cancelPendingLongPress() }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        // [EN] A bar under the keyboard takes no new touch; a press that began before ends as usual. [CN] 键盘下的 TabBar 不接收新的触摸；之前开始的按压照常结束。
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && tabBarController?.isTabBarCoveredByKeyboard == true) return false
         if (event.actionMasked == MotionEvent.ACTION_DOWN && cyl_plusButtonTouchable(event.x, event.y) && plusButton?.let { !Rect(it.left, it.top, it.right, it.bottom).contains((event.x + scrollX).toInt(), event.y.toInt()) } == true) {
             plusRoutedTouch = true
         }

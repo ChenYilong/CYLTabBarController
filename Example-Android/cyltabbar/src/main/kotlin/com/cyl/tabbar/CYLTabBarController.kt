@@ -102,7 +102,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     private var pagesCommitPending = false
 
-    private var receivedInsetsSinceAttach = false
+    // [EN] The insets the view last got since it was attached, null when none arrived. [CN] 视图附加后最近一次收到的 insets，未收到时为 null。
+    private var receivedInsets: WindowInsetsCompat? = null
 
     /**
      * [EN] The safe area, as on iOS: the pages keep clear of the status bar and the sides, and the tab bar grows by the
@@ -117,8 +118,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     /**
      * [EN] A bar floating over the pages (FlatDesign, Liquid Glass) is their bottom inset, so a list can scroll its last rows above it. [CN] 浮在页面之上的 TabBar（扁平样式、液态玻璃）作为页面的底部 inset，列表可把最后几行滚到 TabBar 上方。
      */
-    private fun pagesBottomInset(): Int =
-        if (tabBar.styleRenderer.drawsPagesUnderTabBar) maxOf(cyl_overlayTabBarHeight(), tabBar.height) else 0
+    private fun pagesBottomInset(): Int = when {
+        !tabBar.styleRenderer.drawsPagesUnderTabBar || (android.os.Build.VERSION.SDK_INT >= 30 && isRoomMadeForKeyboard && keyboardHeight() > 0) -> 0
+        else -> maxOf(cyl_overlayTabBarHeight(), tabBar.height)
+    }
 
     /**
      * [EN] UNVERIFIED (written without a compiler or a device). The bottom inset the pages last got: the bar's height is known only after it
@@ -129,23 +132,282 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     private var lastPagesBottomInset = -1
 
+    // [EN] The keyboard inset the pages were last given (0: none), and whether a dispatch of ours waits for the keyboard to go.
+    // [CN] 页面最近一次收到的键盘 inset（0 表示没有），以及本控制器的某次分发是否在等待键盘收起。
+    private var lastPagesKeyboardInset = 0
+    private var pagesInsetsWaiting = false
+
+    // [EN] The insets as the pages get them: the bars' are consumed here, a floating bar is the bottom one.
+    // [CN] 页面收到的 insets：系统栏的在此消费，浮动 TabBar 作为底部 inset。
+    private fun pagesInsets(insets: WindowInsetsCompat, keyboard: Int): WindowInsetsCompat {
+        lastPagesBottomInset = pagesBottomInset()
+        lastPagesKeyboardInset = keyboard
+        pagesInsetsWaiting = false
+        val built = WindowInsetsCompat.Builder(insets).setInsets(SYSTEM_BAR_TYPES, Insets.of(0, 0, 0, lastPagesBottomInset))
+        if (keyboard != insets.getInsets(WindowInsetsCompat.Type.ime()).bottom) built.setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, keyboard))
+        return built.build()
+    }
+
+    // [EN] The part of the window's keyboard over this view: what a controller that received no insets can tell the pages.
+    // [CN] 窗口键盘与本视图重叠的部分：控制器未收到任何 insets 时能告知页面的值。
+    private fun keyboardOverView(): Int {
+        val keyboard = keyboardHeight()
+        return (keyboard - (view.rootView.height - placeInWindow().bottom)).coerceIn(0, keyboard)
+    }
+
+    // [EN] A keyboard stands above the system's own bottom bar: a floating one reports just the bar it draws itself.
+    // [CN] 键盘高于系统自身的底部栏：悬浮键盘只报告它自己绘制的导航栏。
+    private fun keyboardHeight(): Int {
+        val insets = windowInsets() ?: return 0
+        val height = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        val bar = maxOf(insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars()).bottom,
+            (48 * activity.resources.displayMetrics.density).toInt())
+        return if (height > bar) height else 0
+    }
+
+    // [EN] The view's height as last measured (0: unspecified). [CN] 视图最近一次测量的高度（未指定时为 0）。
+    private var heightMeasured = 0
+
+    // [EN] Where the view's bottom is in the window at rest, null when not known, with the root's size and the view's width then.
+    // [CN] 静止时视图底部在窗口中的位置（未知时为 null），以及当时根视图的尺寸与本视图宽度。
+    private var restingBottom: Int? = null
+    private var restingSize = Triple(0, 0, 0)
+    // [EN] The view's height at that place. [CN] 视图在该位置时的高度。
+    private var restingHeight = 0
+    // [EN] The bar's height at rest, 0 when it is gone: a container may give a lifted bar a smaller safe area. [CN] TabBar 静止时的高度，GONE 时为 0：容器可能给被抬起的 TabBar 较小的安全区。
+    internal var restingBarHeight = 0
+        private set
+    // [EN] The first check before drawing without a keyboard was held back. [CN] 无键盘后的第一次绘制前检查已暂缓。
+    private var isFirstCheckWithoutKeyboardHeld = false
+
+    // [EN] The wait on closing (0: none): when it began, and where the bottom last was and since when.
+    // [CN] 收起时的等待（0 表示没有）：开始时间、底部最近的位置及其起始时间。
+    private var closingSince = 0L
+    private var closingStillSince = 0L
+    private var closingBottom = 0
+
+    // [EN] With translation and pan: the place seen on screen. [CN] 含平移与窗口 pan：屏幕上实际看到的位置。
+    private fun bottomInWindow(height: Int): Int {
+        val at = IntArray(2)
+        view.getLocationInWindow(at)
+        return at[1] + if (height > 0) height else view.height
+    }
+
+    private fun windowSize() = Triple(view.rootView.width, view.rootView.height, view.width)
+
+    // [EN] While the room is kept without a keyboard (closing), a view given its height back in steps must not lay the pages of a
+    //      classic bar out higher than at rest: a list at its end would be moved. The view's height at rest, else null.
+    // [CN] 没有键盘而仍保留空间（收起中）时，分步恢复高度的视图不能让经典 TabBar 的页面高于静止时：位于底部的列表会被移动。
+    //      返回视图静止时的高度，否则为 null。
+    internal fun restingHeightWhileClosing(): Int? = if (isRoomMadeForKeyboard && keyboardHeight() == 0) restingHeight else null
+
+    // [EN] Someone made room for the keyboard: a view this high, where it is now, ends at or above the keyboard's top.
+    // [CN] 有人已为键盘留出空间：这个高度的视图（按当前位置）结束于键盘顶部或其上方。
+    private fun roomMadeAt(height: Int): Boolean {
+        val keyboard = keyboardHeight()
+        // [EN] While the bar stays covered on closing, the room stays as it is. [CN] 收起期间 TabBar 仍被盖住时，留出的空间保持原状。
+        // [EN] As high as at rest, the view has its height back, though its place may still be the old one while it is measured
+        //      (a header above it coming back in the same layout).
+        // [CN] 高度已与静止时相同，即视图已恢复高度，尽管测量时其位置可能仍是旧的（上方的标题栏在同一次布局中回来）。
+        if (keyboard == 0) return isTabBarCoveredByKeyboard && height < restingHeight && stillClosing(height)
+        return height > 0 && placeInWindow().top + height <= view.rootView.height - keyboard
+    }
+
+    // [EN] The window says "no keyboard" while it is still sliding out, and an app's container may still hold the view short or
+    //      lifted: a covered bar stays covered until the view's bottom is back where it was at rest, or has not moved for half a
+    //      second, three seconds in all at most.
+    // [CN] 键盘仍在滑出时窗口已报告没有键盘，App 的容器也可能仍让视图偏短或被抬起：被盖住的 TabBar 保持盖住，直到视图底部回到静止时的
+    //      位置，或半秒内未再移动，总共最多三秒。
+    private fun stillClosing(height: Int): Boolean {
+        val place = restingBottom ?: return false
+        if (!isTabBarCoveredByKeyboard) return false
+        val bottom = bottomInWindow(height)
+        if (bottom >= place) return false
+        val now = android.os.SystemClock.uptimeMillis()
+        if (closingSince == 0L) closingSince = now
+        if (closingStillSince == 0L || bottom != closingBottom) {
+            closingBottom = bottom
+            closingStillSince = now
+            view.postInvalidateDelayed(500)
+        }
+        return now - closingStillSince < 500 && now - closingSince < 3000
+    }
+
     /**
-     * [EN] The part of the window's system bars that overlaps this view on screen. [CN] 窗口系统栏与本视图在屏幕上重叠的部分。
+     * [EN] Gives the pages their insets, directly: a view above may pass them down only when the window's change
+     *      (AppCompat's action bar layout), so `requestApplyInsets` reaches nothing and a page kept the old ones. Below API 30
+     *      a page reads the keyboard from the window whatever it is given, so this waits until there is none. A controller
+     *      that received no insets brings no keyboard the pages did not have; `attached` is the one time it does.
+     * [CN] 直接把 insets 分发给页面：上层视图可能只在窗口 insets 变化时才向下传递（AppCompat 的 ActionBar 布局），此时
+     *      `requestApplyInsets` 到达不了这里，页面会保留旧值。API 30 以下页面无论收到什么都从窗口读取键盘，因此等键盘收起后再分发。
+     *      未收到 insets 的控制器不会带来页面原本没有的键盘；`attached` 是唯一的例外。
+     */
+    private fun dispatchPagesInsets(attached: Boolean = false) {
+        if (android.os.Build.VERSION.SDK_INT < 30 && keyboardHeight() > 0) {
+            pagesInsetsWaiting = true
+            return
+        }
+        val received = receivedInsets
+        val insets = received ?: windowInsets() ?: return
+        val keyboard = when {
+            android.os.Build.VERSION.SDK_INT < 30 -> 0
+            received != null -> minOf(received.getInsets(WindowInsetsCompat.Type.ime()).bottom, keyboardHeight())
+            attached || lastPagesKeyboardInset > 0 -> keyboardOverView()
+            else -> 0
+        }
+        ViewCompat.dispatchApplyWindowInsets(pagesContainer, pagesInsets(insets, keyboard))
+    }
+
+    // [EN] The view's place in its window by the layout alone: `getLocationInWindow` also moves with a window panned for the keyboard.
+    //      A view in an overlay has parents that end before the window's root, so they are walked one by one.
+    // [CN] 仅按布局计算视图在窗口中的位置：`getLocationInWindow` 还会随为键盘平移的窗口移动。overlay 中的视图向上到不了窗口根视图，因此逐级累加。
+    internal fun placeInWindow(): android.graphics.Rect {
+        var left = 0
+        var top = 0
+        var child: View = view
+        while (true) {
+            val parent = child.parent as? View ?: break
+            left += child.left - parent.scrollX
+            top += child.top - parent.scrollY
+            child = parent
+        }
+        return android.graphics.Rect(left, top, left + view.width, top + view.height)
+    }
+
+    /**
+     * [EN] A keyboard that takes room at the bottom of the window covers the tab bar: the bar never rides on it, as on iOS
+     *      (a floating or a hardware keyboard takes none): it is not drawn, touched or read. The pages use the room down to it
+     *      where room was made for the keyboard ([isRoomMadeForKeyboard]). Its visibility stays what the app and scroll
+     *      hiding made it.
+     * [CN] 在窗口底部占据空间的键盘会盖住 TabBar：与 iOS 相同，TabBar 绝不浮到键盘上方（悬浮键盘与实体键盘不占空间）：不绘制、
+     *      不响应触摸、不被读屏朗读。在已为键盘留出空间时（[isRoomMadeForKeyboard]）页面使用直到键盘为止的空间。TabBar 的可见性仍由 App 与滚动隐藏决定。
+     */
+    internal var isTabBarCoveredByKeyboard = false
+        private set
+
+    // [EN] The view was made shorter for the keyboard: the pages fill it and the bar lies below it. Set while measuring, in the same pass.
+    // [CN] 视图已为键盘缩短：页面铺满视图，TabBar 位于其下方。在测量时设置，与该次布局同步。
+    internal var isRoomMadeForKeyboard = false
+        private set
+    private var roomSeenBeforeDrawing = false
+
+    /**
+     * [EN] Called while the view is measured, before the pages: they are measured with the insets they are about to have, so a
+     *      list at its end stays there. Parents may measure more than once: nothing happens unless it changed.
+     * [CN] 在视图测量时、页面测量之前调用：页面按即将生效的 insets 测量，滚动到底部的列表保持在底部。父视图可能多次测量：无变化时什么都不做。
+     */
+    internal fun updateRoomForKeyboard(height: Int) {
+        heightMeasured = height
+        val room = roomMadeAt(height)
+        if (room == isRoomMadeForKeyboard) return
+        isRoomMadeForKeyboard = room
+        // [EN] Below API 30 the keyboard changes no insets. Only a larger inset on closing is given from inside the measure
+        //      (a list at its end needs it there). Everything else waits for the check before drawing: with a keyboard up the
+        //      pages still have their old place here (one that pads by the keyboard would be squeezed to nothing and lose the
+        //      focus), and a parent that measures twice would be given one value here and another before drawing for ever.
+        // [CN] API 30 以下键盘不改变任何 insets。测量中只分发收起时变大的 inset（滚动到底部的列表需要它在此给出）。其余都等绘制前的
+        //      检查：键盘弹出时页面在此仍处于原位置（按键盘留内边距的页面会被压到零高度并失去焦点），而测量两次的父视图会让这里与
+        //      绘制前永远给出不同的值。
+        if (android.os.Build.VERSION.SDK_INT >= 30 && keyboardHeight() == 0 && pagesBottomInset() > maxOf(0, lastPagesBottomInset)) dispatchPagesInsets()
+    }
+
+    // [EN] The window's own insets: they stay when a view above this one consumed them. A test replaces them.
+    // [CN] 窗口自身的 insets：上层视图消费掉 insets 后仍然可读。测试中会替换。
+    internal var windowInsets: () -> WindowInsetsCompat? = { ViewCompat.getRootWindowInsets(view) }
+    private var tabBarImportantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    private var tabBarFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+
+    /**
+     * [EN] Asked before every frame, whatever the window does for the keyboard (resize, pan, nothing, edge to edge): a frame
+     *      with the bar on the keyboard is dropped and laid out again.
+     * [CN] 无论窗口如何应对键盘（resize、pan、nothing、edge-to-edge），每帧绘制前检查：TabBar 浮在键盘上的帧会被丢弃并重新布局。
+     */
+    private val keyboardCoverListener = android.view.ViewTreeObserver.OnPreDrawListener {
+        // [EN] A window in which no measure ran, or one that used an old position. The same height as in the measure.
+        // [CN] 没有执行测量，或测量时用了旧位置的情况。与测量使用同一高度。
+        val keyboard = keyboardHeight()
+        // [EN] An app's container that follows the keyboard is laid out at its full height first and lifted only by the
+        //      animation's first step, after this check: the first check without a keyboard is held back, the frame dropped.
+        // [CN] 跟随键盘的 App 容器先按完整高度布局，到动画第一步才在本检查之后被抬起：无键盘后的第一次检查暂缓，丢弃该帧。
+        if (keyboard > 0) isFirstCheckWithoutKeyboardHeld = false
+        // [EN] Rotated or split with no keyboard counting in the same layout: the old place is not waited for.
+        // [CN] 同一次布局中旋转或分屏且键盘已不计入：不等待原位置。
+        if (isTabBarCoveredByKeyboard && restingSize != windowSize()) restingBottom = null
+        val held = keyboard == 0 && isTabBarCoveredByKeyboard && restingBottom != null && !isFirstCheckWithoutKeyboardHeld
+        if (held) isFirstCheckWithoutKeyboardHeld = true
+        val closing = held || (keyboard == 0 && stillClosing(view.height))
+        val room = if (keyboard == 0) closing && isRoomMadeForKeyboard else roomMadeAt(heightMeasured)
+        if (room != isRoomMadeForKeyboard) {
+            isRoomMadeForKeyboard = room
+            view.requestLayout()
+        }
+        // [EN] Covered while there is a keyboard, and while it is closing. [CN] 有键盘时盖住，收起过程中同样盖住。
+        val covered = keyboard > 0 || closing
+        if (!closing) {
+            closingSince = 0
+            closingStillSince = 0
+            // [EN] A rotation or a split screen with the keyboard up: the place at rest is no longer the one to wait for.
+            // [CN] 键盘弹出时旋转或分屏：原来的静止位置不再是应等待的位置。
+            if (keyboard > 0) {
+                if (restingSize != windowSize()) restingBottom = null
+            } else {
+                restingBottom = bottomInWindow(view.height)
+                restingSize = windowSize()
+                restingHeight = view.height
+                restingBarHeight = if (tabBar.visibility == View.GONE) 0 else tabBar.height
+            }
+        }
+        val coverChanged = covered != isTabBarCoveredByKeyboard
+        if (coverChanged) {
+            isTabBarCoveredByKeyboard = covered
+            // [EN] Neither a screen reader nor the keyboard focus enters a covered bar. A value the app set meanwhile stays, unless it is the one set here.
+            // [CN] 读屏与键盘焦点都进不了被盖住的 TabBar。App 在此期间设置的值保持，除非与这里设置的值相同。
+            if (covered) {
+                tabBarImportantForAccessibility = tabBar.importantForAccessibility
+                tabBarFocusability = tabBar.descendantFocusability
+                tabBar.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                tabBar.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+                tabBar.cyl_cancelPendingLongPresses()
+            } else {
+                if (tabBar.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS)
+                    tabBar.importantForAccessibility = tabBarImportantForAccessibility
+                if (tabBar.descendantFocusability == ViewGroup.FOCUS_BLOCK_DESCENDANTS) tabBar.descendantFocusability = tabBarFocusability
+            }
+            view.requestLayout()
+        }
+        val changed = coverChanged || room != roomSeenBeforeDrawing
+        roomSeenBeforeDrawing = room
+        if (changed) {
+            // [EN] Records the drawing again, with the bar or without it: moving the bar alone does not. A blurred bar samples from its new place. [CN] 重新记录绘制（含或不含 TabBar）：仅移动 TabBar 不会重新记录。模糊 TabBar 从新位置取样。
+            view.invalidate()
+            tabBar.invalidate()
+        }
+        // [EN] The pages get what they should have and do not: the bar's inset, a dispatch that waited, a keyboard inset given here.
+        // [CN] 页面应有而没有的值：TabBar 的 inset、等待中的分发、由本控制器给出的键盘 inset。
+        val below30 = android.os.Build.VERSION.SDK_INT < 30
+        val give = !(below30 && keyboard > 0) && (pagesInsetsWaiting || pagesBottomInset() != maxOf(0, lastPagesBottomInset) ||
+            (receivedInsets == null && lastPagesKeyboardInset > 0 && keyboardOverView() != lastPagesKeyboardInset))
+        if (give) dispatchPagesInsets()
+        !changed && !give && !held
+    }
+
+    /**
+     * [EN] The part of the window's system bars that overlaps this view, when no insets arrived after it was attached.
+     * [CN] 视图附加后没有收到 insets 时，窗口系统栏与本视图重叠的部分。
      */
     private fun applySafeAreaFromWindow() {
-        val window = ViewCompat.getRootWindowInsets(view) ?: return
+        val window = windowInsets() ?: return
         val raw = window.getInsets(SYSTEM_BAR_TYPES)
-        val location = IntArray(2)
-        view.getLocationInWindow(location)
+        val place = placeInWindow()
         val root = view.rootView
         val bars = Insets.of(
-            maxOf(0, raw.left - location[0]),
-            maxOf(0, raw.top - location[1]),
-            maxOf(0, location[0] + view.width - (root.width - raw.right)),
-            maxOf(0, location[1] + view.height - (root.height - raw.bottom)),
+            maxOf(0, raw.left - place.left),
+            maxOf(0, raw.top - place.top),
+            maxOf(0, place.right - (root.width - raw.right)),
+            maxOf(0, place.bottom - (root.height - raw.bottom)),
         )
         applySafeArea(bars)
-        ViewCompat.dispatchApplyWindowInsets(pagesContainer, WindowInsetsCompat.Builder(window).setInsets(SYSTEM_BAR_TYPES, Insets.of(0, 0, 0, pagesBottomInset())).build())
+        dispatchPagesInsets(attached = true)
     }
 
     /**
@@ -182,7 +444,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         tabBar.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
             val inset = pagesBottomInset()
-            if (inset != lastPagesBottomInset) ViewCompat.requestApplyInsets(view)
+            // [EN] Posted: this is in the middle of a layout. [CN] 此处正在布局中，因此投递到下一步执行。
+            if (inset != lastPagesBottomInset) view.post { if (view.isAttachedToWindow) dispatchPagesInsets() }
         }
         // [EN] Edge-to-edge windows (forced from Android 15) draw under the system bars, as iOS does: the pages keep clear of
         //      the status bar and the sides, and the tab bar grows by the navigation bar like iOS's bottom safe area, so the
@@ -190,10 +453,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [CN] edge-to-edge 窗口（Android 15 起强制）绘制到系统栏下方，与 iOS 相同：页面避开状态栏与两侧，TabBar 像 iOS 的底部安全区一样
         //      增高导航栏的高度，系统栏不再遮挡或切割各 Item。系统栏的 insets 在此消费，键盘的 insets 继续传给页面。
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
-            receivedInsetsSinceAttach = true
+            receivedInsets = insets
             applySafeArea(insets.getInsets(SYSTEM_BAR_TYPES))
-            lastPagesBottomInset = pagesBottomInset()
-            WindowInsetsCompat.Builder(insets).setInsets(SYSTEM_BAR_TYPES, Insets.of(0, 0, 0, lastPagesBottomInset)).build()
+            // [EN] The keyboard's inset goes on as it came. [CN] 键盘的 inset 原样向下传递。
+            pagesInsets(insets, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
         }
         // [EN] A controller shown in place of another (`setContentView` again, e.g. to switch styles) may get no insets: AppCompat's
         //      action bar layout passes them to its content only when they change. Then the safe area is worked out from the
@@ -202,9 +465,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         //      才传给内容。此时按窗口的 insets 与本视图在屏幕上的位置计算安全区，与 iOS 相同，否则系统栏会遮挡各 Tab。
         view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                receivedInsetsSinceAttach = false
+                receivedInsets = null
+                lastPagesKeyboardInset = 0
+                pagesInsetsWaiting = false
+                restingBottom = null
+                isFirstCheckWithoutKeyboardHeld = false
                 ViewCompat.requestApplyInsets(v)
-                v.post { if (!receivedInsetsSinceAttach) applySafeAreaFromWindow() }
+                v.post { if (receivedInsets == null) applySafeAreaFromWindow() }
             }
             override fun onViewDetachedFromWindow(v: View) = Unit
         })
@@ -215,11 +482,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
                 v.viewTreeObserver.addOnWindowFocusChangeListener(windowFocusListener)
                 v.viewTreeObserver.addOnGlobalLayoutListener(keyboardListener)
                 v.viewTreeObserver.addOnPreDrawListener(backdropListener)
+                v.viewTreeObserver.addOnPreDrawListener(keyboardCoverListener)
             }
             override fun onViewDetachedFromWindow(v: View) {
                 v.viewTreeObserver.removeOnWindowFocusChangeListener(windowFocusListener)
                 v.viewTreeObserver.removeOnGlobalLayoutListener(keyboardListener)
                 v.viewTreeObserver.removeOnPreDrawListener(backdropListener)
+                v.viewTreeObserver.removeOnPreDrawListener(keyboardCoverListener)
             }
         })
         // [EN] The activity pausing (a call, another app, the recents screen) shows a bar hidden by scrolling (#13). [CN] Activity 暂停（来电、其他 App、最近任务）时恢复滚动隐藏的 TabBar（#13）。
@@ -2233,28 +2502,42 @@ class CYLTabBarControllerView(context: Context) : LinearLayout(context) {
     private var routedToPlus = false
 
     private val overlaysPages: Boolean get() = controller?.tabBar?.styleRenderer?.drawsPagesUnderTabBar == true
+    private val coveredByKeyboard: Boolean get() = controller?.isTabBarCoveredByKeyboard == true
+    private val roomMadeForKeyboard: Boolean get() = controller?.isRoomMadeForKeyboard == true
 
     /**
-     * [EN] FlatDesign and Liquid Glass: the pages fill the view and the bar floats over their bottom. [CN] 扁平样式与液态玻璃：页面铺满视图，TabBar 浮在页面底部之上。
+     * [EN] FlatDesign and Liquid Glass: the pages fill the view and the bar floats over their bottom. Under a keyboard the
+     *      pages of every style fill a view made shorter for it and the bar lies below; otherwise sizes stay. [CN] 扁平样式与液态玻璃：页面铺满视图，TabBar 浮在页面底部之上。视图为键盘缩短时，
+     *      所有样式的页面都铺满视图，TabBar 位于其下方；否则尺寸不变。
      */
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val controller = controller
-        if (!overlaysPages || controller == null) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        // [EN] An unspecified height (in a scroll view) is never short of a keyboard. [CN] 高度未指定（位于滚动视图中）时不视为为键盘缩短。
+        controller?.updateRoomForKeyboard(if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) 0 else MeasureSpec.getSize(heightMeasureSpec))
+        if ((!overlaysPages && !roomMadeForKeyboard) || controller == null) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
         val innerWidth = MeasureSpec.makeMeasureSpec(width - paddingLeft - paddingRight, MeasureSpec.EXACTLY)
-        controller.pagesContainer.measure(innerWidth, MeasureSpec.makeMeasureSpec(height - paddingTop, MeasureSpec.EXACTLY))
-        controller.tabBar.measure(innerWidth, MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST))
+        val bar = controller.tabBar
+        bar.measure(innerWidth, MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST))
+        var pagesHeight = height - paddingTop
+        val atRest = if (overlaysPages) null else controller.restingHeightWhileClosing()
+        if (atRest != null) {
+            val barHeight = if (bar.visibility == GONE) 0 else maxOf(bar.measuredHeight, controller.restingBarHeight)
+            pagesHeight = minOf(pagesHeight, atRest - paddingTop - barHeight).coerceAtLeast(0)
+        }
+        controller.pagesContainer.measure(innerWidth, MeasureSpec.makeMeasureSpec(pagesHeight, MeasureSpec.EXACTLY))
         setMeasuredDimension(width, height)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val controller = controller
-        if (!overlaysPages || controller == null) return super.onLayout(changed, l, t, r, b)
+        if ((!overlaysPages && !roomMadeForKeyboard) || controller == null) return super.onLayout(changed, l, t, r, b)
         val pages = controller.pagesContainer
         pages.layout(paddingLeft, paddingTop, paddingLeft + pages.measuredWidth, paddingTop + pages.measuredHeight)
         val bar = controller.tabBar
-        bar.layout(paddingLeft, height - bar.measuredHeight, paddingLeft + bar.measuredWidth, height)
+        val barTop = if (roomMadeForKeyboard) height else height - bar.measuredHeight
+        bar.layout(paddingLeft, barTop, paddingLeft + bar.measuredWidth, barTop + bar.measuredHeight)
     }
 
     init {
@@ -2263,9 +2546,22 @@ class CYLTabBarControllerView(context: Context) : LinearLayout(context) {
         clipChildren = false
     }
 
+    // [EN] Nothing of a covered bar is drawn, the plus button that rises over it included. [CN] 被盖住的 TabBar 完全不绘制，包括凸出的 PlusButton。
+    override fun drawChild(canvas: android.graphics.Canvas, child: View, drawingTime: Long): Boolean =
+        if (coveredByKeyboard && child === controller?.tabBar) false else super.drawChild(canvas, child, drawingTime)
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val tabBar = controller?.tabBar ?: return super.dispatchTouchEvent(event)
-        if (tabBar.visibility != View.VISIBLE) return super.dispatchTouchEvent(event)
+        if (tabBar.visibility != View.VISIBLE || coveredByKeyboard) {
+            // [EN] A press on the raised part ends here, not with a tap. [CN] 凸出部分上的按压到此取消，不算点击。
+            if (routedToPlus) {
+                val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+                tabBar.cyl_dispatchTouchToPlusButton(cancel)
+                cancel.recycle()
+                routedToPlus = false
+            }
+            return super.dispatchTouchEvent(event)
+        }
         val x = event.x - tabBar.left
         val y = event.y - tabBar.top
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {

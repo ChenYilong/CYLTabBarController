@@ -603,6 +603,75 @@ class CYLTabBarHostViewTest {
         assertEquals(1, taps)
     }
 
+    @Test
+    fun theKeyboardCoveringTheBarEndsTheHostViewsTouches() = withActivity { activity ->
+        val root = FrameLayout(activity)
+        activity.setContentView(root)
+        val host = CYLTabBarHostView(activity).apply { heightIncludesOverflow = true }
+        root.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400))
+        fun layOut() {
+            root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(2000, android.view.View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        layOut()
+        var taps = 0
+        var rectsChanged = 0
+        host.didTapPlusButton = { taps++ }
+        host.touchableRectsDidChange = { rectsChanged++ }
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post",
+                CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)),
+                CYLConstants.CYLPlusButtonCenterYMultiplier to 0.0),
+        )
+        val controller = waitForController(host)
+        val density = activity.resources.displayMetrics.density
+        // [EN] As React Native and Flutter do: the view takes its preferred height. [CN] 与 React Native、Flutter 相同：视图使用其需要的高度。
+        repeat(3) {
+            layOut()
+            host.layoutParams = host.layoutParams.apply { height = (host.preferredHeight * density).toInt() }
+        }
+        layOut()
+        assertEquals(2, host.touchableRects.size)
+        assertTrue(rectsChanged > 0)
+        val bar = host.touchableRects[0]
+        val plus = host.touchableRects[1]
+        // [EN] The content starts below the strip; only the plus button reaches into it. [CN] 内容从透明区域下方开始；只有 PlusButton 伸入其中。
+        assertEquals(controller.view.top.toFloat(), bar.top * density, 1f)
+        assertTrue(plus.top < bar.top)
+        fun touch(action: Int, x: Float, y: Float): Boolean {
+            val event = android.view.MotionEvent.obtain(0, 0, action, x, y, 0)
+            return host.dispatchTouchEvent(event).also { event.recycle() }
+        }
+        val x = plus.centerX() * density
+        val y = (plus.top + (bar.top - plus.top) / 2) * density
+        // [EN] The keyboard covers the bar: nothing of it takes a touch, the raised plus button included. [CN] 键盘盖住 TabBar：它的任何部分都不接收触摸，包括凸出的 PlusButton。
+        fun keyboard(height: Int) {
+            controller.windowInsets = {
+                androidx.core.view.WindowInsetsCompat.Builder()
+                    .setInsets(androidx.core.view.WindowInsetsCompat.Type.ime(), androidx.core.graphics.Insets.of(0, 0, 0, height)).build()
+            }
+            controller.view.viewTreeObserver.dispatchOnPreDraw()
+            layOut()
+        }
+        // [EN] With swiping the pages take any touch, so only the host's own check refuses it. [CN] 开启滑动切页时页面接收任何触摸，只有宿主自身的判断会拒绝。
+        controller.cyl_swipesBetweenPages = true
+        controller.view.setOnTouchListener { _, _ -> true }
+        keyboard(900)
+        assertTrue(host.touchableRects.isEmpty())
+        assertFalse(touch(android.view.MotionEvent.ACTION_DOWN, x, controller.view.top + controller.view.height - 2f))
+        keyboard(0)
+        controller.view.setOnTouchListener(null)
+        assertEquals(2, host.touchableRects.size)
+        // [EN] A press on the plus button ends when the keyboard comes up: its delegate goes away. [CN] 键盘弹出时 PlusButton 上的按压结束：它的代理即将移除。
+        val actions = ArrayList<Int>()
+        controller.tabBar.plusButton!!.setOnTouchListener { _, event -> actions.add(event.actionMasked); false }
+        touch(android.view.MotionEvent.ACTION_DOWN, x, y)
+        keyboard(900)
+        assertEquals(listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_CANCEL), actions)
+    }
+
     /**
      * [EN] The manifest at `manifestURL` is downloaded and its configuration is applied under the app's own one, which wins.
      * [CN] `manifestURL` 处的清单会被下载，它的配置位于 App 自己的配置之下，App 的配置优先。

@@ -104,6 +104,7 @@ Read the document for the feature before using its API. The public API is in the
 | Localization and language switch (`CYLLocalizedString`, `CYLSetLocalizationLanguage`, `-cyl_presentLanguagePicker`, right to left; Android `CYLLocalization.language`; `CYLTabBarHostView` / React Native / Flutter `language`) | [README, Localization](../../../docs/Usage-Guide.md#cn多语言本地化) |
 | Example-level texts (not library API): `CYLDemoLocalizedString` (Objective-C macro; the Swift function is `cylDemoLocalizedString`) reading `Example-Shared/CYLDemo.bundle`; the library's own texts use `CYLLocalizedString`; a project needs both layers, checked by `scripts/check-localization-macros.py` | [AGENTS.md, Localization file structure](../../../AGENTS.md) |
 | Hide or minimize on scroll | [TabBar-Minimize-On-Scroll](../../../docs/TabBar-Minimize-On-Scroll.md) |
+| The tab bar and the keyboard: the keyboard covers the bar, the bar never rides on it (iOS, Android, HarmonyOS; Android: any `windowSoftInputMode`, edge to edge or not; no switch) | [Android-Library](../../../docs/Android-Library.md) |
 | Push from anywhere | [Push-From-Anywhere](../../../docs/Push-From-Anywhere.md) |
 | Accessibility identifiers, XCUITest | [Tab-Accessibility](../../../docs/Tab-Accessibility.md) |
 | Hit testing | [TabBar-HitTest-Super-Fallback](../../../docs/TabBar-HitTest-Super-Fallback.md) |
