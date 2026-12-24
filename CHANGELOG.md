@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a resolver or plus button action written in Swift was dropped / 修复：iOS 用 Swift 编写的页面解析器与 PlusButton 回调被丢弃
+
+- **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) added no tab bar on iOS 17.5: its page resolver was dropped from the configuration, so every tab was skipped. An app's own plain Swift closure for `CYLTabBarControllerPageResolver` (also one typed `CYLTabBarPageProvider`) or `CYLTabBarControllerPlusButtonAction` was dropped the same way on every iOS version. Both are now turned into Objective-C blocks. The iOS 17.5 case was reported from a run of 1.101.2.
+- **[CN]** `CYLTabBarHostView`（React Native 与 Flutter 组件使用）在 iOS 17.5 上不添加任何 TabBar：页面解析器从配置中被丢弃，所有 Tab 都被跳过。App 自己用普通 Swift 闭包（包括标注为 `CYLTabBarPageProvider` 的）提供的 `CYLTabBarControllerPageResolver` 或 `CYLTabBarControllerPlusButtonAction`，在任何 iOS 版本上都同样被丢弃。现在两者都会转为 Objective-C block。iOS 17.5 的现象来自对 1.101.2 的一次运行报告。
+
 ### Fixed: iOS a host view takes back its own plus button / 修复：iOS 宿主视图收回自己的 PlusButton
 
 - **[EN]** `CYLTabBarHostView` kept the plus button it registered under its own context: a new configuration without a plus button (or with an empty one, or one without an image) still showed the earlier button, and the registration stayed after the view was released. It is now taken back before each build and on release. A context that the configuration gives belongs to the app, and its registration stays.
