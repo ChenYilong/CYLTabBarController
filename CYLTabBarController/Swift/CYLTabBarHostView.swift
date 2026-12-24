@@ -573,11 +573,13 @@ open class CYLTabBarHostView: UIView {
 
     // MARK: State
 
-    // FIX: the context was made from the host's address. A plus button registration stays after its host view is released,
+    // FIX: the context was made from the host's address. A plus button registration stayed after its host view was released,
     //      so a later host view at the same address showed that plus button.
     // [EN] The context of a configuration that gives none: one per host view, kept across its rebuilds.
     // [CN] 配置未给出 context 时使用的 context：每个宿主视图一个，重建时保持不变。以前用宿主视图的地址生成：PlusButton 的注册在宿主视图释放后仍然
     //      保留，之后分配在同一地址的宿主视图会显示那个 PlusButton。
+    // [EN] What this host view registered under it is taken back before each build and on release.
+    // [CN] 宿主视图在此 context 下注册的内容，会在每次创建前与释放时收回。
     private let defaultContext = "CYLTabBarHostView-\(UUID().uuidString)"
 
     /// [EN] Bumped by every new configuration, so a slow image load of an older one is dropped. [CN] 每份新配置加一，较早配置的慢速图片加载结果会被丢弃。
@@ -614,6 +616,7 @@ open class CYLTabBarHostView: UIView {
         let prefix = relayKeyPrefix
         for name in Self.relayNames { CYLLifecycleCenter.cancelCallback(key: prefix + name) }
         removeTabBarController()
+        CYLPlusButton.remove(forTabBarContext: defaultContext)
     }
 
     // MARK: Images
@@ -696,6 +699,11 @@ open class CYLTabBarHostView: UIView {
         guard var configuration = pendingConfiguration, window != nil, bounds.width > 0 else { return }
         pendingConfiguration = nil
         removeTabBarController()
+        // FIX: a configuration without a plus button kept showing the earlier one's.
+        // [EN] A configuration with a plus button registers it again below. A context the configuration gives is the app's: its
+        //      registration stays.
+        // [CN] 带 PlusButton 的配置会在下面重新注册。配置给出的 context 属于 App，其注册保持不变。
+        CYLPlusButton.remove(forTabBarContext: defaultContext)
         // [EN] Every tab bar keeps its own plus button: a context of its own unless the configuration gives one.
         // [CN] 每个 TabBar 保留自己的 PlusButton：配置没有给出 context 时使用自己的 context。
         if !(configuration[cylTabBarControllerContext] is String) {

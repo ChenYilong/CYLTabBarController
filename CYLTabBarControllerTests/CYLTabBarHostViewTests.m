@@ -1102,6 +1102,132 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertEqual(taps, 1);
 }
 
+#pragma mark - Plus button registration of the host view's own context
+
+/// [EN] Two tabs; a plus button entry when `plusButton` is given, a context when `context` is given.
+/// [CN] 两个 Tab；传入 `plusButton` 时带 PlusButton 项，传入 `context` 时带 context。
+static NSDictionary *CYLHostTestsPlusConfiguration(NSDictionary *plusButton, NSString *context) {
+    NSMutableDictionary *configuration = [NSMutableDictionary dictionary];
+    configuration[CYLTabBarControllerTabBarItemsAttributes] = @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ];
+    configuration[CYLTabBarControllerPlusButton] = plusButton;
+    configuration[CYLTabBarControllerContext] = context;
+    return configuration;
+}
+
+static NSDictionary *CYLHostTestsPlusEntry(void) {
+    return @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() };
+}
+
+/// [EN] The first plus button inside `view`. [CN] `view` 中的第一个 PlusButton。
+static CYLPlusButton *CYLHostTestsPlusButtonIn(UIView *view) {
+    if ([view isKindOfClass:CYLPlusButton.class]) {
+        return (CYLPlusButton *)view;
+    }
+    for (UIView *subview in view.subviews) {
+        CYLPlusButton *plusButton = CYLHostTestsPlusButtonIn(subview);
+        if (plusButton) {
+            return plusButton;
+        }
+    }
+    return nil;
+}
+
+/// [EN] Runs the run loop until `condition` holds (30 seconds at most). Unlike a predicate expectation it keeps no reference to the
+///      host view, so a test can release it.
+/// [CN] 运行 run loop 直到 `condition` 成立（最多 30 秒）。与 predicate expectation 不同，它不持有宿主视图，测试可以将其释放。
+static BOOL CYLHostTestsSpinUntil(BOOL (^condition)(void)) {
+    NSDate *limit = [NSDate dateWithTimeIntervalSinceNow:30];
+    BOOL holds = NO;
+    while (!holds && limit.timeIntervalSinceNow > 0) {
+        @autoreleasepool {
+            holds = condition();
+            if (!holds) {
+                [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.02]];
+            }
+        }
+    }
+    return holds;
+}
+
+/// [EN] Sets a new configuration and waits for the tab bar controller it builds to be laid out. [CN] 设置新配置，并等待由它创建的 TabBarController 完成布局。
+- (void)rebuildHostView:(CYLTabBarHostView *)hostView configuration:(NSDictionary *)configuration {
+    CYLTabBarController *previous = hostView.tabBarController;
+    hostView.configuration = configuration;
+    XCTAssertTrue(CYLHostTestsSpinUntil(^BOOL {
+        [hostView layoutIfNeeded];
+        return hostView.tabBarController != nil && hostView.tabBarController != previous;
+    }));
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
+    [hostView layoutIfNeeded];
+}
+
+/// [EN] Builds a host view next to `sibling`, releases it and returns the context its tab bar controller had.
+/// [CN] 在 `sibling` 旁创建一个宿主视图，释放它，并返回其 TabBarController 的 context。
+- (NSString *)contextOfAReleasedHostViewNextTo:(UIView *)sibling configuration:(NSDictionary *)configuration {
+    __weak CYLTabBarHostView *released = nil;
+    NSString *context = nil;
+    @autoreleasepool {
+        CYLTabBarHostView *hostView = [[CYLTabBarHostView alloc] initWithFrame:sibling.frame];
+        [sibling.superview addSubview:hostView];
+        [self rebuildHostView:hostView configuration:configuration];
+        XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+        context = [hostView.tabBarController.context copy];
+        XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:context]);
+        released = hostView;
+        [hostView removeFromSuperview];
+    }
+    XCTAssertTrue(CYLHostTestsSpinUntil(^BOOL { return released == nil; }), @"the host view was not released");
+    return context;
+}
+
+- (void)testAReleasedHostViewTakesItsPlusButtonRegistrationWithIt {
+    CYLTabBarHostView *kept = [self hostViewInWindow];
+    [self rebuildHostView:kept configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    NSString *context = [self contextOfAReleasedHostViewNextTo:kept
+                                                 configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context]);
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:kept.tabBarController.context]);
+    XCTAssertNotNil(CYLHostTestsPlusButtonIn(kept));
+}
+
+- (void)testAHostViewKeepsTheRegistrationOfAContextTheConfigurationGives {
+    CYLTabBarHostView *kept = [self hostViewInWindow];
+    NSString *context = [self contextOfAReleasedHostViewNextTo:kept
+                                                 configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), @"host-tests-own")];
+    XCTAssertEqualObjects(context, @"host-tests-own");
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:@"host-tests-own"]);
+    // [EN] Nor does a configuration without a plus button take it back. [CN] 不带 PlusButton 的配置也不会收回它。
+    [self rebuildHostView:kept configuration:CYLHostTestsPlusConfiguration(nil, @"host-tests-own")];
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:@"host-tests-own"]);
+    [CYLPlusButton removePlusButtonForTabBarContext:@"host-tests-own"];
+}
+
+- (void)testAConfigurationWithoutAPlusButtonTakesTheEarlierOneBack {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    NSString *context = hostView.tabBarController.context;
+    XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+    // [EN] A rebuild with a plus button keeps one. [CN] 带 PlusButton 的重建仍保留 PlusButton。
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:context]);
+    XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+    // [EN] No entry, an empty one and one without an image each register nothing. [CN] 没有该项、空项、没有图片的项都不注册任何内容。
+    for (NSDictionary *entry in @[ (id)NSNull.null, @{}, @{ CYLTabBarItemTitle : @"Post" } ]) {
+        [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+        XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+        NSDictionary *plusButton = [entry isKindOfClass:NSDictionary.class] ? entry : nil;
+        [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(plusButton, nil)];
+        XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context], @"entry: %@", entry);
+        XCTAssertNil(CYLHostTestsPlusButtonIn(hostView), @"entry: %@", entry);
+    }
+    // [EN] A recycled React Native view: the configuration is cleared, then another one set. [CN] 回收的 React Native 视图：先清空配置，再设置另一份。
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    hostView.configuration = nil;
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(nil, nil)];
+    XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context]);
+    XCTAssertNil(CYLHostTestsPlusButtonIn(hostView));
+}
+
 - (void)testPreferredHeightIncludesTheOverflowWhenAsked {
     CYLTabBarHostView *hostView = [self hostViewInWindow];
     hostView.heightIncludesOverflow = YES;

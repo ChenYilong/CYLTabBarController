@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+### Fixed: iOS a host view takes back its own plus button / 修复：iOS 宿主视图收回自己的 PlusButton
+
+- **[EN]** `CYLTabBarHostView` kept the plus button it registered under its own context: a new configuration without a plus button (or with an empty one, or one without an image) still showed the earlier button, and the registration stayed after the view was released. It is now taken back before each build and on release. A context that the configuration gives belongs to the app, and its registration stays.
+- **[CN]** `CYLTabBarHostView` 曾一直保留以自己的 context 注册的 PlusButton：新配置没有 PlusButton（或该项为空、没有图片）时仍显示之前的按钮，视图释放后注册也仍然保留。现在每次创建前与释放时都会收回。配置给出的 context 属于 App，其注册保持不变。
+
 ### Fixed: iOS a host view could take the plus button of a released one / 修复：iOS 宿主视图可能带上已释放宿主视图的 PlusButton
 
-- **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) named its default context after its own address. A plus button registered for it stays after the view is released, so a later host view at the same address could show it. Each host view now has its own context. Found from a unit test failure and by reading the code.
-- **[CN]** `CYLTabBarHostView`（React Native 与 Flutter 组件使用）以自身地址命名默认 context。为它注册的 PlusButton 在视图释放后仍然保留，之后分配在同一地址的宿主视图可能显示它。现在每个宿主视图有自己的 context。根据一次单元测试失败并阅读代码发现。
+- **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) named its default context after its own address. A plus button registered for it stayed after the view was released, so a later host view at the same address could show it. Each host view now has its own context. Found from a unit test failure and by reading the code.
+- **[CN]** `CYLTabBarHostView`（React Native 与 Flutter 组件使用）以自身地址命名默认 context。当时为它注册的 PlusButton 在视图释放后仍然保留，之后分配在同一地址的宿主视图可能显示它。现在每个宿主视图有自己的 context。根据一次单元测试失败并阅读代码发现。
 
 ### Fixed: iOS a late touch no longer selects a disabled tab / 修复：iOS 延迟触摸不再选中被禁用的 Tab
 
