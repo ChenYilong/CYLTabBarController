@@ -59,6 +59,7 @@ test('the item hands the handler to the context and to the builder, and feeds it
   assert.match(view, /this\.cylHoldRelay\.register\(handler, this\.cylHoldToken !== 0 \? this\.cylHoldProgress : undefined,\s*cylAnimatedItemClampProgress\(this\.animationRestingProgress\), this\.cylOwnViewRests\(\)\);/);
   assert.match(view, /this\.cylUpdateContext\(\);\s*this\.cylHoldRelay\.hold\(this\.cylHoldProgress\);/);
   assert.match(view, /this\.cylHoldRelay\.follow\(cylAnimatedItemClampProgress\(this\.animationRestingProgress\), this\.cylOwnViewRests\(\),\s*\(selectionChanged && !this\.isItemSelected\) \|\| \(this\.drivesAnimationPlayback && !this\.cylLastDrives\)\);/);
+  assert.equal(view.match(/this\.cylLastDrives = this\.drivesAnimationPlayback;/g)?.length, 2, 'stored at the start and after every change');
   // [EN] Rive has no progress: an unselected .riv item must not get its resting progress as a stop. [CN] Rive 没有进度：未选中的 .riv 条目不能把静止进度当作停住。
   assert.match(view, /return this\.drivesAnimationPlayback && !this\.cylPlayState\.playing && !\(this\.isItemSelected && this\.showsLastFrameWhenSelected\) &&\s*cylAnimatedItemTypeOf\(this\.animationUrl\) !== 'Rive';/);
 });

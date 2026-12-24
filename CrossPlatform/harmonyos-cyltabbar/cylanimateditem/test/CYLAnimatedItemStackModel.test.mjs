@@ -322,6 +322,8 @@ test('a view key stays through changes of the stack and is per item instance', (
   assert.equal(keys()[0], a, 'after a removal');
   assert.equal(keys().length, 2);
   assert.ok(!keys().includes(b));
+  stack.showsDividers = true;
+  assert.equal(new Set(keys()).size, 3, 'two items and their divider');
 });
 
 test('a view key changes with what a kept view would not read again', () => {
@@ -353,6 +355,7 @@ test('the stack view reads revision wherever a kept element shows the model', ()
   assert.match(view, /if \(this\.revision >= 0 && this\.model\.takesTaps\(element\.item\)\) \{/);
   assert.equal(view.match(/\.margin\(this\.cylSpacingMargin\(this\.cylSpacingBefore\(element\)\)\)/g)?.length, 3);
   assert.match(view, /private cylSpacingBefore\(element: CYLAnimatedItemStackElement\): number \{[\s\S]{0,120}this\.cylElementList\(\)/);
+  assert.match(view, /return now === undefined \? element\.spacingBefore : now\.spacingBefore;/);
 });
 
 // [EN] An empty default would replace every item's engine view. [CN] 空的默认值会替换掉每个条目的引擎视图。

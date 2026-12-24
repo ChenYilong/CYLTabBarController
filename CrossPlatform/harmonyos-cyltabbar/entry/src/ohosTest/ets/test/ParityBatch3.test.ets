@@ -589,7 +589,7 @@ export default function parityBatch3Test() {
       const d = display.getDefaultDisplaySync().densityPixels;
       const size = (id: string): number[] => [(cylRect(id).right - cylRect(id).left) / d, (cylRect(id).bottom - cylRect(id).top) / d];
       const none = size('cyl-pp-c-none');
-      for (const id of ['cyl-pp-c-top', 'cyl-pp-c-hidden', 'cyl-pp-c-text', 'cyl-pp-c-badge-wide']) {
+      for (const id of ['cyl-pp-c-top', 'cyl-pp-c-hidden', 'cyl-pp-c-text', 'cyl-pp-c-badge-wide', 'cyl-pp-c-badge', 'cyl-pp-c-badge-off']) {
         cylExpectNear(`${id}: as wide as the plain icon`, size(id)[0], none[0], 1);
         cylExpectNear(`${id}: as high as the plain icon`, size(id)[1], none[1], 1);
       }

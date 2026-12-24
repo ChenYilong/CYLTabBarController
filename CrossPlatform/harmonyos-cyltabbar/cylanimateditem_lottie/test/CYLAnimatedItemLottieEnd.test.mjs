@@ -54,4 +54,5 @@ test('the Lottie player takes its end through the guard', () => {
   const player = readFileSync(new URL('../src/main/ets/CYLAnimatedItemLottie.ets', import.meta.url), 'utf8');
   assert.match(player, /cylLottieOneEndPerPass\([\s\S]{0,200}addEventListener\([\s\S]{0,120}\(\) => this\.didEnd\(\)\)/);
   assert.doesNotMatch(player, /addEventListener\('complete'/);
+  assert.match(player, /item\.addEventListener\(event as AnimationEventName, callback\);/);
 });
