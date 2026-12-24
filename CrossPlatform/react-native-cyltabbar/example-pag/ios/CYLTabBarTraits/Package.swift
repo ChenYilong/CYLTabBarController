@@ -1,6 +1,6 @@
 // swift-tools-version:6.1
-// [EN] Only asks for the engine traits (Xcode projects cannot name traits). Resolves with Swift 6.3 (scripts/spm-trait-helpers-resolve.sh, 2026-12-10); built for the simulator on a Mac (Xcode 27.2, 2026-12-10, not launched, before the local path); never built on CI.
-// [CN] 仅用于声明引擎 trait（Xcode 工程无法指定 trait）。可用 Swift 6.3 解析（scripts/spm-trait-helpers-resolve.sh，2026-12-10）；已在 Mac 上为模拟器构建（Xcode 27.2，2026-12-10，未启动，改为本地路径之前）；从未在 CI 上构建。
+// [EN] Only asks for the engine traits (Xcode projects cannot name traits). The local-path graph resolves in scripts/spm-trait-helpers-resolve.sh (2026-12-24); not built with Xcode since it took the local path. Earlier, on the mirror: built for the simulator on a Mac (Xcode 27.2, 2026-12-10, not launched).
+// [CN] 仅用于声明引擎 trait（Xcode 工程无法指定 trait）。本地路径的依赖图可由 scripts/spm-trait-helpers-resolve.sh 解析（2026-12-24）；改为本地路径后未用 Xcode 构建。此前用镜像时已在 Mac 上为模拟器构建（Xcode 27.2，2026-12-10，未启动）。
 // [EN] The library is the local checkout, so it can be debugged from the example. The symlink gives the path package the
 //      mirror's name (CYLTabBarController-Swift), so it replaces the mirror that other packages in this graph ask for.
 // [CN] 库使用本地仓库源码，便于在示例中调试。软链接使本地包与镜像同名（CYLTabBarController-Swift），从而替代依赖图中其他包所要求的镜像。

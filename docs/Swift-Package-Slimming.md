@@ -1083,7 +1083,7 @@ Verified later on 2026-12-06: the four iOS examples (`Example-Swift-02`, `Exampl
 |:---|:---|
 | **结论：还不能合并。** 唯一的阻塞项是 G1：等 iOS、Android 等全部工作流在最终头提交（推送 `ebdbee2f4` 与本文档之后的那个提交）上通过，期间不再推送。届时若全部通过，PR #832 达到合并要求；合并与打 `1.100.7` tag 由负责人决定。 | **Verdict: not yet.** The only blocker is G1: every workflow (iOS, Android and the rest) must pass on the final head (the commit after `ebdbee2f4` and this document are pushed), with nothing pushed after it. If they all pass, PR #832 meets the merge requirements; merging and tagging `1.100.7` are the owner's decisions. |
 
-#### Every iOS example takes the library by a local path (2026-12-24)
+#### iOS examples take the library by a local path, published ones by the mirror (2026-12-24)
 
 This replaces the rows above that say the root demo, `Example-Swift-04` or the React Native examples build the published mirror. The Flutter examples keep the mirror: they are published inside the pub.dev package, where a path into this repository does not exist.
 

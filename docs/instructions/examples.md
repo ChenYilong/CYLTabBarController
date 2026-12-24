@@ -185,8 +185,8 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
 - **Updated 2026-12-06 (owner's task "replace CocoaPods with SwiftPM, write the code statically"):** PAG and SVGA now have SwiftPM
   traits, so `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive` use SwiftPM (a local `CYLTraits` package asks
   for the traits). **UNVERIFIED**; the owner can revert it. This replaces the 2026-12-04 line that kept them on CocoaPods.
-- **Superseded 2026-12-24 (the next two points and "Also still CocoaPods" are history):** the root demo (`Example/`) and `Example-Swift-04`
-  use SwiftPM with the local package through the symlink ([dependencies.md](dependencies.md), rule 4), so SwiftPM accepts the pair.
+- **Superseded 2026-12-24 (the next point and "Also still CocoaPods" are history):** the root demo (`Example/`) and `Example-Swift-04`
+  use SwiftPM with the local package through the symlink ([dependencies.md](dependencies.md), rule 4), so SwiftPM accepts the pair. `Example-Swift-04` is still not in the CI demo matrix.
 - **History. Kept on CocoaPods (decision 2026-12-06, advisor; the owner can overrule):** the repository is used by a relative path (AGENTS.md, `dependencies`), and SwiftPM refuses it together with the
   `-Swift` mirror. The root demo and `Example-Swift-04` stay CocoaPods-only and out of the CI demo matrix and README. Do not
   add binary targets to `Package.swift`.
