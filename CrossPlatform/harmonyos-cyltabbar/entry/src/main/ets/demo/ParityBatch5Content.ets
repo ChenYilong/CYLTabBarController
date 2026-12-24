@@ -49,6 +49,8 @@ struct CYLP5Probe {
   unselected: boolean = false;
   /** [EN] Restarts the item from `onAnimationEnd` until it has ended three times. [CN] 在 `onAnimationEnd` 中重播条目，直到结束三次。 */
   restartsInEnd: boolean = false;
+  /** [EN] The item's `animationSpeed`. [CN] 条目的 `animationSpeed`。 */
+  speed: number = 1;
   /** [EN] The number of ends, then the ms between each two. [CN] 结束次数，其后是每两次结束之间的毫秒数。 */
   @State ends: string = '0';
   private endTimes: number[] = [];
@@ -112,6 +114,7 @@ struct CYLP5Probe {
         animationUrl: this.url, iconSize: 96, isItemSelected: !this.unselected, animationLoops: this.loops, animationRestingProgress: this.restingNow,
         showsImageWhenAnimationEnds: this.once, drivesAnimationPlayback: this.driven, controller: this.controller,
         showsLastFrameWhenSelected: this.lastFrameFlag,
+        animationSpeed: this.speed,
         onAnimationEnd: () => {
           if (this.restartsInEnd) {
             this.noteEnd();
@@ -577,7 +580,7 @@ export struct ParityBatch5Content {
         } else if (this.shown === 'loop') {
           CYLP5Probe({ kind: 'loop', once: true })
         } else if (this.shown === 'thrice') {
-          CYLP5Probe({ kind: 'thrice', once: true, restartsInEnd: true })
+          CYLP5Probe({ kind: 'thrice', once: true, restartsInEnd: true, speed: 3 })
         } else if (this.shown === 'earlystop') {
           CYLP5Probe({ kind: 'earlystop', early: 'stop', resting: 0.5 })
         } else if (this.shown === 'earlylast') {

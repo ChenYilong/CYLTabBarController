@@ -522,7 +522,7 @@ export default function parityBatch5Test() {
 
     it('a play-once Lottie restarted twice in onAnimationEnd ends three times after three full passes', 0, async (done: Function) => {
       const driver = await cylShowProbe('thrice');
-      // [EN] A pass lasts 1 s (30 frames at 30 fps), and the 2 s wait of `cylShowProbe` has passed. [CN] 一遍播放 1 秒（30 fps 的 30 帧），且 `cylShowProbe` 的 2 秒等待已过去。
+      // [EN] A pass lasts 1/3 s (30 frames at 30 fps, speed 3), and the 2 s wait of `cylShowProbe` has passed. At this speed one late 60 Hz frame makes lottie post a second end; only a run with such a frame checks that this end does not stop the restarted pass (the Node test of `cylLottieOneEndPerPass` always does). [CN] 一遍播放 1/3 秒（30 fps 的 30 帧，速度 3），且 `cylShowProbe` 的 2 秒等待已过去。在此速度下，一个迟到的 60 Hz 帧就会使 lottie 发出第二次结束；只有出现这种帧的运行才会检查该结束不会停住重播的一遍（`cylLottieOneEndPerPass` 的 Node 测试始终检查）。
       let read = await cylText(driver, 'cyl-p5-thrice-ends');
       for (let waited = 0; !read.startsWith('3 ') && waited < 3000; waited += 200) {
         await cylP5Delay(driver, 200);
@@ -534,15 +534,18 @@ export default function parityBatch5Test() {
       const parts: string[] = read.split(' ');
       cylExpect('three ends', parts.length === 3 && parts[0] === '3', `ends and gaps: ${read}`);
       // [EN] A pass stopped at its start would end within a few ms. [CN] 在开头就被停住的一遍会在几毫秒内结束。
-      cylExpect('both restarted passes ran in full', Number(parts[1]) >= 800 && Number(parts[2]) >= 800, `ends and gaps: ${read}`);
+      cylExpect('both restarted passes ran in full', Number(parts[1]) >= 200 && Number(parts[2]) >= 200, `ends and gaps: ${read}`);
       done();
     });
 
     it('a stack item without an own builder plays through the built-in engine, and its controller stops it', 0, async (done: Function) => {
       const driver = await cylShowProbe('engine');
-      const ready = await cylWaitText(driver, 'cyl-p5-engine-ready', 'true', 2000);
-      cylExpect('the engine view loaded the file', ready === 'true', `ready ${ready}`);
-      const still = cylOnceImageOpacity('cyl-p5-engine');
+      // [EN] The file loads after the item appears, so this waits for the drawing. [CN] 文件在条目出现之后才加载，因此这里等待绘制。
+      let still = cylOnceImageOpacity('cyl-p5-engine');
+      for (let waited = 0; still > 0.01 && waited < 2000; waited += 200) {
+        await cylP5Delay(driver, 200);
+        still = cylOnceImageOpacity('cyl-p5-engine');
+      }
       cylExpect('the animation is drawn in place of the still image', still <= 0.01, `still image opacity ${still}`);
       const before = Number(await cylText(driver, 'cyl-p5-didstop'));
       await cylClick(driver, 'cyl-p5-engine-halt');
