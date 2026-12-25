@@ -1096,6 +1096,39 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
+    /// [EN] Kept when the test below fails, so that the failure does not end the process. [CN] 下面的测试失败时保留，避免进程崩溃。
+    private static var orphaned: [AnyObject] = []
+
+    /// [EN] With more than five tabs UIKit leaves a dropped page naming the controller as its parent. A page that outlives
+    ///      the controller then messages freed memory when it is released.
+    /// [CN] 超过五个 Tab 时，UIKit 让被丢弃的页面仍以控制器为父控制器。页面比控制器活得久时，释放页面会访问已释放的内存。
+    func testAReplacedPageDoesNotKeepTheControllerAsParent() {
+        eachStyle { style in
+            for (selected, after) in [(0, 3), (6, 3), (0, 8), (6, 8)] {
+                let name = "\(style), 8 tab \(selected) to \(after)"
+                var dropped: [UIViewController] = []
+                autoreleasepool {
+                    let controller = shownController(8, selected: selected)
+                    dropped = controller.viewControllers ?? []
+                    controller.tabBarItemsAttributes = attributes(after)
+                    controller.viewControllers = pages(after)
+                    spin(controller)
+                    for (index, page) in dropped.enumerated() {
+                        let orphan = page.parent.map { !$0.children.contains(page) } ?? false
+                        XCTAssertFalse(orphan, "\(name), page \(index) keeps \(page.parent.map { "\(type(of: $0))" } ?? "")")
+                        if orphan {
+                            Self.orphaned.append(controller)
+                        }
+                    }
+                    window?.isHidden = true
+                    window = nil
+                }
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+                autoreleasepool { dropped = [] }
+            }
+        }
+    }
+
     func testMoreThanFiveTabsAfterNilAreOnTheBar() {
         eachStyle { style in
             let controller = shownController(3)
