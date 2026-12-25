@@ -82,6 +82,10 @@
 .cyl-title {
   max-width: 100%;
   margin-top: 2px;
+  /* [EN] Room below the 12 px line for the tails of g, p and y, which `overflow: hidden` would cut; the negative margin gives
+     the room back, so nothing moves. [CN] 在 12 px 行高下方为 g、p、y 的下部留出空间（否则会被 `overflow: hidden` 截掉）；负外边距抵消该空间，因此任何元素都不移位。 */
+  margin-bottom: -2px;
+  padding-bottom: 2px;
   overflow: hidden;
   font-size: 10px;
   line-height: 12px;
