@@ -1899,7 +1899,9 @@ export struct CYLAnimatedItemView {
         // [CN] 着色的静态图片：把颜色绘制在图标的透明度之上（source in），与下面的动画着色相同。填充、线条与位图图标都能着色，透明部分保持透明，
         //      资源颜色由 ArkUI 按当前深浅色解析。不使用 Image.fillColor：它会填实线条 SVG 的 fill="none" 内部。
         Stack() {
+          // [EN] No image of the item is dragged by the system: a long press would lift it, and the item would get no click. [CN] 条目的图片都不由系统拖动：否则长按会提起图片，条目收不到点击。
           Image(this.cylFallbackImage())
+            .draggable(false)
             .width(this.iconSize)
             .height(this.iconSize)
             .objectFit(ImageFit.Contain)
@@ -1916,6 +1918,7 @@ export struct CYLAnimatedItemView {
         .accessibilityLevel('no')
       } else if (!this.cylIsEmpty(this.cylFallbackImage())) {
         Image(this.cylFallbackImage())
+          .draggable(false)
           .width(this.iconSize)
           .height(this.iconSize)
           .objectFit(ImageFit.Contain)
@@ -1989,6 +1992,7 @@ export struct CYLAnimatedItemView {
       Row() {
         if (!this.cylIsEmpty(this.accessoryImage)) {
           Image(this.accessoryImage).width(cylAnimatedItemAccessorySide(this.accessoryWidth)).height(cylAnimatedItemAccessorySide(this.accessoryHeight)).objectFit(ImageFit.Contain)
+            .draggable(false)
             .id(this.itemId.length > 0 ? `${this.itemId}-accessory-image` : '')
         } else {
           Text(this.accessoryText).fontSize(this.titleFontSize).fontColor(this.cylEffectiveTitleColor())

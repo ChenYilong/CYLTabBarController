@@ -342,6 +342,12 @@ test('the example of cyl_reportScroll: a List that corrects itself after the bar
   assert.equal(wheelList(130, 84, false).wheel(10, 40), 8, 'with one argument the bar flickers');
 });
 
+test('the slots and the plus button expand the ball through the restore, so a page that glides on does not minimize it again', () => {
+  const text = sourceLines('CYLTabBarController.ets').map((line) => line.trim()).filter((line) => line !== '').join('\n');
+  assert.equal(text.split('if (this.cylGlassMinimized()) {\nthis.cylRestoreFromScroll();\n').length - 1, 3, 'a tab, the plus button and the ball itself');
+  assert.equal(text.includes('cylSetGlassCollapsed(false)'), false);
+});
+
 // [EN] Node does not load the .ets, so the use in the controller is pinned as text; the screen is checked by CYLScrollHidePages.test.ets. [CN] Node 不加载 .ets，因此以文本钉住控制器中的使用；屏幕上的结果由 CYLScrollHidePages.test.ets 检查。
 test('the controller adds up the reports, starts again at a tab change and asks before it hides the bar', () => {
   const text = sourceLines('CYLTabBarController.ets').map((line) => line.trim()).filter((line) => line !== '').join('\n');

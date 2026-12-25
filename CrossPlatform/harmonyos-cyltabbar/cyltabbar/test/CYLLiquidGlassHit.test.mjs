@@ -1,21 +1,20 @@
-// [EN] Unit tests of CYLLiquidGlassHit.ts (which touches the bar takes instead of the page under it). Node 22.18+:
+// [EN] Unit tests of CYLLiquidGlassHit.ts (how much of the plus button takes touches above the bar) and of the touches of the minimized bar. Node 22.18+:
 //      node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/*.test.mjs
-// [CN] CYLLiquidGlassHit.ts（TabBar 代替其下方页面接收哪些触摸）的单元测试。Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/*.test.mjs
+// [CN] CYLLiquidGlassHit.ts（加号按钮高出 TabBar 多少仍接收触摸）与缩小后的 TabBar 的触摸的单元测试。Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { sourceLines } from './cyl-source.mjs';
 import './cyl-ts-import.mjs';
 
-const { cylBarTakesTouch, cylRaisedHeight } = await import('../src/main/ets/CYLLiquidGlassHit.ts');
+const { cylRaisedHeight } = await import('../src/main/ets/CYLLiquidGlassHit.ts');
 
-test('a Liquid Glass bar with the pages under it takes the touches, whether it is the capsule or the ball', () => {
-  assert.equal(cylBarTakesTouch.length, 2, 'the style and the option decide, not the ball');
-  assert.equal(cylBarTakesTouch(true, true), true);
-});
-
-test('the default mode and the other styles need no layer: no page under a Liquid Glass bar, and their own bar takes the touches', () => {
-  assert.equal(cylBarTakesTouch(true, false), false);
-  assert.equal(cylBarTakesTouch(false, true), false);
-  assert.equal(cylBarTakesTouch(false, false), false);
+// [EN] Node does not load the .ets, so the use in the controller is pinned as text; the touches are checked by LiquidGlassSwitch.test.ets. [CN] Node 不加载 .ets，因此以文本钉住控制器中的使用；触摸由 LiquidGlassSwitch.test.ets 检查。
+test('while the bar is the ball, the row takes the click and expands the bar, and no slot takes a touch', () => {
+  const lines = sourceLines('CYLTabBarController.ets').map((line) => line.trim()).filter((line) => line !== '');
+  const row = lines.indexOf(".id('cyl-tab-bar')");
+  assert.deepEqual(lines.slice(row - 6, row), ['.onClick(() => {', 'if (this.cylGlassMinimized()) {', 'this.cylRestoreFromScroll();', '}', '})', ".accessibilityLevel('no')"], 'its own click runs beside its pan, so a finger that moves 6 vp still taps');
+  assert.deepEqual(lines.slice(row + 1, row + 3), ['}', '.visibility(this.cylKeyboardHidesTabBar ? Visibility.Hidden : Visibility.Visible)'], 'the node around the row takes no click');
+  assert.equal(lines.filter((line) => line === '.hitTestBehavior(this.cylGlassMinimized() ? HitTestMode.None : HitTestMode.Default)').length, 2, 'a tab and the plus button');
 });
 
 test('the raised part of the plus button is what its image has above the bar, at most the whole image', () => {
