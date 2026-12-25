@@ -55,6 +55,19 @@ if [ "$flutter_bumped" = 1 ]; then
     top=$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' "$log" | head -n 1)
     if [ -n "$top" ] && [ "$(printf '%s\n%s\n' "$top" "$new" | sort -V | tail -n 1)" != "$new" ]; then
       echo "  warning: $log starts with ## $top, which is above $new: no entry added, put ## $new in order by hand" >&2
+    elif grep -q -E '^## Unreleased[[:space:]]*$' "$log"; then
+      # [EN] The notes collected under `## Unreleased` are the notes of this release. An empty section gets the placeholder.
+      # [CN] `## Unreleased` 下积累的说明就是本次发布的说明；空的一节写入占位文字。
+      awk -v n="$new" -v note="* Released with CYLTabBarController $new. (placeholder: describe the release)" '
+        function flush() { if (open && !noted) { print ""; print note; print "" } else printf "%s", held; open = 0 }
+        !done && /^## Unreleased[[:space:]]*$/ { print "## " n; open = 1; done = 1; next }
+        open && /^## / { flush() }
+        open { held = held $0 "\n"; if ($0 !~ /^[[:space:]]*$/) noted = 1; next }
+        { print }
+        END { if (open) flush() }
+      ' "$log" > "$log.tmp"
+      mv "$log.tmp" "$log"
+      echo "  $log: ## Unreleased is now ## $new"
     else
       { printf '## %s\n\n* Released with CYLTabBarController %s. (placeholder: describe the release)\n\n' "$new" "$new"; cat "$log"; } > "$log.tmp"
       mv "$log.tmp" "$log"
