@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Tham chiếu yếu: còn sống lấy được %@, sau khi giải phóng là nil %@. Từ %@ đến nút tab đang chọn: %@";
 "点击声 + 触感反馈" = "Tiếng nhấp + xúc giác";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Nảy + pháo hoa ngôi sao (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Chạm vào mũi tên bên phải để gọi cyl_switchToAdjacentTabWithStep:-1 / 1. Giống như vuốt, bỏ qua PlusButton và kiểm tra đăng nhập. Kết quả lần trước: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Chạm vào mũi tên bên phải để gọi cyl_switchToAdjacentTabWithStep:-1 / 1. Giống như vuốt, dừng ở PlusButton có trang và kiểm tra đăng nhập. Kết quả lần trước: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Chạm để chuyển, rồi chạm vào tab bất kỳ hoặc PlusButton để nghe. Phản hồi xúc giác chỉ rung trên thiết bị thật. Hiện tại: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Chạm để chạy: cyl_setWeakAssociatedObject:forKey: trả về nil khi đối tượng được giải phóng; cyl_nearestControlBelowView: tìm nút của tab đang chọn từ biểu tượng của nó.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Chạm để chuyển. cyl_tabBarItemLongPressDuration: %@ giây, cyl_tabButtonLongPressMinimumDuration: %@ giây, cyl_tabBarItemDoubleTapInterval: %@ giây";

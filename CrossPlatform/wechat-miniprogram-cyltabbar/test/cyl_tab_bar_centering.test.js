@@ -43,6 +43,15 @@ test('every title is one line with an ellipsis: a tab, the plus button and More'
   oneLine(declarations(bar, '.cyl-title'))
 })
 
+test('a title has room below its line for the tails of g, p and y, and gives it back: a tab, the plus button and More', () => {
+  for (const rule of [declarations(item, '.cyl-item-title'), declarations(bar, '.cyl-title')]) {
+    assert.equal(rule['line-height'], '12px')
+    assert.equal(rule['padding-bottom'], '2px', 'the room, inside the box that clips')
+    assert.equal(rule['margin-bottom'], '-2px', 'the same taken off outside, so the box holds 12 px of the column')
+    assert.equal(rule['box-sizing'], undefined, 'the padding adds to the line, it is not taken from it')
+  }
+})
+
 test('the plus slot and More add no width of their own (the slots stay equal)', () => {
   for (const selector of ['.cyl-plus-slot', '.cyl-more-slot']) {
     const rule = declarations(bar, selector)

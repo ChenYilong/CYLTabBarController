@@ -26,6 +26,9 @@ NATIVE = {
                 for module in ("cyltabbar", "cylutils", "cylbadge", "cylanimateditem") for kind in ("kt", "java")],
 }
 PLATFORMS = ("react-native", "flutter", "miniprogram")
+# [EN] Scroll mode keys: iOS has no scroll mode, and Android and the Mini Program gain it in separate pull requests.
+# [CN] 滚动模式的键：iOS 没有滚动模式，Android 与小程序在各自的 PR 中加入。
+SCROLL_KEYS = {"CYLTabBarControllerScrollMode", "CYLTabBarControllerItemSpaceInScrollMode"}
 # name: the text that declares it in React Native, Flutter and the Mini Program
 FEATURES = {
     "keepsItemsSymmetric": ("keepsItemsSymmetric?: boolean", "final bool? keepsItemsSymmetric;", "keepsItemsSymmetric"),
@@ -65,7 +68,7 @@ sources = {platform: source(globs) for platform, globs in WRAPPERS.items()}
 for native, globs in NATIVE.items():
     known = keys(source(globs))
     for platform in PLATFORMS:
-        failures += ['%s: the key "%s" is read by no %s source' % (platform, key, native) for key in sorted(keys(sources[platform]) - known)]
+        failures += ['%s: the key "%s" is read by no %s source' % (platform, key, native) for key in sorted(keys(sources[platform]) - known - SCROLL_KEYS)]
 for name, texts in FEATURES.items():
     for platform, text in zip(PLATFORMS, texts):
         if text is not None and text not in sources[platform]:

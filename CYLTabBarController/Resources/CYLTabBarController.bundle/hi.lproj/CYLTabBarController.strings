@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "कमज़ोर संदर्भ: जीवित रहते मिला %@, रिलीज़ के बाद nil %@। %@ से चुने गए टैब बटन तक: %@";
 "点击声 + 触感反馈" = "क्लिक + हैप्टिक";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "बाउंस + तारों की आतिशबाज़ी (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "cyl_switchToAdjacentTabWithStep:-1 / 1 कॉल करने के लिए दाईं ओर के तीरों पर टैप करें। स्वाइप की तरह, यह PlusButton को छोड़ता है और लॉगिन जाँचता है। पिछला परिणाम: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "cyl_switchToAdjacentTabWithStep:-1 / 1 कॉल करने के लिए दाईं ओर के तीरों पर टैप करें। स्वाइप की तरह, यह पेज वाले PlusButton पर रुकता है और लॉगिन जाँचता है। पिछला परिणाम: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "बदलने के लिए टैप करें, फिर सुनने के लिए कोई भी टैब या PlusButton टैप करें। हैप्टिक केवल असली डिवाइस पर कंपन करता है। अभी: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "चलाने के लिए टैप करें: ऑब्जेक्ट रिलीज़ होने पर cyl_setWeakAssociatedObject:forKey: nil लौटाता है; cyl_nearestControlBelowView: चुने गए टैब के आइकन से उसका बटन ढूँढता है।";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "बदलने के लिए टैप करें। cyl_tabBarItemLongPressDuration: %@ से., cyl_tabButtonLongPressMinimumDuration: %@ से., cyl_tabBarItemDoubleTapInterval: %@ से.";

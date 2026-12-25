@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Referensi lemah: didapat saat hidup %@, nil setelah dilepas %@. Dari %@ ke tombol tab terpilih: %@";
 "点击声 + 触感反馈" = "Klik + haptik";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Pantul + kembang api bintang (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Ketuk panah di kanan untuk memanggil cyl_switchToAdjacentTabWithStep:-1 / 1. Seperti geser, melewati PlusButton dan memeriksa login. Hasil terakhir: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Ketuk panah di kanan untuk memanggil cyl_switchToAdjacentTabWithStep:-1 / 1. Seperti geser, berhenti di PlusButton yang memiliki halaman dan memeriksa login. Hasil terakhir: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Ketuk untuk beralih, lalu ketuk tab mana pun atau PlusButton untuk mendengarnya. Haptik hanya bergetar di perangkat asli. Sekarang: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Ketuk untuk menjalankan: cyl_setWeakAssociatedObject:forKey: mengembalikan nil setelah objek dilepas; cyl_nearestControlBelowView: menemukan tombol tab terpilih dari ikonnya.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Ketuk untuk beralih. cyl_tabBarItemLongPressDuration: %@ dtk, cyl_tabButtonLongPressMinimumDuration: %@ dtk, cyl_tabBarItemDoubleTapInterval: %@ dtk";

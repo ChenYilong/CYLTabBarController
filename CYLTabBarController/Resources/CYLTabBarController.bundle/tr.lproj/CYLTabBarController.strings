@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Zayıf başvuru: canlıyken alındı %@, bırakıldıktan sonra nil %@. %@ öğesinden seçili sekme düğmesine: %@";
 "点击声 + 触感反馈" = "Tık + dokunsal";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Zıplama + yıldız havai fişeği (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "cyl_switchToAdjacentTabWithStep:-1 / 1 çağırmak için sağdaki oklara dokunun. Kaydırma gibi PlusButton'ı atlar ve oturumu denetler. Son sonuç: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "cyl_switchToAdjacentTabWithStep:-1 / 1 çağırmak için sağdaki oklara dokunun. Kaydırma gibi sayfası olan bir PlusButton'da durur ve oturumu denetler. Son sonuç: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Değiştirmek için dokunun, ardından duymak için herhangi bir sekmeye veya PlusButton'a dokunun. Dokunsal titreşim yalnızca gerçek cihazda olur. Şu an: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Çalıştırmak için dokunun: cyl_setWeakAssociatedObject:forKey: nesne bırakılınca nil döndürür; cyl_nearestControlBelowView: seçili sekmenin simgesinden düğmesini bulur.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Değiştirmek için dokunun. cyl_tabBarItemLongPressDuration: %@ sn, cyl_tabButtonLongPressMinimumDuration: %@ sn, cyl_tabBarItemDoubleTapInterval: %@ sn";

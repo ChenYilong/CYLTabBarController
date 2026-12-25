@@ -263,7 +263,7 @@ module.exports = {
      "id": "adjacentTab",
      "icon": "arrow_left_arrow_right",
      "title": "Previous / next tab (issue #535)",
-     "subtitle": "Tap the arrows on the right to call cyl_switchToAdjacentTabWithStep:-1 / 1. Like a swipe, it skips the PlusButton and checks login. Last result: {adjacent}",
+     "subtitle": "Tap the arrows on the right to call cyl_switchToAdjacentTabWithStep:-1 / 1. Like a swipe, it stops at a PlusButton that has a page and checks login. Last result: {adjacent}",
      "accessory": "arrows"
     },
     {
@@ -959,7 +959,7 @@ module.exports = {
    "Tab pages, selection and login": "Tab 页面、选中与登录",
    "Tab tap animation (issue #535)": "Tab 点击动画（issue #535）",
    "Tab tap sound and haptics (issue #535)": "Tab 点击声音与触感反馈（issue #535）",
-   "Tap the arrows on the right to call cyl_switchToAdjacentTabWithStep:-1 / 1. Like a swipe, it skips the PlusButton and checks login. Last result: {adjacent}": "点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：{adjacent}",
+   "Tap the arrows on the right to call cyl_switchToAdjacentTabWithStep:-1 / 1. Like a swipe, it stops at a PlusButton that has a page and checks login. Last result: {adjacent}": "点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同，会停在带页面的 PlusButton 上并检查登录。上次返回：{adjacent}",
    "Tap to change the language": "点击切换语言",
    "Tap to change the scroll behavior. Now: {scrollBehavior}. Liquid Glass (iOS 26+): the system minimizes the TabBar; FlatDesign and the classic style (iOS 25 and earlier, iOS 26 UI compatibility mode): the TabBar hides.": "点击切换滚动行为。当前：{scrollBehavior}。液态玻璃（iOS 26+）由系统缩小 TabBar；扁平样式与经典样式（iOS 25 及以前、iOS 26 UI 兼容模式）隐藏 TabBar。",
    "Tap to open a system UITabBarController: tap a tab or drag the page left or right, and the page slides with your finger.": "点击打开一个系统 UITabBarController：点击 Tab 或在页面上左右拖动，页面跟随手指滑动切换。",
@@ -1080,7 +1080,7 @@ module.exports = {
    "Tab pages, selection and login": "Tab 頁面、選取與登入",
    "Tab tap animation (issue #535)": "Tab 點擊動畫（issue #535）",
    "Tab tap sound and haptics (issue #535)": "Tab 點擊聲音與觸覺回饋（issue #535）",
-   "Tap the arrows on the right to call cyl_switchToAdjacentTabWithStep:-1 / 1. Like a swipe, it skips the PlusButton and checks login. Last result: {adjacent}": "點擊右側箭頭呼叫 cyl_switchToAdjacentTabWithStep:-1 / 1，與滑動相同會跳過 PlusButton 並檢查登入。上次回傳：{adjacent}",
+   "Tap the arrows on the right to call cyl_switchToAdjacentTabWithStep:-1 / 1. Like a swipe, it stops at a PlusButton that has a page and checks login. Last result: {adjacent}": "點擊右側箭頭呼叫 cyl_switchToAdjacentTabWithStep:-1 / 1，與滑動相同，會停在帶頁面的 PlusButton 上並檢查登入。上次回傳：{adjacent}",
    "Tap to change the language": "點擊切換語言",
    "Tap to change the scroll behavior. Now: {scrollBehavior}. Liquid Glass (iOS 26+): the system minimizes the TabBar; FlatDesign and the classic style (iOS 25 and earlier, iOS 26 UI compatibility mode): the TabBar hides.": "點擊切換捲動行為。目前：{scrollBehavior}。液態玻璃（iOS 26+）由系統縮小 TabBar；扁平樣式與經典樣式（iOS 25 及以前、iOS 26 UI 相容模式）隱藏 TabBar。",
    "Tap to open a system UITabBarController: tap a tab or drag the page left or right, and the page slides with your finger.": "點擊打開一個系統 UITabBarController：點擊 Tab 或在頁面上左右拖動，頁面跟隨手指滑動切換。",

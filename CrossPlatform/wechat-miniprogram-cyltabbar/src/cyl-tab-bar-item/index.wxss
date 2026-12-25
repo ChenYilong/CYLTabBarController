@@ -16,6 +16,8 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
+  /* [EN] Half of the item space of a scrollable bar on each side; 0 anywhere else. [CN] 可滚动 TabBar 的 Item 间距，两侧各一半；其他情况为 0。 */
+  padding: 0 var(--cyl-space-half, 0px);
 }
 
 .cyl-item-icon-box {
@@ -46,6 +48,10 @@
 .cyl-item-title {
   max-width: 100%;
   margin-top: 2px;
+  /* [EN] Room below the 12 px line for the tails of g, p and y, which `overflow: hidden` would cut; the negative margin gives
+     the room back, so nothing moves. [CN] 在 12 px 行高下方为 g、p、y 的下部留出空间（否则会被 `overflow: hidden` 截掉）；负外边距抵消该空间，因此任何元素都不移位。 */
+  margin-bottom: -2px;
+  padding-bottom: 2px;
   overflow: hidden;
   font-size: 10px;
   line-height: 12px;

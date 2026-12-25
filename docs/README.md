@@ -92,6 +92,7 @@
 | [Tab 的无障碍与 UI 测试](Tab-Accessibility.md) | [Tab Accessibility and UI Tests](Tab-Accessibility.md) |
 | [TabBar 图库](Tab-Bar-Gallery.md) | [Tab Bar Gallery](Tab-Bar-Gallery.md) |
 | [Tab 图标动画共用子库：CYLTabBarItemAnimation（面向协议，可扩展任意动画库）](Tab-Bar-Item-Animation.md) | [The shared tab icon animation subspec: CYLTabBarItemAnimation (protocol-oriented, open to any library)](Tab-Bar-Item-Animation.md) |
+| [Tab bar: tabs that scroll sideways, and swiping to another tab](Tab-Bar-Scroll.md) | [Tab bar: tabs that scroll sideways, and swiping to another tab](Tab-Bar-Scroll.md) |
 | [Tab card: the long-press popup](Tab-Card.md) | [Tab card: the long-press popup](Tab-Card.md) |
 | [自定义 Tab 点击操作](Tab-Custom-Action.md) | [Custom Tab Actions](Tab-Custom-Action.md) |
 | [Tab 动画接入指南：Lottie、PAG、Rive](Tab-Icon-Animation-Quick-Start.md) | [Tab icon animation quick start: Lottie, PAG and Rive](Tab-Icon-Animation-Quick-Start.md) |
@@ -219,6 +220,9 @@ docs/
 ├── Tab-Accessibility.md
 ├── Tab-Bar-Gallery.md
 ├── Tab-Bar-Item-Animation.md
+├── Tab-Bar-Scroll-Cases.check.js
+├── Tab-Bar-Scroll-Cases.json
+├── Tab-Bar-Scroll.md
 ├── Tab-Card.md
 ├── Tab-Custom-Action.md
 ├── Tab-Icon-Animation-Quick-Start.md
