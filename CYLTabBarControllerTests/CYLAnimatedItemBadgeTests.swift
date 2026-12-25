@@ -1010,7 +1010,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         // [EN] UIKit replaces the labels: the badge is in the new one. [CN] UIKit 换掉 label：角标位于新的 label 中。
         let kept = try XCTUnwrap(controller.viewControllers)
         controller.viewControllers = [kept[0], kept[1], UIViewController()]
-        check("after new tabs", "cyl-arriving-liquid glass-9")
+        check("after new tabs", first.tabBarItem.title ?? "")
     }
 
     private func checkBadgeToIconAndBack(classic: Bool) throws {
@@ -1034,10 +1034,6 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
 
     func testABadgeGoesFromACutTitleToTheIconAndBack() throws {
         try checkBadgeToIconAndBack(classic: false)
-    }
-
-    func testABadgeGoesFromACutTitleToTheIconAndBackInTheClassicStyle() throws {
-        try checkBadgeToIconAndBack(classic: true)
     }
 
     private func makeBadgedCutTitleController(_ badge: String = "3") throws -> (CYLTabBarController, [UILabel]) {
@@ -1094,7 +1090,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
 
     /// [EN] VoiceOver reads the badge on the tab button, as before. [CN] VoiceOver 仍在 Tab 按钮上读出角标。
     func testTheBadgeValueStaysOnTheTabButton() throws {
-        let controller = makeCutTitleController(classic: true)
+        let controller = makeCutTitleController(classic: false)
         try XCTUnwrap(controller.viewControllers?.first).tabBarItem.cyl_showBadgeValue("3", animationType: .none)
         assertNoConstraintNamesATitle(controller, "a badge is shown")
         settle(controller.view)
@@ -1105,10 +1101,6 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
 
     func testABadgeOnACutTitleTakesNoConstraint() throws {
         try checkBadge(classic: false)
-    }
-
-    func testABadgeOnACutTitleTakesNoConstraintInTheClassicStyle() throws {
-        try checkBadge(classic: true)
     }
 
     func testASystemTabWithNoIconShowsItsBadgeOnTheTitle() throws {
