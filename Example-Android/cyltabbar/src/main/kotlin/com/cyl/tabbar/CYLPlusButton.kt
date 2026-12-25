@@ -478,6 +478,20 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
             CYLTabBarController.cyl_tabBarControllerForContext(key)?.tabBar?.cyl_reloadTabButtons()
         }
 
+        // [EN] The button of a destroyed controller: the one `bar` holds, and one made with `activity` that no bar holds. Kept, it would keep
+        //      that activity alive and give the next one a button with its context and its skin's title and images.
+        // [CN] 已销毁控制器的按钮：`bar` 持有的，以及用 `activity` 创建且没有 TabBar 持有的。若保留，它会让该 Activity 无法回收，并把带着
+        //      旧 context、旧皮肤标题与图片的按钮交给下一个 Activity。
+        internal fun cyl_releaseButtons(activity: Context, bar: ViewGroup) = synchronized(providers) {
+            buttons.values.removeAll { it.parent === bar || (it.parent == null && activityOf(it.context) === activity) }
+        }
+
+        private fun activityOf(context: Context?): Context? {
+            var at = context
+            while (at is android.content.ContextWrapper && at !is android.app.Activity) at = at.baseContext
+            return at
+        }
+
         // [EN] Takes back what a host view registered under its default context. No reload: its controller goes with it.
         // [CN] 撤销宿主视图在默认 context 下的注册。不重新加载：其控制器随之移除。
         internal fun removeRegistration(context: String) = synchronized(providers) {

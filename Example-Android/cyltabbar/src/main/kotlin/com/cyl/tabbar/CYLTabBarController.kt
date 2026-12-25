@@ -543,6 +543,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
                     cyl_themeManager.removeListener(themeListener)
                     liveFragmentTags.remove(fragmentTag)
                     cylLifecycleCallbacks.runDealloc()
+                    CYLPlusButton.cyl_releaseButtons(activity, tabBar)
                 }
                 else -> Unit
             }
