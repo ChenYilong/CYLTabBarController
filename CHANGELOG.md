@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: crash after replacing more than five tabs / 替换超过五个 Tab 后崩溃
+
+- [EN] iOS: a replaced page that was under "More" kept the tab bar controller as its parent. If that page lived longer than the controller, releasing it could crash. A plain `UITabBarController` leaves the parent too; the released 1.101.2 did not.
+- [CN] iOS：被替换掉、原先收在「More」下的页面仍以 TabBarController 为父控制器。如果该页面比控制器活得久，释放它时可能崩溃。原生 `UITabBarController` 同样保留该父控制器；已发布的 1.101.2 没有这个问题。
+
 ### Fixed: classic look, a badge on a kept tab after new tabs / 经典样式：新 Tab 之后保留 Tab 上的角标
 
 - [EN] iOS, classic style: tabs are now replaced by UIKit, which can keep a tab's button and rebuild the views in it. The badge of a kept tab with an icon stays; a badge the app shows or clears right after the change is not overwritten by the old value.
