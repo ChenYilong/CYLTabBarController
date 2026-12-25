@@ -256,6 +256,13 @@ extension UITabBarItem {
         guard CYLTabBarItemBadgeSupport.isCoreAvailable, !CYLUtils.isLiquidGlassActive(), let button = cyl_tabButton,
               let host = cylViewShowingBadge(in: button) else { return }
         objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost, host, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        // [EN] UIKit may rebuild the button's views without laying the tab bar out again: lay it out and move then.
+        // [CN] UIKit 重建按钮内视图后 TabBar 可能不再布局：在下一轮主动布局并移动角标。
+        DispatchQueue.main.async { [weak self] in
+            self?.cyl_tabButton?.superview?.layoutIfNeeded()
+            self?.cyl_tabButton?.layoutIfNeeded()
+            self?.cylMoveBadgeToCurrentTabButtonIfNeeded()
+        }
     }
 
     private func cylMoveBadgeToCurrentTabButton(retries: Int) {
@@ -269,7 +276,7 @@ extension UITabBarItem {
         // [EN] The same button with rebuilt views: the remembered host's badge is no longer on it.
         // [CN] 按钮相同但其中视图已重建：记录的宿主的角标已不在按钮上。
         if oldHost == nil, let kept = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost) as? UIView,
-           kept.cyl_isShowBadge(), kept.cyl_badge?.isDescendant(of: currentButton) == false {
+           kept.cyl_isShowBadge(), !kept.isDescendant(of: currentButton) || kept.cyl_badge?.isDescendant(of: currentButton) == false {
             oldHost = kept
         }
         // [EN] A badge the app showed on the current button after the tabs changed wins over the old one.
