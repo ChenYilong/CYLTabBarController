@@ -273,10 +273,12 @@ extension UITabBarItem {
         // [CN] 每次调用都记录按钮：通过视图控制器或按钮显示的角标不经过 item。
         let oldButton = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton) as? UIControl
         var oldHost = oldButton.flatMap { $0 === currentButton ? nil : cylViewShowingBadge(in: $0) }
-        // [EN] The same button with rebuilt views: the remembered host's badge is no longer on it.
-        // [CN] 按钮相同但其中视图已重建：记录的宿主的角标已不在按钮上。
+        // [EN] The same button with rebuilt views: the remembered host's badge is no longer on it. `isHidden`, not
+        //      `cyl_isShowBadge`: a removed view counts as not shown there, and a cleared badge is hidden.
+        // [CN] 按钮相同但其中视图已重建：记录的宿主的角标已不在按钮上。用 `isHidden` 判断而不是 `cyl_isShowBadge`：后者把已移除的
+        //      视图视为未显示；被清除的角标则是隐藏的。
         if oldHost == nil, let kept = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost) as? UIView,
-           kept.cyl_isShowBadge(), !kept.isDescendant(of: currentButton) || kept.cyl_badge?.isDescendant(of: currentButton) == false {
+           kept.cyl_badge?.isHidden == false, !kept.isDescendant(of: currentButton) || kept.cyl_badge?.isDescendant(of: currentButton) == false {
             oldHost = kept
         }
         // [EN] A badge the app showed on the current button after the tabs changed wins over the old one.
