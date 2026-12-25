@@ -106,7 +106,7 @@
 | 中文 | English |
 |:---|:---|
 | 来源：[#551](https://github.com/ChenYilong/CYLTabBarController/issues/551) | Source: [#551](https://github.com/ChenYilong/CYLTabBarController/issues/551) |
-| 1.100.0 到 1.101.2：视图控制器不超过 5 个时，重新赋值后 TabBar 为空，请升级。下一个版本起无需再次调用，原选中页面保持显示（iOS 15、16、18 未运行）。只替换一个 Tab 请用 `-replaceViewControllerAtIndex:withViewController:attributes:`。 | 1.100.0 to 1.101.2: with five view controllers or fewer the tab bar is empty after assigning again, so update. From the next release no second call is needed and the selected page stays shown (iOS 15, 16 and 18 were not run). To replace one tab use `-replaceViewControllerAtIndex:withViewController:attributes:`. |
+| 1.100.0 到 1.101.2：视图控制器不超过 5 个时，重新赋值后 TabBar 为空；超过 5 个时（6、8 个 Tab，iOS 26.5）重新赋值或 reload 后页面空白。请升级。下一个版本起无需再次调用，原选中页面保持显示（iOS 15、16、18 未运行）。在页面的 `viewDidLoad` 或 `viewWillAppear` 中、UIKit 仍在接收上一次赋值时再赋值会被忽略，请用 `DispatchQueue.main.async` 稍后赋值。只替换一个 Tab 请用 `-replaceViewControllerAtIndex:withViewController:attributes:`。 | 1.100.0 to 1.101.2: with five view controllers or fewer the tab bar is empty after assigning again; with more than five (6 and 8 tabs, iOS 26.5) the page is blank after assigning again or a reload. Update. From the next release no second call is needed and the selected page stays shown (iOS 15, 16 and 18 were not run). An assignment made from a page's `viewDidLoad` or `viewWillAppear` while UIKit still takes the earlier one is ignored: assign later, with `DispatchQueue.main.async`. To replace one tab use `-replaceViewControllerAtIndex:withViewController:attributes:`. |
 
 ### [CN]收到内存警告时，能否移除非当前 Tab 的页面，切换时再加载？
 ### [EN]On a memory warning, can the pages of other tabs be removed and loaded again when selected?
