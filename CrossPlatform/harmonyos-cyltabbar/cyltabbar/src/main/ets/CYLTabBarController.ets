@@ -1,4 +1,4 @@
-import { CYLTabBarStyleType, cyl_tabBarStyleModifier, CYLFlatDesignDarkBackgroundColor } from './CYLFlatDesignTabBar';
+import { CYLTabBarStyleType, cyl_tabBarStyleModifier, CYLFlatDesignDarkBackgroundColor, CYLTransparentBarModifier } from './CYLFlatDesignTabBar';
 import { CYLTabBarDefaultHeight } from './CYLConstants';
 import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassContainerModifier, CYLLiquidGlassCapsuleEdge } from './CYLLiquidGlass';
 import { curves, window } from '@kit.ArkUI';
@@ -20,11 +20,12 @@ import { CYLAnimatedItemLottie } from 'cyl-animated-item-lottie';
 import { LifecycleController } from 'cyl-utils';
 import { CYLLocalizedString, cyl_textOf } from './CYLLocalization';
 import { cylTabSlotWidths } from './CYLTabSlotWidths';
-import { cylGlassReleaseSlot } from './CYLGlassLensGeometry';
+import { cylGlassBallContent, cylGlassBallShift, cylGlassFingerSlot, cylGlassReleaseSlot, cylGlassSlotBox, cylIsRtlRow, cylSlotWidthAt } from './CYLGlassLensGeometry';
 import { cylGlassReleaseTab } from './CYLGlassRelease';
 import { cylKeyboardRestores } from './CYLKeyboardRestore';
 import { cylSwipeFrom } from './CYLSwipeNeighbor';
 import { CYLTouchOnce } from './CYLTouchOnce';
+import { i18n } from '@kit.LocalizationKit';
 import { CYLTabButtonAnimation, CYLTabButtonProperty, CYLTabButtonView, CYLTabButtonViewImpl } from './CYLTabButtonAnimation';
 
 import { vibrator } from '@kit.SensorServiceKit';
@@ -685,6 +686,20 @@ export struct CYLTabBarController {
   @State private glassLensPosition: number = -1;
   @State private glassLensStretch: number = 1;
   @State private glassLensLift: number = 0;
+  /**
+   * [EN] The slot row runs right to left. Starts from the app's language, then follows what ArkUI laid out (`cylMeasureLayoutDirection`).
+   *      A bar forced by `direction` is handled only if ArkUI mirrors its slots; that is not verified on the emulator (a `direction` on a
+   *      parent did not mirror the test bar). The lens, the drag and the minimized ball use it.
+   * [CN] 槽位行按从右到左排列。初值取应用语言，之后以 ArkUI 实际排列为准（`cylMeasureLayoutDirection`）。被 `direction` 强制方向的 TabBar
+   *      只有在 ArkUI 镜像其槽位时才会被处理；尚未在模拟器上验证（父组件的 `direction` 没有镜像测试用 TabBar）。镜片、拖动与缩小的球都使用它。
+   */
+  @State private glassRtl: boolean = cylLanguageIsRtl();
+  /** [EN] The global x and width of each slot's last layout, by tab index (-1: plus button). [CN] 各槽位最近一次布局的全局 x 与宽度，按 Tab 序号（-1 为加号按钮）。 */
+  private cylSlotAreas: Map<number, number[]> = new Map<number, number[]>();
+  /** [EN] A direction measure is scheduled. [CN] 已安排一次方向测量。 */
+  private cylMeasurePending: boolean = false;
+  /** [EN] The time (ms) the running Liquid Glass morph ends, plus a margin; 0 when none ran. [CN] 正在进行的液态玻璃形变的结束时间（毫秒）加余量；没有形变时为 0。 */
+  private cylMorphUntil: number = 0;
   private glassDragging: boolean = false;
   /** [EN] A finger is down on the capsule; pan updates after it lifts are ignored. [CN] 手指按在胶囊上；抬起后的拖动更新被忽略。 */
   private glassTouchActive: boolean = false;
@@ -728,9 +743,9 @@ export struct CYLTabBarController {
   /**
    * [EN] Issue list #63, #64: the bar's content is not drawn, takes no touches and is not in the accessibility tree; its place in the layout stays.
    *      It is on a node between the container and the row: a visibility change of the container runs its slide, and a change on the row writes the row's
-   *      attributes again, which takes the fill from the Liquid Glass capsule.
+   *      attributes again.
    * [CN] 问题清单 #63、#64：TabBar 的内容不绘制、不接收触摸，也不在无障碍树中；布局中的位置保留。它作用于容器与 Row 之间的节点：容器的可见性变化会触发其滑动动画，
-   *      而 Row 上的变化会重新写入 Row 的属性，使液态玻璃胶囊失去填充色。
+   *      而 Row 上的变化会重新写入 Row 的属性。
    */
   @State private cylKeyboardHidesTabBar: boolean = false;
   /** [EN] KeyboardAvoidMode.OFFSET and OFFSET_WITH_CARET: the keyboard moves the whole page up instead of resizing it. [CN] KeyboardAvoidMode.OFFSET 与 OFFSET_WITH_CARET：键盘把整个页面上移，而不是缩小页面。 */
@@ -1083,9 +1098,69 @@ export struct CYLTabBarController {
     if (this.glassCollapsed === collapsed) {
       return;
     }
+    this.cylMorphUntil = Date.now() + CYLLiquidGlassTokens.MORPH_DURATION + 50;
     this.getUIContext().animateTo({ duration: CYLLiquidGlassTokens.MORPH_DURATION, curve: Curve.EaseInOut }, () => {
       this.glassCollapsed = collapsed;
     });
+  }
+
+  /**
+   * [EN] Each slot reports where it was laid out (its own `onAreaChange`): the global x and width, by tab index (-1 for the plus button).
+   *      A node of another bar with the same id can not be mixed up with these, as it can with a page-wide lookup by id. A change of
+   *      direction moves every slot, so it arrives here.
+   * [CN] 每个槽位通过自己的 `onAreaChange` 报告布局位置：全局 x 与宽度，按 Tab 序号保存（加号按钮为 -1）。与按 id 在整个页面查找不同，
+   *      不会与其他 TabBar 中同 id 的节点混淆。排列方向改变会移动所有槽位，因此会到达这里。
+   */
+  private cylRecordSlotArea(tabIndex: number, area: Area): void {
+    this.cylSlotAreas.set(tabIndex, [Number(area.globalPosition.x), Number(area.width)]);
+    this.cylScheduleDirectionMeasure();
+  }
+
+  /**
+   * [EN] Asks for one measure of the layout direction on the next tick, however many layout callbacks arrive before it (every frame of
+   *      the morph, every slot). Nothing is scheduled outside Liquid Glass; while a morph runs the measure waits for it to end.
+   * [CN] 请求在下一个时刻测量一次排列方向，无论之前收到多少布局回调（形变的每一帧、每个槽位）。非液态玻璃样式不安排；形变进行时等其结束。
+   */
+  private cylScheduleDirectionMeasure(): void {
+    if (this.tabBarStyleType !== CYLTabBarStyleType.LiquidGlass || this.cylMeasurePending) {
+      return;
+    }
+    this.cylMeasurePending = true;
+    setTimeout(() => {
+      this.cylMeasurePending = false;
+      this.cylMeasureLayoutDirection();
+    }, Math.max(0, this.cylMorphUntil - Date.now()));
+  }
+
+  /**
+   * [EN] Reads the layout direction from what ArkUI drew: the first slot is right of the last slot in a right to left row (CYLGlassLensGeometry
+   *      `cylIsRtlRow`). Nothing changes with fewer than two slots, minimized, during the expand morph (the selected slot is still
+   *      translating) or when a slot is not laid out.
+   * [CN] 从 ArkUI 实际绘制的结果读取排列方向：从右到左的行中第一个槽位在最后一个槽位的右边（CYLGlassLensGeometry 的 `cylIsRtlRow`）。
+   *      少于两个槽位、已缩小、展开形变期间（选中槽位仍在平移）或槽位尚未布局时不改变。
+   */
+  private cylMeasureLayoutDirection(): void {
+    if (this.tabBarStyleType !== CYLTabBarStyleType.LiquidGlass || this.glassCollapsed) {
+      return;
+    }
+    if (Date.now() < this.cylMorphUntil) {
+      // [EN] A morph started after this timer was set: ask again, the delay is the rest of the morph. [CN] 此定时器之后又开始了形变：重新安排，延迟为形变的剩余时间。
+      this.cylScheduleDirectionMeasure();
+      return;
+    }
+    const slots: CYLSlot[] = this.cylSlots();
+    if (slots.length < 2) {
+      return;
+    }
+    const first = this.cylSlotAreas.get(slots[0].tabIndex);
+    const last = this.cylSlotAreas.get(slots[slots.length - 1].tabIndex);
+    if (first === undefined || last === undefined) {
+      return;
+    }
+    const rtl = cylIsRtlRow(first[0], first[1], last[0], last[1]);
+    if (rtl !== undefined && rtl !== this.glassRtl) {
+      this.glassRtl = rtl;
+    }
   }
 
   /** [EN] The slot position of the selected tab or plus button. [CN] 选中 Tab 或加号按钮的槽位序号。 */
@@ -1137,19 +1212,13 @@ export struct CYLTabBarController {
     });
   }
 
-  /** [EN] The slot under a finger at x (vp, inside the capsule). [CN] 胶囊内 x 处（vp）手指下的槽位。 */
+  /**
+   * [EN] The slot under a finger at x (vp, physical, inside the capsule): in a right to left bar the point is mirrored first
+   *      (CYLGlassLensGeometry.ts), so the slot is the one drawn under the finger in both directions.
+   * [CN] 胶囊内 x 处（vp，物理坐标）手指下的槽位：从右到左的 TabBar 先镜像该点（CYLGlassLensGeometry.ts），因此两个方向下都是手指下所画的槽位。
+   */
   private cylGlassSlotAt(x: number): number {
-    const widths = this.cylSlotWidths();
-    const inRow = x - this.itemEdgeInsets.left;
-    let center = (widths[0] ?? 0) / 2;
-    for (let i = 0; i + 1 < widths.length; i++) {
-      const next = center + (widths[i] + widths[i + 1]) / 2;
-      if (inRow < next) {
-        return Math.max(0, i + (inRow - center) / Math.max(1, next - center));
-      }
-      center = next;
-    }
-    return Math.max(0, widths.length - 1);
+    return cylGlassFingerSlot(this.cylSlotWidths(), x, this.itemEdgeInsets.left, this.glassRtl);
   }
 
   /** [EN] The lens follows the finger, lifted, then snaps to the slot it ends on and selects it (iOS 26 drag). [CN] 镜片抬起并跟随手指，松手后吸附到所在槽位并选中（iOS 26 拖动）。 */
@@ -1205,7 +1274,8 @@ export struct CYLTabBarController {
           y: (2 - this.glassLensStretch) * (1 + 0.18 * this.glassLensLift),
         })
         .position({
-          x: this.itemEdgeInsets.left + this.cylSlotLeftAt(this.glassLensPosition) - 4,
+          // [EN] The slot's physical left: mirrored in a right to left bar, so the lens is on the slot the row draws. [CN] 槽位的物理左边缘：从右到左的 TabBar 中经过镜像，镜片因此位于行所绘制的槽位上。
+          x: this.itemEdgeInsets.left + cylGlassSlotBox(this.cylSlotWidths(), this.glassLensPosition, this.glassRtl).left - 4,
           y: 4,
         })
         .id('cyl-glass-lens')
@@ -1314,23 +1384,7 @@ export struct CYLTabBarController {
 
   /** [EN] The width at a slot position; between two slots (a dragged lens) in proportion. [CN] 槽位位置处的宽度；两槽位之间按比例插值。 */
   private cylSlotWidthAt(position: number): number {
-    const widths = this.cylSlotWidths();
-    const at = Math.max(0, Math.min(widths.length - 1, position));
-    const low = Math.floor(at);
-    const high = Math.min(widths.length - 1, low + 1);
-    return (widths[low] ?? 0) + ((widths[high] ?? 0) - (widths[low] ?? 0)) * (at - low);
-  }
-
-  /** [EN] The left edge of a slot position, from the row's start. [CN] 槽位位置相对行起点的左边缘。 */
-  private cylSlotLeftAt(position: number): number {
-    const widths = this.cylSlotWidths();
-    const at = Math.max(0, Math.min(widths.length - 1, position));
-    const low = Math.floor(at);
-    let left = 0;
-    for (let i = 0; i < low; i++) {
-      left += widths[i];
-    }
-    return left + (widths[low] ?? 0) * (at - low);
+    return cylSlotWidthAt(this.cylSlotWidths(), position);
   }
 
   /** [EN] A slot's fixed width once the bar is measured; before that the slots share the row equally. [CN] TabBar 测量后槽位的固定宽度；此前各槽位等分。 */
@@ -1343,22 +1397,41 @@ export struct CYLTabBarController {
     return { minWidth: width, maxWidth: width };
   }
 
+  /** [EN] Whether this is the slot the minimized ball holds. [CN] 是否为缩小后的球所容纳的槽位。 */
+  private cylInBall(slotTabIndex: number): boolean {
+    return this.cylGlassMinimized() && slotTabIndex === this.selectedIndex;
+  }
+
   /**
-   * [EN] Minimized: the selected slot moves from its place to the capsule's center (the row stays centered on the capsule),
-   *      and down by half a title line once the title has faded. [CN] 缩小后：选中槽位从原位平移到胶囊中心，标题淡出后再下移半个标题行高。
+   * [EN] The top edge, in its slot, of an icon, a cover or the plus button's image of `height` vp: `top` in the bar, and in the middle of the ball while minimized (CYLGlassLensGeometry `cylGlassBallContent`).
+   * [CN] 高 `height` vp 的图标、封面图或加号按钮图片在其槽位中的上边缘：在 TabBar 中为 `top`，缩小时位于球的中央（CYLGlassLensGeometry 的 `cylGlassBallContent`）。
+   */
+  private cylContentTop(slotTabIndex: number, height: number, top: number): number {
+    return this.cylInBall(slotTabIndex)
+      ? cylGlassBallContent(height, CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED, CYLLiquidGlassTokens.COLLAPSED_CONTENT_HEIGHT).top : top;
+  }
+
+  /** [EN] The scale of the same content, around its middle: 1 in the bar. [CN] 同一内容以其中点为中心的缩放：在 TabBar 中为 1。 */
+  private cylContentScale(slotTabIndex: number, height: number): ScaleOptions {
+    const scale = this.cylInBall(slotTabIndex)
+      ? cylGlassBallContent(height, CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED, CYLLiquidGlassTokens.COLLAPSED_CONTENT_HEIGHT).scale : 1;
+    return { x: scale, y: scale, centerX: '50%', centerY: height / 2 };
+  }
+
+  /**
+   * [EN] Minimized: the selected slot moves sideways from its place onto the ball, so a screen reader finds it there. What it shows moves up or down in the slot (`cylContentTop`).
+   * [CN] 缩小后：选中槽位从原位横向平移到球上，读屏因此能在那里找到它。其内容在槽位内上下移动（`cylContentTop`）。
    */
   private cylGlassSlotTranslate(slotTabIndex: number): TranslateOptions {
-    if (!this.cylGlassMinimized() || slotTabIndex !== this.selectedIndex) {
+    if (!this.cylInBall(slotTabIndex)) {
       return { x: 0, y: 0 };
     }
     const position = this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === slotTabIndex);
-    let total = 0;
-    this.cylSlotWidths().forEach((width: number) => {
-      total += width;
-    });
+    // [EN] The slots start after the row's leading padding. [CN] 槽位从 Row 的起始内边距之后开始。
+    const start = this.glassRtl ? this.itemEdgeInsets.right : this.itemEdgeInsets.left;
     return {
-      x: total / 2 - this.cylSlotLeftAt(position) - this.cylSlotWidthAt(position) / 2,
-      y: CYLLiquidGlassTokens.COLLAPSED_ICON_DY,
+      x: cylGlassBallShift(this.cylSlotWidths(), position, CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED / 2 - start, this.glassRtl),
+      y: 0,
     };
   }
 
@@ -2334,7 +2407,8 @@ export struct CYLTabBarController {
         Image(this.cylCoverImage(index))
           .draggable(false)
           .height(this.tabBarHeight - 4)
-          .margin({ top: 2 })
+          .margin({ top: this.cylContentTop(index, this.tabBarHeight - 4, 2) })
+          .scale(this.cylContentScale(index, this.tabBarHeight - 4))
           .objectFit(ImageFit.Contain)
           .id(`cyl-cover-${this.cylIdentifier(index)}`)
       } else {
@@ -2408,16 +2482,21 @@ export struct CYLTabBarController {
         CYLBadgeView({ badge: this.badges[index], anchorWidth: this.cylIconHeight(index) })
           .scale({ x: this.tapBadgeScale[index] ?? 1, y: this.tapBadgeScale[index] ?? 1 })
       }
-      // [EN] No fixed width: the badge is measured with the free width, so text badges grow with their text (issue list
-      //      #1). The icon sits right above the title, whose top is at tabBarHeight - 17 like the plus title (#2).
-      // [CN] 不固定宽度：角标按剩余宽度测量，文字角标随文字变宽（问题 #1）。图标紧贴标题上方，标题顶部与加号标题同在 tabBarHeight - 17（#2）。
+      // [EN] No fixed width in the bar: the badge is measured with the free width, so text badges grow with their text (issue list
+      //      #1). In the ball the width of the icon: a text badge wider than the icon would widen this box, and the icon at its start would leave the middle of the ball; the badge sets its own size and place.
+      //      The icon sits right above the title, whose top is at tabBarHeight - 17 like the plus title (#2).
+      // [CN] 在 TabBar 中不固定宽度：角标按剩余宽度测量，文字角标随文字变宽（问题 #1）。在球中取图标的宽度：比图标宽的文字角标会撑宽此容器，位于其起始端的图标便会偏离球心；角标自行设置其尺寸与位置。
+      //      图标紧贴标题上方，标题顶部与加号标题同在 tabBarHeight - 17（#2）。
       .alignContent(Alignment.TopStart)
-      .margin({ top: Math.max(0, this.tabBarHeight - 17 - 3 - this.cylIconHeight(index)) })
+      .width(this.cylInBall(index) ? this.cylIconHeight(index) : undefined)
+      .margin({ top: this.cylContentTop(index, this.cylIconHeight(index), Math.max(0, this.tabBarHeight - 17 - 3 - this.cylIconHeight(index))) })
+      .scale(this.cylContentScale(index, this.cylIconHeight(index)))
       .offset({
-        x: this.tabBarItemsAttributes[index].imagePositionAdjustment?.horizontal ?? 0,
-        y: this.tabBarItemsAttributes[index].imagePositionAdjustment?.vertical ?? 0,
+        x: this.cylInBall(index) ? 0 : (this.tabBarItemsAttributes[index].imagePositionAdjustment?.horizontal ?? 0),
+        y: this.cylInBall(index) ? 0 : (this.tabBarItemsAttributes[index].imagePositionAdjustment?.vertical ?? 0),
       })
       .visibility(this.cylHidesIcon(index) ? Visibility.None : Visibility.Visible)
+      .id(`cyl-icon-${this.cylIdentifier(index)}`)
 
       if (this.tabBarItemsAttributes[index].title !== undefined) {
         Text(this.selectedIndex === index
@@ -2465,6 +2544,7 @@ export struct CYLTabBarController {
     .accessibilityText(this.cylAccessibilityLabel(index))
     .accessibilityDescription(this.cylAccessibilityDescription(index))
     .id(`cyl-tab-${this.cylIdentifier(index)}`)
+    .onAreaChange((_old: Area, area: Area) => this.cylRecordSlotArea(index, area))
     // [EN] Taps through onClick, the long press in parallel: an exclusive long-press + tap group could drop the first tap
     //      right after a page push (issue list #14). [CN] 点击走 onClick，长按为并行手势：长按 + 点击的互斥组合可能丢失 push 后的第一次点击（问题 #14）。
     .onClick(() => {
@@ -2580,6 +2660,8 @@ export struct CYLTabBarController {
         }
         .width(this.plusButton?.imageSize ?? 54)
         .height(this.plusButton?.imageSize ?? 54)
+        .scale(this.cylContentScale(CYLPlusButtonPageIndex, this.plusButton?.imageSize ?? 54))
+        .id('cyl-plus-image')
         .onAreaChange((_old: Area, area: Area) => {
           this.cylPlusImageX = Number(area.globalPosition.x);
           this.cylPlusImageY = Number(area.globalPosition.y);
@@ -2587,10 +2669,13 @@ export struct CYLTabBarController {
       }
       // [EN] As CYLPlusButton.kt: with an aligned title the image sits right above the title (item 4); otherwise it is
       //      centred and moved by centerYOffset. [CN] 与 CYLPlusButton.kt 相同：标题对齐时图片紧贴标题上方（第 4 项）；否则居中并按 centerYOffset 移动。
-      .position(this.cylPlusAlignsTitle()
-        ? { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 - (this.plusButton?.imageSize ?? 54) } : undefined)
-      .width(this.cylPlusAlignsTitle() ? '100%' : undefined)
-      .offset({ y: this.cylPlusAlignsTitle() ? 0 : (this.plusButton?.centerYOffset ?? 0) })
+      .position(this.cylPlusAlignsTitle() || this.cylInBall(CYLPlusButtonPageIndex)
+        ? { x: 0, y: this.cylContentTop(CYLPlusButtonPageIndex, this.plusButton?.imageSize ?? 54, this.cylGlassContentDy() + this.tabBarHeight - 17 - (this.plusButton?.imageSize ?? 54)) } : undefined)
+      .width(this.cylPlusAlignsTitle() || this.cylInBall(CYLPlusButtonPageIndex) ? '100%' : undefined)
+      // [EN] In the ball, which is lower than the image, a box without a height of its own is cut to the height of the ball, and the image in it moves up by half the difference.
+      // [CN] 球比图片矮：没有自身高度的容器会被截到球的高度，其中的图片随之上移差值的一半。
+      .height(this.cylInBall(CYLPlusButtonPageIndex) ? (this.plusButton?.imageSize ?? 54) : undefined)
+      .offset({ y: this.cylPlusAlignsTitle() || this.cylInBall(CYLPlusButtonPageIndex) ? 0 : (this.plusButton?.centerYOffset ?? 0) })
 
       if (this.plusButton?.title !== undefined) {
         if (this.cylPlusBadgeIsOnTitle()) {
@@ -2611,6 +2696,7 @@ export struct CYLTabBarController {
           .justifyContent(FlexAlign.Center)
           .position(this.plusButton?.alignsTitle === false ? undefined : { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 })
           .width('100%')
+          .opacity(this.cylGlassMinimized() ? 0 : 1)
           .zIndex(1)
         } else {
           Row() {
@@ -2619,6 +2705,8 @@ export struct CYLTabBarController {
           .justifyContent(FlexAlign.Center)
           .position(this.plusButton?.alignsTitle === false ? undefined : { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 })
           .width('100%')
+          // [EN] In the ball the title is gone, as a tab's. [CN] 在球内标题消失，与 Tab 相同。
+          .opacity(this.cylGlassMinimized() ? 0 : 1)
         }
       }
     }
@@ -2635,6 +2723,7 @@ export struct CYLTabBarController {
     .responseRegion(this.cylPlusResponseRegion())
     .overlay(this.plusButton?.showsTouchableArea ? this.cylTouchableArea : undefined)
     .id('cyl-plus-button')
+    .onAreaChange((_old: Area, area: Area) => this.cylRecordSlotArea(-1, area))
     .onTouch((event: TouchEvent) => {
       if (event.type === TouchType.Down) {
         this.plusPressed = true;
@@ -2872,15 +2961,16 @@ export struct CYLTabBarController {
             }
           }, (slot: CYLSlot) => slot.key)
         }
-        // [EN] Liquid Glass: the capsule narrows into a ball when minimized; its slots keep their width and stay centered on it.
-        // [CN] 液态玻璃：缩小时胶囊收窄成球；槽位保持宽度并以胶囊为中心。
+        // [EN] Liquid Glass: the capsule narrows into a ball when minimized; its slots keep their width and stay where they are, from the leading edge (cylGlassSlotTranslate moves the selected one into the ball).
+        // [CN] 液态玻璃：缩小时胶囊收窄成球；槽位保持宽度，并从起始边起保持原位（cylGlassSlotTranslate 把选中的槽位移入球内）。
         .width(this.cylGlassMinimized() ? CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED : '100%')
         .height(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? this.cylGlassRowHeight() : this.tabBarHeight)
-        .justifyContent(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? FlexAlign.Center : FlexAlign.Start)
-        // [EN] Classic / FlatDesign: the container paints the bar color once, so a translucent theme color (e.g. #17203ACC)
-        //      is the same above and under the gesture bar (painted twice, the row looked darker than the strip).
-        // [CN] 经典 / 扁平样式：由容器统一绘制 TabBar 颜色，半透明主题色在手势条上下一致（绘制两次时 TabBar 比下方条带更深）。
-        .backgroundColor(Color.Transparent)
+        .justifyContent(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass && !this.glassCollapsed ? FlexAlign.Center : FlexAlign.Start)
+        // [EN] The Row's background has one writer, its attribute modifier (below). A second one in this chain wrote Transparent again whenever the chain re-ran (a tap, minimizing), and ArkUI then skipped the
+        //      modifier's unchanged colour, so the glass capsule lost its fill. Classic and System bar: the container paints the bar color once (a translucent theme color such as #17203ACC is the same above and under
+        //      the gesture bar) and the Row stays Transparent (CYLTransparentBarModifier). FlatDesign: its modifier writes the Row's own fill (the app tint, or the blur material with its fill) on top of what the container paints.
+        // [CN] Row 的背景只有一个写入者：下面的属性 modifier。此链中的第二个写入者会在链重新执行（点击、缩小）时再次写入 Transparent，ArkUI 随后跳过 modifier 未变化的颜色，玻璃胶囊因此失去填充。
+        //      经典与 System 样式：由容器统一绘制 TabBar 颜色（半透明主题色如 #17203ACC 在手势条上下一致），Row 保持 Transparent（CYLTransparentBarModifier）。扁平样式：其 modifier 在容器所绘颜色之上写入 Row 自己的填充（App 着色，或模糊材质及其填充）。
         // [EN] Liquid Glass: no border on the row (ArkUI paints a border over the children, a line across the raised plus
         //      button); the glass rim is drawn by cylGlassSheen, under the tabs. The classic top line would also leave the
         //      other edges black after a re-render.
@@ -2923,7 +3013,7 @@ export struct CYLTabBarController {
         // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、barTintColor 或浅色玻璃着色、阴影、描边）。
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
           ? new CYLLiquidGlassCapsuleModifier(this.cylGlassTintColor(), this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
-          : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
+          : this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()) : new CYLTransparentBarModifier())
         .padding({ left: this.itemEdgeInsets.left, right: this.itemEdgeInsets.right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .onAreaChange((_old: Area, area: Area) => {
@@ -2931,6 +3021,8 @@ export struct CYLTabBarController {
           this.cylBallY = Number(area.globalPosition.y);
           this.cylBallWidth = Number(area.width);
           this.cylBallHeight = Number(area.height);
+          // [EN] Liquid Glass: read the layout direction once the row is laid out. [CN] 液态玻璃：行布局完成后读取排列方向。
+          this.cylScheduleDirectionMeasure();
         })
         // [EN] The tap on the ball: exactly the ball, whatever tab it holds, a disabled one too. On the row itself, whose pan runs beside its own click: on a node around it the pan would take the tap of a finger that
         //      moves 6 vp. A tap on the full bar goes to the tabs. A screen reader does not stop here: it has the slot.
@@ -2988,6 +3080,18 @@ export struct CYLTabBarController {
       }
       this.glassWidth = Number(area.width);
     })
+  }
+}
+
+/**
+ * [EN] The app's language is written right to left (Arabic, Hebrew, ...): the first guess of the layout direction of a Liquid Glass bar.
+ * [CN] 应用语言是否从右到左书写（阿拉伯语、希伯来语等）：液态玻璃 TabBar 排列方向的初始判断。
+ */
+function cylLanguageIsRtl(): boolean {
+  try {
+    return i18n.isRTL(i18n.System.getAppPreferredLanguage());
+  } catch (e) {
+    return false;
   }
 }
 

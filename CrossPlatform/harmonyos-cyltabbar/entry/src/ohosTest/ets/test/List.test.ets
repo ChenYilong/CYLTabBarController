@@ -19,6 +19,7 @@ import parityBatch4Test from './ParityBatch4.test';
 import parityBatch5Test from './ParityBatch5.test';
 import cylTagListFirstMeasureTest from './CYLTagListFirstMeasure.test';
 import cylKeyboardTabBarTest from './CYLKeyboardTabBar.test';
+import liquidGlassSwitchTest from './LiquidGlassSwitch.test';
 import cylScrollHidePagesTest from './CYLScrollHidePages.test';
 
 export default function testsuite() {
@@ -45,6 +46,7 @@ export default function testsuite() {
   parityBatch5Test();
   cylTagListFirstMeasureTest();
   cylKeyboardTabBarTest();
+  liquidGlassSwitchTest();
   cylScrollHidePagesTest();
   // [EN] Absolutely last: it replaces the test window's page like the suites above. [CN] 绝对最后：与上面的套件一样，它会替换测试窗口的页面。
 }

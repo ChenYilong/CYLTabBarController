@@ -38,14 +38,9 @@ export class CYLLiquidGlassTokens {
    */
   static readonly COLLAPSED_EDGE_MARGIN: number = 21;
   /**
-   * [EN] How far the selected icon moves down once its title has faded, to sit on the ball's center (half a title line).
-   * [CN] 标题淡出后，选中图标下移的距离（半个标题行高），使其落在球心。
+   * [EN] An icon, a cover or the plus button's image that is higher than this is scaled down to it in the minimized ball. [CN] 图标、封面图或加号按钮图片高于此值时，在缩小后的球内缩小到此高度。
    */
-  static readonly COLLAPSED_ICON_DY: number = 8;
-  /**
-   * [EN] The icon size inside the minimized ball. [CN] 球内图标尺寸。
-   */
-  static readonly COLLAPSED_ICON_SIZE: number = 21;
+  static readonly COLLAPSED_CONTENT_HEIGHT: number = 34;
   /**
    * [EN] The duration of the minimize / expand morph (ms). [CN] 缩小 / 展开形变的时长（毫秒）。
    */

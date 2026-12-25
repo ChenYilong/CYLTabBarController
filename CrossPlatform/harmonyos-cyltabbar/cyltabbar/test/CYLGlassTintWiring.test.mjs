@@ -176,7 +176,7 @@ test('the hit layers: for every Liquid Glass bar, with the pages under it or not
   // [EN] The image is moved by `offset` exactly when its title is not aligned; the reported area leaves `offset` out as well, so the layer adds it under the same condition.
   // [CN] 标题不对齐时，图片才通过 `offset` 移动；报告的区域同样不包含 `offset`，因此图层在同一条件下加上它。
   assert.deepEqual(body('private cylPlusImageTop(): number {'), ['return this.cylPlusImageY + (this.cylPlusAlignsTitle() ? 0 : (this.plusButton?.centerYOffset ?? 0));']);
-  assert.equal(lines.filter((line) => line.trim() === '.offset({ y: this.cylPlusAlignsTitle() ? 0 : (this.plusButton?.centerYOffset ?? 0) })').length, 1, 'the offset of the image');
+  assert.equal(lines.filter((line) => line.trim() === '.offset({ y: this.cylPlusAlignsTitle() || this.cylInBall(CYLPlusButtonPageIndex) ? 0 : (this.plusButton?.centerYOffset ?? 0) })').length, 1, 'the offset of the image');
   assert.equal(text.includes('CYLLiquidGlassContainerModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass, this.cylGlassFloats())'), true, 'the container modifier takes no ball argument: it stays touch-transparent');
 });
 
