@@ -16,6 +16,8 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
+  /* [EN] Half of the item space of a scrollable bar on each side; 0 anywhere else. [CN] 可滚动 TabBar 的 Item 间距，两侧各一半；其他情况为 0。 */
+  padding: 0 var(--cyl-space-half, 0px);
 }
 
 .cyl-item-icon-box {

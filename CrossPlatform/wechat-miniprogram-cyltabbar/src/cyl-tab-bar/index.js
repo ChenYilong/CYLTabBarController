@@ -21,6 +21,7 @@ const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } 
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
+const { cylScrollSettings } = require('./cyl_scroll_mode');
 const { CylTapRecovery, touchId } = require('../cyl-utils/cyl_tap_recovery');
 const { createOrderSession, DEFAULT_ORDER_KEY } = require('../cyl-utils/cyl_more_sheet_session');
 const { createWxOrderStorage } = require('../cyl-utils/cyl_order_storage');
@@ -67,15 +68,34 @@ function cylBarHeight(tabBarHeight) {
  *      （CYLPlusButtonTouchableAreaScale）位于 TabBar 之上的部分（docs/Tab-Card.md：“遮罩捕获每一次触摸，包括 TabBar 上的”）。
  */
 function cylCatcherStyle(glass, tabBarHeight, slots) {
+  const raise = cylPlusRaise(slots);
+  return glass
+    ? `height: calc(${CYL_LIQUID_GLASS_BAR_HEIGHT}px + max(8px, env(safe-area-inset-bottom)) + ${raise}px);`
+    : `height: calc(${cylBarHeight(tabBarHeight)}px + env(safe-area-inset-bottom) + ${raise}px);`;
+}
+
+/** [EN] How far the plus button, or its touchable area, reaches above the bar, in px. [CN] PlusButton 或其可点击区域高出 TabBar 的距离（px）。 */
+function cylPlusRaise(slots) {
   const plus = (slots || []).find((slot) => slot.isPlusButton);
   const top = plus ? Number(/top:\s*(-?[\d.]+)px/.exec(plus.buttonStyle || '')?.[1]) : 0;
   const height = plus ? Number(/(?:^|;\s*)height:\s*([\d.]+)px/.exec(plus.buttonStyle || '')?.[1]) : 0;
   const hitTop = plus ? Number(/(?:^|;\s*)top:\s*(-?[\d.]+)%/.exec(plus.hitStyle || '')?.[1] || 0) : 0;
   // [EN] The higher of the button's top and its touchable area's top (a percentage of the button's height). [CN] 按钮顶部与其可点击区域顶部（按钮高度的百分比）中更高的那个。
-  const raise = Math.max(0, -top || 0, -(top + (height * hitTop) / 100) || 0);
-  return glass
-    ? `height: calc(${CYL_LIQUID_GLASS_BAR_HEIGHT}px + max(8px, env(safe-area-inset-bottom)) + ${raise}px);`
-    : `height: calc(${cylBarHeight(tabBarHeight)}px + env(safe-area-inset-bottom) + ${raise}px);`;
+  return Math.max(0, -top || 0, -(top + (height * hitTop) / 100) || 0);
+}
+
+// [EN] Room above the bar inside the scroll area for badges, tap animations and fireworks, on top of the plus button's raise. [CN] 滚动区域内 TabBar 上方留给角标、点击动画与烟花的空间，另加 PlusButton 的凸起高度。
+const CYL_SCROLL_HEADROOM = 32;
+// [EN] A touch this soon after the row moved only stops it (S4); a scroll event this soon after the bar placed the row is the bar's own. [CN] 行移动后这么短时间内的触摸只用于停住它（S4）；TabBar 定位行后这么短时间内的滚动事件是它自己引起的。
+const CYL_SCROLL_REST_MS = 100;
+const CYL_SCROLL_OWN_MS = 200;
+const CYL_SCROLL_PENDING_MS = 1000;
+// [EN] Rule F1 (no "More" in the scrollable mode) is open: until it is decided, a scrollable bar folds as a fixed one does. [CN] 规则 F1（可滚动模式下没有「More」）尚未决定：在此之前，可滚动的 TabBar 与固定模式一样折叠。
+const CYL_SCROLLABLE_FOLDS = true;
+
+/** [EN] The hidden title lines that size a scrollable slot: both titles, each in its font. [CN] 决定可滚动槽位宽度的隐藏标题行：两种标题，各用其字体。 */
+function cylSizerLines(normal, normalStyle, selected, selectedStyle) {
+  return [{ text: normal || '', style: normalStyle || '' }, { text: selected || '', style: selectedStyle || '' }].filter((line) => line.text);
 }
 
 function cylTitleLine(slots) {
@@ -263,13 +283,23 @@ function cylWindowMetrics() {
 }
 
 /**
- * [EN] What a card is anchored to: the tabs the bar shows, in order, and the plus button with its place (the More slot follows from them). A card
- *      open or being asked for is stale when this changes under it.
- * [CN] 卡片所锚定的内容：TabBar 显示的各个 Tab（按顺序），以及 PlusButton 及其位置（More 槽位由它们决定）。此内容在卡片打开或被请求期间变化，则卡片已过期。
+ * [EN] What decides the slots' widths in the scrollable mode: the space, the titles and the icons. Nothing of it changes with the selection.
+ * [CN] 可滚动模式下决定各槽位宽度的内容：间距、标题与图标。其中没有任何一项随选中状态变化。
+ */
+function cylRowLayout(model, slots, space) {
+  const plus = model.plusButton;
+  return [space, plus ? [plus.width, plus.imageWidth, Boolean(plus.image)] : null,
+    slots.map((slot) => [slot.key, slot.sizer, Boolean(slot.item?.image || slot.item?.animationPath), slot.item?.imageSize, slot.item?.animationSize])];
+}
+
+/**
+ * [EN] What a card is anchored to: the tabs the bar shows, in order, the plus button with its place (the More slot follows from them), and the
+ *      layout of a row that scrolls. A card open or being asked for is stale when this changes under it.
+ * [CN] 卡片所锚定的内容：TabBar 显示的各个 Tab（按顺序）、PlusButton 及其位置（More 槽位由它们决定），以及可滚动行的布局。此内容在卡片打开或被请求期间变化，则卡片已过期。
  */
 function cylSlotsSignature(model) {
   const plus = model.plusButton;
-  return JSON.stringify([model.items.slice(0, model.visibleCount).map((item) => item.key), plus ? [plus.key, plus.index] : null]);
+  return JSON.stringify([model.items.slice(0, model.visibleCount).map((item) => item.key), plus ? [plus.key, plus.index] : null, model.rowLayout]);
 }
 
 /**
@@ -334,11 +364,11 @@ function cylHideItems(model, hidden) {
  *      其中 `model.visibleCount` 个被绘制，其余折叠，`model.more`（{key}）是「More」槽位，位于 TabBar 最后。为 false 或没有 PlusButton 时不折叠，
  *      PlusButton 的索引与上一个版本相同（读取器的结果，经过 `cylHideItems`）。
  */
-function cylFoldItems(model) {
+function cylFoldItems(model, scrollable = false) {
   model.visibleCount = model.items.length;
   model.more = null;
   const plus = model.plusButton;
-  if (!plus?.keepsItemsSymmetric) {
+  if (!plus?.keepsItemsSymmetric || (scrollable && !CYL_SCROLLABLE_FOLDS)) {
     return;
   }
   const result = resolvePlusLayout(model.items.length, CYL_MINIPROGRAM_STYLE_ROW, plus.hasPage, undefined, true);
@@ -570,6 +600,19 @@ Component({
      */
     glassLensStyle: { type: null, value: '' },
     /**
+     * [EN] CYLTabBarControllerScrollMode: "fixed" (default) or "scrollable" (also 0 or 1, and with the prefix CYLTabBarScrollMode): tabs that
+     *      do not fit scroll sideways (docs/Tab-Bar-Scroll.md). Empty: from the configuration key. WebView renderer only.
+     * [CN] CYLTabBarControllerScrollMode："fixed"（默认）或 "scrollable"（也可用 0 或 1，或带前缀 CYLTabBarScrollMode）：放不下的 Tab 可横向滚动
+     *      （docs/Tab-Bar-Scroll.md）。为空时取配置中的键。仅支持 WebView 渲染器。
+     */
+    scrollMode: { type: null, value: '' },
+    /**
+     * [EN] CYLTabBarControllerItemSpaceInScrollMode: the space between the tabs of a scrollable bar in px, 0 or more; default 24. Empty: from the
+     *      configuration key.
+     * [CN] CYLTabBarControllerItemSpaceInScrollMode：可滚动 TabBar 中 Tab 之间的间距（px），不小于 0；默认 24。为空时取配置中的键。
+     */
+    itemSpaceInScrollMode: { type: null, value: '' },
+    /**
      * [EN] Playback speed of every tab icon animation (Lottie, PAG, Rive), above 0, applied live; GIF has none.
      * [CN] 所有 Tab 图标动画（Lottie、PAG、Rive）的播放速度，大于 0，实时生效；GIF 不支持。
      */
@@ -671,6 +714,11 @@ Component({
     // [EN] The card's mode: the system's, never a skin's (see cardIsDark of the configuration). [CN] 卡片的模式：跟随系统，不跟随皮肤（见配置的 cardIsDark）。
     cylCardIsDark: false,
     cylBarStyle: '',
+    // [EN] The scrollable mode: whether it is on, its CSS variables, the selected slot's key and the anchor the row scrolls to. [CN] 可滚动模式：是否开启、CSS 变量、选中槽位的 key 与行滚动到的锚点。
+    cylScrollable: false,
+    cylScrollStyle: '',
+    cylScrollKey: '',
+    cylScrollTarget: '',
     // [EN] The catcher over the bar: up while a card is open and while it fades out (see cylCatchPatch). [CN] TabBar 之上的捕获层：卡片打开及淡出期间存在（见 cylCatchPatch）。
     cylCatching: false,
     cylCatcherStyle: '',
@@ -685,7 +733,7 @@ Component({
   },
 
   observers: {
-    'configuration, strings, symbolsByTheme, imageBasePath, animationBasePath, selectedIdentifier, appVersion, itemStyle, glassLensStyle, hiddenIdentifiers, tabBarHeight, selectedIndex, moreSheetReorderingEnabled, tabOrderStorageKey': function () {
+    'configuration, strings, symbolsByTheme, imageBasePath, animationBasePath, selectedIdentifier, appVersion, itemStyle, glassLensStyle, hiddenIdentifiers, tabBarHeight, selectedIndex, moreSheetReorderingEnabled, tabOrderStorageKey, scrollMode, itemSpaceInScrollMode': function () {
       // [EN] The bar's own write of the mirrored `selectedIdentifier` / `selectedIndex` is not a new input: no second render.
       // [CN] TabBar 自己写入的 `selectedIdentifier` / `selectedIndex` 镜像值不是新的输入：不再渲染第二次。
       if (this.cylWritingMirror) {
@@ -700,6 +748,7 @@ Component({
       if (hidden) {
         this.cylCloseMore();
       }
+      this.cylUpdateScroll();
     },
   },
 
@@ -742,6 +791,8 @@ Component({
       this.cylBadges = {};
       this.cylBadgeAttributes = {};
       this.cylCovers = {};
+      // [EN] The width the row was first laid out in: a resize that keeps it moves nothing (S2). [CN] 行首次布局时的宽度：宽度不变的尺寸变化不移动任何东西（S2）。
+      this.cylWindowWidth = cylWindowMetrics()?.windowWidth;
       this.cylOrdering();
       this.cylSystemTheme = cylSystemTheme();
       this.cylRequestedTheme = '';
@@ -811,7 +862,12 @@ Component({
       //      does not get it, so the bar listens to the window itself. [CN] 窗口尺寸变化或旋转同样关闭卡片：页面自己的 `resize` 是页面的生命周期，
       //      custom-tab-bar 内的 TabBar 收不到它，因此 TabBar 自己监听窗口。
       if (typeof wx.onWindowResize === 'function') {
-        this.cylWindowResizeListener = () => this.cylCloseMore();
+        this.cylWindowResizeListener = (result) => {
+          this.cylCloseMore();
+          // [EN] A new width places the selected slot again (S1). [CN] 新的宽度重新定位选中槽位（S1）。
+          this.cylWindowWidth = result?.size?.windowWidth || this.cylWindowWidth;
+          this.cylUpdateScroll();
+        };
         wx.onWindowResize(this.cylWindowResizeListener);
         this.cylLifecycle.registry.addDeallocCallback((bar) => {
           if (typeof wx.offWindowResize === 'function') {
@@ -923,7 +979,8 @@ Component({
       if (hidden.length > 0) {
         cylHideItems(model, hidden);
       }
-      cylFoldItems(model);
+      this.cylScroll = cylScrollSettings(this.data, this.data.configuration);
+      cylFoldItems(model, this.cylScroll.scrollable);
       // [EN] A render that the order session starts (a reset that waited for the sheet runs the app's handler, which may set the tabs) is nested: it has drawn the newest data, so this one stops. [CN] 顺序会话引发的渲染（等待面板的还原会运行 App 的处理函数，后者可能设置 Tab）是嵌套的：它已绘制最新的数据，因此这一次到此为止。
       const turn = (this.cylRenderTurn || 0) + 1;
       this.cylRenderTurn = turn;
@@ -959,6 +1016,7 @@ Component({
       }
       this.cylSelectedKey = selected;
       const bar = this.cylBarData(model, selected);
+      model.rowLayout = this.cylScroll.scrollable ? cylRowLayout(model, bar.cylSlots, this.cylScroll.space) : null;
       // [EN] One enum for the bar and its items: the item style decides the glass capsule too.
       // [CN] TabBar 与 Item 共用一个枚举：Item 样式同时决定玻璃胶囊。
       const itemStyle = this.cylTabBarItemStyle(model);
@@ -979,6 +1037,10 @@ Component({
         cylCloseLabel: this.data.strings?.Close || 'Close',
         cylSheetStrings: this.cylSheetStrings(),
         cylCatcherStyle: cylCatcherStyle(itemStyle === 'liquidGlass', this.data.tabBarHeight, bar.cylSlots),
+        cylScrollable: this.cylScroll.scrollable,
+        cylScrollStyle: this.cylScroll.scrollable
+          ? `--cyl-headroom: ${cylPlusRaise(bar.cylSlots) + CYL_SCROLL_HEADROOM}px; --cyl-space-half: ${this.cylScroll.space / 2}px; --cyl-slot-count: ${bar.cylSlots.length};`
+          : '',
         cylBarStyle: (itemStyle === 'liquidGlass' ? '' : `--cyl-bar-height: ${cylBarHeight(this.data.tabBarHeight)}px;`)
           + (model.backgroundColor ? `background-color: ${model.backgroundColor};` : '')
           + (model.shadowColor ? `border-top-color: ${model.shadowColor};` : ''),
@@ -1039,6 +1101,11 @@ Component({
       if (model.more) {
         slots.push(this.cylMoreSlot(model, selected, open, expanded, cylTitleLine(slots)));
       }
+      if (this.cylScroll?.scrollable) {
+        slots.forEach((slot) => {
+          slot.sizer = this.cylSlotSizer(model, slot);
+        });
+      }
       // [EN] Every slot but "More" looks selected when it is selected. [CN] 除「More」外，每个槽位选中时即呈选中外观。
       slots.forEach((slot) => {
         if (slot.looksSelected === undefined) {
@@ -1062,6 +1129,34 @@ Component({
       const more = slots.find((slot) => slot.isMore);
       const rows = more ? more.rows : [];
       return { cylSlots: slots, cylMoreRows: rows, ...(this.data.cylCardSource === 'press' ? {} : { cylCardRows: rows }) };
+    },
+
+    /** [EN] The title lines that size this slot in the scrollable mode (W1, W5). [CN] 可滚动模式下决定本槽位宽度的标题行（W1、W5）。 */
+    cylSlotSizer(model, slot) {
+      if (slot.isMore) {
+        const first = model.items[0];
+        return cylSizerLines(slot.title, first?.titleFontStyle, slot.title, first?.selectedTitleFontStyle);
+      }
+      if (slot.isPlusButton) {
+        const plus = model.plusButton;
+        // [EN] CYLPlusButtonSize is the button's own width: its titles do not widen the slot (W2). [CN] CYLPlusButtonSize 即按钮自身的宽度：标题不加宽槽位（W2）。
+        if (plus.width) {
+          return [];
+        }
+        const lines = cylSizerLines(cylPlusTitle(plus, false), plus.titleFontStyle, cylPlusTitle(plus, true), plus.selectedTitleFontStyle);
+        // [EN] An image shown only while selected keeps its width in the slot all the time (W5). [CN] 仅选中时显示的图片始终在槽位中占其宽度（W5）。
+        if (plus.hasPage && !plus.image && plus.selectedImage) {
+          lines.push({ text: '', style: `width: ${plus.imageWidth || 56}px;` });
+        }
+        return lines;
+      }
+      const item = model.items.find((candidate) => candidate.key === slot.key);
+      const lines = cylSizerLines(item.title, item.titleFontStyle, item.selectedTitle, item.selectedTitleFontStyle);
+      // [EN] The same for a tab's icon box, which an animation would draw at all times. [CN] Tab 的图标位同理；有动画时图标位本就一直绘制。
+      if (!item.image && !slot.item.animationPath && slot.item.selectedImage) {
+        lines.push({ text: '', style: `width: ${item.imageSize?.width || 28}px;` });
+      }
+      return lines;
     },
 
     /**
@@ -1445,6 +1540,11 @@ Component({
       // [EN] Where the finger began: a move of less than `CYL_MOVE_PX` from here keeps the long press (a finger is never perfectly still). [CN] 手指开始的位置：从这里起移动不足 `CYL_MOVE_PX` 时长按保持有效（手指不可能完全不动）。
       const point = event.changedTouches?.[0] || event.touches?.[0];
       this.cylTouchOrigin = point && Number.isFinite(point.clientX) && Number.isFinite(point.clientY) ? { x: point.clientX, y: point.clientY, id: point.identifier } : null;
+      // [EN] A touch on a row that is still moving only stops it: no tap, no long press, no recovery (S4). [CN] 触摸仍在移动的行只用于停住它：没有点击、长按或补回（S4）。
+      this.cylStopsScroll = Date.now() - (this.cylScrolledAt || 0) < CYL_SCROLL_REST_MS;
+      if (this.cylStopsScroll) {
+        return;
+      }
       // [EN] A press that still waits to be recovered acts first (a new touch is another tap); then the hold that WeChat may answer with a native longpress and no tap begins (see `cylOnTouchEnd`). [CN] 仍在等待补回的按压先执行（新的触摸是另一次点击）；然后开始微信可能以原生 longpress 回应、且不再发出 tap 的按住（见 `cylOnTouchEnd`）。
       // [EN] The host handler of a recovery that runs here may throw or detach the bar: the long press of this touch is armed all the same, and only a bar that is still attached arms it. [CN] 此处执行的补回会运行宿主处理函数，它可能抛出异常或使 TabBar detached：这次触摸的长按照常设置，但只有仍未 detached 的 TabBar 才设置。
       try {
@@ -1712,7 +1812,10 @@ Component({
           return;
         }
       }
-      if (this.cylHandlePopupTap(key, event)) {
+      // [EN] The tap of the touch that stopped the row does nothing (S4). [CN] 停住该行的那次触摸所产生的 tap 不做任何事（S4）。
+      const stopped = event.type === 'tap' && this.cylStopsScroll;
+      this.cylStopsScroll = false;
+      if (stopped || this.cylHandlePopupTap(key, event)) {
         return;
       }
       if (event.type === 'tap' && this.cylModel) {
@@ -2719,13 +2822,73 @@ Component({
         }
         return;
       }
-      patch = { ...patch, ...this.cylCatchPatch(patch) };
+      patch = { ...patch, ...this.cylCatchPatch(patch), ...this.cylScrollPatch(patch) };
       this.cylWritingMirror = true;
       try {
         this.setData(patch, callback);
       } finally {
         this.cylWritingMirror = false;
       }
+    },
+
+    /**
+     * [EN] The scrollable mode (S1, S2, S5): the key of the selected slot and a new anchor id for it, only when the selection or the row's layout
+     *      changed, so nothing else scrolls the row. A hidden bar has no layout: its target is emptied and written again when it is shown. While a card
+     *      or the sheet is open nothing is written (the row does not move, and WeChat drops a target given while `scroll-x` is off).
+     * [CN] 可滚动模式（S1、S2、S5）：选中槽位的 key 及其新的锚点 id，仅在选中项或行布局变化时写出，因此其他任何事都不会滚动该行。隐藏的 TabBar 没有布局：
+     *      清空目标，显示时重新写出。卡片或面板打开时不写任何内容（该行不移动，且微信会丢弃 `scroll-x` 关闭时给出的目标）。
+     */
+    cylScrollPatch(patch) {
+      const read = (name) => (patch[name] === undefined ? this.data[name] : patch[name]);
+      if (!read('cylScrollable') || this.data.tabBarHidden) {
+        this.cylScrollSignature = '';
+        return this.data.cylScrollTarget ? { cylScrollTarget: '' } : {};
+      }
+      if (read('cylMoreOpen') || read('cylPressOpen') || read('cylSheetOpen')) {
+        return {};
+      }
+      // [EN] A render writes changed slots one by one (`cylSlots[i]`). [CN] 渲染会逐个写出变化的槽位（`cylSlots[i]`）。
+      const slots = read('cylSlots').map((slot, index) => patch[`cylSlots[${index}]`] || slot);
+      const selected = slots.find((slot) => slot.selected);
+      if (!selected) {
+        return {};
+      }
+      // [EN] "More" has one key for every folded tab: the tab itself counts there. An image that arrives, and the plus button's size, change widths.
+      // [CN] 「More」对所有折叠 Tab 只有一个 key：那里以 Tab 本身为准。图片到达与 PlusButton 的尺寸都会改变宽度。
+      const signature = JSON.stringify([selected.key, selected.isMore ? this.cylSelectedKey : '', slots.map((slot) => [slot.key, slot.sizer, slot.buttonStyle,
+        Boolean(slot.image), Boolean(slot.item?.image || slot.item?.animationPath), slot.item?.imageSize, slot.item?.animationSize]),
+        read('cylScrollStyle'), read('cylStyleType'), this.cylWindowWidth]);
+      if (signature === this.cylScrollSignature) {
+        return {};
+      }
+      this.cylScrollSignature = signature;
+      this.cylScrollTurn = (this.cylScrollTurn || 0) + 1;
+      this.cylScrollSetAt = Date.now();
+      this.cylScrollPlacing = true;
+      return { cylScrollKey: selected.key, cylScrollTarget: `cyl-scroll-${this.cylScrollTurn}` };
+    },
+
+    /** [EN] Places the row again after a change that writes no other data (hidden, shown, a new width). [CN] 在不写其他数据的变化（隐藏、显示、新宽度）之后重新定位该行。 */
+    cylUpdateScroll() {
+      const patch = this.cylScrollPatch({});
+      if (Object.keys(patch).length) {
+        this.cylWriteData(patch);
+      }
+    },
+
+    /** [EN] The row moves: a held finger is no long press and no tap any more (S4). [CN] 行在移动：按住的手指不再是长按，也不再是点击（S4）。 */
+    cylOnScroll() {
+      // [EN] A placement has no animation, so it makes one scroll event: the first one after it is its own even when rendering was late.
+      // [CN] 定位没有动画，因此只产生一个滚动事件：定位后的第一个事件即使因渲染延迟而到得晚，也属于定位本身。
+      const since = Date.now() - (this.cylScrollSetAt || 0);
+      const placing = this.cylScrollPlacing;
+      this.cylScrollPlacing = false;
+      if (since < CYL_SCROLL_OWN_MS || (placing && since < CYL_SCROLL_PENDING_MS)) {
+        return;
+      }
+      this.cylScrolledAt = Date.now();
+      clearTimeout(this.cylLongPressTimer);
+      this.cylTapRecovery.move();
     },
 
     /**

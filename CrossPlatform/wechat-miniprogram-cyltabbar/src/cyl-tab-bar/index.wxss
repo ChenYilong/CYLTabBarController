@@ -207,6 +207,103 @@
 
 /* [EN] The selected tab's lens is drawn by cyl-tab-bar-item (CYLTabBarItemStyle liquidGlass). [CN] 选中 Tab 的透镜由 cyl-tab-bar-item 绘制（CYLTabBarItemStyle liquidGlass）。 */
 
+/*
+ * [EN] The scrollable mode (docs/Tab-Bar-Scroll.md). The bar keeps its background; a scroll-view over it carries the slots. It starts above the
+ *      bar (`--cyl-headroom`), so a raised plus button, its badge and the animations are whole (M3); the room up there lets touches through
+ *      (`pointer-events`). A slot is `flex: 1` but never narrower than its content: equal widths while the row fits, content widths when it does not
+ *      (W3, W4). Item, hidden sizer and plus button share one grid cell, so the slot is as wide as the widest of them.
+ * [CN] 可滚动模式（docs/Tab-Bar-Scroll.md）。TabBar 保留背景，其上的 scroll-view 承载槽位。它从 TabBar 上方开始（`--cyl-headroom`），使凸起的 PlusButton、
+ *      角标与动画完整（M3）；上方空间的触摸可穿透（`pointer-events`）。槽位为 `flex: 1` 但不窄于其内容：放得下时等宽，放不下时按内容宽度（W3、W4）。
+ *      Item、隐藏的尺寸副本与 PlusButton 位于同一网格单元，槽位宽度取其中最宽者。
+ */
+.cyl-scroll {
+  --cyl-scroll-view: 100vw;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(0px - var(--cyl-headroom, 32px));
+  height: calc(var(--cyl-bar-height, 48px) + var(--cyl-headroom, 32px) + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+/* [EN] Liquid Glass: the row ends 14 px inside the capsule, so a lens cut at the edge stays inside its round end. 21 px margins and the hairline borders. [CN] 液态玻璃：行在胶囊内缩 14 px 处结束，使在边缘被裁切的透镜仍在圆角之内。 */
+.cyl-style-liquidGlass .cyl-scroll {
+  --cyl-scroll-inset: 14px;
+  /* [EN] 42 px of margins and 1 px of border on each side of the capsule. WeChat gives a scroll-view `width: 100%`, which would drop `right`.
+   * [CN] 胶囊两侧共 42 px 外边距，每侧另有 1 px 边框。微信给 scroll-view 设了 `width: 100%`，会使 `right` 失效。 */
+  --cyl-scroll-view: calc(100vw - 44px - 2 * var(--cyl-scroll-inset));
+  left: var(--cyl-scroll-inset);
+  right: var(--cyl-scroll-inset);
+  width: auto;
+  height: calc(62px + var(--cyl-headroom, 32px) + max(8px, calc(env(safe-area-inset-bottom) - 13px)));
+}
+
+.cyl-scroll-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  padding-top: var(--cyl-headroom, 32px);
+  overflow: hidden;
+}
+
+.cyl-scroll-row .cyl-tab {
+  flex: 1 0 0;
+  min-width: max-content;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 100%;
+  place-items: center;
+  pointer-events: auto;
+}
+
+.cyl-scroll-row .cyl-tab-item,
+.cyl-scroll-row .cyl-more-content,
+.cyl-scroll-row .cyl-plus-button,
+.cyl-scroll-sizer {
+  grid-area: 1 / 1;
+}
+
+/* [EN] In the flow, so its slot is as wide as it needs (W2); its inline `top` moves it up as in the fixed mode. [CN] 参与布局，使槽位按其需要取宽度（W2）；内联的 `top` 与固定模式一样将其上移。 */
+.cyl-scroll-row .cyl-plus-button {
+  position: relative;
+  align-self: start;
+}
+
+.cyl-scroll-sizer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  height: 0;
+  padding: 0 var(--cyl-space-half, 12px);
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.cyl-scroll-sizer-title {
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+/* [EN] The plus button gets no space, and at least half an equal share of the bar (W2). [CN] PlusButton 不加间距，且不小于 TabBar 等分宽度的一半（W2）。 */
+.cyl-scroll-row .cyl-plus-slot .cyl-scroll-sizer {
+  min-width: calc(var(--cyl-scroll-view) / var(--cyl-slot-count, 1) / 2);
+  padding: 0;
+}
+
+.cyl-scroll-anchor {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--cyl-scroll-view) / 2);
+  width: 1px;
+  height: 1px;
+}
+
 /* [EN] tabBarHidden (iOS -setTabBarHidden:). [CN] tabBarHidden（iOS -setTabBarHidden:）。 */
 .cyl-tab-bar-hidden {
   display: none;
@@ -285,7 +382,10 @@
  */
 .cyl-more-content {
   position: relative;
+  /* [EN] The space is inside the width, as for an item. [CN] 间距算在宽度之内，与 Item 一致。 */
+  box-sizing: border-box;
   z-index: 1;
+  padding: 0 var(--cyl-space-half, 0px);
   /* [EN] Never wider than the slot, so the title can end in an ellipsis. [CN] 不宽于槽位，使标题能以省略号结束。 */
   min-width: 0;
   max-width: 100%;

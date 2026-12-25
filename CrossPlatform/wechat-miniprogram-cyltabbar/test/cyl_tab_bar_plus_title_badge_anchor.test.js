@@ -9,7 +9,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const DIR = path.join(__dirname, '..', 'src', 'cyl-tab-bar')
-const WXML = fs.readFileSync(path.join(DIR, 'index.wxml'), 'utf8')
+const WXML = require('./helpers/wxml').readSource(path.join(DIR, 'index.wxml'))
 const WXSS = fs.readFileSync(path.join(DIR, 'index.wxss'), 'utf8')
 
 function cylBar() {

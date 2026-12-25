@@ -38,7 +38,7 @@ test('every name the template reads exists in the component: data, properties, l
 
 test('the reader finds a misspelt name (the check can fail)', () => {
   const { keys, fields } = names()
-  const broken = wxml.parse(require('node:fs').readFileSync(path.join(DIR, 'index.wxml'), 'utf8').replace('item.isMore}}', 'item.isMoreX}}'))
+  const broken = wxml.parse(wxml.readSource(path.join(DIR, 'index.wxml')).replace('item.isMore}}', 'item.isMoreX}}'))
   assert.deepEqual(wxml.unresolved(broken, keys, fields).map((miss) => miss.path), ['item.isMoreX'])
 })
 
