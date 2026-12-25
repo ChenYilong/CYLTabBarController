@@ -1012,15 +1012,15 @@ private final class SelectionSpy: NSObject, CYLTabBarControllerDelegate {
         return answer(tabBarController, viewController)
     }
 
-    func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
+    func tabBarController(_: UITabBarController, didSelect viewController: UIViewController) {
         selected.append(viewController)
     }
 
-    func tabBarController(_ tabBarController: CYLTabBarController, didSelect control: UIControl) {
+    func tabBarController(_: CYLTabBarController, didSelect _: UIControl) {
         controls += 1
     }
 
-    func tabBarController(_ tabBarController: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String]) {
+    func tabBarController(_: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String]) {
         reorders.append(identifiers)
     }
 }

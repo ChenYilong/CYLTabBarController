@@ -210,7 +210,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
         for tabCount in [2, 4, 6] {
             for title in ["T0", "A long first tab title"] {
                 try assertPlusButtonCentered(makeController(tabCount: tabCount, requestedIndex: 0, symmetric: true,
-                                                            style: "flatDesign", firstTitle: title),
+                                                            style: "flatDesign", extras: .init(firstTitle: title)),
                                              "n \(tabCount), \(title)")
             }
         }
@@ -574,7 +574,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
     /// [EN] A card over the first tab of a controller whose tabs are navigation controllers.
     /// [CN] Tab 为导航控制器时，在其上打开一张卡片。
     private func cardOverNavigationTabs() throws -> (CYLTabBarController, UIWindow, UINavigationController) {
-        let controller = makeController(tabCount: 2, requestedIndex: nil, symmetric: true, navigation: true)
+        let controller = makeController(tabCount: 2, requestedIndex: nil, symmetric: true, extras: .init(navigation: true))
         let window = show(controller)
         let navigation = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton().first as? UINavigationController)
         return (controller, window, navigation)
@@ -915,7 +915,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
     func testATapOnThePlusButtonRunsItsActionAndSelectsNothing() throws {
         var taps = 0
         let action: @convention(block) (CYLPlusButton) -> Void = { _ in taps += 1 }
-        let controller = makeController(tabCount: 4, requestedIndex: nil, symmetric: true, plusAction: action)
+        let controller = makeController(tabCount: 4, requestedIndex: nil, symmetric: true, extras: .init(plusAction: action))
         let window = show(controller)
         defer { window.isHidden = true }
         let button = try XCTUnwrap(controller.tabBar.plusButton)
@@ -1042,7 +1042,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
     ///      （见 `CYLTabHandOverTests`）。
     func testViewControllersIsNotNilWhileUIKitTakesTheLibraryMore() throws {
         let controller = try XCTUnwrap(makeController(tabCount: 8, requestedIndex: nil, symmetric: true,
-                                                      recordingReads: true) as? CYLTabListReads)
+                                                      extras: .init(recordingReads: true)) as? CYLTabListReads)
         XCTAssertNotNil(controller.cylLibraryMore)
         let pages = (controller.viewControllers ?? []).filter { !$0.cyl_isPlaceholder }
         controller.reads = []
@@ -1121,13 +1121,20 @@ final class CYLPlusSymmetryTests: XCTestCase {
         return view.subviews.lazy.compactMap { self.descendant(of: $0, identifier: identifier) }.first
     }
 
+    /// [EN] The arguments of `makeController` that few tests set. [CN] `makeController` 中只有少数测试设置的参数。
+    private struct CYLControllerExtras {
+        var firstTitle = "T0"
+        var navigation = false
+        var recordingReads = false
+        var plusAction: (@convention(block) (CYLPlusButton) -> Void)?
+    }
+
     /// [EN] `symmetric` is the key's value; nil leaves the key out. [CN] `symmetric` 为该 key 的值；nil 表示不设置。
     private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Any? = false, style: String? = nil,
-                                plusPage: Bool = false, firstTitle: String = "T0", navigation: Bool = false, recordingReads: Bool = false,
-                                plusAction: (@convention(block) (CYLPlusButton) -> Void)? = nil) -> CYLTabBarController {
+                                plusPage: Bool = false, extras: CYLControllerExtras = CYLControllerExtras()) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)",
-             cylTabBarItemTitle: $0 == 0 ? firstTitle : "T\($0)",
+             cylTabBarItemTitle: $0 == 0 ? extras.firstTitle : "T\($0)",
              cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
         }
         // [EN] An image: without one no plus button is registered. [CN] 需要图片：没有图片时不会注册 PlusButton。
@@ -1140,7 +1147,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
             plusButton[cylPlusButtonIndexInTabBar] = requestedIndex
         }
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in
-            navigation ? UINavigationController(rootViewController: UIViewController()) : UIViewController()
+            extras.navigation ? UINavigationController(rootViewController: UIViewController()) : UIViewController()
         }
         var configuration: [String: Any] = [
             cylTabBarControllerContext: newContext(),
@@ -1149,8 +1156,8 @@ final class CYLPlusSymmetryTests: XCTestCase {
             cylTabBarControllerPlusButton: plusButton,
         ]
         configuration[cylTabBarControllerStyleType] = style
-        configuration[cylTabBarControllerPlusButtonAction] = plusAction
-        if recordingReads {
+        configuration[cylTabBarControllerPlusButtonAction] = extras.plusAction
+        if extras.recordingReads {
             return CYLTabListReads(configuration: configuration)
         }
         return CYLTabBarController(configuration: configuration)
@@ -1170,14 +1177,14 @@ private final class CYLOwnIndexPlusButton: CYLPlusButton, CYLPlusButtonSubclassi
 
     static func indexOfPlusButtonInTabBar() -> UInt { 0 }
 
-    override class func index(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt { 0 }
+    override class func index(forTabbarItemsCount _: UInt) -> UInt { 0 }
 }
 
 /// [EN] A touch at a set point. [CN] 位于指定坐标的触摸。
 private final class PointTouch: UITouch {
     var point = CGPoint.zero
 
-    override func location(in view: UIView?) -> CGPoint {
+    override func location(in _: UIView?) -> CGPoint {
         point
     }
 }
@@ -1185,7 +1192,7 @@ private final class PointTouch: UITouch {
 private final class RowSupplier: NSObject, CYLTabBarControllerDelegate {
     var calls = 0
 
-    func tabBarController(_ tabBarController: CYLTabBarController, itemsForLongPress control: UIControl) -> [CYLTabCardItem] {
+    func tabBarController(_: CYLTabBarController, itemsForLongPress _: UIControl) -> [CYLTabCardItem] {
         calls += 1
         return [CYLTabCardItem(identifier: "d", title: "D", image: nil, action: nil)]
     }
