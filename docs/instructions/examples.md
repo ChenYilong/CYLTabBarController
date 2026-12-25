@@ -207,5 +207,9 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   Two trait sets on one path dependency (`[]` from ClassifyMenu, `["Lottie"]` from the wrapper) resolved and built with Xcode 27.2
   (Swift 6.4.2), unlike the "exhausted attempts" failure in Swift-Package-On-Demand-Engines.md; the CI runner `macos-26` (Xcode
   26.x) is not tested.
+- **Warning cleared (2026-12-26):** `Example`, `Example-Swift`, `Example-Swift-04` and the three React Native examples also
+  list the symlink folder in the project navigator, which makes the local package a root package: package resolution and
+  the build print no "Conflicting identity", and the same engines are built. `Example/CYLTraits` lists `pag-ios` and
+  `rive-ios` as well, because without that resolution stops ("exhausted attempts").
 - **Superseded the same day (owner, 2026-12-04):** "移除pod lib lint 完成spm版本同等效果的指令". `pod lib lint` left CI and the instructions;
   `scripts/spm-lint.sh` is the check. CI runs no CocoaPods command.

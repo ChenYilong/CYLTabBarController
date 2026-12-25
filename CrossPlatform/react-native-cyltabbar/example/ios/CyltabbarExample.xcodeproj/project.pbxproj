@@ -51,6 +51,7 @@
 		BA9FDF8FEBB549F29290E1E8 /* green_lottie_tab_discover.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_discover.json; path = ../../../../Example/Classes/Other/LottieResources/green_lottie_tab_discover.json; sourceTree = SOURCE_ROOT; };
 		E4F770CD0B504832962CF6F9 /* green_lottie_tab_news.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_news.json; path = ../../../../Example/Classes/Other/LottieResources/green_lottie_tab_news.json; sourceTree = SOURCE_ROOT; };
 		F27A7379AD944AAEAEE1F447 /* icons.riv */ = {isa = PBXFileReference; lastKnownFileType = file; name = icons.riv; path = "../../../../Example-SwiftUI-Rive/AnimatedApp/RiveAssets/icons.riv"; sourceTree = SOURCE_ROOT; };
+		9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = "CYLTabBarController-Swift"; path = "../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +105,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */,
 				B62AA363A7264B658C97E828 /* green_lottie_tab_mine_dark.json */,
 				5745430701C14866B9ED5C41 /* green_lottie_tab_mine.json */,
 				F27A7379AD944AAEAEE1F447 /* icons.riv */,
