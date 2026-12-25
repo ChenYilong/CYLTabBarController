@@ -962,13 +962,25 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         }
     }
 
+    /// [EN] Every badge "3" view, hidden ones too, with its superviews: what a failure prints.
+    /// [CN] 所有角标视图（含隐藏的）及其父视图链：失败时打印。
+    private func everyBadge(_ controller: UIViewController) -> String {
+        allViews(controller.view).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "3" }.map { badge in
+            sequence(first: badge, next: { $0.superview }).prefix(6).map {
+                "\(type(of: $0)) \($0.frame) hidden \($0.isHidden) alpha \($0.alpha)"
+            }.joined(separator: " < ")
+        }.joined(separator: " | ")
+    }
+
     /// [EN] Measured on the code before the repair, with titles that fit: the anchor was pinned to the title's frame.
     /// [CN] 在修复前的代码上、用放得下的标题测得：锚点固定在标题的 frame 上。
     private let badgeFromTitleCorner = CGPoint(x: 2, y: 0)
 
     private func assertBadgeOnTitle(_ controller: UIViewController, _ title: String, _ message: String, line: UInt = #line) {
         let places = badgePlaces(controller, title)
-        XCTAssertFalse(places.isEmpty, "\(message): no visible badge on \(title)", line: line)
+        let found = places.isEmpty ? " " + everyBadge(controller) : ""
+        XCTAssertFalse(places.isEmpty, "\(message): no visible badge on \(title)\(found)", line: line)
+        print("CYLPLACE \(name) \(message) \(places)")
         for place in places {
             XCTAssertEqual(place.x, badgeFromTitleCorner.x, accuracy: 1, message, line: line)
             XCTAssertEqual(place.y, badgeFromTitleCorner.y, accuracy: 1, message, line: line)

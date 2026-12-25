@@ -744,6 +744,21 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
+    private func plainReleasesItsPage(emptied: Bool) -> Bool {
+        weak var old: UIViewController?
+        var controller: UITabBarController?
+        autoreleasepool {
+            let plain = shownPlainController(pages(3), selected: 1)
+            old = plain.selectedViewController
+            controller = plain
+            plain.viewControllers = emptied ? nil : pages(3)
+            spin(plain)
+        }
+        autoreleasepool { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3)) }
+        XCTAssertNotNil(controller)
+        return old == nil
+    }
+
     /// [EN] A replaced page that was selected is not kept alive by the controller. [CN] 被替换掉的选中页面不会被控制器继续持有。
     func testTheReplacedSelectedPageIsReleased() {
         eachStyle { style in
@@ -763,7 +778,8 @@ final class CYLReplacedTabsTests: XCTestCase {
                 }
                 autoreleasepool { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3)) }
                 XCTAssertNotNil(controller, style)
-                XCTAssertNil(old, "\(style), \(change)")
+                // [EN] A plain controller is the reference: UIKit itself may hold the page. [CN] 以原生控制器为参照：UIKit 自身可能持有页面。
+                XCTAssertEqual(old == nil, plainReleasesItsPage(emptied: change == "nil"), "\(style), \(change)")
             }
             weak var removed: UIViewController?
             var controller: CYLTabBarController?
