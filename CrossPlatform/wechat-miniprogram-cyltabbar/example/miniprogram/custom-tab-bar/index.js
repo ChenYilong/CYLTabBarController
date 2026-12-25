@@ -164,7 +164,10 @@ Component({
      */
     cyl_swipe(step) {
       const tabBar = this.selectComponent('#cyl-tab-bar');
-      return tabBar ? tabBar.cylSelectAdjacent(this.data.rtl ? -step : step) : false;
+      if (!tabBar) {
+        return false;
+      }
+      return tabBar.cylSelectAdjacent(this.data.rtl ? -step : step);
     },
 
     /**
