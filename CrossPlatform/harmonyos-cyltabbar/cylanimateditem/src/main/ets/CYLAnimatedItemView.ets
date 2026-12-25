@@ -2211,9 +2211,12 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] The icon with a TopTrailing accessory centred on its top trailing corner, adding no size (iOS). Drawn in the order icon,
    *      accessory, badge, as iOS. Without an icon the corner is a 1 vp anchor at the start of the title. The accessory stays when
-   *      `iconHidden` hides the icon. Every nested item with an icon draws it here, so a placement change keeps it.
+   *      `iconHidden` hides the icon. Every nested item with its own icon draws it here from `cylGroup`, so a
+   *      placement change keeps it. An icon that is only a running `countdownImage` comes here through `cylCornerTitle` with a
+   *      TopTrailing accessory, so a placement change builds that one again.
    * [CN] 图标及居中于其尾部上角、不占尺寸的 TopTrailing 附件（iOS）。绘制顺序为图标、附件、角标，与 iOS 一致。没有图标时，该角是标题起始处的
-   *      1 vp 锚点。`iconHidden` 隐藏图标时附件保留。所有带图标的嵌套条目都在此绘制图标，因此改变位置不会重建它。
+   *      1 vp 锚点。`iconHidden` 隐藏图标时附件保留。自身带图标的嵌套条目都经 `cylGroup` 在此绘制图标，因此改变位置不会重建它。仅为进行中
+   *      `countdownImage` 的图标，在带 TopTrailing 附件时经 `cylCornerTitle` 到达这里，因此改变位置会重建它。
    */
   @Builder
   cylCornerIcon() {
@@ -2423,8 +2426,12 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] A TopTrailing accessory on an item with no icon of its own: `cylCornerTitle` draws it, a countdown button too. A countdown
    *      that starts, runs or ends, the title and the badge do not change this, so none of them builds the accessory again.
+   *      An item that gains or loses its own icon here (an image set at run time, a `selectedImage` without `image` as the selection
+   *      changes, an animation that fails with no image or placeholder) builds the accessory, title and badge again: keeping them
+   *      needs one layout for every item with an icon.
    * [CN] 自身没有图标的 item 带有 TopTrailing 附件：由 `cylCornerTitle` 绘制，倒计时按钮也是如此。倒计时开始、进行、结束以及标题和角标
-   *      都不影响取值，因此它们不会重建附件。
+   *      都不影响取值，因此它们不会重建附件。item 在此获得或失去自己的图标时（运行时设置图片；只有 `selectedImage` 没有 `image` 而选中状态
+   *      变化；动画失败且没有图片或占位图），附件、标题和角标会重建：要保留它们，所有带图标的 item 须使用同一种布局。
    */
   private cylTitleHoldsCorner(): boolean {
     return !this.cylShowsIconAtRest() && this.cylHasAccessory() &&
