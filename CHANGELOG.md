@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added: iOS CI runs the host view tests on iOS 17.5 / 新增：iOS CI 在 iOS 17.5 上运行宿主视图测试
+
+- **[EN]** The new job `Unit tests (iOS 17.5)` downloads that runtime and runs the `CYLTabBarHostView` tests on an iPhone 15: the runner image has iOS 26 runtimes only, where a fault in how a Swift closure is stored does not show (docs/Mac-CI-CD.md).
+- **[CN]** 新增的 `Unit tests (iOS 17.5)` job 下载该运行时，在 iPhone 15 上运行 `CYLTabBarHostView` 测试：runner 镜像只有 iOS 26 运行时，Swift 闭包存储方式的问题在那里表现不出来（docs/Mac-CI-CD.md）。
+
 ### Fixed: Android shows a selected PlusButton's selected image on Liquid Glass too / Android 液态玻璃下选中的 PlusButton 也显示选中图片
 
 - **[EN]** All platforms except iOS Liquid Glass show the selected image of a selected PlusButton. **Visible change on Android, also with `keepsTabBarItemsSymmetric` false:** on Liquid Glass a plus button with a page now changes to its selected image; a selected title without a color of its own takes the selected tab title color or the tint (a configured normal title color no longer stays, except on a background image); an aligned title keeps its own selected color; removing the selected image of a selected button shows the normal one again. No API change.
