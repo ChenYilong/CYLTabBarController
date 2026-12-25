@@ -251,6 +251,7 @@ extension UITabBarItem {
      * [CN] 经典样式，在 UIKit 接收新 Tab 之前调用：它可能保留本 item 的按钮但重建其中的视图，角标随之丢失。记录显示角标的视图，
      *      供上面的方法把角标移回。
      */
+    @objc(cyl_rememberBadgeHostIfNeeded)
     func cylRememberBadgeHostIfNeeded() {
         guard CYLTabBarItemBadgeSupport.isCoreAvailable, !CYLUtils.isLiquidGlassActive(), let button = cyl_tabButton,
               let host = cylViewShowingBadge(in: button) else { return }
