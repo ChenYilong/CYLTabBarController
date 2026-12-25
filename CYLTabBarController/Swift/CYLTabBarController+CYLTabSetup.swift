@@ -132,6 +132,7 @@ extension CYLTabBarController {
     @objc(reloadTabBarItemsWithAttributes:)
     open func reloadTabBarItems(withAttributes attributes: [[AnyHashable : Any]]) {
         guard tabBarStyleType != .flatDesign else { return }
+        guard !cylIgnoresChangeDuringHandOver("A reload of the tabs was asked for") else { return }
         var newAttributes = attributes
         var resolvedPages: [UIViewController]?
         if cylPrivate.cylPagesFromPageIdentifiersState() {
@@ -146,6 +147,7 @@ extension CYLTabBarController {
         // FIX: issue #618 — `selectedIndex` is not always a valid index (NSNotFound, or an extra tab UIKit created).
         var selected: UIViewController? = (index >= 0 && index < current.count) ? current[index] : nil
         var tabs = resolvedPages ?? current
+        let selectedBefore = selected
         if resolvedPages != nil, let page = selected, page !== cylPrivate.cylContextPlusChildViewController(),
            !tabs.contains(where: { $0 === page }) {
             // [EN] The selected tab is gone: select the first one. [CN] 选中的 Tab 已不存在：选中第一个。
@@ -172,19 +174,22 @@ extension CYLTabBarController {
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
         view.setNeedsLayout()
         if resolvedPages == nil || (index >= 0 && index < (viewControllers?.count ?? 0)) {
-            selectedIndex = index
+            selectedIndex = cylIndexAvoidingPlusSlot(index, selectedBefore: selectedBefore)
         }
     }
 
     /**
      FIX: issue #481
      [EN] Replaces the view controller of the tab at `index` (see the header). NO when there is no such tab, it is the plus
-          button's, or `viewController` is already one of the tabs.
-     [CN] 替换第 `index` 个 Tab 的视图控制器（见头文件）。没有该 Tab、是 PlusButton 的 Tab，或 `viewController` 已是某个 Tab 时返回 NO。
+          button's, `viewController` is already one of the tabs, or UIKit is taking an earlier assignment (called from a
+          page's `viewDidLoad` or `viewWillAppear`).
+     [CN] 替换第 `index` 个 Tab 的视图控制器（见头文件）。没有该 Tab、是 PlusButton 的 Tab、`viewController` 已是某个 Tab，或 UIKit 正在
+          接收上一次赋值（在页面的 `viewDidLoad` 或 `viewWillAppear` 中调用）时返回 NO。
      */
     @objc(replaceViewControllerAtIndex:withViewController:attributes:)
     @discardableResult
     open func replaceViewController(at index: UInt, with viewController: UIViewController, attributes: [String : Any]? = nil) -> Bool {
+        guard !cylIgnoresChangeDuringHandOver("A view controller was replaced") else { return false }
         let current = viewControllers ?? []
         guard Int(index) < current.count, !current.contains(viewController) else { return false }
         let oldViewController = current[Int(index)]
@@ -425,12 +430,7 @@ extension CYLTabBarController {
         //      anything changes. A plain `UITabBarController` crashes there.
         // [CN] UIKit 接收上一次赋值期间（页面的 `viewDidLoad` / `viewWillAppear`）再赋值：在任何改动之前忽略。原生
         //      `UITabBarController` 在此处崩溃。
-        guard !isHandingTabsToUIKit else {
-            #if DEBUG || BETA
-            NSLog("🔴[CYL] viewControllers was assigned while an earlier assignment was being handed to UIKit (for example in a page's viewDidLoad or viewWillAppear): ignored. Assign it later, for example with DispatchQueue.main.async.")
-            #endif
-            return false
-        }
+        guard !cylIgnoresChangeDuringHandOver("viewControllers was assigned") else { return false }
         let oldTabs = viewControllers ?? []
         // [EN] Tabs that replace earlier ones, or follow nil or an empty list, are replaced by UIKit, whatever their number.
         // [CN] 替换已有 Tab，或在 nil、空数组之后赋的 Tab，无论数量都由 UIKit 完成替换。
@@ -489,6 +489,16 @@ extension CYLTabBarController {
             idx += 1
         }
         cylFinishInstallingTabs(uiKitReplaces)
+        return true
+    }
+
+    /// [EN] True, with a debug log, while UIKit takes an earlier assignment: a change of the tabs then is ignored before
+    ///      anything changes. [CN] UIKit 接收上一次赋值期间返回 true 并打印调试日志：此时的 Tab 改动在任何修改之前忽略。
+    private func cylIgnoresChangeDuringHandOver(_ change: String) -> Bool {
+        guard isHandingTabsToUIKit else { return false }
+        #if DEBUG || BETA
+        NSLog("🔴[CYL] %@ while an earlier assignment was being handed to UIKit (for example in a page's viewDidLoad or viewWillAppear): ignored. Do it later, for example with DispatchQueue.main.async.", change)
+        #endif
         return true
     }
 

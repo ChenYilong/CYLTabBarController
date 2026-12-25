@@ -150,6 +150,15 @@ extension CYLTabBarController {
      */
     @objc(cyl_placeholderDidFinishLoading:)
     func cylPlaceholderDidFinishLoading(_ placeholder: UIViewController) {
+        // [EN] UIKit is taking an assignment (another page's `viewDidLoad` completed this one): changing the tabs now would
+        //      be ignored, so it is done on the next run loop.
+        // [CN] UIKit 正在接收赋值（另一个页面的 `viewDidLoad` 完成了本页面）：此时改动 Tab 会被忽略，因此放到下一个 runloop。
+        guard !isHandingTabsToUIKit else {
+            DispatchQueue.main.async { [weak self] in
+                self?.cylPlaceholderDidFinishLoading(placeholder)
+            }
+            return
+        }
         var viewControllers = self.viewControllers ?? []
         guard let index = viewControllers.firstIndex(where: { $0 === placeholder }),
               placeholder.cyl_loadedPage != nil || placeholder.cyl_pageLoadFailed else {
@@ -196,7 +205,7 @@ extension CYLTabBarController {
         // [EN] UIKit already selected the arriving page: setting the index again would report a tap nobody made.
         // [CN] UIKit 已选中到达的页面：再次设置下标会上报一次没有发生的点击。
         if wasSelected && count > 0 && !(page != nil && selectedViewController === page) {
-            selectedIndex = min(index, count - 1)
+            selectedIndex = cylIndexAvoidingPlusSlot(min(index, count - 1), selectedBefore: nil)
         }
         let delegate = cylDelegate
         delegate?.cyl_tabBarController?(self, didLoadPage: page, forPlaceholder: placeholder, at: UInt(index))

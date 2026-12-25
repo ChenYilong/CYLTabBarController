@@ -396,7 +396,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     /// [EN] UIKit's selection and the plus slot before `cylReplaceTabsInUIKit`. [CN] `cylReplaceTabsInUIKit` 之前 UIKit 的选中与 PlusButton slot。
     private var cylBeforeReplacing: (index: Int, page: UIViewController?, slot: Int?) = (0, nil, nil)
 
-    private func cylIsPlusSlot(_ viewController: UIViewController) -> Bool {
+    func cylIsPlusSlot(_ viewController: UIViewController) -> Bool {
         viewController.cyl_isPlaceholder || viewController === cylPrivate.cylContextPlusChildViewController()
     }
 
@@ -410,6 +410,18 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         let slotWasBefore = cylBeforeReplacing.slot.map { $0 < cylBeforeReplacing.index } ?? false
         let neighbor = index == 0 || !slotWasBefore ? index + 1 : index - 1
         return neighbor < tabs.count ? neighbor : index
+    }
+
+    /// [EN] The index the library may select after it changed the tabs: never the plus slot (its page would open by itself),
+    ///      unless that very page was selected before. Then the tab UIKit selected, else the first tab that is not the slot.
+    /// [CN] 库改动 Tab 后可以选中的下标：除非之前选中的就是它，否则不选 PlusButton slot（其页面会自行打开）；改选 UIKit 已选中的 Tab，
+    ///      否则选第一个不是 slot 的 Tab。
+    func cylIndexAvoidingPlusSlot(_ index: Int, selectedBefore: UIViewController?) -> Int {
+        let tabs = viewControllers ?? []
+        guard tabs.indices.contains(index), cylIsPlusSlot(tabs[index]), tabs[index] !== selectedBefore else { return index }
+        let inUIKit = super.selectedIndex
+        if tabs.indices.contains(inUIKit), !cylIsPlusSlot(tabs[inUIKit]) { return inUIKit }
+        return tabs.firstIndex(where: { !cylIsPlusSlot($0) }) ?? index
     }
 
     /// [EN] Tabs were emptied: the next tabs replace earlier ones too. [CN] Tab 曾被清空：下一组 Tab 同样视为替换。
@@ -430,6 +442,10 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         isUIKitReplacingTabs = true
         cylHandToUIKit(tabs)
         isUIKitReplacingTabs = wasReplacing
+        if !wasReplacing {
+            // [EN] The old selected page is not kept alive. [CN] 不继续持有旧的选中页面。
+            cylBeforeReplacing = (0, nil, nil)
+        }
         cylPrivate.cylSetSelectedViewControllerStorage(super.selectedViewController)
     }
 
