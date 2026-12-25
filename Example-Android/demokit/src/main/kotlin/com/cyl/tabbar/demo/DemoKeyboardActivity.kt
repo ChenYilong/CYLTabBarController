@@ -12,6 +12,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -140,7 +141,7 @@ class DemoKeyboardActivity : AppCompatActivity() {
             val page = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 background = cylDemoPlate(context)
-                addView(switches)
+                addView(scrolling(switches))
                 addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
                 addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             }
@@ -196,6 +197,17 @@ class DemoKeyboardActivity : AppCompatActivity() {
             root.addView(page)
             return root
         }
+
+        // [EN] The switches scroll where the page is short (landscape, a keyboard): room stays for the field and a row or two of the list,
+        //      which scrolls by itself. [CN] 页面较矮（横屏、键盘弹出）时开关区域可滚动：为输入框和一两行列表留出空间，列表自己滚动。
+        private fun scrolling(switches: View) = object : ScrollView(switches.context) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                val kept = (120 * resources.displayMetrics.density).toInt()
+                val most = (MeasureSpec.getSize(heightMeasureSpec) - kept).coerceAtLeast(0)
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST))
+            }
+        }.apply { addView(switches) }
 
         // [EN] A page added later: its bottom inset is what it gets then. [CN] 之后添加的页面：底部 inset 以它当时收到的为准。
         private fun pushedList(context: android.content.Context) = ListView(context).apply {

@@ -7,6 +7,11 @@
 - **[EN]** Objective-C has these names again, spelled as before: `-reloadBadgesWithBlock:`, `-setViewDidLayoutSubViewsBlock:`, `lottieURLs`, `lottieSizes` and `tabBarItemAnimationViewAdded` of `CYLTabBarController`; `CYLTabBarHostBadgeValue`, `…Color`, `…Animation`, `…Radius` and `…CenterOffset`; `CYLTabBarItemImagePlaceholderWidth` and `…Height`, which again can be written; and the type `CYLTabBarManifestCompletion`. Swift code compiles as before, and Swift sees `isTabBarItemAnimationViewAdded` again, read only, as it did before the migration (the getter of the old Objective-C property). Two differences from the old declarations: the two block parameters also accept `nil`, and `lottieURLs` is an `NSMutableArray` without the `NSURL *` type argument.
 - **[CN]** Objective-C 重新拥有以下名称，拼写与原来相同：`CYLTabBarController` 的 `-reloadBadgesWithBlock:`、`-setViewDidLayoutSubViewsBlock:`、`lottieURLs`、`lottieSizes` 与 `tabBarItemAnimationViewAdded`；`CYLTabBarHostBadgeValue`、`…Color`、`…Animation`、`…Radius`、`…CenterOffset`；可再次写入的 `CYLTabBarItemImagePlaceholderWidth` 与 `…Height`；以及类型 `CYLTabBarManifestCompletion`。Swift 代码照常编译，并且 Swift 重新可见只读的 `isTabBarItemAnimationViewAdded`，与迁移前一致（它是原 Objective-C 属性的 getter）。与原声明的两点区别：两个 block 参数现在也接受 `nil`，`lottieURLs` 是不带 `NSURL *` 类型参数的 `NSMutableArray`。
 
+### Fixed: Android keyboard demo in landscape / 修复：Android 键盘演示页横屏
+
+- **[EN]** In landscape the switches of the keyboard demo pushed the text field off the screen. They now scroll.
+- **[CN]** 横屏时键盘演示页的开关把输入框挤出屏幕。现在开关区域可滚动。
+
 ### Fixed: Android three more keyboard cases / 修复：Android 另外三种键盘情形
 
 - **[EN]** A list at its end stopped short after closing when the keyboard is lower than the tab bar, or when a header appeared above the controller while typing. With an app container that follows the keyboard, a predictive back gesture held half-way showed the bar above the keyboard after half a second (API 30 and later). Below API 30 a floating bar left a strip as high as the bar between the page and the keyboard. Below API 30 a floating bar's page that ignores the bottom inset is now under the keyboard by that inset, as it is under the bar at rest. **Visible change:** a keyboard lower than a classic bar now leaves a strip of a few dp above it instead of the pages growing.
