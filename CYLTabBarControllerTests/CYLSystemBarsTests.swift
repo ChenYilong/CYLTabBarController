@@ -1019,6 +1019,89 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
+    private func titled(_ count: Int, _ suffix: String) -> [[String: Any]] {
+        (0..<count).map { [CYLTabBarItemTitle: "T\($0)\(suffix)"] }
+    }
+
+    private func titles(_ controller: CYLTabBarController) -> [String] { (controller.tabBar.items ?? []).map { $0.title ?? "" } }
+
+    /// [EN] Tabs assigned in the controller's own `viewDidLoad`, which `init()` runs before the set up, are kept.
+    /// [CN] 在控制器自己的 `viewDidLoad`（`init()` 在设置之前执行）中赋的 Tab 会保留。
+    func testTabsAssignedInViewDidLoadOfAControllerCreatedEmptyAreKept() {
+        eachStyle { style in
+            for twice in [false, true] {
+                let name = "\(style), twice \(twice)"
+                let first = pages(3)
+                let second = pages(3)
+                CYLAssigningTabsController.onLoad = { controller in
+                    controller.tabBarItemsAttributes = self.titled(3, "")
+                    controller.viewControllers = first
+                    if twice {
+                        controller.viewControllers = second
+                    }
+                }
+                let controller = CYLAssigningTabsController()
+                show(controller)
+                XCTAssertEqual(controller.viewControllers, twice ? second : first, name)
+                XCTAssertEqual(titles(controller), ["T0", "T1", "T2"], name)
+            }
+        }
+    }
+
+    /// [EN] Created empty, filled from code: a reload changes the titles and keeps the pages; a reload made before the tabs
+    ///      leaves their titles alone.
+    /// [CN] 创建时为空、由代码填充：reload 修改标题并保留页面；在赋 Tab 之前的 reload 不影响其标题。
+    func testAReloadOfAControllerCreatedEmptyKeepsItsTabs() {
+        eachStyle { style in
+            for reloadsFirst in [false, true] {
+                let name = "\(style), reloads first \(reloadsFirst)"
+                let controller = CYLTabBarController()
+                let tabs = pages(3)
+                if reloadsFirst {
+                    controller.reloadTabBarItems(withAttributes: titled(3, ""))
+                } else {
+                    controller.tabBarItemsAttributes = titled(3, "")
+                }
+                controller.viewControllers = tabs
+                show(controller)
+                XCTAssertEqual(titles(controller), ["T0", "T1", "T2"], name)
+                controller.reloadTabBarItems(withAttributes: titled(3, "2"))
+                spin(controller)
+                XCTAssertEqual(controller.viewControllers, tabs, name)
+                XCTAssertEqual(titles(controller), ["T02", "T12", "T22"], name)
+            }
+        }
+    }
+
+    /// [EN] A controller created empty still makes its pages from the page IDs of a reload.
+    /// [CN] 创建时为空的控制器仍按 reload 中的页面 ID 创建页面。
+    func testAReloadWithPageIdentifiersStillMakesThePages() {
+        eachStyle { style in
+            for filled in [false, true] {
+                let name = "\(style), filled \(filled)"
+                let identifiers = (0..<2).map { "cyl-empty-\(style)-\(filled)-\($0)" }
+                var made: [UIViewController] = []
+                for identifier in identifiers {
+                    CYLTabBarPageRegistry.shared.register({ _, _ in
+                        let page = UIViewController()
+                        made.append(page)
+                        return page
+                    }, forPageIdentifier: identifier)
+                }
+                let controller = CYLTabBarController()
+                if filled {
+                    controller.tabBarItemsAttributes = titled(3, "")
+                    controller.viewControllers = pages(3)
+                }
+                show(controller)
+                controller.reloadTabBarItems(withAttributes: identifiers.map(pageTab))
+                spin(controller)
+                XCTAssertEqual(controller.viewControllers, made, name)
+                XCTAssertEqual(titles(controller), identifiers, name)
+            }
+        }
+    }
+
     /// [EN] A plain assignment leaves the app's one-time layout block as it is. [CN] 单纯赋值不重新启用 App 的单次布局 block。
     func testANewAssignmentDoesNotRunTheOneTimeLayoutBlockAgain() {
         eachStyle { style in
@@ -1178,6 +1261,18 @@ final class CYLReplacedTabsRecorder: NSObject, CYLTabBarControllerDelegate {
                           to toVC: UIViewController) -> UIViewControllerAnimatedTransitioning? {
         animatorRequests += 1
         return nil
+    }
+}
+
+/// [EN] A controller that lets a test assign tabs in its `viewDidLoad`. [CN] 供测试在其 `viewDidLoad` 中赋 Tab 的控制器。
+final class CYLAssigningTabsController: CYLTabBarController {
+    static var onLoad: ((CYLTabBarController) -> Void)?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let load = Self.onLoad
+        Self.onLoad = nil
+        load?(self)
     }
 }
 

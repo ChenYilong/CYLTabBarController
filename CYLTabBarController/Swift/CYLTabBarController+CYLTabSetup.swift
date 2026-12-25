@@ -135,7 +135,9 @@ extension CYLTabBarController {
         guard !cylIgnoresChangeDuringHandOver("A reload of the tabs was asked for") else { return }
         var newAttributes = attributes
         var resolvedPages: [UIViewController]?
-        if cylPrivate.cylPagesFromPageIdentifiersState() {
+        // [EN] Created empty, never given a page ID, and no new tab names one: the tabs are the app's own, as from code.
+        // [CN] 创建时为空、从未用过页面 ID，且新的 Tab 也没有页面 ID：这些 Tab 属于 App 自己，按代码创建处理。
+        if cylPrivate.cylPagesFromPageIdentifiersState() && (cylHadPageFromIdentifier || cylNamesAPage(attributes)) {
             let keptTabs = NSMutableArray()
             resolvedPages = cylPagesOfReloadedTabs(attributes, keptTabs: keptTabs)
             newAttributes = keptTabs.compactMap { $0 as? [AnyHashable: Any] }
@@ -500,6 +502,13 @@ extension CYLTabBarController {
         NSLog("🔴[CYL] %@ while an earlier assignment was being handed to UIKit (for example in a page's viewDidLoad or viewWillAppear): ignored. Do it later, for example with DispatchQueue.main.async.", change)
         #endif
         return true
+    }
+
+    private func cylNamesAPage(_ attributes: [[AnyHashable: Any]]) -> Bool {
+        let normalized = CYLTabBarController.cyl_normalizedConfiguration([cylTabBarControllerTabBarItemsAttributes: attributes])
+        return (normalized[cylTabBarControllerTabBarItemsAttributes] as? [Any] ?? []).contains {
+            CYLTabBarPageRegistry.pageIdentifier(ofTab: $0 as? [String: Any] ?? [:]) != nil
+        }
     }
 
     private func cylFinishInstallingTabs(_ uiKitReplaces: Bool) {

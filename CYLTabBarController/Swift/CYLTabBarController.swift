@@ -164,7 +164,15 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     @objc var pageRegistry: CYLTabBarPageProviding?
     @objc var pageResolver: CYLTabBarPageProvider?
     @objc var pageLookupOrder: [String]?
-    @objc var pagesByPageIdentifier: NSMutableDictionary?
+    @objc var pagesByPageIdentifier: NSMutableDictionary? {
+        didSet {
+            if (pagesByPageIdentifier?.count ?? 0) > 0 {
+                cylHadPageFromIdentifier = true
+            }
+        }
+    }
+    /// [EN] A tab of this controller has had a page from a page ID. [CN] 本控制器曾有 Tab 的页面来自页面 ID。
+    private(set) var cylHadPageFromIdentifier = false
     @objc var skippedTabs: [CYLTabBarSkippedTab] = []
     private var storedObservingTabImageViewDefaultOffset = false
     /// [EN] Explicit accessors: Swift would name the setter after `isObserving…`, the Objective-C callers use `-setObservingTabImageViewDefaultOffset:`. [CN] 显式访问器：Swift 会按 `isObserving…` 命名 setter，而 Objective-C 调用方使用 `-setObservingTabImageViewDefaultOffset:`。

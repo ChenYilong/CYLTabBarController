@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: a tab bar controller created empty lost its tabs / 创建时为空的 TabBarController 丢失 Tab
+
+- [EN] iOS: tabs assigned in the controller's own `viewDidLoad` after `init()` were cleared (the page stayed on screen with no bar), and `reloadTabBarItems(withAttributes:)` on a controller created empty and filled from code removed every tab; a reload made before the tabs were assigned left them without titles. Both now keep the app's tabs. A reload whose attributes name a page ID, and controllers created from page IDs, work as before.
+- [CN] iOS：`init()` 之后在控制器自己的 `viewDidLoad` 中赋的 Tab 会被清空（页面仍在屏幕上但没有 TabBar）；对创建时为空、由代码填充的控制器调用 `reloadTabBarItems(withAttributes:)` 会移除全部 Tab；在赋 Tab 之前 reload 会使 Tab 没有标题。现在都保留 App 的 Tab。属性中带页面 ID 的 reload，以及由页面 ID 创建的控制器，行为不变。
+
 ### Fixed: crash on a tap with a title wider than its tab and no icon / 无图标且标题比 Tab 宽时点击崩溃
 
 - [EN] iOS 26, Liquid Glass: tabs with a title and no icon, one title wider than its tab: one touch on that tab, or on a tab after it (the hit test stops at the touched tab), ended the app. The released versions 1.100.0 to 1.101.2 have the faulty code; 1.101.2 was run. A selection from code, tabs with icons and a plain `UITabBarController` are not affected. Cause: the badge anchor added layout constraints to UIKit's title label. The anchor is now placed by frame on the tab button. The classic style was not run.
