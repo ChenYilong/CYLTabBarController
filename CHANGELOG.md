@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS FlatDesign, the slot under a disabled plus button still selected its page / 修复：iOS 扁平样式下被禁用的 PlusButton 下方占位按钮仍会选中它的页面
+
+- **[EN]** With a plus child view controller, a tap beside a disabled plus button, on the FlatDesign slot under it, still selected the plus page and reported the button through `tabBarController:didSelectControl:`: the check looked at the slot's item, which holds no view controller. It now does neither. Found by the unit test on iOS 26.5.
+- **[CN]** 有 PlusButton 子控制器时，点被禁用的 PlusButton 旁边（扁平样式中它下方的占位按钮）仍会选中 PlusButton 页面，并通过 `tabBarController:didSelectControl:` 上报该按钮：原检查看的是占位的 item，而它不持有任何控制器。现在两者都不会发生。由 iOS 26.5 上的单元测试发现。
+
 ### Fixed: iOS a disabled plus button blocks its page / 修复：iOS 被禁用的 PlusButton 挡住它的页面
 
 - **[EN]** A disabled plus button with a plus child view controller did not keep the user off that page: a swipe, a tap on the tab under the button (FlatDesign and the system tab bar) and VoiceOver on that tab could select it. All of them now leave it alone; on the system bar the item of the tab under the button is disabled with the button. `selectedIndex` in code still selects the page. Found by reading the code.
