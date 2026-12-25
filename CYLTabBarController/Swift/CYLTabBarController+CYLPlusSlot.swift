@@ -299,10 +299,26 @@ extension CYLTabBarController {
         return control.cyl_tabBarChildViewControllerIndex == (tabBar.items?.count ?? 0) - 1
     }
 
+    /// [EN] Whether a tab of "More" can be chosen (docs/More-Sheet.md, "A disabled tab"), by the rule of a swipe:
+    ///      `UITabBarItem.isEnabled`; in FlatDesign the flat item's (`cyl_tabBarItem`, by selector: its class is in the
+    ///      subspec), which the flat button's tap checks.
+    /// [CN] 「更多」中的 Tab 是否可选（docs/More-Sheet.md「禁用的 Tab」），与滑动的规则相同：`UITabBarItem.isEnabled`；扁平样式下为扁平 item
+    ///      （`cyl_tabBarItem`，其类位于子库，故按 selector 读取），扁平按钮的点击检查的正是它。
+    func cylTabCanBeChosen(_ tab: UIViewController) -> Bool {
+        let flatItem = NSSelectorFromString("cyl_tabBarItem")
+        if cylIsFlatDesignStyleTabBar(), tab.responds(to: flatItem),
+           let item = tab.perform(flatItem)?.takeUnretainedValue() as? NSObject {
+            return item.value(forKey: "enabled") as? Bool ?? true
+        }
+        return tab.tabBarItem.isEnabled
+    }
+
     /// [EN] Selects a folded tab with the same checks and reports as a tab on the bar. False when refused.
     /// [CN] 以与栏上 Tab 相同的检查与上报选中一个折叠的 Tab。被拒绝时返回 false。
     @discardableResult
     func cylSelectFoldedTab(_ tab: UIViewController) -> Bool {
+        // [EN] A disabled tab is refused before anything runs or is asked. [CN] 禁用的 Tab 最先拒绝：不执行、不询问任何对象。
+        guard cylTabCanBeChosen(tab) else { return false }
         // [EN] Login and custom actions first: an app delegate answers `shouldSelect` without them.
         // [CN] 先做登录与自定义操作检查：App 代理回答 `shouldSelect` 时不包含它们。
         if cyl_interceptLoginIfNeeded(for: tab) || cyl_performCustomTabActionIfNeeded(for: tab) {
@@ -332,6 +348,7 @@ extension CYLTabBarController {
                 onChoose?(tab)
             }
             item.showsUnreadDot = tab.cylHasRememberedBadge
+            item.isEnabled = cylTabCanBeChosen(tab)
             item.isCurrent = selectedViewController === tab
             return item
         }
@@ -601,10 +618,20 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         content.secondaryTextProperties.color = .systemRed
         cell.contentConfiguration = content
         cell.accessoryType = .disclosureIndicator
+        if owner?.cylTabCanBeChosen(tab) == false {
+            // [EN] Dimmed like the card's row. [CN] 与卡片的行一样变暗。
+            cell.contentView.alpha = 0.4
+            cell.selectionStyle = .none
+            cell.accessibilityTraits.insert(.notEnabled)
+        }
         if let badge = tab.tabBarItem.badgeValue ?? (tab.cylHasRememberedBadge ? "" : nil) {
             cell.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint(badge as NSString) as String?
         }
         return cell
+    }
+
+    func tableView(_: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
+        owner?.cylTabCanBeChosen(tabs[indexPath.row]) == false ? nil : indexPath
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

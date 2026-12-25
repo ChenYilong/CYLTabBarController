@@ -211,8 +211,8 @@ The sheet closes first. Then the tab is selected by the path of a folded tab: lo
 chosen, in all three places: the More sheet, the card of "More" (long press) and the full page "More" list. In the sheet
 it can still be moved, by hand and by the steps. A screen reader reads the row as not enabled. The selection of a folded
 tab refuses a disabled tab first, before login, custom action and `shouldSelect`, so none of them runs and nothing is
-reported. The app can still select the tab in code (`selectedIndex`). Status: Android and HarmonyOS done (HarmonyOS run on the API 21 emulator only);
-iOS to follow; the Mini Program has no disabled tabs.
+reported. The app can still select the tab in code (`selectedIndex`). Status: Android, HarmonyOS and iOS done (HarmonyOS run
+on the API 21 emulator only; iOS by unit tests on an iOS 26.4 simulator, not by hand); the Mini Program has no disabled tabs.
 On Android a tab disabled while the sheet or the card is open is refused at once and looks disabled when it next opens.
 On Android a swipe on a tab and the built-in page swipe (`cyl_swipesBetweenPages`) pass over a disabled tab to the next
 one; a `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page, as from every page a tap
@@ -221,7 +221,7 @@ cannot select. A skin change or an item update keeps a tab disabled.
 **禁用的 Tab（所有平台的规则）。** 禁用 Tab（`isEnabled` 为 false）的行在三处都变暗且不可选择：「更多」面板、「更多」的卡片
 （长按）与整页的「更多」列表。在面板中它仍可移动（拖动与移动步骤均可）。读屏将该行读作不可用。选择折叠的 Tab 时最先拒绝禁用的
 Tab，早于登录检查、自定义操作与 `shouldSelect`，因此三者都不执行，也不上报任何事件。App 仍可用代码选中它
-（`selectedIndex`）。状态：Android 与 HarmonyOS 已完成（HarmonyOS 仅在 API 21 模拟器上运行）；iOS 待实现；小程序没有禁用的 Tab。在 Android 上，面板或卡片打开期间被禁用的 Tab 立即被
+（`selectedIndex`）。状态：Android、HarmonyOS 与 iOS 已完成（HarmonyOS 仅在 API 21 模拟器上运行；iOS 为 iOS 26.4 模拟器上的单元测试，未手动验证）；小程序没有禁用的 Tab。在 Android 上，面板或卡片打开期间被禁用的 Tab 立即被
 拒绝，下次打开时显示为禁用。在 Android 上，Tab 上的滑动与内置翻页滑动（`cyl_swipesBetweenPages`）越过禁用的 Tab 到下一个；
 用 `cyl_setupWithViewPager2` 绑定的 `ViewPager2` 从禁用 Tab 的页面弹回，与其他不能点击选中的页面相同。换肤或更新单个 item 后
 禁用状态保持。

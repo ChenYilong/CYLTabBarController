@@ -434,6 +434,13 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         if owner?.selectedViewController === tab {
             cell.accessibilityTraits.insert(.selected)
         }
+        if owner?.cylTabCanBeChosen(tab) == false {
+            // [EN] Dimmed like the card's row; the grip stays, so the row can still be moved.
+            // [CN] 与卡片的行一样变暗；拖动手柄保留，该行仍可移动。
+            cell.contentView.alpha = 0.4
+            cell.selectionStyle = .none
+            cell.accessibilityTraits.insert(.notEnabled)
+        }
         if isLocked {
             // [EN] One view per slot; a table in editing mode shows only the editing accessory.
             // [CN] 每个位置各用一个视图；编辑模式下表格只显示编辑附件视图。
@@ -453,18 +460,24 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         return lock
     }
 
-    /// [EN] The divider row is not selectable. [CN] 分隔行不可选中。
+    /// [EN] The tab of a row that can be chosen: not the divider, not a disabled tab. [CN] 可选行对应的 Tab：分隔行与禁用的 Tab 除外。
+    private func choosableTab(at row: Int) -> UIViewController? {
+        guard let tab = tab(at: row), owner?.cylTabCanBeChosen(tab) != false else { return nil }
+        return tab
+    }
+
+    /// [EN] The divider row and a disabled tab's row are not selectable. [CN] 分隔行与禁用 Tab 的行不可选中。
     func tableView(_: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
-        tab(at: indexPath.row) != nil
+        choosableTab(at: indexPath.row) != nil
     }
 
     func tableView(_: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
-        tab(at: indexPath.row) == nil ? nil : indexPath
+        choosableTab(at: indexPath.row) == nil ? nil : indexPath
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard let tab = tab(at: indexPath.row) else { return }
+        guard let tab = choosableTab(at: indexPath.row) else { return }
         close(choosing: tab)
     }
 }
