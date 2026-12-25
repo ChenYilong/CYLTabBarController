@@ -318,6 +318,12 @@ extension UITabBarItem {
         oldHost.cylCopyBadgeOptions(to: newHost)
         let animationTypeValue = oldHost.cyl_badgeAnimationTypeValue
         oldHost.cyl_clearBadge()
+        // [EN] The same host with rebuilt views: showing again does not add a removed badge view back, so make a new one.
+        // [CN] 同一宿主但视图已重建：再次显示不会把已移除的角标视图加回去，因此新建一个。
+        if newHost === oldHost {
+            badge.removeFromSuperview()
+            oldHost.cyl_badge = nil
+        }
         cyl_showBadgeValue(badge.text ?? "", animationTypeValue: animationTypeValue)
     }
 
