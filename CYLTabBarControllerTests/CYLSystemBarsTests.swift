@@ -871,6 +871,35 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
+    /// [EN] FlatDesign keeps its own selected index: a failed asynchronous page does not select the plus slot there either.
+    /// [CN] 扁平样式自己保存选中下标：加载失败的异步页面在该样式下同样不会选中 PlusButton slot。
+    func testAFailedPageInFlatDesignDoesNotSelectThePlusSlot() throws {
+        if NSClassFromString("CYLFlatDesignTabBar") == nil { throw XCTSkip("FlatDesign is not compiled into this target") }
+        CYLReplacedTabsPlusButton.register()
+        let identifiers = (0..<2).map { "cyl-flat-failed-\($0)" }
+        var deliver: ((UIViewController?) -> Void)?
+        CYLTabBarPageRegistry.shared.register(asyncFactory: { _, completion in
+            deliver = completion
+            return nil
+        }, forPageIdentifier: identifiers[0])
+        CYLTabBarPageRegistry.shared.register({ _, _ in UIViewController() }, forPageIdentifier: identifiers[1])
+        let items = identifiers.map { [CYLTabBarItemPageIdentifier: $0, CYLTabBarItemTitle: $0] as [String: Any] }
+        let controller = CYLTabBarController(configuration: [CYLTabBarControllerTabBarItemsAttributes: items,
+                                                             CYLTabBarControllerStyleType: "flatDesign"])
+        show(controller)
+        let loading = try XCTUnwrap((controller.viewControllers ?? []).first { !controller.cylIsPlusSlot($0) })
+        controller.selectedViewController = loading
+        spin(controller)
+        let fail = try XCTUnwrap(deliver)
+        fail(nil)
+        spin(controller)
+        let tabs = try XCTUnwrap(controller.viewControllers)
+        XCTAssertTrue(tabs.indices.contains(controller.selectedIndex))
+        if tabs.indices.contains(controller.selectedIndex) {
+            XCTAssertFalse(controller.cylIsPlusSlot(tabs[controller.selectedIndex]))
+        }
+    }
+
     /// [EN] A plain assignment leaves the app's one-time layout block as it is. [CN] 单纯赋值不重新启用 App 的单次布局 block。
     func testANewAssignmentDoesNotRunTheOneTimeLayoutBlockAgain() {
         eachStyle { style in

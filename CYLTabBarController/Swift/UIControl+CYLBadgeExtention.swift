@@ -101,8 +101,8 @@ final class CYLBadgeAnchorView: UIView {
         let size = title.bounds.size
         let rect = parent.convert(CGRect(x: title.center.x - size.width / 2, y: title.center.y - size.height / 2,
                                          width: size.width, height: size.height), to: container)
-        if abs(rect.minX - frame.minX) >= 0.5 || abs(rect.minY - frame.minY) >= 0.5
-            || abs(rect.width - frame.width) >= 0.5 || abs(rect.height - frame.height) >= 0.5 {
+        if abs(rect.minX - frame.minX) > 0.01 || abs(rect.minY - frame.minY) > 0.01
+            || abs(rect.width - frame.width) > 0.01 || abs(rect.height - frame.height) > 0.01 {
             frame = rect
         }
     }

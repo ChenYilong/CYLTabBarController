@@ -413,14 +413,14 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     }
 
     /// [EN] The index the library may select after it changed the tabs: never the plus slot (its page would open by itself),
-    ///      unless that very page was selected before. Then the tab UIKit selected, else the first tab that is not the slot.
-    /// [CN] 库改动 Tab 后可以选中的下标：除非之前选中的就是它，否则不选 PlusButton slot（其页面会自行打开）；改选 UIKit 已选中的 Tab，
+    ///      unless that very page was selected before. Then the tab selected now, else the first tab that is not the slot.
+    /// [CN] 库改动 Tab 后可以选中的下标：除非之前选中的就是它，否则不选 PlusButton slot（其页面会自行打开）；改选当前选中的 Tab，
     ///      否则选第一个不是 slot 的 Tab。
     func cylIndexAvoidingPlusSlot(_ index: Int, selectedBefore: UIViewController?) -> Int {
         let tabs = viewControllers ?? []
         guard tabs.indices.contains(index), cylIsPlusSlot(tabs[index]), tabs[index] !== selectedBefore else { return index }
-        let inUIKit = super.selectedIndex
-        if tabs.indices.contains(inUIKit), !cylIsPlusSlot(tabs[inUIKit]) { return inUIKit }
+        let current = selectedIndex
+        if tabs.indices.contains(current), !cylIsPlusSlot(tabs[current]) { return current }
         return tabs.firstIndex(where: { !cylIsPlusSlot($0) }) ?? index
     }
 
