@@ -598,9 +598,9 @@ enum CYLRemoteConfigReader {
         for value in values.values {
             length += (value as? String)?.utf8.count ?? 0
         }
-        if length > Int(CYLTabBarConfigurationMaximumLength) {
+        if length > Int(cylTabBarConfigurationMaximumLength) {
             throw Text.error(.tooLarge, "The Remote Config values are \(length) bytes, more than the "
-                                        + "\(CYLTabBarConfigurationMaximumLength) allowed.")
+                                        + "\(cylTabBarConfigurationMaximumLength) allowed.")
         }
         var configuration: [String: Any] = [:]
         if let whole = values[wholeConfigurationKey] {

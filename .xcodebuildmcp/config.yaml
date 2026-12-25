@@ -9,8 +9,8 @@ setupPreferences:
   platforms:
     - iOS
 sessionDefaults:
-  workspacePath: CYLTabBarController.xcworkspace
-  scheme: CYLTabBarController (CYLTabBarController project)
+  projectPath: Example/CYLTabBarControllerDemo.xcodeproj
+  scheme: CYLTabBarControllerDemo
   simulatorId: 428BC70C-4151-4268-8A60-ACAEFD2D5529
   simulatorName: iPhone 17 Pro Max
   simulatorPlatform: iOS Simulator

@@ -1,6 +1,10 @@
 // swift-tools-version:6.1
 // [EN] An Xcode project cannot name package traits: this local package asks for them. Resolves with Swift 6.3 (scripts/spm-trait-helpers-resolve.sh, 2026-12-10); UNVERIFIED beyond that: never built.
 // [CN] Xcode 工程无法指定 package trait：由这个本地包声明。可用 Swift 6.3 解析（scripts/spm-trait-helpers-resolve.sh，2026-12-10）；除此之外未验证：从未编译。
+// [EN] The library comes from the mirror, not from a local path: this example ships inside the pub.dev package
+//      cyl_tab_bar_controller, where a path into this repository does not exist (docs/instructions/dependencies.md, rule 4).
+// [CN] 库取自镜像而非本地路径：本示例随 pub.dev 包 cyl_tab_bar_controller 一起发布，包内不存在指向本仓库的路径
+//      （docs/instructions/dependencies.md 规则 4）。
 import PackageDescription
 
 let package = Package(
