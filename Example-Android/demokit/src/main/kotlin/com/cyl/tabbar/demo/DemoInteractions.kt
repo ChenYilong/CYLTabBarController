@@ -281,7 +281,7 @@ object DemoInteractions {
                 }
             }
         },
-        DemoRow(cylDemoText("Swipe left or right to switch tabs (issue #535)"), { "cyl_swipeToSwitchTabEnabled = ${tabBarController?.cyl_swipeToSwitchTabEnabled}" }) {
+        DemoRow(cylDemoText("Swipe left or right to switch tabs (issue #535)"), { "cyl_swipeToSwitchTabEnabled = ${tabBarController?.cyl_swipeToSwitchTabEnabled}: swipes on the pages" }) {
             tabBarController?.let { it.cyl_swipeToSwitchTabEnabled = !it.cyl_swipeToSwitchTabEnabled }
         },
         DemoRow(cylDemoText("Switch to the previous / next tab (issue #535)"), { "cyl_switchToAdjacentTabWithStep:animated:" }) {
