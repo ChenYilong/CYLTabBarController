@@ -121,7 +121,9 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
     private fun assertCovered(screen: Screen, message: String) {
         val view = screen.controller.view
         assertTrue("$message: the bar's top ${screen.controller.tabBar.top} is not below the view ${view.height}", screen.controller.tabBar.top >= view.height)
-        assertEquals("$message: the pages reach the keyboard", view.height, screen.controller.pagesContainer.bottom)
+        // [EN] Below API 30 the pages of a floating bar reach under the keyboard by the inset they hold. [CN] API 30 以下浮动 TabBar 的页面按其持有的 inset 向键盘下方延伸。
+        val under = screen.controller.insetUnderKeyboard(view.height)
+        assertEquals("$message: the pages reach the keyboard", view.height + under, screen.controller.pagesContainer.bottom)
     }
 
     @Test
@@ -1385,5 +1387,95 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         } finally {
             CYLPlusButton.removePlusButtonForTabBarContext("keyboard-plus")
         }
+    }
+
+    // [EN] A keyboard lower than the bar: the pages stay as high as at rest, so a list at its end does not move.
+    // [CN] 键盘低于 TabBar：页面保持静止时的高度，位于底部的列表不移动。
+    @Test
+    @Config(sdk = [30, 34])
+    fun aKeyboardLowerThanTheBarDoesNotMakeThePagesHigher() = withActivity { activity ->
+        val screen = show(activity)
+        val pages = screen.controller.pagesContainer
+        val resting = pages.height
+        val low = screen.controller.tabBar.height - 10
+        assertTrue("a keyboard that counts: $low", low > navigation)
+        keyboardUp(screen, resized = true, ime = low)
+        assertTrue(screen.controller.isRoomMadeForKeyboard)
+        assertEquals(resting, pages.height)
+        keyboardDown(screen)
+        assertEquals(resting, pages.height)
+    }
+
+    // [EN] A header comes above the controller while typing: on closing the pages never pass the place they end at afterwards.
+    // [CN] 输入时控制器上方出现标题栏：收起过程中页面不超过之后结束的位置。
+    @Test
+    fun aHeaderThatCameWhileTypingLetsNoStepPassTheNewRestingPlace() = withActivity { activity ->
+        val screen = show(activity)
+        val view = screen.controller.view
+        val bar = screen.controller.tabBar.height
+        val header = 200
+        fun place(viewHeight: Int) {
+            view.layoutParams = FrameLayout.LayoutParams(width, viewHeight).apply { topMargin = header }
+            idle()
+        }
+        keyboardUp(screen, resized = true)
+        place(height - keyboard - header)
+        frameNow(screen)
+        screen.insets = window(0)
+        place(height - header - 20)
+        assertTrue("still closing", screen.controller.isRoomMadeForKeyboard)
+        assertTrue("${screen.controller.pagesContainer.height}", screen.controller.pagesContainer.height <= height - header - bar)
+        place(height - header)
+        frame(screen)
+        assertEquals(height - header - bar, screen.controller.pagesContainer.height)
+    }
+
+    // [EN] A container lifted by the keyboard, and a back gesture holding the keyboard half-way: the bar stays covered as long as it is held.
+    // [CN] 被键盘抬起的容器，返回手势让键盘停在半途：按住期间 TabBar 一直被盖住。
+    @Test
+    @Config(sdk = [30, 34])
+    fun theBarStaysCoveredWhileAHeldGestureKeepsTheKeyboardHalfWay() = withActivity { activity ->
+        val screen = show(activity)
+        val view = screen.controller.view
+        screen.insets = window(keyboard)
+        view.translationY = -keyboard.toFloat()
+        frameNow(screen)
+        val animation = android.view.WindowInsetsAnimation(android.view.WindowInsets.Type.ime(), null, 100)
+        screen.controller.tabBar.dispatchWindowInsetsAnimationPrepare(animation)
+        screen.insets = window(0)
+        view.translationY = -keyboard / 2f
+        frameNow(screen)
+        frameNow(screen)
+        for (second in 1..5) {
+            shadowOf(Looper.getMainLooper()).idleFor(1, TimeUnit.SECONDS)
+            frameNow(screen)
+            assertTrue("held for $second s", screen.controller.isTabBarCoveredByKeyboard)
+        }
+        screen.controller.tabBar.dispatchWindowInsetsAnimationEnd(animation)
+        frameNow(screen)
+        shadowOf(Looper.getMainLooper()).idleFor(600, TimeUnit.MILLISECONDS)
+        frameNow(screen)
+        assertFalse("released and standing still", screen.controller.isTabBarCoveredByKeyboard)
+    }
+
+    // [EN] Below API 30 the pages keep a floating bar's inset: they reach under the keyboard by it, and no strip is left.
+    // [CN] API 30 以下页面保留浮动 TabBar 的 inset：页面按它向键盘下方延伸，不留空白。
+    @Test
+    @Config(sdk = [23, 29])
+    fun belowApi30NoStripIsLeftUnderAFloatingBarsPages() = withActivity { activity ->
+        val screen = show(activity, CYLEnums.CYLTabBarStyleType.FlatDesign, viewWidth = ViewGroup.LayoutParams.MATCH_PARENT,
+            viewHeight = ViewGroup.LayoutParams.MATCH_PARENT, navigation = 0)
+        val view = screen.controller.view
+        val atRest = view.height
+        val inset = maxOf(screen.pagesBottomInset, screen.pagesKeyboardInset)
+        assertTrue("the bar is the pages' inset: $inset", inset > 0)
+        screen.insets = window(keyboard, navigation = 0)
+        resize(screen.controller, view.width, atRest - keyboard)
+        frame(screen)
+        assertEquals("the inset the page holds ends at the keyboard", view.height + inset, screen.controller.pagesContainer.height)
+        screen.insets = window(0, navigation = 0)
+        resize(screen.controller, view.width, atRest)
+        frame(screen)
+        assertEquals(atRest, screen.controller.pagesContainer.height)
     }
 }

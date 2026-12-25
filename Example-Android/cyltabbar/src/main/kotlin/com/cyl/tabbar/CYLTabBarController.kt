@@ -197,11 +197,54 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     private fun windowSize() = Triple(view.rootView.width, view.rootView.height, view.width)
 
-    // [EN] While the room is kept without a keyboard (closing), a view given its height back in steps must not lay the pages of a
-    //      classic bar out higher than at rest: a list at its end would be moved. The view's height at rest, else null.
-    // [CN] 没有键盘而仍保留空间（收起中）时，分步恢复高度的视图不能让经典 TabBar 的页面高于静止时：位于底部的列表会被移动。
-    //      返回视图静止时的高度，否则为 null。
-    internal fun restingHeightWhileClosing(): Int? = if (isRoomMadeForKeyboard && keyboardHeight() == 0) restingHeight else null
+    // [EN] While room is made, the pages of a classic bar must not end lower than they do at rest: a list at its end would move up
+    //      and stop short once the bar is back (a keyboard lower than the bar; a view given its height back in steps; a header
+    //      that came above while typing). Where the view ended at rest, measured from its top now; null without room made, or
+    //      when the size the place was taken at is gone.
+    // [CN] 已留出空间时，经典 TabBar 的页面不能比静止时结束得更低：位于底部的列表会下移，TabBar 回来后停在底部之上（键盘低于
+    //      TabBar；视图分步恢复高度；输入时上方出现标题栏）。返回静止时视图底部相对当前顶部的高度；未留出空间或记录时的尺寸已改变时为 null。
+    internal fun restingPagesEnd(width: Int): Int? {
+        if (!isRoomMadeForKeyboard || restingSize.third != width || restingSize.second != view.rootView.height) return null
+        val bottom = restingBottom ?: return null
+        return bottom - placeInWindow().top
+    }
+
+    // [EN] Below API 30 the pages keep a floating bar's inset under a keyboard (a new one cannot be dispatched then), which left a strip
+    //      as high as the bar above the keyboard. Where the view ends at the keyboard, the pages reach under it by that inset.
+    // [CN] API 30 以下，键盘弹出时页面保留浮动 TabBar 的 inset（此时无法分发新的 inset），键盘上方会留下与 TabBar 等高的空白。
+    //      视图正好结束于键盘时，页面按该 inset 向键盘下方延伸。
+    internal fun insetUnderKeyboard(height: Int): Int {
+        if (android.os.Build.VERSION.SDK_INT >= 30 || !isRoomMadeForKeyboard || !tabBar.styleRenderer.drawsPagesUnderTabBar) return 0
+        val keyboard = keyboardHeight()
+        if (keyboard == 0 || placeInWindow().top + height < view.rootView.height - keyboard) return 0
+        return maxOf(0, lastPagesBottomInset)
+    }
+
+    // [EN] Keyboard animations the window runs now (API 30 and later). [CN] 窗口正在执行的键盘动画数（API 30 及以上）。
+    private var imeAnimations = 0
+
+    // [EN] A predictive back gesture holds the keyboard half-way while the window already says there is none. The callback sits on
+    //      the tab bar, so one the app sets on its own views or on `view` is not replaced.
+    // [CN] 预测性返回手势让键盘停在半途，而窗口已报告没有键盘。回调设在 TabBar 上，因此不会替换 App 在自己的视图或 `view` 上设置的回调。
+    @androidx.annotation.RequiresApi(30)
+    private fun watchKeyboardAnimations() {
+        tabBar.setWindowInsetsAnimationCallback(object : android.view.WindowInsetsAnimation.Callback(
+            android.view.WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            private fun isKeyboard(animation: android.view.WindowInsetsAnimation) = animation.typeMask and android.view.WindowInsets.Type.ime() != 0
+
+            override fun onPrepare(animation: android.view.WindowInsetsAnimation) {
+                if (isKeyboard(animation)) imeAnimations++
+            }
+
+            override fun onProgress(insets: android.view.WindowInsets, running: MutableList<android.view.WindowInsetsAnimation>) = insets
+
+            override fun onEnd(animation: android.view.WindowInsetsAnimation) {
+                if (!isKeyboard(animation) || imeAnimations == 0) return
+                imeAnimations--
+                view.postInvalidate()
+            }
+        })
+    }
 
     // [EN] Edge to edge under AppCompat's action bar layout the system bars' inset holds the keyboard, and a covered bar grows by
     //      it: the pages end above that area, not above the bar. 0 in every other window.
@@ -238,6 +281,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (!isTabBarCoveredByKeyboard) return false
         val bottom = bottomInWindow(height)
         if (bottom >= place) return false
+        // [EN] The keyboard is still animated, held by a gesture perhaps: the waits start when that ends. [CN] 键盘仍在动画中（可能被手势按住）：动画结束后才开始计时。
+        if (imeAnimations > 0) {
+            closingSince = 0
+            closingStillSince = 0
+            return true
+        }
         val now = android.os.SystemClock.uptimeMillis()
         if (closingSince == 0L) closingSince = now
         if (closingStillSince == 0L || bottom != closingBottom) {
@@ -353,7 +402,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (keyboard > 0) isFirstCheckWithoutKeyboardHeld = false
         // [EN] Rotated or split with no keyboard counting in the same layout: the old place is not waited for.
         // [CN] 同一次布局中旋转或分屏且键盘已不计入：不等待原位置。
-        if (isTabBarCoveredByKeyboard && restingSize != windowSize()) restingBottom = null
+        if (isTabBarCoveredByKeyboard && restingBottom != null && restingSize != windowSize()) {
+            restingBottom = null
+            if (isRoomMadeForKeyboard) view.requestLayout()
+        }
         val held = keyboard == 0 && isTabBarCoveredByKeyboard && restingBottom != null && !isFirstCheckWithoutKeyboardHeld
         if (held) isFirstCheckWithoutKeyboardHeld = true
         val closing = held || (keyboard == 0 && stillClosing(view.height))
@@ -525,6 +577,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
                 v.viewTreeObserver.addOnPreDrawListener(keyboardCoverListener)
             }
             override fun onViewDetachedFromWindow(v: View) {
+                // [EN] An animation may end unheard off the window. [CN] 离开窗口后动画结束可能收不到通知。
+                imeAnimations = 0
                 v.viewTreeObserver.removeOnWindowFocusChangeListener(windowFocusListener)
                 v.viewTreeObserver.removeOnGlobalLayoutListener(keyboardListener)
                 v.viewTreeObserver.removeOnPreDrawListener(backdropListener)
@@ -548,6 +602,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
                 else -> Unit
             }
         })
+        if (android.os.Build.VERSION.SDK_INT >= 30) watchKeyboardAnimations()
         liveFragmentTags.add(fragmentTag)
         registerActive(this)
     }
@@ -2626,11 +2681,12 @@ class CYLTabBarControllerView(context: Context) : LinearLayout(context) {
         val bar = controller.tabBar
         bar.measure(innerWidth, MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST))
         var pagesHeight = (height - paddingTop - keyboardArea).coerceAtLeast(0)
-        val atRest = if (overlaysPages) null else controller.restingHeightWhileClosing()
-        if (atRest != null) {
+        val restingEnd = if (overlaysPages) null else controller.restingPagesEnd(width)
+        if (restingEnd != null) {
             val barHeight = if (bar.visibility == GONE) 0 else maxOf(bar.measuredHeight, controller.restingBarHeight)
-            pagesHeight = minOf(pagesHeight, atRest - paddingTop - barHeight).coerceAtLeast(0)
+            pagesHeight = minOf(pagesHeight, restingEnd - paddingTop - paddingBottom - barHeight).coerceAtLeast(0)
         }
+        pagesHeight += controller.insetUnderKeyboard(height)
         controller.pagesContainer.measure(innerWidth, MeasureSpec.makeMeasureSpec(pagesHeight, MeasureSpec.EXACTLY))
         setMeasuredDimension(width, height)
     }
