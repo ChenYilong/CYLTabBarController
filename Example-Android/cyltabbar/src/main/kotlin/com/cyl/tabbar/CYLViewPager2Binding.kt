@@ -109,18 +109,16 @@ internal class CYLViewPager2Host(private val controller: CYLTabBarController, va
     private fun showPage(index: Int, smooth: Boolean) {
         if (index !in 0 until adapter.itemCount || viewPager.currentItem == index) return
         val move = ++moves
-        var moving = false
         var ended = false
         syncing = true
-        try {
+        val moving = try {
             // [EN] `setCurrentItem` throws during a fake drag of the app, so it ends here; inside `syncing`, as ending it can report a page.
             // [CN] App 模拟拖动期间 `setCurrentItem` 会抛异常，因此先结束拖动；放在 `syncing` 内，因为结束拖动可能上报页面。
             if (viewPager.isFakeDragging) {
                 viewPager.endFakeDrag()
                 ended = true
             }
-            moving = viewPager.scrollState != ViewPager2.SCROLL_STATE_IDLE
-            viewPager.setCurrentItem(index, smooth)
+            (viewPager.scrollState != ViewPager2.SCROLL_STATE_IDLE).also { viewPager.setCurrentItem(index, smooth) }
         } finally {
             syncing = false
         }
@@ -141,40 +139,49 @@ internal class CYLViewPager2Host(private val controller: CYLTabBarController, va
     //      Nothing is measured against a layout that is out of date (a stopped window, a GONE parent): it waits for the next layout, while
     //      `still` holds. 不按过期的布局测量（窗口已停止、父视图为 GONE）：在 `still` 成立时等待下一次布局。
     private fun comeToRest(pages: RecyclerView, still: () -> Boolean, target: () -> Int) {
-        if (pages.hasPendingAdapterUpdates() || pages.isLayoutRequested) {
-            pages.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
-                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
-                    pages.removeOnLayoutChangeListener(this)
-                    pages.post { if (still()) comeToRest(pages, still, target) }
-                }
-            })
-            return
-        }
+        if (pages.hasPendingAdapterUpdates() || pages.isLayoutRequested) return restAfterLayout(pages, still, target)
         val index = target()
         syncing = true
         try {
             pages.stopScroll()
-            val manager = pages.layoutManager ?: return
-            val page = manager.findViewByPosition(index) ?: return pages.scrollToPosition(index)
-            val margins = page.layoutParams as ViewGroup.MarginLayoutParams
-            val horizontal = viewPager.orientation == ViewPager2.ORIENTATION_HORIZONTAL
-            val x = if (horizontal) page.left - manager.getLeftDecorationWidth(page) - margins.leftMargin - pages.paddingLeft else 0
-            val y = if (horizontal) 0 else page.top - manager.getTopDecorationHeight(page) - margins.topMargin - pages.paddingTop
-            if (x != 0 || y != 0) {
-                pages.scrollBy(x, y)
-            } else if (viewPager.scrollState != ViewPager2.SCROLL_STATE_IDLE) {
-                // [EN] Already there: one pixel away and back reports it. [CN] 已在原位：移开一个像素再移回即可上报。
-                val step = if (if (horizontal) pages.canScrollHorizontally(1) else pages.canScrollVertically(1)) 1 else -1
-                pages.scrollBy(if (horizontal) step else 0, if (horizontal) 0 else step)
-                // [EN] After an ended fake drag the pager still reports pages, so that pixel aimed it at the neighbour: aimed back here.
-                // [CN] 结束模拟拖动后翻页控件仍会上报页面，这一个像素会把目标指向相邻页：在此指回。
-                viewPager.setCurrentItem(index, false)
-                pages.scrollBy(if (horizontal) -step else 0, if (horizontal) 0 else -step)
-            }
-            pages.stopScroll()
+            scrollToRest(pages, index)
         } finally {
             syncing = false
         }
+    }
+
+    private fun restAfterLayout(pages: RecyclerView, still: () -> Boolean, target: () -> Int) {
+        pages.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                pages.removeOnLayoutChangeListener(this)
+                pages.post { if (still()) comeToRest(pages, still, target) }
+            }
+        })
+    }
+
+    private fun scrollToRest(pages: RecyclerView, index: Int) {
+        val manager = pages.layoutManager ?: return
+        val page = manager.findViewByPosition(index) ?: return pages.scrollToPosition(index)
+        val margins = page.layoutParams as ViewGroup.MarginLayoutParams
+        val horizontal = viewPager.orientation == ViewPager2.ORIENTATION_HORIZONTAL
+        val x = if (horizontal) page.left - manager.getLeftDecorationWidth(page) - margins.leftMargin - pages.paddingLeft else 0
+        val y = if (horizontal) 0 else page.top - manager.getTopDecorationHeight(page) - margins.topMargin - pages.paddingTop
+        if (x != 0 || y != 0) {
+            pages.scrollBy(x, y)
+        } else if (viewPager.scrollState != ViewPager2.SCROLL_STATE_IDLE) {
+            nudge(pages, index, horizontal)
+        }
+        pages.stopScroll()
+    }
+
+    // [EN] Already there: one pixel away and back reports it. [CN] 已在原位：移开一个像素再移回即可上报。
+    private fun nudge(pages: RecyclerView, index: Int, horizontal: Boolean) {
+        val step = if (if (horizontal) pages.canScrollHorizontally(1) else pages.canScrollVertically(1)) 1 else -1
+        pages.scrollBy(if (horizontal) step else 0, if (horizontal) 0 else step)
+        // [EN] After an ended fake drag the pager still reports pages, so that pixel aimed it at the neighbour: aimed back here.
+        // [CN] 结束模拟拖动后翻页控件仍会上报页面，这一个像素会把目标指向相邻页：在此指回。
+        viewPager.setCurrentItem(index, false)
+        pages.scrollBy(if (horizontal) -step else 0, if (horizontal) 0 else -step)
     }
 
     // [EN] No smooth scroll while the adapter's changes are not laid out yet: it would aim at the page that had this position before.

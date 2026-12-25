@@ -206,7 +206,7 @@ final class CYLTabCardRow: UIControl {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("CYLTabCardRow is created in code only")
     }
 
@@ -311,7 +311,7 @@ final class CYLTabCardView: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("CYLTabCardView is created in code only")
     }
 

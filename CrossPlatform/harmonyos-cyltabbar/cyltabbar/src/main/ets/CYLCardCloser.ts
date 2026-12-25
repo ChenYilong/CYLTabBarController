@@ -8,8 +8,8 @@
 export const CYL_CARD_FADE_MS: number = 150;
 
 export class CYLCardCloser {
-  private schedule: (task: () => void, delay: number) => number;
-  private cancel: (timer: number) => void;
+  private readonly schedule: (task: () => void, delay: number) => number;
+  private readonly cancel: (timer: number) => void;
   private fade: number = -1;
   private run: number = -1;
   private action: (() => void) | undefined = undefined;

@@ -686,6 +686,161 @@ final class CYLMoreSheetTests: XCTestCase {
         waitUntil("the bar follows") { shown() == ["T0", "T2", "T1"] }
     }
 
+    // MARK: - [EN] A disabled tab is refused in every place [CN] 禁用的 Tab 在各处都被拒绝
+
+    func testSelectingADisabledFoldedTabAsksNothing() throws {
+        let controller = shownController()
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        let tab = controller.cylViewControllersIgnoringPlusButton()[1]
+        tab.tabBarItem.isEnabled = false
+        let selected = controller.selectedViewController
+        XCTAssertFalse(controller.cylSelectFoldedTab(tab))
+        XCTAssertTrue(controller.selectedViewController === selected)
+        XCTAssertEqual(spy.asked.count + spy.selected.count, 0)
+    }
+
+    func testADisabledRowOfTheSheetCannotBeChosenButStillMoves() throws {
+        let controller = shownController()
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        controller.cylViewControllersIgnoringPlusButton()[1].tabBarItem.isEnabled = false
+        let sheet = try present(controller)
+        let path = IndexPath(row: try XCTUnwrap(sheet.rows.firstIndex(of: .folded("t1"))), section: 0)
+        XCTAssertFalse(sheet.tableView(sheet.tableView, shouldHighlightRowAt: path))
+        XCTAssertNil(sheet.tableView(sheet.tableView, willSelectRowAt: path))
+        sheet.tableView(sheet.tableView, didSelectRowAt: path)
+        XCTAssertNotNil(screen.shown, "the sheet stays open")
+        XCTAssertEqual(spy.asked.count + spy.selected.count, 0)
+        let cell = sheet.tableView(sheet.tableView, cellForRowAt: path)
+        XCTAssertTrue(cell.accessibilityTraits.contains(.notEnabled))
+        XCTAssertLessThan(cell.contentView.alpha, 1)
+        XCTAssertTrue(sheet.tableView(sheet.tableView, canMoveRowAt: path))
+    }
+
+    func testADisabledTabIsDisabledInTheCard() throws {
+        let controller = shownController()
+        controller.cylViewControllersIgnoringPlusButton()[1].tabBarItem.isEnabled = false
+        controller.cylPresentMoreCard()
+        let card = try XCTUnwrap(controller.cylPresentedTabCard)
+        let disabled = try XCTUnwrap(descendant(of: card, identifier: "cyl.tabCard.row.t1") as? UIControl)
+        let enabled = try XCTUnwrap(descendant(of: card, identifier: "cyl.tabCard.row.t2") as? UIControl)
+        XCTAssertFalse(disabled.isEnabled)
+        XCTAssertTrue(enabled.isEnabled)
+    }
+
+    func testADisabledRowOfTheMoreListCannotBeChosen() throws {
+        let controller = shownController()
+        controller.cylViewControllersIgnoringPlusButton()[1].tabBarItem.isEnabled = false
+        let list = try XCTUnwrap(controller.cylLibraryMore)
+        list.loadViewIfNeeded()
+        let table = UITableView()
+        let path = IndexPath(row: 0, section: 0)
+        XCTAssertNil(list.tableView(table, willSelectRowAt: path))
+        XCTAssertNotNil(list.tableView(table, willSelectRowAt: IndexPath(row: 1, section: 0)))
+        let cell = list.tableView(table, cellForRowAt: path)
+        XCTAssertTrue(cell.accessibilityTraits.contains(.notEnabled))
+        XCTAssertLessThan(cell.contentView.alpha, 1)
+    }
+
+    func testAFlatDesignTabDisabledOnItsFlatItemIsRefused() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else { throw XCTSkip("FlatDesign is not compiled into this target") }
+        let controller = shownController(style: "flatDesign")
+        let tab = controller.cylViewControllersIgnoringPlusButton()[1]
+        XCTAssertTrue(controller.cylTabCanBeChosen(tab))
+        let item = tab.perform(NSSelectorFromString("cyl_tabBarItem"))?.takeUnretainedValue() as? NSObject
+        try XCTUnwrap(item).setValue(false, forKey: "enabled")
+        XCTAssertFalse(controller.cylTabCanBeChosen(tab))
+        XCTAssertFalse(controller.cylSelectFoldedTab(tab))
+    }
+
+    func testADisabledFlatItemIsNotChosen() {
+        XCTAssertFalse(CYLTabBarController.cylCanBeChosen(flatItem: FlatStateItem(false), tabBarItem: UITabBarItem()))
+    }
+
+    /// [EN] The flat item decides, not the `UITabBarItem`. [CN] 由扁平 item 决定，而不是 `UITabBarItem`。
+    func testAnEnabledFlatItemIsChosen() {
+        let tabBarItem = UITabBarItem()
+        tabBarItem.isEnabled = false
+        XCTAssertTrue(CYLTabBarController.cylCanBeChosen(flatItem: FlatStateItem(true), tabBarItem: tabBarItem))
+    }
+
+    /// [EN] An object without the key does not raise, and the `UITabBarItem` decides. [CN] 没有该 key 的对象不抛异常，由 `UITabBarItem` 决定。
+    func testAFlatItemWithoutTheKeyLeavesTheDecisionToTheTabBarItem() {
+        let tabBarItem = UITabBarItem()
+        XCTAssertTrue(CYLTabBarController.cylCanBeChosen(flatItem: NSObject(), tabBarItem: tabBarItem))
+        tabBarItem.isEnabled = false
+        XCTAssertFalse(CYLTabBarController.cylCanBeChosen(flatItem: NSObject(), tabBarItem: tabBarItem))
+    }
+
+    // MARK: - [EN] The rows under right to left, dark mode and the largest text [CN] 从右到左、深色模式与最大字号下的行
+
+    func testTheRowsMirrorRightToLeft() throws {
+        for direction in [UITraitEnvironmentLayoutDirection.leftToRight, .rightToLeft] {
+            let (sheet, path) = try laidOutSheet { $0.traitOverrides.layoutDirection = direction }
+            let cell = try XCTUnwrap(sheet.tableView.cellForRow(at: path))
+            let content = try XCTUnwrap(cell.contentView as? UIListContentView)
+            let image = try XCTUnwrap(content.imageLayoutGuide).layoutFrame
+            let text = try XCTUnwrap(content.textLayoutGuide).layoutFrame
+            if direction == .rightToLeft {
+                XCTAssertGreaterThan(image.midX, text.midX, "the icon leads on the right")
+            } else {
+                XCTAssertLessThan(image.midX, text.midX, "the icon leads on the left")
+            }
+        }
+    }
+
+    func testTheRowTextIsLightInDarkMode() throws {
+        let (sheet, path) = try laidOutSheet { $0.traitOverrides.userInterfaceStyle = .dark }
+        let cell = try XCTUnwrap(sheet.tableView.cellForRow(at: path))
+        let label = try XCTUnwrap(label(in: cell.contentView, text: "T1"))
+        XCTAssertEqual(label.traitCollection.userInterfaceStyle, .dark)
+        var white: CGFloat = 0
+        XCTAssertTrue(label.textColor.resolvedColor(with: label.traitCollection).getWhite(&white, alpha: nil))
+        XCTAssertGreaterThan(white, 0.5)
+    }
+
+    func testTheRowsGrowWithTheLargestTextSize() throws {
+        let measure = { (category: UIContentSizeCategory) throws -> (row: CGFloat, font: CGFloat) in
+            let (sheet, path) = try self.laidOutSheet { $0.traitOverrides.preferredContentSizeCategory = category }
+            let cell = try XCTUnwrap(sheet.tableView.cellForRow(at: path))
+            let label = try XCTUnwrap(self.label(in: cell.contentView, text: "T1"))
+            let needed = label.sizeThatFits(CGSize(width: label.bounds.width, height: .greatestFiniteMagnitude)).height
+            XCTAssertLessThanOrEqual(needed, label.bounds.height + 1, "the title is not cut at \(category.rawValue)")
+            return (cell.bounds.height, label.font.pointSize)
+        }
+        let normal = try measure(.large)
+        let largest = try measure(.accessibilityExtraExtraExtraLarge)
+        XCTAssertGreaterThan(largest.font, normal.font)
+        XCTAssertGreaterThan(largest.row, normal.row)
+    }
+
+    /// [EN] The sheet's table in a window with the given traits, and the path of the folded row of "t1".
+    /// [CN] 放入指定 trait 窗口中的面板表格，以及折叠行 "t1" 的位置。
+    private func laidOutSheet(_ traits: (UIWindow) -> Void) throws -> (CYLMoreSheetViewController, IndexPath) {
+        let sheet = try present(shownController())
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        traits(window)
+        windows.append(window)
+        sheet.view.frame = window.bounds
+        window.addSubview(sheet.view)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        sheet.tableView.reloadData()
+        sheet.tableView.layoutIfNeeded()
+        return (sheet, IndexPath(row: try XCTUnwrap(sheet.rows.firstIndex(of: .folded("t1"))), section: 0))
+    }
+
+    private func label(in view: UIView, text: String) -> UILabel? {
+        if let label = view as? UILabel, label.text == text { return label }
+        return view.subviews.lazy.compactMap { self.label(in: $0, text: text) }.first
+    }
+
+    private func descendant(of view: UIView, identifier: String) -> UIView? {
+        if view.accessibilityIdentifier == identifier { return view }
+        return view.subviews.lazy.compactMap { self.descendant(of: $0, identifier: identifier) }.first
+    }
+
     /// [EN] A presentation by UIKit, not by the fake screen. Skipped when the test host cannot complete one.
     /// [CN] 由 UIKit 真正弹出（不使用假屏幕）。测试宿主无法完成弹出时跳过。
     func testARealPresentationFinishesOnce() throws {
@@ -927,7 +1082,7 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertTrue(condition(), what)
     }
 
-    private func shownController(tabCount: Int = 3) -> CYLTabBarController {
+    private func shownController(tabCount: Int = 3, style: String? = nil) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
              cylTabBarItemImage: Self.icon($0)]
@@ -940,12 +1095,14 @@ final class CYLMoreSheetTests: XCTestCase {
             page.page = identifier
             return page
         }
-        let controller = CYLTabBarController(configuration: [
+        var configuration: [String: Any] = [
             cylTabBarControllerContext: newContext(),
             cylTabBarControllerTabBarItemsAttributes: tabs,
             cylTabBarControllerPlusButton: plusButton,
             cylTabBarControllerPageResolver: resolver,
-        ])
+        ]
+        configuration[cylTabBarControllerStyleType] = style
+        let controller = CYLTabBarController(configuration: configuration)
         // [EN] No test writes to the user defaults. [CN] 测试不写入 UserDefaults。
         controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in /* [EN] stores nothing [CN] 不存储 */ })
         screen = FakeScreen()
@@ -1012,15 +1169,28 @@ private final class SelectionSpy: NSObject, CYLTabBarControllerDelegate {
         return answer(tabBarController, viewController)
     }
 
-    func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
+    func tabBarController(_: UITabBarController, didSelect viewController: UIViewController) {
         selected.append(viewController)
     }
 
-    func tabBarController(_ tabBarController: CYLTabBarController, didSelect control: UIControl) {
+    func tabBarController(_: CYLTabBarController, didSelect _: UIControl) {
         controls += 1
     }
 
-    func tabBarController(_ tabBarController: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String]) {
+    func tabBarController(_: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String]) {
         reorders.append(identifiers)
+    }
+}
+
+/// [EN] The enabled state declared as the flat item declares it. [CN] 按扁平 item 的方式声明启用状态。
+private final class FlatStateItem: NSObject {
+    private let state: Bool
+
+    init(_ state: Bool) {
+        self.state = state
+    }
+
+    @objc(enabled) var isEnabled: Bool {
+        @objc(isEnabled) get { state }
     }
 }

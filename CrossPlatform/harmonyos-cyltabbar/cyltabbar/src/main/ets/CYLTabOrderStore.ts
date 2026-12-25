@@ -21,7 +21,7 @@ export interface CYLTabOrderStorage {
 }
 
 export class CYLTabOrderStore {
-  private storage: CYLTabOrderStorage;
+  private readonly storage: CYLTabOrderStorage;
 
   constructor(storage: CYLTabOrderStorage) {
     this.storage = storage;

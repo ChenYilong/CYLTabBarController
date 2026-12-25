@@ -56,7 +56,7 @@ function cylMount(definition, configuration, properties, options) {
     //      does not know answers `null`, as in a real runtime. With `cylTestDefer` the answers wait for `flushQueries()`, as on a device.
     // [CN] 选择器查询返回的矩形：390 x 844 窗口中「More」槽位的矩形，以及 TabBar 的方向。模板中不存在的选择器返回 `null`，与真实运行时一致。
     //      设置 `cylTestDefer` 后，应答要等到 `flushQueries()`，与真机一样是异步的。
-    cylTestDefer: Boolean(options && options.defer),
+    cylTestDefer: Boolean(options?.defer),
     cylQueryQueue: [],
     flushQueries() { this.cylQueryQueue.splice(0).forEach((run) => run()) },
     cylTestRects: { more: { left: 312, top: 776, right: 390, bottom: 824, width: 78, height: 48 }, plus: { left: 155, top: 756, right: 235, bottom: 816, width: 80, height: 60 }, direction: 'ltr' },
@@ -79,7 +79,8 @@ function cylMount(definition, configuration, properties, options) {
       }
       const answer = ({ selector, ask }) => {
         if (selector === '.cyl-tab-bar') {
-          return ask && ask !== true && Array.isArray(ask.computedStyle) && ask.computedStyle.includes('direction') ? { direction: this.cylTestRects.direction } : (ask ? {} : null)
+          if (ask && ask !== true && Array.isArray(ask.computedStyle) && ask.computedStyle.includes('direction')) return { direction: this.cylTestRects.direction }
+          return ask ? {} : null
         }
         if (selector === '.cyl-plus-button') return shape(this.cylTestRects.plus, ask)
         if (selector === '.cyl-tab') {
@@ -91,7 +92,7 @@ function cylMount(definition, configuration, properties, options) {
         if (selector === '.cyl-more-slot') return shape(this.cylTestRects.more, ask)
         return null
       }
-      const last = () => picks[picks.length - 1]
+      const last = () => picks.at(-1)
       const query = {
         select(selector) { picks.push({ selector, ask: null }); return query },
         selectAll(selector) { picks.push({ selector, ask: null }); return query },
@@ -110,7 +111,7 @@ function cylMount(definition, configuration, properties, options) {
   }
   bar.cylSyncLottie = () => {}
   bar.cylPlayLottie = () => {}
-  if (!options || options.stubs !== false) {
+  if (options?.stubs !== false) {
     bar.cylPlayTapAnimation = () => {}
     bar.cylPlayTabButtonTapFeedback = () => {}
     bar.cylRecordTap = () => {}
@@ -121,7 +122,7 @@ function cylMount(definition, configuration, properties, options) {
 }
 
 const tabs = (n, extra) => range(0, n).map((i) => ({
-  CYLTabBarItemIdentifier: `t${i}`, CYLTabBarItemTitle: `Tab ${i}`, CYLTabBarItemImage: `t${i}.png`, CYLTabBarItemPageIdentifier: `p${i}`, ...(extra && extra(i)),
+  CYLTabBarItemIdentifier: `t${i}`, CYLTabBarItemTitle: `Tab ${i}`, CYLTabBarItemImage: `t${i}.png`, CYLTabBarItemPageIdentifier: `p${i}`, ...extra?.(i),
 }))
 const configuration = (n, plus, more) => ({
   CYLTabBarControllerTabBarItemsAttributes: tabs(n),
@@ -129,7 +130,11 @@ const configuration = (n, plus, more) => ({
   ...more,
 })
 const bar = (n, plus, properties, more, options) => cylMount(cylLoad(), configuration(n, plus, more), properties, options)
-const shape = (b) => b.data.cylSlots.map((slot) => (slot.isMore ? 'more' : slot.isPlusButton ? '+' : slot.key))
+const slotName = (slot) => {
+  if (slot.isMore) return 'more'
+  return slot.isPlusButton ? '+' : slot.key
+}
+const shape = (b) => b.data.cylSlots.map(slotName)
 const tap = (b, key) => b.cylOnTap({ type: 'tap', currentTarget: { dataset: { key } } })
 // [EN] The card of the folded tabs opens by a long press on More (what the long press timer calls); a tap on More opens the sheet. This opens the card the way the
 //      timer does, and with a card open or a choice settling it is the plain tap (which closes the card, or is quiet). [CN] 折叠 Tab 的卡片由长按 More 打开（长按计时器调用的就是它）；点击 More 打开面板。

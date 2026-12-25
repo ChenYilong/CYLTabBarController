@@ -151,7 +151,11 @@ function moveStep(order, index, delta, locked) {
 function moveNative(order, from, to, slots, locked) {
   const bar = clamp(slots, 0, order.length);
   const across = bar < order.length && to === bar && from !== bar;
-  return move(order, from, across ? (from < bar ? bar + 1 : bar - 1) : to, slots, locked);
+  let drop = to;
+  if (across) {
+    drop = from < bar ? bar + 1 : bar - 1;
+  }
+  return move(order, from, drop, slots, locked);
 }
 
 // [EN] The row a dragged row takes, from the row heights (`heights` has the divider row too, at `splitIndex`, or null without one):

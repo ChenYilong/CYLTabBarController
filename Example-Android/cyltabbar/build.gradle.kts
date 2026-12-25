@@ -86,6 +86,10 @@ tasks.withType<Test> {
     // 滚动模式与滑动的共享用例表（docs/Tab-Bar-Scroll.md）。
     systemProperty("cyl.tabBarScrollCases", rootProject.file("../docs/Tab-Bar-Scroll-Cases.json").absolutePath)
     inputs.file(rootProject.file("../docs/Tab-Bar-Scroll-Cases.json")).withPropertyName("tabBarScrollCases")
+    // The configuration React Native and Flutter emit, read by CYLWrapperSymmetryFixtureTest.
+    // React Native 与 Flutter 输出的配置，由 CYLWrapperSymmetryFixtureTest 读取。
+    systemProperty("cyl.wrapperSymmetry", rootProject.file("../CrossPlatform/wrapper-fixtures/plus_symmetry.json").absolutePath)
+    inputs.file(rootProject.file("../CrossPlatform/wrapper-fixtures/plus_symmetry.json")).withPropertyName("wrapperSymmetry")
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("robolectric.dependency.repo.id", "central-mirror")
 }

@@ -7,6 +7,43 @@
  */
 const fs = require('node:fs')
 
+/** [EN] The attribute that starts at `j`, put into `attrs`; returns where it ends. [CN] 从 `j` 开始的属性，放入 `attrs`；返回其结束位置。 */
+function readAttribute(source, j, attrs) {
+  let k = j
+  while (/[^\s=/>]/.test(source[k])) k += 1
+  const name = source.slice(j, k)
+  if (source[k] !== '=') {
+    attrs[name] = true
+    return k
+  }
+  const quote = source[k + 1]
+  const end = source.indexOf(quote, k + 2)
+  attrs[name] = source.slice(k + 2, end)
+  return end + 1
+}
+
+/** [EN] The element whose `<` is at `i`: the node, where its opening tag ends and whether it closes itself. [CN] `<` 位于 `i` 的元素：节点、开始标签的结束位置，以及是否自闭合。 */
+function readElement(source, i) {
+  let j = i + 1
+  while (/[\w:-]/.test(source[j])) j += 1
+  const node = { tag: source.slice(i + 1, j), attrs: {}, children: [] }
+  for (;;) {
+    while (/\s/.test(source[j])) j += 1
+    if (source[j] === '/' && source[j + 1] === '>') return { node, end: j + 2, selfClosing: true }
+    if (source[j] === '>') return { node, end: j + 1, selfClosing: false }
+    j = readAttribute(source, j, node.attrs)
+  }
+}
+
+/** [EN] The text that starts at `i`, added to `parent` unless blank; returns where it ends. [CN] 从 `i` 开始的文本，非空白时加入 `parent`；返回其结束位置。 */
+function readText(source, i, parent) {
+  const next = source.indexOf('<', i)
+  const end = next < 0 ? source.length : next
+  const value = source.slice(i, end).trim()
+  if (value) parent.children.push({ tag: '#text', text: value, attrs: {}, children: [] })
+  return end
+}
+
 function parse(text) {
   const source = text.replace(/<!--[\s\S]*?-->/g, '')
   const root = { tag: '#root', attrs: {}, children: [] }
@@ -14,52 +51,27 @@ function parse(text) {
   let i = 0
   while (i < source.length) {
     if (source[i] !== '<') {
-      const next = source.indexOf('<', i)
-      const end = next < 0 ? source.length : next
-      const value = source.slice(i, end).trim()
-      if (value) stack[stack.length - 1].children.push({ tag: '#text', text: value, attrs: {}, children: [] })
-      i = end
-      continue
-    }
-    if (source[i + 1] === '/') {
-      const end = source.indexOf('>', i)
+      i = readText(source, i, stack.at(-1))
+    } else if (source[i + 1] === '/') {
       stack.pop()
-      i = end + 1
-      continue
+      i = source.indexOf('>', i) + 1
+    } else {
+      const { node, end, selfClosing } = readElement(source, i)
+      stack.at(-1).children.push(node)
+      if (!selfClosing) stack.push(node)
+      i = end
     }
-    let j = i + 1
-    while (/[\w:-]/.test(source[j])) j += 1
-    const node = { tag: source.slice(i + 1, j), attrs: {}, children: [] }
-    let selfClosing = false
-    for (;;) {
-      while (/\s/.test(source[j])) j += 1
-      if (source[j] === '/' && source[j + 1] === '>') { selfClosing = true; j += 2; break }
-      if (source[j] === '>') { j += 1; break }
-      let k = j
-      while (/[^\s=/>]/.test(source[k])) k += 1
-      const name = source.slice(j, k)
-      j = k
-      if (source[j] === '=') {
-        const quote = source[j + 1]
-        const end = source.indexOf(quote, j + 2)
-        node.attrs[name] = source.slice(j + 2, end)
-        j = end + 1
-      } else {
-        node.attrs[name] = true
-      }
-    }
-    stack[stack.length - 1].children.push(node)
-    if (!selfClosing) stack.push(node)
-    i = j
   }
   return root
 }
 
 const readTemplate = (file) => parse(fs.readFileSync(file, 'utf8'))
 
-function walk(node, visit, scope = { vars: [], list: null }) {
+const TOP_SCOPE = Object.freeze({ vars: Object.freeze([]), list: null })
+
+function walk(node, visit, scope = TOP_SCOPE) {
   const own = { vars: scope.vars.slice(), list: scope.list }
-  if (node.attrs && node.attrs['wx:for']) {
+  if (node.attrs?.['wx:for']) {
     const loop = { item: node.attrs['wx:for-item'] || 'item', index: node.attrs['wx:for-index'] || 'index' }
     own.vars.push(loop.item, loop.index)
     own.list = { source: /\{\{\s*([\w$.]+)\s*\}\}/.exec(node.attrs['wx:for'])?.[1], item: loop.item, outer: scope.list }
@@ -75,7 +87,16 @@ function expressions(node) {
   const values = Object.values(node.attrs || {}).filter((value) => typeof value === 'string')
   if (node.text) values.push(node.text)
   const out = []
-  values.forEach((value) => { for (const match of value.matchAll(/\{\{([\s\S]*?)\}\}/g)) out.push(match[1]) })
+  values.forEach((value) => {
+    // [EN] A plain search, linear also for many `{{` that never close. [CN] 直接查找，即使有许多从不闭合的 `{{` 也是线性时间。
+    let start = value.indexOf('{{')
+    while (start >= 0) {
+      const end = value.indexOf('}}', start + 2)
+      if (end < 0) break
+      out.push(value.slice(start + 2, end))
+      start = value.indexOf('{{', end + 2)
+    }
+  })
   return out
 }
 

@@ -73,6 +73,25 @@ class CYLTabOrderApplyTest {
     private fun CYLTabBarController.titles() = tabBarItems.map { it.title }
 
     @Test
+    fun afterAReorderTheIndexMembersReportThePlaceShownNotTheAppsPlace() {
+        val controller = build()
+        val app = controller.viewControllers.toList()
+        controller.selectedIndex = 1
+        val moved = listOf("A", "E", "B", "C", "D", "F")
+        controller.cyl_didMoveTabs(names, moved, names)
+        controller.cyl_applyTabOrder(moved)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("B's place shown, not its place in the app's list", 2, controller.selectedIndex)
+        assertEquals(2, controller.cyl_selectedIndexIgnoringPlusButton)
+        assertEquals("B", controller.cyl_selectedTabBarItemIdentifier)
+        assertEquals(2, controller.cyl_indexOfTabBarItemIdentifier("B"))
+        assertEquals(listOf(0, 4, 1, 2, 3, 5).map { app[it] }, controller.cyl_viewControllersIgnoringPlusButton)
+        assertEquals("no translation", 1, controller.cyl_selectedIndexForIndexIgnoringPlusButton(1))
+        controller.cyl_selectedIndexIgnoringPlusButton = 1
+        assertEquals("E", controller.cyl_selectedTabBarItemIdentifier)
+    }
+
+    @Test
     fun theStoredOrderIsShownAtLaunchWithTheFirstTabLockedAndNothingIsReported() {
         store("""["D","C","B","A","E","F"]""")
         val controller = build()

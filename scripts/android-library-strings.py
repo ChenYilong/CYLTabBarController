@@ -20,6 +20,7 @@ FILE = 'cyl_localized_strings.xml'
 # [CN] 角标自己的字符串放入 `:cylbadge` 模块（docs/Animated-Item-Badge-CrossPlatform.md，步骤 A3），其余留在 `:cyltabbar`。
 RES_BADGE = os.path.join(ROOT, 'Example-Android', 'cylbadge', 'src', 'main', 'res')
 FILE_BADGE = 'cyl_badge_strings.xml'
+LPROJ = '.lproj'
 BADGE_KEYS = {'cyl_badge_new_content', 'cyl_badge_new_messages', 'cyl_badge_new_lowercase', 'cyl_badge_new_uppercase'}
 # [EN] Android resource name -> iOS key. [CN] Android 资源名 -> iOS 键。
 STRINGS = {
@@ -100,7 +101,7 @@ def android_text(text):
 
 
 def languages():
-    return [name[:-len('.lproj')] for name in sorted(os.listdir(BUNDLE)) if name.endswith('.lproj') and not name.startswith('._')]
+    return [name[:-len(LPROJ)] for name in sorted(os.listdir(BUNDLE)) if name.endswith(LPROJ) and not name.startswith('._')]
 
 
 def android_only_errors():
@@ -114,7 +115,7 @@ def android_only_errors():
 
 def missing_errors():
     for language in languages():
-        path = os.path.join(BUNDLE, language + '.lproj', 'CYLTabBarController.strings')
+        path = os.path.join(BUNDLE, language + LPROJ, 'CYLTabBarController.strings')
         table = dict(PAIR.findall(open(path, encoding='utf-8').read()))
         for key in sorted(set(STRINGS.values()) - set(table)):
             yield f'error: {language}.lproj has no text for "{key}"'
@@ -122,7 +123,7 @@ def missing_errors():
 
 def files():
     for language in languages():
-        name = language + '.lproj'
+        name = language + LPROJ
         table = dict(PAIR.findall(open(os.path.join(BUNDLE, name, 'CYLTabBarController.strings'), encoding='utf-8').read()))
         for res_root, file_name, wanted in ((RES, FILE, lambda r: r not in BADGE_KEYS), (RES_BADGE, FILE_BADGE, lambda r: r in BADGE_KEYS)):
             lines = ['<?xml version="1.0" encoding="utf-8"?>',

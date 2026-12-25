@@ -1,0 +1,101 @@
+# React Native and Flutter (CrossPlatform/react-native-cyltabbar, CrossPlatform/flutter_cyltabbar): the Jest tests, the type check
+# and the Dart tests of the two wrappers. Neither lays the bar out; the configuration they emit (CrossPlatform/wrapper-fixtures) is
+# what the Android host view is tested with in android.yml.
+# Run them locally with: cd CrossPlatform/flutter_cyltabbar && flutter test; cd ../react-native-cyltabbar && yarn && yarn test
+name: React Native and Flutter wrappers
+
+on:
+  pull_request:
+    paths:
+      - "CrossPlatform/react-native-cyltabbar/**"
+      - "CrossPlatform/flutter_cyltabbar/**"
+      - "CrossPlatform/wrapper-fixtures/**"
+      - ".github/workflows/wrappers.yml"
+  push:
+    branches: [master]
+    paths:
+      - "CrossPlatform/react-native-cyltabbar/**"
+      - "CrossPlatform/flutter_cyltabbar/**"
+      - "CrossPlatform/wrapper-fixtures/**"
+      - ".github/workflows/wrappers.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
+  #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also when no commit near the head has a successful run of this
+  #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md, rule 10). Never use a skip marker in a commit message.
+  # [CN] 按每次推送（before 到 head）而不是按 PR 判断下面的 job 是否运行（所有者，2026-12-02）：只改文档的推送会跳过它们；其他情况都运行，
+  #      head 附近没有任何提交在本工作流有成功运行时也运行。提交信息中不要使用跳过标记。
+  changes:
+    name: changes (documents only?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh wrappers.yml >> "$GITHUB_OUTPUT"
+
+  react-native:
+    name: React Native tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Per job, never cancel (docs/instructions/ci-cd.md rule 10). [CN] 按 job 并发，不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('wrappers-{0}-react-native', github.ref) || format('wrappers-skip-{0}-react-native', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install, type check and test
+        working-directory: CrossPlatform/react-native-cyltabbar
+        env:
+          # [EN] No yarn.lock is committed. [CN] 仓库中没有 yarn.lock。
+          YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+        run: |
+          set -eu
+          # [EN] An empty lockfile marks this folder as the Yarn project root. [CN] 空的 lockfile 表示本目录是 Yarn 项目根。
+          [ -f yarn.lock ] || touch yarn.lock
+          node .yarn/releases/yarn-4.18.1.cjs install
+          node node_modules/typescript/bin/tsc
+          node node_modules/jest/bin/jest.js
+
+  flutter:
+    name: Flutter tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Per job, never cancel (docs/instructions/ci-cd.md rule 10). [CN] 按 job 并发，不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('wrappers-{0}-flutter', github.ref) || format('wrappers-skip-{0}-flutter', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+      - name: Test
+        working-directory: CrossPlatform/flutter_cyltabbar
+        run: |
+          set -eu
+          flutter pub get  # NOSONAR githubactions:S8550 (lock files are never committed)
+          flutter test

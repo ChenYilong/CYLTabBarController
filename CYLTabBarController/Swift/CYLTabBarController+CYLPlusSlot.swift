@@ -299,10 +299,29 @@ extension CYLTabBarController {
         return control.cyl_tabBarChildViewControllerIndex == (tabBar.items?.count ?? 0) - 1
     }
 
+    /// [EN] Whether a tab of "More" can be chosen (docs/More-Sheet.md, "A disabled tab"), by the rule of a swipe:
+    ///      `UITabBarItem.isEnabled`; in FlatDesign the flat item's (`cyl_tabBarItem`), which the flat button's tap checks.
+    /// [CN] 「更多」中的 Tab 是否可选（docs/More-Sheet.md「禁用的 Tab」），与滑动的规则相同：`UITabBarItem.isEnabled`；扁平样式下为扁平 item
+    ///      （`cyl_tabBarItem`），扁平按钮的点击检查的正是它。
+    func cylTabCanBeChosen(_ tab: UIViewController) -> Bool {
+        let flatItem = cylIsFlatDesignStyleTabBar() ? CYLFlatDesignLookup.tabBarItem(of: tab) : nil
+        return Self.cylCanBeChosen(flatItem: flatItem, tabBarItem: tab.tabBarItem)
+    }
+
+    /// [EN] The flat item's `enabled` (getter `isEnabled`); its class is in the subspec, so it is read by key, without
+    ///      raising. Without a flat item, or when it cannot answer, the `UITabBarItem` decides.
+    /// [CN] 扁平 item 的 `enabled`（getter 为 `isEnabled`）；其类位于子库，故按 key 读取且不抛异常。没有扁平 item 或它无法回答时，
+    ///      由 `UITabBarItem` 决定。
+    static func cylCanBeChosen(flatItem: NSObject?, tabBarItem: UITabBarItem) -> Bool {
+        flatItem?.cylValue(forKey: "enabled") as? Bool ?? tabBarItem.isEnabled
+    }
+
     /// [EN] Selects a folded tab with the same checks and reports as a tab on the bar. False when refused.
     /// [CN] 以与栏上 Tab 相同的检查与上报选中一个折叠的 Tab。被拒绝时返回 false。
     @discardableResult
     func cylSelectFoldedTab(_ tab: UIViewController) -> Bool {
+        // [EN] A disabled tab is refused before anything runs or is asked. [CN] 禁用的 Tab 最先拒绝：不执行、不询问任何对象。
+        guard cylTabCanBeChosen(tab) else { return false }
         // [EN] Login and custom actions first: an app delegate answers `shouldSelect` without them.
         // [CN] 先做登录与自定义操作检查：App 代理回答 `shouldSelect` 时不包含它们。
         if cyl_interceptLoginIfNeeded(for: tab) || cyl_performCustomTabActionIfNeeded(for: tab) {
@@ -332,6 +351,7 @@ extension CYLTabBarController {
                 onChoose?(tab)
             }
             item.showsUnreadDot = tab.cylHasRememberedBadge
+            item.isEnabled = cylTabCanBeChosen(tab)
             item.isCurrent = selectedViewController === tab
             return item
         }
@@ -477,7 +497,7 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("CYLLibraryMoreViewController is created in code only")
     }
 
@@ -586,11 +606,11 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         UIAccessibility.post(notification: .screenChanged, argument: tab.view)
     }
 
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
         tabs.count
     }
 
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let tab = tabs[indexPath.row]
         let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
         var content = UIListContentConfiguration.valueCell()
@@ -601,10 +621,20 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         content.secondaryTextProperties.color = .systemRed
         cell.contentConfiguration = content
         cell.accessoryType = .disclosureIndicator
+        if owner?.cylTabCanBeChosen(tab) == false {
+            // [EN] Dimmed like the card's row. [CN] 与卡片的行一样变暗。
+            cell.contentView.alpha = 0.4
+            cell.selectionStyle = .none
+            cell.accessibilityTraits.insert(.notEnabled)
+        }
         if let badge = tab.tabBarItem.badgeValue ?? (tab.cylHasRememberedBadge ? "" : nil) {
             cell.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint(badge as NSString) as String?
         }
         return cell
+    }
+
+    func tableView(_: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
+        owner?.cylTabCanBeChosen(tabs[indexPath.row]) == false ? nil : indexPath
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

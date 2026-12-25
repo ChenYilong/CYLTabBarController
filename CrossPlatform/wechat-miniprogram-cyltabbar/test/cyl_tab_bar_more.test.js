@@ -14,6 +14,8 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 
+const { rules } = require('./helpers/wxss')
+
 const { layout } = require('../src/cyl-tab-bar/cyl_plus_layout')
 
 const { DIR, range, cylLoad, cylMount, tabs, configuration, bar, shape, tap, moreKey, moreSlot, cardTap } = require('./helpers/cyl_bar_harness')
@@ -259,6 +261,17 @@ test('keys stay unique, also when a tab is called like More', () => {
 test('right to left: More is the last slot in data order, so a mirrored bar puts it leftmost with no other rule (the card mirrors in cyl_tab_card_component)', () => {
   const b = bar(5, {})
   assert.equal(shape(b)[shape(b).length - 1], 'more')
+})
+
+// [EN] The data order alone mirrors nothing: the bar must take the page's direction and reverse nothing of its own. The mirrored positions are measured in example/test-ui. [CN] 仅有数据顺序不会镜像：TabBar 必须沿用页面方向且自身不做任何反转。镜像后的位置在 example/test-ui 中实测。
+test('right to left: no rule of the bar or of a tab item pins the direction, reorders or reverses', () => {
+  for (const component of ['.', path.join('..', 'cyl-tab-bar-item')]) {
+    for (const { selectors, declarations } of rules(path.join(DIR, component, 'index.wxss'))) {
+      assert.equal(declarations.direction, undefined, `${selectors} sets direction`)
+      assert.equal(declarations.order, undefined, `${selectors} sets order`)
+      assert.doesNotMatch(`${declarations['flex-direction']} ${declarations['flex-flow']}`, /reverse/, `${selectors} reverses`)
+    }
+  }
 })
 
 test('every slot is flex 1 and none has its own width or flex (the plus slot, More, tabs); the rules that keep them equal are in cyl_tab_bar_centering', () => {

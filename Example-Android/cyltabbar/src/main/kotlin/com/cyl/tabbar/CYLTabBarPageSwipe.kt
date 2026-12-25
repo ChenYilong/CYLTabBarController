@@ -41,7 +41,7 @@ class CYLTabBarPagesContainer internal constructor(context: Context, controller:
     @android.annotation.SuppressLint("ClickableViewAccessibility") // [EN] Only drags that move the pages land here. [CN] 只有移动页面的拖动会到这里。
     override fun onTouchEvent(event: MotionEvent): Boolean = swipe.onTouchEvent(event) || super.onTouchEvent(event)
 
-    internal fun cyl_cancelSwipe() = swipe.cancel()
+    internal fun cylCancelSwipe() = swipe.cancel()
 }
 
 /**

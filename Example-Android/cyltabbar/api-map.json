@@ -2021,7 +2021,7 @@
  },
  "CYLTabBarController(CYLSelectedIndexIgnoringPlusButton) cyl_selectedIndexIgnoringPlusButton": {
   "status": "done",
-  "android": "CYLTabBarController.cyl_selectedIndexIgnoringPlusButton"
+  "android": "CYLTabBarController.cyl_selectedIndexIgnoringPlusButton", "note": "A place in the order shown: after a user reorder not the app list's place; see More-Sheet.md, \"Saving and applying\". 显示顺序中的位置：用户重排后不是 App 列表中的位置。"
  },
  "CYLTabBarController(CYLSelectedIndexIgnoringPlusButton) cyl_viewControllersIgnoringPlusButton": {
   "status": "done",

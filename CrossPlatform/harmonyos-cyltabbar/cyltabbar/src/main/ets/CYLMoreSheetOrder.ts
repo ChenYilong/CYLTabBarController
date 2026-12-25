@@ -117,7 +117,8 @@ export function cylMoreSheetRows(order: string[], slots: number, locked: number)
     if (index === barCount) {
       rows.push({ kind: 'split', identifier: '' });
     }
-    rows.push({ kind: index < lockedCount ? 'locked' : (index < barCount ? 'bar' : 'folded'), identifier: identifier });
+    const unlocked = index < barCount ? 'bar' : 'folded';
+    rows.push({ kind: index < lockedCount ? 'locked' : unlocked, identifier: identifier });
   });
   return rows;
 }
@@ -215,13 +216,16 @@ export function cylMoreSheetBadge(order: string[], slots: number, badges: Record
       continue;
     }
     const value = badges[identifier];
-    if (/^[0-9]+$/.test(value)) {
-      sum += parseInt(value, 10);
+    if (/^\d+$/.test(value)) {
+      sum += Number.parseInt(value, 10);
     } else {
       dot = true;
     }
   }
-  return dot ? { kind: 'dot' } : (sum > 0 ? { kind: 'number', value: sum } : { kind: 'none' });
+  if (dot) {
+    return { kind: 'dot' };
+  }
+  return sum > 0 ? { kind: 'number', value: sum } : { kind: 'none' };
 }
 
 /** [EN] What a sheet row shows of its tab; a change of any of it draws the row again. [CN] 面板行显示的 Tab 内容；任一变化都会重绘该行。 */

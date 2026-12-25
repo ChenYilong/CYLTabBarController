@@ -71,7 +71,7 @@ class CYLSheetAndCardViewTest {
     ): CYLTabBarController {
         activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { hosts += it }.get()
         activity.getSharedPreferences("cyl_tab_order", Context.MODE_PRIVATE).edit().clear().commit()
-        val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = plusPage, unlimited = false, symmetric = true, style = style, customAttributes = customAttributes)
+        val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = plusPage, unlimited = false, symmetric = true, options = CYLPlusSymmetrySupport.Options(style = style, customAttributes = customAttributes))
         built = result
         lay()
         idleFor(1000)

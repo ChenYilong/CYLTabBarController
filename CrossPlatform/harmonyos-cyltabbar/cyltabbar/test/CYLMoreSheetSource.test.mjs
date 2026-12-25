@@ -193,6 +193,8 @@ test('a row shows the first frame of a GIF, also of gifFilePath', () => {
   const still = member('private async cylLoadGIFStill(');
   assert.match(still, /source\.createPixelMap\(\)/);
   assert.doesNotMatch(still, /createPixelMapList/);
+  // [EN] The release is run in CYLControllerBehaviour.test.mjs. [CN] 释放行为在 CYLControllerBehaviour.test.mjs 中运行验证。
+  assert.match(member('private async cylLoadGIFImage('), /frames = await source\.createPixelMapList\(\);[\s\S]*?\} finally \{\n[^\n]*\n\s+await source\.release\(\);/);
   assert.match(still, /this\.cylGIFFailed\.add\(path\)/);
   for (const head of ['cylOnTabsChanged()', 'cylOnPlusButtonChange()']) {
     assert.match(member(head), /this\.cylLoadGIFImages\(\);/, head);

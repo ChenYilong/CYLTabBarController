@@ -300,7 +300,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      *      （键 `CYLTabBarItemLongPressItems`）；空列表：没有卡片，也不查看静态行。
      */
     var itemsForLongPressTab: ((index: Int, identifier: String, title: String) -> List<CYLTabCardItem>?)? = null
-        set(value) { field = value; cyl_syncLongPressRowsBlock() }
+        set(value) { field = value; cylSyncLongPressRowsBlock() }
     /**
      * [EN] A row of a card made from the static rows (`CYLTabBarItemLongPressItems`) was chosen: the tab's app index (-1 for the plus button), its
      *      identifier, the row's identifier and the tab's title (docs/Tab-Card.md, `onTabLongPressItemSelect`).
@@ -664,6 +664,39 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         val activity = activityProvider() ?: return
         pendingConfiguration = null
         removeController()
+        val configuration = hostConfiguration(source)
+        val controller = CYLTabBarController.tabBarControllerWithConfiguration(activity, configuration)
+        if (controller.viewControllers.isEmpty()) return
+        // [EN] The shared theme manager keeps the skin chosen before, so a configuration that now names ANOTHER skin (Remote Config
+        //      changed it) is applied here; the same skin as last time leaves the app's own choice alone.
+        // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
+        applyRequestedSkin(controller, configuration[CYLConstants.CYLTabBarControllerThemeIdentifier] as? String)
+        observe(controller, configuration)
+        longPressRowsBlock = rowsBlock(configuration)
+        builtConfiguration = configuration
+        controller.tabBar.cyl_scrollListener = { settled -> updateTouchableRects(report = settled) }
+        controller.cyl_itemsForLongPressControlBlock = if (cylCanGiveLongPressRows(controller, configuration)) longPressRowsBlock else null
+        applyLoggedIn(controller)
+        applyControllerState(controller)
+        controller.cyl_backdropHost = this
+        // [EN] The pages here are empty: the key that turns the page swipe on does nothing. [CN] 此处页面为空：开启页面滑动的配置键不起作用。
+        controller.cyl_hasNoPages = true
+        tabBarController = controller
+        preferredHeight = 0f
+        addView(controller.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        (controller.view as? ViewGroup)?.clipChildren = false
+        (parent as? ViewGroup)?.clipChildren = false
+        ViewCompat.requestApplyInsets(this)
+        controller.tabBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updatePreferredHeight()
+            applyPlusButtonBadge()
+        }
+        applySelectedIndex()
+        applyBadgeValues()
+        applyTabCoverImages()
+    }
+
+    private fun hostConfiguration(source: Map<String, Any?>): MutableMap<String, Any?> {
         val configuration = source.toMutableMap()
         if (configuration[CYLConstants.CYLTabBarControllerContext] !is String) {
             configuration[CYLConstants.CYLTabBarControllerContext] = "CYLTabBarHostView-${System.identityHashCode(this)}"
@@ -675,12 +708,11 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         (configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.let { plus ->
             configuration[CYLConstants.CYLTabBarControllerPlusButtonAction] = plusButtonAction(plus)
         }
-        val controller = CYLTabBarController.tabBarControllerWithConfiguration(activity, configuration)
-        if (controller.viewControllers.isEmpty()) return
-        // [EN] The shared theme manager keeps the skin chosen before, so a configuration that now names ANOTHER skin (Remote Config
-        //      changed it) is applied here; the same skin as last time leaves the app's own choice alone.
-        // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
-        applyRequestedSkin(controller, configuration[CYLConstants.CYLTabBarControllerThemeIdentifier] as? String)
+        return configuration
+    }
+
+    // [EN] The selections and long presses the host reports. [CN] 宿主上报的选中与长按。
+    private fun observe(controller: CYLTabBarController, configuration: Map<String, Any?>) {
         controller.delegate = object : CYLTabBarControllerDelegate {
             override fun tabBarController_didSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController) {
                 val index = tabBarController.viewControllers.indexOf(viewController)
@@ -698,14 +730,17 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
                 didLongPressTab?.invoke(index, identifier, title)
             }
         }
-        // [EN] The rows block is set only while this host can give rows (the app's supplier or static rows), see [cyl_syncLongPressRowsBlock]: a set block makes the lift after a long press on the plus button a swallowed one, so a host with no rows keeps the tap on the plus button.
-        // [CN] 只有此宿主能给出各行（App 的提供方法或静态行）时才设置 rows block，见 [cyl_syncLongPressRowsBlock]：设置了 block，长按 PlusButton 之后的抬起会被吞掉，因此没有各行的宿主保持 PlusButton 的点击。
-        // [EN] The card of a long press on a tab or on the plus button (index -1): the app's supplier; when it returns null, the static rows (key
-        //      `CYLTabBarItemLongPressItems` of the tab's attributes, or of `CYLTabBarControllerPlusButton`), read from the attributes the controller built
-        //      its tabs from. A supplier's empty list is an answer too: no card, and the data is not consulted. "More" has no rows here.
-        // [CN] 长按 Tab 或 PlusButton（下标 -1）的卡片：App 的提供方法；返回 null 时使用静态行（Tab 属性的键 `CYLTabBarItemLongPressItems`，或
-        //      `CYLTabBarControllerPlusButton` 的），从控制器创建 Tab 时所用的属性中读取。提供方法返回空列表同样是一种回答：没有卡片，也不查看数据。「更多」在这里没有行。
-        longPressRowsBlock = { tabBarController, control ->
+    }
+
+    // [EN] The rows block is set only while this host can give rows (the app's supplier or static rows), see [cylSyncLongPressRowsBlock]: a set block makes the lift after a long press on the plus button a swallowed one, so a host with no rows keeps the tap on the plus button.
+    // [CN] 只有此宿主能给出各行（App 的提供方法或静态行）时才设置 rows block，见 [cylSyncLongPressRowsBlock]：设置了 block，长按 PlusButton 之后的抬起会被吞掉，因此没有各行的宿主保持 PlusButton 的点击。
+    // [EN] The card of a long press on a tab or on the plus button (index -1): the app's supplier; when it returns null, the static rows (key
+    //      `CYLTabBarItemLongPressItems` of the tab's attributes, or of `CYLTabBarControllerPlusButton`), read from the attributes the controller built
+    //      its tabs from. A supplier's empty list is an answer too: no card, and the data is not consulted. "More" has no rows here.
+    // [CN] 长按 Tab 或 PlusButton（下标 -1）的卡片：App 的提供方法；返回 null 时使用静态行（Tab 属性的键 `CYLTabBarItemLongPressItems`，或
+    //      `CYLTabBarControllerPlusButton` 的），从控制器创建 Tab 时所用的属性中读取。提供方法返回空列表同样是一种回答：没有卡片，也不查看数据。「更多」在这里没有行。
+    private fun rowsBlock(configuration: Map<String, Any?>): CYLTabBarControllerItemsForLongPressControlBlock {
+        return { tabBarController, control ->
             if (control === tabBarController.tabBar.cyl_moreButton) null else {
                 val index = (control as? CYLTabBarItemButton)?.index ?: -1
                 val identifier = if (index >= 0) tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty() else plusIdentifier(configuration)
@@ -715,9 +750,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
                 itemsForLongPressTab?.invoke(index, identifier, title) ?: longPressItems(attributes, index, identifier, title)
             }
         }
-        builtConfiguration = configuration
-        controller.tabBar.cyl_scrollListener = { settled -> updateTouchableRects(report = settled) }
-        controller.cyl_itemsForLongPressControlBlock = if (cyl_canGiveLongPressRows(controller, configuration)) longPressRowsBlock else null
+    }
+
+    private fun applyLoggedIn(controller: CYLTabBarController) {
         // [EN] The app's state once it set one; until then the cached one. [CN] App 设置过时使用其状态；之前使用缓存的状态。
         // [EN] `tabBarController` is still unset here, so the setter only stores the value. [CN] 此时 `tabBarController` 尚未设置，setter 只保存值。
         if (loggedInSet) {
@@ -727,6 +762,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             loggedInSet = false
         }
         loginStateDidChange?.invoke(loggedIn)
+    }
+
+    private fun applyControllerState(controller: CYLTabBarController) {
         if (animationSpeed > 0 && animationSpeed.isFinite()) controller.tabBarItemAnimationSpeed = animationSpeed
         controller.tabBarItemAnimationLoops = animationLoops
         // [EN] The app shows the login screen: the tab is not selected now (see [didRequestLogin]). [CN] 由 App 展示登录界面：此时不选中该 Tab。
@@ -737,22 +775,6 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             val index = tabBarController.viewControllers.indexOf(page)
             didRequestLogin?.invoke(index, tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty(), tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty())
         }
-        controller.cyl_backdropHost = this
-        // [EN] The pages here are empty: the key that turns the page swipe on does nothing. [CN] 此处页面为空：开启页面滑动的配置键不起作用。
-        controller.cyl_hasNoPages = true
-        tabBarController = controller
-        preferredHeight = 0f
-        addView(controller.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        (controller.view as? ViewGroup)?.clipChildren = false
-        (parent as? ViewGroup)?.clipChildren = false
-        ViewCompat.requestApplyInsets(this)
-        controller.tabBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            updatePreferredHeight()
-            applyPlusButtonBadge()
-        }
-        applySelectedIndex()
-        applyBadgeValues()
-        applyTabCoverImages()
     }
 
     /**
@@ -774,7 +796,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      *      `CYLTabBarItemLongPressItems`) in the attributes the controller was built from.
      * [CN] 此宿主能否为长按给出各行：App 设置了提供方法，或某个 Tab 或 PlusButton 的属性（控制器据此创建）中有静态行（键 `CYLTabBarItemLongPressItems`）。
      */
-    private fun cyl_canGiveLongPressRows(controller: CYLTabBarController, configuration: Map<String, Any?>): Boolean =
+    private fun cylCanGiveLongPressRows(controller: CYLTabBarController, configuration: Map<String, Any?>): Boolean =
         itemsForLongPressTab != null ||
             controller.tabBarItemsAttributes.any { it[CYLConstants.CYLTabBarItemLongPressItems] is List<*> } ||
             (configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.get(CYLConstants.CYLTabBarItemLongPressItems) is List<*>
@@ -784,10 +806,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      *      With no block a hold on the plus button is no long press, so its lift clicks.
      * [CN] 宿主能给出各行时设置控制器的 rows block，否则取消，随 App 设置或移除提供方法而变化。没有 block 时，按住 PlusButton 不算长按，抬起即点击。
      */
-    private fun cyl_syncLongPressRowsBlock() {
+    private fun cylSyncLongPressRowsBlock() {
         val controller = tabBarController ?: return
         val configuration = builtConfiguration ?: return
-        controller.cyl_itemsForLongPressControlBlock = if (cyl_canGiveLongPressRows(controller, configuration)) longPressRowsBlock else null
+        controller.cyl_itemsForLongPressControlBlock = if (cylCanGiveLongPressRows(controller, configuration)) longPressRowsBlock else null
     }
 
     private fun longPressItems(attributes: Map<*, *>?, index: Int, tabIdentifier: String, tabTitle: String): List<CYLTabCardItem>? {

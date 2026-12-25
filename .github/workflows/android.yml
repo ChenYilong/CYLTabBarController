@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "Example-Android/**"
+      - "CrossPlatform/wrapper-fixtures/**"
       - "CYLTabBarController/Resources/CYLTabBarController.bundle/**"
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
@@ -28,6 +29,7 @@ on:
     branches: [master]
     paths:
       - "Example-Android/**"
+      - "CrossPlatform/wrapper-fixtures/**"
       - "CYLTabBarController/Resources/CYLTabBarController.bundle/**"
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
