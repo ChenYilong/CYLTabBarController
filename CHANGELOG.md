@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: one Example-Swift project folder / 修复：Example-Swift 只保留一个工程文件夹
+
+- **[EN]** `Example-Swift` held two folders that differ only in case (`CYLTabBarController-Swift.xcodeproj` with one workspace file, `CYLTabbarController-Swift.xcodeproj` with the project). A case-sensitive clone had a project folder without `project.pbxproj`. All files are now in `CYLTabBarController-Swift.xcodeproj`.
+- **[CN]** `Example-Swift` 中有两个仅大小写不同的文件夹（`CYLTabBarController-Swift.xcodeproj` 只有一个 workspace 文件，`CYLTabbarController-Swift.xcodeproj` 才是工程）。区分大小写的克隆会得到一个没有 `project.pbxproj` 的工程文件夹。现在所有文件都在 `CYLTabBarController-Swift.xcodeproj` 中。
+
 ### Fixed: iOS a disabled plus button blocks its page / 修复：iOS 被禁用的 PlusButton 挡住它的页面
 
 - **[EN]** A disabled plus button with a plus child view controller did not keep the user off that page: a swipe, a tap on the tab under the button (FlatDesign and the system tab bar) and VoiceOver on that tab could select it. All of them now leave it alone; on the system bar the item of the tab under the button is disabled with the button. `selectedIndex` in code still selects the page. Found by reading the code.
