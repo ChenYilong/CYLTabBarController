@@ -79,7 +79,7 @@ The owner's requirement. Where an implementation or a platform differs from the 
 
 | Part | Value | Tag |
 |:---|:---|:---|
-| Width | `min(300, safe width - 40)` pt, never below 0; the outer edge, border inside. The pictures measure 301.2 to 301.3 at the outer edge, so 300 is about 1.3 pt under: a departure that waits for the owner (Q10) | [M]; the 300 cap and the `- 40` branch [I] |
+| Width | `min(300, safe width - 40)` pt, never below 0; the outer edge, border inside. The pictures measure 301.2 to 301.3 at the outer edge, so 300 is about 1.3 pt under: a departure accepted by the owner, 25 Dec 2026 (Q10) | [M]; the 300 cap and the `- 40` branch [I] |
 | Side margin | 20 pt inside the safe area (the pictures measure 19.4 to the outer edge, Q10) | [M] [I] |
 | Horizontal position | centered on the pressed control, then clamped into `[safe left + 20, window - safe right - 20 - width]` | [I] |
 | Vertical position | above the bar; bottom edge 10 pt above the top of the pressed control's frame. Measured 9.05 to 9.97 above the glass highlight capsule (72.5 x 48.15): outer edge 9.05 to 9.29, stroke center 9.40 to 9.63, inner edge 9.76 to 9.97 | [I] |

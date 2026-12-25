@@ -93,7 +93,7 @@ symmetry and no folding (E2).
 - **R6.** Every platform offers the same interface.
 - **R7.** The pull request and the documents are in English only. The bilingual blocks that
   `scripts/update-docs-navigation.py --check` requires are exempt, and so are the `[CN]` lines of files the repository
-  keeps bilingual (`README.md`, `CHANGELOG.md`, the feature documents it adds lines to), pending the owner (open
+  keeps bilingual (`README.md`, `CHANGELOG.md`, the feature documents it adds lines to), accepted by the owner, 25 Dec 2026 (open
   question 7).
 - **R8.** A long press on a tab shows the [tab card](Tab-Card.md); on the library "More" it lists the folded tabs.
 - **R9.** A tap on "More" presents the [More sheet](More-Sheet.md), a new component (the earlier rule, that it reuses the card,
@@ -101,10 +101,11 @@ symmetry and no folding (E2).
 - **R10.** Every platform has the same card interface; a platform that lacks a feature it needs gets it. With nothing
   supplied there is no card, and the long-press callbacks behave exactly as before.
 - **R11.** A tap on "More" selects nothing on every path; presenting and dismissing the sheet without a choice change no
-  selection and send no delegate report. (Except E6 until [Q8](Tab-Card.md#open-questions-for-the-owner) is answered.)
+  selection and send no delegate report. (Except E6, accepted by the owner, 25 Dec 2026, [Q8](Tab-Card.md#open-questions-for-the-owner).)
 
 For R8 to R11 the owner's description wins over an implementation or a platform that differs; the only departures are
-the ones listed under [Exceptions](#exceptions), each until the owner answers.
+the ones listed under [Exceptions](#exceptions), whose State column says which the owner has accepted or decided and which
+are still open.
 
 ## Interface
 
@@ -853,7 +854,7 @@ Each is proved by the test named in the [Test plan](#test-plan) or by a D step o
   sheet those of [More sheet](More-Sheet.md#acceptance-criteria).
 - The invariant holds.
 - The interface is the same on every platform and the API maps list it.
-- The pull request and the documents are in English (R7, with its exemption until open question 7 is answered).
+- The pull request and the documents are in English (R7, with its exemption, accepted by the owner, 25 Dec 2026).
 - No public API is removed and there are no new warnings.
 
 ## Task log
