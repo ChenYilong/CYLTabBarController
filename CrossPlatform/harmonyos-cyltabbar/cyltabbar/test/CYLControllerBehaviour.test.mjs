@@ -174,6 +174,43 @@ async function loadStill(failing) {
   return { released, bar };
 }
 
+async function loadFrames(failing) {
+  const released = [];
+  const frame = (name) => ({ release: async () => { released.push(name); } });
+  const source = {
+    createPixelMapList: async () => {
+      if (failing === 'decode') { throw new Error('decode'); }
+      return [frame('frame0'), frame('frame1')];
+    },
+    getDelayTimeList: async () => [100, 100],
+    release: async () => {
+      released.push('source');
+      if (failing === 'release') { throw new Error('release'); }
+    },
+  };
+  const bar = cylController(['private async cylLoadGIFImage('], {
+    cylGIFFrames: new Map(), cylGIFLoading: new Set(), cylGIFRevision: 0,
+  }, {
+    image: { createImageSource: () => source }, getContext: () => undefined, cylGIFDuration: () => 200,
+    CYLGIFImageFrames: class { constructor(frames) { this.frames = frames; } },
+    cylReadImageBytes: async () => new Uint8Array(4), console: { warn: () => {} },
+  });
+  await bar.cylLoadGIFImage('a.gif');
+  return { released, bar };
+}
+
+test('the frame loader keeps no PixelMap when releasing the source fails', async () => {
+  const good = await loadFrames('');
+  assert.deepStrictEqual(good.released, ['source']);
+  assert.equal(good.bar.cylGIFFrames.size, 1);
+  const decode = await loadFrames('decode');
+  assert.deepStrictEqual(decode.released, ['source']);
+  const release = await loadFrames('release');
+  assert.deepStrictEqual(release.released, ['source', 'frame0', 'frame1']);
+  assert.equal(release.bar.cylGIFFrames.size, 0);
+  assert.equal(release.bar.cylGIFLoading.size, 0);
+});
+
 test('the first-frame loader releases its source and keeps no PixelMap when it fails', async () => {
   const good = await loadStill('');
   assert.deepStrictEqual(good.released, ['source']);

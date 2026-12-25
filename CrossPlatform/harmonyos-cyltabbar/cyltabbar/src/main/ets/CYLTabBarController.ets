@@ -1753,15 +1753,23 @@ export struct CYLTabBarController {
       let frames: image.PixelMap[] = [];
       let delays: number[] = [];
       try {
-        frames = await source.createPixelMapList();
         try {
-          delays = await source.getDelayTimeList();
-        } catch (error) {
-          // [EN] No delays: 100 ms a frame. [CN] 没有延时：每帧 100 毫秒。
+          frames = await source.createPixelMapList();
+          try {
+            delays = await source.getDelayTimeList();
+          } catch (error) {
+            // [EN] No delays: 100 ms a frame. [CN] 没有延时：每帧 100 毫秒。
+          }
+        } finally {
+          // [EN] Also when the frames cannot be decoded (a corrupt file). [CN] 无法解码帧时（文件损坏）同样释放。
+          await source.release();
         }
-      } finally {
-        // [EN] Also when the frames cannot be decoded (a corrupt file). [CN] 无法解码帧时（文件损坏）同样释放。
-        await source.release();
+      } catch (error) {
+        // [EN] Frames decoded before the failure are not kept. [CN] 失败前已解码的帧不保留。
+        frames.forEach((frame: image.PixelMap) => {
+          frame.release();
+        });
+        throw error as Error;
       }
       if (frames.length > 0) {
         this.cylGIFFrames.set(path, new CYLGIFImageFrames(frames, cylGIFDuration(delays)));
