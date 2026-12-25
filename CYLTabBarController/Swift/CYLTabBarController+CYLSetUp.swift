@@ -135,7 +135,7 @@ extension CYLTabBarController {
 
         self.imageInsets = imageInsets
         self.titlePositionAdjustment = titlePositionAdjustment
-        self.tabBarItemsAttributes = appAttributes ?? tabBarItemsAttributes
+        self.tabBarItemsAttributes = appAttributes ?? (tabBarItemsAttributes as [[AnyHashable: Any]])
         if plusButtonShowsSelection {
             objc_setAssociatedObject(self, CYLUtilsKeys.key("cyl_plusButtonShowsSelection"), NSNumber(value: true), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
