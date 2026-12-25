@@ -696,7 +696,9 @@ final class CYLReplacedTabsTests: XCTestCase {
             controller.viewControllers = pages(8)
             show(controller)
             XCTAssertEqual(recorder.selections, 0, style)
-            controller.viewControllers = controller.viewControllers
+            // [EN] The same tabs again: take the list first, then assign it. [CN] 再次赋值同一组 Tab：先取出列表，再赋值。
+            let tabs = controller.viewControllers
+            controller.viewControllers = tabs
             spin(controller)
             XCTAssertEqual(recorder.selections, 0, "\(style), assigned again")
         }
@@ -709,11 +711,14 @@ final class CYLReplacedTabsTests: XCTestCase {
     func testTheSelectedPageStaysInPlaceWithMoreThanFiveTabs() {
         eachStyle { style in
             let controller = shownController(8)
-            controller.viewControllers = controller.viewControllers
+            // [EN] The same tabs again: take the list first, then assign it. [CN] 再次赋值同一组 Tab：先取出列表，再赋值。
+            let tabs = controller.viewControllers
+            controller.viewControllers = tabs
             spin(controller)
             let shown = controller.selectedViewController?.viewIfLoaded?.superview != nil
             let plain = shownPlainController(pages(8), selected: 0)
-            plain.viewControllers = plain.viewControllers
+            let plainTabs = plain.viewControllers
+            plain.viewControllers = plainTabs
             spin(plain)
             XCTAssertTrue(shown, style)
             XCTAssertEqual(shown, plain.selectedViewController?.viewIfLoaded?.superview != nil, style)
