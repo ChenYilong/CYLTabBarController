@@ -425,10 +425,11 @@ extension UIControl {
 
     /**
      * [EN] The view the badge goes on: for a tab button, its Lottie view or image view (an icon hidden for the view shown in
-     *      its place, #601, still takes it); for any other control (a plus button, a UIButton), a transparent anchor above its
+     *      its place, #601, still takes it), or without an icon a transparent anchor over its title; for any other control (a plus button, a UIButton), a transparent anchor above its
      *      content, aligned to its icon (`-cyl_badgeAnchorViewAlignedToView:`), so the control's own content never covers or
      *      clips the badge.
-     * [CN] 角标所在的视图：Tab 按钮为其 Lottie 视图或图片视图（被替换显示而隐藏的图标仍承载角标，#601）；其他控件（PlusButton、UIButton）
+     * [CN] 角标所在的视图：Tab 按钮为其 Lottie 视图或图片视图（被替换显示而隐藏的图标仍承载角标，#601），没有图标时为覆盖其标题的
+     *      透明锚点视图；其他控件（PlusButton、UIButton）
      *      为其内容之上、与图标对齐的透明锚点视图（`-cyl_badgeAnchorViewAlignedToView:`），控件自身的内容不会遮挡或裁剪角标。
      */
     public override func cyl_getActualBadgeSuperView() -> Any? {
@@ -469,10 +470,10 @@ extension UIControl {
     }
 
     /**
-     * [EN] The transparent view that holds the badge of a control that is not a tab button, aligned to `referenceView` (the
-     *      icon) or to the whole control, and within it to the visible part of its picture. When the control clips, the
+     * [EN] The transparent view that holds the badge of a control that is not a tab button, or of a tab button with a title
+     *      only, aligned to `referenceView` (the icon or the title) or to the whole control, and within it to the visible part of its picture. When the control clips, the
      *      anchor goes right above the control in its superview.
-     * [CN] 承载非 Tab 按钮控件角标的透明视图，与 `referenceView`（图标）或整个控件对齐，并进一步对齐到其图片的可见部分。控件会裁剪时，锚点
+     * [CN] 承载非 Tab 按钮控件（或只有标题的 Tab 按钮）角标的透明视图，与 `referenceView`（图标或标题）或整个控件对齐，并进一步对齐到其图片的可见部分。控件会裁剪时，锚点
      *      放在父视图中、紧贴控件之上。
      */
     @objc(cyl_badgeAnchorViewAlignedToView:)

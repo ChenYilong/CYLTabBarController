@@ -1007,7 +1007,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         check("turned back")
         first.tabBarItem.title = "cyl-arriving-liquid glass-9"
         check("the title changed", "cyl-arriving-liquid glass-9")
-        // [EN] UIKit replaces the labels: the badge is in the new one. [CN] UIKit 换掉 label：角标位于新的 label 中。
+        // [EN] New tabs, the first page kept: its badge is still on its title. [CN] 新 Tab、保留第一个页面：角标仍在其标题上。
         let kept = try XCTUnwrap(controller.viewControllers)
         controller.viewControllers = [kept[0], kept[1], UIViewController()]
         check("after new tabs", first.tabBarItem.title ?? "")
