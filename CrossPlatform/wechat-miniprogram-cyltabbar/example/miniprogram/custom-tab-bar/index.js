@@ -157,14 +157,14 @@ Component({
     },
 
     /**
-     * [EN] A horizontal swipe on a page (cyl_swipe_behavior.js): the next or previous tab, when the configuration
-     *      allows it (CYLTabBarControllerSwipeToSwitchTab).
-     * [CN] 页面上的水平滑动（cyl_swipe_behavior.js）：在配置允许时（CYLTabBarControllerSwipeToSwitchTab）切换到下一个
-     *      或上一个 Tab。
+     * [EN] A horizontal swipe on a page (cyl_swipe_behavior.js; step 1 = the finger moved left): the next or previous tab, when the configuration
+     *      allows it (CYLTabBarControllerSwipeToSwitchTab). On a right-to-left page the bar is mirrored, so the step is turned round (rule P7).
+     * [CN] 页面上的水平滑动（cyl_swipe_behavior.js；step 1 表示手指向左移动）：在配置允许时（CYLTabBarControllerSwipeToSwitchTab）切换到下一个
+     *      或上一个 Tab。从右到左页面上的 TabBar 是镜像的，因此步进方向取反（规则 P7）。
      */
     cyl_swipe(step) {
       const tabBar = this.selectComponent('#cyl-tab-bar');
-      return tabBar ? tabBar.cylSelectAdjacent(step) : false;
+      return tabBar ? tabBar.cylSelectAdjacent(this.data.rtl ? -step : step) : false;
     },
 
     /**
