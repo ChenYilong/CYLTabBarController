@@ -14,7 +14,7 @@ One card component per platform, shown by a long press on a tab, the library's "
 [More sheet](More-Sheet.md) instead.
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
-React Native and Flutter iOS host views have no long-press card yet. Android, its host view included: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
+React Native and Flutter iOS host views have no long-press card yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
@@ -187,7 +187,8 @@ read, the card sits above the control. [I]
 
 The page behind the card is washed to about 75 to 77 % of the background color [E]; no dark scrim and no blur on the
 veil [M]. The tab bar stays above the veil and crisp [M]. The overlay catches **every** touch, the bar's included. What is
-cut out of the veil is two plain rectangles: the visible bar, and the part of the PlusButton's frame above the bar.
+cut out of the veil is two plain rectangles: the visible bar, and the part of the PlusButton's frame above the bar
+(HarmonyOS, bar minimized to a ball: centred on the ball, and lower by as much as the image is there).
 
 | Platform | Overlay, plausible and unproven | What stays crisp |
 |:---|:---|:---|
@@ -213,7 +214,7 @@ Element type of `longPressItems`: React Native `CYLTabCardItem` (a TypeScript ty
 class), Mini Program a plain object with the same keys. `identifier` and `title` are required; every other field is
 optional and takes the default above.
 
-Construction, per platform (iOS built; Android: built, unverified on a device, the names wait for Q7; the others proposed; the Mini Program takes a plain object with the same keys):
+Construction, per platform (iOS built; Android and HarmonyOS: built, unverified on a device, the names wait for Q7; the others proposed; the Mini Program takes a plain object with the same keys):
 
 ```kotlin
 // Android (the enum goes into CYLEnums, as CYLEnums.CYLTabBarItemGesture does)
@@ -276,7 +277,7 @@ limit. "Current" (the check mark) is set by the library for "More" rows only and
 
 ## Proposed API
 
-Android: built, unverified on a device; the names wait for Q7. Except on iOS, Android and in the Mini Program, the names are proposals (open question on names). The Mini Program's names (the
+Android and HarmonyOS: built, unverified on a device; the names wait for Q7. Except on iOS, Android, HarmonyOS and in the Mini Program, the names are proposals (open question on names). The Mini Program's names (the
 key `CYLTabBarItemLongPressItems` with its alias `longPressItems`, and the event `longpressitem`) are built and wait for
 Q7. The existing long-press callbacks (`cyl_didLongPressControlBlock`, `-tabBarController:didLongPressControl:`,
 `CYLTabBarItemGestureLongPress` and their equivalents) fire **first** and unchanged; the rows are asked for after them,
@@ -400,8 +401,8 @@ supplier nothing changes. So an app that returns rows for only some tabs loses s
 | Host views on iOS | no supplier exists yet | unchanged | |
 
 On iOS, `CYLTabBarItemGestureLongPress` alone still selects on lift, except on the library "More". Android, HarmonyOS
-and the Mini Program never select after a long press on a tab. The HarmonyOS PlusButton is the exception: its `onClick`
-has no long-press guard, so it runs after a long press; the card work adds that guard when a supplier is set.
+and the Mini Program never select after a long press on a tab. The HarmonyOS PlusButton is the exception: without
+`itemsForLongPress` its `onClick` also runs after a long press; with it set, that click is swallowed.
 
 ### The pressed tab
 
@@ -542,7 +543,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 |:---|:---|:---|
 | iOS | implemented, unverified | implemented, unverified |
 | React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
-| Android | implemented, unverified | implemented, unverified (PlusButton long press included); `image` of a static row is not read |
+| Android | implemented, run on the API 37 emulator, parts again on API 34 | implemented, run on the API 37 emulator, parts again on API 34 (PlusButton long press included; the host view is unverified); `image` of a static row is not read |
 | HarmonyOS | implemented, run on the API 21 emulator only | implemented, run on the API 21 emulator only |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
 | React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |
@@ -623,8 +624,9 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 
 Each platform that gets the card writes its own placement test, which reads the same `card` cases, and tests for the
 supplier order, the close paths, and runs the D steps with its own tools (TalkBack for VoiceOver).
-Of those tests only the Android and Mini Program ones exist: placement, layout and component tests that read the same
-`card` cases. Their D steps were not run.
+Of those tests the Android, HarmonyOS and Mini Program ones exist: placement, layout and component tests that read the same
+`card` cases (HarmonyOS: the placement in Node, the card itself in the `PlusSymmetry` cases on the API 21 emulator). Their
+D steps were not run one by one.
 
 Not tested on iOS: what a lifted finger selects, a text size change closing the card, right-to-left row content, a long
 press on UIKit's "More", and anything that needs a real touch.

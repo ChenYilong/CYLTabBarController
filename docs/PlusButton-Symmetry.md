@@ -10,23 +10,23 @@
 
 <!-- binding:end -->
 
-Status, by area. Nothing here is in any release, and no person has run the device steps of the card or of the sheet; unit tests run on CI simulators.
+Status, by area. Nothing here is in any release, and nobody has run the numbered device steps of the card or of the sheet; scripts of their own ran parts of the layout, the order, the sheet and the card on Android and HarmonyOS emulators; unit tests run on CI simulators.
 The Mini Program changes of this branch (the layout, "More", the tab card and the More sheet) have been run in the WeChat DevTools simulator only (the sheet's steps and results are in [More sheet](More-Sheet.md)); none has run on a device.
 
-- Layout: iOS and Android implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program: implemented, unverified on a
+- Layout: iOS implemented, unverified. Android: implemented, run on the API 37 emulator only. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program: implemented, unverified on a
   device; run in the WeChat DevTools simulator.
 - Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Mini Program: the slot,
   its dot and its look are implemented, unverified on a device; run in the WeChat DevTools simulator. A tap
   on "More" opens the [More sheet](More-Sheet.md), wired into the bar, run in the WeChat DevTools simulator, unverified on a device
   (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or
   there is no PlusButton). A long press on "More" fires `longpress` and opens the card of the folded tabs, unverified on
-  a device. Android implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Others: not started.
+  a device. Android: implemented, run on the API 37 emulator, parts again on API 34. HarmonyOS: implemented, run on the API 21 emulator only. Others: not started.
 - [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. Mini Program: implemented, unverified on a
-  device; run in the WeChat DevTools simulator. Android, its host view included: implemented, unverified. Other
+  device; run in the WeChat DevTools simulator. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view unverified. Other
   platforms, and the iOS host views' long-press supplier: not started (HarmonyOS: implemented, run on the API 21 emulator only).
 - [More sheet](More-Sheet.md), for a tap on "More": iOS built, unverified until the simulator steps run, the host views
   with a plain list. Mini Program: wired into the bar, run in the WeChat DevTools simulator, unverified on a device; the card of the folded tabs stays for a long press.
-  Android: built, with unit tests, unverified; its React Native and Flutter host views show a plain list. HarmonyOS:
+  Android: built, with unit tests, run on the API 37 emulator, parts again on API 34; its React Native and Flutter host views show a plain list, unverified. HarmonyOS:
   implemented, run on the API 21 emulator only. All other platforms: not started.
 
 File line numbers in this document are those of master `e927d86ed`, before this change; on this branch, find the symbol.
@@ -425,7 +425,7 @@ without a PlusButton, as before. iOS: written, unverified.
 Release note wording. The method returns true by default, so an app with a PlusButton can see these changes:
 
 - **"More" is replaced:** UIKit's "More" list (iOS, five or more tabs) and Android's full-page "More" give way to the
-  [More sheet](More-Sheet.md). iOS: built, unverified until the simulator steps run. Android: built, unverified.
+  [More sheet](More-Sheet.md). iOS: built, unverified until the simulator steps run. Android: built, run on the API 37 emulator, parts again on API 34.
 - **New:** a long press on a tab can show the same card, only for an app that supplies rows. While a supplier is set,
   lifting after a long press selects nothing.
 - **iOS `delegate`:** for an app that sets no tab bar delegate, a folding bar's `delegate` returns the library's object
@@ -503,7 +503,7 @@ both host views do the same. The work of every platform lands in this pull reque
 - Every platform: the tab card, its item type and supplier in the API maps, and the rules of [Tab-Card](Tab-Card.md).
 - Android: the card as a window-level overlay (also for its host view), the PlusButton long press with a rows block or a delegate that returns rows,
   and the [More sheet](More-Sheet.md) are implemented, unverified on a device.
-- HarmonyOS: a new "More": its sheet, how a row selects, badge dot, selected look, right to left, public API.
+- HarmonyOS: the new "More", its sheet and the card are built, run on the API 21 emulator only.
 - Mini Program: the same new "More" is built; a tap on it opens the [More sheet](More-Sheet.md) (wired into the bar, run in
   the WeChat DevTools simulator, unverified on a device) and a long press opens the card (run in the simulator, unverified on a device).
 - React Native and Flutter on Android: a symmetric bar shows the sheet as a plain list and reports the chosen tab
@@ -515,7 +515,7 @@ both host views do the same. The work of every platform lands in this pull reque
   `pages/PlusSymmetry`. `more-editing` (`:109`) is UIKit's
   editor and stays n/a unless the new "More" can edit.
 - Documents and comments that said the opposite: the iOS header comments, the `cyl-plus-button` skill and
-  [PlusButton-Slot.md](PlusButton-Slot.md) are updated. `CYLPlusButton.ets:20` belongs to the HarmonyOS change;
+  [PlusButton-Slot.md](PlusButton-Slot.md) are updated.
   [Remote-Config-Example.md](Remote-Config-Example.md) line 117 is unchanged.
 
 ## iOS notes
@@ -660,7 +660,8 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
 ## Platform status
 
 One row per matrix row and `styleType`. "implemented, unverified" means the code is written and no simulator or device
-has shown it; unit tests do not change that. A Mini Program row says "implemented, unverified on a device; run in the
+has shown it; unit tests do not change that. "implemented, run on the API … emulator" means that emulator showed it, no
+device did. A Mini Program row says "implemented, unverified on a device; run in the
 WeChat DevTools simulator": the simulator showed it, no device did. "verified" means its acceptance steps passed on a
 simulator or device and the OS version is recorded; no row is. The React Native and Flutter iOS rows are the host view
 and the prop; their "Card" is for a long press, which has no supplier there yet. On Android the host view has the card and
@@ -686,10 +687,10 @@ its rows; the components' rows property and event are not written yet.
 | `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `android-page/default` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-page/default` | Android | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator |
 | `android-page/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
-| `android-page/flatDesign` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
-| `android-page/liquidGlass` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-page/flatDesign` | Android | implemented, run on the API 37 emulator | implemented, unverified | implemented, unverified |
+| `android-page/liquidGlass` | Android | implemented, run on the API 37 emulator | implemented, unverified | implemented, unverified |
 | `android-noPage/default` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
 | `android-noPage/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
 | `android-noPage/flatDesign` | Android | implemented, unverified | implemented, unverified | implemented, unverified |

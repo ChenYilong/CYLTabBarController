@@ -13,7 +13,7 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
-**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; unverified on an emulator and a device. HarmonyOS: implemented, run on the API 21 emulator only (see [HarmonyOS sheet](#harmonyos-sheet)).
+**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; run on the API 37 emulator, parts again on API 34 (debug build; a second finger, TalkBack and the React Native and Flutter hosts were not run); unverified on a device. HarmonyOS: implemented, run on the API 21 emulator only (see [HarmonyOS sheet](#harmonyos-sheet)).
 
 ## 目录 / Contents
 
@@ -211,7 +211,8 @@ The sheet closes first. Then the tab is selected by the path of a folded tab: lo
 chosen, in all three places: the More sheet, the card of "More" (long press) and the full page "More" list. In the sheet
 it can still be moved, by hand and by the steps. A screen reader reads the row as not enabled. The selection of a folded
 tab refuses a disabled tab first, before login, custom action and `shouldSelect`, so none of them runs and nothing is
-reported. The app can still select the tab in code (`selectedIndex`). Status: Android done; iOS and HarmonyOS to follow.
+reported. The app can still select the tab in code (`selectedIndex`). Status: Android and HarmonyOS done (HarmonyOS run on the API 21 emulator only);
+iOS to follow; the Mini Program has no disabled tabs.
 On Android a tab disabled while the sheet or the card is open is refused at once and looks disabled when it next opens.
 On Android a swipe on a tab and the built-in page swipe (`cyl_swipesBetweenPages`) pass over a disabled tab to the next
 one; a `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page, as from every page a tap
@@ -220,7 +221,7 @@ cannot select. A skin change or an item update keeps a tab disabled.
 **禁用的 Tab（所有平台的规则）。** 禁用 Tab（`isEnabled` 为 false）的行在三处都变暗且不可选择：「更多」面板、「更多」的卡片
 （长按）与整页的「更多」列表。在面板中它仍可移动（拖动与移动步骤均可）。读屏将该行读作不可用。选择折叠的 Tab 时最先拒绝禁用的
 Tab，早于登录检查、自定义操作与 `shouldSelect`，因此三者都不执行，也不上报任何事件。App 仍可用代码选中它
-（`selectedIndex`）。状态：Android 已完成；iOS 与 HarmonyOS 待实现。在 Android 上，面板或卡片打开期间被禁用的 Tab 立即被
+（`selectedIndex`）。状态：Android 与 HarmonyOS 已完成（HarmonyOS 仅在 API 21 模拟器上运行）；iOS 待实现；小程序没有禁用的 Tab。在 Android 上，面板或卡片打开期间被禁用的 Tab 立即被
 拒绝，下次打开时显示为禁用。在 Android 上，Tab 上的滑动与内置翻页滑动（`cyl_swipesBetweenPages`）越过禁用的 Tab 到下一个；
 用 `cyl_setupWithViewPager2` 绑定的 `ViewPager2` 从禁用 Tab 的页面弹回，与其他不能点击选中的页面相同。换肤或更新单个 item 后
 禁用状态保持。
@@ -283,7 +284,7 @@ count is 1.
 | Restore item | Restore order | `RestoreOrder` |
 | Trailing item | the system's own | `Done` |
 | Grabber (Mini Program only) | Expand, Collapse | `ExpandSheet`, `CollapseSheet` |
-| Reader steps (Android, Mini Program) | Move up, Move down | `MoveUp`, `MoveDown` |
+| Reader steps (Android, HarmonyOS, Mini Program) | Move up, Move down | `MoveUp`, `MoveDown` |
 
 ## HarmonyOS sheet
 
@@ -412,8 +413,7 @@ does not mean the behaviour of the design reference was built.
 | S24 | Colors | the system's |
 
 Decided by the owner: the five public names of [API](#api), and the plain list (no drag, nothing saved) when a tab has no
-explicit identifier. Also decided by the owner, as names: the HarmonyOS callback `didReorderTabs` (HarmonyOS is planned: the
-name is decided, not built), the Mini Program event `reorder` with `{ identifiers }`, and the Mini Program default key
+explicit identifier. Also decided by the owner, as names: the HarmonyOS callback `didReorderTabs`, the Mini Program event `reorder` with `{ identifiers }`, and the Mini Program default key
 `cyl.tabOrder.cyl-tab-bar`. Also open: the texts above.
 
 ## Platform status
@@ -422,7 +422,7 @@ name is decided, not built), the Mini Program event `reorder` with `{ identifier
 |:---|:---|
 | iOS | built, unverified until the simulator steps run |
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
-| Android | order, sheet, long-press card and screen reader move actions written; unverified on a device |
+| Android | order, sheet and long-press card run on the API 37 emulator, parts again on API 34; the screen reader move actions have unit tests only; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
 | HarmonyOS | implemented, run on the API 21 emulator only |
 | Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5); not run on a device, unverified there |
