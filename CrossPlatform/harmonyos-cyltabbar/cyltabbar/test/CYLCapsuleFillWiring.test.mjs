@@ -140,5 +140,6 @@ test('the defaults of the capsule fill are the designed colours, and the flag is
   assert.ok(call?.endsWith(', 3, this.cylIsDarkBar())'), 'the controller passes its dark mode as the last argument');
   assert.deepEqual(capsule.filter((line) => /this\.dark\s*=(?!=)/.test(line)), ['this.dark = dark;'], 'the modifier keeps the flag it is given');
   const dark = controller.indexOf('private cylIsDarkBar(): boolean {');
-  assert.deepEqual(controller.slice(dark + 1, controller.indexOf('}', dark)).filter((line) => line !== ''), ['const style = this.cylSkinStyle();', "return style === 'dark' || (style !== 'light' && this.colorMode === 'dark');"]);
+  assert.deepEqual(controller.slice(dark + 1).filter((line) => line !== '').slice(0, 8), ['const style = this.cylSkinStyle();', "if (style === 'dark') {", 'return true;', '}', "if (style === 'light') {", 'return false;', '}',
+    'return CYLLiquidGlass.resolveDark(this.colorMode, this.cylHostColorMode >= 0 ? this.cylHostColorMode : this.cylSystemColorMode);']);
 });

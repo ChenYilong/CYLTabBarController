@@ -1,3 +1,4 @@
+import cylSystemColorModeTest from './CYLSystemColorMode.test';
 import cylAnimatedItemFallbackTest from './CYLAnimatedItemFallback.test';
 import cylRiveLoopPolicyTest from './CYLRiveLoopPolicy.test';
 import cylRiveOptionsTest from './CYLRiveOptions.test';
@@ -13,6 +14,7 @@ import cylBadgeAnchorWidthTest from './CYLBadgeAnchorWidth.test';
 import cylPlusButtonTitleBadgeAnchorTest from './CYLPlusButtonTitleBadgeAnchor.test';
 import cylSkinUserInterfaceStyleTest from './CYLSkinUserInterfaceStyle.test';
 import cylTabSlotWidthsTest from './CYLTabSlotWidths.test';
+import cylColorOrderTest from './CYLColorOrder.test';
 import parityBatch2Test from './ParityBatch2.test';
 import parityBatch3Test from './ParityBatch3.test';
 import parityBatch4Test from './ParityBatch4.test';
@@ -24,6 +26,7 @@ import cylScrollHidePagesTest from './CYLScrollHidePages.test';
 
 export default function testsuite() {
   // [EN] First: the key 'cyl_systemColorMode' must be read before any case changes the color mode. [CN] 第一个：必须在任何用例改变颜色模式之前读取 'cyl_systemColorMode'。
+  cylSystemColorModeTest();
   cylAnimatedItemFallbackTest();
   cylRiveLoopPolicyTest();
   cylRiveOptionsTest();
@@ -49,4 +52,5 @@ export default function testsuite() {
   liquidGlassSwitchTest();
   cylScrollHidePagesTest();
   // [EN] Absolutely last: it replaces the test window's page like the suites above. [CN] 绝对最后：与上面的套件一样，它会替换测试窗口的页面。
+  cylColorOrderTest();
 }

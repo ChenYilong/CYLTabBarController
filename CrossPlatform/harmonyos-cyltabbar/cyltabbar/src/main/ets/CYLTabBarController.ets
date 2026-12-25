@@ -1,5 +1,7 @@
 import { CYLTabBarStyleType, cyl_tabBarStyleModifier, CYLFlatDesignDarkBackgroundColor, CYLTransparentBarModifier } from './CYLFlatDesignTabBar';
 import { CYLTabBarDefaultHeight } from './CYLConstants';
+import { cylDefaultTintColors } from './CYLDefaultTintColors';
+import { cylPickTabImage } from './CYLTabImagePick';
 import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassContainerModifier, CYLLiquidGlassCapsuleEdge } from './CYLLiquidGlass';
 import { curves, window } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
@@ -336,15 +338,19 @@ export enum CYLTabButtonTapAnimationType {
 }
 
 /**
- * [EN] The AppStorage key of the system color mode ('dark' / 'light'); set it from UIAbility.onCreate and
- *      onConfigurationUpdate with cyl_updateColorMode (Dark Mode images, CYLTabBarItemDarkImage).
- * [CN] 系统颜色模式的 AppStorage 键（'dark' / 'light'）；在 UIAbility.onCreate 与 onConfigurationUpdate 中用 cyl_updateColorMode 设置。
+ * [EN] The AppStorage key of the color mode the host sets ('dark' / 'light'; empty while unset, then the system dark / light mode decides); set it from
+ *      UIAbility.onCreate and onConfigurationUpdate with cyl_updateColorMode (Dark Mode images, CYLTabBarItemDarkImage). A value set here always wins over the system mode.
+ * [CN] 宿主设置的颜色模式的 AppStorage 键（'dark' / 'light'；未设置时为空，此时由系统深浅色决定）；在 UIAbility.onCreate 与 onConfigurationUpdate 中用
+ *      cyl_updateColorMode 设置。在此设置的值始终优先于系统模式。
  */
 export const CYLColorModeStorageKey: string = 'cyl_colorMode';
 
-/** [EN] Records the color mode (ConfigurationConstant.ColorMode: 0 dark, 1 light). [CN] 记录颜色模式（0 深色，1 浅色）。 */
+/**
+ * [EN] Records the host color mode (ConfigurationConstant.ColorMode): 0 dark, 1 light; any other value (undefined, COLOR_MODE_NOT_SET = -1) leaves it unset, so the system mode decides.
+ * [CN] 记录宿主颜色模式（ConfigurationConstant.ColorMode）：0 深色，1 浅色；其他值（undefined、COLOR_MODE_NOT_SET = -1）视为未设置，由系统模式决定。
+ */
 export function cyl_updateColorMode(colorMode: number | undefined): void {
-  AppStorage.setOrCreate<string>(CYLColorModeStorageKey, colorMode === 0 ? 'dark' : 'light');
+  AppStorage.setOrCreate<string>(CYLColorModeStorageKey, colorMode === 0 ? 'dark' : (colorMode === 1 ? 'light' : ''));
 }
 
 /** [EN] CYLImpactFeedbackStyle (cyl_tabButtonHapticFeedbackStyle). [CN] 触感强度。 */
@@ -428,14 +434,24 @@ export struct CYLTabBarController {
   @Prop @Watch('cylOnTabBarHiddenChange') tabBarHidden: boolean = false;
   /** [EN] -setTabBarHidden:animated:: whether hiding and showing slide (true) or jump. [CN] 隐藏与显示是否带滑动动画。 */
   @Prop tabBarHiddenAnimated: boolean = true;
-  /** [EN] cyl_tabBarItemSelectedTitleColor / CYLTabBarItemSelectedTitleColor. [CN] 选中标题颜色。 */
-  @Prop tintColor: ResourceColor = '#FF8000';
-  /** [EN] cyl_tabBarItemTitleColor / CYLTabBarItemTitleColor. [CN] 未选中标题颜色。 */
-  @Prop unselectedColor: ResourceColor = '#808080';
+  /**
+   * [EN] cyl_tabBarItemSelectedTitleColor / CYLTabBarItemSelectedTitleColor: the selected tint. Empty (default): the library chooses per bar style and color mode
+   *      (Classic / FlatDesign #007AFF; Liquid Glass #0091FF dark, #0088FF light); an explicit value always wins.
+   * [CN] 选中标题颜色（选中着色）。为空（默认）时由库按 TabBar 样式与颜色模式选择（经典 / 扁平 #007AFF；液态玻璃深色 #0091FF、浅色 #0088FF）；明确设置的值始终优先。
+   */
+  @Prop tintColor: ResourceColor = '';
+  /**
+   * [EN] cyl_tabBarItemTitleColor / CYLTabBarItemTitleColor: the unselected tint. Empty (default): the library chooses per bar style and color mode (Classic / FlatDesign
+   *      #8E8E93; Liquid Glass #EBEBF5 dark, #1C1C1E light); an explicit value always wins.
+   * [CN] 未选中标题颜色（未选中着色）。为空（默认）时由库按 TabBar 样式与颜色模式选择（经典 / 扁平 #8E8E93；液态玻璃深色 #EBEBF5、浅色 #1C1C1E）；明确设置的值始终优先。
+   */
+  @Prop unselectedColor: ResourceColor = '';
   /**
    * [EN] CYLTabBarControllerIconColor: the unselected icon color of every tab without its own `iconColor`; undefined
-   *      (default) = the title color. Animated icons with `tint=title` are drawn in it.
-   * [CN] 未单独设置 `iconColor` 的 Tab 的未选中图标颜色；未设置（默认）时用标题颜色。`tint=title` 的动效图标以此颜色绘制。
+   *      (default): a template static icon takes `unselectedColor`, an animated icon with `tint=title` the title color of its tab.
+   *      Animated icons with `tint=title` are drawn in it when it is set.
+   * [CN] 未单独设置 `iconColor` 的 Tab 的未选中图标颜色；未设置（默认）时：模板静态图标取 `unselectedColor`，`tint=title` 的动效图标取其 Tab 的标题颜色。
+   *      设置后，`tint=title` 的动效图标以此颜色绘制。
    */
   @Prop iconColor: ResourceColor | undefined = undefined;
   /**
@@ -621,7 +637,20 @@ export struct CYLTabBarController {
    */
   @Prop slideTransitionDuration: number = 0;
   @State private slideOffset: number = 0;
-  @StorageProp('cyl_colorMode') private colorMode: string = 'light';
+  /** [EN] The color mode the host set ('dark' / 'light'); empty while the host sets none, then the system mode decides. [CN] 宿主设置的颜色模式（'dark' / 'light'）；宿主未设置时为空，此时由系统模式决定。 */
+  @StorageProp('cyl_colorMode') private colorMode: string = '';
+  /**
+   * [EN] Registers the system color mode in AppStorage before the binding below creates the key (a key created first would hold LIGHT and never follow the system).
+   * [CN] 在下方绑定创建该键之前，把系统颜色模式登记到 AppStorage（先创建的键会固定为 LIGHT，不再跟随系统）。
+   */
+  private cylSystemModeTracked: boolean = CYLLiquidGlass.trackSystemColorMode();
+  /**
+   * [EN] The mode of the host configuration (ColorMode), stored by `CYLLiquidGlass.trackSystemColorMode`; -1 until it is known. Reading it in `cylIsDarkBar` makes a system switch repaint the bar.
+   * [CN] 宿主配置的模式（ColorMode），由 `CYLLiquidGlass.trackSystemColorMode` 存储；得知之前为 -1。`cylIsDarkBar` 读取它，系统切换时 TabBar 重绘。
+   */
+  @StorageProp('cyl_systemColorMode') private cylHostColorMode: number = -1;
+  /** [EN] ArkUI's own key, for as long as the mode above is not known. [CN] ArkUI 自己的键，在得知上述模式之前使用。 */
+  @StorageProp('colorMode') private cylSystemColorMode: number = ColorMode.LIGHT;
   /**
    * [EN] -tabBarController:didSelectControl:: every reported tap, with the index selected before it (a re-tap has
    *      previous === index).
@@ -860,6 +889,7 @@ export struct CYLTabBarController {
   }
 
   aboutToAppear(): void {
+    CYLLiquidGlass.trackSystemColorMode(this.getUIContext().getHostContext());
     // [EN] cyltabbar plays Lottie (@ohos/lottie), Rive (@ohos/rive) and SVGA (its own player): CYLAnimatedItemView draws them.
     // [CN] cyltabbar 播放 Lottie、Rive 与 SVGA（自带播放器）：由 CYLAnimatedItemView 绘制。
     this.cylLifecycle = new LifecycleController<CYLTabBarController>(this);
@@ -1944,15 +1974,7 @@ export struct CYLTabBarController {
     if (item.imageURL !== undefined) {
       return selected ? (item.selectedImageURL ?? item.imageURL) : item.imageURL;
     }
-    if (this.cylIsDarkBar()) {
-      if (selected && item.darkSelectedImage !== undefined) {
-        return item.darkSelectedImage;
-      }
-      if (!selected && item.darkImage !== undefined) {
-        return item.darkImage;
-      }
-    }
-    return selected ? (item.selectedImage ?? item.image) : item.image;
+    return cylPickTabImage(this.cylIsDarkBar(), selected, item.image, item.selectedImage, item.darkImage, item.darkSelectedImage);
   }
 
   /**
@@ -2093,7 +2115,7 @@ export struct CYLTabBarController {
           Circle()
             .width(4)
             .height(4)
-            .fill(this.tintColor)
+            .fill(this.cylBarTintColor())
             .translate({
               x: Math.cos(particle * Math.PI / 4) * 22 * (this.tapFireworks[index] ?? 0),
               y: Math.sin(particle * Math.PI / 4) * 22 * (this.tapFireworks[index] ?? 0),
@@ -2113,10 +2135,38 @@ export struct CYLTabBarController {
     return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? '' : this.userInterfaceStyle;
   }
 
+  /**
+   * [EN] The selected tint of the bar: `tintColor` when the app sets one, else the library default of the bar style and color mode (`cylDefaultTintColors`).
+   * [CN] TabBar 的选中着色：App 设置了 `tintColor` 时取它，否则取该 TabBar 样式与颜色模式的库默认色（`cylDefaultTintColors`）。
+   */
+  private cylBarTintColor(): ResourceColor {
+    return this.tintColor !== '' ? this.tintColor : cylDefaultTintColors(this.tabBarStyleType, this.cylIsDarkBar()).selected;
+  }
+
+  /**
+   * [EN] The unselected tint of the bar: `unselectedColor` when the app sets one, else the library default of the bar style and color mode.
+   * [CN] TabBar 的未选中着色：App 设置了 `unselectedColor` 时取它，否则取该 TabBar 样式与颜色模式的库默认色。
+   */
+  private cylBarUnselectedColor(): ResourceColor {
+    return this.unselectedColor !== '' ? this.unselectedColor : cylDefaultTintColors(this.tabBarStyleType, this.cylIsDarkBar()).unselected;
+  }
+
+  /**
+   * [EN] Whether the bar is dark: the skin style first, else the color mode the host set (`cyl_updateColorMode`, always wins), else the system dark / light
+   *      mode (the same resolver as cylanimateditem, `CYLLiquidGlass.resolveDark`), so a host that never sets a mode gets a dark bar in a dark system.
+   * [CN] TabBar 是否为深色：先看皮肤样式，再看宿主设置的颜色模式（`cyl_updateColorMode`，始终优先），否则取系统深浅色
+   *      （与 cylanimateditem 相同的解析器 `CYLLiquidGlass.resolveDark`），因此从不设置模式的宿主在深色系统中得到深色 TabBar。
+   */
   private cylIsDarkBar(): boolean {
     // [EN] Like iOS, a skin's style has no effect on Liquid Glass: the app's color mode decides. [CN] 与 iOS 相同，皮肤的样式对液态玻璃不生效，由 App 颜色模式决定。
     const style = this.cylSkinStyle();
-    return style === 'dark' || (style !== 'light' && this.colorMode === 'dark');
+    if (style === 'dark') {
+      return true;
+    }
+    if (style === 'light') {
+      return false;
+    }
+    return CYLLiquidGlass.resolveDark(this.colorMode, this.cylHostColorMode >= 0 ? this.cylHostColorMode : this.cylSystemColorMode);
   }
 
   private cylCoverImage(index: number): ResourceStr | undefined {
@@ -2162,7 +2212,7 @@ export struct CYLTabBarController {
    */
   cylTabNormalIconColor(index: number): ResourceColor {
     const item = this.tabBarItemsAttributes[index];
-    return item.iconColor ?? this.iconColor ?? item.titleColor ?? this.unselectedColor;
+    return item.iconColor ?? this.iconColor ?? item.titleColor ?? this.cylBarUnselectedColor();
   }
 
   /**
@@ -2172,7 +2222,7 @@ export struct CYLTabBarController {
    */
   cylTabSelectedIconColor(index: number): ResourceColor {
     const item = this.tabBarItemsAttributes[index];
-    return item.selectedIconColor ?? this.selectedIconColor ?? item.selectedTitleColor ?? this.tintColor;
+    return item.selectedIconColor ?? this.selectedIconColor ?? item.selectedTitleColor ?? this.cylBarTintColor();
   }
 
   /**
@@ -2187,15 +2237,6 @@ export struct CYLTabBarController {
     return selected ? this.cylTabSelectedIconColor(index) : this.cylTabNormalIconColor(index);
   }
 
-  /**
-   * [EN] The color filter of a GIF tab icon with the `tint` option (`gifFilePath` "gif/a.gif?tint=title"): RGB = the tint,
-   *      alpha = the GIF's alpha times the tint's, the same as the SRC_IN tint layer of the other engines
-   *      (`CYLAnimatedItemView.animationTint`), resolved by the same `cylAnimatedItemResolveTint`, since a GIF is drawn as an Image, not an engine view. The identity
-   *      matrix without a tint (or with a color that is not "#RRGGBB" / "#AARRGGBB"): the GIF keeps its own colors.
-   * [CN] 带 `tint` 选项的 GIF Tab 图标（`gifFilePath` "gif/a.gif?tint=title"）的颜色滤镜：RGB = 着色，alpha = GIF 的 alpha 乘以着色的 alpha，
-   *      与其他引擎的 SRC_IN 着色层（`CYLAnimatedItemView.animationTint`）相同，由同一个 `cylAnimatedItemResolveTint` 解析，因为 GIF 由 Image 绘制而不是引擎视图。没有着色（或颜色
-   *      不是 "#RRGGBB" / "#AARRGGBB"）时为单位矩阵：GIF 保持自身颜色。
-   */
   /**
    * [EN] The detected kind of a GIF tab file (`CYL_COLOR_COUNT_ONE`, `..._MULTI`, `..._UNKNOWN`), detected once per file in the background; unknown until the
    *      result arrives (the GIF keeps its colors meanwhile), then the bar re-renders. [CN] GIF Tab 文件的检测结果，每个文件在后台检测一次；结果到达前为 unknown
@@ -2218,6 +2259,15 @@ export struct CYLTabBarController {
     return CYL_COLOR_COUNT_UNKNOWN;
   }
 
+  /**
+   * [EN] The color filter of a GIF tab icon with the `tint` option (`gifFilePath` "gif/a.gif?tint=title"): RGB = the tint,
+   *      alpha = the GIF's alpha times the tint's, the same as the SRC_IN tint layer of the other engines
+   *      (`CYLAnimatedItemView.animationTint`), resolved by the same `cylAnimatedItemResolveTint`, since a GIF is drawn as an Image, not an engine view. The identity
+   *      matrix without a tint (or with a color that is not "#RRGGBB" / "#AARRGGBB"): the GIF keeps its own colors.
+   * [CN] 带 `tint` 选项的 GIF Tab 图标（`gifFilePath` "gif/a.gif?tint=title"）的颜色滤镜：RGB = 着色，alpha = GIF 的 alpha 乘以着色的 alpha，
+   *      与其他引擎的 SRC_IN 着色层（`CYLAnimatedItemView.animationTint`）相同，由同一个 `cylAnimatedItemResolveTint` 解析，因为 GIF 由 Image 绘制而不是引擎视图。没有着色（或颜色
+   *      不是 "#RRGGBB" / "#AARRGGBB"）时为单位矩阵：GIF 保持自身颜色。
+   */
   cylGifColorFilter(index: number): ColorFilter {
     // [EN] A GIF is an Image, not an animated item: the component's resolver, with the same inputs the item gets. [CN] GIF 是 Image 而不是
     //      动效条目：使用组件的解析函数，输入与条目相同。
@@ -2259,7 +2309,7 @@ export struct CYLTabBarController {
     const item = this.tabBarItemsAttributes[index];
     const selected = this.selectedIndex === index;
     const explicit = selected ? (item.selectedIconColor ?? this.selectedIconColor) : (item.iconColor ?? this.iconColor);
-    const fallback = selected ? this.cylTabSelectedIconColor(index) : this.cylTabNormalIconColor(index);
+    const fallback = selected ? this.cylBarTintColor() : this.cylBarUnselectedColor();
     // [EN] FlatDesign (owner decision D2, 2026-11-27): an unselected icon without an icon color takes the unselected tint, as iOS flat and Android.
     // [CN] 扁平样式（负责人决定 D2，2026-11-27）：没有图标颜色的未选中图标取未选中着色，与 iOS 扁平样式、Android 一致。
     const flatUnselected: boolean = !selected && this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
@@ -2512,8 +2562,8 @@ export struct CYLTabBarController {
           .opacity(this.cylGlassMinimized() ? 0 : (this.tapTitleOpacity[index] ?? 1))
           .scale({ x: this.tapTitleScale[index] ?? 1, y: this.tapTitleScale[index] ?? 1 })
           .fontColor(this.selectedIndex === index
-            ? (this.tabBarItemsAttributes[index].selectedTitleColor ?? this.tintColor)
-            : (this.tabBarItemsAttributes[index].titleColor ?? this.unselectedColor))
+            ? (this.tabBarItemsAttributes[index].selectedTitleColor ?? this.cylBarTintColor())
+            : (this.tabBarItemsAttributes[index].titleColor ?? this.cylBarUnselectedColor()))
           .offset({
             x: (this.tabBarItemsAttributes[index].titlePositionAdjustment ?? this.titlePositionAdjustment).horizontal,
             y: (this.tabBarItemsAttributes[index].titlePositionAdjustment ?? this.titlePositionAdjustment).vertical,
@@ -2624,7 +2674,7 @@ export struct CYLTabBarController {
     Text(this.plusButton?.title ?? '')
       .fontSize(10)
       .fontColor(this.selectedIndex === CYLPlusButtonPageIndex
-        ? (this.plusButtonTitleSelectedColor ?? this.tintColor) : this.unselectedColor)
+        ? (this.plusButtonTitleSelectedColor ?? this.cylBarTintColor()) : this.cylBarUnselectedColor())
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
       .textAlign(TextAlign.Center)
@@ -3096,23 +3146,14 @@ function cylLanguageIsRtl(): boolean {
 }
 
 /**
- * [EN] An SRC_IN color filter for `tint`: RGB = the tint, alpha = the image's alpha times the tint's. "#RRGGBB" /
- *      "#AARRGGBB" strings and 0xAARRGGBB numbers; anything else (none, '', a resource) gives the identity matrix.
- * [CN] `tint` 的 SRC_IN 颜色滤镜：RGB = 着色，alpha = 图像的 alpha 乘以着色的 alpha。支持 "#RRGGBB" / "#AARRGGBB" 字符串与 0xAARRGGBB
- *      数字；其他（无、''、资源）为单位矩阵。
+ * [EN] The rendering mode of a static tab icon: 'template' or 'original' (case-insensitive), any other value acts as 'automatic'.
+ * [CN] 静态 Tab 图标的渲染方式：'template' 或 'original'（不区分大小写），其他值按 'automatic' 处理。
  */
 export function cylIconRenderingMode(mode: string | undefined): string {
   const lower = (mode ?? '').toLowerCase();
   return lower === 'template' || lower === 'original' ? lower : 'automatic';
 }
 
-/**
- * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's
- *      selected / unselected title color), 'automatic' the explicit icon color only ('' without one: the image keeps its colors), except with
- *      `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
- * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中标题色），
- *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色）。
- */
 /**
  * [EN] The classic bar's background: `color` when set (not ''), else '#F8F8F8' light / '#1C1C1E' dark (owner decision D3, 2026-11-27, as Android).
  * [CN] 经典 TabBar 的背景：设置了（不是 ''）时为 `color`，否则浅色 '#F8F8F8' / 深色 '#1C1C1E'（负责人决定 D3，2026-11-27，与 Android 一致）。
@@ -3124,6 +3165,13 @@ export function cylTabBarBackgroundColor(color: ResourceColor, dark: boolean): R
   return dark ? CYLFlatDesignDarkBackgroundColor : '#F8F8F8';
 }
 
+/**
+ * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's selected / unselected tint,
+ *      `tintColor` / `unselectedColor` or their library defaults, not a title color of the tab), 'automatic' the explicit icon color only ('' without one: the image keeps
+ *      its colors), except with `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
+ * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中着色：`tintColor` / `unselectedColor`
+ *      或其库默认色，不是 Tab 的标题颜色）；'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色），但 `fallsBackWhenUnset`（扁平样式的未选中图标，负责人决定 D2）时同样用 `fallback`。
+ */
 export function cylStaticIconTintColor(mode: string | undefined, explicit: ResourceColor | undefined, fallback: ResourceColor,
   fallsBackWhenUnset: boolean = false): ResourceColor {
   const resolved = cylIconRenderingMode(mode);
@@ -3141,6 +3189,12 @@ export function cylIconFillColorOf(tint: ResourceColor): ResourceColor | undefin
   return tint === '' ? undefined : tint;
 }
 
+/**
+ * [EN] An SRC_IN color filter for `tint`: RGB = the tint, alpha = the image's alpha times the tint's. "#RRGGBB" /
+ *      "#AARRGGBB" strings and 0xAARRGGBB numbers; anything else (none, '', a resource) gives the identity matrix.
+ * [CN] `tint` 的 SRC_IN 颜色滤镜：RGB = 着色，alpha = 图像的 alpha 乘以着色的 alpha。支持 "#RRGGBB" / "#AARRGGBB" 字符串与 0xAARRGGBB
+ *      数字；其他（无、''、资源）为单位矩阵。
+ */
 export function cylTintColorFilter(tint: ResourceColor): ColorFilter {
   const identity: number[] = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
   let hex: string;

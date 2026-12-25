@@ -21,7 +21,7 @@ export interface CYLTabBarItemAttributes {
   identifier?: string;
   /** [EN] CYLTabBarItemDarkImage: the image in dark mode. [CN] 深色模式图片。 */
   darkImage?: ResourceStr;
-  /** [EN] CYLTabBarItemDarkSelectedImage: the selected image in dark mode. [CN] 深色模式选中图片。 */
+  /** [EN] CYLTabBarItemSelectedDarkImage: the selected image in dark mode. [CN] 深色模式选中图片。 */
   darkSelectedImage?: ResourceStr;
   /** [EN] CYLTabBarLottieFilePath: a rawfile path of a Lottie JSON (shown instead of the images). [CN] Lottie JSON 的 rawfile 路径（代替图片显示）。 */
   lottieFilePath?: string;
@@ -89,10 +89,13 @@ export interface CYLTabBarItemAttributes {
   selectedIconColor?: ResourceColor;
   /**
    * [EN] CYLTabBarItemIconRenderingMode: how this tab's static icon is drawn (docs/Tab-Item-Colors.md, #787, as iOS and Android): 'template'
-   *      tints it (unselected: iconColor, else the title color; selected: selectedIconColor, else the selected title color), 'original'
-   *      never tints it, 'automatic' (default, also unset) tints only when an icon color is set. Case-insensitive; other values act as 'automatic'.
-   * [CN] 此 Tab 静态图标的渲染方式（与 iOS、Android 一致）：'template' 着色（未选中：iconColor，否则标题色；选中：selectedIconColor，否则选中标题色），
-   *      'original' 从不着色，'automatic'（默认，未设置时同）只有设置了图标颜色才着色。不区分大小写；其他值按 'automatic' 处理。
+   *      tints it (unselected: iconColor, else the bar's unselectedColor; selected: selectedIconColor, else the bar's tintColor; the title colors
+   *      of the tab do not apply), 'original' never tints it, 'automatic' (default, also unset) tints only when an icon color is set, except an unselected
+   *      icon on a FlatDesign bar, which takes the bar's unselectedColor (as iOS and Android flat). Case-insensitive; other values act as 'automatic'.
+   * [CN] 此 Tab 静态图标的渲染方式（与 iOS、Android 一致）：'template' 着色（未选中：iconColor，否则 TabBar 的 unselectedColor；选中：selectedIconColor，
+   *      否则 TabBar 的 tintColor；Tab 自己的标题颜色不参与），
+   *      'original' 从不着色，'automatic'（默认，未设置时同）只有设置了图标颜色才着色，但扁平样式 TabBar 上的未选中图标例外，
+   *      取 TabBar 的 unselectedColor（与 iOS、Android 的扁平样式一致）。不区分大小写；其他值按 'automatic' 处理。
    */
   iconRenderingMode?: string;
   /** [EN] CYLTabBarItemBackgroundColor: the tab's background while not selected. [CN] 未选中时此 Tab 的背景色。 */
@@ -123,13 +126,17 @@ export interface CYLTabBarItemAttributes {
 export type CYLTitleOffset = CYLOffset;
 
 /**
- * [EN] The keys of the iOS library, for code that keeps the attributes as dictionaries (CYLTabBarItem* constants).
- * [CN] iOS 库的键名（CYLTabBarItem* 常量），供以字典保存属性的代码使用。
+ * [EN] The field names of `CYLTabBarItemAttributes` ('image', 'selectedImage', 'darkImage', ...), named after the iOS keys, for code that keeps the attributes as dictionaries
+ *      (CYLTabBarItem* constants). A configuration file uses the iOS key strings themselves (`CYLTabBarItemImage`, `CYLTabBarItemDarkImage`, ...).
+ * [CN] `CYLTabBarItemAttributes` 的字段名（'image'、'selectedImage'、'darkImage' 等），以 iOS 的键命名，供以字典保存属性的代码使用（CYLTabBarItem* 常量）。
+ *      配置文件使用 iOS 的键字符串本身（`CYLTabBarItemImage`、`CYLTabBarItemDarkImage` 等）。
  */
 export const CYLTabBarItemTitle: string = 'title';
 export const CYLTabBarItemSelectedTitle: string = 'selectedTitle';
 export const CYLTabBarItemImage: string = 'image';
 export const CYLTabBarItemSelectedImage: string = 'selectedImage';
+export const CYLTabBarItemDarkImage: string = 'darkImage';
+export const CYLTabBarItemSelectedDarkImage: string = 'darkSelectedImage';
 export const CYLTabBarItemIdentifier: string = 'identifier';
 export const CYLTabBarItemTitleColor: string = 'titleColor';
 export const CYLTabBarItemSelectedTitleColor: string = 'selectedTitleColor';
