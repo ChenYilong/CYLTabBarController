@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Svak referanse: funnet i live %@, nil etter frigjøring %@. Fra %@ til den valgte fanens knapp: %@";
 "点击声 + 触感反馈" = "Klikk + haptikk";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Sprett + stjernefyrverkeri (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Trykk på pilene til høyre for å kalle cyl_switchToAdjacentTabWithStep:-1 / 1. Som en sveip hopper den over PlusButton og sjekker innlogging. Siste resultat: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Trykk på pilene til høyre for å kalle cyl_switchToAdjacentTabWithStep:-1 / 1. Som en sveip stopper den på en PlusButton som har en side, og sjekker innlogging. Siste resultat: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Trykk for å bytte, og trykk deretter på en fane eller PlusButton for å høre det. Haptikk vibrerer bare på en ekte enhet. Nå: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Trykk for å kjøre: cyl_setWeakAssociatedObject:forKey: returnerer nil når objektet er frigjort; cyl_nearestControlBelowView: finner den valgte fanens knapp fra symbolet.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Trykk for å bytte. cyl_tabBarItemLongPressDuration: %@ s, cyl_tabButtonLongPressMinimumDuration: %@ s, cyl_tabBarItemDoubleTapInterval: %@ s";

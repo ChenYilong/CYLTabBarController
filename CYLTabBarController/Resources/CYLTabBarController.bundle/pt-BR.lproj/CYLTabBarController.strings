@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Referência fraca: encontrada viva %@, nil após liberar %@. De %@ ao botão da aba selecionada: %@";
 "点击声 + 触感反馈" = "Clique + tátil";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Quique + fogos de estrelas (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Toque nas setas à direita para chamar cyl_switchToAdjacentTabWithStep:-1 / 1. Como o deslize, pula o PlusButton e verifica o login. Último resultado: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Toque nas setas à direita para chamar cyl_switchToAdjacentTabWithStep:-1 / 1. Como o deslize, para em um PlusButton que tem uma página e verifica o login. Último resultado: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Toque para trocar e depois toque em qualquer aba ou no PlusButton para ouvir. A resposta tátil só vibra em um aparelho real. Atual: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Toque para executar: cyl_setWeakAssociatedObject:forKey: retorna nil quando o objeto é liberado; cyl_nearestControlBelowView: encontra o botão da aba selecionada a partir do ícone.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Toque para trocar. cyl_tabBarItemLongPressDuration: %@ s, cyl_tabButtonLongPressMinimumDuration: %@ s, cyl_tabBarItemDoubleTapInterval: %@ s";
