@@ -245,7 +245,7 @@ extension CYLTabBarController {
         // [EN] Symmetric: folding into "More" is the intended layout. [CN] 对称布局：收入「更多」是预期行为。
         guard UIDevice.current.userInterfaceIdiom == .phone, cylSymmetricPlusLayout(forTabCount: tabs.count) == nil else { return }
         let names = tabs.indices.map { index -> String in
-            let attributes = index < tabBarItemsAttributes.count ? tabBarItemsAttributes[index] as? [AnyHashable: Any] : nil
+            let attributes = index < tabBarItemsAttributes.count ? tabBarItemsAttributes[index] : nil
             let name = [cylTabBarItemIdentifier, cylTabBarItemTitle].lazy.compactMap { attributes?[$0] as? String }.first { !$0.isEmpty }
             return name ?? "tab \(index)"
         }

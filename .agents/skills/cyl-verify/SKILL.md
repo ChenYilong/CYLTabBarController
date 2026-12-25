@@ -9,7 +9,7 @@ Say plainly what could not be verified. Never call something fixed from a build 
 
 ## Before every build of a project that depends on CYLTabBarController
 
-Depend on the `-Swift` mirror, never on the library repository (owner, 2026-12-09; issue 826): find the newest release
+The examples of this repository take CYLTabBarController by a local path (owner, 2026-12-24; `docs/instructions/dependencies.md`, rule 4), except the Flutter examples, which are published inside the pub.dev package and keep the mirror. Any other consumer depends on the `-Swift` mirror, never on the library repository (owner, 2026-12-09; issue 826): find the newest release
 again, every time, with `scripts/latest-cyl-commit.sh --package` (it prints
 `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "<tag>")` from `git ls-remote` on the
 mirror, in about 2 s; `CYL_REPO_URL=<library url>` for another library such as CYLTableViewPlaceHolder). A project named
@@ -194,7 +194,7 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 
 ### CYLTableViewPlaceHolder in the root demo
 
-The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples use only this repository's package (the local package and the published mirror cannot be combined). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
+The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples do not use it (the local package and the published mirror are combined only through the `Example-Swift/LocalPackages/CYLTabBarController-Swift` symlink, which replaces the mirror). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
 
 ## HarmonyOS: IDE preparation and emulator prerequisites (added 2026-11-16)
 

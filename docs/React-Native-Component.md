@@ -84,7 +84,7 @@ yarn add cyl-tab-bar-controller-react-native@file:../CYLTabBarController/CrossPl
 | [CN] | [EN] |
 |:---|:---|
 | 使用 React Native 0.88 的 SwiftPM 支持（实验性）。在 App 目录执行下面的命令；组件的 `Package.swift` 从镜像 `CYLTabBarController-Swift` 引入库。**未验证（2026-12-06）：从未编译。** | Uses React Native 0.88's SwiftPM support (experimental). Run the command below in the app folder; the component's `Package.swift` takes the library from the mirror `CYLTabBarController-Swift`. **UNVERIFIED (2026-12-06): never built.** |
-| Rive、PAG、SVGA：在 App 中加一个本地包声明 trait（示例的 `ios/CYLTabBarTraits`）。 | Rive, PAG, SVGA: add a local package that asks for the traits (the examples' `ios/CYLTabBarTraits`). |
+| Rive、PAG、SVGA：在 App 中加一个本地包声明 trait（示例的 `ios/CYLTabBarTraits`）。示例里的库依赖是只在本仓库内有效的路径，复制后改为镜像：`.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6", traits: [.defaults, "Rive"])`（trait 按所用引擎填写）。 | Rive, PAG, SVGA: add a local package that asks for the traits (the examples' `ios/CYLTabBarTraits`). Their library line is a path that exists only inside this repository; in your copy replace it by the mirror: `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6", traits: [.defaults, "Rive"])` (with the traits of your engines). |
 
 ```sh
 npx react-native spm add --deintegrate   # first time, in an app that used a Podfile
