@@ -82,16 +82,21 @@ interface CYLP3Badge {
 }
 
 async function cylBadgePlace(driver: Driver, id: string, rightToLeft: boolean): Promise<CYLP3Badge> {
-  const shot = await cylBoxShot(driver, `${id}-box`);
-  cylExpect(`${id}: the badge is drawn`, shot.red > 0, shot.log);
-  const box = cylRect(`${id}-box`);
-  const item = cylRect(id);
-  const density = display.getDefaultDisplaySync().densityPixels;
-  const x = box.left + (shot.left + shot.right + 1) / 2;
-  const y = box.top + (shot.top + shot.bottom + 1) / 2;
-  const place: CYLP3Badge = { red: shot.red, x: x, y: y, side: (rightToLeft ? item.left - x : x - item.right) / density, bottom: (y - item.bottom) / density };
-  console.info(`[ParityBatch3] ${id}: badge ${place.red} red pixels, ${place.side} vp past the trailing edge, ${place.bottom} vp from the bottom`);
-  return place;
+  try {
+    const shot = await cylBoxShot(driver, `${id}-box`);
+    cylExpect(`${id}: the badge is drawn`, shot.red > 0, shot.log);
+    const box = cylRect(`${id}-box`);
+    const item = cylRect(id);
+    const density = display.getDefaultDisplaySync().densityPixels;
+    const x = box.left + (shot.left + shot.right + 1) / 2;
+    const y = box.top + (shot.top + shot.bottom + 1) / 2;
+    const place: CYLP3Badge = { red: shot.red, x: x, y: y, side: (rightToLeft ? item.left - x : x - item.right) / density, bottom: (y - item.bottom) / density };
+    console.info(`[ParityBatch3] ${id}: badge ${place.red} red pixels, ${place.side} vp past the trailing edge, ${place.bottom} vp from the bottom`);
+    return place;
+  } catch (error) {
+    console.error(`[ParityBatch3] cylBadgePlace ${id} threw: ${error}`);
+    throw error as Error;
+  }
 }
 
 /** [EN] All of the badge is drawn, where the twin without an accessory has it. The place is taken from the bottom edge: the title ends there on both axes. [CN] 角标完整绘制，位置与没有附件的对照条目相同。以底边为基准：两个轴向上标题都在底边结束。 */
