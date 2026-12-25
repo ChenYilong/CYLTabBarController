@@ -235,7 +235,7 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("CYLMoreSheetViewController is created in code only")
     }
 
@@ -297,7 +297,7 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         onFinish = nil
     }
 
-    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    func presentationControllerDidDismiss(_: UIPresentationController) {
         finish(chosen: nil)
     }
 
@@ -328,7 +328,7 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         reload()
     }
 
-    func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {
+    func tableView(_: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {
         guard case .reorderable = content else { return false }
         switch rows[indexPath.row] {
         case .bar, .folded: return true
@@ -336,13 +336,13 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         }
     }
 
-    func tableView(_ tableView: UITableView, targetIndexPathForMoveFromRowAt source: IndexPath,
+    func tableView(_: UITableView, targetIndexPathForMoveFromRowAt source: IndexPath,
                    toProposedIndexPath proposed: IndexPath) -> IndexPath {
         guard case .reorderable(let model) = content else { return source }
         return IndexPath(row: max(proposed.row, model.locked), section: proposed.section)
     }
 
-    func tableView(_ tableView: UITableView, moveRowAt source: IndexPath, to destination: IndexPath) {
+    func tableView(_: UITableView, moveRowAt source: IndexPath, to destination: IndexPath) {
         guard case .reorderable(let model) = content else { return }
         if let next = CYLTabOrder.moveNative(model.order, from: source.row, to: destination.row,
                                              slots: model.slots, locked: model.locked) {
@@ -355,22 +355,22 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         }
     }
 
-    func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle {
+    func tableView(_: UITableView, editingStyleForRowAt _: IndexPath) -> UITableViewCell.EditingStyle {
         .none
     }
 
-    func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool {
+    func tableView(_: UITableView, shouldIndentWhileEditingRowAt _: IndexPath) -> Bool {
         false
     }
 
     // MARK: - [EN] Rows [CN] 行
 
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
         if case .plain(let tabs) = content { return tabs.count }
         return rows.count
     }
 
-    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+    func tableView(_: UITableView, viewForHeaderInSection _: Int) -> UIView? {
         guard case .reorderable = content else { return nil }
         let header = UITableViewHeaderFooterView()
         var configuration = UIListContentConfiguration.groupedFooter()
@@ -391,7 +391,7 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         }
     }
 
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
         guard let tab = tab(at: indexPath.row) else {
             var configuration = cell.defaultContentConfiguration()
@@ -454,11 +454,11 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
     }
 
     /// [EN] The divider row is not selectable. [CN] 分隔行不可选中。
-    func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
+    func tableView(_: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
         tab(at: indexPath.row) != nil
     }
 
-    func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
+    func tableView(_: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
         tab(at: indexPath.row) == nil ? nil : indexPath
     }
 

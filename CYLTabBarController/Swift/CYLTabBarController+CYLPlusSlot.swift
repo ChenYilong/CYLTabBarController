@@ -477,7 +477,7 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("CYLLibraryMoreViewController is created in code only")
     }
 
@@ -586,11 +586,11 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         UIAccessibility.post(notification: .screenChanged, argument: tab.view)
     }
 
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
         tabs.count
     }
 
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let tab = tabs[indexPath.row]
         let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
         var content = UIListContentConfiguration.valueCell()
