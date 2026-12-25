@@ -67,9 +67,22 @@ final class CYLTabBarSwipeTests: XCTestCase {
 
     private var window: UIWindow?
     private var contexts: [String] = []
+    private var animationsWereEnabled = true
     private let styles: [CYLTabBarStyleType] = [.default, .flatDesign]
 
+    /// [EN] This test bundle has no host app, and there a tab transition of iOS 26 never ends: a plain `UITabBarController`
+    ///      still has its `transitionCoordinator` seconds later (in an app it ends), so every later swipe would be refused.
+    ///      Without animations UIKit ends it at once.
+    /// [CN] 本测试包没有宿主 App，在这种环境下 iOS 26 的 Tab 转场永远不会结束：普通的 `UITabBarController` 数秒后仍有
+    ///      `transitionCoordinator`（在 App 中会结束），之后的每次滑动都会被拒绝。关闭动画后 UIKit 立即结束转场。
+    override func setUp() {
+        super.setUp()
+        animationsWereEnabled = UIView.areAnimationsEnabled
+        UIView.setAnimationsEnabled(false)
+    }
+
     override func tearDown() {
+        UIView.setAnimationsEnabled(animationsWereEnabled)
         window?.isHidden = true
         window = nil
         contexts.forEach { CYLPlusButton.remove(forTabBarContext: $0) }
@@ -81,13 +94,21 @@ final class CYLTabBarSwipeTests: XCTestCase {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds))
     }
 
-    /// [EN] Lets a switch, and a slide, finish. [CN] 等一次切换及其滑动动画结束。
-    private func settle(_ controller: CYLTabBarController) {
-        spin(0.45)
-        let deadline = Date(timeIntervalSinceNow: 2)
-        while controller.transitionCoordinator != nil && deadline.timeIntervalSinceNow > 0 {
+    /// [EN] Spins the run loop until `condition` holds, for at most 5 seconds. [CN] 运行 RunLoop 直到 `condition` 成立，最多 5 秒。
+    private func wait(until condition: () -> Bool) {
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while !condition() && deadline.timeIntervalSinceNow > 0 {
             spin(0.05)
         }
+    }
+
+    /// [EN] Lets a switch, and a slide, finish. A swipe is refused while either runs, so one that does not end fails here.
+    /// [CN] 等一次切换及其滑动动画结束。两者任一进行中滑动都会被拒绝，因此结束不了时在这里直接失败。
+    private func settle(_ controller: CYLTabBarController, file: StaticString = #filePath, line: UInt = #line) {
+        spin(0.45)
+        wait { controller.transitionCoordinator == nil && !controller.cylInteraction.isSwitchingToAdjacentTab }
+        XCTAssertNil(controller.transitionCoordinator, "a tab transition is still running", file: file, line: line)
+        XCTAssertFalse(controller.cylInteraction.isSwitchingToAdjacentTab, "the slide is still running", file: file, line: line)
     }
 
     private func show(_ controller: CYLTabBarController) {
@@ -238,6 +259,13 @@ final class CYLTabBarSwipeTests: XCTestCase {
     /// [CN] 超过五个 Tab 的系统 TabBar 上，滑动会进入收在「More」下的 Tab 并能再滑出来（「More」本身不停留），且在其上 push 的页面上不会开始。
     func testASwipeReachesAndLeavesTheTabsUnderMore() throws {
         let (controller, pages) = makeController(.default, ["A", "B", "C", "D", "E", "F"], navigation: ["F"])
+        // [EN] With more than five tabs this controller can start with no tab selected (`selectedIndex` is NSNotFound;
+        //      pull request 895 fixes it), which is not what this test is about: it starts at the first tab itself.
+        // [CN] 超过五个 Tab 时控制器启动后可能没有选中任何 Tab（`selectedIndex` 为 NSNotFound；pull request 895 修复），这不是本测试的
+        //      内容：测试自己从第一个 Tab 开始。
+        controller.selectedIndex = 0
+        settle(controller)
+        XCTAssertEqual(selectedName(controller, pages), "A")
 
         for expected in ["B", "C", "D", "E", "F", "F"] {
             try panLeft(controller)
@@ -246,7 +274,7 @@ final class CYLTabBarSwipeTests: XCTestCase {
         let folded = try XCTUnwrap(pages["F"] as? UINavigationController)
         let root = try XCTUnwrap(folded.viewControllers.first ?? controller.moreNavigationController.topViewController)
         let more = controller.moreNavigationController
-        try XCTSkipIf(root.navigationController !== more && more.view.window == nil, "no More tab on this device")
+        XCTAssertTrue(root.navigationController === more || more.view.window != nil, "the folded tab shows under More")
         NSLog("swipe test: More ran, the folded page's navigation controller is %@, More's stack %ld",
               root.navigationController === more ? "More's" : "its own", more.viewControllers.count)
 
@@ -300,6 +328,7 @@ final class CYLTabBarSwipeTests: XCTestCase {
             try panLeft(controller)
             XCTAssertEqual(selectedName(controller, pages), "plus", "\(message): swipe, enabled")
             try panRight(controller)
+            XCTAssertEqual(selectedName(controller, pages), "A", "\(message): swipe back, enabled")
             if style == .flatDesign {
                 try tapSlot()
                 XCTAssertEqual(selectedName(controller, pages), "plus", "\(message): slot, enabled")
@@ -366,13 +395,20 @@ final class CYLTabBarSwipeTests: XCTestCase {
                 try panRight(controller)
                 XCTAssertEqual(selectedName(controller, pages), isRightToLeft ? "C" : "A", message)
 
-                // [EN] The old page, a snapshot, leaves to the side away from the new one. [CN] 旧页面（快照）朝新页面的反方向离开。
+                // [EN] The old page, a snapshot, leaves to the side away from the new one. It is read while the slide runs, so
+                //      this one switch is animated; only the slide's own end is awaited (the tab transition does not end here).
+                // [CN] 旧页面（快照）朝新页面的反方向离开。需在滑动进行中读取，因此只有这一次切换开启动画；只等滑动动画自身结束
+                //      （此环境下 Tab 转场不会结束）。
                 controller.selectedIndex = 1
                 settle(controller)
+                UIView.setAnimationsEnabled(true)
                 XCTAssertTrue(controller.cyl_switchToAdjacentTab(withStep: 1, animated: true), message)
                 let leaving = try XCTUnwrap(controller.view.subviews.first { $0.transform.tx != 0 }, message)
                 XCTAssertEqual(leaving.transform.tx > 0, isRightToLeft, message)
-                settle(controller)
+                wait { !controller.cylInteraction.isSwitchingToAdjacentTab }
+                XCTAssertFalse(controller.cylInteraction.isSwitchingToAdjacentTab, message)
+                XCTAssertNil(leaving.superview, message)
+                UIView.setAnimationsEnabled(false)
                 NSLog("swipe test: %@ ran", message)
             }
         }
