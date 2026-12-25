@@ -22,7 +22,7 @@ private final class CYLSwipeRecorder: NSObject, CYLTabBarControllerDelegate {
     }
 
     @objc(tabBarController:didSelectControl:)
-    func tabBarController(_: UITabBarController, didSelect control: UIControl) {
+    func tabBarController(_: CYLTabBarController, didSelect control: UIControl) {
         controls.append(control)
     }
 
@@ -52,7 +52,7 @@ private final class CYLEndedSwipe: CYLTabBarSwipeGestureRecognizer {
 
 /// [EN] The plus button of a test controller: none, a button only, or a button with the page named "plus".
 /// [CN] 测试控制器的 PlusButton：无、仅按钮，或带名为 "plus" 页面的按钮。
-private enum CYLTestPlusButton {
+private enum CYLSwipeTestPlus {
     case none, buttonOnly, withPage
 }
 
@@ -102,7 +102,7 @@ final class CYLTabBarSwipeTests: XCTestCase {
 
     /// [EN] A controller with one page per name. [CN] 每个名称对应一个页面的控制器。
     private func makeController(_ style: CYLTabBarStyleType, _ names: [String],
-                                plus: CYLTestPlusButton = .none,
+                                plus: CYLSwipeTestPlus = .none,
                                 navigation: Set<String> = []) -> (CYLTabBarController, [String: UIViewController]) {
         let context = UUID().uuidString
         contexts.append(context)
