@@ -288,8 +288,8 @@ count is 1.
 
 ## HarmonyOS sheet
 
-Built and run on the API 21 emulator (HarmonyOS 6, Mate 70 Pro): all 37 `PlusSymmetry` device cases that an earlier state of this branch had passed; the file has 40 now,
-and no result for all 40 is recorded here (unverified); where the glass veil's hole lies
+Built and run on the API 21 emulator (HarmonyOS 6, Mate 70 Pro): an earlier state of this branch had 37 `PlusSymmetry` device cases, and all of them passed; the file has
+40 now, and no result for all 40 is recorded here (unverified); where the glass veil's hole lies
 is checked by a Node test and screenshots, not by a device case. Not run: API 12 to 20, a phone, a screen reader, an app with
 `Navigation`, a Latin title in a right-to-left row. Where it differs, and what is unverified:
 

@@ -69,6 +69,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 | [Task log](#task-log) | [Task log](#task-log) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO (2026-12-22): keep the tab bar symmetric around the PlusButton](#todo-2026-12-22-keep-the-tab-bar-symmetric-around-the-plusbutton) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO (2026-12-22): keep the tab bar symmetric around the PlusButton](#todo-2026-12-22-keep-the-tab-bar-symmetric-around-the-plusbutton) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-25 (Windows 11 Pro 10.0.22631): CI checks, wrappers, scripts](#runs-of-2026-12-25-windows-11-pro-10022631-ci-checks-wrappers-scripts) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-25 (Windows 11 Pro 10.0.22631): CI checks, wrappers, scripts](#runs-of-2026-12-25-windows-11-pro-10022631-ci-checks-wrappers-scripts) |
 
 <!-- navigation:end -->
 
@@ -762,7 +763,9 @@ The invariant and every acceptance criterion are checked once for each row of th
   folded tab that requires login.
 - With false: identical to the previous release for every index. The oracle is the previous release's own tests, listed
   in the case table (`previousReleaseOracle`); they stay green with the method returning false. For HarmonyOS and React
-  Native none was found: capture their results before the code changes.
+  Native none was found. The code has since changed and no capture of the previous release's results is recorded for
+  them: unverified. HarmonyOS's Node test `CYLPlusSymmetry.test.mjs` checks the bar with the switch off against the
+  previous rule as written in the test.
 - Invariant table test per matrix row.
 
 State of the iOS tests:
@@ -787,7 +790,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
 | Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests` `testPlusButtonLayoutKeys`, `testPlusButtonPageAndAppearanceKeys` (two tabs, index 1 is `N / 2`) | pass |
 | UIKit's "More" | `CYLTabBarControllerTests` `testPlusButtonPageCountsTowardsTheMoreTab` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | changes: the test now sets `CYLPlusButtonKeepsItemsSymmetric` false |
-| Index 1 with `N` | the other entries of `previousReleaseOracle` | iOS: 7 `previousReleaseOracle` tests passed with the default temporarily changed to false (code of `d4589e204`, iOS 26.5 simulator, 23 Dec 2026). The change was not committed, and neither the command nor the log was kept, so the run cannot be repeated from this record; the case file lists 8 iOS entries, and which one was left out is not recorded. The slot rule under false is also compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4); the other platforms' entries are theirs to run |
+| Index 1 with `N` | the other entries of `previousReleaseOracle` | iOS: 7 `previousReleaseOracle` tests passed with the default temporarily changed to false (code of `d4589e204`, iOS 26.5 simulator, 23 Dec 2026). The change was not committed, and no command or log was found in the repository or the pull request record; the case file lists 8 iOS entries, and which one was left out is not recorded. The slot rule under false is also compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4); the other platforms' entries are theirs to run |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 
 ## Scoring rubric
@@ -879,3 +882,21 @@ A box stays open until the item is verified. What is written and where it ran is
       React Native, Flutter and the Mini Program)
 - [ ] Demos, tests, screens
 - [ ] Documents, skills and header comments that say the opposite
+
+### Runs of 2026-12-25 (Windows 11 Pro 10.0.22631): CI checks, wrappers, scripts
+
+Host runs only; no emulator or device. JDK 17 (Temurin), Gradle 8.14.3, Flutter 3.50.0, Node 22.23.5 (CI uses Node 24).
+None of the workflow changes has run on GitHub: unverified there.
+
+| Command | Result | Without the change |
+|:---|:---|:---|
+| `gradle -p Example-Android :cyltabbar:testDebugUnitTest --tests com.cyl.tabbar.CYLWrapperSymmetryFixtureTest` | 1 test passed (Robolectric, SDK 34) | failed with the native default changed to false |
+| `flutter test` in `flutter_cyltabbar` | 26 passed | the added case is new |
+| `tsc` and `jest` in `react-native-cyltabbar` | `tsc` clean, 46 passed | the added cases are new |
+| `sh scripts/test-bump-package-versions.sh` | 22 passed | 20 passed, 2 failed |
+| `python3 scripts/check-ci-runs-doc-checks.py` | 0 missing | 2 checks missing; both wrapper suites missing with their steps commented out |
+| `python3 scripts/check-wrapper-names.py` | 0 failures | the HarmonyOS rows failed; a misspelled key in the React Native source failed |
+| the two `node docs/*.check.js` | 18 card cases, 36 rows and 18 style rows, 262 checks passed | not applicable |
+
+HarmonyOS API map: a name says "run on the API 21 emulator" when a `PlusSymmetry` case would fail without it. No case
+asserts a card item's title, image, unread dot, enabled state or kind, so those names stay "emulator check pending".
