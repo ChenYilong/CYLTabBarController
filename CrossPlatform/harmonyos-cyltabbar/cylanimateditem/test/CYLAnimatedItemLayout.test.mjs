@@ -338,6 +338,14 @@ test('no `if` on the way to the corner accessory reads what a badge or a countdo
   check('cylCornerTitle', 'cylCornerTitleParts', 2, fixed);
   check('cylCornerTitleParts', 'cylCornerIcon', 1, fixed);
   check('cylCornerIcon', 'cylAccessory', 1, fixed);
+  // The accessory's own builder does not branch on them either.
+  const own = [...part('\n  cylAccessory() {\n', '\n  }\n').matchAll(/\bif \((.*)\) \{$/gm)];
+  assert.equal(own.length, 3);
+  for (const [, condition] of own) {
+    for (const [, name] of condition.matchAll(/this\.(\w+)/g)) {
+      assert.ok(['cylIsEmpty', 'accessoryImage', 'accessoryText', 'isItemEnabled', 'onAccessoryTap'].includes(name), `cylAccessory depends on ${name}`);
+    }
+  }
   // An item with its own icon gets there from `cylGroup`; its icon stays while a countdown shows another picture.
   check('cylGroup', 'cylCornerIcon', 1, [...fixed, 'cylShowsIcon']);
 });

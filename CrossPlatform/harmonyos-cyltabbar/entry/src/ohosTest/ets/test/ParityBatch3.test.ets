@@ -118,9 +118,9 @@ function cylSquareMin(): number {
   return side * side;
 }
 
-/** [EN] All of the badge is drawn, where the twin without an accessory has it. The place is taken from the bottom edge: the title ends there on both axes. [CN] 角标完整绘制，位置与没有附件的对照条目相同。以底边为基准：两个轴向上标题都在底边结束。 */
+/** [EN] All of the badge is drawn, where the twin without an accessory has it; the twin may count a few blended pixels as blue. The place is taken from the bottom edge: the title ends there on both axes. [CN] 角标完整绘制，位置与没有附件的对照条目相同；对照条目可能把少量混色像素计为蓝色。以底边为基准：两个轴向上标题都在底边结束。 */
 function cylExpectSamePlace(id: string, shown: CYLP3Badge, twin: CYLP3Badge): void {
-  cylExpect(`${id}: the solid accessory is drawn`, shown.blue >= cylSquareMin() && twin.blue === 0, `${shown.blue} blue pixels, ${twin.blue} in the twin`);
+  cylExpect(`${id}: the solid accessory is drawn`, shown.blue >= cylSquareMin() && twin.blue < cylSquareMin() / 10, `${shown.blue} blue pixels, ${twin.blue} in the twin`);
   cylExpect(`${id}: the accessory does not cover the badge`, shown.red >= twin.red * 0.9, `${shown.red} red pixels, ${twin.red} without the accessory`);
   cylExpectNear(`${id}: the badge from the trailing edge`, shown.side, twin.side, 0.8);
   cylExpectNear(`${id}: the badge from the bottom edge`, shown.bottom, twin.bottom, 0.8);
@@ -922,7 +922,7 @@ export default function parityBatch3Test() {
         after.push(cylNodeId('cyl-pp-tb-cd-accessory'));
         await cylClick(driver, 'cyl-pp-cd-start');
         expect(await cylWaitText(driver, 'cyl-pp-cd-started', 'started 2', 2000)).assertEqual('started 2');
-        await driver.delayMs(500);
+        await driver.delayMs(1500);
         after.push(cylNodeId('cyl-pp-tb-cd-accessory'));
         expect(after.join()).assertEqual([built, built, built].join());
       } catch (error) {
