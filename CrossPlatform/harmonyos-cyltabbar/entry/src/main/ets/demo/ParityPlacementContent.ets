@@ -234,7 +234,7 @@ export struct ParityPlacementContent {
       CYLAnimatedItemView({
         itemId: id, itemTitle: 'A', badgeValue: '7', axis: axis, sizesToContent: true, reservesBadgeSpace: reserve, iconHidden: hidden,
         contentInsetTop: 4, contentInsetBottom: 4, contentInsetLeft: 4, contentInsetRight: 4,
-        accessoryImage: accessory ? $r('app.media.cyl_solid_square') : '', accessoryWidth: 32, accessoryHeight: 32,
+        accessoryImage: accessory ? $r('app.media.cyl_solid_square') : '', accessoryWidth: 40, accessoryHeight: 40,
         accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing, accessoryAccessibilityText: accessory ? `corner of ${id}` : '',
         onAccessoryTap: () => {
           this.accessoryTaps++;
@@ -256,7 +256,7 @@ export struct ParityPlacementContent {
         CYLAnimatedItemView({
           itemId: id, itemTitle: 'A title much too long', titleLines: 0, badgeValue: '7', axis: axis,
           contentInsetTop: 4, contentInsetBottom: 4, contentInsetLeft: 4, contentInsetRight: 4,
-          accessoryImage: $r('app.media.cyl_solid_square'), accessoryWidth: 32, accessoryHeight: 32,
+          accessoryImage: $r('app.media.cyl_solid_square'), accessoryWidth: 40, accessoryHeight: 40,
           accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing, accessoryAccessibilityText: `corner of ${id}`,
           onAccessoryTap: () => {
             this.accessoryTaps++;
