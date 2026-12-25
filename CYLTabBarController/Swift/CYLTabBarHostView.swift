@@ -350,10 +350,25 @@ open class CYLTabBarHostView: UIView {
      */
     @objc open var imageResolver: ((Any) -> UIImage?)?
 
+    /**
+     * [EN] The selected tab, counted among the configuration's tabs; -1 leaves the selection to the user. -2 selects the plus
+     *      button's own page without calling `didSelectTab` or `didTapPlusButton`, and the value read stays the earlier one. -2
+     *      does nothing when the plus button has no page; set before the tab bar is built, the page shows once it is built.
+     * [CN] 选中的 Tab，按配置中的 Tab 计数；-1 表示由用户决定。-2 选中 PlusButton 自己的页面，不调用 `didSelectTab` 与 `didTapPlusButton`，
+     *      读到的值保持为之前的值。PlusButton 没有页面时 -2 什么也不做；在 TabBar 建立之前设置时，页面在建立后显示。
+     */
     @objc open var selectedIndex: Int {
         get { currentSelectedIndex }
         set {
+            if newValue == -2 {
+                wantsPlusPage = true
+                showPlusPage()
+                return
+            }
             currentSelectedIndex = newValue
+            // [EN] A negative value changes nothing, also while the plus page is shown. [CN] 负数不改变任何内容，显示 PlusButton 页面时也一样。
+            guard newValue >= 0 else { return }
+            wantsPlusPage = false
             applySelectedIndex()
         }
     }
@@ -465,7 +480,7 @@ open class CYLTabBarHostView: UIView {
             if newValue {
                 // [EN] A selection the app set while logged out (it may come before the login state) is applied now.
                 // [CN] App 在未登录时设置的选中（可能先于登录状态到达）现在生效。
-                applySelectedIndex()
+                applySelection()
                 return
             }
             // [EN] Logging out moved the selection away from a tab that needs login: tell the app.
@@ -473,6 +488,7 @@ open class CYLTabBarHostView: UIView {
             let after = controller.selectedViewController
             if after !== before, let after, let index = pages.firstIndex(of: after) {
                 currentSelectedIndex = index
+                wantsPlusPage = false
                 didSelectTab?(index, after.cyl_tabBarItemIdentifier ?? "")
             }
         }
@@ -598,6 +614,10 @@ open class CYLTabBarHostView: UIView {
     private var loggedInSet = false
     private var currentLoggedIn = false
     private var currentSelectedIndex = -1
+    /// [EN] The app set `selectedIndex` to -2 after its last tab index. [CN] App 在最后一个 Tab 下标之后把 `selectedIndex` 设为 -2。
+    private var wantsPlusPage = false
+    /// [EN] The host is selecting the plus page: no event is reported. [CN] 宿主正在选中 PlusButton 页面：不上报事件。
+    private var isSelectingPlusPage = false
     /** [EN] The plus button's identifier for `didSelectTab` (-1). [CN] `didSelectTab`（-1）中 PlusButton 的标识。 */
     private var plusButtonIdentifier = ""
 
@@ -721,7 +741,10 @@ open class CYLTabBarHostView: UIView {
         configuration[cylTabBarControllerPageResolver] = unsafeBitCast(resolver, to: AnyObject.self)
         configuration[cylTabBarControllerPageLookupOrder] = [cylTabBarPageSourceResolver]
         if let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any] {
-            let action: @convention(block) (CYLPlusButton) -> Void = { [weak self] _ in self?.didTapPlusButton?() }
+            let action: @convention(block) (CYLPlusButton) -> Void = { [weak self] _ in
+                guard let self, !self.isSelectingPlusPage else { return }
+                self.didTapPlusButton?()
+            }
             configuration[cylTabBarControllerPlusButtonAction] = unsafeBitCast(action, to: AnyObject.self)
             // [EN] Reported with index -1: `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`, as on Android.
             // [CN] 下标 -1 时报告的标识：`CYLTabBarItemIdentifier`，没有时为 `CYLTabBarItemPageIdentifier`，与 Android 相同。
@@ -773,7 +796,7 @@ open class CYLTabBarHostView: UIView {
             didRequestLogin(index, viewController.cyl_tabBarItemIdentifier ?? "", viewController.tabBarItem.title ?? "")
         }
         self.tabBarController = tabBarController
-        applySelectedIndex()
+        applySelection()
         applyBadgeValues()
         applyTabCoverImages()
         setNeedsLayout()
@@ -857,6 +880,36 @@ open class CYLTabBarHostView: UIView {
 
     // MARK: Selection, badges and covers
 
+    /// [EN] The plus page when the app asked for it and it can be shown, else the tab index. [CN] App 要求且可以显示时选中 PlusButton 页面，否则按 Tab 下标。
+    private func applySelection() {
+        if !showPlusPage() {
+            applySelectedIndex()
+        }
+    }
+
+    /**
+     * [EN] Selects the plus button's own page if the app asked for it; NO when it did not, there is no such page, or the page
+     *      needs login while logged out. On Liquid Glass the library reports a plus page selected in code as a tap, so the events
+     *      are held back meanwhile.
+     * [CN] App 要求时选中 PlusButton 自己的页面；未要求、没有该页面或未登录而该页面需要登录时返回 NO。液态玻璃下库会把代码选中的 PlusButton
+     *      页面当作点击上报，因此期间暂不发出事件。
+     */
+    @discardableResult
+    private func showPlusPage() -> Bool {
+        guard wantsPlusPage, let tabBarController,
+              let page = CYLPlusButton.plusChildViewController(forTabBarContext: tabBarController.context) else { return false }
+        if !tabBarController.cyl_loggedIn && tabBarController.cyl_isLoginRequired(for: page) {
+            return false
+        }
+        if tabBarController.selectedViewController !== page {
+            isSelectingPlusPage = true
+            tabBarController.selectedViewController = page
+            CYLPlusButton(forTabBarContext: tabBarController.context)?.isSelected = true
+            isSelectingPlusPage = false
+        }
+        return true
+    }
+
     private func applySelectedIndex() {
         let pages = CYLTabBarHostSupport.pages(of: tabBarController)
         guard let tabBarController, currentSelectedIndex >= 0, currentSelectedIndex < pages.count else { return }
@@ -867,7 +920,14 @@ open class CYLTabBarHostView: UIView {
             return
         }
         if tabBarController.selectedViewController !== page {
+            let plusPage = CYLPlusButton.plusChildViewController(forTabBarContext: tabBarController.context)
+            let leavesPlusPage = plusPage != nil && tabBarController.selectedViewController === plusPage
             tabBarController.selectedViewController = page
+            // [EN] Selecting in code leaves the plus button looking selected, in FlatDesign and before iOS 26.
+            // [CN] 在扁平样式及 iOS 26 之前，代码选中不会取消 PlusButton 的选中外观。
+            if leavesPlusPage {
+                CYLPlusButton(forTabBarContext: tabBarController.context)?.isSelected = false
+            }
         }
     }
 
@@ -1037,7 +1097,7 @@ extension CYLTabBarHostView {
      */
     @objc(tabBarController:didSelectControl:)
     func cyl_tabBarController(_: UITabBarController, didSelectControl control: UIControl) {
-        guard let controller = self.tabBarController, control.cylIsTabButton(), !control.cylIsPlusControl() else { return }
+        guard let controller = self.tabBarController, !isSelectingPlusPage, control.cylIsTabButton(), !control.cylIsPlusControl() else { return }
         if let selected = controller.selectedViewController, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {
             didSelectTab?(index, selected.cyl_tabBarItemIdentifier ?? "")
         }
@@ -1050,7 +1110,7 @@ extension CYLTabBarHostView {
      */
     @objc(tabBarController:didSelectViewController:)
     func cylTabBarController(_: UITabBarController, didSelectViewController viewController: UIViewController) {
-        guard let controller = self.tabBarController,
+        guard let controller = self.tabBarController, !isSelectingPlusPage,
               viewController === CYLPlusButton.plusChildViewController(forTabBarContext: controller.context) else {
             return
         }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added: iOS host view `selectedIndex = -2` shows the plus button's page / 新增：iOS 宿主视图 `selectedIndex = -2` 显示 PlusButton 页面
+
+- **[EN]** On `CYLTabBarHostView` for iOS, -2 selects the plus button's own page without calling `didSelectTab` or `didTapPlusButton`; the value read stays the earlier tab's index, and that index leaves the page again. It does nothing when the plus button has no page; set before the tab bar is built, the page shows once it is built. -1 changes nothing.
+- **[CN]** iOS 的 `CYLTabBarHostView` 设置 -2 时选中 PlusButton 自己的页面，不调用 `didSelectTab` 与 `didTapPlusButton`；读到的值保持为之前 Tab 的下标，再次设置该下标即离开此页面。PlusButton 没有页面时什么也不做；在 TabBar 建立之前设置时，页面在建立后显示。-1 不改变任何内容。
+
 ### Fixed: one Example-Swift project folder / 修复：Example-Swift 只保留一个工程文件夹
 
 - **[EN]** `Example-Swift` held two folders that differ only in case (`CYLTabBarController-Swift.xcodeproj` with one workspace file, `CYLTabbarController-Swift.xcodeproj` with the project). A case-sensitive clone had a project folder without `project.pbxproj`. All files are now in `CYLTabBarController-Swift.xcodeproj`.

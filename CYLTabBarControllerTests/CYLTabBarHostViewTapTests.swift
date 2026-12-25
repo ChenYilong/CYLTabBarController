@@ -59,7 +59,8 @@ final class CYLTabBarHostViewTapTests: XCTestCase {
 
     /// [EN] A host view in a window of its own, once it has added its tab bar. [CN] 独立 window 中的宿主视图，等它添加了 TabBar 之后返回。
     private func hostView(_ configuration: [String: Any], selectedIndex: Int? = nil,
-                          didTapPlusButton: (() -> Void)? = nil) throws -> (CYLTabBarHostView, CYLTabBarController) {
+                          didTapPlusButton: (() -> Void)? = nil,
+                          didSelectTab: ((Int, String) -> Void)? = nil) throws -> (CYLTabBarHostView, CYLTabBarController) {
         self.window?.isHidden = true
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         let root = UIViewController()
@@ -69,6 +70,7 @@ final class CYLTabBarHostViewTapTests: XCTestCase {
         let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
         root.view.addSubview(hostView)
         hostView.didTapPlusButton = didTapPlusButton
+        hostView.didSelectTab = didSelectTab
         if let selectedIndex {
             hostView.selectedIndex = selectedIndex
         }
@@ -153,6 +155,75 @@ final class CYLTabBarHostViewTapTests: XCTestCase {
         XCTAssertFalse(bar.isHidden)
         for page in pages {
             XCTAssertNotNil(page.cyl_tabButton?.window, "each page has a button in the bar")
+        }
+    }
+
+    // MARK: selectedIndex -2
+
+    private func plusPage(of controller: CYLTabBarController) throws -> UIViewController {
+        try XCTUnwrap(CYLPlusButton.plusChildViewController(forTabBarContext: controller.context), "the plus button has a page")
+    }
+
+    func testSelectedIndexMinusTwoShowsThePlusPageWithoutAnEventAndGoesBack() throws {
+        for flat in [false, true] {
+            var taps = 0
+            var reported: [Int] = []
+            let (host, controller) = try hostView(configuration(flat: flat, plusPage: "menu"), selectedIndex: 1,
+                                                  didTapPlusButton: { taps += 1 }, didSelectTab: { index, _ in reported.append(index) })
+            let pages = CYLTabBarHostSupport.pages(of: controller)
+            let plusPage = try plusPage(of: controller)
+            let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: controller.context))
+            XCTAssertTrue(controller.selectedViewController === pages[1], "flat \(flat)")
+            (taps, reported) = (0, [])
+
+            host.selectedIndex = -2
+            spin(0.5)
+            XCTAssertTrue(controller.selectedViewController === plusPage, "flat \(flat)")
+            XCTAssertTrue(plusButton.isSelected, "flat \(flat)")
+            XCTAssertEqual(host.selectedIndex, 1, "the earlier tab's index stays")
+            XCTAssertEqual(taps, 0, "flat \(flat)")
+            XCTAssertEqual(reported, [], "flat \(flat)")
+
+            // [EN] The same index as before -2 leaves the plus page. [CN] 与 -2 之前相同的下标也会离开 PlusButton 页面。
+            host.selectedIndex = 1
+            spin(0.5)
+            XCTAssertTrue(controller.selectedViewController === pages[1], "flat \(flat)")
+            XCTAssertFalse(plusButton.isSelected, "flat \(flat)")
+
+            host.selectedIndex = -2
+            spin(0.5)
+            (taps, reported) = (0, [])
+            host.selectedIndex = -1
+            spin(0.5)
+            XCTAssertTrue(controller.selectedViewController === plusPage, "-1 changes nothing, flat \(flat)")
+            XCTAssertEqual(taps, 0, "flat \(flat)")
+            XCTAssertEqual(reported, [], "flat \(flat)")
+        }
+    }
+
+    func testSelectedIndexMinusTwoBeforeTheTabBarIsBuiltShowsThePlusPage() throws {
+        for flat in [false, true] {
+            var taps = 0
+            var reported: [Int] = []
+            let (host, controller) = try hostView(configuration(flat: flat, plusPage: "menu"), selectedIndex: -2,
+                                                  didTapPlusButton: { taps += 1 }, didSelectTab: { index, _ in reported.append(index) })
+            XCTAssertTrue(controller.selectedViewController === (try plusPage(of: controller)), "flat \(flat)")
+            XCTAssertEqual(host.selectedIndex, -1, "no tab was selected before")
+            XCTAssertEqual(taps, 0, "flat \(flat)")
+            XCTAssertEqual(reported, [], "flat \(flat)")
+        }
+    }
+
+    func testSelectedIndexMinusTwoDoesNothingWithoutAPlusPage() throws {
+        for flat in [false, true] {
+            var taps = 0
+            let (host, controller) = try hostView(configuration(flat: flat), selectedIndex: 1, didTapPlusButton: { taps += 1 })
+            let pages = CYLTabBarHostSupport.pages(of: controller)
+            host.selectedIndex = -2
+            spin(0.5)
+            XCTAssertTrue(controller.selectedViewController === pages[1], "flat \(flat)")
+            XCTAssertEqual(host.selectedIndex, 1, "flat \(flat)")
+            XCTAssertEqual(taps, 0, "flat \(flat)")
         }
     }
 }
