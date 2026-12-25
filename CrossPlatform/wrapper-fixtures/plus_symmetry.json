@@ -1,0 +1,31 @@
+{
+  "comment": [
+    "[EN] The configuration React Native and Flutter emit for four tabs and a plus button that asks for index 1. Each wrapper's test builds it",
+    "with its own API and compares; CYLWrapperSymmetryFixtureTest.kt gives the same text to the Android host view and reads where the button is.",
+    "[CN] React Native 与 Flutter 对四个 Tab 和一个要求下标 1 的加号按钮输出的配置。两个封装层的测试用各自的 API 生成它并比较；",
+    "CYLWrapperSymmetryFixtureTest.kt 把同样的文本交给 Android 宿主视图并读取按钮的位置。"
+  ],
+  "cases": [
+    { "name": "unset", "keepsItemsSymmetric": null, "plusIndex": 2,
+      "configuration": {
+        "CYLTabBarControllerTabBarItemsAttributes": [
+          { "CYLTabBarItemTitle": "A" }, { "CYLTabBarItemTitle": "B" }, { "CYLTabBarItemTitle": "C" }, { "CYLTabBarItemTitle": "D" }
+        ],
+        "CYLTabBarControllerPlusButton": { "CYLTabBarItemImage": "system:ic_menu_add", "CYLPlusButtonIndexInTabBar": 1 }
+      } },
+    { "name": "true", "keepsItemsSymmetric": true, "plusIndex": 2,
+      "configuration": {
+        "CYLTabBarControllerTabBarItemsAttributes": [
+          { "CYLTabBarItemTitle": "A" }, { "CYLTabBarItemTitle": "B" }, { "CYLTabBarItemTitle": "C" }, { "CYLTabBarItemTitle": "D" }
+        ],
+        "CYLTabBarControllerPlusButton": { "CYLTabBarItemImage": "system:ic_menu_add", "CYLPlusButtonIndexInTabBar": 1, "CYLPlusButtonKeepsItemsSymmetric": true }
+      } },
+    { "name": "false", "keepsItemsSymmetric": false, "plusIndex": 1,
+      "configuration": {
+        "CYLTabBarControllerTabBarItemsAttributes": [
+          { "CYLTabBarItemTitle": "A" }, { "CYLTabBarItemTitle": "B" }, { "CYLTabBarItemTitle": "C" }, { "CYLTabBarItemTitle": "D" }
+        ],
+        "CYLTabBarControllerPlusButton": { "CYLTabBarItemImage": "system:ic_menu_add", "CYLPlusButtonIndexInTabBar": 1, "CYLPlusButtonKeepsItemsSymmetric": false }
+      } }
+  ]
+}

@@ -82,6 +82,10 @@ tasks.withType<Test> {
     // 共享的「更多」面板用例表（docs/More-Sheet.md），顺序模型的单元测试读取它。
     systemProperty("cyl.moreSheetCases", rootProject.file("../docs/More-Sheet-Cases.json").absolutePath)
     inputs.file(rootProject.file("../docs/More-Sheet-Cases.json")).withPropertyName("moreSheetCases")
+    // The configuration React Native and Flutter emit, read by CYLWrapperSymmetryFixtureTest.
+    // React Native 与 Flutter 输出的配置，由 CYLWrapperSymmetryFixtureTest 读取。
+    systemProperty("cyl.wrapperSymmetry", rootProject.file("../CrossPlatform/wrapper-fixtures/plus_symmetry.json").absolutePath)
+    inputs.file(rootProject.file("../CrossPlatform/wrapper-fixtures/plus_symmetry.json")).withPropertyName("wrapperSymmetry")
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("robolectric.dependency.repo.id", "central-mirror")
 }
