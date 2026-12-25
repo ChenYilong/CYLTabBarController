@@ -78,33 +78,58 @@ internal object CYLTabPairing {
      */
     fun <P : Any> places(oldPages: List<P>, oldIdentifiers: List<String?>, oldPageIdentifiers: List<String?>, appOrder: List<Int>,
                          pages: List<P?>, identifiers: List<String?>, pageIdentifiers: List<String?>): IntArray {
-        val places = IntArray(pages.size) { -1 }
-        val taken = BooleanArray(oldPages.size)
-        fun pair(new: Int, old: Int) {
+        val pairs = Places(oldPages.size, pages.size, oldIdentifiers, identifiers)
+        pairs.byPage(oldPages, pages)
+        pairs.byIdentifier()
+        pairs.byPageIdentifier(appOrder, oldPageIdentifiers, pageIdentifiers)
+        if (pages.size == oldPages.size) pairs.byPosition()
+        return pairs.places
+    }
+
+    /**
+     * [EN] The pairs found so far, one method per way of pairing, run in this order. [CN] 已找到的配对，每种配对方式一个方法，按此顺序执行。
+     */
+    private class Places(private val oldCount: Int, count: Int, private val oldIdentifiers: List<String?>, private val identifiers: List<String?>) {
+        val places = IntArray(count) { -1 }
+        private val taken = BooleanArray(oldCount)
+
+        private fun pair(new: Int, old: Int) {
             places[new] = old
             taken[old] = true
         }
-        fun open(old: Int) = old in oldPages.indices && !taken[old]
-        fun mayBeSame(new: Int, old: Int) = identifiers[new] == null || oldIdentifiers.getOrNull(old) == null || identifiers[new] == oldIdentifiers[old]
-        pages.forEachIndexed { new, page ->
-            if (page == null) return@forEachIndexed
-            val old = oldPages.indexOfFirst { it === page }
-            if (open(old)) pair(new, old)
+
+        private fun open(old: Int) = old in 0 until oldCount && !taken[old]
+
+        private fun mayBeSame(new: Int, old: Int) = identifiers[new] == null || oldIdentifiers.getOrNull(old) == null || identifiers[new] == oldIdentifiers[old]
+
+        fun <P : Any> byPage(oldPages: List<P>, pages: List<P?>) {
+            pages.forEachIndexed { new, page ->
+                if (page == null) return@forEachIndexed
+                val old = oldPages.indexOfFirst { it === page }
+                if (open(old)) pair(new, old)
+            }
         }
-        fun isUnique(list: List<String?>, value: String) = list.count { it == value } == 1
-        identifiers.forEachIndexed { new, identifier ->
-            if (places[new] >= 0 || identifier == null || !isUnique(identifiers, identifier) || !isUnique(oldIdentifiers, identifier)) return@forEachIndexed
-            val old = oldIdentifiers.indexOf(identifier)
-            if (open(old)) pair(new, old)
+
+        fun byIdentifier() {
+            identifiers.forEachIndexed { new, identifier ->
+                if (places[new] >= 0 || identifier == null || !isUnique(identifiers, identifier) || !isUnique(oldIdentifiers, identifier)) return@forEachIndexed
+                val old = oldIdentifiers.indexOf(identifier)
+                if (open(old)) pair(new, old)
+            }
         }
-        pageIdentifiers.forEachIndexed { new, identifier ->
-            if (places[new] >= 0 || identifier == null) return@forEachIndexed
-            appOrder.firstOrNull { open(it) && mayBeSame(new, it) && oldPageIdentifiers.getOrNull(it) == identifier }?.let { pair(new, it) }
+
+        private fun isUnique(list: List<String?>, value: String) = list.count { it == value } == 1
+
+        fun byPageIdentifier(appOrder: List<Int>, oldPageIdentifiers: List<String?>, pageIdentifiers: List<String?>) {
+            pageIdentifiers.forEachIndexed { new, identifier ->
+                if (places[new] >= 0 || identifier == null) return@forEachIndexed
+                appOrder.firstOrNull { open(it) && mayBeSame(new, it) && oldPageIdentifiers.getOrNull(it) == identifier }?.let { pair(new, it) }
+            }
         }
-        if (pages.size == oldPages.size) {
+
+        fun byPosition() {
             for (new in places.indices) if (places[new] < 0 && open(new) && mayBeSame(new, new)) pair(new, new)
-            for (new in places.indices) if (places[new] < 0) oldPages.indices.firstOrNull { !taken[it] && mayBeSame(new, it) }?.let { pair(new, it) }
+            for (new in places.indices) if (places[new] < 0) (0 until oldCount).firstOrNull { !taken[it] && mayBeSame(new, it) }?.let { pair(new, it) }
         }
-        return places
     }
 }

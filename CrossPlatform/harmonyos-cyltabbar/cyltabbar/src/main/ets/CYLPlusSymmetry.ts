@@ -80,7 +80,7 @@ export function cylBarSlots(order: number[], hasPlusButton: boolean, symmetric: 
 
 /** [EN] The slot that looks selected: "More" while the selected tab is folded. [CN] 显示为选中的槽位：选中 Tab 被折叠时为「更多」。 */
 export function cylShownSelection(selected: number, folded: number[]): number {
-  return folded.indexOf(selected) >= 0 ? CYL_MORE_SLOT : selected;
+  return folded.includes(selected) ? CYL_MORE_SLOT : selected;
 }
 
 /**
@@ -141,7 +141,7 @@ export function cylPlusCentered(slots: number[]): boolean {
 export function cylRowStillPaths(gifFilePaths: (string | undefined)[], folds: boolean): string[] {
   const paths: string[] = [];
   for (const path of gifFilePaths) {
-    if (folds && path !== undefined && paths.indexOf(path) < 0) {
+    if (folds && path !== undefined && !paths.includes(path)) {
       paths.push(path);
     }
   }

@@ -39,7 +39,7 @@ function wireCard(bar) {
   card.triggerEvent = (name, detail) => {
     cardEmit.call(card, name, detail)
     const handler = bindings[name]
-    if (handler) bar[handler].call(bar, { detail })
+    if (handler) bar[handler]({ detail })
   }
   const barWrite = bar.setData
   bar.setData = function wired(patch, callback) {

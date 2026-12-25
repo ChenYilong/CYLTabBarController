@@ -36,7 +36,7 @@ function cardMount(definition, properties) {
     triggerEvent(name, detail) { events.push({ name, detail }) },
     ...definition.methods,
   }
-  if (definition.lifetimes && definition.lifetimes.attached) definition.lifetimes.attached.call(card)
+  if (definition.lifetimes?.attached) definition.lifetimes.attached.call(card)
   return card
 }
 

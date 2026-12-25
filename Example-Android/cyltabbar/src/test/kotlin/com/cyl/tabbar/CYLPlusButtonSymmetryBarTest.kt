@@ -58,7 +58,7 @@ class CYLPlusButtonSymmetryBarTest {
             val row = support.expected(expected, style, n)
             val where = "${style.id} plusPage=$plusPage n=$n requested=$name symmetric=$symmetric"
             withActivity { activity ->
-                val built = support.build(activity, n, plusPage, style.unlimited, symmetric = symmetric, requested = requested, scroll = style.scroll)
+                val built = support.build(activity, n, plusPage, style.unlimited, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(requested = requested, scroll = style.scroll))
                 try {
                     assertRow(built, row, n, where)
                     checked++
@@ -96,7 +96,7 @@ class CYLPlusButtonSymmetryBarTest {
             val row = support.expected(expected, style, n)
             val where = "${style.id} $type plusPage=$plusPage n=$n"
             withActivity { activity ->
-                val built = support.build(activity, n, plusPage, style.unlimited, symmetric = true, style = type, scroll = style.scroll)
+                val built = support.build(activity, n, plusPage, style.unlimited, symmetric = true, options = CYLPlusSymmetrySupport.Options(style = type, scroll = style.scroll))
                 try {
                     assertRow(built, row, n, where)
                 } finally {
@@ -126,7 +126,7 @@ class CYLPlusButtonSymmetryBarTest {
     @Test
     fun theCapacityTheBarComputesIsTheRowsCapacity() {
         for (style in support.androidStyles()) for (type in style.styleTypes) for (plusPage in style.plusPages) withActivity { activity ->
-            val built = support.build(activity, 5, plusPage, style.unlimited, symmetric = true, style = type, scroll = style.scroll)
+            val built = support.build(activity, 5, plusPage, style.unlimited, symmetric = true, options = CYLPlusSymmetrySupport.Options(style = type, scroll = style.scroll))
             try {
                 assertEquals("${style.id} $type plusPage=$plusPage", style.capacity, built.bar.cyl_layout().capacity)
             } finally {
@@ -145,7 +145,7 @@ class CYLPlusButtonSymmetryBarTest {
     @Test
     fun everyPublicReaderReturnsTheLayoutResultEvenWhenTheSubclassOverridesTheIndex() {
         for (n in listOf(4, 5, 6, 7)) for (requested in listOf(0, 1, n)) withActivity { activity ->
-            val built = support.build(activity, n, plusPage = true, unlimited = false, symmetric = true, requested = requested)
+            val built = support.build(activity, n, plusPage = true, unlimited = false, symmetric = true, options = CYLPlusSymmetrySupport.Options(requested = requested))
             try {
                 support.layout(built.controller)
                 val bar = built.bar
@@ -175,7 +175,7 @@ class CYLPlusButtonSymmetryBarTest {
         for (plusPage in listOf(false, true)) for (unlimited in listOf(false, true)) for (n in 0..8) for ((name, requested) in support.requestedIndexes(n)) {
             val row = golden.getValue(CYLPreviousReleaseGolden.key(plusPage, unlimited, n, name))
             withActivity { activity ->
-                val built = support.build(activity, n, plusPage, unlimited, symmetric = false, requested = requested)
+                val built = support.build(activity, n, plusPage, unlimited, symmetric = false, options = CYLPlusSymmetrySupport.Options(requested = requested))
                 try {
                     val probe = built.probe()
                     assertEquals("visible tabs, $row", row.visibleTabs, probe.visibleTabs)
@@ -192,7 +192,7 @@ class CYLPlusButtonSymmetryBarTest {
 
     @Test
     fun notImplementingTheMethodMeansTrue() = withActivity { activity ->
-        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = null, requested = 0)
+        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = null, options = CYLPlusSymmetrySupport.Options(requested = 0))
         try {
             assertTrue(built.bar.plusButton!!.cyl_keepsTabBarItemsSymmetric())
             assertEquals("the custom index 0 does not act", 2, built.bar.plusButtonIndex())
@@ -206,7 +206,7 @@ class CYLPlusButtonSymmetryBarTest {
     @Test
     fun theMethodActsOnlyWhenItReturnsFalse() {
         for (symmetric in listOf(true, false)) withActivity { activity ->
-            val built = support.build(activity, 4, plusPage = true, unlimited = false, symmetric = symmetric, requested = 1)
+            val built = support.build(activity, 4, plusPage = true, unlimited = false, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(requested = 1))
             try {
                 assertEquals("method, symmetric=$symmetric", if (symmetric) 2 else 1, built.bar.plusButtonIndex())
             } finally {
@@ -264,7 +264,7 @@ class CYLPlusButtonSymmetryBarTest {
     fun theMissingIndexWarningIsLoggedOnlyWhenTheBarIsNotSymmetric() {
         for (symmetric in listOf(true, false)) withActivity { activity ->
             org.robolectric.shadows.ShadowLog.clear()
-            val built = support.build(activity, 5, plusPage = true, unlimited = false, symmetric = symmetric, requested = CYLPlusButton.INDEX_NOT_SET)
+            val built = support.build(activity, 5, plusPage = true, unlimited = false, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(requested = CYLPlusButton.INDEX_NOT_SET))
             try {
                 built.bar.plusButtonIndex()
                 val warned = org.robolectric.shadows.ShadowLog.getLogs().any { it.tag == "CYLPlusButton" && it.msg.contains("indexOfPlusButtonInTabBar() is required") }
@@ -561,7 +561,7 @@ class CYLPlusButtonSymmetryBarTest {
     @Test
     fun thePlusButtonIsAtTheCenterOfTheBarInEveryStyle() {
         for (style in CYLEnums.CYLTabBarStyleType.values()) for (n in 2..7) withActivity { activity ->
-            val built = support.build(activity, n, plusPage = false, unlimited = false, symmetric = true, style = style)
+            val built = support.build(activity, n, plusPage = false, unlimited = false, symmetric = true, options = CYLPlusSymmetrySupport.Options(style = style))
             try {
                 support.layout(built.controller)
                 assertTrue("$style n=$n: the bar is ${built.bar.width} px wide", built.bar.width == 1079)
@@ -631,7 +631,7 @@ class CYLPlusButtonSymmetryBarTest {
     }
 
     private fun lastTabGap(leftInset: Float): Int = withActivity { activity ->
-        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = false, requested = 2)
+        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = false, options = CYLPlusSymmetrySupport.Options(requested = 2))
         try {
             built.bar.cyl_itemEdgeInsets = CYLEdgeInsets(0f, leftInset, 0f, 2f)
             support.layout(built.controller)
@@ -660,7 +660,7 @@ class CYLPlusButtonSymmetryBarTest {
      */
     @Test
     fun withSymmetryOffTheWeightsAreTheTabsOwnAndNoLeftoverMovesAnEdge() = withActivity { activity ->
-        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = false, requested = 2)
+        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = false, options = CYLPlusSymmetrySupport.Options(requested = 2))
         try {
             built.bar.cyl_itemWidthWeights = listOf(1f, 3f, 1f, 2f)
             built.bar.cyl_itemEdgeInsets = CYLEdgeInsets(0f, 0f, 0f, 0f)
@@ -723,13 +723,13 @@ class CYLPlusButtonSymmetryBarTest {
     @Test
     fun theStaticIndexFollowsTheProviderAndAPlusButtonWithoutOneIsSymmetric() {
         for (symmetric in listOf(true, false)) withActivity { activity ->
-            val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = symmetric, requested = 1)
+            val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(requested = 1))
             try {
                 assertEquals("requested 1 of 4 items, symmetric=$symmetric", if (symmetric) 2 else 1, CYLPlusButton.indexForTabbarItemsCount(4, built.context))
             } finally {
                 built.close()
             }
-            val beyond = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = symmetric, requested = 9)
+            val beyond = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(requested = 9))
             try {
                 assertEquals("requested 9 of 4 items is the middle, symmetric=$symmetric", 2, CYLPlusButton.indexForTabbarItemsCount(4, beyond.context))
             } finally {
@@ -748,7 +748,7 @@ class CYLPlusButtonSymmetryBarTest {
     fun theMissingIndexWarningNeedsAnOddCountWhenThereIsNoPage() {
         for ((n, symmetric, expected) in listOf(Triple(4, false, false), Triple(5, false, true), Triple(5, true, false))) withActivity { activity ->
             org.robolectric.shadows.ShadowLog.clear()
-            val built = support.build(activity, n, plusPage = false, unlimited = false, symmetric = symmetric, requested = CYLPlusButton.INDEX_NOT_SET)
+            val built = support.build(activity, n, plusPage = false, unlimited = false, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(requested = CYLPlusButton.INDEX_NOT_SET))
             try {
                 built.bar.plusButtonIndex()
                 val warned = org.robolectric.shadows.ShadowLog.getLogs().any { it.tag == "CYLPlusButton" && it.msg.contains("indexOfPlusButtonInTabBar() is required") }
@@ -787,7 +787,7 @@ class CYLPlusButtonSymmetryBarTest {
     fun aRequestedIndexBelowMinusOneIsTheMiddleToo() {
         for (plusPage in listOf(false, true)) for (unlimited in listOf(false, true)) for (n in 0..8) {
             fun probe(requested: Int) = withActivity { activity ->
-                val built = support.build(activity, n, plusPage, unlimited, symmetric = false, requested = requested)
+                val built = support.build(activity, n, plusPage, unlimited, symmetric = false, options = CYLPlusSymmetrySupport.Options(requested = requested))
                 try { built.probe() } finally { built.close() }
             }
             assertEquals("plusPage=$plusPage unlimited=$unlimited n=$n", probe(-1), probe(-2))
@@ -898,10 +898,7 @@ class CYLPlusButtonSymmetryBarTest {
     @Test
     fun aTabTitledMoreIsATabForTheSlotPathToo() = withActivity { activity ->
         val titles = listOf("Tab0", "More", "Tab2", "Tab3", "Tab4")
-        val built = support.build(
-            activity, 5, plusPage = false, unlimited = false, symmetric = true,
-            customAttributes = titles.map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it.lowercase()) },
-        )
+        val built = support.build(activity, 5, plusPage = false, unlimited = false, symmetric = true, options = CYLPlusSymmetrySupport.Options(customAttributes = titles.map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it.lowercase()) }))
         try {
             built.bar.cyl_selectSlot(1)
             idle()

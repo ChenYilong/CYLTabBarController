@@ -117,6 +117,12 @@ internal object CYLTabCardLayout {
         val opens: Boolean get() = height > 0f
     }
 
+    /** [EN] The window's width and the sides of it the system bars and the display cutout cover. [CN] 窗口宽度，以及系统栏与屏幕挖孔占用的边距。 */
+    data class Space(val windowWidth: Float, val safeLeft: Float, val safeRight: Float, val safeTop: Float)
+
+    /** [EN] The pressed control: its left edge, top edge and width. [CN] 被按住的控件：左边缘、上边缘与宽度。 */
+    data class Anchor(val x: Float, val y: Float, val width: Float)
+
     /**
      * [EN] The height of a row: `max(63.3, title line height + 16)` dp, so it grows when the system font scale makes the line taller.
      * [CN] 一行的高度：`max(63.3, 标题行高 + 16)` dp，系统字体缩放使标题行更高时随之增大。
@@ -132,10 +138,9 @@ internal object CYLTabCardLayout {
      *      宽度 `min(300, 安全区宽度 - 40)`，以控件为中心，再限制在安全区内 20 dp；下边缘在控件上边缘之上 10 dp；高度最多为到顶部安全区的空间（留 8 dp），
      *      之后滚动；完全没有空间时高度为 0，不打开卡片。
      */
-    fun frame(
-        windowWidth: Float, windowHeight: Float, safeLeft: Float, safeRight: Float, safeTop: Float,
-        anchorX: Float, anchorY: Float, anchorWidth: Float, rows: Int, rowHeight: Float = ROW_PITCH,
-    ): Frame {
+    fun frame(space: Space, anchor: Anchor, rows: Int, rowHeight: Float = ROW_PITCH): Frame {
+        val (windowWidth, safeLeft, safeRight, safeTop) = space
+        val (anchorX, anchorY, anchorWidth) = anchor
         val width = max(0f, min(MAX_WIDTH, windowWidth - safeLeft - safeRight - WINDOW_INSET))
         val low = safeLeft + SIDE_MARGIN
         val high = windowWidth - safeRight - SIDE_MARGIN - width
@@ -248,8 +253,8 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
         anchor.getLocationInWindow(there)
         val insets = ViewCompat.getRootWindowInsets(decor)?.getInsets(INSET_TYPES)
         val frame = CYLTabCardLayout.frame(
-            decor.width / density, decor.height / density, (insets?.left ?: 0) / density, (insets?.right ?: 0) / density, (insets?.top ?: 0) / density,
-            there[0] / density, there[1] / density, anchor.width / density, rows,
+            CYLTabCardLayout.Space(decor.width / density, (insets?.left ?: 0) / density, (insets?.right ?: 0) / density, (insets?.top ?: 0) / density),
+            CYLTabCardLayout.Anchor(there[0] / density, there[1] / density, anchor.width / density), rows,
         )
         return frame.opens
     }
@@ -302,7 +307,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
         //      action that moves it wins. [CN] 视图焦点回到原处，原来没有时交给被按的控件（触摸模式下无效果）；在回调之前进行，因此移动焦点的行操作优先。
         // [EN] Nothing when the control left the window (the bar goes), and never to a view that cannot be seen whole: a scrolling page would jump to it.
         // [CN] 控件已离开窗口（TabBar 被移除）时什么也不做，也不交给无法完整看到的视图：否则可滚动页面会跳过去。
-        if (control != null && control.isAttachedToWindow) (previousFocus?.takeIf { it.cyl_isSeenWhole() } ?: control).requestFocus()
+        if (control != null && control.isAttachedToWindow) (previousFocus?.takeIf { it.cylIsSeenWhole() } ?: control).requestFocus()
         previousFocus = null
         dismissed?.invoke()
         if (control != null && control.isAttachedToWindow) control.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
@@ -431,9 +436,8 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
             anchor.getLocationInWindow(there)
             val insets = insetsNow()
             return CYLTabCardLayout.frame(
-                width / density, height / density,
-                insets.left / density, insets.right / density, insets.top / density,
-                (there[0] - here[0]) / density, (there[1] - here[1]) / density, anchor.width / density, rows.size, rowHeightDp,
+                CYLTabCardLayout.Space(width / density, insets.left / density, insets.right / density, insets.top / density),
+                CYLTabCardLayout.Anchor((there[0] - here[0]) / density, (there[1] - here[1]) / density, anchor.width / density), rows.size, rowHeightDp,
             )
         }
 
@@ -802,7 +806,7 @@ internal class CYLTabCardCreateIcon(private val fill: Int, private val punch: In
 /**
  * [EN] Whether the view is on screen with nothing of it cut off: in a shown page, not scrolled out of sight. [CN] 视图是否完整地显示在屏幕上：所在页面可见，且未被滚出视野。
  */
-internal fun View.cyl_isSeenWhole(): Boolean {
+internal fun View.cylIsSeenWhole(): Boolean {
     val visible = android.graphics.Rect()
     return isAttachedToWindow && isShown && getGlobalVisibleRect(visible) && visible.width() >= width && visible.height() >= height
 }

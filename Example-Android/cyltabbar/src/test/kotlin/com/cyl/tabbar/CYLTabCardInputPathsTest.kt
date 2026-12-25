@@ -47,7 +47,7 @@ class CYLTabCardInputPathsTest {
     private val support = CYLPlusSymmetrySupport
 
     private fun open(activity: FragmentActivity, n: Int = 5, plusPage: Boolean = false, symmetric: Boolean? = null, customAttributes: List<Map<String, Any?>>? = null) =
-        support.build(activity, n, plusPage = plusPage, unlimited = false, symmetric = symmetric, customAttributes = customAttributes)
+        support.build(activity, n, plusPage = plusPage, unlimited = false, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(customAttributes = customAttributes))
 
     private fun layoutDecor(activity: FragmentActivity, width: Int = 320, height: Int = 470) {
         val decor = activity.window.decorView
@@ -1327,7 +1327,7 @@ class CYLTabCardInputPathsTest {
             val card = controller.cyl_card.cardView!!
             val anchor = controller.tabBar.tabBarButtonArray[1]
             val there = IntArray(2).also { anchor.getLocationInWindow(it) }
-            fun expected(left: Float, top: Float, right: Float = 0f) = CYLTabCardLayout.frame(320f, 470f, left, right, top, there[0].toFloat(), there[1].toFloat(), anchor.width.toFloat(), 5)
+            fun expected(left: Float, top: Float, right: Float = 0f) = CYLTabCardLayout.frame(CYLTabCardLayout.Space(320f, left, right, top), CYLTabCardLayout.Anchor(there[0].toFloat(), there[1].toFloat(), anchor.width.toFloat()), 5)
             val none = expected(0f, 0f)
             assertEquals("no insets", none.y, card.top.toFloat(), 1f)
             fun dispatch(left: Int, top: Int, right: Int = 0) {

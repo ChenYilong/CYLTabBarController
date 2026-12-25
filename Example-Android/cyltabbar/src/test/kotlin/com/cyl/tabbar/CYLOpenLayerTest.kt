@@ -62,7 +62,7 @@ class CYLOpenLayerTest {
     private fun start(n: Int = 6, symmetric: Boolean = true, scroll: Boolean = false): CYLTabBarController {
         activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { hosts += it }.get()
         activity.getSharedPreferences("cyl_tab_order", Context.MODE_PRIVATE).edit().clear().commit()
-        val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = false, unlimited = scroll, symmetric = symmetric, scroll = scroll)
+        val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = false, unlimited = scroll, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(scroll = scroll))
         built = result
         lay()
         idleFor(1000)
@@ -618,7 +618,7 @@ class CYLOpenLayerTest {
         var received = 0
         val page = object : View(activity) {
             override fun onGenericMotionEvent(event: MotionEvent): Boolean { received++; return true }
-            override fun onHoverEvent(event: MotionEvent): Boolean { received++; return true }
+            override fun onHoverEvent(event: MotionEvent): Boolean = onGenericMotionEvent(event)
         }
         controller.pagesContainer.addView(page, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         lay()

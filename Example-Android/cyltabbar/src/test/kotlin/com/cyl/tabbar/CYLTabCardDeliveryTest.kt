@@ -397,10 +397,7 @@ class CYLTabCardDeliveryTest {
     @Test
     fun aTabNamedLikeMoreIsATabAndOnlyTheMoreButtonIsMore() = withActivity { activity ->
         val titles = listOf("Tab0", "More", "Tab2", "Tab3", "Tab4")
-        val built = support.build(
-            activity, 5, plusPage = false, unlimited = false, symmetric = null,
-            customAttributes = titles.map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it.lowercase()) },
-        )
+        val built = support.build(activity, 5, plusPage = false, unlimited = false, symmetric = null, options = CYLPlusSymmetrySupport.Options(customAttributes = titles.map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it.lowercase()) }))
         try {
             val controller = built.controller
             controller.tabBar.tabBarButtonArray[1].performClick()

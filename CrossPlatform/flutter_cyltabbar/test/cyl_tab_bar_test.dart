@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -95,6 +98,26 @@ void main() {
         plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 1))['CYLPlusButtonIndexInTabBar'],
         1,
       );
+    });
+
+    // [EN] This package does not lay the bar out. What it emits is the text the Android host view is tested with, where the index
+    //      acts only under false (CYLWrapperSymmetryFixtureTest.kt).
+    // [CN] 本包不做布局。它输出的内容就是 Android 宿主视图测试所用的文本：下标只在 false 时生效（CYLWrapperSymmetryFixtureTest.kt）。
+    test('emits the configuration of the native layout test', () {
+      final fixture = jsonDecode(File('../wrapper-fixtures/plus_symmetry.json').readAsStringSync()) as Map<String, Object?>;
+      final cases = (fixture['cases']! as List<Object?>).cast<Map<String, Object?>>();
+      expect(cases.map((row) => row['name']), ['unset', 'true', 'false']);
+      for (final row in cases) {
+        final built = CYLTabBar(
+          items: [for (final title in ['A', 'B', 'C', 'D']) CYLTabBarItem(title: title)],
+          plusButton: CYLTabBarPlusButton(
+            image: CYLTabBarImage.name('system:ic_menu_add'),
+            index: 1,
+            keepsItemsSymmetric: row['keepsItemsSymmetric'] as bool?,
+          ),
+        ).buildConfiguration();
+        expect(jsonDecode(jsonEncode(built)), row['configuration'], reason: row['name'] as String);
+      }
     });
   });
 
