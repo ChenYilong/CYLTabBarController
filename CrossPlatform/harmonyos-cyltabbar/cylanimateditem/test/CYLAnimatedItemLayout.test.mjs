@@ -289,3 +289,55 @@ test('a countdown button takes the same way and its accessory is built once', ()
   assert.doesNotMatch(resting, /cylIsRunning|countdownImage/);
   assert.match(part('  cylStaticImage(): ResourceStr {', 'private cylRestingImage()'), /this\.cylIsRunning\(\) && !this\.cylIsEmpty\(this\.countdownImage\)[\s\S]*return this\.countdownImage;\s*\}\s*return this\.cylRestingImage\(\);/);
 });
+
+// The `if` conditions around each `this.<call>(` in one builder, outermost first; an `else` keeps the condition of its `if`.
+function guards(builder, call) {
+  const body = part(`\n  ${builder}() {\n`, '\n  }\n').replace(/\/\/.*$/gm, '');
+  const tokens = /\bif \(|\belse\b|\{|\}|this\.(\w+)\(/g;
+  const open = [];
+  const found = [];
+  let closed = [];
+  let pending = [];
+  for (let token = tokens.exec(body); token !== null; token = tokens.exec(body)) {
+    if (token[0] === 'else') {
+      pending = [...closed];
+    } else if (token[0] === 'if (') {
+      let end = tokens.lastIndex;
+      for (let depth = 1; depth > 0; end++) {
+        depth += body[end] === '(' ? 1 : (body[end] === ')' ? -1 : 0);
+      }
+      pending = [...pending, body.slice(tokens.lastIndex, end - 1)];
+      tokens.lastIndex = end;
+    } else if (token[0] === '{') {
+      open.push(pending);
+      pending = [];
+    } else if (token[0] === '}') {
+      closed = open.pop() ?? [];
+    } else if (token[1] === call) {
+      found.push(open.flat());
+    }
+  }
+  return found;
+}
+
+test('no `if` on the way to the corner accessory reads what a badge or a countdown changes', () => {
+  // None of these changes with a badge, a countdown start, a second or the end.
+  const fixed = ['cylInternalDivider', 'cylNests', 'cylTitleHoldsCorner', 'axis', 'cylHasAccessory', 'accessoryPlacement'];
+  const check = (builder, call, count, allowed) => {
+    const found = guards(builder, call);
+    assert.equal(found.length, count, `${call} in ${builder}`);
+    for (const condition of found.flat()) {
+      for (const [, name] of condition.matchAll(/this\.(\w+)/g)) {
+        assert.ok(allowed.includes(name), `${call} in ${builder} depends on ${name}: ${condition}`);
+      }
+    }
+  };
+  check('build', 'cylContent', 1, fixed);
+  check('cylContent', 'cylGroup', 2, fixed);
+  check('cylGroup', 'cylCornerTitle', 1, fixed);
+  check('cylCornerTitle', 'cylCornerTitleParts', 2, fixed);
+  check('cylCornerTitleParts', 'cylCornerIcon', 1, fixed);
+  check('cylCornerIcon', 'cylAccessory', 1, fixed);
+  // An item with its own icon gets there from `cylGroup`; its icon stays while a countdown shows another picture.
+  check('cylGroup', 'cylCornerIcon', 1, [...fixed, 'cylShowsIcon']);
+});
