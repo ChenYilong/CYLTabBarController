@@ -843,7 +843,7 @@
 | `CYLTabBarController(CYLTabBarItemGesture)` `cyl_tabBarItemLongPressDuration` | `CYLTabBarController.cyl_tabBarItemLongPressDuration` | done |  |
 | `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` | `CYLTabBarController` | done |  |
 | `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` `cyl_viewControllersIgnoringPlusButton` | `CYLTabBarController.cyl_viewControllersIgnoringPlusButton` | done |  |
-| `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` `cyl_selectedIndexIgnoringPlusButton` | `CYLTabBarController.cyl_selectedIndexIgnoringPlusButton` | done |  |
+| `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` `cyl_selectedIndexIgnoringPlusButton` | `CYLTabBarController.cyl_selectedIndexIgnoringPlusButton` | done | A place in the order shown: after a user reorder not the app list's place; see More-Sheet.md, "Saving and applying". 显示顺序中的位置：用户重排后不是 App 列表中的位置。 |
 | `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` `-cyl_selectedIndexForIndexIgnoringPlusButton:` | `CYLTabBarController.cyl_selectedIndexForIndexIgnoringPlusButton` | done |  |
 | `CYLTabBarController(CYLActiveTabBarController)` | `CYLTabBarController` | done |  |
 | `CYLTabBarController(CYLActiveTabBarController)` `+cyl_tabBarControllerForContext:` | `CYLTabBarController.cyl_tabBarControllerForContext` | done |  |

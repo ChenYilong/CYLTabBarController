@@ -181,6 +181,13 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
   another order by the app changes only that default while a saved order exists.
 - While the bar is reordered, `viewControllers` and `tabBarItemsAttributes` follow the displayed order. Setting those
   tabs again keeps each tab with its own attributes.
+- On Android the index members then report places of the displayed order: `selectedIndex`,
+  `cyl_selectedIndexIgnoringPlusButton` and `cyl_viewControllersIgnoringPlusButton`, and
+  `cyl_selectedIndexForIndexIgnoringPlusButton` returns its argument. Save `cyl_selectedTabBarItemIdentifier` to keep a
+  selection, and restore it with `cyl_indexOfTabBarItemIdentifier`.
+  Android 上下标成员此时报告显示顺序中的位置：`selectedIndex`、`cyl_selectedIndexIgnoringPlusButton` 与
+  `cyl_viewControllersIgnoringPlusButton`，`cyl_selectedIndexForIndexIgnoringPlusButton` 原样返回参数。要保存选中项请保存
+  `cyl_selectedTabBarItemIdentifier`，并用 `cyl_indexOfTabBarItemIdentifier` 恢复。
 - Give the controller its own `tabOrderStorageKey` before its first appearance.
 - On Android, a bar already on screen that shares the key with the bar just reordered keeps its old order until its own
   sheet opens; the sheet reads the saved order first.

@@ -301,7 +301,8 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 ## Behavior and exceptions
 
 - Tab identity: the stable identity of a tab is its position in the app's tab order, ignoring the PlusButton slot (iOS:
-  `cyl_selectedIndexIgnoringPlusButton`, and the equivalent on each platform). Keeping it when a tab folds is a design
+  `cyl_selectedIndexIgnoringPlusButton`, and the equivalent on each platform; on Android, after a user reorder this member
+  reports the place shown, see [More sheet](More-Sheet.md#saving-and-applying) 用户重排后 Android 的该成员报告显示位置). Keeping it when a tab folds is a design
   target. With false, a tab tapped in UIKit's "More" reports nothing: on master `selectedViewController` stays the "More"
   controller and the app index is `NSNotFound` ([measured](#measured-on-master-ios-simulator-2026-12-22)).
 - Raw positions that include the slot (UIKit's `viewControllers` and `selectedIndex` on iOS) may move when the slot

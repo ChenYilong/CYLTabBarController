@@ -2380,10 +2380,31 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     // MARK: - CYLSelectedIndexIgnoringPlusButton (#515)
 
+    /**
+     * [EN] [viewControllers] (Android's list never holds the plus button's page), in the order shown: after the user reorders the tabs
+     *      this is that order, not the order of the app's list (docs/More-Sheet.md, E13).
+     * [CN] 即 [viewControllers]（Android 的列表从不含 PlusButton 的页面），按显示顺序排列：用户重排 Tab 之后即该顺序，而不是 App 列表的顺序
+     *      （docs/More-Sheet.md，E13）。
+     */
     val cyl_viewControllersIgnoringPlusButton: List<Fragment> get() = viewControllers
+
+    /**
+     * [EN] [selectedIndex], a place in [cyl_viewControllersIgnoringPlusButton] as shown: after a reorder it is the selected tab's new place,
+     *      not its place in the app's list, and setting it selects the tab shown there. To keep a selection across launches or reorders save
+     *      `cyl_selectedTabBarItemIdentifier` and restore it with `cyl_indexOfTabBarItemIdentifier`. The selected plus button keeps the
+     *      previous tab here.
+     * [CN] 即 [selectedIndex]，是显示顺序的 [cyl_viewControllersIgnoringPlusButton] 中的位置：重排之后为选中 Tab 的新位置，而不是它在 App 列表中的位置，
+     *      设置它会选中显示在该位置的 Tab。要跨启动或重排保存选中项，请保存 `cyl_selectedTabBarItemIdentifier`，并用 `cyl_indexOfTabBarItemIdentifier`
+     *      恢复。选中 PlusButton 时这里保持之前的 Tab。
+     */
     var cyl_selectedIndexIgnoringPlusButton: Int
         get() = selectedIndex
         set(value) { selectedIndex = value }
+
+    /**
+     * [EN] `index` unchanged: Android's indexes never count the plus button. It does not translate between the app's order and the order shown.
+     * [CN] 原样返回 `index`：Android 的下标从不计入 PlusButton。它不在 App 顺序与显示顺序之间转换。
+     */
     fun cyl_selectedIndexForIndexIgnoringPlusButton(index: Int): Int = index
 
     // MARK: - CYLTabBarItemStyle (#773)
