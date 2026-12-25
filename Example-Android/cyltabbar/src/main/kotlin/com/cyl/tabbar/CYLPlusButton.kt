@@ -108,6 +108,25 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
     val imageView: ImageView = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_INSIDE }
     val titleLabel: TextView = TextView(context).apply { gravity = Gravity.CENTER; textSize = 10f; maxLines = 1; visibility = View.GONE }
 
+    // [EN] The title color the library wrote last, at first the view's own: another one now was set by the app.
+    // [CN] 库最后一次写入的标题颜色，起初为视图自身的颜色：现在若是别的颜色，则由 App 设置。
+    private var cyl_libraryTitleColor = titleLabel.currentTextColor
+    private var cyl_appTitleColor: Int? = null
+
+    // [EN] The color the app set on `titleLabel`, or null. [CN] App 在 `titleLabel` 上设置的颜色，没有则为 null。
+    internal fun cyl_titleColorOfApp(): Int? {
+        val now = titleLabel.currentTextColor
+        if (now != cyl_libraryTitleColor) cyl_appTitleColor = now
+        return cyl_appTitleColor
+    }
+
+    // [EN] Every title color the library writes goes through here. [CN] 库写入的每个标题颜色都经过这里。
+    internal fun cyl_setTitleColor(@ColorInt color: Int) {
+        cyl_titleColorOfApp()
+        cyl_libraryTitleColor = color
+        titleLabel.setTextColor(color)
+    }
+
     /**
      * [EN] `touchableAreaOutsets`: extra touchable dp on each side (#91). [CN] 四边额外可点击的 dp（#91）。
      */
@@ -245,7 +264,7 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
         titleLabel.text = currentTitle ?: ""
         cyl_refreshDefaultContentDescription()
         titleLabel.visibility = if (cyl_showsTitleInTabBarItem()) View.VISIBLE else View.GONE
-        if (isSelected && cyl_selectedTitleColor != null) titleLabel.setTextColor(cyl_selectedTitleColor!!)
+        if (isSelected) cyl_selectedTitleColor?.let { cyl_setTitleColor(it) }
         requestLayout()
     }
 

@@ -1162,7 +1162,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         if (plus.cyl_alignsTitleWithTabBarItemTitles()) {
             alignPlusButtonTitle(plus, controller)
         } else if (!plusButtonActive || plus.cyl_selectedTitleColor == null) {
-            plus.titleLabel.setTextColor(unselectedTintColor)
+            // [EN] A color the app set on the label wins over the tint. [CN] App 在标签上设置的颜色优先于着色。
+            plus.cyl_setTitleColor(plus.cyl_titleColorOfApp() ?: unselectedTintColor)
         }
     }
 
@@ -1179,7 +1180,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         // [EN] Liquid Glass: unselected in the system color, as the tab titles. [CN] 液态玻璃：未选中时与 Tab 标题一样使用系统颜色。
         val normalColor = if (styleRenderer is CYLLiquidGlassTabBarStyle) unselectedTintColor
                           else controller.cyl_tabBarItemTitleColor ?: unselectedTintColor
-        plus.titleLabel.setTextColor(if (plusButtonActive) selectedColor else normalColor)
+        // [EN] The app's color wins over the unselected one; selected, it stays only on a background image, as a configured color.
+        // [CN] App 的颜色优先于未选中颜色；选中时与配置颜色一样，仅在背景图上保留。
+        val app = plus.cyl_titleColorOfApp()
+        plus.cyl_setTitleColor(if (plusButtonActive) app.takeIf { plus.background != null } ?: selectedColor else app ?: normalColor)
     }
 
     private fun indicatorTarget(): Int = when {

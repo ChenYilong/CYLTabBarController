@@ -119,7 +119,7 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
             }
             setTitle(title, selectedTitle, selectedTitleColor)
             titleColor?.let {
-                titleLabel.setTextColor(it)
+                cyl_setTitleColor(it)
                 cyl_configurationTitleColor = it
             }
             titleSize?.let { titleLabel.textSize = it }
