@@ -1,6 +1,8 @@
 import { display } from '@kit.ArkUI';
 import { describe, it, expect } from '@ohos/hypium';
-import { Driver, ON } from '@kit.TestKit';
+import { Driver, ON, Rect } from '@kit.TestKit';
+import { image } from '@kit.ImageKit';
+import { fileIo } from '@kit.CoreFileKit';
 import { CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
 import { cylBounds, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText, cylRestoreLanguage,
   cylWaitText } from './ParityTestSupport';
@@ -72,7 +74,7 @@ function cylRect(id: string): CYLBox {
   return rect;
 }
 
-/** [EN] The badge as the box's snapshot shows it: its red pixels, the blue pixels of the solid accessory, its centre in the window (px), and the centre from the item's trailing and bottom edges (vp). [CN] 容器截图中的角标：红色像素数、纯色附件的蓝色像素数、中心的窗口坐标（px），以及中心到条目尾部边与底边的距离（vp）。 */
+/** [EN] The badge as the screen shows it in the box: its red pixels, the blue pixels of the solid accessory, its centre in the window (px), and the centre from the item's trailing and bottom edges (vp). [CN] 屏幕上容器内的角标：红色像素数、纯色附件的蓝色像素数、中心的窗口坐标（px），以及中心到条目尾部边与底边的距离（vp）。 */
 interface CYLP3Badge {
   red: number;
   blue: number;
@@ -106,11 +108,11 @@ async function cylBadgePlace(driver: Driver, id: string, rightToLeft: boolean, c
   }
 }
 
-/** [EN] The least blue pixels that show the solid square is drawn: those of 10 x 10 vp of its 40 x 40. [CN] 表明纯色方块已绘制的最少蓝色像素数：其 40 x 40 中 10 x 10 vp 的像素。 */
-function cylSquareMin(): number {
+/** [EN] The least blue pixels that show the solid square is drawn: those of `vp` x `vp`, 10 for a 40 x 40 square. [CN] 表明纯色方块已绘制的最少蓝色像素数：`vp` x `vp` 的像素，40 x 40 的方块取 10。 */
+function cylSquareMin(vp: number = 10): number {
   let side = 0;
   try {
-    side = 10 * display.getDefaultDisplaySync().densityPixels;
+    side = vp * display.getDefaultDisplaySync().densityPixels;
   } catch (error) {
     console.error(`[ParityBatch3] cylSquareMin threw: ${error}`);
   }
@@ -129,6 +131,31 @@ function cylExpectSamePlace(id: string, shown: CYLP3Badge, twin: CYLP3Badge): vo
 /** [EN] The count in `cyl-pp-taps`: [accessory taps, item taps]. [CN] `cyl-pp-taps` 中的计数：[附件点击，条目点击]。 */
 async function cylTapCounts(driver: Driver): Promise<number[]> {
   return (await cylText(driver, 'cyl-pp-taps')).split(',').map((part: string) => Number(part.trim().split(' ')[1]));
+}
+
+/**
+ * [EN] The accessory's place on a long title: without an icon its centre is where the icon would be, at the title's leading edge (horizontal) or over the
+ *      title's middle (vertical), not at the trailing end. As iOS, measured there on 26 December 2026: 90 pt wide, inset 4, a 40 pt accessory is centred
+ *      at x 4 (86 right to left) and 45. Here the corner is 1 vp wide, so 4.5.
+ * [CN] 附件在长标题上的位置：没有图标时，其中心位于图标本应所在之处，即标题的前缘（横排）或标题中部之上（竖排），而不是尾端。与 iOS 一致（2026-12-26 实测：
+ *      宽 90 pt、内边距 4、40 pt 附件的中心在 x 4（从右到左为 86）与 45）。此处角点宽 1 vp，因此为 4.5。
+ */
+function cylExpectLongPlace(id: string, vertical: boolean, rightToLeft: boolean): void {
+  const item = cylRect(id);
+  const accessory = cylRect(`${id}-accessory`);
+  const centre = (accessory.left + accessory.right) / 2;
+  let density = 0;
+  try {
+    density = display.getDefaultDisplaySync().densityPixels;
+  } catch (error) {
+    console.error(`[ParityBatch3] cylExpectLongPlace threw: ${error}`);
+  }
+  expect(density > 0).assertTrue();
+  if (vertical) {
+    cylExpectNear(`${id}: the accessory is centred on the title`, (centre - (item.left + item.right) / 2) / density, 0, 1);
+  } else {
+    cylExpectNear(`${id}: the accessory is centred on the title's leading edge`, (rightToLeft ? item.right - centre : centre - item.left) / density, 4.5, 1);
+  }
 }
 
 async function cylTitleBadge(id: string): Promise<void> {
@@ -151,6 +178,7 @@ async function cylTitleBadge(id: string): Promise<void> {
     // [EN] A long title gives way: it wraps, and its badge stays in the item. [CN] 长标题让出空间：换行，角标仍在条目内。
     const long = await cylBadgePlace(driver, `${id}-long`, false, -1, cylSquareMin());
     cylExpect(`${id}-long: the solid accessory is drawn`, long.blue >= cylSquareMin(), `${long.blue} blue pixels`);
+    cylExpectLongPlace(`${id}-long`, id === 'cyl-pp-tb-v', false);
     const item = cylRect(`${id}-long`);
     const short = cylRect(id);
     cylExpect(`${id}-long: the badge is not past the item`, long.side <= 1, `${long.side} vp past the trailing edge`);
@@ -281,7 +309,7 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
   };
 }
 
-/** [EN] One snapshot of a component: its size (px), the number of badge-red pixels and a line for the log. [CN] 组件的一次截图：尺寸（px）、角标红色像素数和一行日志文字。 */
+/** [EN] One picture of a component on the screen: its size (px), the number of badge-red pixels and a line for the log. [CN] 组件在屏幕上的一次截图：尺寸（px）、角标红色像素数和一行日志文字。 */
 interface CYLP3Shot {
   width: number;
   height: number;
@@ -298,22 +326,79 @@ interface CYLP3Shot {
   log: string;
 }
 
+/** [EN] A picture of the whole screen, four bytes (RGBA) a pixel. [CN] 整个屏幕的截图，每像素四字节（RGBA）。 */
+interface CYLP3Screen {
+  width: number;
+  height: number;
+  bytes: Uint8Array;
+}
+
 /**
- * [EN] Takes a snapshot of the component `id`; the log line has the first red pixel and a hash of the pixels, so two pictures can be told apart.
+ * [EN] Captures the whole screen. The old file goes first: a capture writes over it without cutting it, and one that wrote nothing would show the old picture.
+ * [CN] 截取整个屏幕。先删除旧文件：截图会直接覆盖写入而不截断，若什么都没写入，则会读到旧画面。
+ */
+async function cylCapture(driver: Driver): Promise<CYLP3Screen> {
+  try {
+    const path = `${AppStorage.get<UIContext>('cylTestUIContext')!.getHostContext()!.cacheDir}/cyl-p3-screen.png`;
+    if (fileIo.accessSync(path)) {
+      fileIo.unlinkSync(path);
+    }
+    cylExpect('the screen is captured', await driver.screenCapture(path), path);
+    const source = image.createImageSource(path);
+    const picture = await source.createPixelMap({ desiredPixelFormat: image.PixelMapFormat.RGBA_8888 });
+    const size = (await picture.getImageInfo()).size;
+    const buffer = new ArrayBuffer(picture.getPixelBytesNumber());
+    await picture.readPixelsToBuffer(buffer);
+    await picture.release();
+    await source.release();
+    return { width: size.width, height: size.height, bytes: new Uint8Array(buffer) };
+  } catch (error) {
+    console.error(`[ParityBatch3] cylCapture threw: ${error}`);
+    throw error as Error;
+  }
+}
+
+/** [EN] Whether the middle 80 % of the screen's height, without the status bar, is one single colour: no part of the page is in the picture. [CN] 屏幕高度中间 80%（不含状态栏）是否为单一颜色：画面中没有页面的任何部分。 */
+function cylIsBlank(screen: CYLP3Screen): boolean {
+  const start = Math.floor(screen.height * 0.1) * screen.width * 4;
+  const end = Math.floor(screen.height * 0.9) * screen.width * 4;
+  for (let at = start; at < end; at++) {
+    if (screen.bytes[at] !== screen.bytes[start + (at - start) % 4]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * [EN] Reads the box of the component `id` from a picture of the whole screen; the log line has the first red pixel and a hash of the pixels, so two
+ *      pictures can be told apart. The screen, not `getComponentSnapshot()`: on the Mate 70 Pro emulator (API 21) that one was blank in 22 of 40
+ *      pictures while the screen showed the badge and the accessory in all of them (26 December 2026). About one capture in 1,250 had nothing in the box;
+ *      only a picture without any part of the page is taken again, at most twice. A page that is drawn without its badge fails.
  *      A running countdown is drawn at half opacity, so its badge is not the badge's red: with `channel`, the byte that holds red, a pixel
  *      counts when red is more than 40 over green and over blue (grey text, the border, the fill and a blue accessory over the badge do not).
- * [CN] 为组件 `id` 截图；日志包含第一个红色像素的位置和像素的哈希，便于区分两张画面。运行中的倒计时以半透明绘制，角标不再是原来的红色：给出红色所在字节
+ * [CN] 从整个屏幕的截图中读取组件 `id` 的区域；日志包含第一个红色像素的位置和像素的哈希，便于区分两张画面。使用屏幕而非 `getComponentSnapshot()`：在
+ *      Mate 70 Pro 模拟器（API 21）上，后者 40 张中有 22 张是空白，而屏幕上每次都显示角标与附件（2026-12-26）。约 1,250 次截图中有一次该区域内没有任何内容；
+ *      只有画面中没有页面的任何部分时才重拍，最多两次。页面已绘制而缺少角标时失败。
+ *      运行中的倒计时以半透明绘制，角标不再是原来的红色：给出红色所在字节
  *      `channel` 时，红色比绿色和蓝色都高出 40 以上的像素才计数（灰色文字、边框、填充以及压在角标上的蓝色附件都不计）。
  */
-async function cylShot(id: string, channel: number = -1): Promise<CYLP3Shot> {
+async function cylShot(driver: Driver, id: string, box: Rect, channel: number = -1): Promise<CYLP3Shot> {
   try {
-    const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
-    expect(uiContext !== undefined).assertTrue();
-    const snapshot = await uiContext!.getComponentSnapshot().get(id);
-    const size = (await snapshot.getImageInfo()).size;
-    const buffer = new ArrayBuffer(snapshot.getPixelBytesNumber());
-    await snapshot.readPixelsToBuffer(buffer);
-    const bytes = new Uint8Array(buffer);
+    let screen = await cylCapture(driver);
+    for (let again = 0; again < 2 && cylIsBlank(screen); again++) {
+      console.warn(`[ParityBatch3] no part of the page is in the picture for ${id}: taking it again`);
+      await driver.delayMs(200);
+      screen = await cylCapture(driver);
+    }
+    cylExpect(`${id} is on the screen`, box.left >= 0 && box.top >= 0 && box.right <= screen.width && box.bottom <= screen.height,
+      `${box.left},${box.top} - ${box.right},${box.bottom} of ${screen.width} x ${screen.height} px`);
+    const size: image.Size = { width: box.right - box.left, height: box.bottom - box.top };
+    const bytes = new Uint8Array(size.width * size.height * 4);
+    for (let y = 0; y < size.height; y++) {
+      const from = ((box.top + y) * screen.width + box.left) * 4;
+      bytes.set(screen.bytes.subarray(from, from + size.width * 4), y * size.width * 4);
+    }
     let red = 0;
     let blue = 0;
     let first = -1;
@@ -357,23 +442,17 @@ async function cylShot(id: string, channel: number = -1): Promise<CYLP3Shot> {
 }
 
 /**
- * [EN] A snapshot of the box `id` that has the box's own size. The two badge boxes differ in size (padding 16 and 20), so a snapshot of another
- *      size is a picture of something else: it is logged and taken once more. A picture of the right size is never taken again, whatever it shows.
- * [CN] 尺寸与容器 `id` 一致的截图。两个角标容器尺寸不同（内边距 16 与 20），所以尺寸不符的截图是别的画面：记录日志并再截一次。尺寸正确的截图无论内容如何都不会重拍。
+ * [EN] A picture of the whole box `id`: a box partly off the screen fails here.
+ * [CN] 整个容器 `id` 的截图：部分在屏幕外的容器在此失败。
  */
 async function cylBoxShot(driver: Driver, id: string, channel: number = -1): Promise<CYLP3Shot> {
   try {
-    const box = await cylBounds(driver, id);
-    const fits = (shot: CYLP3Shot): boolean => Math.abs(shot.width - (box.right - box.left)) <= 2 && Math.abs(shot.height - (box.bottom - box.top)) <= 2;
-    let shot = await cylShot(id, channel);
-    console.info(`[ParityBatch3] ${shot.log}; the box is ${box.right - box.left} x ${box.bottom - box.top} px`);
-    if (!fits(shot)) {
-      console.warn(`[ParityBatch3] the snapshot of ${id} has the size of another component: taking it again`);
-      await driver.delayMs(500);
-      shot = await cylShot(id, channel);
-      console.info(`[ParityBatch3] ${shot.log}`);
-    }
-    cylExpect(`the snapshot of ${id} has the size of the box`, fits(shot), `${shot.width} x ${shot.height} px for a box of ${box.right - box.left} x ${box.bottom - box.top} px`);
+    const shot = await cylShot(driver, id, await cylBounds(driver, id), channel);
+    const box = cylRect(id);
+    console.info(`[ParityBatch3] ${shot.log}`);
+    cylExpect(`the picture of ${id} has the size of the box`,
+      Math.abs(shot.width - (box.right - box.left)) <= 2 && Math.abs(shot.height - (box.bottom - box.top)) <= 2,
+      `${shot.width} x ${shot.height} px for a box of ${box.right - box.left} x ${box.bottom - box.top} px`);
     return shot;
   } catch (error) {
     console.error(`[ParityBatch3] cylBoxShot ${id} threw: ${error}`);
@@ -711,7 +790,6 @@ export default function parityBatch3Test() {
       const driver = await cylMeasured('rows');
       // [EN] Lets the badge's appearance finish. [CN] 等角标出现动画结束。
       await driver.delayMs(1000);
-      // [EN] The hidden box first: no other snapshot of this case exists that its picture could be. [CN] 先截隐藏角标的容器：此时本用例还没有别的截图可能被它返回。
       const hidden = await cylBoxShot(driver, 'cyl-p3-badge-hidden-box');
       const shown = await cylBoxShot(driver, 'cyl-p3-badge-shown-box');
       cylExpect('the badge is drawn without iconHidden', shown.red > 0, shown.log);
@@ -851,6 +929,9 @@ export default function parityBatch3Test() {
       const shown = await cylBoxShot(driver, 'cyl-pp-c-badge-box');
       const hidden = await cylBoxShot(driver, 'cyl-pp-c-badge-off-box');
       const alone = await cylBoxShot(driver, 'cyl-pp-c-badge-only-box');
+      // [EN] The badge leaves about 40 vp² of the 18 x 18 accessory free. [CN] 角标使 18 x 18 的附件约有 40 vp² 露出。
+      cylExpect('the solid accessory is drawn', shown.blue >= cylSquareMin(5) && alone.blue < cylSquareMin(5) / 10,
+        `${shown.blue} blue pixels, ${alone.blue} without the accessory`);
       cylExpect('the accessory does not cover the badge', alone.red > 0 && shown.red >= alone.red * 0.9,
         `${shown.red} red pixels, ${alone.red} without the accessory`);
       expect(hidden.red).assertEqual(0);
@@ -988,6 +1069,7 @@ export default function parityBatch3Test() {
           cylExpectSamePlace(id, shown, twin);
           cylExpect(`${id}: mirrored, the badge is left of the item's middle`,
             shown.x < (cylRect(id).left + cylRect(id).right) / 2, `${shown.x} px`);
+          cylExpectLongPlace(`${id}-long`, id === 'cyl-pp-tb-v', true);
         }
       } catch (error) {
         console.error(`[ParityBatch3] right to left on a title threw: ${error}`);

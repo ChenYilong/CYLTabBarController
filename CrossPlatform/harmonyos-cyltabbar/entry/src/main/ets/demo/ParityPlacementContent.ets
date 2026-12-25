@@ -2,6 +2,15 @@ import { CYLAnimatedItemView, CYLAnimatedItemAccessoryPlacement, CYLAnimatedItem
   CYLAnimatedItemAxis, CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemStyle } from 'cyl-animated-item';
 
 /**
+ * [EN] A solid #1565c0 square (a 4 x 4 PNG), so that whatever lies under it cannot show through. Not a `$r`: under `aa test` the page's `$r('app.…')`
+ *      is looked up in the resources of the app, not of the test module, whose ids differ, so such a picture is not drawn there.
+ * [CN] 纯色 #1565c0 方块（4 x 4 的 PNG），其下的内容无法透出。不使用 `$r`：在 `aa test` 下，页面的 `$r('app.…')` 在应用而非测试模块的资源中查找，
+ *      两者的 id 不同，因此那样的图片在那里不会绘制。
+ */
+const CYL_SOLID_SQUARE: string =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR42mMQTT0ARwzEcQDz0xOhxo4tNwAAAABJRU5ErkJggg==';
+
+/**
  * [EN] Items for the accessory placement cases of `ParityBatch3.test`, shown at the end of the batch 3 page: `part` 'place' (an inline
  *      accessory on both axes, an icon alone in a Stack, a long title, a title of several lines, a button that adds an accessory),
  *      'corner' (a TopTrailing accessory) or 'titlebadge' (titles without an icon, with a badge under or without a solid accessory, two countdown buttons like that with buttons that start them and toggle their badges, and a vertical title under the default accessory). The items take only an `itemId`, so the test reads the layout rectangle of the item itself.
@@ -165,7 +174,7 @@ export struct ParityPlacementContent {
       Column() {
         CYLAnimatedItemView({
           itemId: 'cyl-pp-c-badge', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true, badgeValue: '7',
-          accessoryImage: $r('app.media.home_highlight'), accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+          accessoryImage: CYL_SOLID_SQUARE, accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
           accessoryAccessibilityText: 'corner of the badged icon',
           onAccessoryTap: () => {
             this.accessoryTaps++;
@@ -183,8 +192,7 @@ export struct ParityPlacementContent {
           iconHidden: true, accessoryImage: $r('app.media.home_highlight'), accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
         })
       }
-      // [EN] Another padding than the box above: a snapshot of the other box then has another size. [CN] 内边距与上一个容器不同：拿到另一个容器的截图时尺寸不同。
-      .padding(20)
+      .padding(16)
       .id('cyl-pp-c-badge-off-box')
       CYLAnimatedItemView({
         itemId: 'cyl-pp-c-title-badge', itemTitle: 'Title', sizesToContent: true, badgeValue: '7', accessoryImage: $r('app.media.home_highlight'),
@@ -238,7 +246,7 @@ export struct ParityPlacementContent {
       CYLAnimatedItemView({
         itemId: id, itemTitle: 'A', badgeValue: '7', axis: axis, sizesToContent: true, reservesBadgeSpace: reserve, iconHidden: hidden,
         contentInsetTop: 4, contentInsetBottom: 4, contentInsetLeft: 4, contentInsetRight: 4,
-        accessoryImage: accessory ? $r('app.media.cyl_solid_square') : '', accessoryWidth: 40, accessoryHeight: 40,
+        accessoryImage: accessory ? CYL_SOLID_SQUARE : '', accessoryWidth: 40, accessoryHeight: 40,
         accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing, accessoryAccessibilityText: accessory ? `corner of ${id}` : '',
         onAccessoryTap: () => {
           this.accessoryTaps++;
@@ -260,7 +268,7 @@ export struct ParityPlacementContent {
         CYLAnimatedItemView({
           itemId: id, itemTitle: 'A title much too long', titleLines: 0, badgeValue: '7', axis: axis,
           contentInsetTop: 4, contentInsetBottom: 4, contentInsetLeft: 4, contentInsetRight: 4,
-          accessoryImage: $r('app.media.cyl_solid_square'), accessoryWidth: 40, accessoryHeight: 40,
+          accessoryImage: CYL_SOLID_SQUARE, accessoryWidth: 40, accessoryHeight: 40,
           accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing, accessoryAccessibilityText: `corner of ${id}`,
           onAccessoryTap: () => {
             this.accessoryTaps++;
@@ -288,7 +296,7 @@ export struct ParityPlacementContent {
         itemId: id, itemStyle: CYLAnimatedItemStyle.Countdown, countdownIdleTitle: 'A', countdownRunningTitleFormat: 'C',
         countdownFinishedTitle: 'B', countdownDuration: 60, controller: controller, badgeValue: this.countdownBadge, sizesToContent: true,
         contentInsetTop: 4, contentInsetBottom: 4, contentInsetLeft: 4, contentInsetRight: 36,
-        accessoryImage: accessory ? $r('app.media.cyl_solid_square') : '', accessoryWidth: 40, accessoryHeight: 40,
+        accessoryImage: accessory ? CYL_SOLID_SQUARE : '', accessoryWidth: 40, accessoryHeight: 40,
         accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing, accessoryAccessibilityText: accessory ? `corner of ${id}` : '',
         onAccessoryTap: () => {
           this.accessoryTaps++;

@@ -601,8 +601,7 @@ export struct ParityBatch3Content {
             Column() {
               CYLAnimatedItemView({ itemId: 'cyl-p3-badge-hidden', itemTitle: 'Badged', badgeValue: '7', sizesToContent: true, iconHidden: true })
             }
-            // [EN] Another padding than the shown box: a snapshot of the other box then has another size. [CN] 内边距与显示角标的容器不同：拿到另一个容器的截图时尺寸不同。
-            .padding(20)
+            .padding(16)
             .id('cyl-p3-badge-hidden-box')
           }
 
