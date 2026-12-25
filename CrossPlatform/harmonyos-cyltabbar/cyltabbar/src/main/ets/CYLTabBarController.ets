@@ -1719,8 +1719,12 @@ export struct CYLTabBarController {
     try {
       const bytes = await cylReadImageBytes(getContext(this), path);
       const source = image.createImageSource(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-      this.cylGIFStills.set(path, await source.createPixelMap());
-      await source.release();
+      try {
+        this.cylGIFStills.set(path, await source.createPixelMap());
+      } finally {
+        // [EN] Also when the still cannot be decoded (a corrupt file). [CN] 无法解码静态图时（文件损坏）同样释放。
+        await source.release();
+      }
       this.cylGIFRevision++;
     } catch (error) {
       this.cylGIFFailed.add(path);
@@ -1738,14 +1742,19 @@ export struct CYLTabBarController {
     try {
       const bytes = await cylReadImageBytes(getContext(this), path);
       const source = image.createImageSource(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-      const frames = await source.createPixelMapList();
+      let frames: image.PixelMap[] = [];
       let delays: number[] = [];
       try {
-        delays = await source.getDelayTimeList();
-      } catch (error) {
-        // [EN] No delays: 100 ms a frame. [CN] 没有延时：每帧 100 毫秒。
+        frames = await source.createPixelMapList();
+        try {
+          delays = await source.getDelayTimeList();
+        } catch (error) {
+          // [EN] No delays: 100 ms a frame. [CN] 没有延时：每帧 100 毫秒。
+        }
+      } finally {
+        // [EN] Also when the frames cannot be decoded (a corrupt file). [CN] 无法解码帧时（文件损坏）同样释放。
+        await source.release();
       }
-      await source.release();
       if (frames.length > 0) {
         this.cylGIFFrames.set(path, new CYLGIFImageFrames(frames, cylGIFDuration(delays)));
         this.cylGIFRevision++;

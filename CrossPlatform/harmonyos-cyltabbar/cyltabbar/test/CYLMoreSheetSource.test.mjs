@@ -193,6 +193,9 @@ test('a row shows the first frame of a GIF, also of gifFilePath', () => {
   const still = member('private async cylLoadGIFStill(');
   assert.match(still, /source\.createPixelMap\(\)/);
   assert.doesNotMatch(still, /createPixelMapList/);
+  // [EN] The source is released also when a corrupt file cannot be decoded. [CN] 损坏的文件无法解码时也释放 ImageSource。
+  assert.match(still, /try \{\n\s+this\.cylGIFStills\.set\(path, await source\.createPixelMap\(\)\);\n\s+\} finally \{[\s\S]*?await source\.release\(\);/);
+  assert.match(member('private async cylLoadGIFImage('), /frames = await source\.createPixelMapList\(\);[\s\S]*?\} finally \{\n[^\n]*\n\s+await source\.release\(\);/);
   assert.match(still, /this\.cylGIFFailed\.add\(path\)/);
   for (const head of ['cylOnTabsChanged()', 'cylOnPlusButtonChange()']) {
     assert.match(member(head), /this\.cylLoadGIFImages\(\);/, head);
