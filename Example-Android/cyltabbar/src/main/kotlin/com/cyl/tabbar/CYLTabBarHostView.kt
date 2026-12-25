@@ -845,8 +845,6 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private var shownPlusButtonBadge: Pair<CYLPlusButton, Map<String, Any?>>? = null
 
-    private val appliedBadgeKeys = java.util.WeakHashMap<View, Set<String>>()
-
     /**
      * [EN] The plus button joins the tab bar during a layout, possibly after the tab buttons: applied then too, and only when
      *      the button or the value changed, so an animated badge is not restarted by every layout.
@@ -872,7 +870,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     private fun showBadge(target: View, style: Map<String, Any?>, fallback: CYLEnums.CYLBadgeAnimationType) {
         // [EN] The core's one badge path (CYLConfigurationBadges): a key this view applied before and the new style lacks goes back to its default.
         // [CN] 核心层唯一的角标路径（CYLConfigurationBadges）：本视图之前应用过、新样式中没有的键恢复默认值。
-        CYLConfigurationBadges.show(target, style, fallback, appliedBadgeKeys)
+        CYLConfigurationBadges.show(target, style, fallback, remembers = true) { tabBarController?.cyl_badgeDefaults(target, it).orEmpty() }
         val controller = tabBarController ?: return
         if (target === controller.tabBar.plusButton) hostBadgedPlusButton = true
         else controller.tabBarItems.indexOfFirst { it.cyl_visiableTabButton === target }.takeIf { it >= 0 }?.let { hostBadgedTabs += it }

@@ -241,13 +241,19 @@ class CYLTabStateFollowsTest {
         val bar = controller.tabBar
         fun center(index: Int) = bar.tabBarButtonArray[index].let { it.left + it.width / 2f }
         fun send(action: Int, x: Float) = touch(bar, action, x, bar.tabBarButtonArray[0].let { it.top + it.height / 2f })
+        // [EN] The bubble has a frame once it was drawn. [CN] 气泡绘制后才有框。
+        bar.draw(android.graphics.Canvas(android.graphics.Bitmap.createBitmap(bar.width, bar.height, android.graphics.Bitmap.Config.ARGB_8888)))
+        val spring = ReflectionHelpers.getField<Any>(bar.styleRenderer, "position")
+        // [EN] The first move only starts the drag; the bubble then follows the finger by three slots, past the plus button's. [CN] 第一次移动只开始拖动；之后气泡随手指移动三个槽位，越过 PlusButton 的槽位。
+        val tab = center(1) - center(0)
+        val start = center(0) + tab / 2
         send(android.view.MotionEvent.ACTION_DOWN, center(0))
-        send(android.view.MotionEvent.ACTION_MOVE, center(1))
-        send(android.view.MotionEvent.ACTION_MOVE, center(2))
-        send(android.view.MotionEvent.ACTION_UP, center(2))
+        send(android.view.MotionEvent.ACTION_MOVE, start)
+        send(android.view.MotionEvent.ACTION_MOVE, start + 3 * tab)
+        assertEquals("the bubble is over the disabled tab", 3f, ReflectionHelpers.getField<Float>(spring, "target"), 0.2f)
+        send(android.view.MotionEvent.ACTION_UP, start + 3 * tab)
         lay()
         assertEquals(0, controller.selectedIndex)
-        val spring = ReflectionHelpers.getField<Any>(bar.styleRenderer, "position")
         assertEquals(0f, ReflectionHelpers.getField<Float>(spring, "target"), 0f)
     }
 
@@ -333,13 +339,127 @@ class CYLTabStateFollowsTest {
         assertEquals(2, state.pager.currentItem)
     }
 
+    // [EN] The order changes while the pager still runs to the chosen tab. [CN] 翻页控件仍在滚向所选 Tab 时顺序改变。
+    private fun chosenThenMoved(chosen: Int, order: List<String>, first: (CYLTabBarController) -> Unit = {}) {
+        val state = pager()
+        state.controller.selectedIndex = 0
+        settlePager()
+        state.controller.selectedIndex = chosen
+        first(state.controller)
+        val page = state.controller.selectedViewController as Counted
+        state.controller.cyl_didMoveTabs(listOf("a", "b", "c", "d", "e", "f"), order, listOf("a", "b", "c", "d", "e", "f"))
+        state.controller.cyl_applyTabOrder(order)
+        settlePager()
+        assertRestsOn(state, page)
+    }
+
+    // MARK: - A fake drag of the app before a jump 跳转前 App 的模拟拖动
+
+    // [EN] A drag the app holds still, so that ending it flings nowhere. [CN] App 停住不动的拖动，结束时不会抛滑。
+    private fun slowDrag(pager: ViewPager2) {
+        assertTrue(pager.beginFakeDrag())
+        repeat(10) { idleFor(16); pager.fakeDragBy(-5f) }
+        repeat(10) { idleFor(50); pager.fakeDragBy(0f) }
+    }
+
+    // [EN] Dragged on `from`, changed, at rest; then the neighbour the jump must not have aimed at is tapped. [CN] 在 `from` 上拖动、修改、停稳；再点击跳转不应指向的相邻 Tab。
+    private fun draggedThenChanged(from: Int, neighbour: Int, change: (Pager) -> Unit) {
+        val state = pager()
+        state.controller.selectedIndex = from
+        settlePager()
+        slowDrag(state.pager)
+        change(state)
+        settlePager()
+        assertRestsOn(state, state.controller.selectedViewController as Counted)
+        state.controller.tabBar.tabBarButtonArray[neighbour].performClick()
+        settlePager()
+        assertEquals(neighbour, state.controller.selectedIndex)
+        assertRestsOn(state, state.controller.selectedViewController as Counted)
+    }
+
+    private fun move(state: Pager, order: List<String>) {
+        state.controller.cyl_didMoveTabs(listOf("a", "b", "c", "d", "e", "f"), order, listOf("a", "b", "c", "d", "e", "f"))
+        state.controller.cyl_applyTabOrder(order)
+    }
+
+    @Test
+    fun aMoveDuringAFakeDragLeavesTheNeighbourTabToBeChosen() = draggedThenChanged(1, 5) { move(it, listOf("a", "c", "d", "e", "b", "f")) }
+
+    @Test
+    fun aTabUpdatedAndAnotherChosenDuringAFakeDragLeaveTheNeighbourTabToBeChosen() = draggedThenChanged(1, 4) {
+        it.controller.updateTabBarItemAtIndex(0, mapOf(CYLConstants.CYLTabBarItemTitle to "Z"))
+        it.controller.selectedIndex = 3
+    }
+
+    @Test
+    fun aMoveOntoThePageBeforeTheDraggedOneLeavesThatTabToBeChosen() = draggedThenChanged(4, 4) { move(it, listOf("a", "b", "c", "e", "d", "f")) }
+
+    @Test
+    fun aMoveToTheLastPageDuringAFakeDragLeavesTheNeighbourTabToBeChosen() = draggedThenChanged(1, 4) { move(it, listOf("a", "c", "d", "e", "f", "b")) }
+
+    @Test
+    fun aMoveRightAfterTheAppEndsItsFakeDragLeavesTheNeighbourTabToBeChosen() = draggedThenChanged(1, 5) {
+        it.pager.endFakeDrag()
+        move(it, listOf("a", "c", "d", "e", "b", "f"))
+    }
+
+    private fun assertRestsOn(state: Pager, page: Counted) {
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, state.pager.scrollState)
+        assertEquals(page, state.controller.selectedViewController)
+        assertEquals(state.controller.selectedIndex, state.pager.currentItem)
+        assertEquals(listOf(page), state.pages.filter { it.isResumed })
+        assertEquals(0, (page.requireView().parent as View).left)
+    }
+
+    @Test
+    fun aMoveDuringAShortScrollToATabEndsOnItsResumedPage() = chosenThenMoved(2, listOf("a", "b", "e", "c", "d", "f"))
+
+    @Test
+    fun aMoveDuringALongScrollToATabEndsOnItsResumedPage() = chosenThenMoved(5, listOf("a", "f", "b", "c", "d", "e"))
+
+    @Test
+    fun aTabUpdatedAndAnotherChosenDuringAScrollEndsOnItsResumedPage() {
+        val state = pager()
+        state.controller.selectedIndex = 0
+        settlePager()
+        state.controller.selectedIndex = 2
+        state.controller.updateTabBarItemAtIndex(0, mapOf(CYLConstants.CYLTabBarItemTitle to "A"))
+        state.controller.selectedIndex = 3
+        val page = state.controller.selectedViewController as Counted
+        settlePager()
+        assertRestsOn(state, page)
+    }
+
+    // [EN] With the pages' parent GONE nothing is laid out, but posted work still runs. [CN] 页面父视图为 GONE 时不做布局，但投递的任务仍会执行。
+    @Test
+    fun aMoveWhileThePagerIsNotLaidOutEndsOnTheChosenPage() {
+        val state = pager()
+        val all = listOf("a", "b", "c", "d", "e", "f")
+        val order = listOf("a", "c", "b", "d", "e", "f")
+        state.controller.cyl_didMoveTabs(all, order, all)
+        state.controller.cyl_applyTabOrder(order)
+        state.controller.selectedIndex = 0
+        settlePager()
+        state.controller.pagesContainer.visibility = View.GONE
+        state.controller.selectedIndex = 1
+        val page = state.controller.selectedViewController as Counted
+        state.controller.cyl_resetTabOrder()
+        settlePager()
+        state.controller.pagesContainer.visibility = View.VISIBLE
+        settlePager()
+        assertRestsOn(state, page)
+    }
+
     @Test
     fun noPageSlidesAcrossTheSelectedOneOnAMove() {
         val state = pager()
         val order = listOf("a", "c", "d", "e", "b", "f")
         state.controller.cyl_didMoveTabs(listOf("a", "b", "c", "d", "e", "f"), order, listOf("a", "b", "c", "d", "e", "f"))
         state.controller.cyl_applyTabOrder(order)
-        lay()
+        // [EN] Laid out without running what the layout posts: a slide would still be at its start. [CN] 只布局而不执行布局投递的任务：滑动仍停在起点。
+        val decor = activity.window.decorView
+        decor.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
+        decor.layout(0, 0, 360, 800)
         val pages = state.pager.getChildAt(0) as ViewGroup
         assertEquals(List(pages.childCount) { 0f }, (0 until pages.childCount).map { pages.getChildAt(it).translationX })
         lay()

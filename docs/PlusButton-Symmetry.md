@@ -467,6 +467,9 @@ These Android changes apply also with false and without a PlusButton / 以下 An
 - The list of "More" loads again by itself when its tabs change; before, it did when its page was built and on a tap on
   "More". 「更多」的列表在 Tab 变化时自行重新加载；此前只在页面创建时与点击「更多」时加载。
 - A swipe on a tab and the built-in page swipe pass over a disabled tab. Tab 上的滑动与内置翻页滑动越过禁用的 Tab。
+- A `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page. 用 `cyl_setupWithViewPager2`
+  绑定的 `ViewPager2` 从禁用 Tab 的页面弹回。
+- A disabled tab stays disabled through a skin change or an item update. 换肤或修改 item 后禁用的 Tab 保持禁用。
 - A disabled tab's row in that list is dimmed and read as not enabled ([More sheet](More-Sheet.md#choosing-a-row)).
   该列表中禁用 Tab 的行变暗，读屏读作不可用。
 - A badge style set on a tab goes to its rebuilt button, with or without a badge showing. 设置在 Tab 上的角标样式随之交给

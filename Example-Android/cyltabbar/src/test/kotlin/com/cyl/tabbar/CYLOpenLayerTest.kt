@@ -27,6 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
 import java.util.UUID
 
 /**
@@ -278,6 +279,19 @@ class CYLOpenLayerTest {
     }
 
     @Test
+    fun withAKeyboardAResetUnderTheSheetLeavesTheFocusInTheField() {
+        val controller = start()
+        val field = field(controller)
+        leaveTouchMode()
+        assertTrue(field.requestFocus())
+        openSheet(controller)
+        controller.cyl_resetTabOrder()
+        lay()
+        assertFalse(controller.cyl_moreSheet.isShowing)
+        assertTrue(field.isFocused)
+    }
+
+    @Test
     fun withAKeyboardTheCardGivesThePressedTabTheFocusWhenTheFieldWentAway() {
         val controller = start()
         val field = field(controller)
@@ -488,12 +502,72 @@ class CYLOpenLayerTest {
         val pager = pager(controller)
         assertTrue(pager.beginFakeDrag())
         pager.fakeDragBy(-50f)
+        lay()
+        val pages = pager.getChildAt(0) as ViewGroup
+        val dragged = pages.getChildAt(0).left
+        assertTrue("the fake drag moved the page", dragged < 0)
         openSheet(controller)
         assertTrue(controller.cyl_moreSheet.isShowing)
+        assertEquals("and the sheet leaves it there", dragged, pages.getChildAt(0).left)
         controller.cyl_moreSheet.discard()
         openCard(controller)
         assertTrue(controller.cyl_isTabCardShowing)
         pager.endFakeDrag()
+    }
+
+    @Test
+    fun aTabChosenByTapOrBySheetRowDuringAFakeDragEndsTheDrag() {
+        val controller = start()
+        controller.setViewControllers(List(6) { Shown() }, attributes(*Array(6) { "Tab$it" }))
+        lay()
+        val pager = pager(controller)
+        assertTrue(pager.beginFakeDrag())
+        pager.fakeDragBy(-50f)
+        controller.tabBar.tabBarButtonArray[1].performClick()
+        assertFalse(pager.isFakeDragging)
+        settlePager()
+        assertEquals(1, controller.selectedIndex)
+        assertEquals(1, pager.currentItem)
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
+        assertTrue(pager.beginFakeDrag())
+        pager.fakeDragBy(-50f)
+        fun find(view: View): android.widget.TextView? = if (view is android.widget.TextView && view.text.toString() == "Tab4") view
+            else (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it)) } }
+        (find(openSheet(controller))!!.parent as View).performClick()
+        assertFalse(pager.isFakeDragging)
+        settlePager()
+        assertEquals(4, controller.selectedIndex)
+        assertEquals(4, pager.currentItem)
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
+    }
+
+    @Test
+    fun aCardOpenedDuringADragThatMovedNothingPausesAndResumesNoPage() {
+        val controller = start()
+        controller.setViewControllers(List(6) { Shown() }, attributes(*Array(6) { "Tab$it" }))
+        lay()
+        val pager = pager(controller)
+        controller.selectedIndex = 5
+        settlePager()
+        val events = ArrayList<String>()
+        pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) { events += "selected $position" }
+        })
+        events.clear()
+        controller.viewControllers.forEachIndexed { index, page ->
+            page.lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE || event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) events += "$event $index"
+            })
+        }
+        idle()
+        events.clear()
+        // [EN] Past the last page: a drag that moves no page. [CN] 越过最后一页：拖动没有移动任何页面。
+        drag(pager, 320f, 100f, 100f, lift = false)
+        assertEquals(ViewPager2.SCROLL_STATE_DRAGGING, pager.scrollState)
+        openCard(controller)
+        settlePager()
+        assertEquals(emptyList<String>(), events)
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
     }
 
     @Test
@@ -596,13 +670,39 @@ class CYLOpenLayerTest {
     }
 
     @Test
-    fun aGestureHandlerAloneMakesATabLongClickableAndTheLongClickPlaysNoHaptics() {
+    fun aGestureHandlerAloneMakesATabLongClickableAndTheAppCanStillPlayHaptics() {
         val controller = start()
         val button = controller.tabBar.tabBarButtonArray[1]
         assertFalse(button.isLongClickable)
         controller.cyl_tabBarItemGestureHandler = { _, _, _, _ -> }
         assertTrue(button.isLongClickable)
-        assertFalse(button.isHapticFeedbackEnabled)
+        var inside: Boolean? = null
+        controller.cyl_didLongPressControlBlock = { _, control -> inside = control.isHapticFeedbackEnabled }
+        assertTrue("a haptic the app plays on the control is played", button.isHapticFeedbackEnabled)
+        // [EN] What the framework finds when the listener returns, before it plays its own. [CN] 监听器返回后、框架播放触感前看到的状态。
+        val info = ReflectionHelpers.getField<Any>(button, "mListenerInfo")
+        assertTrue(ReflectionHelpers.getField<View.OnLongClickListener>(info, "mOnLongClickListener").onLongClick(button))
+        assertEquals(true, inside)
+        assertFalse("the framework plays none", button.isHapticFeedbackEnabled)
+        button.isHapticFeedbackEnabled = true
+        assertTrue(button.performLongClick())
+        assertTrue("and the control has it again afterwards", button.isHapticFeedbackEnabled)
+    }
+
+    @Test
+    fun aDraggedPagerWithPaddingComesToRestInItsPlace() {
+        val controller = start()
+        val pager = pager(controller)
+        val pages = pager.getChildAt(0) as androidx.recyclerview.widget.RecyclerView
+        pages.setPadding(30, 0, 30, 0)
+        pages.clipToPadding = false
+        settlePager()
+        drag(pager, 320f, 100f, 100f, lift = false)
+        openCard(controller)
+        settlePager()
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
+        assertEquals(0, pager.currentItem)
+        assertEquals(30, pages.layoutManager!!.findViewByPosition(0)!!.left)
     }
 
     @Test

@@ -10,6 +10,7 @@ import androidx.fragment.app.FragmentActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -364,6 +365,91 @@ class CYLTabBarHostViewCardTest {
         assertEquals(listOf("Publish", "Publish"), titles)
         java.io.File(activity.cacheDir, folder).deleteRecursively()
         Unit
+    }
+
+    /**
+     * [EN] A badge colour the app removed does not come back on the buttons a rebuild makes. [CN] App 移除的角标颜色不会在重建出的按钮上保留。
+     */
+    @Test
+    fun aBadgeColourTheAppRemovedStaysRemovedOnARebuiltButton() = withActivity { activity ->
+        val host = hostView(activity)
+        host.configuration = configuration(listOf(tab("Home"), tab("Message"), tab("Me")), null)
+        val controller = waitForController(host)
+        settle()
+        fun button() = controller.tabBar.tabBarButtonArray[0]
+        host.badgeAttributes = listOf(mapOf("value" to "5"))
+        settle()
+        val own = button().cylBadgeState.backgroundColor
+        host.badgeAttributes = listOf(mapOf("value" to "", "color" to "#00AA00"))
+        settle()
+        val before = button()
+        controller.tabBar.cyl_reloadTabButtons()
+        settle()
+        assertNotSame(before, button())
+        host.badgeAttributes = listOf(mapOf("value" to "5"))
+        settle()
+        assertEquals(own, button().cylBadgeState.backgroundColor)
+    }
+
+    /**
+     * [EN] A colour the app removes falls back to the tab's configured colour, then the skin's, also on a rebuilt button.
+     * [CN] App 移除颜色后回到 Tab 的配置颜色，其次是皮肤的颜色，重建的按钮上也一样。
+     */
+    @Test
+    fun aRemovedBadgeColourFallsBackToTheConfigurationThenTheSkin() = withActivity { activity ->
+        val host = hostView(activity)
+        val configured = CYLConstants.CYLTabBarItemBadgeAttributes to mapOf("color" to "#FF0000")
+        host.configuration = configuration(listOf(tab("Home"), tab("Message", configured), tab("Me")), null)
+        val controller = waitForController(host)
+        settle()
+        fun colour(index: Int) = controller.tabBar.tabBarButtonArray[index].cylBadgeState.backgroundColor
+        fun badges(value: String, colour: String?) {
+            val style = listOfNotNull("value" to value, colour?.let { "color" to it }).toMap()
+            host.badgeAttributes = listOf(style, style)
+            settle()
+        }
+        controller.cyl_applyTabBarTheme(object : CYLTabBarTheme, CYLThemeValueProviding {
+            override fun cyl_themeValueForName(name: String, context: android.content.Context): Any? =
+                if (name == CYLConstants.CYLTabBarItemBadgeBackgroundColor) "#0000FF" else null
+        })
+        settle()
+        for (rebuild in listOf(false, true)) {
+            badges("5", "#00AA00")
+            assertEquals(0xFF00AA00.toInt(), colour(0))
+            if (rebuild) {
+                val before = controller.tabBar.tabBarButtonArray[0]
+                controller.tabBar.cyl_reloadTabButtons()
+                settle()
+                assertNotSame(before, controller.tabBar.tabBarButtonArray[0])
+            }
+            badges("6", null)
+            assertEquals("the skin's", 0xFF0000FF.toInt(), colour(0))
+            assertEquals("the tab's own", 0xFFFF0000.toInt(), colour(1))
+        }
+    }
+
+    /**
+     * [EN] The plus button goes back to its own configured colour, never the skin's. [CN] PlusButton 回到自身配置的颜色，从不使用皮肤的颜色。
+     */
+    @Test
+    fun aRemovedPlusButtonBadgeColourFallsBackToItsConfiguration() = withActivity { activity ->
+        val host = hostView(activity)
+        val configured = CYLConstants.CYLTabBarItemBadgeAttributes to mapOf("color" to "#FF00FF")
+        host.configuration = configuration(listOf(tab("Home"), tab("Message")), plus(activity, configured))
+        val controller = waitForController(host)
+        settle()
+        controller.cyl_applyTabBarTheme(object : CYLTabBarTheme, CYLThemeValueProviding {
+            override fun cyl_themeValueForName(name: String, context: android.content.Context): Any? =
+                if (name == CYLConstants.CYLTabBarItemBadgeBackgroundColor) "#0000FF" else null
+        })
+        settle()
+        fun colour() = controller.tabBar.plusButton!!.cylBadgeState.backgroundColor
+        host.plusButtonBadgeAttributes = mapOf("value" to "5", "color" to "#00AA00")
+        settle()
+        assertEquals(0xFF00AA00.toInt(), colour())
+        host.plusButtonBadgeAttributes = mapOf("value" to "6")
+        settle()
+        assertEquals(0xFFFF00FF.toInt(), colour())
     }
 
     /**

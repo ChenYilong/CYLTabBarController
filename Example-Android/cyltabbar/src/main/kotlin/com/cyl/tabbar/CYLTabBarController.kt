@@ -660,6 +660,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_configurationBadgeStyles = items.map { CYLConfigurationBadges.style(it) }
         @Suppress("UNCHECKED_CAST")
         val plusBadge = CYLConfigurationBadges.style(normalized[CYLConstants.CYLTabBarControllerPlusButton] as? Map<String, Any?>)
+        cyl_configurationPlusBadgeStyle = plusBadge
         setViewControllers(pages, items)
         cyl_adoptPendingPages()
         (normalized[CYLConfigurationThemes.INFO_KEY] as? CYLConfigurationThemes.Info)?.let { cyl_applyConfigurationThemes(it) }
@@ -678,6 +679,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     /** [EN] Each kept tab's badge style from the configuration (null: none), by tab index. [CN] 配置中每个保留 Tab 的角标样式（null 表示无），按 Tab 下标。 */
     private var cyl_configurationBadgeStyles: List<Map<String, Any?>?> = emptyList()
+
+    /** [EN] The plus button's badge style from the configuration, or null. [CN] 配置中 PlusButton 的角标样式，没有时为 null。 */
+    private var cyl_configurationPlusBadgeStyle: Map<String, Any?>? = null
 
     /** [EN] The badge look the current skin gives every tab (`CYLTabBarItemBadgeBackgroundColor`, `…PositionAdjustment`). [CN] 当前皮肤给所有 Tab 的角标外观。 */
     private var cyl_themeBadgeStyle: Map<String, Any?> = emptyMap()
@@ -751,6 +755,22 @@ open class CYLTabBarController(val activity: FragmentActivity) {
                 }
             }
         }
+    }
+
+    /**
+     * [EN] The configured badge look of `button` for `keys`, without value and animation. A tab: its own configuration style, then the
+     *      skin's, as `cyl_applyBadgeLook` gives it. The plus button: its own configuration style only, as it never takes the skin's look.
+     * [CN] `button` 在 `keys` 上的配置角标外观，不含值与动画。Tab：先取自身的配置样式，再取皮肤的，与 `cyl_applyBadgeLook` 一致。
+     *      PlusButton：只取自身的配置样式，它从不使用皮肤的角标外观。
+     */
+    internal fun cyl_badgeDefaults(button: View, keys: Set<String>): Map<String, Any?> {
+        val index = tabBar.tabBarButtonArray.indexOfFirst { it === button }
+        val look = when {
+            index >= 0 -> cyl_themeBadgeStyle + cyl_configurationBadgeStyles.getOrNull(index).orEmpty()
+            button === tabBar.plusButton -> cyl_configurationPlusBadgeStyle.orEmpty()
+            else -> return emptyMap()
+        }
+        return look.filterKeys { it in keys && it != CYLBadgeAttributeKey.VALUE && it != CYLBadgeAttributeKey.ANIMATION }
     }
 
     /** [EN] Resets `reset`, applies `look`, and shows a shown badge again with them. [CN] 重置 `reset`、应用 `look`，并用它们重新显示已显示的角标。 */
@@ -1064,8 +1084,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [EN] As iOS: an open sheet closes first, without applying its order. [CN] 与 iOS 相同：先关闭打开的面板，且不应用其顺序。
         val sheet = cyl_moreSheetInstance?.takeIf { it.isShowing }
         sheet?.discard()
+        // [EN] The sheet gave the focus back to the view that had it. [CN] 面板已把焦点还给原先持有它的视图。
+        val focused = if (sheet != null) activity.window.decorView.findFocus() else null
         cyl_showAppOrder()
-        if (sheet != null) cyl_focusMoreButton()
+        if (sheet != null) cyl_focusMoreButton(focused)
     }
 
     private fun cyl_showAppOrder() {

@@ -181,12 +181,25 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         setOnLongClickListener {
             removeCallbacks(longPressRunnable)
             val applies = longPressApplies?.invoke() != false
-            if (applies) runLongPress()
+            if (applies) {
+                runLongPress()
+                // [EN] The library plays its own haptics when they are on: the framework's, which follows this `true`, is off for this click only
+                //      (`performLongClick` restores it). The app's callbacks ran before and can still play one. [CN] 触感反馈开启时由库自己播放：
+                //      紧随此 `true` 的框架触感仅在本次长按中关闭（`performLongClick` 会恢复）。App 的回调在此之前已执行，仍可播放触感。
+                isHapticFeedbackEnabled = false
+            }
             applies
         }
         isLongClickable = false
-        // [EN] The library plays its own haptics when they are on; the framework's long click plays none. [CN] 触感反馈开启时由库自己播放；框架的长按不产生触感。
-        isHapticFeedbackEnabled = false
+    }
+
+    override fun performLongClick(): Boolean {
+        val haptics = isHapticFeedbackEnabled
+        try {
+            return super.performLongClick()
+        } finally {
+            isHapticFeedbackEnabled = haptics
+        }
     }
 
     /**
@@ -1379,6 +1392,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
                 ?: (if (places != null) oldButtons.getOrNull(places.getOrNull(index) ?: -1) else oldButtons.takeIf { it.size == buttons.size }?.getOrNull(index))
                 ?: return@forEachIndexed
             if (old === button) return@forEachIndexed
+            CYLConfigurationBadges.carryAppliedKeys(old, button)
             // [EN] Before the badge moves: setting the attributes of a button without a `badgeValue` clears the badge it shows. [CN] 在移动角标之前：给没有 `badgeValue` 的按钮设置属性会清除其角标。
             old.badgeAttributes?.let { button.badgeAttributes = it }
             val value = old.badgeValue
@@ -1390,7 +1404,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             }
         }
         val plus = plusButton
-        if (oldPlus != null && plus != null && plus !== oldPlus) oldPlus.cylMoveBadgeTo(plus)
+        if (oldPlus != null && plus != null && plus !== oldPlus) {
+            CYLConfigurationBadges.carryAppliedKeys(oldPlus, plus)
+            oldPlus.cylMoveBadgeTo(plus)
+        }
     }
 
     /**

@@ -6,6 +6,7 @@ package com.cyl.tabbar
 
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
@@ -52,6 +53,7 @@ val CYLTabBarController.cyl_viewPager2: ViewPager2? get() = (cyl_pagesHost as? C
 
 internal class CYLViewPager2Host(private val controller: CYLTabBarController, val viewPager: ViewPager2) : CYLTabBarController.CYLPagesHost {
     private var syncing = false
+    private var moves = 0
 
     /**
      * [EN] Pages by identity, so a replaced page is a new item. [CN] 按对象标识区分页面，被替换的页面是新的项。
@@ -105,9 +107,70 @@ internal class CYLViewPager2Host(private val controller: CYLTabBarController, va
 
     private fun showPage(index: Int, smooth: Boolean) {
         if (index !in 0 until adapter.itemCount || viewPager.currentItem == index) return
+        val move = ++moves
+        var moving = false
+        var ended = false
         syncing = true
         try {
+            // [EN] `setCurrentItem` throws during a fake drag of the app, so it ends here; inside `syncing`, as ending it can report a page.
+            // [CN] App 模拟拖动期间 `setCurrentItem` 会抛异常，因此先结束拖动；放在 `syncing` 内，因为结束拖动可能上报页面。
+            if (viewPager.isFakeDragging) {
+                viewPager.endFakeDrag()
+                ended = true
+            }
+            moving = viewPager.scrollState != ViewPager2.SCROLL_STATE_IDLE
             viewPager.setCurrentItem(index, smooth)
+        } finally {
+            syncing = false
+        }
+        // [EN] A jump while the pager still scrolls does not end that scroll: the pager would stay in SETTLING, or its own posted scroll would
+        //      still go to the old position. So it is brought to rest once, after that posted scroll. [CN] 翻页控件仍在滚动时的跳转不会结束该滚动：
+        //      翻页控件会停在 SETTLING，或它自己投递的滚动仍会到旧位置。因此在该投递的滚动之后让它停稳一次。
+        // [EN] The same after a fake drag of the app was ended here, smooth or not. [CN] 在此结束 App 的模拟拖动后同样处理，无论是否平滑滚动。
+        if ((!smooth || ended) && moving) (viewPager.getChildAt(0) as? RecyclerView)?.let { pages ->
+            val still = { move == moves && !viewPager.isFakeDragging && viewPager.scrollState != ViewPager2.SCROLL_STATE_DRAGGING }
+            pages.post { if (still()) comeToRest(pages, still) { viewPager.currentItem } }
+        }
+    }
+
+    // [EN] A real scroll to the page's rest position, so the pager reaches IDLE: `setCurrentItem` without a scroll would leave it settling.
+    //      The distance is the one `ViewPager2` measures: without the padding of its RecyclerView, the decoration and the margin.
+    // [CN] 用真实滚动到该页面的静止位置，使翻页控件进入 IDLE：不滚动的 `setCurrentItem` 会让它停在 SETTLING。
+    //      距离与 `ViewPager2` 的计算一致：扣除其 RecyclerView 的内边距、装饰与外边距。
+    //      Nothing is measured against a layout that is out of date (a stopped window, a GONE parent): it waits for the next layout, while
+    //      `still` holds. 不按过期的布局测量（窗口已停止、父视图为 GONE）：在 `still` 成立时等待下一次布局。
+    private fun comeToRest(pages: RecyclerView, still: () -> Boolean, target: () -> Int) {
+        if (pages.hasPendingAdapterUpdates() || pages.isLayoutRequested) {
+            pages.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                    pages.removeOnLayoutChangeListener(this)
+                    pages.post { if (still()) comeToRest(pages, still, target) }
+                }
+            })
+            return
+        }
+        val index = target()
+        syncing = true
+        try {
+            pages.stopScroll()
+            val manager = pages.layoutManager ?: return
+            val page = manager.findViewByPosition(index) ?: return pages.scrollToPosition(index)
+            val margins = page.layoutParams as ViewGroup.MarginLayoutParams
+            val horizontal = viewPager.orientation == ViewPager2.ORIENTATION_HORIZONTAL
+            val x = if (horizontal) page.left - manager.getLeftDecorationWidth(page) - margins.leftMargin - pages.paddingLeft else 0
+            val y = if (horizontal) 0 else page.top - manager.getTopDecorationHeight(page) - margins.topMargin - pages.paddingTop
+            if (x != 0 || y != 0) {
+                pages.scrollBy(x, y)
+            } else if (viewPager.scrollState != ViewPager2.SCROLL_STATE_IDLE) {
+                // [EN] Already there: one pixel away and back reports it. [CN] 已在原位：移开一个像素再移回即可上报。
+                val step = if (if (horizontal) pages.canScrollHorizontally(1) else pages.canScrollVertically(1)) 1 else -1
+                pages.scrollBy(if (horizontal) step else 0, if (horizontal) 0 else step)
+                // [EN] After an ended fake drag the pager still reports pages, so that pixel aimed it at the neighbour: aimed back here.
+                // [CN] 结束模拟拖动后翻页控件仍会上报页面，这一个像素会把目标指向相邻页：在此指回。
+                viewPager.setCurrentItem(index, false)
+                pages.scrollBy(if (horizontal) -step else 0, if (horizontal) 0 else -step)
+            }
+            pages.stopScroll()
         } finally {
             syncing = false
         }
@@ -152,15 +215,7 @@ internal class CYLViewPager2Host(private val controller: CYLTabBarController, va
     fun cyl_setOverlayShowing(showing: Boolean) {
         if (!showing || viewPager.isFakeDragging || viewPager.scrollState != ViewPager2.SCROLL_STATE_DRAGGING) return
         val pages = viewPager.getChildAt(0) as? RecyclerView ?: return
-        syncing = true
-        try {
-            // [EN] A real scroll back to the selected page, so the pager reaches IDLE again; `setCurrentItem` without a scroll would leave it settling.
-            // [CN] 用真实滚动回到选中页面，使翻页控件重新进入 IDLE；不滚动的 `setCurrentItem` 会让它停在 SETTLING。
-            pages.stopScroll()
-            pages.layoutManager?.findViewByPosition(controller.selectedIndex)?.let { pages.scrollBy(it.left, it.top) }
-            pages.stopScroll()
-        } finally {
-            syncing = false
-        }
+        val move = moves
+        comeToRest(pages, { move == moves && !viewPager.isFakeDragging && controller.cyl_isOverlayShowing }) { controller.selectedIndex }
     }
 }
