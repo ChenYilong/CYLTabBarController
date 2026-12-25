@@ -239,7 +239,7 @@ extension UIViewController {
         // [EN] FlatDesign (an optional subspec): the title of the tab's own item, read at run time.
         // [CN] 扁平样式（可选子库）：Tab 自己的 item 的标题，在运行时读取。
         if tab.cylTabBarController?.tabBarStyleType == .flatDesign, tab.responds(to: NSSelectorFromString("cyl_tabBarItem")),
-           let item = tab.value(forKey: "cyl_tabBarItem") as? NSObject, let flatTitle = item.value(forKey: "title") as? String,
+           let item = tab.value(forKey: "cyl_tabBarItem") as? NSObject, let flatTitle = item.cylValue(forKey: "title") as? String,
            !flatTitle.isEmpty {
             return flatTitle
         }

@@ -754,6 +754,25 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertFalse(controller.cylSelectFoldedTab(tab))
     }
 
+    func testADisabledFlatItemIsNotChosen() {
+        XCTAssertFalse(CYLTabBarController.cylCanBeChosen(flatItem: FlatStateItem(false), tabBarItem: UITabBarItem()))
+    }
+
+    /// [EN] The flat item decides, not the `UITabBarItem`. [CN] 由扁平 item 决定，而不是 `UITabBarItem`。
+    func testAnEnabledFlatItemIsChosen() {
+        let tabBarItem = UITabBarItem()
+        tabBarItem.isEnabled = false
+        XCTAssertTrue(CYLTabBarController.cylCanBeChosen(flatItem: FlatStateItem(true), tabBarItem: tabBarItem))
+    }
+
+    /// [EN] An object without the key does not raise, and the `UITabBarItem` decides. [CN] 没有该 key 的对象不抛异常，由 `UITabBarItem` 决定。
+    func testAFlatItemWithoutTheKeyLeavesTheDecisionToTheTabBarItem() {
+        let tabBarItem = UITabBarItem()
+        XCTAssertTrue(CYLTabBarController.cylCanBeChosen(flatItem: NSObject(), tabBarItem: tabBarItem))
+        tabBarItem.isEnabled = false
+        XCTAssertFalse(CYLTabBarController.cylCanBeChosen(flatItem: NSObject(), tabBarItem: tabBarItem))
+    }
+
     // MARK: - [EN] The rows under right to left, dark mode and the largest text [CN] 从右到左、深色模式与最大字号下的行
 
     func testTheRowsMirrorRightToLeft() throws {
@@ -1160,5 +1179,18 @@ private final class SelectionSpy: NSObject, CYLTabBarControllerDelegate {
 
     func tabBarController(_: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String]) {
         reorders.append(identifiers)
+    }
+}
+
+/// [EN] The enabled state declared as the flat item declares it. [CN] 按扁平 item 的方式声明启用状态。
+private final class FlatStateItem: NSObject {
+    private let state: Bool
+
+    init(_ state: Bool) {
+        self.state = state
+    }
+
+    @objc(enabled) var isEnabled: Bool {
+        @objc(isEnabled) get { state }
     }
 }
