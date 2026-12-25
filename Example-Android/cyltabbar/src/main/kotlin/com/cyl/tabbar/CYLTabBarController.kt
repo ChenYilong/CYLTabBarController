@@ -586,6 +586,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     private fun commitPagesToHost(host: CYLPagesHost) {
         val transaction = fragmentManager.beginTransaction()
+        // [EN] A plus page restored with a recreated activity would stay on top of the pager. [CN] 随重建的 Activity 恢复的 PlusButton 页面会一直盖在翻页控件上。
+        cyl_removeRestoredPages(transaction)
         for (page in viewControllers) if (page.isAdded && page.isHidden) transaction.show(page)
         fragmentManager.findFragmentByTag("$fragmentTag-plus")?.takeIf { it.isAdded && !it.isHidden && !tabBar.plusButtonActive }?.let { transaction.hide(it) }
         cyl_applyMoreList(transaction)
@@ -1463,6 +1465,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val provider = plusButton.provider ?: CYLPlusButton.providerForTabBarContext(context) ?: return
         val child = provider.plusChildViewController()
         if (child != null && provider.shouldSelectPlusChildViewController() && pagesContainer.isAttachedToWindow) {
+            cyl_takePlusPage(child)
             val transaction = fragmentManager.beginTransaction()
             if (!child.isAdded) transaction.add(pagesContainer.id, child, "$fragmentTag-plus")
             for (page in viewControllers) if (page.isAdded) transaction.hide(page)
@@ -1486,6 +1489,26 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [EN] `reportsTapsToDelegate` false keeps the plus button out of `didSelectControl`, as on iOS.
         // [CN] `reportsTapsToDelegate` 为 false 时 PlusButton 不进入 `didSelectControl`，与 iOS 相同。
         if (plusButton.reportsTapsToDelegate) delegate?.tabBarController_didSelectControl(this, plusButton)
+    }
+
+    /**
+     * [EN] A provider may give every tab bar of its context the same page, and a Fragment is in one place at a time: a page another
+     *      bar holds leaves it first, that bar going back to its tab. Shown where it was, it stayed on top of the tabs here, and
+     *      in another activity showing it threw.
+     * [CN] 提供者可能给同一 context 的每个 TabBar 同一个页面，而 Fragment 同一时刻只能在一处：被另一个 TabBar 持有的页面先从那里离开，
+     *      那个 TabBar 回到它的 Tab。若原地显示，它在这里会一直盖住 Tab 页面；跨 Activity 时显示它会抛出异常。
+     */
+    private fun cyl_takePlusPage(page: Fragment) {
+        if (!page.isAdded) return
+        val tag = page.tag ?: return
+        // [EN] Only a plus page of another controller: what the app added itself is left alone. [CN] 只处理另一个控制器的 PlusButton 页面：App 自己添加的保持不动。
+        if (restoredPageTag.matchEntire(tag)?.groupValues?.get(2) != "plus" || tag == "$fragmentTag-plus") return
+        val manager = page.parentFragmentManager
+        if (manager.isDestroyed) return
+        for (other in cyl_liveTabBarControllers()) {
+            if (other !== this && other.tabBar.plusButtonActive && tag == "${other.fragmentTag}-plus") other.selectedIndex = other.selectedIndex
+        }
+        manager.beginTransaction().remove(page).commitNowAllowingStateLoss()
     }
 
     // MARK: - hasPlusButton...
