@@ -442,6 +442,10 @@ Release note wording. The method returns true by default, so an app with a PlusB
 - **Android without a PlusButton page:** six or more tabs show three tabs and "More" (today four and "More"); five tabs
   (today 2|3, no "More") fold.
 - **HarmonyOS and Mini Program:** even counts show every tab; odd counts of three or more fold.
+- **Mini Program, every bar** (also with symmetry false and without a PlusButton): a tab's or PlusButton's title is one
+  line that ends in an ellipsis (a long one could wrap); a long press survives a slide of less than 10 px (any move
+  ended it); and a press of at least 340 ms, shorter than the long press duration, acts as a tap where a host's
+  `bind:longpress` made WeChat send none (it did nothing).
 - **Android remote configuration example:** its local default file (`default_configuration.json`, loaded at
   `MainActivity.kt:278`) has three tabs and a PlusButton, so it becomes one tab, the PlusButton and "More" of two. Its
   remote `template.json` has no PlusButton. [Remote-Config-Example.md](Remote-Config-Example.md) says that the demo has no
