@@ -319,6 +319,11 @@ final class CYLReplacedTabsTests: XCTestCase {
         super.tearDown()
     }
 
+    /// [EN] The plus button's tab: the placeholder or its own page. [CN] PlusButton 的 Tab：占位或它自己的页面。
+    private func isSlot(_ controller: CYLTabBarController, _ viewController: UIViewController) -> Bool {
+        viewController.cyl_isPlaceholder || viewController === controller.cylPrivate.cylContextPlusChildViewController()
+    }
+
     /// [EN] Both styles of the library. [CN] 库的两种样式。
     private func eachStyle(_ body: (String) throws -> Void) rethrows {
         for liquidGlass in [true, false] {
@@ -698,18 +703,20 @@ final class CYLReplacedTabsTests: XCTestCase {
     }
 
     /// [EN] With more than five tabs the selected page keeps its view in the controller. [CN] 超过五个 Tab 时选中页面的 view 仍在控制器中。
+    /// [EN] The first tab only: without an application UIKit puts no other tab's view in place, so another tab would compare
+    ///      two views that are missing.
+    /// [CN] 只检查第一个 Tab：测试包没有应用时 UIKit 不会放置其他 Tab 的 view，换其他 Tab 只会比较两个都不存在的 view。
     func testTheSelectedPageStaysInPlaceWithMoreThanFiveTabs() {
         eachStyle { style in
-            for index in [0, 2] {
-                let controller = shownController(8, selected: index)
-                controller.viewControllers = controller.viewControllers
-                spin(controller)
-                let shown = controller.selectedViewController?.viewIfLoaded?.superview != nil
-                let plain = shownPlainController(pages(8), selected: index)
-                plain.viewControllers = plain.viewControllers
-                spin(plain)
-                XCTAssertEqual(shown, plain.selectedViewController?.viewIfLoaded?.superview != nil, "\(style), tab \(index)")
-            }
+            let controller = shownController(8)
+            controller.viewControllers = controller.viewControllers
+            spin(controller)
+            let shown = controller.selectedViewController?.viewIfLoaded?.superview != nil
+            let plain = shownPlainController(pages(8), selected: 0)
+            plain.viewControllers = plain.viewControllers
+            spin(plain)
+            XCTAssertTrue(shown, style)
+            XCTAssertEqual(shown, plain.selectedViewController?.viewIfLoaded?.superview != nil, style)
         }
     }
 
@@ -725,11 +732,14 @@ final class CYLReplacedTabsTests: XCTestCase {
                 let tabs = (controller.viewControllers ?? []).filter { !$0.cyl_isPlaceholder }
                 controller.selectedViewController = tabs[min(1, tabs.count - 1)]
                 spin(controller)
+                let replacement = pages(after)
                 controller.tabBarItemsAttributes = attributes(after)
-                controller.viewControllers = pages(after)
+                controller.viewControllers = replacement
                 spin(controller)
-                XCTAssertNotNil(controller.selectedViewController, name)
-                XCTAssertFalse(controller.selectedViewController?.cyl_isPlaceholder ?? true, name)
+                let all = controller.viewControllers ?? []
+                XCTAssertEqual(all.filter { !isSlot(controller, $0) }, replacement, name)
+                XCTAssertEqual(controller.tabBar.items?.count, all.count, name)
+                XCTAssertTrue(replacement.contains { $0 === controller.selectedViewController }, name)
             }
         }
     }
@@ -841,13 +851,13 @@ final class CYLReplacedTabsTests: XCTestCase {
             try eachStyle { style in
                 let name = "\(style), own page \(ownPage)"
                 let controller = pageController(["p0", "p1"], context: "cyl-slot-\(style)-\(ownPage)", selected: 0)
-                let tabs = (controller.viewControllers ?? []).filter { !controller.cylIsPlusSlot($0) }
+                let tabs = (controller.viewControllers ?? []).filter { !isSlot(controller, $0) }
                 controller.selectedViewController = tabs.last
                 spin(controller)
                 controller.reloadTabBarItems(withAttributes: [pageTab("p0")])
                 spin(controller)
                 let selected = try XCTUnwrap(controller.selectedViewController, name)
-                XCTAssertFalse(controller.cylIsPlusSlot(selected), "reload, \(name)")
+                XCTAssertFalse(isSlot(controller, selected), "reload, \(name)")
 
                 let identifiers = (0..<2).map { "cyl-failed-\(style)-\(ownPage)-\($0)" }
                 var deliver: ((UIViewController?) -> Void)?
@@ -859,14 +869,14 @@ final class CYLReplacedTabsTests: XCTestCase {
                 let items = identifiers.map { [CYLTabBarItemPageIdentifier: $0, CYLTabBarItemTitle: $0] as [String: Any] }
                 let failing = CYLTabBarController(configuration: [CYLTabBarControllerTabBarItemsAttributes: items])
                 show(failing)
-                let loading = (failing.viewControllers ?? []).first { !failing.cylIsPlusSlot($0) }
+                let loading = (failing.viewControllers ?? []).first { !isSlot(failing, $0) }
                 failing.selectedViewController = loading
                 spin(failing)
                 let fail = try XCTUnwrap(deliver, name)
                 fail(nil)
                 spin(failing)
                 let shown = try XCTUnwrap(failing.selectedViewController, name)
-                XCTAssertFalse(failing.cylIsPlusSlot(shown), "failed page, \(name)")
+                XCTAssertFalse(isSlot(failing, shown), "failed page, \(name)")
             }
         }
     }
@@ -885,9 +895,9 @@ final class CYLReplacedTabsTests: XCTestCase {
         CYLTabBarPageRegistry.shared.register({ _, _ in UIViewController() }, forPageIdentifier: identifiers[1])
         let items = identifiers.map { [CYLTabBarItemPageIdentifier: $0, CYLTabBarItemTitle: $0] as [String: Any] }
         let controller = CYLTabBarController(configuration: [CYLTabBarControllerTabBarItemsAttributes: items,
-                                                             CYLTabBarControllerStyleType: "flatDesign"])
+                                                             cylTabBarControllerStyleType: "flatDesign"])
         show(controller)
-        let loading = try XCTUnwrap((controller.viewControllers ?? []).first { !controller.cylIsPlusSlot($0) })
+        let loading = try XCTUnwrap((controller.viewControllers ?? []).first { !isSlot(controller, $0) })
         controller.selectedViewController = loading
         spin(controller)
         let fail = try XCTUnwrap(deliver)
@@ -896,7 +906,116 @@ final class CYLReplacedTabsTests: XCTestCase {
         let tabs = try XCTUnwrap(controller.viewControllers)
         XCTAssertTrue(tabs.indices.contains(controller.selectedIndex))
         if tabs.indices.contains(controller.selectedIndex) {
-            XCTAssertFalse(controller.cylIsPlusSlot(tabs[controller.selectedIndex]))
+            XCTAssertFalse(isSlot(controller, tabs[controller.selectedIndex]))
+        }
+    }
+
+    /// [EN] The recorder counts: new tabs report nothing; a selection in code, a reload and a replaced page report once, as
+    ///      the changelog says.
+    /// [CN] 记录器能计数：换 Tab 不上报；代码选中、reload 与替换单个页面各上报一次，与更新日志一致。
+    func testWhatIsReportedAfterNewTabs() {
+        eachStyle { style in
+            let controller = shownController(3)
+            controller.viewControllers = pages(3)
+            spin(controller)
+            XCTAssertEqual(recorder.selections, 0, "\(style), new tabs")
+            controller.selectedIndex = 1
+            spin(controller)
+            XCTAssertEqual(recorder.selections, 1, "\(style), selectedIndex")
+            recorder.selections = 0
+            controller.reloadTabBarItems(withAttributes: attributes(3))
+            spin(controller)
+            XCTAssertEqual(recorder.selections, 1, "\(style), reload")
+            recorder.selections = 0
+            XCTAssertTrue(controller.replaceViewController(at: 1, with: UIViewController()), style)
+            spin(controller)
+            XCTAssertEqual(recorder.selections, 1, "\(style), replace")
+        }
+    }
+
+    /// [EN] A refused tap changes nothing, with five tabs and a plus button (more than five view controllers), with and
+    ///      without the plus button's own page.
+    /// [CN] 五个 Tab 加 PlusButton（超过五个视图控制器）时，拒绝点击不改变任何状态；PlusButton 有无自己的页面均如此。
+    func testARefusedTapWithFiveTabsAndAPlusButton() throws {
+        for ownPage in [false, true] {
+            CYLPlusButton.remove()
+            if ownPage {
+                CYLReplacedTabsPagePlusButton.register()
+            } else {
+                CYLReplacedTabsPlusButton.register()
+            }
+            try eachStyle { style in
+                let name = "\(style), own page \(ownPage)"
+                let controller = shownController(5)
+                let selected = controller.selectedViewController
+                recorder.refuses = true
+                let tap = NSSelectorFromString("_didSelectButtonForItem:")
+                guard controller.tabBar.responds(to: tap) else {
+                    tapEntryMissing = true
+                    return
+                }
+                let tabs = controller.viewControllers ?? []
+                let items = try XCTUnwrap(controller.tabBar.items, name)
+                let target = try XCTUnwrap(tabs.indices.last { !isSlot(controller, tabs[$0]) && items.indices.contains($0) }, name)
+                controller.tabBar.perform(tap, with: items[target])
+                spin(controller)
+                XCTAssertTrue(controller.selectedViewController === selected, name)
+                XCTAssertEqual(recorder.selections, 0, name)
+            }
+        }
+        try skipIfTapsWereNotSent()
+    }
+
+    /// [EN] With a plus button that has its own page, new pages are on the bar and the plus page stays closed.
+    /// [CN] PlusButton 有自己的页面时，新页面出现在 TabBar 上，PlusButton 页面不会打开。
+    func testNewPagesWithAPlusButtonPageAreOnTheBar() {
+        CYLReplacedTabsPagePlusButton.register()
+        eachStyle { style in
+            for count in [1, 2, 4] {
+                let name = "\(style), \(count)"
+                let controller = shownController(count)
+                let items = controller.tabBar.items?.count ?? 0
+                let replacement = pages(count)
+                controller.viewControllers = replacement
+                spin(controller)
+                XCTAssertEqual(controller.tabBar.items?.count, items, name)
+                XCTAssertTrue(replacement.contains { $0 === controller.selectedViewController }, name)
+                XCTAssertEqual(recorder.selections, 0, name)
+            }
+        }
+    }
+
+    func testMoreThanFiveTabsAfterNilAreOnTheBar() {
+        eachStyle { style in
+            let controller = shownController(3)
+            controller.viewControllers = nil
+            spin(controller)
+            controller.tabBarItemsAttributes = attributes(8)
+            controller.viewControllers = pages(8)
+            check(controller, items: 5, selected: 0, style)
+        }
+    }
+
+    func testReplacingOneViewControllerWithMoreThanFiveTabs() {
+        eachStyle { style in
+            let controller = shownController(8, selected: 2)
+            let page = UIViewController()
+            XCTAssertTrue(controller.replaceViewController(at: 2, with: page), style)
+            check(controller, items: 5, selected: 2, style)
+            XCTAssertTrue(controller.selectedViewController === page, style)
+            XCTAssertEqual(controller.viewControllers?.count, 8, style)
+        }
+    }
+
+    func testThreeTabsGrowingToEightKeepTheFirstPages() {
+        eachStyle { style in
+            let controller = shownController(3, selected: 2)
+            let old = controller.viewControllers ?? []
+            let tabs = old + pages(5)
+            controller.tabBarItemsAttributes = attributes(8)
+            controller.viewControllers = tabs
+            check(controller, items: 5, selected: 2, style)
+            XCTAssertEqual(controller.viewControllers, tabs, style)
         }
     }
 
@@ -1045,6 +1164,11 @@ final class CYLReplacedTabsTests: XCTestCase {
 final class CYLReplacedTabsRecorder: NSObject, CYLTabBarControllerDelegate {
     var selections = 0
     var animatorRequests = 0
+    var refuses = false
+
+    func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+        !refuses
+    }
 
     func tabBarController(_ tabBarController: CYLTabBarController, didSelect control: UIControl) {
         selections += 1
