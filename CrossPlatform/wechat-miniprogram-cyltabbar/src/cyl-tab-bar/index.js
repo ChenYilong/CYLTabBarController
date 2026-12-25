@@ -513,6 +513,34 @@ function cylPlusHitStyle(plus) {
   return `width: ${plus.touchableAreaScale * 100}%; height: ${plus.touchableAreaScale * 100}%; left: ${(1 - plus.touchableAreaScale) * 50}%; top: ${(1 - plus.touchableAreaScale) * 50}%;${shown}`;
 }
 
+/**
+ * [EN] A tap for `doubletap`. A row chosen from the sheet or the card is no tap of the bar: it counts for none and ends one begun.
+ * [CN] 记录用于 `doubletap` 的点击。从面板或卡片中选择的行不是 TabBar 的点击：不计入双击，并结束已开始的双击。
+ */
+function cylNoteTap(bar, key, isRow) {
+  if (isRow) {
+    bar.cylLastTap = null;
+  } else {
+    bar.cylRecordTap(key);
+  }
+}
+
+/**
+ * [EN] Select and play at once on the tapped bar; the page's own bar continues the playback (cylPlayback).
+ * [CN] 在被点击的 TabBar 上立即选中并播放；页面自己的 TabBar 继续该播放（cylPlayback）。
+ */
+function cylSelectTapped(tapped, context, key) {
+  cylLastSelection.context = context;
+  cylLastSelection.key = key;
+  cylLastSelection.time = Date.now();
+  tapped.cylSelect(key, true);
+  cylLiveBars.forEach((bar) => {
+    if (bar !== tapped) {
+      bar.cylFollowSelection(context, key);
+    }
+  });
+}
+
 Component({
   options: {
     addGlobalClass: false,
@@ -1714,41 +1742,23 @@ Component({
         return;
       }
       if (event.type === 'tap' && this.cylModel) {
-        // [EN] A row chosen from the sheet or the card is no tap of the bar: it counts for no double tap and ends one begun. [CN] 从面板或卡片中选择的行不是 TabBar 的点击：不计入双击，并结束已开始的双击。
-        if (event.synthetic) {
-          this.cylLastTap = null;
-        } else {
-          this.cylRecordTap(key);
-        }
+        cylNoteTap(this, key, event.synthetic);
       }
       const model = this.cylModel;
-      const plus = model.plusButton;
-      const isPlusButton = Boolean(plus) && key === plus.key;
-      const item = isPlusButton ? plus : model.items.find((candidate) => candidate.key === key);
-      if (!item) {
+      const detail = this.cylDetail(key);
+      if (!detail) {
         return;
       }
-      // [EN] The position as if nothing folded, the plus button counted: a folded tab has an index too. [CN] 按未折叠时的位置（PlusButton 计入）：折叠的 Tab 也有 index。
-      const index = cylTabOrder(model).indexOf(key);
-      const detail = {
-        index,
-        identifier: item.identifier,
-        // [EN] The localized title, e.g. for the login alert ("Log in to view “Me”"). [CN] 本地化后的标题，例如用于登录提示。
-        title: item.title,
-        pageIdentifier: item.pageIdentifier,
-        pageParameters: cylCopyParameters(item.pageParameters),
-        context: model.context,
-        isPlusButton,
-      };
+      const isPlusButton = detail.isPlusButton;
       // [EN] A tap that selects nothing still changes the page's state: a card being asked for is not opened afterwards (a selection bumps the token itself). [CN] 不选中任何项的点击同样改变页面状态：正在请求的卡片之后不再打开（选中会自己使令牌递增）。
-      if (model.loginRequiredIdentifiers.includes(item.identifier) && !this.data.loggedIn) {
+      if (model.loginRequiredIdentifiers.includes(detail.identifier) && !this.data.loggedIn) {
         this.cylCancelCardRequest();
         this.triggerEvent('loginrequired', detail);
         return;
       }
       this.cylPlayTapAnimation(key);
       this.cylPlayTabButtonTapFeedback();
-      if (isPlusButton && !plus.hasPage) {
+      if (isPlusButton && !model.plusButton.hasPage) {
         this.cylCancelCardRequest();
         this.triggerEvent('plustap', detail);
         return;
@@ -1759,17 +1769,7 @@ Component({
         this.triggerEvent('reselect', detail);
         return;
       }
-      // [EN] Select and play at once on the tapped bar; the page's own bar continues the playback (cylPlayback).
-      // [CN] 在被点击的 TabBar 上立即选中并播放；页面自己的 TabBar 继续该播放（cylPlayback）。
-      cylLastSelection.context = model.context || '';
-      cylLastSelection.key = key;
-      cylLastSelection.time = Date.now();
-      this.cylSelect(key, true);
-      cylLiveBars.forEach((bar) => {
-        if (bar !== this) {
-          bar.cylFollowSelection(model.context || '', key);
-        }
-      });
+      cylSelectTapped(this, model.context || '', key);
       this.triggerEvent('select', detail);
     },
 
