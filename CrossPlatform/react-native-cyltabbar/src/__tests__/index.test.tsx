@@ -3,6 +3,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 jest.mock('../CyltabbarViewNativeComponent', () => 'CyltabbarView');
 
 import { buildConfiguration, type CYLTabBarPlusButton } from '../CyltabbarView.native';
+import symmetry from '../../../wrapper-fixtures/plus_symmetry.json';
 
 describe('buildConfiguration', () => {
   it('maps the icon rendering mode props (#787)', () => {
@@ -65,6 +66,21 @@ describe('buildConfiguration', () => {
         CYLPlusButtonKeepsItemsSymmetric: false,
       });
       expect(plusOf({ index: 1 }).CYLPlusButtonIndexInTabBar).toBe(1);
+    });
+
+    // [EN] This package does not lay the bar out. What it emits is the text the Android host view is tested with, where the index
+    //      acts only under false (CYLWrapperSymmetryFixtureTest.kt).
+    // [CN] 本包不做布局。它输出的内容就是 Android 宿主视图测试所用的文本：下标只在 false 时生效（CYLWrapperSymmetryFixtureTest.kt）。
+    it.each(symmetry.cases)('emits the configuration of the native layout test: $name', (row) => {
+      const built = buildConfiguration({
+        items: ['A', 'B', 'C', 'D'].map((title) => ({ title })),
+        plusButton: {
+          image: 'system:ic_menu_add',
+          index: 1,
+          ...(row.keepsItemsSymmetric === null ? {} : { keepsItemsSymmetric: row.keepsItemsSymmetric }),
+        },
+      });
+      expect(built).toEqual(row.configuration);
     });
   });
 });
