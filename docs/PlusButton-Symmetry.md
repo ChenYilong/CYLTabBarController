@@ -383,6 +383,11 @@ With true, the center of the PlusButton equals the center of the tab bar.
   and one tab with "More"; long titles; right to left with "More": slot centres 82 / 195 / 308 mirrored within 1 px).
   It failed with `min-width: 0` taken from `.cyl-tab` (PlusButton 14.1 px off centre, slot widths 31.4 px apart) and with
   `direction: ltr` on the bar (slots not mirrored).
+- Mini Program screens, 2026-12-25, the same simulator (no device): the example's bar with a PlusButton, N = 0 to 8 tabs
+  in `default`, `flatDesign` and `liquidGlass`, and the card of the folded tabs (N = 3, 5, 7; two rows each), set
+  through the bar's configuration by an automator script. Measured: PlusButton off centre at most 0.03 px and slot widths
+  equal for N = 0 and N = 2 to 8; with N = 1 it is 97.5 px off (84.5 px on Liquid Glass), the case of E1. `system` was
+  not selected. The screens are not yet in the image repository.
 
 Mirrored insets override an app's one-sided insets.
 
