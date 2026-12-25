@@ -435,6 +435,12 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     /// [EN] Tabs were emptied: the next tabs replace earlier ones too. [CN] Tab 曾被清空：下一组 Tab 同样视为替换。
     var cylTabsWereEmptied = false
 
+    /// [EN] Set by `viewWillAppear`: UIKit has built its bar by then, so first tabs arriving later replace its empty list.
+    ///      (`isViewLoaded` is no sign: `UITabBarController` loads its view in `init`.)
+    /// [CN] 由 `viewWillAppear` 设置：此时 UIKit 已建好 TabBar，之后到达的第一批 Tab 需要替换其空列表。
+    ///      （不能用 `isViewLoaded` 判断：`UITabBarController` 在 `init` 中就加载了视图。）
+    var cylHasBeenOnScreen = false
+
     /// [EN] `cylAddOneChildViewController` and the plus slot set up the tab items only, without `addChild`.
     /// [CN] `cylAddOneChildViewController` 与 PlusButton slot 只设置 Tab item，不调用 `addChild`。
     var cylSetsUpTabItemsOnly = false
@@ -501,6 +507,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
 
     open override func viewWillAppear(_ animated: Bool) {
         // [EN] The core's work is the keyed `.afterSuper` block `cyl.core.viewWillAppear` (CYLDeallocBlockExecutor), fired inside `super`. [CN] 核心的工作是带 key 的 `.afterSuper` block `cyl.core.viewWillAppear`（CYLDeallocBlockExecutor），在 `super` 内触发。
+        cylHasBeenOnScreen = true
         cylRegisterViewWillAppearCallback()
         super.viewWillAppear(animated)
     }

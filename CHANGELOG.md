@@ -14,8 +14,8 @@
 
 ### Fixed: a tab bar controller created empty lost its tabs / 创建时为空的 TabBarController 丢失 Tab
 
-- [EN] iOS: tabs assigned in the controller's own `viewDidLoad` after `init()` were cleared (the page stayed on screen with no bar), and `reloadTabBarItems(withAttributes:)` on a controller created empty and filled from code removed every tab; a reload made before the tabs were assigned left them without titles. The app's tabs and their titles are now kept. 1.101.2 has these faults. A reload whose attributes name a page ID, and controllers created from page IDs, work as before.
-- [CN] iOS：`init()` 之后在控制器自己的 `viewDidLoad` 中赋的 Tab 会被清空（页面仍在屏幕上但没有 TabBar）；对创建时为空、由代码填充的控制器调用 `reloadTabBarItems(withAttributes:)` 会移除全部 Tab；在赋 Tab 之前 reload 会使 Tab 没有标题。现在保留 App 的 Tab 及其标题。1.101.2 有这些问题。属性中带页面 ID 的 reload，以及由页面 ID 创建的控制器，行为不变。
+- [EN] iOS: tabs assigned in the controller's own `viewDidLoad` after `init()` were cleared (the page stayed on screen with no bar), and `reloadTabBarItems(withAttributes:)` on a controller created empty and filled from code removed every tab; a reload made before the tabs were assigned left them without titles. The app's tabs and their titles are now kept. A controller shown empty that gets its first tabs later (assigned or from a reload) now shows them; before, the bar stayed without tabs. 1.101.2 has these faults (seen on iOS 26.5). A reload whose attributes name a page ID, and controllers created from page IDs, work as before.
+- [CN] iOS：`init()` 之后在控制器自己的 `viewDidLoad` 中赋的 Tab 会被清空（页面仍在屏幕上但没有 TabBar）；对创建时为空、由代码填充的控制器调用 `reloadTabBarItems(withAttributes:)` 会移除全部 Tab；在赋 Tab 之前 reload 会使 Tab 没有标题。现在保留 App 的 Tab 及其标题。显示时为空、稍后才获得第一批 Tab（赋值或 reload）的控制器现在会显示它们；以前 TabBar 上没有任何 Tab。1.101.2 有这些问题（在 iOS 26.5 上出现）。属性中带页面 ID 的 reload，以及由页面 ID 创建的控制器，行为不变。
 
 ### Fixed: crash on a tap with a title wider than its tab and no icon / 无图标且标题比 Tab 宽时点击崩溃
 
