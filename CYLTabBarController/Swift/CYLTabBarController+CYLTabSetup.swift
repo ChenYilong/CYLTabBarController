@@ -488,7 +488,9 @@ extension CYLTabBarController {
             for object in bound {
                 (object as? NSObject)?.cylSetTabBarController(self)
             }
-            idx += 1
+            // [EN] The plus page on place 0 reads nothing and returns `0 &- 1`: wrap back to 0 instead of trapping.
+            // [CN] 位于第 0 位的 PlusButton 页面不读取属性、返回 `0 &- 1`：回绕到 0，而不是触发溢出崩溃。
+            idx &+= 1
         }
         cylFinishInstallingTabs(uiKitReplaces)
         return true

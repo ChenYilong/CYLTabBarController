@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: crash with the plus button's own page on the first place / PlusButton 页面位于第一个位置时崩溃
+
+- [EN] iOS, classic style: a plus button with its own page on place 0 (`+indexOfPlusButtonInTabBar` returns 0, or a bar with one tab and no index) ended the app while the tab bar controller was being made, or when the tabs were set again, with "arithmetic overflow". 1.101.2 has the same code. Each tab keeps its own title and image.
+- [CN] iOS 经典样式：有自己页面的 PlusButton 位于第 0 位（`+indexOfPlusButtonInTabBar` 返回 0，或只有一个 Tab 且未声明下标）时，创建 TabBarController 或重新设置 Tab 时以“算术溢出”崩溃。1.101.2 的代码相同。每个 Tab 保留自己的标题和图片。
+
 ### Fixed: a tab bar controller created empty lost its tabs / 创建时为空的 TabBarController 丢失 Tab
 
 - [EN] iOS: tabs assigned in the controller's own `viewDidLoad` after `init()` were cleared (the page stayed on screen with no bar), and `reloadTabBarItems(withAttributes:)` on a controller created empty and filled from code removed every tab; a reload made before the tabs were assigned left them without titles. Both now keep the app's tabs. A reload whose attributes name a page ID, and controllers created from page IDs, work as before.
