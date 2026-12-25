@@ -12,6 +12,8 @@
  *      `cylSetThemeIdentifier`、`cylSetHiddenIdentifiers`、`cylSetTabBarHidden`。
  */
 const { cylReadConfiguration } = require('./cyl_configuration');
+const { cylScrollSettings } = require('./cyl_scroll_mode');
+const { cylNextStop } = require('./cyl_next_stop');
 const { resolvePlusLayout, CYL_MINIPROGRAM_STYLE_ROW } = require('./cyl_plus_layout');
 const { cylBadgeAnimationClass } = require('./cyl_debug');
 const { cylBadgeBoxStyle, cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
@@ -21,7 +23,6 @@ const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } 
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
-const { cylScrollSettings } = require('./cyl_scroll_mode');
 const { CylTapRecovery, touchId } = require('../cyl-utils/cyl_tap_recovery');
 const { createOrderSession, DEFAULT_ORDER_KEY } = require('../cyl-utils/cyl_more_sheet_session');
 const { createWxOrderStorage } = require('../cyl-utils/cyl_order_storage');
@@ -2681,13 +2682,6 @@ Component({
     },
 
     /**
-     * [EN] CYLTabBarControllerSwipeToSwitchTab: selects the tab next to the selected one (step 1 = the next one,
-     *      -1 = the previous one), skipping the plus button, by emitting `select` like a tap; does nothing when the
-     *      key is off or at either end. Pages call it from a horizontal swipe (cyl_swipe_behavior.js).
-     * [CN] CYLTabBarControllerSwipeToSwitchTab：选中与当前 Tab 相邻的 Tab（1 为下一个，-1 为上一个），跳过 PlusButton，
-     *      像点击一样发出 `select`；该键关闭或已到两端时不做任何事。页面在水平滑动时调用（cyl_swipe_behavior.js）。
-     */
-    /**
      * [EN] cyl_switchToAdjacentTabWithStep: (issue #535): selects the next (1) or previous (-1) tab, the plus button
      *      included when it has a page, like a tap: a tab that needs login starts the login (`loginrequired`) and
      *      returns false; at either end it returns false (no wrapping). Swipe or not.
@@ -2696,38 +2690,34 @@ Component({
      */
     cylSwitchToAdjacentTab(step) {
       const model = this.cylModel;
-      if (!model) {
-        return false;
-      }
+      return Boolean(model) && this.cylStepToStop(model, step);
+    },
+
+    /**
+     * [EN] CYLTabBarControllerSwipeToSwitchTab: selects the stop next to the selected one (step 1 = the next one, -1 = the previous one) by
+     *      emitting `select` like a tap: a tab, or the plus button when it has a page; a plus button that is only a button is passed over. Does
+     *      nothing when the key is off or at either end. Pages call it from a horizontal swipe (cyl_swipe_behavior.js).
+     * [CN] CYLTabBarControllerSwipeToSwitchTab：像点击一样发出 `select`，选中与当前项相邻的一站（1 为下一个，-1 为上一个）：Tab，或带页面的 PlusButton；
+     *      只是按钮的 PlusButton 会被越过。该键关闭或已到两端时不做任何事。页面在水平滑动时调用（cyl_swipe_behavior.js）。
+     */
+    cylSelectAdjacent(step) {
+      const model = this.cylModel;
+      return Boolean(model?.swipeToSwitchTab) && this.cylStepToStop(model, step);
+    },
+
+    /** [EN] Taps the next stop in the direction of `step`; true when it is selected afterwards. [CN] 点击 `step` 方向上的下一站；之后它处于选中状态时返回 true。 */
+    cylStepToStop(model, step) {
       const plus = model.plusButton;
-      // [EN] The tabs in the order the bar shows: the folded ones follow the last shown tab, "More" is no stop. [CN] 按 TabBar 显示的顺序排列的 Tab：折叠的紧跟最后一个显示的 Tab，「More」不是一站。
-      const keys = cylTabOrder(model).filter((candidate) => !plus || candidate !== plus.key || plus.hasPage);
       const current = this.cylSelectedKey || (model.items[0] ? model.items[0].key : '');
-      const index = keys.indexOf(current);
-      const next = keys[index + (step > 0 ? 1 : -1)];
-      if (index < 0 || !next) {
+      const next = cylNextStop(cylTabOrder(model), current, step, (key) => !plus || key !== plus.key || plus.hasPage);
+      if (next === null) {
         return false;
       }
       const item = plus && next === plus.key ? plus : model.items.find((candidate) => candidate.key === next);
       const needsLogin = item && model.loginRequiredIdentifiers.includes(item.identifier) && !this.data.loggedIn;
       this.cylOnTap({ currentTarget: { dataset: { key: next } } });
-      // [EN] True only when the tab is selected now: a tap that only closes a card, or comes while a choice settles, selects nothing. [CN] 仅当该 Tab 现已选中时为 true：只关闭卡片的点击，或在选择尚未结束时的点击，都不选中任何项。
+      // [EN] True only when it is selected now: a tap that only closes a card, or comes while a choice settles, selects nothing. [CN] 仅当现已选中时为 true：只关闭卡片的点击，或在选择尚未结束时的点击，都不选中任何项。
       return !needsLogin && this.cylSelectedKey === next;
-    },
-
-    cylSelectAdjacent(step) {
-      const model = this.cylModel;
-      if (!model?.swipeToSwitchTab) {
-        return false;
-      }
-      const current = this.cylSelectedKey || (model.items[0] ? model.items[0].key : '');
-      const index = model.items.findIndex((item) => item.key === current);
-      const next = model.items[index + (step > 0 ? 1 : -1)];
-      if (index < 0 || !next) {
-        return false;
-      }
-      this.cylOnTap({ currentTarget: { dataset: { key: next.key } } });
-      return this.cylSelectedKey === next.key;
     },
 
     /**
