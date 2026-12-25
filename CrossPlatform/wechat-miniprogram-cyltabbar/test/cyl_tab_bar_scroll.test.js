@@ -155,12 +155,10 @@ test('S1: the selected slot gets a new target on the first layout and when the s
   assert.equal(b.data.cylScrollTarget, second, 'the selected tab again is no change')
 })
 
-test('S1: the plus button with a page, and "More" for a folded tab, are slots the row goes to', () => {
+test('S1: the plus button with a page is a slot the row goes to', () => {
   const b = scrolling(4, {})
   tap(b, 'plus')
   assert.equal(b.data.cylScrollKey, 'plus')
-  const folded = scrolling(5, {}, { selectedIdentifier: 't4' })
-  assert.equal(folded.data.cylScrollKey, moreKey(folded))
 })
 
 test('S1: a new width, a new order, other tabs and another space place the row again; a hidden bar gets it when shown', () => {
@@ -208,6 +206,20 @@ test('S2: a badge, a theme and an opening card do not move the row', () => {
   assert.equal(b.data.cylScrollTarget, target)
 })
 
+test('S5: while a long press card is open the row is not moved; a selection made then places it after the card closed', () => {
+  const b = scrolling(8, null, undefined, { CYLTabBarControllerTabBarItemsAttributes: tabs(8, (i) => (i === 0 ? { longPressItems: [{ identifier: 'r', title: 'Row 1' }] } : {})) })
+  const target = b.data.cylScrollTarget
+  b.cylOpenPressCard('t0', b.cylDetail('t0'))
+  assert.equal(b.data.cylPressOpen, true)
+  b.cylSelect('t5')
+  assert.equal(b.cylSelectedKey, 't5')
+  assert.equal(b.data.cylPressOpen, true)
+  assert.equal(b.data.cylScrollTarget, target)
+  b.cylCloseMore()
+  assert.equal(b.data.cylScrollKey, 't5')
+  assert.notEqual(b.data.cylScrollTarget, target)
+})
+
 test('S3: the row scrolls natively, without bounce or bar', () => {
   assert.equal(scrollView.attrs.enhanced, '{{true}}')
   assert.equal(scrollView.attrs.bounces, '{{false}}')
@@ -250,30 +262,85 @@ test('S4: a row that starts to move under a held finger ends the long press; the
   assert.deepEqual(names(own).slice(-1), ['longpress'], 'the scroll of the bar\'s own target is no move of the user')
 })
 
-test('S5: while the sheet is open the row is not moved; a selection made then places it after the sheet closed', () => {
-  const b = scrolling(5, {})
-  const target = b.data.cylScrollTarget
-  tap(b, moreKey(b))
-  assert.equal(b.data.cylSheetOpen, true)
-  b.setData({ selectedIdentifier: 't1' })
-  assert.equal(b.data.cylScrollTarget, target)
-  b.cylFinishSheet('dismiss')
-  assert.equal(b.data.cylScrollKey, 't1')
-  assert.notEqual(b.data.cylScrollTarget, target)
+// [EN] No tab folds in the scrollable mode (F1): every slot is a tab or the plus button, the tabs in the app's order.
+// [CN] 可滚动模式下没有折叠的 Tab（F1）：每个槽位是一个 Tab 或 PlusButton，Tab 按 App 的顺序排列。
+const everyTab = (b, n, plus, what) => {
+  assert.equal(b.data.cylSlots.filter((slot) => slot.isMore).length, 0, what)
+  assert.deepEqual(b.data.cylSlots.filter((slot) => !slot.isPlusButton).map((slot) => slot.key), tabs(n).map((item) => item.CYLTabBarItemIdentifier), what)
+  assert.equal(b.data.cylSlots.length, plus ? n + 1 : n, what)
+}
+const symmetric = (on) => ({ CYLPlusButtonKeepsItemsSymmetric: on })
+
+test('F1: 3, 5 and 8 tabs, with and without a plus button, symmetry on and off: a scrollable bar shows every tab and no "More"', () => {
+  for (const n of [3, 5, 8]) {
+    for (const plus of [null, symmetric(true), symmetric(false)]) {
+      const what = `${n} tabs, ${JSON.stringify(plus)}`
+      everyTab(scrolling(n, plus), n, plus, what)
+    }
+  }
 })
 
-test('S5: a sheet that closes without a change does not scroll the row back', () => {
-  const b = scrolling(5, {})
-  const target = b.data.cylScrollTarget
-  tap(b, moreKey(b))
-  b.cylFinishSheet('dismiss')
-  assert.equal(b.data.cylScrollTarget, target)
-  assert.equal(moreSlot(b).selected, false)
+test('F1: the plus button stays at its own index in the scrollable mode', () => {
+  for (const index of [0, 1, 4]) {
+    const b = scrolling(5, { CYLPlusButtonIndexInTabBar: index })
+    assert.equal(b.data.cylSlots.findIndex((slot) => slot.isPlusButton), index)
+  }
 })
 
-test('F1 (open): a scrollable bar with an odd number of tabs still folds into "More"', () => {
-  assert.ok(moreSlot(scrolling(5, {})))
-  assert.equal(scrolling(5, {}).data.cylSlots.length, bar(5, {}).data.cylSlots.length)
+test('F1: hidden tabs before the plus button do not push it from its own index', () => {
+  const b = scrolling(5, { CYLPlusButtonIndexInTabBar: 4 }, { hiddenIdentifiers: ['t0'] })
+  assert.deepEqual(b.data.cylSlots.map((slot) => slot.key), ['t1', 't2', 't3', 'plus', 't4'])
+})
+
+test('F1: a change of the mode folds and unfolds, both ways', () => {
+  const b = bar(5, {})
+  const fixed = b.data.cylSlots.map((slot) => slot.key)
+  assert.ok(moreSlot(b))
+  b.setData({ scrollMode: 'scrollable' })
+  everyTab(b, 5, {}, 'fixed to scrollable')
+  b.setData({ scrollMode: 'fixed' })
+  assert.deepEqual(b.data.cylSlots.map((slot) => slot.key), fixed)
+  const other = scrolling(5, {})
+  everyTab(other, 5, {}, 'scrollable from the start')
+  other.setData({ scrollMode: 'fixed' })
+  assert.deepEqual(other.data.cylSlots.map((slot) => slot.key), fixed)
+})
+
+test('F1: a saved order is not applied while no tab folds (symmetry off, the scrollable mode), stays stored and comes back', () => {
+  const items = tabs(5, (i) => ({ CYLTabBarItemIdentifier: `t${i}` }))
+  const config = (more) => ({ ...configuration(5, {}), CYLTabBarControllerTabBarItemsAttributes: items, ...more })
+  const keys = (b) => b.data.cylSlots.map((slot) => slot.item?.title ?? 'plus')
+  for (const [what, off, on] of [['symmetry off', { configuration: config({ CYLTabBarControllerPlusButton: { CYLPlusButtonKeepsItemsSymmetric: false } }) }, { configuration: config() }],
+    ['scrollable', { scrollMode: 'scrollable' }, { scrollMode: 'fixed' }]]) {
+    const b = cylMount(cylLoad(), config(), undefined)
+    const app = keys(b)
+    tap(b, moreKey(b))
+    b.cylOnSheetReorder({ detail: { from: 4, to: 1 } })
+    b.cylOnSheetClose({ detail: { route: 'done' } })
+    const user = keys(b)
+    const stored = JSON.stringify(wx.cylTestStorage.stored)
+    assert.notDeepEqual(user, app, what)
+    b.setData(off)
+    assert.deepEqual(b.data.cylSlots.filter((slot) => !slot.isPlusButton).map((slot) => slot.item.title), items.map((item) => item.CYLTabBarItemTitle), what)
+    assert.equal(JSON.stringify(wx.cylTestStorage.stored), stored, what)
+    b.setData(on)
+    assert.deepEqual(keys(b), user, what)
+  }
+})
+
+test('F1: no folded tab for the card or the More sheet: neither opens, and an open sheet closes when the bar turns scrollable', () => {
+  const b = scrolling(5, {})
+  b.cylToggleMore()
+  assert.ok(!b.data.cylMoreOpen && !b.data.cylSheetOpen)
+  tap(b, 't4')
+  assert.equal(b.cylSelectedKey, 't4')
+  assert.ok(!b.data.cylMoreOpen && !b.data.cylSheetOpen)
+  const open = bar(5, {})
+  tap(open, moreKey(open))
+  assert.equal(open.data.cylSheetOpen, true)
+  open.setData({ scrollMode: 'scrollable' })
+  assert.ok(!open.data.cylSheetOpen)
+  assert.equal(open.cylOrdering().isOpen(), false)
 })
 
 test('S1: a bar that follows a tap on another bar places its own row', () => {
@@ -296,14 +363,6 @@ test('M3: the scroll area reaches into the safe area, so a plus button that ends
   assert.equal(declarations(CSS, '.cyl-style-liquidGlass .cyl-scroll').height, 'calc(62px + var(--cyl-headroom, 32px) + max(8px, calc(env(safe-area-inset-bottom) - 13px)))')
 })
 
-test('S1: from one folded tab to another the row is placed again, though "More" stays the selected slot', () => {
-  const b = scrolling(5, {}, { selectedIdentifier: 't3' }, { CYLTabBarControllerSwipeToSwitchTab: true })
-  const target = b.data.cylScrollTarget
-  assert.equal(b.cylSelectAdjacent(1), true)
-  assert.equal(b.cylSelectedKey, 't4')
-  assert.equal(b.data.cylScrollKey, moreKey(b))
-  assert.notEqual(b.data.cylScrollTarget, target)
-})
 
 test('S1, W5: a wider plus button places the row again', () => {
   const size = (width) => ({ CYLPlusButtonSize: { width, height: 56 } })

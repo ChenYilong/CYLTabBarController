@@ -91,8 +91,6 @@ const CYL_SCROLL_HEADROOM = 32;
 const CYL_SCROLL_REST_MS = 100;
 const CYL_SCROLL_OWN_MS = 200;
 const CYL_SCROLL_PENDING_MS = 1000;
-// [EN] Rule F1 (no "More" in the scrollable mode) is open: until it is decided, a scrollable bar folds as a fixed one does. [CN] 规则 F1（可滚动模式下没有「More」）尚未决定：在此之前，可滚动的 TabBar 与固定模式一样折叠。
-const CYL_SCROLLABLE_FOLDS = true;
 
 /** [EN] The hidden title lines that size a scrollable slot: both titles, each in its font. [CN] 决定可滚动槽位宽度的隐藏标题行：两种标题，各用其字体。 */
 function cylSizerLines(normal, normalStyle, selected, selectedStyle) {
@@ -347,9 +345,10 @@ function cylHiddenIdentifiers(value) {
  */
 function cylHideItems(model, hidden) {
   if (model.plusButton) {
-    const hiddenBefore = model.items.slice(0, model.plusButton.index).filter((item) => hidden.includes(item.identifier)).length;
+    const hiddenBefore = (index) => model.items.slice(0, index).filter((item) => hidden.includes(item.identifier)).length;
+    const { index, ownIndex } = model.plusButton;
     model.plusButton = hidden.includes(model.plusButton.identifier)
-      ? null : { ...model.plusButton, index: model.plusButton.index - hiddenBefore };
+      ? null : { ...model.plusButton, index: index - hiddenBefore(index), ownIndex: ownIndex - hiddenBefore(ownIndex) };
   }
   model.items = model.items.filter((item) => !hidden.includes(item.identifier));
 }
@@ -364,12 +363,17 @@ function cylHideItems(model, hidden) {
  *      来自显示 Tab 的布局（cyl_plus_layout.js），不再取自自定义索引，凑不成对的 Tab 折叠进「More」。`model.items` 此处按 App 的顺序保留所有 Tab（保存的顺序随后由 `cylApplyOrder` 应用）；
  *      其中 `model.visibleCount` 个被绘制，其余折叠，`model.more`（{key}）是「More」槽位，位于 TabBar 最后。为 false 或没有 PlusButton 时不折叠，
  *      PlusButton 的索引与上一个版本相同（读取器的结果，经过 `cylHideItems`）。
+ * [EN] In the scrollable mode (rule F1 of docs/Tab-Bar-Scroll.md) every tab is in the row: no "More", no symmetric layout, and the plus button stays at its own index.
+ * [CN] 可滚动模式下（docs/Tab-Bar-Scroll.md 规则 F1）所有 Tab 都在行内：没有「More」，不使用对称布局，PlusButton 保持自己的索引。
  */
 function cylFoldItems(model, scrollable = false) {
   model.visibleCount = model.items.length;
   model.more = null;
   const plus = model.plusButton;
-  if (!plus?.keepsItemsSymmetric || (scrollable && !CYL_SCROLLABLE_FOLDS)) {
+  if (scrollable && plus) {
+    plus.index = plus.ownIndex;
+  }
+  if (scrollable || !plus?.keepsItemsSymmetric) {
     return;
   }
   const result = resolvePlusLayout(model.items.length, CYL_MINIPROGRAM_STYLE_ROW, plus.hasPage, undefined, true);
@@ -2843,9 +2847,8 @@ Component({
       if (!selected) {
         return {};
       }
-      // [EN] "More" has one key for every folded tab: the tab itself counts there. An image that arrives, and the plus button's size, change widths.
-      // [CN] 「More」对所有折叠 Tab 只有一个 key：那里以 Tab 本身为准。图片到达与 PlusButton 的尺寸都会改变宽度。
-      const signature = JSON.stringify([selected.key, selected.isMore ? this.cylSelectedKey : '', slots.map((slot) => [slot.key, slot.sizer, slot.buttonStyle,
+      // [EN] An image that arrives, and the plus button's size, change widths. [CN] 图片到达与 PlusButton 的尺寸都会改变宽度。
+      const signature = JSON.stringify([selected.key, slots.map((slot) => [slot.key, slot.sizer, slot.buttonStyle,
         Boolean(slot.image), Boolean(slot.item?.image || slot.item?.animationPath), slot.item?.imageSize, slot.item?.animationSize]),
         read('cylScrollStyle'), read('cylStyleType'), this.cylWindowWidth]);
       if (signature === this.cylScrollSignature) {
