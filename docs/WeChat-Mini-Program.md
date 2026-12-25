@@ -25,6 +25,8 @@
 | [方案](#cn方案) | [Plan](#enplan) |
 | [运行与使用](#cn运行与使用) | [Run and use](#enrun-and-use) |
 | [cyl-tab-bar-controller-miniprogram API](#cncyl-tab-bar-controller-miniprogram-api) | [cyl-tab-bar-controller-miniprogram API](#encyl-tab-bar-controller-miniprogram-api) |
+| [可滚动的 Tab](#cn可滚动的-tab) | [Scrolling tabs](#enscrolling-tabs) |
+| [滑动切换 Tab](#cn滑动切换-tab) | [Swiping between tabs](#enswiping-between-tabs) |
 | [cyl-tab-bar-item 与 CYLFlatDesignTabBarItem](#cncyl-tab-bar-item-与-cylflatdesigntabbaritem) | [cyl-tab-bar-item and CYLFlatDesignTabBarItem](#encyl-tab-bar-item-and-cylflatdesigntabbaritem) |
 | [动画方案评估](#cn动画方案评估) | [Animation approach evaluation](#enanimation-approach-evaluation) |
 | [Example 截图](#cnexample-截图) | [Example screenshots](#enexample-screenshots) |
@@ -126,6 +128,7 @@
 | `imageBasePath` | 属性 / property | ✅ 测试 / test |
 | `animationBasePath` | 属性 / property | ✅ `/shared/lottie`（01） |
 | `selectedIdentifier` | 属性 / property | ✅ 02、06 |
+| `scrollMode`、`itemSpaceInScrollMode` | 属性 / property | 已实现，Node 测试，并在微信开发者工具模拟器中运行，未在真机上验证；见下文「可滚动的 Tab」/ implemented, covered by Node tests and run in the WeChat DevTools simulator, unverified on a device; see "Scrolling tabs" below |
 | `loggedIn` | 属性 / property | ✅ 10 |
 | `appVersion` | 属性 / property | ✅ 测试 / test |
 | `select` | 事件 / event | ✅ 02（route `pages/web/index`） |
@@ -186,6 +189,73 @@
 | `cyl-animated-item` `restartToken` | 属性 / property | ✅ 测试 / test `cyl_animated_item_player.test.js`（值变大时从头重播；创建时的值与更小的值不算 / a larger value plays again from the start; the value at creation and a lower one do not） |
 | `cyl-animated-item` `playAnimation`、`restartAnimation`、`stopAnimation`、`cylAnimatedItemPlayer()`（`play()`、`stopAtProgress(p)`） | 方法 / methods | ✅ 测试 / test `cyl_animated_item_player.test.js`（`play()` 从进度 0 播放；`stopAtProgress(p)` 暂停并定位到 0…1 / `play()` from progress 0; `stopAtProgress(p)` pauses and seeks to 0…1） |
 | 依赖 / dependency | 动画包可选 / animation packages optional | ✅ `cyl-tab-bar-controller-miniprogram` 不依赖动画库；示例只安装所选的一个 / depends on no animation library; the example installs the chosen one only（21–24） |
+
+## [CN]可滚动的 Tab
+## [EN]Scrolling tabs
+
+| 中文 | English |
+|:---|:---|
+| `scroll-mode="scrollable"`（键 `CYLTabBarControllerScrollMode`）让放不下的 Tab 横向滚动；`item-space-in-scroll-mode`（键 `CYLTabBarControllerItemSpaceInScrollMode`，默认 24 px）是两个 Item 内容之间的间距。各平台的规则见 [Tab-Bar-Scroll](Tab-Bar-Scroll.md)，取值见[包的 README](../CrossPlatform/wechat-miniprogram-cyltabbar/README.md)。示例页：我的 →「滚动 Tab」（`pages/tab-scroll`）。 | `scroll-mode="scrollable"` (key `CYLTabBarControllerScrollMode`) lets tabs that do not fit scroll sideways; `item-space-in-scroll-mode` (key `CYLTabBarControllerItemSpaceInScrollMode`, 24 px by default) is the space between two items' contents. The rules for every platform are in [Tab-Bar-Scroll](Tab-Bar-Scroll.md), the values in the [package README](../CrossPlatform/wechat-miniprogram-cyltabbar/README.md). Example page: Me, "Scrolling tabs" (`pages/tab-scroll`). |
+| 与其他平台的差异：选中项移到中间时没有动画；仅支持 WebView 渲染器（不支持 Skyline）；`tabBar.list` 最多 5 个页面，所以八个 Tab 的 TabBar 是页面内的组件。自定义 TabBar 不继承页面的方向，因此从右到左页面上 App 要在 TabBar 上设置 `direction: rtl`，并把 `-step` 传给 `cylSelectAdjacent`（示例即如此）。 | Differences from the other platforms: the selected item is put towards the middle without animation; WebView renderer only (not Skyline); `tabBar.list` holds at most 5 pages, so a bar of eight tabs is a component inside a page. A custom tab bar does not take the page's direction, so on a right-to-left page the app sets `direction: rtl` on the bar and passes `-step` to `cylSelectAdjacent`, as the example does. |
+
+## [CN]滑动切换 Tab
+## [EN]Swiping between tabs
+
+| 中文 | English |
+|:---|:---|
+| 打开 `CYLTabBarControllerSwipeToSwitchTab`（默认关闭）后，在页面上水平滑动会切换 Tab。需要接好三部分：页面上的 behavior、页面 WXML 根节点上的两个处理函数、自定义 TabBar 里的 `cyl_swipe`。 | With `CYLTabBarControllerSwipeToSwitchTab` on (off by default), a sideways swipe on a page switches the tab. Wire three parts: the behavior on the page, its two handlers on the root view in the page's WXML, and `cyl_swipe` in the custom tab bar. |
+| 滑动须超过 60 px 且明显水平。顺序为 TabBar 上的顺序；带页面的 PlusButton 是一站，只是按钮的 PlusButton 被越过；需要登录的 Tab 触发 `loginrequired`，页面不动；两端不循环。事件与点击相同。 | A swipe is more than 60 px long and clearly sideways. It follows the order in the bar; a plus button with a page is a stop, one that is only a button is passed over; a tab that needs login raises `loginrequired` and the page stays; the ends do not wrap. The events are those of a tap. |
+| 自定义 TabBar 不继承页面的方向：从右到左页面上，App 在 TabBar 上设置 `direction: rtl` 使其镜像（见下方 WXML），`cyl_swipe` 要自己传 `-step`。 | A custom tab bar does not take the page's direction: on a right-to-left page the app sets `direction: rtl` on the bar itself, which mirrors it (see the WXML below), and `cyl_swipe` passes `-step`. |
+| **限制：**页面无法知道手指下的视图是否能横向滚动。横向滚动的部分（列表、轮播，或页面内的 TabBar）要么不放在绑定了处理函数的视图里，要么用带 `catchtouchstart` 与 `catchtouchend` 的视图包住，使触摸到此为止。 | **Limit:** a page cannot see whether the view under the finger scrolls sideways. Keep a part that does (a list, a carousel, a tab bar inside the page) outside the view that has the handlers, or wrap it in a view with `catchtouchstart` and `catchtouchend`, which stops the touch there. |
+
+```js
+// pages/home/index.js
+const cylSwipe = require('cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_swipe_behavior');
+
+Page({
+  behaviors: [cylSwipe],
+  // [EN] Every tab page has its own bar: tell it which page is shown. [CN] 每个 Tab 页面有自己的 TabBar：告诉它当前页面。
+  onShow() {
+    this.getTabBar()?.selectComponent('#cyl-tab-bar')?.cylSelectPage('home');
+  },
+  // [EN] Keeps the sideways row's touches from the page's swipe. [CN] 使横向列表的触摸不传给页面滑动。
+  onRowTouch() {},
+});
+```
+
+```xml
+<!-- pages/home/index.wxml -->
+<view style="min-height: 100vh; box-sizing: border-box;" bindtouchstart="cylOnSwipeStart" bindtouchend="cylOnSwipeEnd">
+  <view catchtouchstart="onRowTouch" catchtouchend="onRowTouch">
+    <scroll-view scroll-x style="white-space: nowrap;">…</scroll-view>
+  </view>
+  …
+</view>
+```
+
+```js
+// custom-tab-bar/index.js
+Component({
+  // [EN] Set true on a right-to-left page. [CN] 从右到左页面上设为 true。
+  data: { rtl: false, configuration: { CYLTabBarControllerSwipeToSwitchTab: true /* , your tabs, each with a CYLTabBarItemPageIdentifier */ } },
+  methods: {
+    onSelect(event) {
+      wx.switchTab({ url: `/pages/${event.detail.pageIdentifier}/index` });
+    },
+    cyl_swipe(step) {
+      const tabBar = this.selectComponent('#cyl-tab-bar');
+      return tabBar ? tabBar.cylSelectAdjacent(this.data.rtl ? -step : step) : false;
+    },
+  },
+});
+```
+
+```xml
+<!-- custom-tab-bar/index.wxml -->
+<view style="{{rtl ? 'direction: rtl;' : ''}}">
+  <cyl-tab-bar id="cyl-tab-bar" configuration="{{configuration}}" bind:select="onSelect" />
+</view>
+```
 
 ## [CN]cyl-tab-bar-item 与 CYLFlatDesignTabBarItem
 ## [EN]cyl-tab-bar-item and CYLFlatDesignTabBarItem

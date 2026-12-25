@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### New: Mini Program tabs that scroll sideways, swiping onto the PlusButton page / 小程序 Tab 横向滚动，可滑动切换到 PlusButton 页面
+
+- **[EN]** `cyl-tab-bar` has `scroll-mode` and `item-space-in-scroll-mode` (keys `CYLTabBarControllerScrollMode`, default `fixed`, and `CYLTabBarControllerItemSpaceInScrollMode`, default 24 px); see docs/Tab-Bar-Scroll.md. A fixed bar is as before. **Behaviour change:** `cylSelectAdjacent`, which the page swipes call, now stops at a PlusButton that has a page and leaves it again; a PlusButton without a page is still passed over. WebView renderer only; run in the WeChat DevTools simulator, not on a phone.
+- **[CN]** `cyl-tab-bar` 新增 `scroll-mode` 与 `item-space-in-scroll-mode`（键 `CYLTabBarControllerScrollMode`，默认 `fixed`；`CYLTabBarControllerItemSpaceInScrollMode`，默认 24 px），见 docs/Tab-Bar-Scroll.md。固定模式的 TabBar 与以前相同。**行为变化：**整页滑动调用的 `cylSelectAdjacent` 现在会停在带页面的 PlusButton 上并能从它滑走；没有页面的 PlusButton 仍被越过。仅支持 WebView 渲染器；在微信开发者工具模拟器中运行过，未在真机上运行。
+
 ### Fixed: Android shows a selected PlusButton's selected image on Liquid Glass too / Android 液态玻璃下选中的 PlusButton 也显示选中图片
 
 - **[EN]** All platforms except iOS Liquid Glass show the selected image of a selected PlusButton. **Visible change on Android, also with `keepsTabBarItemsSymmetric` false:** on Liquid Glass a plus button with a page now changes to its selected image; a selected title without a color of its own takes the selected tab title color or the tint (a configured normal title color no longer stays, except on a background image); an aligned title keeps its own selected color; removing the selected image of a selected button shows the normal one again. No API change.
