@@ -1003,7 +1003,9 @@ final class CYLReplacedTabsTests: XCTestCase {
     func testNewPagesWithAPlusButtonPageAreOnTheBar() {
         CYLReplacedTabsPagePlusButton.register()
         eachStyle { style in
-            for count in [1, 2, 4] {
+            // [EN] Liquid Glass puts the slot in the middle whatever the index: with one tab, on place 0, selected at launch.
+            // [CN] 液态玻璃不论下标都把 slot 放在中间：只有一个 Tab 时位于第 0 位，启动时即选中。
+            for count in [1, 2, 4] where count > 1 || style == "classic" {
                 let name = "\(style), \(count)"
                 let controller = shownController(count)
                 let items = controller.tabBar.items?.count ?? 0
@@ -1053,7 +1055,11 @@ final class CYLReplacedTabsTests: XCTestCase {
     /// [CN] 经典样式：UIKit 可能保留 Tab 按钮但重建其中的视图。新 Tab 之后角标回到按钮上（模拟：把角标视图从按钮上移除）。
     func testABadgeReturnsWhenItsViewLeftTheKeptButton() throws {
         CYLUtils.liquidGlassActiveOverride = false
-        let controller = shownController(3)
+        let star = try XCTUnwrap(UIImage(systemName: "star"))
+        let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: (0..<3).map {
+            [CYLTabBarItemTitle: "T\($0)", CYLTabBarItemImage: star]
+        })
+        show(controller)
         let tabs = controller.viewControllers ?? []
         let page = try XCTUnwrap(tabs.dropFirst().first)
         page.cyl_showBadgeValue("5", animationType: .none)
@@ -1064,6 +1070,29 @@ final class CYLReplacedTabsTests: XCTestCase {
         spin(controller)
         XCTAssertEqual(page.cyl_badge?.text, "5")
         XCTAssertNotNil(page.cyl_badge?.superview, "the badge is not on the bar")
+    }
+
+    /// [EN] A controller shown empty gets its first tabs later: they are on the bar and the first page is on screen.
+    /// [CN] 显示时为空的控制器稍后才获得第一批 Tab：TabBar 上有这些 Tab，第一个页面显示在屏幕上。
+    func testFirstTabsArrivingOnScreenAreOnTheBar() {
+        eachStyle { style in
+            for (count, plus) in [(3, false), (8, false), (3, true)] {
+                let name = "\(style), \(count), plus \(plus)"
+                CYLPlusButton.remove()
+                if plus {
+                    CYLReplacedTabsPlusButton.register()
+                }
+                let controller = CYLTabBarController()
+                show(controller)
+                controller.tabBarItemsAttributes = attributes(count)
+                let first = pages(count)
+                controller.viewControllers = first
+                spin(controller)
+                XCTAssertEqual(controller.tabBar.items?.count, plus ? count + 1 : min(count, 5), name)
+                XCTAssertTrue(controller.selectedViewController === first[0], name)
+                XCTAssertNotNil(first[0].viewIfLoaded?.window, name)
+            }
+        }
     }
 
     func testMoreThanFiveTabsAfterNilAreOnTheBar() {
@@ -1178,11 +1207,7 @@ final class CYLReplacedTabsTests: XCTestCase {
                 controller.reloadTabBarItems(withAttributes: identifiers.map(pageTab))
                 spin(controller)
                 XCTAssertEqual(controller.viewControllers, made, name)
-                // [EN] Never filled, the bar of such a controller stays without items, also before this change.
-                // [CN] 从未填充过的此类控制器，TabBar 上没有 item，改动前也是如此。
-                if filled {
-                    XCTAssertEqual(titles(controller), identifiers, name)
-                }
+                XCTAssertEqual(titles(controller), identifiers, name)
             }
         }
     }
