@@ -35,6 +35,21 @@ private final class CYLSwipeRecorder: NSObject, CYLTabBarControllerDelegate {
     }
 }
 
+/// [EN] The page swipe's pan as it ends, with the translation and velocity a test gives it (a test cannot touch the screen).
+/// [CN] 结束时的页面滑动手势，位移与速度由测试给定（测试无法触摸屏幕）。
+private final class CYLEndedSwipe: CYLTabBarSwipeGestureRecognizer {
+    var pan = CGPoint.zero
+
+    override var state: UIGestureRecognizer.State {
+        get { .ended }
+        set {}
+    }
+
+    override func translation(in _: UIView?) -> CGPoint { pan }
+
+    override func velocity(in _: UIView?) -> CGPoint { CGPoint(x: pan.x * 10, y: pan.y * 10) }
+}
+
 /**
  [EN] The page swipe (`cyl_swipeToSwitchTabEnabled`, docs/Tab-Interactions.md). The pages are looked up by name, so the
       tests hold with and without a placeholder slot for the plus button. The log says which styles ran.
@@ -102,8 +117,60 @@ final class CYLTabBarSwipeTests: XCTestCase {
         return (controller, pages)
     }
 
+    /// [EN] Ends a pan of `translation` across the page, as the finger lifting does. [CN] 结束一次横向位移为 `translation` 的页面拖动。
+    private func pan(_ controller: CYLTabBarController, _ translation: CGPoint) throws {
+        controller.cyl_swipeToSwitchTabEnabled = true
+        let handler = try XCTUnwrap(controller.cylInteraction.interactionHandler)
+        let swipe = CYLEndedSwipe(target: nil, action: nil)
+        swipe.pan = translation
+        handler.cylSwipeDidUpdate(swipe)
+        settle(controller)
+    }
+
+    private func panLeft(_ controller: CYLTabBarController) throws {
+        try pan(controller, CGPoint(x: -120, y: 4))
+    }
+
+    private func panRight(_ controller: CYLTabBarController) throws {
+        try pan(controller, CGPoint(x: 120, y: 4))
+    }
+
     private func selectedName(_ controller: CYLTabBarController, _ pages: [String: UIViewController]) -> String {
         pages.first { $0.value === controller.selectedViewController }?.key ?? "?"
+    }
+
+    /// [EN] A left pan is the next tab in a left-to-right layout and the previous one in a right-to-left layout, and the
+    ///      new page slides in from that side.
+    /// [CN] 从左到右布局下左滑是下一个 Tab，从右到左布局下是上一个；新页面从对应一侧滑入。
+    func testAPanIsMirroredInARightToLeftLayout() throws {
+        for style in styles {
+            for isRightToLeft in [false, true] {
+                let (controller, pages) = makeController(style, ["A", "B", "C"])
+                controller.view.semanticContentAttribute = isRightToLeft ? .forceRightToLeft : .forceLeftToRight
+                controller.view.layoutIfNeeded()
+                let message = "style \(style.rawValue), right to left \(isRightToLeft)"
+                XCTAssertEqual(controller.view.effectiveUserInterfaceLayoutDirection == .rightToLeft, isRightToLeft, message)
+
+                controller.selectedIndex = 1
+                settle(controller)
+                try panLeft(controller)
+                XCTAssertEqual(selectedName(controller, pages), isRightToLeft ? "A" : "C", message)
+
+                controller.selectedIndex = 1
+                settle(controller)
+                try panRight(controller)
+                XCTAssertEqual(selectedName(controller, pages), isRightToLeft ? "C" : "A", message)
+
+                // [EN] The old page, a snapshot, leaves to the side away from the new one. [CN] 旧页面（快照）朝新页面的反方向离开。
+                controller.selectedIndex = 1
+                settle(controller)
+                XCTAssertTrue(controller.cyl_switchToAdjacentTab(withStep: 1, animated: true), message)
+                let leaving = try XCTUnwrap(controller.view.subviews.first { $0.transform.tx != 0 }, message)
+                XCTAssertEqual(leaving.transform.tx > 0, isRightToLeft, message)
+                settle(controller)
+                NSLog("swipe test: %@ ran", message)
+            }
+        }
     }
 
     /// [EN] A swipe sends what a tap on the tab sends, each once; a swipe that stops or is refused sends nothing.

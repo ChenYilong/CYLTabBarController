@@ -29,7 +29,7 @@ final class CYLTabButtonLongPressGestureRecognizer: UILongPressGestureRecognizer
  * [EN] The pan of `cyl_swipeToSwitchTabEnabled`. [CN] `cyl_swipeToSwitchTabEnabled` 的拖动手势。
  */
 @objc(CYLTabBarSwipeGestureRecognizer)
-final class CYLTabBarSwipeGestureRecognizer: UIPanGestureRecognizer {
+class CYLTabBarSwipeGestureRecognizer: UIPanGestureRecognizer {
     // [EN] A class of its own so the pan can be found among a view's recognizers (`as?`); it adds no behavior.
     // [CN] 单独的类，使该拖动手势能在视图的手势识别器中被找到（`as?`）；不增加任何行为。
 }
@@ -914,7 +914,8 @@ extension CYLTabBarController {
         //      on this controller's view, below the tab bar, or below the subview of this view that holds it (Liquid Glass wraps it).
         // [CN] 与 `CYLTabBarSlideTransitionAnimator` 相同的滑动：旧页面（快照）滑出，新页面滑入。快照放在本控制器的 view 上、TabBar 下方，
         //      或包含 TabBar 的本 view 子视图下方（液态玻璃会包裹 TabBar）。
-        let width = view.bounds.width
+        // [EN] The next tab comes from the right, and from the left in a right-to-left layout. [CN] 下一个 Tab 从右侧进入；从右到左布局下从左侧进入。
+        let width = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -view.bounds.width : view.bounds.width
         snapshotView.frame = fromFrame
         var tabBarHost = cylTabBarView
         while let host = tabBarHost, host.superview !== view {
@@ -1116,8 +1117,10 @@ final class CYLTabBarInteractionHandler: NSObject, UIGestureRecognizerDelegate {
         // [EN] A short fast flick counts too. [CN] 快速的短距离轻扫同样有效。
         let isSwipe = abs(translation.x) > 60 || abs(velocity.x) > 500
         guard isSwipe, abs(translation.x) >= abs(translation.y) else { return }
-        // [EN] Finger to the left: the next tab. [CN] 手指向左：下一个 Tab。
-        _ = tabBarController.cyl_switchToAdjacentTab(withStep: translation.x < 0 ? 1 : -1, animated: true)
+        // [EN] Finger to the left: the next tab; in a right-to-left layout, the previous one.
+        // [CN] 手指向左：下一个 Tab；从右到左布局下为上一个。
+        let isRightToLeft = tabBarController.view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        _ = tabBarController.cyl_switchToAdjacentTab(withStep: (translation.x < 0) != isRightToLeft ? 1 : -1, animated: true)
     }
 }
 

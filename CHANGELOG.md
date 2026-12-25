@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS swipe to switch tabs is mirrored in right-to-left / 修复：iOS 从右到左布局下左右滑动切换镜像
+
+- **[EN]** In a right-to-left layout a left swipe still went to the next tab and the page slid in from the right. A right swipe now goes to the next tab and the page slides in from the left, as the mirrored tab bar reads. Left-to-right is unchanged, and `cyl_switchToAdjacentTab(withStep:animated:)` still counts by index.
+- **[CN]** 从右到左布局下，左滑仍是下一个 Tab，页面从右侧滑入。现在右滑是下一个 Tab，页面从左侧滑入，与镜像后的 TabBar 一致。从左到右不变，`cyl_switchToAdjacentTab(withStep:animated:)` 仍按下标计数。
+
 ### Fixed: iOS a swipe reports the tab like a tap / 修复：iOS 左右滑动与点击一样上报 Tab
 
 - **[EN]** In FlatDesign a swipe (and `cyl_switchToAdjacentTab(withStep:animated:)`) switched the page without `tabBarController:didSelectControl:`, so no delegate call, tap animation, sound or haptic, and the plus button did not follow. Every style now sends `didSelectControl` and `tabBarController:didSelectViewController:` once per switch, also the second one, which no style sent before. A swipe that the login check stops or the delegate refuses sends nothing.
