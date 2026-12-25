@@ -1016,19 +1016,31 @@
 /// [CN] FIX：PlusButton 旁的长标题使其 slot 偏离中间。液态玻璃下 PlusButton 现在水平跟随它的 slot（它覆盖的 Tab 按钮），每个标题
 ///      都保持完整文字，App 之后设置的新标题也一样。
 - (void)testLongTitlesNextToThePlusButtonKeepItOnItsSlot {
+    [self cyl_checkLongTitlesNextToThePlusButtonKeepItOnItsSlotWithSymmetry:nil];
+}
+
+/// [EN] The previous release's layout: the same checks with `CYLPlusButtonKeepsItemsSymmetric` false.
+/// [CN] 以前版本的布局：`CYLPlusButtonKeepsItemsSymmetric` 为 false 时执行相同检查。
+- (void)testLongTitlesNextToThePlusButtonKeepItOnItsSlotWithSymmetryOff {
+    [self cyl_checkLongTitlesNextToThePlusButtonKeepItOnItsSlotWithSymmetry:@NO];
+}
+
+- (void)cyl_checkLongTitlesNextToThePlusButtonKeepItOnItsSlotWithSymmetry:(nullable NSNumber *)keepsItemsSymmetric {
     NSString *longTitle = @"Scene one: review";
     NSString *secondTitle = @"Scene two: search";
     NSMutableArray<NSDictionary *> *tabs = [NSMutableArray array];
     for (NSString *name in @[ longTitle, secondTitle, @"C", @"D" ]) {
         [tabs addObject:@{ CYLTabBarItemIdentifier : [NSUUID UUID].UUIDString, CYLTabBarItemTitle : name, CYLTabBarItemImage : [UIImage systemImageNamed:@"house"] }];
     }
+    NSMutableDictionary *plusButton = [@{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : [UIImage systemImageNamed:@"plus.circle"] } mutableCopy];
+    plusButton[CYLPlusButtonKeepsItemsSymmetric] = keepsItemsSymmetric;
     CYLTabBarController *tabBarController = [CYLTabBarController tabBarControllerWithConfiguration:@{
         CYLTabBarControllerContext : [NSUUID UUID].UUIDString,
         CYLTabBarControllerTabBarItemsAttributes : tabs,
         CYLTabBarControllerPageResolver : ^UIViewController *(NSString *pageIdentifier, NSDictionary *attributes) {
             return [[UIViewController alloc] init];
         },
-        CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : [UIImage systemImageNamed:@"plus.circle"] },
+        CYLTabBarControllerPlusButton : plusButton,
     }];
     UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 402, 874)];
     window.rootViewController = tabBarController;
@@ -1079,6 +1091,16 @@
 /// [CN] FIX：超出 platter 的长标题互相重叠。只有这时才截断标题，并且只截断最长的：短标题保持文字，Tab 按钮不再重叠，PlusButton 仍在
 ///      它的 slot 上，完整标题作为无障碍标签，App 之后设置的新标题会重新生效。
 - (void)testOnlyTitlesOverflowingThePlatterAreCut {
+    [self cyl_checkOnlyTitlesOverflowingThePlatterAreCutWithSymmetry:nil];
+}
+
+/// [EN] The previous release's layout: the same checks with `CYLPlusButtonKeepsItemsSymmetric` false.
+/// [CN] 以前版本的布局：`CYLPlusButtonKeepsItemsSymmetric` 为 false 时执行相同检查。
+- (void)testOnlyTitlesOverflowingThePlatterAreCutWithSymmetryOff {
+    [self cyl_checkOnlyTitlesOverflowingThePlatterAreCutWithSymmetry:@NO];
+}
+
+- (void)cyl_checkOnlyTitlesOverflowingThePlatterAreCutWithSymmetry:(nullable NSNumber *)keepsItemsSymmetric {
     if (![CYLConstants isLiquidGlassActive]) {
         return;
     }
@@ -1088,13 +1110,15 @@
     for (NSString *name in @[ longTitle, secondTitle, @"C", @"D" ]) {
         [tabs addObject:@{ CYLTabBarItemIdentifier : [NSUUID UUID].UUIDString, CYLTabBarItemTitle : name, CYLTabBarItemImage : [UIImage systemImageNamed:@"house"] }];
     }
+    NSMutableDictionary *plusButton = [@{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : [UIImage systemImageNamed:@"plus.circle"] } mutableCopy];
+    plusButton[CYLPlusButtonKeepsItemsSymmetric] = keepsItemsSymmetric;
     CYLTabBarController *tabBarController = [CYLTabBarController tabBarControllerWithConfiguration:@{
         CYLTabBarControllerContext : [NSUUID UUID].UUIDString,
         CYLTabBarControllerTabBarItemsAttributes : tabs,
         CYLTabBarControllerPageResolver : ^UIViewController *(NSString *pageIdentifier, NSDictionary *attributes) {
             return [[UIViewController alloc] init];
         },
-        CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : [UIImage systemImageNamed:@"plus.circle"] },
+        CYLTabBarControllerPlusButton : plusButton,
     }];
     UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 402, 874)];
     window.rootViewController = tabBarController;
