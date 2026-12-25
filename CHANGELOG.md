@@ -7,6 +7,11 @@
 - **[EN]** On the classic tab bar, when no tab had an icon and every title was narrower than 10 pt ("A", "B"), the tab buttons never counted as ready: the badges of the configuration and of `CYLTabBarHostView` (React Native, Flutter `badgeValues` and `badgeAttributes`) never appeared, the host view's tab cover images were not applied, and `performWhenTabBarItemsReady:` blocks never ran. One tab with an icon or a longer title was enough to avoid it.
 - **[CN]** 经典 TabBar 上，当所有 Tab 都没有图标且标题都窄于 10 pt（如 "A"、"B"）时，Tab 按钮一直不算就绪：配置与 `CYLTabBarHostView`（React Native、Flutter 的 `badgeValues`、`badgeAttributes`）的角标不出现，宿主视图的 Tab 覆盖图片不生效，`performWhenTabBarItemsReady:` 的 block 永远不执行。只要有一个 Tab 带图标或标题较长就不会出现。
 
+### Fixed: iOS FlatDesign, the slot under a disabled plus button still selected its page / 修复：iOS 扁平样式下被禁用的 PlusButton 下方占位按钮仍会选中它的页面
+
+- **[EN]** With a plus child view controller, a tap beside a disabled plus button, on the FlatDesign slot under it, still selected the plus page and reported the button through `tabBarController:didSelectControl:`: the check looked at the slot's item, which holds no view controller. It now does neither. Found by the unit test on iOS 26.5.
+- **[CN]** 有 PlusButton 子控制器时，点被禁用的 PlusButton 旁边（扁平样式中它下方的占位按钮）仍会选中 PlusButton 页面，并通过 `tabBarController:didSelectControl:` 上报该按钮：原检查看的是占位的 item，而它不持有任何控制器。现在两者都不会发生。由 iOS 26.5 上的单元测试发现。
+
 ### Added: iOS host view `selectedIndex = -2` shows the plus button's page / 新增：iOS 宿主视图 `selectedIndex = -2` 显示 PlusButton 页面
 
 - **[EN]** On `CYLTabBarHostView` for iOS, -2 selects the plus button's own page without calling `didSelectTab` or `didTapPlusButton`; the value read stays the earlier tab's index, and that index leaves the page again. It does nothing when the plus button has no page; set before the tab bar is built, the page shows once it is built. -1 changes nothing.
