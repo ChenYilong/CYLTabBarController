@@ -297,6 +297,10 @@
       "value": "扁平样式"
     },
     {
+      "name": "cyl_l10n_dd56ad1f11c0",
+      "value": "扁平样式 TabBar"
+    },
+    {
       "name": "cyl_l10n_5cfed317a99d",
       "value": "扁平设计样式"
     },
@@ -339,6 +343,10 @@
     {
       "name": "cyl_l10n_d3616a0a736b",
       "value": "隐藏"
+    },
+    {
+      "name": "cyl_l10n_32d232f2c42c",
+      "value": "隐藏 TabBar"
     },
     {
       "name": "cyl_l10n_8cf04a973413",
@@ -453,6 +461,10 @@
       "value": "消息"
     },
     {
+      "name": "cyl_l10n_1ba3131a1a2a",
+      "value": "滚动时缩小"
+    },
+    {
       "name": "cyl_l10n_2aee0be2678e",
       "value": "缺失"
     },
@@ -557,6 +569,10 @@
       "value": "页面：%@"
     },
     {
+      "name": "cyl_l10n_fae4d7a597d9",
+      "value": "页面延伸到 TabBar 下方"
+    },
+    {
       "name": "cyl_l10n_105b296a83f9",
       "value": "暂停"
     },
@@ -571,6 +587,10 @@
     {
       "name": "cyl_l10n_de3c731be563",
       "value": "播放"
+    },
+    {
+      "name": "cyl_l10n_dc0d2815e7bf",
+      "value": "加号按钮"
     },
     {
       "name": "cyl_l10n_41b77539cc64",
@@ -713,6 +733,10 @@
       "value": "旋转（持续）"
     },
     {
+      "name": "cyl_l10n_1642c816a950",
+      "value": "第 %@ 行"
+    },
+    {
       "name": "cyl_l10n_bd001817e373",
       "value": "SVGA Tab 图标（配置文件）"
     },
@@ -791,6 +815,10 @@
     {
       "name": "cyl_l10n_11a755d598c0",
       "value": "停止"
+    },
+    {
+      "name": "cyl_l10n_d060f83aa5e1",
+      "value": "样式：%@"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",

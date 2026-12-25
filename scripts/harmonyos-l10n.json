@@ -1,5 +1,12 @@
 {
   "en": {
+    "Row %@": "Row %@",
+    "FlatDesign bar": "FlatDesign bar",
+    "Plus button": "Plus button",
+    "Minimize on scroll": "Minimize on scroll",
+    "Style: %@": "Style: %@",
+    "Hide bar": "Hide bar",
+    "Pages under the bar": "Pages under the bar",
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Previous tab (cyl_selectPreviousTab, issue #535)",
     "Next tab (cyl_selectNextTab, issue #535)": "Next tab (cyl_selectNextTab, issue #535)",
     "Push to another CYLTabBarController (another PlusButton)": "Push to another CYLTabBarController (another PlusButton)",
@@ -278,6 +285,13 @@
     "onAnimationEnd calls": "onAnimationEnd calls"
   },
   "zh-Hans": {
+    "Row %@": "第 %@ 行",
+    "FlatDesign bar": "扁平样式 TabBar",
+    "Plus button": "加号按钮",
+    "Minimize on scroll": "滚动时缩小",
+    "Style: %@": "样式：%@",
+    "Hide bar": "隐藏 TabBar",
+    "Pages under the bar": "页面延伸到 TabBar 下方",
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
     "Next tab (cyl_selectNextTab, issue #535)": "下一个 Tab（cyl_selectNextTab，issue #535）",
     "Push to another CYLTabBarController (another PlusButton)": "Push 另一个 CYLTabBarController（另一个 PlusButton）",

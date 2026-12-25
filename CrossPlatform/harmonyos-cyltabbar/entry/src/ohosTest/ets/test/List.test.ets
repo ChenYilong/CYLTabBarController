@@ -20,6 +20,7 @@ import parityBatch3Test from './ParityBatch3.test';
 import parityBatch4Test from './ParityBatch4.test';
 import parityBatch5Test from './ParityBatch5.test';
 import cylTagListFirstMeasureTest from './CYLTagListFirstMeasure.test';
+import cylLiquidGlassLongPageTest from './CYLLiquidGlassLongPage.test';
 import cylKeyboardTabBarTest from './CYLKeyboardTabBar.test';
 import liquidGlassSwitchTest from './LiquidGlassSwitch.test';
 import cylScrollHidePagesTest from './CYLScrollHidePages.test';
@@ -48,6 +49,7 @@ export default function testsuite() {
   parityBatch4Test();
   parityBatch5Test();
   cylTagListFirstMeasureTest();
+  cylLiquidGlassLongPageTest();
   cylKeyboardTabBarTest();
   liquidGlassSwitchTest();
   cylScrollHidePagesTest();

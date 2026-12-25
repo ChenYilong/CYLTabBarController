@@ -20,12 +20,12 @@ function cylKeyboardRows(): string[] {
 
 /**
  * [EN] The page of CYLKeyboardTabBar.test (router `testability/pages/KeyboardTabBarFixture`): a search field at the bottom of the page, touching the tab
- *      bar, with a scrolling list above it. AppStorage keys: `cylTestKeyboardStyle` picks the bar (`classic`, `glass`, `flat`; under the last two the page
- *      reaches under the bar and keeps the reported inset free itself, so the field ends at the bar's top in all of them), `cylTestKeyboardFieldTop` puts
+ *      bar, with a scrolling list above it. AppStorage keys: `cylTestKeyboardStyle` picks the bar (`classic`, `glass`, `flat`; under the last two the
+ *      library keeps the bar's height free at the bottom of the page, and the reported inset is 0, so the field ends at the bar's top in all of them), `cylTestKeyboardFieldTop` puts
  *      the field at the top of the page, `cylTestKeyboardHidden` is `tabBarHidden`, `cylTestKeyboardShowsBar` and
  *      `cylTestKeyboardShowsField` (both true by default) take the whole controller and the field away, and `cylTestKeyboardSelected` gets the selected index.
  * [CN] CYLKeyboardTabBar.test 的页面（路由 `testability/pages/KeyboardTabBarFixture`）：搜索框位于页面底部、紧贴 TabBar，其上是可滚动列表。AppStorage 键：
- *      `cylTestKeyboardStyle` 选择 TabBar（`classic`、`glass`、`flat`；后两者页面延伸到 TabBar 下方，由页面自己留出报告的内边距，因此各样式下搜索框都止于 TabBar 顶部），
+ *      `cylTestKeyboardStyle` 选择 TabBar（`classic`、`glass`、`flat`；后两者由库在页面底部留出 TabBar 的高度，报告的内边距为 0，因此各样式下搜索框都止于 TabBar 顶部），
  *      `cylTestKeyboardFieldTop` 把搜索框放到页面顶部，`cylTestKeyboardHidden` 即 `tabBarHidden`，`cylTestKeyboardShowsBar` 与
  *      `cylTestKeyboardShowsField`（均默认为 true）用于移除整个控制器与搜索框，`cylTestKeyboardSelected` 得到选中索引。
  */

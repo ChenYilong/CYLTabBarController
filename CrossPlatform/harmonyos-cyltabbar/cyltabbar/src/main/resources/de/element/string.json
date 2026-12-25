@@ -297,6 +297,10 @@
       "value": "Flaches Design"
     },
     {
+      "name": "cyl_l10n_dd56ad1f11c0",
+      "value": "FlatDesign bar"
+    },
+    {
       "name": "cyl_l10n_5cfed317a99d",
       "value": "Flaches Design"
     },
@@ -339,6 +343,10 @@
     {
       "name": "cyl_l10n_d3616a0a736b",
       "value": "Hid"
+    },
+    {
+      "name": "cyl_l10n_32d232f2c42c",
+      "value": "Hide bar"
     },
     {
       "name": "cyl_l10n_8cf04a973413",
@@ -453,6 +461,10 @@
       "value": "Nachrichten"
     },
     {
+      "name": "cyl_l10n_1ba3131a1a2a",
+      "value": "Minimize on scroll"
+    },
+    {
       "name": "cyl_l10n_2aee0be2678e",
       "value": "Missing"
     },
@@ -557,6 +569,10 @@
       "value": "Seite: %@"
     },
     {
+      "name": "cyl_l10n_fae4d7a597d9",
+      "value": "Pages under the bar"
+    },
+    {
       "name": "cyl_l10n_105b296a83f9",
       "value": "Pause"
     },
@@ -571,6 +587,10 @@
     {
       "name": "cyl_l10n_de3c731be563",
       "value": "Abspielen"
+    },
+    {
+      "name": "cyl_l10n_dc0d2815e7bf",
+      "value": "Plus button"
     },
     {
       "name": "cyl_l10n_41b77539cc64",
@@ -713,6 +733,10 @@
       "value": "Drehen (dauerhaft)"
     },
     {
+      "name": "cyl_l10n_1642c816a950",
+      "value": "Row %@"
+    },
+    {
       "name": "cyl_l10n_bd001817e373",
       "value": "SVGA-Tab-Symbole (Konfigurationsdatei)"
     },
@@ -791,6 +815,10 @@
     {
       "name": "cyl_l10n_11a755d598c0",
       "value": "Stop"
+    },
+    {
+      "name": "cyl_l10n_d060f83aa5e1",
+      "value": "Style: %@"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
