@@ -113,6 +113,8 @@ Component({
     itemStyle: { type: String, value: CYLTabBarItemStyle.flat },
     /** [EN] Dark appearance of the glass (cyl-tab-bar passes its skin). [CN] 玻璃的深色外观（cyl-tab-bar 传入其皮肤）。 */
     isDark: { type: Boolean, value: false },
+    /** [EN] A card is open over the bar: the pressed look is reset (docs/Tab-Card.md: when the card takes over, the pressed tab's pressed look is reset). [CN] 卡片在 TabBar 之上打开：按压外观被重置（docs/Tab-Card.md：卡片接管时，被按 Tab 的按压外观被重置）。 */
+    cardOpen: { type: Boolean, value: false },
     /**
      * [EN] CYLGlassLensStyle of the lens with liquidGlass: "regular" (default) or "skeuomorphic". cyl-tab-bar sets it.
      * [CN] liquidGlass 下透镜的 CYLGlassLensStyle："regular"（默认）或 "skeuomorphic"。cyl-tab-bar 为其设置。

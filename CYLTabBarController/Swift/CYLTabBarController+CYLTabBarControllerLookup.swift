@@ -264,7 +264,9 @@ extension CYLTabBarController {
     }
 
     func cylSelectedIndexIgnoringPlusButton() -> UInt {
-        guard let selected = selectedViewController, let index = cylViewControllersIgnoringPlusButton().firstIndex(of: selected) else {
+        let tabs = cylViewControllersIgnoringPlusButton()
+        guard let selected = selectedViewController,
+              let index = tabs.firstIndex(of: selected) else {
             return UInt(NSNotFound)
         }
         return UInt(index)

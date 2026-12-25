@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1228 个计入的符号；done 1200、partial 28、planned 0、n/a 256）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1228 counted symbols; done 1200, partial 28, planned 0, n/a 256). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1248 个计入的符号；done 1220、partial 28、planned 0、n/a 256）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1248 counted symbols; done 1220, partial 28, planned 0, n/a 256). |
 
 ## 目录 / Contents
 
@@ -88,6 +88,9 @@
 | [`CYLUtils/UIView+CYLUtils.h`](#cylutilsuiviewcylutilsh) | [`CYLUtils/UIView+CYLUtils.h`](#cylutilsuiviewcylutilsh) |
 | [`CYLUtils/UIViewController+CYLUtils.h`](#cylutilsuiviewcontrollercylutilsh) | [`CYLUtils/UIViewController+CYLUtils.h`](#cylutilsuiviewcontrollercylutilsh) |
 | [`NSObject+CYLTabBarControllerExtention.h`](#nsobjectcyltabbarcontrollerextentionh) | [`NSObject+CYLTabBarControllerExtention.h`](#nsobjectcyltabbarcontrollerextentionh) |
+| [`Swift/CYLMoreSheet.swift`](#swiftcylmoresheetswift) | [`Swift/CYLMoreSheet.swift`](#swiftcylmoresheetswift) |
+| [`Swift/CYLTabBarController.swift`](#swiftcyltabbarcontrollerswift) | [`Swift/CYLTabBarController.swift`](#swiftcyltabbarcontrollerswift) |
+| [`Swift/CYLTabCard.swift`](#swiftcyltabcardswift) | [`Swift/CYLTabCard.swift`](#swiftcyltabcardswift) |
 | [`UIColor+CYLTabBarControllerExtention.h`](#uicolorcyltabbarcontrollerextentionh) | [`UIColor+CYLTabBarControllerExtention.h`](#uicolorcyltabbarcontrollerextentionh) |
 | [`UIControl+CYLTabBarControllerExtention.h`](#uicontrolcyltabbarcontrollerextentionh) | [`UIControl+CYLTabBarControllerExtention.h`](#uicontrolcyltabbarcontrollerextentionh) |
 | [`UIImage+CYLTabBarControllerExtention.h`](#uiimagecyltabbarcontrollerextentionh) | [`UIImage+CYLTabBarControllerExtention.h`](#uiimagecyltabbarcontrollerextentionh) |
@@ -443,11 +446,12 @@
 | `` `+shouldSelectPlusChildViewController` | `CYLPlusButtonSubclassing.shouldSelectPlusChildViewController()` | done |  |
 | `` `+tabBarContext` | `CYLPlusButtonSubclassing.tabBarContext()` | done |  |
 | `` `+alignsTitleWithTabBarItemTitles` | `CYLPlusButtonSubclassing.alignsTitleWithTabBarItemTitles()` | done |  |
+| `` `+keepsTabBarItemsSymmetric` | `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` | done | default true: the plus button is always in the middle of the visible items and the custom index acts only for false; tabs that do not split evenly fold into More, never a single tab; CYLPlusButton.cyl_keepsTabBarItemsSymmetric() reads what the registered button answers |
 | `` `+tabBarItemIdentifier` | `CYLPlusButtonSubclassing.tabBarItemIdentifier()` | done |  |
 | `` `-touchableRect` | `CYLPlusButtonSubclassing.touchableRect()` | done |  |
 | `` `+selectedContentView` | `CYLPlusButtonSubclassing.selectedContentView()` | done |  |
 | `` `+contentImage` | `CYLPlusButtonSubclassing.contentImage()` | done |  |
-| `` `+selectedContentImage` | `CYLPlusButtonSubclassing.selectedContentImage()` | done |  |
+| `` `+selectedContentImage` | `CYLPlusButtonSubclassing.selectedContentImage()` | done | shown while the plus page is selected, in every style: all platforms except iOS Liquid Glass show the selected image of a selected PlusButton |
 | `` `-isLayoutCentered` | `CYLPlusButtonSubclassing.isLayoutCentered()` | done |  |
 | `` `+matchedTabBarContext:` | `CYLPlusButtonSubclassing.matchedTabBarContext()` | done |  |
 | `CYLExternPlusButton` | `CYLPlusButton.CYLExternPlusButton` | done |  |
@@ -608,6 +612,7 @@
 | `CYLTabBarController(CYLInteraction)` `cyl_tabButtonHapticFeedbackStyle` | `CYLTabBarController.cyl_tabButtonHapticFeedbackStyle` | done |  |
 | `CYLTabBarController(CYLInteraction)` `-cyl_playTabButtonTapFeedback` | `CYLTabBarController.cyl_playTabButtonTapFeedback` | done |  |
 | `CYLTabBarController(CYLInteraction)` `cyl_didLongPressControlBlock` | `CYLTabBarController.cyl_didLongPressControlBlock` | done |  |
+| `CYLTabBarController(CYLInteraction)` `cyl_itemsForLongPressControlBlock` | `CYLTabBarController.cyl_itemsForLongPressControlBlock` | done | a block that is set wins over the delegate, even when it returns null |
 | `CYLTabBarController(CYLInteraction)` `cyl_tabButtonLongPressMinimumDuration` | `CYLTabBarController.cyl_tabButtonLongPressMinimumDuration` | done |  |
 | `CYLTabBarController(CYLInteraction)` `cyl_swipeToSwitchTabEnabled` | `CYLTabBarController.cyl_swipeToSwitchTabEnabled` | done |  |
 | `CYLTabBarController(CYLInteraction)` `-cyl_switchToAdjacentTabWithStep:animated:` | `CYLTabBarController.cyl_switchToAdjacentTabWithStep` | done |  |
@@ -669,6 +674,7 @@
 | `CYLPlusButtonCenterYMultiplier` | `CYLConstants.CYLPlusButtonCenterYMultiplier` | done |  |
 | `CYLPlusButtonCenterYOffset` | `CYLConstants.CYLPlusButtonCenterYOffset` | done |  |
 | `CYLPlusButtonAlignsTitle` | `CYLConstants.CYLPlusButtonAlignsTitle` | done |  |
+| `CYLPlusButtonKeepsItemsSymmetric` | `CYLConstants.CYLPlusButtonKeepsItemsSymmetric` | done |  |
 | `CYLPlusButtonKeepsTitleVisible` | `CYLConstants.CYLPlusButtonKeepsTitleVisible` | done |  |
 | `CYLPlusButtonShowsSelection` | `CYLConstants.CYLPlusButtonShowsSelection` | done | Android always shows the selection |
 | `CYLPlusButtonSize` | `CYLConstants.CYLPlusButtonSize` | done |  |
@@ -735,6 +741,7 @@
 | `CYLTabBarControllerDelegate` `-tabBarController:didSelectControl:` | `CYLTabBarControllerDelegate.tabBarController_didSelectControl` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | `CYLTabBarControllerDelegate.tabBarController_didRecognizeTabBarItemGesture` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:didLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_didLongPressControl` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:itemsForLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_itemsForLongPressControl` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:shouldPerformCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_shouldPerformCustomActionForViewController` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:performCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_performCustomActionForViewController` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:shouldShowPlatterLiquidLensViewForControl:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
@@ -836,7 +843,7 @@
 | `CYLTabBarController(CYLTabBarItemGesture)` `cyl_tabBarItemLongPressDuration` | `CYLTabBarController.cyl_tabBarItemLongPressDuration` | done |  |
 | `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` | `CYLTabBarController` | done |  |
 | `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` `cyl_viewControllersIgnoringPlusButton` | `CYLTabBarController.cyl_viewControllersIgnoringPlusButton` | done |  |
-| `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` `cyl_selectedIndexIgnoringPlusButton` | `CYLTabBarController.cyl_selectedIndexIgnoringPlusButton` | done |  |
+| `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` `cyl_selectedIndexIgnoringPlusButton` | `CYLTabBarController.cyl_selectedIndexIgnoringPlusButton` | done | A place in the order shown: after a user reorder not the app list's place; see More-Sheet.md, "Saving and applying". 显示顺序中的位置：用户重排后不是 App 列表中的位置。 |
 | `CYLTabBarController(CYLSelectedIndexIgnoringPlusButton)` `-cyl_selectedIndexForIndexIgnoringPlusButton:` | `CYLTabBarController.cyl_selectedIndexForIndexIgnoringPlusButton` | done |  |
 | `CYLTabBarController(CYLActiveTabBarController)` | `CYLTabBarController` | done |  |
 | `CYLTabBarController(CYLActiveTabBarController)` `+cyl_tabBarControllerForContext:` | `CYLTabBarController.cyl_tabBarControllerForContext` | done |  |
@@ -1592,6 +1599,37 @@
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_removeObserver:forKeyPath:context:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `CYLCatchException()` | — | n/a | Catches an Objective-C exception for Swift callers (Swift cannot catch NSException); Kotlin has try / catch |
 
+## `Swift/CYLMoreSheet.swift`
+
+| iOS API | Android API | 状态 Status | 说明 / Note |
+|:---|:---|:---|:---|
+| `CYLTabBarController(CYLMoreSheet)` `cyl_moreSheetReorderingEnabled` | `CYLTabBarController.cyl_moreSheetReorderingEnabled` | done |  |
+| `CYLTabBarController(CYLMoreSheet)` `cyl_tabOrderStorageKey` | `CYLTabBarController.cyl_tabOrderStorageKey` | done |  |
+| `CYLTabBarController(CYLMoreSheet)` `cyl_didReorderTabsBlock` | `CYLTabBarController.cyl_didReorderTabsBlock` | done |  |
+| `CYLTabBarController(CYLMoreSheet)` `-cyl_resetTabOrder` | `CYLTabBarController.cyl_resetTabOrder()` | done |  |
+
+## `Swift/CYLTabBarController.swift`
+
+| iOS API | Android API | 状态 Status | 说明 / Note |
+|:---|:---|:---|:---|
+| `CYLTabBarControllerItemsForLongPressControlBlock` | `typealias CYLTabBarControllerItemsForLongPressControlBlock` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:didReorderTabsWithIdentifiers:` | `CYLTabBarControllerDelegate.tabBarController_didReorderTabsWithIdentifiers` | done |  |
+
+## `Swift/CYLTabCard.swift`
+
+| iOS API | Android API | 状态 Status | 说明 / Note |
+|:---|:---|:---|:---|
+| `CYLTabCardItem` | `CYLTabCardItem` | done |  |
+| `CYLTabCardItem` `identifier` | `CYLTabCardItem.identifier` | done |  |
+| `CYLTabCardItem` `title` | `CYLTabCardItem.title` | done | a CharSequence |
+| `CYLTabCardItem` `image` | `CYLTabCardItem.image` | done | a Drawable; the card draws a tinted copy |
+| `CYLTabCardItem` `showsUnreadDot` | `CYLTabCardItem.showsUnreadDot` | done |  |
+| `CYLTabCardItem` `isEnabled` | `CYLTabCardItem.isEnabled` | done |  |
+| `CYLTabCardItem` `kind` | `CYLTabCardItem.kind` | done |  |
+| `CYLTabCardItem` `action` | `CYLTabCardItem.action` | done | (CYLTabCardItem) -> Unit; runs after the card is gone |
+| `CYLTabCardItem` `initWithIdentifier:title:image:action:` | `CYLTabCardItem(identifier, title, image, ...)` | done | the primary constructor with defaults (@JvmOverloads); the other members are its parameters |
+| `CYLTabCardItemKind` | `CYLEnums.CYLTabCardItemKind` | done |  |
+
 ## `UIColor+CYLTabBarControllerExtention.h`
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
@@ -1973,14 +2011,19 @@
 
 | Android API | 说明 / Note |
 |:---|:---|
-| `CYLTabBarController.cyl_showsAllTabs` | Shows every tab instead of "More" past five view controllers / 超过五个时显示全部 Tab，不显示「更多」 |
+| `CYLTabBarController.cyl_showsAllTabs` | Shows every tab instead of "More" past five view controllers (a symmetric bar still folds an odd number) / 超过五个时显示全部 Tab，不显示「更多」（对称栏的奇数个仍会折叠） |
 | `CYLConstants.CYLTabBarControllerShowsAllTabs` | Configuration key of `cyl_showsAllTabs` / `cyl_showsAllTabs` 的配置文件键 |
 | `CYLTabBarController.cyl_isMoreSelected` | Whether the "More" list is shown / 是否正在显示「更多」列表 |
 | `CYLTabBarController.cyl_moreViewController` | The "More" list page (UIKit's `moreNavigationController` on iOS) / 「更多」列表页（iOS 由 UIKit 的 `moreNavigationController` 提供） |
 | `CYLTabBar.cyl_moreButton` | The "More" tab button, or null / 「更多」Tab 按钮，没有时为 null |
 | `CYLTabBar.cyl_visibleTabCount` | How many tabs the bar shows before "More" / 「更多」之前显示的 Tab 数 |
 | `CYLTabBar.cyl_indicator` | QMUI indicator / QMUI 指示条 |
-| `CYLTabBar.cyl_scrollMode` | QMUI scrollable mode (shows every tab) / QMUI 可滚动模式（显示全部 Tab） |
+| `CYLTabBarController.cyl_isTabCardShowing` | Whether a long press card is open / 长按卡片是否打开 |
+| `CYLTabCardItem.hasUnreadDot` | Whether the row draws its unread dot / 该行是否绘制未读圆点 |
+| `CYLTabBarHostView.itemsForLongPressTab` | The host view's rows of a long press card / 宿主视图的长按卡片行 |
+| `CYLTabBarHostView.didSelectLongPressItem` | A chosen row of the host view's card / 宿主视图卡片中选中的行 |
+| `CYLConstants.CYLTabBarItemLongPressItems` | Configuration key of the static card rows / 静态卡片行的配置键 |
+| `CYLTabBar.cyl_scrollMode` | QMUI scrollable mode, shows every tab (a symmetric bar still folds an odd number) / QMUI 可滚动模式，显示全部 Tab（对称栏的奇数个仍会折叠） |
 | `CYLTabBar.cyl_updateIndicatorPosition` | Indicator for an app's own pager / 供 App 自己的翻页控件使用 |
 | `CYLTabBar.cyl_itemWidthWeights` | Tab widths by weight / 按权重分配宽度 |
 | `CYLTabBarController.cyl_swipesBetweenPages` | Swipe between pages / 滑动翻页 |

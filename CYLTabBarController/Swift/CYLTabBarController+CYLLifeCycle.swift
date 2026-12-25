@@ -183,6 +183,11 @@ extension CYLTabBarController {
         guard tabBarStyleType != .flatDesign else {
             return
         }
+        // [EN] A tap on "More" presents the More sheet (a long press opens the card of the folded tabs); its button index is not an index of `viewControllers`, so it is checked first.
+        // [CN] 点击「更多」弹出「更多」面板（长按打开折叠 Tab 卡片）；它的按钮下标不是 `viewControllers` 的下标，因此最先判断。
+        if cylIsLibraryMoreControl(tappedControl) {
+            return
+        }
         let viewControllers = self.viewControllers ?? []
         // FIX: issue #19
         // [EN] This action runs after UIKit asked `-tabBarController:shouldSelectViewController:`, also when it was refused: a
@@ -256,7 +261,9 @@ extension CYLTabBarController {
         if cylIsLottieEnabled(), !isChildViewControllerPlusButton, selectedViewController?.cyl_isPlaceholder != true,
            let control, let item = viewController?.tabBarItem {
             cylAddLottieImage(withControl: control, lottieURL: item.cyl_tabBarItemAnimationURL,
-                                         lottieSizeValue: item.cyl_tabBarItemAnimationSizeValue, animation: true)
+                                         lottieSizeValue: item.cyl_tabBarItemAnimationSizeValue,
+                                         // [EN] Restoring the selection after a reorder plays nothing again. [CN] 重排后恢复选中项时不重播。
+                                         animation: cylExistingMoreSheetState?.isApplying != true)
         }
     }
 

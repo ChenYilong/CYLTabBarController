@@ -107,7 +107,12 @@ class CYLTabBarItem(attributes: Map<String, Any?> = emptyMap()) {
      * [EN] `CYLFlatDesignTabBarItem.enabled`: a disabled item ignores taps. [CN] 禁用的 item 忽略点击。
      */
     var isEnabled: Boolean = true
-        set(value) { field = value; cyl_visiableTabButton?.isEnabled = value }
+        set(value) {
+            field = value
+            cyl_visiableTabButton?.isEnabled = value
+            // [EN] The page of "More" shows the state in its rows. [CN] 「更多」页面的行显示该状态。
+            (cyl_visiableTabButton?.parent as? CYLTabBar)?.tabBarController?.cyl_reloadMoreList()
+        }
     var cyl_titlePositionAdjustment: CYLOffset = CYLOffset.zero
     var cyl_imageInsets: CYLEdgeInsets = CYLEdgeInsets.zero
     /**

@@ -1,0 +1,220 @@
+/*
+ * [EN] The tab card (docs/Tab-Card.md). The veil is above the page and below the bar (z-index 100), so the bar stays crisp; the card is above the bar. Every
+ *      position inside a row uses logical properties, so a page with `direction: rtl` mirrors it (icon at the right, dot at the left).
+ *      Numbers for a 390 px window: width 300 (set by the component), 20 px margins, rows at least 63.3 px, 8.5 px above the first and below the last
+ *      row, a 36 px circular radius (min(36, height / 2): one row, 80.3 px, keeps 36; a radius above half the height is cut to it), a hairline (an inset 0.5 px shadow: a border would take layout room, and DevTools draws it 1 px wide), a soft shadow, no separators.
+ * [CN] 标签卡片（docs/Tab-Card.md）。遮罩在页面之上、TabBar（z-index 100）之下，因此 TabBar 保持清晰；卡片在 TabBar 之上。行内的所有位置都使用逻辑属性，
+ *      因此 `direction: rtl` 的页面会镜像（图标在右、圆点在左）。390 px 窗口下的数值：宽 300（由组件设置）、边距 20 px、行高至少 63.3 px、首行之上与末行
+ *      之下各 8.5 px、36 px 圆形圆角（min(36, 高度 / 2)：单行 80.3 px 仍为 36；大于高度一半的圆角会被裁到一半）、0.5 px 浅色细线（内嵌阴影：边框会占用布局空间，而开发者工具把它画成 1 px 宽）、柔和阴影、没有分隔线。
+ */
+.cyl-card-veil {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 99;
+}
+
+.cyl-card-surface {
+  position: fixed;
+  z-index: 101;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--cyl-card-text);
+  background-color: var(--cyl-card-fill);
+  border-radius: 36px;
+  box-shadow: inset 0 0 0 0.5px var(--cyl-card-border), 0 4px 20px var(--cyl-card-shadow);
+}
+
+/*
+ * [EN] The card is opaque in every style. The frosted recipe of the Liquid Glass card is kept for a later release: the fill at alpha 0.78 under
+ *      `backdrop-filter: blur(15px) saturate(180%)` (and the prefixed form).
+ * [CN] 卡片在所有样式下都不透明。液态玻璃卡片的毛玻璃配方保留给以后的版本：透明度 0.78 的底色，加 `backdrop-filter: blur(15px) saturate(180%)`（及带前缀的写法）。
+ */
+
+/* [EN] The reader's Close button: absolutely placed and clipped to one pixel, so it takes no room and no finger, and is not hidden from a screen reader. [CN] 读屏的关闭按钮：绝对定位并裁剪为 1 像素，因此不占空间、不会被手指点中，也不会对读屏隐藏。 */
+.cyl-card-close {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.cyl-card-scroll {
+  display: block;
+  box-sizing: border-box;
+}
+
+/* [EN] 8.5 px above the first row and below the last, measured from the card's outer edge (the hairline is an inset shadow and takes no room). [CN] 首行之上与末行之下 8.5 px，从卡片外边缘量起：细线是内嵌阴影，不占空间。 */
+.cyl-card-rows {
+  padding: 8.5px 0;
+}
+
+.cyl-card-row {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 63.3px;
+  padding-block: 8px;
+  padding-inline-start: 23px;
+  padding-inline-end: 24.5px;
+}
+
+.cyl-card-row-plain {
+  padding-inline-start: 23.6px;
+}
+
+.cyl-card-row-pressed {
+  background-color: var(--cyl-card-pressed);
+}
+
+.cyl-card-row-disabled {
+  opacity: 0.4;
+}
+
+.cyl-card-icon {
+  flex: none;
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+.cyl-card-tint {
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+}
+
+.cyl-card-image {
+  display: block;
+  width: 24px;
+  height: 24px;
+  transform: translateX(-200px);
+}
+
+/* [EN] The icon of a create row, drawn by the library: a filled circle with a plus. [CN] create 行的图标，由库绘制：实心圆加加号。 */
+.cyl-card-create {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--cyl-card-text);
+}
+
+.cyl-card-create::before,
+.cyl-card-create::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background-color: var(--cyl-card-plus);
+  transform: translate(-50%, -50%);
+}
+
+.cyl-card-create::before {
+  width: 12px;
+  height: 2px;
+}
+
+.cyl-card-create::after {
+  width: 2px;
+  height: 12px;
+}
+
+.cyl-card-title {
+  flex: 1;
+  min-width: 0;
+  margin-inline-start: 14.5px;
+  overflow: hidden;
+  font-size: var(--cyl-card-title-size, 22px);
+  line-height: var(--cyl-card-title-line, 28px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyl-card-row-plain .cyl-card-title {
+  margin-inline-start: 0;
+}
+
+/* [EN] The dot and the check mark are flex children after the title (so the title stops before them): 9.6 px across, centred 32.25 px from the trailing border; a title with one ends 58 px before it. [CN] 圆点与勾选标记是标题之后的 flex 子项（标题因此在它们之前截断）：宽 9.6 px，中心距尾部边框 32.25 px；带圆点的标题在距尾部边框 58 px 处结束。 */
+.cyl-card-dot,
+.cyl-card-check {
+  flex: none;
+  position: relative;
+  width: 9.6px;
+  height: 9.6px;
+  margin-inline-start: 20.95px;
+  margin-inline-end: 2.95px;
+}
+
+.cyl-card-dot {
+  border-radius: 50%;
+  background-color: var(--cyl-card-dot);
+}
+
+.cyl-card-check::after {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  left: 2px;
+  width: 4px;
+  height: 8.5px;
+  border-right: 2px solid var(--cyl-card-text);
+  border-bottom: 2px solid var(--cyl-card-text);
+  transform: rotate(45deg);
+}
+
+/* [EN] Motion: open scales from 0.96 and fades in over 200 ms ease-out from a bottom corner (the right one when the control is right of the card's middle, else the left) (transform-origin is set by the component); close fades over 150 ms ease-in-out (cubic-bezier(0.42, 0, 0.58, 1)), with no scale. [CN] 动画：打开时从 0.96 缩放并在 200 ms 内以 ease-out 淡入，起点为离控件最近的角（transform-origin 由组件设置）；关闭时以 ease-in-out（cubic-bezier(0.42, 0, 0.58, 1)）在 150 ms 内淡出，不缩放。 */
+@keyframes cyl-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cyl-card-veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cyl-card-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.cyl-card-in {
+  animation: cyl-card-in 200ms ease-out both;
+}
+
+.cyl-card-out {
+  animation: cyl-card-out 150ms cubic-bezier(0.42, 0, 0.58, 1) both;
+  pointer-events: none;
+}
+
+.cyl-card-veil-in {
+  animation: cyl-card-veil-in 200ms ease-out both;
+}
+
+.cyl-card-veil-out {
+  animation: cyl-card-out 150ms cubic-bezier(0.42, 0, 0.58, 1) both;
+}

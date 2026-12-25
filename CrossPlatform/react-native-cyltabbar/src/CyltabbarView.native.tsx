@@ -59,7 +59,9 @@ export type CYLTabBarPlusButton = {
    */
   titleFont?: string | number;
   /**
-   * Its place among the tabs (default: the middle).
+   * Its place among the tabs. It acts only when `keepsItemsSymmetric` is false: while that is true (the default) the
+   * index is ignored and the button sits in the middle.
+   * 仅在 `keepsItemsSymmetric` 为 false 时生效：为 true（默认）时忽略该索引，按钮位于正中。
    */
   index?: number;
   /**
@@ -71,6 +73,12 @@ export type CYLTabBarPlusButton = {
    * Whether the title lines up with the tab titles (default: with a title and no background image).
    */
   alignsTitle?: boolean;
+  /**
+   * Keeps the bar symmetric around the plus button: as many items on each side, extra tabs folding into "More" (default: true).
+   * While it is true `index` is ignored; only false lets it act, as in the previous release.
+   * 让 TabBar 围绕加号按钮左右对称：两侧项目数相同，多余的 Tab 折叠进「更多」（默认 true）。为 true 时忽略 `index`，只有 false 才让它生效，与上一版本相同。
+   */
+  keepsItemsSymmetric?: boolean;
   /**
    * Keeps the title visible on Liquid Glass.
    */
@@ -219,7 +227,7 @@ export type CYLTabBarProps = ViewProps & {
   onTabSelect?: (index: number, identifier: string) => void;
   onPlusButtonPress?: () => void;
   /**
-   * A long press on a tab (its index) or the plus button (-1), with the title it shows.
+   * A long press on a tab (its index) or the plus button (-1), with the title it shows. On Android the plus button reports only when some tab or the button has long press rows.
    */
   onTabLongPress?: (index: number, identifier: string, title: string) => void;
   /**
@@ -350,6 +358,7 @@ const PLUS_BUTTON_KEYS: CYLKeyMap = [
   ['centerYMultiplier', 'CYLPlusButtonCenterYMultiplier', 'defined'],
   ['centerYOffset', 'CYLPlusButtonCenterYOffset', 'defined'],
   ['alignsTitle', 'CYLPlusButtonAlignsTitle', 'defined'],
+  ['keepsItemsSymmetric', 'CYLPlusButtonKeepsItemsSymmetric', 'defined'],
   ['keepsTitleVisible', 'CYLPlusButtonKeepsTitleVisible', 'defined'],
   ['showsSelection', 'CYLPlusButtonShowsSelection', 'defined'],
   ['identifier', 'CYLTabBarItemIdentifier', 'truthy'],

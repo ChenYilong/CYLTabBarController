@@ -76,13 +76,13 @@ public protocol CYLPlusButtonSubclassing {
 
     /**
      * 用来自定义加号按钮的位置，如果不实现默认居中。
-     * @attention 以下两种情况下，必须实现该协议方法，否则 CYLTabBarController 会抛出 exception 来进行提示：
+     * @attention `+keepsTabBarItemsSymmetric` 返回 false 时，以下两种情况下必须实现该协议方法，否则 CYLTabBarController 会抛出 exception 来进行提示：
                  1. 添加了 PlusButton 且 TabBarItem 的个数是奇数。
                  2. 实现了 `+plusChildViewController`。
      * @return 用来自定义加号按钮在 TabBar 中的位置。
      *
-     * [EN] Returns the index of the plus button in the tab bar; centered by default. Required when the item count is odd or `+plusChildViewController` is implemented.
-     * [CN] 返回 PlusButton 在 TabBar 中的索引，默认居中。当 TabBarItem 个数为奇数或实现了 +plusChildViewController 时必须实现。
+     * [EN] Returns the index of the plus button in the tab bar; centered by default. Ignored while `+keepsTabBarItemsSymmetric` is true (the default). When it is false: required when the item count is odd or `+plusChildViewController` is implemented.
+     * [CN] 返回 PlusButton 在 TabBar 中的索引，默认居中。`+keepsTabBarItemsSymmetric` 为 true（默认）时忽略本方法；为 false 时，当 TabBarItem 个数为奇数或实现了 +plusChildViewController 时必须实现。
      */
     @objc(indexOfPlusButtonInTabBar) optional static func indexOfPlusButtonInTabBar() -> UInt
 
@@ -131,7 +131,7 @@ public protocol CYLPlusButtonSubclassing {
 
     /**
      * 实现该方法后，能让 PlusButton 的点击效果与跟点击其他 TabBar 按钮效果一样，跳转到该方法指定的 UIViewController 。
-     * @attention 必须同时实现 `+indexOfPlusButtonInTabBar` 来指定 PlusButton 的位置。
+     * @attention `+keepsTabBarItemsSymmetric` 返回 false 时，必须同时实现 `+indexOfPlusButtonInTabBar` 来指定 PlusButton 的位置。
      * @return 指定 PlusButton 点击后跳转的 UIViewController。
      *
      * [EN] Returns the view controller shown when the plus button is tapped, making it behave like a normal tab.
@@ -187,6 +187,15 @@ public protocol CYLPlusButtonSubclassing {
      * [CN] 实现后，液态玻璃选中图层中的替身与 PlusButton 只对齐图标，不考虑其他子视图，见上面的链接。
      */
     @objc(alignsTitleWithTabBarItemTitles) optional static func alignsTitleWithTabBarItemTitles() -> Bool
+
+    /**
+     * [EN] Whether the tab bar keeps both sides of the plus button equal: the plus button goes to the middle and the tabs that
+     *      do not fit evenly are folded into "More" (docs/PlusButton-Symmetry.md). It has a higher priority than
+     *      `+indexOfPlusButtonInTabBar`: return false to use that index, as in earlier releases. Not implemented: true.
+     * [CN] TabBar 是否保持 PlusButton 两侧相等：PlusButton 位于中间，无法平分的 Tab 收入「更多」（docs/PlusButton-Symmetry.md）。
+     *      优先级高于 `+indexOfPlusButtonInTabBar`：返回 false 时才使用该下标，与以前的版本相同。未实现时为 true。
+     */
+    @objc(keepsTabBarItemsSymmetric) optional static func keepsTabBarItemsSymmetric() -> Bool
 
     /**
      * FIX: issue #408

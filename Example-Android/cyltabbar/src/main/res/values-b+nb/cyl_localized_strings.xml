@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Plussknapp</string>
     <string name="cyl_more">Mer</string>
+    <string name="cyl_tab_card_menu">Meny</string>
+    <string name="cyl_more_sheet_explainer">Dra i håndtakene for å endre rekkefølgen. Radene over streken får plassene på linjen.</string>
+    <string name="cyl_more_sheet_not_in_bar">Ikke på linjen</string>
+    <string name="cyl_more_sheet_pinned">Festet</string>
+    <string name="cyl_more_sheet_restore">Gjenopprett rekkefølge</string>
     <string name="cyl_memory_warning_title">Simuler minneadvarsel</string>
     <string name="cyl_memory_warning_detail">Laster ut faner som ikke er valgt; de lastes på nytt når de velges</string>
     <string name="cyl_memory_warning_alert_title">Minneadvarsel</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuell: %1$s</string>
     <string name="cyl_scroll_title_real">Ekte: %1$s</string>
     <string name="cyl_scroll_title_self_test">Selvtest: kjør alle automatiske simuleringer, rapporter PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Flytt opp</string>
+    <string name="cyl_more_sheet_move_down">Flytt ned</string>
 </resources>

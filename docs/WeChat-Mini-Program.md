@@ -84,6 +84,11 @@
 | `CYLTabBarItemIconRenderingMode`、`CYLTabBarControllerIconRenderingMode`、`CYLTabBarControllerIconColor`、`CYLTabBarControllerSelectedIconColor` | ✅ `template` 着色、`original` 原色、`automatic` 给 `system:` 图片着色 / `template` tinted, `original` own colors, `automatic` tints `system:` images（05；测试 / test） |
 | `CYLTabBarItemTitleFont`、`CYLTabBarItemSelectedTitleFont` | ✅（08） |
 | `CYLTabBarItemAccessibilityIdentifier`、`CYLTabBarItemAccessibilityLabel`、`CYLTabBarItemAccessibilityHint`、`CYLTabBarItemSelectedTitle` | ✅（`aria-label`、`id`；见 / see [cyl-tab-bar-controller-miniprogram API](#encyl-tab-bar-controller-miniprogram-api)） |
+| `CYLTabBarItemLongPressItems` | ✅ 长按卡片的行，事件 `longpressitem`，只在微信开发者工具模拟器中运行 / rows of the long press card, event `longpressitem`, run in the WeChat DevTools simulator only（见 / see [Tab-Card.md](Tab-Card.md)） |
+
+| 中文 | English |
+|:---|:---|
+| `CYLPlusButtonKeepsItemsSymmetric`（PlusButton 配置，默认 true）：让 PlusButton 两侧项数相同，多出的 Tab 收进「More」；见 [PlusButton-Symmetry.md](PlusButton-Symmetry.md) 与 [More-Sheet.md](More-Sheet.md)。 | `CYLPlusButtonKeepsItemsSymmetric` (plus button configuration, default true): both sides of the plus button show the same number of items, extra tabs fold into "More"; see [PlusButton-Symmetry.md](PlusButton-Symmetry.md) and [More-Sheet.md](More-Sheet.md). |
 
 ## [CN]方案
 ## [EN]Plan
@@ -111,7 +116,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 见右列。 | Score of the component API: every property, event and method of `cyl-tab-bar` (package `cyl-tab-bar-controller-miniprogram`) and of its sub-dependency `cyl-lottie` (package `cyl-animated-item-lottie-miniprogram`), checked in the example in WeChat DevTools (screenshot number below, or a check made through the agent skill `wechatide`'s `automation_evaluate` and its result) or in the Node tests. Score = 100 × verified / total: **100 / 100** (48 of 48). |
+| 见右列。 | Score of the component API: the properties, events and methods of `cyl-tab-bar` listed below (package `cyl-tab-bar-controller-miniprogram`) and of its sub-dependency `cyl-lottie` (package `cyl-animated-item-lottie-miniprogram`), checked in the example in WeChat DevTools (screenshot number below, or a check made through the agent skill `wechatide`'s `automation_evaluate` and its result) or in the Node tests. Score = 100 × verified / total: **100 / 100** (48 of 48); the rows without a tick (implemented, not verified on a device) are outside the score. |
 
 | API | 类型 / Kind | 验证 / Verified |
 |:---|:---|:---|
@@ -126,6 +131,13 @@
 | `select` | 事件 / event | ✅ 02（route `pages/web/index`） |
 | `reselect` | 事件 / event | ✅ evaluate：再次点击 Home 得到 / tapping Home again gave `["reselect"]` |
 | `plustap` | 事件 / event | ✅ 15（PlusButton 没有页面 / without a page） |
+| `longpress` | 事件 / event | 已实现，只在微信开发者工具模拟器中运行，未在真机上验证 / implemented, run in the WeChat DevTools simulator only, unverified on a device |
+| `doubletap` | 事件 / event | 已实现，只有 Node 测试，未在模拟器和真机上运行 / implemented, covered by Node tests only, not run in the simulator, unverified on a device |
+| `longpressitem` | 事件 / event | 已实现，只在微信开发者工具模拟器中运行，未在真机上验证 / implemented, run in the WeChat DevTools simulator only, unverified on a device；需要 / needs `CYLTabBarItemLongPressItems`（见 / see [Tab-Card.md](Tab-Card.md)） |
+| `moreSheetReorderingEnabled` | 属性 / property | 已实现，Node 测试，并在微信开发者工具模拟器中运行，未在真机上验证 / implemented, covered by Node tests and run in the WeChat DevTools simulator, unverified on a device |
+| `tabOrderStorageKey` | 属性 / property | 已实现，Node 测试，并在微信开发者工具模拟器中运行，未在真机上验证；默认键 `cyl.tabOrder.cyl-tab-bar`（键名只有 Node 测试），用该属性更换 / implemented, covered by Node tests and run in the WeChat DevTools simulator, unverified on a device; the default key is `cyl.tabOrder.cyl-tab-bar` (the key name is covered by Node tests only), change it with the property |
+| `reorder` | 事件 / event | 已实现，Node 测试，并在微信开发者工具模拟器中运行（示例页在一次拖放后 MP3、一次重置后 MP10 显示了 `detail.identifiers`；其他情况只有 Node 测试），未在真机上验证；`detail.identifiers` 是新顺序下所有 Tab 的标识（含折叠的 Tab）/ implemented, covered by Node tests and run in the WeChat DevTools simulator (the example page showed `detail.identifiers` after a drop, MP3, and after a reset, MP10; the other cases are covered by Node tests only), unverified on a device; `detail.identifiers` is the identifier of every tab (the folded ones too) in the new order |
+| `resetTabOrder()` | 方法 / method | 已实现，Node 测试，并在微信开发者工具模拟器中运行，未在真机上验证 / implemented, covered by Node tests and run in the WeChat DevTools simulator, unverified on a device |
 | `loginrequired` | 事件 / event | ✅ 10（route 仍为 / stays `pages/home/index`） |
 | `cylSelectIdentifier` | 方法 / method | ✅ 测试 / test（同 `selectedIdentifier` / as `selectedIdentifier`） |
 | `cylShowBadgeValue` | 方法 / method | ✅ 03（3）、09（99+） |

@@ -137,4 +137,18 @@ public final class CYLEnums {
             this.rawValue = rawValue;
         }
     }
+
+    /**
+     * [EN] CYLTabCardItemKind: the kind of a row of the tab card. `Normal` is an ordinary row; `Create` is the "new item" row, whose icon the
+     *      library draws itself (and which has no unread dot). [CN] Tab 卡片一行的类型。`Normal` 是普通行；`Create` 是「新建」行，图标由库自己绘制（也没有未读圆点）。
+     */
+    public enum CYLTabCardItemKind {
+        Normal(0), Create(1);
+
+        public final int rawValue;
+
+        CYLTabCardItemKind(int rawValue) {
+            this.rawValue = rawValue;
+        }
+    }
 }

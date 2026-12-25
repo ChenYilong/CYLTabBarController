@@ -568,6 +568,14 @@ extension UIViewController {
      * [CN] 查找 Tab 按钮：依次按 Tab 下标、占位页面对应的 PlusButton、扁平样式 item 的按钮、页面（或其内容页面）`tabBarItem` 的按钮。
      */
     private func cylLookUpTabButton() -> UIControl? {
+        // [EN] A tab folded into the library "More" has no button: its index would reach the button of "More".
+        // [CN] 收入库「更多」的 Tab 没有按钮：按下标查找会取到「更多」的按钮。
+        if let more = cylTabBarController?.cylLibraryMore {
+            let content = cylGetViewControllerInsteadOfNavigation()
+            if more.tabs.contains(where: { $0.cylGetViewControllerInsteadOfNavigation() === content }) {
+                return nil
+            }
+        }
         let tabIndex = cyl_tabIndex
         if tabIndex != NSNotFound, let items = cylTabBarController?.tabBar.items, tabIndex < items.count,
            let control = items[tabIndex].cyl_tabButton {
@@ -707,6 +715,7 @@ extension UIViewController {
     private func cylSetBadgeAccessibilityValue(_ value: String?) {
         let tabViewController: UIViewController = navigationController?.viewControllers.first === self ? navigationController ?? self : self
         tabViewController.tabBarItem.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint(value as NSString?) as String?
+        cylRememberBadge(value)
     }
 
     /**

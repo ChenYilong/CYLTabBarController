@@ -9,6 +9,7 @@
 const { cylDemoConfiguration } = require('../utils/cyl_demo_configuration');
 const { cylEffectiveSkin } = require('../utils/cyl_demo_skins');
 const { t, cylConfigurationTable, cylIsRightToLeft } = require('../utils/cyl_demo_localization');
+const { cylSheetStrings } = require('../utils/cyl_sheet_strings');
 const cylSymbolsByTheme = require('../shared/symbols');
 
 /**
@@ -35,10 +36,10 @@ Component({
       // [EN] The configuration's table plus the Objective-C example's tab titles in the example's language.
       // [CN] 配置的本地化表，加上示例语言的 Objective-C 示例 Tab 标题。
       const titles = {};
-      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post'].forEach((title) => {
+      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'More', 'Close', 'Row 1', 'Row 2', 'Row 3', 'Row 4', 'New item'].forEach((title) => {
         titles[title] = t(title);
       });
-      this.setData({ strings: { ...cylConfigurationTable(), ...titles }, rtl: cylIsRightToLeft() });
+      this.setData({ strings: { ...cylConfigurationTable(), ...titles, ...cylSheetStrings() }, rtl: cylIsRightToLeft() });
       this.cyl_apply(app.globalData.cylTabBarState);
       this.cylUnsubscribe = app.cyl_subscribe((state) => this.cyl_apply(state));
     },
@@ -57,7 +58,7 @@ Component({
     cyl_apply(state) {
       const skin = cylEffectiveSkin(state);
       this.setData({
-        configuration: cylDemoConfiguration(state.overrides, skin),
+        configuration: this.cylWithLongPressItems(cylDemoConfiguration(state.overrides, skin), state),
         loggedIn: state.loggedIn,
         itemStyle: state.itemStyle || '',
         glassLensStyle: state.glassLensStyle || 'regular',
@@ -183,7 +184,18 @@ Component({
       } else {
         this.cyl_markBadge(event.detail.identifier);
       }
-      wx.switchTab({ url: `/${cylPagePath(event.detail.pageIdentifier)}` });
+      this.cyl_switchTab(event.detail.pageIdentifier);
+    },
+
+    /**
+     * [EN] Opens the tab's page. WeChat refuses a page that is not in `tabBar.list` (it holds at most 5 pages): the error is shown, not lost.
+     * [CN] 打开 Tab 的页面。WeChat 会拒绝不在 `tabBar.list` 中的页面（它最多容纳 5 个页面）：错误会显示出来，而不是被吞掉。
+     */
+    cyl_switchTab(pageIdentifier) {
+      wx.switchTab({
+        url: `/${cylPagePath(pageIdentifier)}`,
+        fail: (error) => wx.showToast({ title: String(error?.errMsg || error), icon: 'none' }),
+      });
     },
 
     /**
@@ -230,12 +242,66 @@ Component({
     },
 
     /**
+     * [EN] The long press card of the Home switch "Long press on tabs" (docs/Tab-Card.md, "Acceptance"), as `CYLTabBarItemLongPressItems`: the first tab
+     *      has 1 row, the second 2 (one with a dot), the third 5 (one without an image, one with a dot, a "create" row), the plus button 2 (a "create"
+     *      row), and every other tab 3 with images (a dot, a "create" row). The titles are generic keys of the `strings` table (set in `attached`).
+     * [CN] 首页开关「长按 Tab」的长按卡片（docs/Tab-Card.md「Acceptance」），以 `CYLTabBarItemLongPressItems` 给出：第一个 Tab 1 行，第二个 2 行（一行带圆点），第三个 5 行
+     *      （一行没有图片、一行带圆点、另有一行 create），PlusButton 2 行（含一行 create），其他每个 Tab 3 行且带图片（含圆点与 create）。标题是 `strings` 表的通用键（在 `attached` 中设置）。
+     */
+    cylWithLongPressItems(configuration, state) {
+      if (!state.longPressEnabled) {
+        return configuration;
+      }
+      const image = (name) => `/shared/objc/${name}.png`;
+      const first = (extra) => ({ identifier: 'row1', title: 'Row 1', image: image('home_normal'), ...extra });
+      const second = (extra) => ({ identifier: 'row2', title: 'Row 2', image: image('fishpond_normal'), ...extra });
+      const create = { identifier: 'create', title: 'New item', kind: 'create' };
+      const rowsOf = (index) => {
+        if (index === 0) {
+          return [first()];
+        }
+        if (index === 1) {
+          return [first({ showsUnreadDot: true }), second()];
+        }
+        if (index === 2) {
+          return [
+            first(),
+            second({ image: '' }),
+            { identifier: 'row3', title: 'Row 3', image: image('message_normal'), showsUnreadDot: true },
+            { identifier: 'row4', title: 'Row 4', image: image('account_normal') },
+            create,
+          ];
+        }
+        return [first(), second({ showsUnreadDot: true }), create];
+      };
+      const plus = configuration.CYLTabBarControllerPlusButton;
+      return {
+        ...configuration,
+        CYLTabBarControllerTabBarItemsAttributes: (configuration.CYLTabBarControllerTabBarItemsAttributes || []).map((item, index) => ({ ...item, CYLTabBarItemLongPressItems: rowsOf(index) })),
+        ...(plus ? { CYLTabBarControllerPlusButton: { ...plus, CYLTabBarItemLongPressItems: [first(), create] } } : {}),
+      };
+    },
+
+    /**
+     * [EN] A chosen row of the long press card (`longpressitem`): a toast with the identifier of the row and of the tab or plus button.
+     * [CN] 选择了长按卡片中的一行（`longpressitem`）：以 Toast 显示该行与所在 Tab 或 PlusButton 的标识。
+     */
+    cylOnLongPressItem(event) {
+      if (event.detail) {
+        wx.showToast({ title: `${event.detail.itemIdentifier} (${event.detail.identifier})`, icon: 'none' });
+      }
+    },
+
+    /**
      * [EN] The Home switch "Long press on tabs" (issue #535): a long press shows the identifier of the tab or plus button.
      * [CN] 首页「长按 Tab」开关（issue #535）：长按显示 Tab 或 PlusButton 的标识。
      */
     cylOnLongPress(event) {
-      if (getApp().globalData.cylTabBarState.longPressEnabled && event.detail) {
-        wx.showToast({ title: String(event.detail.identifier), icon: 'none' });
+      const detail = event.detail;
+      // [EN] A native `longpress` bubbling from a slot has no `identifier` (undefined); More's is an empty string, so it is no falsy test. More shows its title.
+      // [CN] 从槽位冒泡的原生 `longpress` 没有 `identifier`（undefined）；More 的是空字符串，所以不能用假值判断。More 显示其标题。
+      if (getApp().globalData.cylTabBarState.longPressEnabled && detail?.identifier !== undefined) {
+        wx.showToast({ title: String(detail.isMore ? detail.title : detail.identifier), icon: 'none' });
       }
     },
 
@@ -265,7 +331,7 @@ Component({
           if (result.confirm) {
             getApp().cyl_updateTabBarState({ loggedIn: true });
             this.cyl_markBadge(identifier);
-            wx.switchTab({ url: `/${cylPagePath(pageIdentifier)}` });
+            this.cyl_switchTab(pageIdentifier);
           }
         },
       });

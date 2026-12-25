@@ -53,6 +53,7 @@ import CYLBadge
     @objc(shouldSelectPlusChildViewController) optional func shouldSelectPlusChildViewController() -> Bool
     @objc(tabBarContext) optional func tabBarContext() -> String?
     @objc(alignsTitleWithTabBarItemTitles) optional func alignsTitleWithTabBarItemTitles() -> Bool
+    @objc(keepsTabBarItemsSymmetric) optional func keepsTabBarItemsSymmetric() -> Bool
     @objc(selectedContentView) optional func selectedContentView() -> UIButton?
     @objc(contentImage) optional func contentImage() -> UIImage?
     @objc(selectedContentImage) optional func selectedContentImage() -> UIImage?
@@ -763,6 +764,13 @@ extension CYLPlusButton {
         storage.isLayingOutContent = true
         layout()
         storage.isLayingOutContent = false
+    }
+
+    /// [EN] `+keepsTabBarItemsSymmetric` of the button's class; true when it is not implemented.
+    /// [CN] 按钮类的 `+keepsTabBarItemsSymmetric`；未实现时为 true。
+    @objc(cyl_keepsTabBarItemsSymmetric)
+    func cylKeepsTabBarItemsSymmetric() -> Bool {
+        cylClass.keepsTabBarItemsSymmetric?() ?? true
     }
 
     @objc(cyl_alignsTitleWithTabBarItemTitles)
@@ -1614,7 +1622,9 @@ extension CYLPlusButton {
             if let plusButton {
                 cylPlusButtonAddSelectViewControllerTarget(plusButton)
             }
-            if let index = classAPI.indexOfPlusButtonInTabBar?() {
+            if classAPI.keepsTabBarItemsSymmetric?() ?? true {
+                // [EN] The index has no effect: nothing to store, and none is required. [CN] 下标不生效：无需保存，也不要求实现。
+            } else if let index = classAPI.indexOfPlusButtonInTabBar?() {
                 // [EN] Not stored per context: `+indexForTabbarItemsCount:` returns the class's `+indexOfPlusButtonInTabBar`.
                 // [CN] 不按 context 保存：`+indexForTabbarItemsCount:` 返回该类的 `+indexOfPlusButtonInTabBar`。
                 CYLPlusButtonIndex = UInt(index)
@@ -2381,6 +2391,9 @@ extension CYLPlusButton {
 
     @objc(cyl_plusButtonIndexForTabbarItemsCount:)
     class func cylPlusButtonIndex(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt {
+        if cylPlusButtonClass(self).keepsTabBarItemsSymmetric?() ?? true {
+            return tabbarItemsCount / 2
+        }
         if let index = cylPlusButtonClass(self).indexOfPlusButtonInTabBar?() {
             return index
         }
@@ -2484,6 +2497,13 @@ extension CYLPlusButton {
             return aligns.boolValue
         }
         return !((attributes[cylTabBarItemTitle] as? String) ?? "").isEmpty && attributes[cylPlusButtonBackgroundImage] == nil
+    }
+
+    /// [EN] `+keepsTabBarItemsSymmetric` of a configuration: `CYLPlusButtonKeepsItemsSymmetric`, else true.
+    /// [CN] 配置的 `+keepsTabBarItemsSymmetric`：`CYLPlusButtonKeepsItemsSymmetric`，未设置时为 true。
+    @objc(cyl_configurationPlusButtonKeepsItemsSymmetricWithAttributes:)
+    class func cylConfigurationPlusButtonKeepsItemsSymmetric(attributes: [String: Any]?) -> Bool {
+        (attributes?[cylPlusButtonKeepsItemsSymmetric] as? NSNumber)?.boolValue ?? true
     }
 
     private func cylConfigure(attributes: [String: Any], title: String) {

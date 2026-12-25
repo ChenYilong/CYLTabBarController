@@ -17,7 +17,7 @@ export interface CYLPlusButton {
   selectedImage?: ResourceStr;
   /** [EN] The title (-setTitle:forState:). [CN] 标题。 */
   title?: ResourceStr;
-  /** [EN] +indexOfPlusButtonInTabBar / CYLPlusButtonIndexInTabBar; the middle when unset. [CN] 在 TabBar 中的位置；未设置时居中。 */
+  /** [EN] +indexOfPlusButtonInTabBar / CYLPlusButtonIndexInTabBar; the middle when unset. Used only while keepsItemsSymmetric is false. [CN] 在 TabBar 中的位置；未设置时居中。仅在 keepsItemsSymmetric 为 false 时使用。 */
   index?: number;
   /** [EN] +constantOfPlusButtonCenterYOffsetForTabBarHeight: / CYLPlusButtonCenterYOffset (vp, negative is up). [CN] 中心 y 偏移（vp，负数向上）。 */
   centerYOffset?: number;
@@ -25,6 +25,14 @@ export interface CYLPlusButton {
   imageSize?: number;
   /** [EN] CYLPlusButtonAlignsTitle: the title on the line of the tab titles. [CN] 标题与 Tab 标题在同一行。 */
   alignsTitle?: boolean;
+  /**
+   * [EN] CYLPlusButtonKeepsItemsSymmetric, true when unset: the same number of items on each side of the PlusButton, which
+   *      stays in the middle (`index` is then not used). With an odd number of tabs the last two are under "More"
+   *      (docs/PlusButton-Symmetry.md). Set false for the previous layout.
+   * [CN] CYLPlusButtonKeepsItemsSymmetric，未设置时为 true：PlusButton 两侧项目数相同并保持居中（此时不使用 `index`）。Tab 数为奇数时
+   *      最后两个收入「更多」（docs/PlusButton-Symmetry.md）。设为 false 使用以前的布局。
+   */
+  keepsItemsSymmetric?: boolean;
   /** [EN] CYLTabBarItemIdentifier of the plus button. [CN] 加号按钮的 identifier。 */
   identifier?: string;
   /** [EN] CYLPlusButtonShowsSelection / +plusChildViewController: the plus button selects a page. [CN] 加号按钮可选中并显示页面。 */

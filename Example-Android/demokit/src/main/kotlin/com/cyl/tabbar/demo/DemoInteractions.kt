@@ -382,21 +382,21 @@ object LateImagePlusButton {
         val provider = object : CYLPlusButtonSubclassing {
             override fun plusButton(context: Context) = CYLPlusButton(context).apply {
                 setTitle(cylDemoText("Publish"))
-                val small = ContextCompat.getDrawable(context, android.R.drawable.ic_input_add)
-                val large = ContextCompat.getDrawable(context, android.R.drawable.ic_menu_add)
+                val small = android.R.drawable.ic_input_add
+                val large = android.R.drawable.ic_menu_add
                 val background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.rgb(0, 122, 255)) }
                 when (case) {
-                    Case.ReadyImage -> setImageDrawable(small)
-                    Case.ReadyLargerImage -> setImageDrawable(large)
+                    Case.ReadyImage -> cylDemoStateImages(small)
+                    Case.ReadyLargerImage -> cylDemoStateImages(large)
                     Case.ReadyBackground -> this.background = background
-                    Case.Removed -> setImageDrawable(small)
+                    Case.Removed -> cylDemoStateImages(small)
                     else -> Unit
                 }
                 Handler(Looper.getMainLooper()).postDelayed({
                     when (case) {
-                        Case.Loaded -> setImageDrawable(small)
-                        Case.Replaced -> { setImageDrawable(small); postDelayed({ setImageDrawable(large) }, 1000) }
-                        Case.Removed -> setImageDrawable(null)
+                        Case.Loaded -> cylDemoStateImages(small)
+                        Case.Replaced -> { cylDemoStateImages(small); postDelayed({ cylDemoStateImages(large) }, 1000) }
+                        Case.Removed -> { setImageDrawable(null); setSelectedImageDrawable(null) }
                         Case.BackgroundLoaded -> this.background = background
                         else -> Unit
                     }
@@ -428,8 +428,7 @@ object CloseSubviewPlusButton {
                 }
                 init {
                     background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.rgb(88, 86, 214)) }
-                    setImageDrawable(ContextCompat.getDrawable(context, android.R.drawable.ic_input_add))
-                    imageView.setColorFilter(Color.WHITE)
+                    cylDemoStateImages(android.R.drawable.ic_input_add, Color.WHITE)
                     minimumWidth = (52 * density).toInt(); minimumHeight = (52 * density).toInt()
                     clipChildren = false
                     addView(close, LayoutParams((18 * density).toInt(), (18 * density).toInt()))

@@ -453,6 +453,8 @@ class CYLTabBarHostViewTest {
         val plusButton = CYLPlusButton.plusButtonForTabBarContext("host-test-layout", activity)!!
         val provider = plusButton.provider!!
         assertEquals(1, provider.indexOfPlusButtonInTabBar())
+        // [EN] No symmetry key: the default, so the index above is carried but does not act. [CN] 没有对称键：使用默认值 true，上面的下标会被保留但不生效。
+        assertTrue(provider.keepsTabBarItemsSymmetric())
         assertEquals(0.3f, provider.multiplierOfTabBarHeight(56f), 0.0001f)
         assertEquals(-10f, provider.constantOfPlusButtonCenterYOffsetForTabBarHeight(56f), 0.0001f)
         assertEquals("plus", provider.tabBarItemIdentifier())
@@ -529,6 +531,32 @@ class CYLTabBarHostViewTest {
         assertEquals(android.graphics.Color.RED, drawnColor())
         plus.isSelected = false
         assertEquals(android.graphics.Color.WHITE, drawnColor())
+    }
+
+    @Test
+    fun aConfiguredPlusButtonOnLiquidGlassShowsItsSelectedImage() = withActivity { activity ->
+        val host = hostView(activity)
+        val normal = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888)
+        val selected = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888)
+        // [EN] As the React Native and Flutter hosts: two images and a page. [CN] 与 React Native、Flutter 宿主相同：两张图片与一个页面。
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, normal),
+                CYLConstants.CYLTabBarItemSelectedImage to BitmapDrawable(activity.resources, selected),
+                CYLConstants.CYLTabBarItemPageIdentifier to "menu"),
+        )
+        val controller = waitForController(host)
+        controller.tabBarStyleType = CYLEnums.CYLTabBarStyleType.LiquidGlass
+        shadowOf(Looper.getMainLooper()).idle()
+        val plus = controller.tabBar.plusButton!!
+        fun shown() = (plus.currentImage as BitmapDrawable).bitmap
+        assertSame(normal, shown())
+        plus.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSame(selected, shown())
+        controller.tabBar.tabBarButtonArray[0].performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSame(normal, shown())
     }
 
     @Test

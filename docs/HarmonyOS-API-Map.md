@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号、其注释（英文部分）与 HarmonyOS NEXT（ArkTS / ArkUI）对应接口；尚未实现时为 TODO。液态玻璃相关接口也计入。任务与参考项目见 [Android-Library.md](Android-Library.md) 的任务记录。 | Every public symbol of the iOS library, its comment (English part) and its HarmonyOS NEXT (ArkTS / ArkUI) counterpart; TODO while not implemented. Liquid Glass APIs count too. Task and reference projects: the task log of [Android-Library.md](Android-Library.md). |
-| **完成率：83 / 100**（已实现 1417 / 共 1692 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 83 / 100** (1417 of 1692 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
+| **完成率：83 / 100**（已实现 1437 / 共 1712 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 83 / 100** (1437 of 1712 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
 
 
 ### `CYLBadgeView/CAAnimation+CYLBadgeExtention.h`
@@ -357,11 +357,12 @@
 | `+shouldSelectPlusChildViewController` | — | `CYLPlusButton.selectable` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `+tabBarContext` | — | N/A on HarmonyOS: no global plus button registry keyed by tab bar context; each CYLTabBarController instance takes its own `plusButton` (@Prop) / 不适用：没有按 tab bar context 区分的全局加号按钮注册表；每个 CYLTabBarController 实例通过自己的 `plusButton`（@Prop）配置 |
 | `+alignsTitleWithTabBarItemTitles` | — | `CYLPlusButton.alignsTitle` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `+keepsTabBarItemsSymmetric` | Whether the tab bar keeps both sides of the plus button equal; default YES (docs/PlusButton-Symmetry.md). | `CYLPlusButton.keepsItemsSymmetric` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
 | `+tabBarItemIdentifier` | — | `CYLPlusButton.identifier` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `-touchableRect` | — | `CYLPlusButton.touchableAreaScale` -> `responseRegion` (cylPlusResponseRegion) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `+selectedContentView` | — | `CYLPlusButton.selectedImage` (the selected look of the plus button) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `+contentImage` | — | `CYLPlusButton.image` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `+selectedContentImage` | — | `CYLPlusButton.selectedImage` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `+selectedContentImage` | — | `CYLPlusButton.selectedImage` (built; emulator check pending / 已编译，模拟器验证待做); the look of a selected plus button on HarmonyOS is the baseline for Android and the Mini Program: all platforms except iOS Liquid Glass show the selected image of a selected PlusButton / 鸿蒙上选中 PlusButton 的外观是 Android 与小程序的基准：除 iOS 液态玻璃外，所有平台都显示选中 PlusButton 的选中图片 |
 | `-isLayoutCentered` | — | TODO: `CYLPlusButton` has no `layoutCentered` (tab items have `CYLTabBarItemAttributes.layoutCentered`) / 待做：`CYLPlusButton` 没有 `layoutCentered`（Tab item 有 `CYLTabBarItemAttributes.layoutCentered`） |
 | `+matchedTabBarContext:` | — | N/A on HarmonyOS: no global plus button registry keyed by tab bar context; each CYLTabBarController instance takes its own `plusButton` (@Prop) / 不适用：没有按 tab bar context 区分的全局加号按钮注册表；每个 CYLTabBarController 实例通过自己的 `plusButton`（@Prop）配置 |
 | `CYLExternPlusButton` | The plus button and the plus child view controller registered LAST (and not removed since). Kept for source compatibility with code that reads them. The library no longer reads them: with several plus buttons, each tab bar controller uses the one registered for its own context, see `+plusButtonForTabBarContext:` and `+plusChildViewControllerForTabBarContext:`. With one plus button, they are what they always were. | N/A on HarmonyOS: no global plus button registry keyed by tab bar context; each CYLTabBarController instance takes its own `plusButton` (@Prop) / 不适用：没有按 tab bar context 区分的全局加号按钮注册表；每个 CYLTabBarController 实例通过自己的 `plusButton`（@Prop）配置 |
@@ -521,7 +522,8 @@
 | `CYLTabBarController(CYLInteraction) cyl_tabButtonHapticFeedbackEnabled` | Plays an impact haptic on every reported tap of a tab button or the plus button, with the tap sound (see `cyl_tabButtonTapSoundEnabled` for when). Default NO. Ported from the issue's `+feedbackGenerator` (`UIImpactFeedbackGenerator`). Only devices with a Taptic Engine vibrate; the simulator does not. | `CYLTabBarController.hapticFeedbackEnabled` (vibrator preset; ohos.permission.VIBRATE) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarController(CYLInteraction) cyl_tabButtonHapticFeedbackStyle` | The strength of `cyl_tabButtonHapticFeedbackEnabled`. Default `UIImpactFeedbackStyleMedium`, as in the issue. | `CYLTabBarController.hapticFeedbackStyle` (`CYLImpactFeedbackStyle`) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarController(CYLInteraction) -cyl_playTabButtonTapFeedback` | — | `CYLTabBarController.cylTapFeedback(index)` (tap sound, haptic, tap animation) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarController(CYLInteraction) cyl_didLongPressControlBlock` | Called on a long press on a tab button or the plus button, before `-tabBarController:didLongPressControl:`. With either of them, a long press no longer selects the tab when the finger lifts. | `CYLTabBarController.didLongPress` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarController(CYLInteraction) cyl_didLongPressControlBlock` | Called on a long press on a tab button or the plus button, before `-tabBarController:didLongPressControl:`. With either of them, or with a tab card supplier (`cyl_itemsForLongPressControlBlock`), a long press no longer selects the tab when the finger lifts. | `CYLTabBarController.didLongPress` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarController(CYLInteraction) cyl_itemsForLongPressControlBlock` | The rows of the tab card for a long press; empty or unset: no card. While it is set, lifting after a long press never selects the tab. | `CYLTabBarController.itemsForLongPress` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
 | `CYLTabBarController(CYLInteraction) cyl_tabButtonLongPressMinimumDuration` | How long a press lasts before it is a long press. Default 0.5 s, at least 0.1 s. The same value as `cyl_tabBarItemLongPressDuration` (issue #152): one recognizer serves both long press APIs. | `CYLTabBarController.longPressDuration` (ms) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarController(CYLInteraction) cyl_swipeToSwitchTabEnabled` | Swipe the page left for the next tab and right for the previous one, with a slide animation. Default NO. The tab under the plus button is skipped when the plus button has no child view controller. The switch goes through `-tabBarController:shouldSelectViewController:` and the login check (issue #19), like a tap. It starts only on a horizontal swipe, when the selected tab's navigation stack is at its root, and not on a horizontally scrolling scroll view, so the back gesture and carousels keep working. | `CYLTabBarController.swipeToSwitchTabEnabled` (@Prop) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarController(CYLInteraction) -cyl_switchToAdjacentTabWithStep:animated:` | — | `CYLTabBarController.cylSelectNeighbor(step)` (wraps around; no animated flag, `slideTransitionDuration` animates the page) (built; emulator check pending / 已编译，模拟器验证待做) |
@@ -583,6 +585,7 @@
 | `CYLPlusButtonCenterYMultiplier` | — | TODO: no multiplier of the tab bar height; the plus button has `CYLPlusButton.centerYOffset` (CYLPlusButtonCenterYOffset) only / 待做：没有按 TabBar 高度比例的中心位置；只有 `CYLPlusButton.centerYOffset` |
 | `CYLPlusButtonCenterYOffset` | — | `CYLPlusButton.centerYOffset` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLPlusButtonAlignsTitle` | — | `CYLPlusButton.alignsTitle` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLPlusButtonKeepsItemsSymmetric` | — | `CYLPlusButtonKeepsItemsSymmetric` configuration key (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLPlusButtonKeepsTitleVisible` | — | TODO: the key is not read; no option to keep the plus button title on Liquid Glass / 待做：未读取该键；没有在液态玻璃下保持加号按钮标题的选项 |
 | `CYLPlusButtonShowsSelection` | — | `CYLPlusButton.selectable` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLPlusButtonSize` | — | TODO: `CYLTabBarManifest` writes CYLPlusButtonSize but `CYLTabBarConfiguration.plusButtonWithConfiguration` reads only `CYLPlusButtonImageSize` (`CYLPlusButton.imageSize`), so the size is lost / 待做：`CYLTabBarManifest` 写入 CYLPlusButtonSize，但 `plusButtonWithConfiguration` 只读取 `CYLPlusButtonImageSize`，尺寸丢失 |
@@ -649,6 +652,7 @@
 | `CYLTabBarControllerDelegate -tabBarController:didSelectControl:` | — | `CYLTabBarController.didSelectControl(index, previous)` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarControllerDelegate -tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | — | TODO: partial on HarmonyOS: `CYLTabBarController.didLongPress(index, identifier)` and `didDoubleTap(index, identifier)` (separate callbacks, no gesture enum; plus button index `CYLPlusButtonPageIndex`) (cyltabbar; built / 已实现) |
 | `CYLTabBarControllerDelegate -tabBarController:didLongPressControl:` | — | `CYLTabBarController.didLongPress` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarControllerDelegate -tabBarController:itemsForLongPressControl:` | The rows of the tab card for a long press. While it is set, lifting after a long press never selects the tab. | `CYLTabBarController.itemsForLongPress` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
 | `CYLTabBarControllerDelegate -tabBarController:shouldPerformCustomActionForViewController:` | — | TODO: partial on HarmonyOS: no identifier list or handler; `CYLTabBarController.shouldSelect(index, identifier)` runs the action and returns false for that tab (Example: GalleryScene `customAction`) (cyltabbar; built / 已实现) |
 | `CYLTabBarControllerDelegate -tabBarController:performCustomActionForViewController:` | — | TODO: partial on HarmonyOS: no identifier list or handler; `CYLTabBarController.shouldSelect(index, identifier)` runs the action and returns false for that tab (Example: GalleryScene `customAction`) (cyltabbar; built / 已实现) |
 | `CYLTabBarControllerDelegate -tabBarController:shouldShowPlatterLiquidLensViewForControl:` | — | TODO: no way to turn off the Liquid Glass lens for a tab; the lens always follows the selected tab (CYLLiquidGlass.ets) / 待做：无法对某个 Tab 关闭液态玻璃镜片；镜片总是跟随选中 Tab |
@@ -1822,6 +1826,42 @@
 | iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
 |:---|:---|:---|
 | `CYLTabBarController(CYLConfiguration) +configurationWithRemoteConfigValues:error:` | A configuration from Firebase Remote Config values, without linking Firebase (docs/Configuration-File.md, "Firebase Remote Config"). | TODO |
+
+### `Swift/CYLTabCard.swift`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabCardItem` | One row of the tab card. | `CYLTabCardItem` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
+| `CYLTabCardItem identifier` | A stable identifier. | `CYLTabCardItem.identifier` (verified on emulator: Mate 70 Pro HarmonyOS 6 (API 21), 2026-12-25 / 已在模拟器验证) |
+| `CYLTabCardItem title` | The title, one line. | `CYLTabCardItem.title` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabCardItem image` | The icon, tinted with the row icon color; nil: no icon box. | `CYLTabCardItem.image` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabCardItem showsUnreadDot` | A trailing unread dot. | `CYLTabCardItem.showsUnreadDot` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabCardItem isEnabled` | A disabled row is dimmed and does nothing. | `CYLTabCardItem.enabled` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabCardItem kind` | A normal row or a creation row. | `CYLTabCardItem.kind` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabCardItem action` | Runs after the card is gone. | `CYLTabCardItem.action` (verified on emulator: Mate 70 Pro HarmonyOS 6 (API 21), 2026-12-25 / 已在模拟器验证) |
+| `CYLTabCardItem initWithIdentifier:title:image:action:` | A row with a title, an optional icon and an action. | `new CYLTabCardItem(identifier, title)`, then `image` and `action` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
+| `CYLTabCardItemKind` | What a row of the tab card is. | `CYLTabCardItemKind` (built; emulator check pending / 已编译，模拟器验证待做) |
+
+### `Swift/CYLTabBarController.swift`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabBarControllerItemsForLongPressControlBlock` | — | the type of `CYLTabBarController.itemsForLongPress` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
+
+### `Swift/CYLMoreSheet.swift`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabBarController(CYLMoreSheet) cyl_moreSheetReorderingEnabled` | Whether the "More" sheet can reorder the tabs; default YES (docs/More-Sheet.md). | `CYLTabBarController.moreSheetReorderingEnabled` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
+| `CYLTabBarController(CYLMoreSheet) cyl_tabOrderStorageKey` | The UserDefaults key of the saved tab order; nil stores nothing. | `CYLTabBarController.tabOrderStorageKey` (verified on emulator: Mate 70 Pro HarmonyOS 6 (API 21), 2026-12-25 / 已在模拟器验证) |
+| `CYLTabBarController(CYLMoreSheet) cyl_didReorderTabsBlock` | Called once after each change of the tab order. | `CYLTabBarController.didReorderTabs` (verified on emulator: Mate 70 Pro HarmonyOS 6 (API 21), 2026-12-25 / 已在模拟器验证) |
+| `CYLTabBarController(CYLMoreSheet) -cyl_resetTabOrder` | Clears the saved tab order, shows the app order and reports it once. | `cyl_resetTabOrder(storageKey?)` (verified on emulator: Mate 70 Pro HarmonyOS 6 (API 21), 2026-12-25 / 已在模拟器验证) |
+
+### `Swift/CYLTabBarController.swift`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabBarControllerDelegate -tabBarController:didReorderTabsWithIdentifiers:` | The tabs were reordered or the order was reset. | `CYLTabBarController.didReorderTabs` (verified on emulator: Mate 70 Pro HarmonyOS 6 (API 21), 2026-12-25 / 已在模拟器验证) |
 
 ### `CYLTabBarControllerTypedefs.h`
 

@@ -275,7 +275,30 @@
     "Once": "Once",
     "Lottie item that plays once": "Lottie item that plays once",
     "a third item that plays once and shows its image when the animation ends": "a third item that plays once and shows its image when the animation ends",
-    "onAnimationEnd calls": "onAnimationEnd calls"
+    "onAnimationEnd calls": "onAnimationEnd calls",
+    "Symmetric PlusButton": "Symmetric PlusButton",
+    "Folded tabs, long press card and More sheet": "Folded tabs, long press card and More sheet",
+    "Remove a tab": "Remove a tab",
+    "Add a tab": "Add a tab",
+    "Index: %@": "Index: %@",
+    "None": "None",
+    "First": "First",
+    "Middle": "Middle",
+    "Last": "Last",
+    "Symmetric: %@": "Symmetric: %@",
+    "on": "on",
+    "off": "off",
+    "PlusButton page: %@": "PlusButton page: %@",
+    "Style: %@": "Style: %@",
+    "Classic": "Classic",
+    "Flat Design": "Flat Design",
+    "Liquid Glass": "Liquid Glass",
+    "Start over": "Start over",
+    "Tabs: %@": "Tabs: %@",
+    "Row %@": "Row %@",
+    "New item": "New item",
+    "Move up": "Move up",
+    "Move down": "Move down"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
@@ -553,7 +576,30 @@
     "Once": "一次",
     "Lottie item that plays once": "只播放一次的 Lottie 条目",
     "a third item that plays once and shows its image when the animation ends": "第三个条目：只播放一次，动画结束时显示图片",
-    "onAnimationEnd calls": "onAnimationEnd 的调用次数"
+    "onAnimationEnd calls": "onAnimationEnd 的调用次数",
+    "Symmetric PlusButton": "对称 PlusButton",
+    "Folded tabs, long press card and More sheet": "折叠的 Tab、长按卡片与「更多」面板",
+    "Remove a tab": "减少一个 Tab",
+    "Add a tab": "增加一个 Tab",
+    "Index: %@": "下标：%@",
+    "None": "无",
+    "First": "第一个",
+    "Middle": "中间",
+    "Last": "最后",
+    "Symmetric: %@": "对称：%@",
+    "on": "开",
+    "off": "关",
+    "PlusButton page: %@": "PlusButton 页面：%@",
+    "Style: %@": "样式：%@",
+    "Classic": "经典",
+    "Flat Design": "扁平",
+    "Liquid Glass": "液态玻璃",
+    "Start over": "重新开始",
+    "Tabs: %@": "Tab 数：%@",
+    "Row %@": "第 %@ 行",
+    "New item": "新建",
+    "Move up": "上移",
+    "Move down": "下移"
   },
   "zh-Hant": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一個 Tab（cyl_selectPreviousTab，issue #535）",
@@ -662,7 +708,30 @@
     "Once": "一次",
     "Lottie item that plays once": "只播放一次的 Lottie 條目",
     "a third item that plays once and shows its image when the animation ends": "第三個條目：只播放一次，動畫結束時顯示圖片",
-    "onAnimationEnd calls": "onAnimationEnd 的呼叫次數"
+    "onAnimationEnd calls": "onAnimationEnd 的呼叫次數",
+    "Symmetric PlusButton": "對稱 PlusButton",
+    "Folded tabs, long press card and More sheet": "摺疊的 Tab、長按卡片與「更多」面板",
+    "Remove a tab": "減少一個 Tab",
+    "Add a tab": "增加一個 Tab",
+    "Index: %@": "索引：%@",
+    "None": "無",
+    "First": "第一個",
+    "Middle": "中間",
+    "Last": "最後",
+    "Symmetric: %@": "對稱：%@",
+    "on": "開",
+    "off": "關",
+    "PlusButton page: %@": "PlusButton 頁面：%@",
+    "Style: %@": "樣式：%@",
+    "Classic": "經典",
+    "Flat Design": "扁平",
+    "Liquid Glass": "液態玻璃",
+    "Start over": "重新開始",
+    "Tabs: %@": "Tab 數：%@",
+    "Row %@": "第 %@ 列",
+    "New item": "新增",
+    "Move up": "上移",
+    "Move down": "下移"
   },
   "de": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorheriger Tab (cyl_selectPreviousTab, issue #535)",
@@ -736,7 +805,9 @@
     "Shop": "Shop",
     "Video": "Video",
     "Selected": "Ausgewählt",
-    "More": "Mehr"
+    "More": "Mehr",
+    "Move up": "Nach oben verschieben",
+    "Move down": "Nach unten verschieben"
   },
   "fr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Onglet précédent (cyl_selectPreviousTab, issue #535)",
@@ -810,7 +881,9 @@
     "Shop": "Boutique",
     "Video": "Vidéo",
     "Selected": "Sélectionné",
-    "More": "Plus"
+    "More": "Plus",
+    "Move up": "Déplacer vers le haut",
+    "Move down": "Déplacer vers le bas"
   },
   "es": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Pestaña anterior (cyl_selectPreviousTab, issue #535)",
@@ -884,7 +957,9 @@
     "Shop": "Tienda",
     "Video": "Vídeo",
     "Selected": "Seleccionado",
-    "More": "Más"
+    "More": "Más",
+    "Move up": "Mover arriba",
+    "Move down": "Mover abajo"
   },
   "it": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Scheda precedente (cyl_selectPreviousTab, issue #535)",
@@ -958,7 +1033,9 @@
     "Shop": "Negozio",
     "Video": "Video",
     "Selected": "Selezionato",
-    "More": "Altro"
+    "More": "Altro",
+    "Move up": "Sposta su",
+    "Move down": "Sposta giù"
   },
   "pt-BR": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Aba anterior (cyl_selectPreviousTab, issue #535)",
@@ -1032,7 +1109,9 @@
     "Shop": "Loja",
     "Video": "Vídeo",
     "Selected": "Selecionado",
-    "More": "Mais"
+    "More": "Mais",
+    "Move up": "Mover para cima",
+    "Move down": "Mover para baixo"
   },
   "ca": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Pestanya anterior (cyl_selectPreviousTab, issue #535)",
@@ -1105,7 +1184,9 @@
     "Shop": "Botiga",
     "Video": "Vídeo",
     "Selected": "Seleccionat",
-    "More": "Més"
+    "More": "Més",
+    "Move up": "Mou amunt",
+    "Move down": "Mou avall"
   },
   "nl": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorig tabblad (cyl_selectPreviousTab, issue #535)",
@@ -1178,7 +1259,9 @@
     "Shop": "Winkel",
     "Video": "Video",
     "Selected": "Geselecteerd",
-    "More": "Meer"
+    "More": "Meer",
+    "Move up": "Omhoog verplaatsen",
+    "Move down": "Omlaag verplaatsen"
   },
   "da": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Forrige fane (cyl_selectPreviousTab, issue #535)",
@@ -1251,7 +1334,9 @@
     "Shop": "Butik",
     "Video": "Video",
     "Selected": "Valgt",
-    "More": "Mere"
+    "More": "Mere",
+    "Move up": "Flyt op",
+    "Move down": "Flyt ned"
   },
   "sv": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Föregående flik (cyl_selectPreviousTab, issue #535)",
@@ -1324,7 +1409,9 @@
     "Shop": "Butik",
     "Video": "Video",
     "Selected": "Vald",
-    "More": "Mer"
+    "More": "Mer",
+    "Move up": "Flytta upp",
+    "Move down": "Flytta ned"
   },
   "nb": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Forrige fane (cyl_selectPreviousTab, issue #535)",
@@ -1397,7 +1484,9 @@
     "Shop": "Butikk",
     "Video": "Video",
     "Selected": "Valgt",
-    "More": "Mer"
+    "More": "Mer",
+    "Move up": "Flytt opp",
+    "Move down": "Flytt ned"
   },
   "fi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Edellinen välilehti (cyl_selectPreviousTab, issue #535)",
@@ -1470,7 +1559,9 @@
     "Shop": "Kauppa",
     "Video": "Video",
     "Selected": "Valittu",
-    "More": "Lisää"
+    "More": "Lisää",
+    "Move up": "Siirrä ylös",
+    "Move down": "Siirrä alas"
   },
   "pl": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Poprzednia karta (cyl_selectPreviousTab, issue #535)",
@@ -1543,7 +1634,9 @@
     "Shop": "Sklep",
     "Video": "Wideo",
     "Selected": "Wybrane",
-    "More": "Więcej"
+    "More": "Więcej",
+    "Move up": "Przenieś w górę",
+    "Move down": "Przenieś w dół"
   },
   "cs": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Předchozí karta (cyl_selectPreviousTab, issue #535)",
@@ -1616,7 +1709,9 @@
     "Shop": "Obchod",
     "Video": "Video",
     "Selected": "Vybráno",
-    "More": "Další"
+    "More": "Další",
+    "Move up": "Přesunout nahoru",
+    "Move down": "Přesunout dolů"
   },
   "sk": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Predchádzajúca karta (cyl_selectPreviousTab, issue #535)",
@@ -1689,7 +1784,9 @@
     "Shop": "Obchod",
     "Video": "Video",
     "Selected": "Vybrané",
-    "More": "Viac"
+    "More": "Viac",
+    "Move up": "Posunúť nahor",
+    "Move down": "Posunúť nadol"
   },
   "hr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Prethodna kartica (cyl_selectPreviousTab, issue #535)",
@@ -1762,7 +1859,9 @@
     "Shop": "Trgovina",
     "Video": "Video",
     "Selected": "Odabrano",
-    "More": "Više"
+    "More": "Više",
+    "Move up": "Pomakni gore",
+    "Move down": "Pomakni dolje"
   },
   "hu": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Előző lap (cyl_selectPreviousTab, issue #535)",
@@ -1835,7 +1934,9 @@
     "Shop": "Bolt",
     "Video": "Videó",
     "Selected": "Kiválasztva",
-    "More": "Továbbiak"
+    "More": "Továbbiak",
+    "Move up": "Mozgatás felfelé",
+    "Move down": "Mozgatás lefelé"
   },
   "ro": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Fila anterioară (cyl_selectPreviousTab, issue #535)",
@@ -1908,7 +2009,9 @@
     "Shop": "Magazin",
     "Video": "Video",
     "Selected": "Selectat",
-    "More": "Mai multe"
+    "More": "Mai multe",
+    "Move up": "Mutați în sus",
+    "Move down": "Mutați în jos"
   },
   "ru": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Предыдущая вкладка (cyl_selectPreviousTab, issue #535)",
@@ -1981,7 +2084,9 @@
     "Shop": "Магазин",
     "Video": "Видео",
     "Selected": "Выбрано",
-    "More": "Ещё"
+    "More": "Ещё",
+    "Move up": "Переместить вверх",
+    "Move down": "Переместить вниз"
   },
   "uk": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Попередня вкладка (cyl_selectPreviousTab, issue #535)",
@@ -2054,7 +2159,9 @@
     "Shop": "Магазин",
     "Video": "Відео",
     "Selected": "Вибрано",
-    "More": "Ще"
+    "More": "Ще",
+    "Move up": "Перемістити вгору",
+    "Move down": "Перемістити вниз"
   },
   "el": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Προηγούμενη καρτέλα (cyl_selectPreviousTab, issue #535)",
@@ -2127,7 +2234,9 @@
     "Shop": "Κατάστημα",
     "Video": "Βίντεο",
     "Selected": "Επιλεγμένο",
-    "More": "Περισσότερα"
+    "More": "Περισσότερα",
+    "Move up": "Μετακίνηση επάνω",
+    "Move down": "Μετακίνηση κάτω"
   },
   "ja": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "前のタブ（cyl_selectPreviousTab、issue #535）",
@@ -2205,7 +2314,9 @@
     "Shop": "ショップ",
     "Video": "動画",
     "Selected": "選択中",
-    "More": "その他"
+    "More": "その他",
+    "Move up": "上に移動",
+    "Move down": "下に移動"
   },
   "ko": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "이전 탭 (cyl_selectPreviousTab, issue #535)",
@@ -2280,7 +2391,9 @@
     "Shop": "쇼핑",
     "Video": "동영상",
     "Selected": "선택됨",
-    "More": "더 보기"
+    "More": "더 보기",
+    "Move up": "위로 이동",
+    "Move down": "아래로 이동"
   },
   "ar": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "علامة التبويب السابقة (cyl_selectPreviousTab، issue #535)",
@@ -2353,7 +2466,9 @@
     "Shop": "المتجر",
     "Video": "فيديو",
     "Selected": "محدد",
-    "More": "المزيد"
+    "More": "المزيد",
+    "Move up": "نقل لأعلى",
+    "Move down": "نقل لأسفل"
   },
   "he": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "הכרטיסייה הקודמת (cyl_selectPreviousTab, issue #535)",
@@ -2426,7 +2541,9 @@
     "Shop": "חנות",
     "Video": "וידאו",
     "Selected": "נבחר",
-    "More": "עוד"
+    "More": "עוד",
+    "Move up": "העברה למעלה",
+    "Move down": "העברה למטה"
   },
   "hi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "पिछला टैब (cyl_selectPreviousTab, issue #535)",
@@ -2499,7 +2616,9 @@
     "Shop": "शॉप",
     "Video": "वीडियो",
     "Selected": "चुना गया",
-    "More": "अधिक"
+    "More": "अधिक",
+    "Move up": "ऊपर ले जाएँ",
+    "Move down": "नीचे ले जाएँ"
   },
   "th": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "แท็บก่อนหน้า (cyl_selectPreviousTab, issue #535)",
@@ -2572,7 +2691,9 @@
     "Shop": "ร้านค้า",
     "Video": "วิดีโอ",
     "Selected": "เลือกแล้ว",
-    "More": "เพิ่มเติม"
+    "More": "เพิ่มเติม",
+    "Move up": "ย้ายขึ้น",
+    "Move down": "ย้ายลง"
   },
   "tr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Önceki sekme (cyl_selectPreviousTab, issue #535)",
@@ -2645,7 +2766,9 @@
     "Shop": "Mağaza",
     "Video": "Video",
     "Selected": "Seçili",
-    "More": "Diğer"
+    "More": "Diğer",
+    "Move up": "Yukarı taşı",
+    "Move down": "Aşağı taşı"
   },
   "vi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab trước (cyl_selectPreviousTab, issue #535)",
@@ -2718,7 +2841,9 @@
     "Shop": "Cửa hàng",
     "Video": "Video",
     "Selected": "Đã chọn",
-    "More": "Thêm"
+    "More": "Thêm",
+    "Move up": "Di chuyển lên",
+    "Move down": "Di chuyển xuống"
   },
   "id": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab sebelumnya (cyl_selectPreviousTab, issue #535)",
@@ -2791,7 +2916,9 @@
     "Shop": "Toko",
     "Video": "Video",
     "Selected": "Dipilih",
-    "More": "Lainnya"
+    "More": "Lainnya",
+    "Move up": "Pindahkan ke atas",
+    "Move down": "Pindahkan ke bawah"
   },
   "ms": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab sebelumnya (cyl_selectPreviousTab, issue #535)",
@@ -2864,6 +2991,8 @@
     "Shop": "Kedai",
     "Video": "Video",
     "Selected": "Dipilih",
-    "More": "Lagi"
+    "More": "Lagi",
+    "Move up": "Alih ke atas",
+    "Move down": "Alih ke bawah"
   }
 }

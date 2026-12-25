@@ -23,9 +23,18 @@
   border-top-color: rgba(255, 255, 255, 0.15);
 }
 
+/*
+ * [EN] Every slot is `flex: 1` and may shrink below its content (`min-width: 0`): a flex item's automatic minimum width is its content, so
+ *      a title that cannot break (`Notifications` at 320 px) widened its slot and moved the plus button off the bar's centre (5 px, 32 px
+ *      with three long titles). The tab item stays inside its slot and every title is one line with an ellipsis.
+ * [CN] 每个槽位都是 `flex: 1`，且可以缩小到内容以下（`min-width: 0`）：flex 项的自动最小宽度就是其内容，无法折行的标题（320 px 下的
+ *      `Notifications`）会撑宽自己的槽位，使 PlusButton 偏离 TabBar 中心（5 px，三个长标题时 32 px）。Tab Item 保持在槽位之内，
+ *      所有标题单行省略。
+ */
 .cyl-tab {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,10 +80,19 @@
 /* [EN] The plus button's selection on Liquid Glass is the cyl-glass-lens component, the same lens as a selected tab. [CN] 液态玻璃下 PlusButton 的选中效果为 cyl-glass-lens 组件，与选中 Tab 的透镜相同。 */
 
 .cyl-title {
+  max-width: 100%;
   margin-top: 2px;
+  overflow: hidden;
   font-size: 10px;
   line-height: 12px;
   color: #8e8e93;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyl-tab-item {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cyl-selected .cyl-title {
@@ -235,6 +253,7 @@
 /* [EN] The title box carries the title's spacing, so a badge on it is centred on the corner of the text. [CN] 标题盒子承担标题间距，使其上的角标以文字角点为中心。 */
 .cyl-plus-title-box {
   position: relative;
+  max-width: 100%;
   margin-top: 2px;
 }
 /* [EN] A block: as inline text it takes the box's line height and sits 8 px below the tab titles. [CN] 块级：按行内文本排版时会采用容器行高，比 Tab 标题低 8 px。 */
@@ -254,4 +273,87 @@
 .cyl-plus-hit {
   position: absolute;
   border-radius: 8px;
+}
+
+/*
+ * [EN] "More" (PlusButton symmetry): the last slot, like every slot `flex: 1` (`.cyl-tab`: it sets no width or flex of its own, so the slots have
+ *      equal widths; measured in the DevTools simulator: the plus button is within 1 px of the bar's centre). Three dots as the icon, the tab title below; a dot at the
+ *      icon's top right while a folded tab has a badge; on Liquid Glass the selected "More" has the lens of a selected tab.
+ * [CN] 「More」（PlusButton 对称）：最后一个槽位，与所有槽位一样 `flex: 1`（`.cyl-tab`：不设置自己的宽度或 flex，因此各槽位等宽；开发者工具模拟器中实测：
+ *      PlusButton 与 TabBar 中心相差不超过 1 px）。图标为三个点，下方是 Tab 标题；折叠的 Tab 有角标时，图标右上角显示红点；液态玻璃下选中的「More」带有
+ *      选中 Tab 的透镜。
+ */
+.cyl-more-content {
+  position: relative;
+  z-index: 1;
+  /* [EN] Never wider than the slot, so the title can end in an ellipsis. [CN] 不宽于槽位，使标题能以省略号结束。 */
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* [EN] As a Liquid Glass tab item, "More" fills its slot. [CN] 与液态玻璃下的 Tab Item 一样，「More」填满槽位。 */
+.cyl-style-liquidGlass .cyl-more-content {
+  width: 100%;
+  height: 100%;
+}
+
+.cyl-more-icon {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.cyl-more-dot {
+  width: 5px;
+  height: 5px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background-color: #8e8e93;
+}
+
+.cyl-selected .cyl-more-dot {
+  background-color: #007aff;
+}
+
+.cyl-dark .cyl-more-dot {
+  background-color: #8e8e93;
+}
+
+.cyl-dark .cyl-selected .cyl-more-dot {
+  background-color: #0a84ff;
+}
+
+.cyl-more-badge-dot {
+  position: absolute;
+  top: -2px;
+  left: 24px;
+  width: 9px;
+  height: 9px;
+  border-radius: 5px;
+  background-color: #ff3b30;
+}
+
+/*
+ * [EN] The catcher over the bar while a card is up or fading (docs/Tab-Card.md, "Veil"): transparent, over the bar (z-index 100) and the raised
+ *      part of the plus button; its height comes from the bar's `cylCatcherStyle`. At the card's own z-index, and before it in the document, so
+ *      the card wins where they meet.
+ * [CN] 卡片打开或淡出期间 TabBar 之上的捕获层（docs/Tab-Card.md「Veil」）：透明，覆盖 TabBar（z-index 100）与凸起的 PlusButton 位于其上的部分；高度来自
+ *      TabBar 的 cylCatcherStyle。与卡片同一 z-index 且在文档中先于卡片，两者相遇处卡片在上。
+ */
+.cyl-bar-catcher {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  background-color: transparent;
+  box-sizing: border-box;
 }

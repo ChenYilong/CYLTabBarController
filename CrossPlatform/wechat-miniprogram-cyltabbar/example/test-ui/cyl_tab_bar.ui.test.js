@@ -55,6 +55,7 @@ function cylTabBar() {
     return {
       route: pages[pages.length - 1].route,
       slots: bar.data.cylSlots.map((slot) => ({ key: slot.key, selected: Boolean(slot.selected), isPlusButton: Boolean(slot.isPlusButton) })),
+      moreRows: (bar.data.cylMoreRows || []).map((row) => row.key),
       itemStyle: bar.data.cylItemStyle,
       styleType: bar.data.cylStyleType,
       glassLensStyle: bar.data.cylGlassLensStyle,
@@ -427,13 +428,16 @@ test('hiddenIdentifiers leaves a tab out of every bar, and tabBarHidden hides on
   try {
     await cylSetState({ hiddenIdentifiers: ['city'] });
     let bar = await cylTabBar();
-    assert.deepEqual(bar.slots.filter((slot) => !slot.isPlusButton).map((slot) => slot.key), ['home', 'message', 'CYLMineViewController']);
+    // [EN] Three tabs are odd: PlusButton symmetry (the default) shows Home, the plus button and "More" with the other two. [CN] 三个 Tab 是奇数：PlusButton 对称（默认）显示首页、PlusButton 与装有另两个 Tab 的「More」。
+    assert.deepEqual(bar.slots.filter((slot) => !slot.isPlusButton).map((slot) => slot.key), ['home', 'cyl-more']);
+    assert.deepEqual(bar.moreRows, ['message', 'CYLMineViewController']);
     assert.equal(bar.slots.filter((slot) => slot.isPlusButton).length, 1, 'the plus button stays');
     assert.deepEqual(bar.slots.filter((slot) => slot.selected).map((slot) => slot.key), ['home']);
     // [EN] A hidden selected tab falls back to the first shown one. [CN] 被隐藏的选中 Tab 回退到第一个显示的 Tab。
     await cylSetState({ hiddenIdentifiers: ['home'] });
     bar = await cylTabBar();
     assert.deepEqual(bar.slots.filter((slot) => slot.selected).map((slot) => slot.key), ['city']);
+    assert.deepEqual(bar.moreRows, ['message', 'CYLMineViewController']);
     await cylSetState({ hiddenIdentifiers: [] });
     bar = await cylTabBar();
     assert.deepEqual(bar.slots.filter((slot) => !slot.isPlusButton).map((slot) => slot.key), ['home', 'city', 'message', 'CYLMineViewController']);
@@ -557,7 +561,8 @@ async function cylTapElement(selector, wait = CYL_SETTLE_MS) {
       // [EN] A row of a section shown as a tag list (utils/cyl_demo_tags.js) is a tag of that list: the tag is tapped, the
       //      section expanded first when the tag is folded away. [CN] 以 TagList 显示的分组中的行是该列表的一个 Tag：点击该 Tag；
       //      Tag 被折叠时先展开分组。
-      const rowId = /^\.cyl-home-row\[data-id="([^"]+)"\]$/.exec(selector);
+      // [EN] The quote is written \x22 so the syntax guard, which blanks string literals, does not read the pattern as one. [CN] 引号写成 \x22，使会清除字符串字面量的语法检查不会把该正则当成字符串。
+      const rowId = /^\.cyl-home-row\[data-id=\x22([^\x22]+)\x22\]$/.exec(selector);
       if (!element && rowId) {
         const found = await miniProgram.evaluate((id) => {
           const sections = getCurrentPages().pop().data.sections;
@@ -1117,4 +1122,147 @@ test('the language row: five languages and Follow system, Arabic right to left (
   current = await choose(null);
   assert.match(current.title, /^🌐 /, 'follows WeChat again');
   await cylClearDecoration();
+});
+
+/**
+ * [EN] The plus button against the bar's centre in pixels (docs/PlusButton-Symmetry.md "Centering": within 1 px), with the example's
+ *      titles and with long titles that cannot break (a slot may not widen for its title), with and without a "More", and right to left
+ *      (every slot mirrored, "More" leftmost). Needs WeChat DevTools: docs/PlusButton-Symmetry.md "Centering" records the runs.
+ * [CN] PlusButton 与 TabBar 中心的像素差（docs/PlusButton-Symmetry.md「Centering」：不超过 1 px），分别使用示例的标题和无法折行的长标题，
+ *      带与不带「More」，以及从右到左（每个槽位镜像，「More」在最左侧）。需要微信开发者工具：运行记录见 docs/PlusButton-Symmetry.md「Centering」。
+ */
+test('the plus button is at the bar centre within 1 px, also with long titles and with a More (docs/PlusButton-Symmetry.md Centering)', async () => {
+  await miniProgram.switchTab('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS);
+  const measure = () => miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    setTimeout(() => {
+      bar.createSelectorQuery().select('.cyl-tab-bar').boundingClientRect().selectAll('.cyl-tab').boundingClientRect()
+        .select('.cyl-plus-button').boundingClientRect().exec((result) => {
+          const widths = result[1].map((rect) => rect.right - rect.left);
+          resolve({
+            offset: Math.abs((result[2].left + result[2].right) / 2 - (result[0].left + result[0].right) / 2),
+            spread: Math.max(...widths) - Math.min(...widths),
+          });
+        });
+    }, 600);
+  }));
+  const longTitles = () => miniProgram.evaluate(() => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    const configuration = JSON.parse(JSON.stringify(bar.data.configuration));
+    configuration.CYLTabBarControllerTabBarItemsAttributes.forEach((item, index) => {
+      item.CYLTabBarItemTitle = ['Notifications', 'Internationalization', 'Subscriptions'][index % 3];
+    });
+    bar.setData({ configuration });
+  });
+  // [EN] The example's own configuration, put back before each pass: the long titles of one pass must not reach the next. [CN] 示例自己的配置，每一轮之前恢复：一轮的长标题不能带到下一轮。
+  const original = await miniProgram.evaluate(() => {
+    const pages = getCurrentPages();
+    return JSON.stringify(pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').data.configuration);
+  });
+  const restore = () => miniProgram.evaluate((json) => {
+    const pages = getCurrentPages();
+    pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').setData({ configuration: JSON.parse(json) });
+  }, original);
+  // [EN] The example has 4 tabs and a plus button: no More. Hiding the real tab 'city' leaves 3, and the fold gives home, the plus button and More. [CN] 示例有 4 个 Tab 和 PlusButton：没有 More。隐藏真实存在的 Tab 'city' 后剩 3 个，折叠后为 home、PlusButton 与 More。
+  for (const hidden of [[], ['city']]) {
+    await restore();
+    await miniProgram.evaluate((identifiers) => {
+      const pages = getCurrentPages();
+      pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').cylSetHiddenIdentifiers(identifiers);
+    }, hidden);
+    await cylSleep(CYL_SETTLE_MS);
+    const hasMore = await miniProgram.evaluate(() => {
+      const pages = getCurrentPages();
+      return pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').data.cylSlots.some((slot) => slot.isMore);
+    });
+    assert.equal(hasMore, hidden.length > 0, `the bar has a More exactly when a tab is hidden (hidden ${hidden})`);
+    const plain = await measure();
+    assert.ok(plain.offset <= 1 && plain.spread <= 1, `centred with the example's titles, hidden ${hidden}: ${JSON.stringify(plain)}`);
+    await longTitles();
+    const long = await measure();
+    assert.ok(long.offset <= 1 && long.spread <= 1, `centred with long titles, hidden ${hidden}: ${JSON.stringify(long)}`);
+  }
+  // [EN] Right to left, with the More of the last pass: every slot is where its mirror image was, More leftmost, the plus button still centred. [CN] 从右到左（沿用上一轮的 More）：每个槽位位于原位置的镜像处，More 在最左侧，PlusButton 仍居中。
+  const centres = () => miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    setTimeout(() => {
+      bar.createSelectorQuery().select('.cyl-tab-bar').boundingClientRect().selectAll('.cyl-tab').boundingClientRect().exec((result) => {
+        resolve({ width: result[0].left + result[0].right, slots: result[1].map((rect) => ({ key: rect.dataset.key, x: (rect.left + rect.right) / 2 })) });
+      });
+    }, 600);
+  }));
+  const leftToRight = await centres();
+  const language = async (code) => {
+    await miniProgram.evaluate((value) => { getCurrentPages().pop().cyl_setLanguage(value); }, code);
+    await cylSleep(CYL_SETTLE_MS * 3);
+  };
+  await language('ar');
+  // [EN] A language change puts the example's tabs back: hide 'city' again. [CN] 切换语言会恢复示例的 Tab：再次隐藏 'city'。
+  await miniProgram.evaluate(() => { getCurrentPages().pop().getTabBar().selectComponent('#cyl-tab-bar').cylSetHiddenIdentifiers(['city']); });
+  await cylSleep(CYL_SETTLE_MS);
+  const rightToLeft = await centres();
+  const mirrored = await measure();
+  await language(null);
+  assert.deepEqual(rightToLeft.slots.map((slot) => slot.key), leftToRight.slots.map((slot) => slot.key), 'the same slots');
+  rightToLeft.slots.forEach((slot, i) => {
+    assert.ok(Math.abs(slot.x - (rightToLeft.width - leftToRight.slots[i].x)) <= 1, `${slot.key} is mirrored: ${JSON.stringify({ leftToRight, rightToLeft })}`);
+  });
+  const more = rightToLeft.slots[rightToLeft.slots.length - 1];
+  assert.ok(rightToLeft.slots.every((slot) => slot === more || slot.x > more.x), `More is leftmost: ${JSON.stringify(rightToLeft)}`);
+  assert.ok(mirrored.offset <= 1, `centred right to left: ${JSON.stringify(mirrored)}`);
+  await restore();
+  await miniProgram.reLaunch('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS * 2);
+});
+
+// [EN] The long press card on the real runtime (docs/Tab-Card.md, "Accessibility": the test ids): a long press on Home mounts the card with the row `row1` whose test id is
+//      `cyl.tabCard.row.row1` (the template binds it as `data-id`, pinned in test/cyl_tab_card_titles_ids.test.js); choosing the row (the handler a finger reaches) closes the card and
+//      reports the row once (`row1 (home)` in the toast). The simulator answers no selector query inside the card (the query never returns), so the nodes are not measured here.
+// [CN] 真实运行时中的长按卡片（docs/Tab-Card.md「Accessibility」：测试 id）：长按 Home 挂载卡片，其行 `row1` 的测试 id 为 `cyl.tabCard.row.row1`（模板绑定为 `data-id`，
+//      由 test/cyl_tab_card_titles_ids.test.js 固定）；选择该行（手指会到达的处理函数）关闭卡片并只报告该行一次（Toast 中的 `row1 (home)`）。模拟器对卡片内的选择器查询不返回，故此处不测量节点。
+test('the long press card carries its row test id in its data, and a chosen row is reported once (docs/Tab-Card.md)', async () => {
+  await miniProgram.switchTab('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS);
+  await cylSetState({ longPressEnabled: true });
+  const pressed = await miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    const touch = { currentTarget: { dataset: { key: 'home' } } };
+    bar.cylOnTouchStart(touch);
+    setTimeout(() => {
+      bar.cylOnTouchEnd(touch);
+      setTimeout(() => {
+        const card = bar.selectComponent('#cyl-more-card');
+        resolve({ open: bar.data.cylPressOpen, mounted: card.data.mounted, keys: card.data.rows.map((row) => row.key), ids: card.data.rows.map((row) => row.testId) });
+      }, 400);
+    }, 800);
+  }));
+  assert.equal(pressed.open, true, 'the long press opened the card');
+  assert.equal(pressed.mounted, true, 'the card is mounted');
+  assert.deepEqual(pressed.ids, ['cyl.tabCard.row.row1'], 'the row carries its test id');
+  assert.deepEqual(pressed.keys, ['press-0'], 'Home has one row');
+  const chosen = await miniProgram.evaluate((key) => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    const card = bar.selectComponent('#cyl-more-card');
+    const toasts = [];
+    const showToast = wx.showToast;
+    wx.showToast = (options) => { toasts.push(options.title); };
+    const row = { type: 'tap', currentTarget: { dataset: { role: 'row', key } } };
+    card.cylOnRow(row);
+    card.cylOnRow(row);
+    setTimeout(() => {
+      wx.showToast = showToast;
+      resolve({ open: bar.data.cylPressOpen, toasts });
+    }, 700);
+  }), pressed.keys[0]);
+  assert.equal(chosen.open, false, 'the card is gone');
+  assert.deepEqual(chosen.toasts, ['row1 (home)'], 'the row is reported once');
+  await cylSetState({ longPressEnabled: false });
+  await miniProgram.reLaunch('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS * 2);
 });

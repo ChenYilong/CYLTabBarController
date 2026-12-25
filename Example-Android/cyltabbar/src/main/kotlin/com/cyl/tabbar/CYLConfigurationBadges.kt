@@ -96,17 +96,33 @@ internal object CYLConfigurationBadges {
     }
 
     /**
-     * [EN] Shows the badge `style` describes on `target` (a tab button or the plus button), its look first. `applied` remembers the style keys
-     *      given to each view, so a key the new style lacks goes back to its default.
-     * [CN] 在 `target`（Tab 按钮或 PlusButton）上显示 `style` 描述的角标，先设置外观。`applied` 记录每个视图已应用的样式键，新样式中没有的键恢复默认值。
+     * [EN] The style keys a host view gave each view. [CN] 宿主视图给每个视图应用过的样式键。
      */
-    fun show(target: View, style: Map<String, Any?>, fallback: CYLEnums.CYLBadgeAnimationType, applied: MutableMap<View, Set<String>>? = null) {
+    private val appliedKeys = java.util.WeakHashMap<View, Set<String>>()
+
+    /**
+     * [EN] A rebuilt button takes its badge style over, and with it the keys that style was given with. [CN] 重建的按钮接手角标样式，同时接手应用过的样式键。
+     */
+    fun carryAppliedKeys(from: View, to: View) {
+        appliedKeys[from]?.let { appliedKeys[to] = it }
+    }
+
+    /**
+     * [EN] Shows the badge `style` describes on `target` (a tab button or the plus button), its look first. With `remembers` the style keys
+     *      given to each view are kept, so a key the new style lacks goes back to its default: what `defaults` gives for it, else the badge's.
+     * [CN] 在 `target`（Tab 按钮或 PlusButton）上显示 `style` 描述的角标，先设置外观。`remembers` 为 true 时记录每个视图已应用的样式键，新样式中没有的键恢复默认值：`defaults` 给出的值，否则为角标的默认值。
+     */
+    fun show(target: View, style: Map<String, Any?>, fallback: CYLEnums.CYLBadgeAnimationType, remembers: Boolean = false,
+             defaults: (Set<String>) -> Map<String, Any?> = { emptyMap() }) {
         val value = text(style[CYLBadgeAttributeKey.VALUE])
-        if (applied != null) {
+        if (remembers) {
             val keys = style.filterValues { it != null }.keys.toSet()
-            val removed = applied[target].orEmpty() - keys
-            if (removed.isNotEmpty()) target.cylResetBadgeAttributes(removed)
-            applied[target] = keys
+            val removed = appliedKeys[target].orEmpty() - keys
+            if (removed.isNotEmpty()) {
+                target.cylResetBadgeAttributes(removed)
+                defaults(removed).takeIf { it.isNotEmpty() }?.let { target.cylApplyBadgeAttributes(it) }
+            }
+            appliedKeys[target] = keys
         }
         // [EN] The one parser of `:cylbadge` (S7): colors, radius, offset, font, border and the rest. [CN] `:cylbadge` 唯一的解析函数（S7）：颜色、半径、偏移、字体、边框等。
         target.cylApplyBadgeAttributes(style)

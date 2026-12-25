@@ -19,6 +19,23 @@ object CYLLocalization {
      */
     @JvmStatic
     var language: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            languageListeners.forEach { it() }
+        }
+
+    private val languageListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
+    /**
+     * [EN] For the library's own screens: `listener` runs when [language] changes; the returned function removes it.
+     * [CN] 供库自身的界面使用：[language] 改变时调用 `listener`；返回的函数用于移除它。
+     */
+    @androidx.annotation.RestrictTo(androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP)
+    fun addLanguageListener(listener: () -> Unit): () -> Unit {
+        languageListeners.add(listener)
+        return { languageListeners.remove(listener) }
+    }
 
     /**
      * [EN] `context` with [language] applied, or `context` itself when it follows the device. [CN] 应用 [language] 后的 `context`；跟随设备时为 `context` 本身。

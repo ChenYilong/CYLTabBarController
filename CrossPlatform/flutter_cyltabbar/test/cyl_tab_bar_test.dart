@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,6 +58,66 @@ void main() {
       'CYLPlusButtonKeepsTitleVisible': true,
       'CYLTabBarItemIdentifier': 'plus',
       'CYLTabBarItemPageIdentifier': 'menu',
+    });
+  });
+
+  // [EN] PlusButton symmetry (docs/PlusButton-Symmetry.md): the wrapper only forwards the field; the native host view applies
+  //      rules 0 to 3 and ignores `index` while the key is true or absent.
+  // [CN] 加号按钮对称（docs/PlusButton-Symmetry.md）：封装层只转发该字段；规则 0 到 3 由原生宿主视图执行，
+  //      key 为 true 或缺省时原生忽略 `index`。
+  group('keepsItemsSymmetric', () {
+    Map<String, Object?> plusOf(CYLTabBarPlusButton plusButton) =>
+        CYLTabBar(plusButton: plusButton).buildConfiguration()['CYLTabBarControllerPlusButton'] as Map<String, Object?>;
+
+    test('unset omits the key, so the native default true applies', () {
+      final plus = plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 2));
+      expect(plus.containsKey('CYLPlusButtonKeepsItemsSymmetric'), false);
+    });
+
+    test('true is forwarded under CYLPlusButtonKeepsItemsSymmetric', () {
+      final plus = plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), keepsItemsSymmetric: true));
+      expect(plus['CYLPlusButtonKeepsItemsSymmetric'], true);
+    });
+
+    test('false is forwarded, not dropped', () {
+      final plus = plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), keepsItemsSymmetric: false));
+      expect(plus.containsKey('CYLPlusButtonKeepsItemsSymmetric'), true);
+      expect(plus['CYLPlusButtonKeepsItemsSymmetric'], false);
+    });
+
+    test('the index is still forwarded: the native side ignores it under true', () {
+      expect(
+        plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 1, keepsItemsSymmetric: true)),
+        {'CYLTabBarItemImage': 'post_normal', 'CYLPlusButtonIndexInTabBar': 1, 'CYLPlusButtonKeepsItemsSymmetric': true},
+      );
+      expect(
+        plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 1, keepsItemsSymmetric: false)),
+        {'CYLTabBarItemImage': 'post_normal', 'CYLPlusButtonIndexInTabBar': 1, 'CYLPlusButtonKeepsItemsSymmetric': false},
+      );
+      expect(
+        plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 1))['CYLPlusButtonIndexInTabBar'],
+        1,
+      );
+    });
+
+    // [EN] This package does not lay the bar out. What it emits is the text the Android host view is tested with, where the index
+    //      acts only under false (CYLWrapperSymmetryFixtureTest.kt).
+    // [CN] 本包不做布局。它输出的内容就是 Android 宿主视图测试所用的文本：下标只在 false 时生效（CYLWrapperSymmetryFixtureTest.kt）。
+    test('emits the configuration of the native layout test', () {
+      final fixture = jsonDecode(File('../wrapper-fixtures/plus_symmetry.json').readAsStringSync()) as Map<String, Object?>;
+      final cases = (fixture['cases']! as List<Object?>).cast<Map<String, Object?>>();
+      expect(cases.map((row) => row['name']), ['unset', 'true', 'false']);
+      for (final row in cases) {
+        final built = CYLTabBar(
+          items: [for (final title in ['A', 'B', 'C', 'D']) CYLTabBarItem(title: title)],
+          plusButton: CYLTabBarPlusButton(
+            image: CYLTabBarImage.name('system:ic_menu_add'),
+            index: 1,
+            keepsItemsSymmetric: row['keepsItemsSymmetric'] as bool?,
+          ),
+        ).buildConfiguration();
+        expect(jsonDecode(jsonEncode(built)), row['configuration'], reason: row['name'] as String);
+      }
     });
   });
 

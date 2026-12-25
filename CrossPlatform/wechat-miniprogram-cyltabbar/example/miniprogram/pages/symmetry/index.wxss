@@ -1,0 +1,8 @@
+/* [EN] The symmetry demo's controls: plain rows and pills; the bar is the library's own. [CN] 对称演示的控件：普通的行与胶囊；TabBar 是库自己的。 */
+.cyl-sym-page { min-height: 100vh; padding: 16px 16px 140px; box-sizing: border-box; }
+.cyl-sym-title { display: block; font-size: 20px; font-weight: 600; margin-bottom: 12px; }
+.cyl-sym-label { display: block; margin: 14px 0 6px; font-size: 13px; opacity: 0.7; }
+.cyl-sym-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cyl-sym-pill { min-width: 40px; padding: 6px 14px; border-radius: 16px; text-align: center; font-size: 14px; background: rgba(120, 120, 128, 0.16); }
+.cyl-sym-pill-selected { background: #34c759; color: #ffffff; }
+.cyl-sym-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 15px; }

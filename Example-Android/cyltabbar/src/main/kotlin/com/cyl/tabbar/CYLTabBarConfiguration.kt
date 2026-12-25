@@ -515,7 +515,12 @@ object CYLTabBarConfiguration {
                     CYLConstants.CYLTabBarItemIdentifier to attributes[CYLConstants.CYLTabBarItemIdentifier],
                     CYLConstants.CYLTabBarItemPageIdentifier to attributes[CYLConstants.CYLTabBarItemPageIdentifier])
             }
-            (attributes[CYLConstants.CYLTabBarItemIdentifier] as? String)?.let { attributes[CYLConstants.CYLTabBarItemIdentifier] = uniqueIdentifier(it, seen) }
+            (attributes[CYLConstants.CYLTabBarItemIdentifier] as? String)?.let {
+                val unique = uniqueIdentifier(it, seen)
+                attributes[CYLConstants.CYLTabBarItemIdentifier] = unique
+                // [EN] A renamed duplicate is not the app's own identifier: it does not allow reordering. [CN] 重命名的重复标识不是 App 自己给的标识：不允许排序。
+                if (unique != it) attributes[RENAMED_IDENTIFIER_KEY] = unique
+            }
             attributes
         }
         normalized[CYLConstants.CYLTabBarControllerPageLookupOrder] =
@@ -565,6 +570,10 @@ object CYLTabBarConfiguration {
         CYLConstants.CYLTabBarControllerSelectedIconColor to CYLConstants.CYLTabBarItemSelectedIconColor,
     ).mapNotNull { (barKey, itemKey) -> configuration[barKey]?.let { itemKey to it } }.toMap()
 
+    /**
+     * [EN] Set on a tab whose repeated identifier was renamed, to the new one: it counts while the tab still has that identifier. [CN] 在重复标识被重命名的 Tab 上设为新标识：只在该 Tab 仍使用此标识时有效。
+     */
+    internal const val RENAMED_IDENTIFIER_KEY = "cyl_identifierRenamed"
     const val EXCLUDED_KEY = "_CYLTabBarItemExcluded"
     const val EXCLUSION_REASON_KEY = "_CYLTabBarItemExclusionReason"
 }

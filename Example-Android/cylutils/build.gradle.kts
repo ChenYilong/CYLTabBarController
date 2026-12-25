@@ -40,6 +40,8 @@ dependencies {
     // [CN] TODO：库发布到 Maven Central 后，把提交固定（JitPack）改为正式版本。发布的 POM 不能引用尚未发布的构件：下一次 Android 发布要等它
     //      （需要所有者同意）。它从 `:cyltabbar` 与 `:cylanimateditem` 移到这里。
     api(libs.cyldeallocblockexecutor)
+    // [EN] `@RestrictTo` only; kept in class files, so nothing is added at run time. [CN] 仅用于 `@RestrictTo`；只保留在 class 文件中，运行时不增加依赖。
+    compileOnly(libs.androidx.annotation)
 }
 
 val javadocJar by tasks.registering(Jar::class) {

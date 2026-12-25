@@ -24,6 +24,7 @@ import CYLAnimatedItemViews
 public typealias CYLViewDidLayoutSubViewsBlock = (CYLTabBarController) -> Void
 /// [EN] The block called when a tab is long pressed. [CN] 长按 Tab 时调用的 block。
 public typealias CYLTabBarControllerDidLongPressControlBlock = (CYLTabBarController, UIControl) -> Void
+public typealias CYLTabBarControllerItemsForLongPressControlBlock = (CYLTabBarController, UIControl) -> [CYLTabCardItem]
 /// [EN] The completion of the configuration loaders. [CN] 配置加载方法的回调。
 public typealias CYLTabBarControllerConfigurationCompletion = (CYLTabBarController?, Error?) -> Void
 /// [EN] The provider of a view shown in place of a tab's icon. [CN] 显示在 Tab 图标位置的视图的提供 block。
@@ -53,12 +54,20 @@ public protocol CYLTabBarControllerDelegate: UITabBarControllerDelegate {
                                    viewController: UIViewController?)
     @objc(tabBarController:didLongPressControl:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, didLongPress control: UIControl)
+    @objc(tabBarController:itemsForLongPressControl:)
+    optional func tabBarController(_ tabBarController: CYLTabBarController, itemsForLongPress control: UIControl) -> [CYLTabCardItem]
     @objc(tabBarController:shouldPerformCustomActionForViewController:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, shouldPerformCustomActionFor viewController: UIViewController) -> Bool
     @objc(tabBarController:performCustomActionForViewController:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, performCustomActionFor viewController: UIViewController)
     @objc(tabBarController:shouldShowPlatterLiquidLensViewForControl:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, shouldShowPlatterLiquidLensViewFor control: UIControl) -> Bool
+    /**
+     * [EN] The tabs were reordered or the order was reset; `identifiers` holds every tab's identifier in the new order.
+     * [CN] Tab 已重排或顺序已还原；`identifiers` 为新顺序下全部 Tab 的标识。
+     */
+    @objc(tabBarController:didReorderTabsWithIdentifiers:)
+    optional func tabBarController(_ tabBarController: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String])
 }
 
 /**
@@ -359,8 +368,26 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     // MARK: - UIKit overrides
 
     open override var viewControllers: [UIViewController]? {
-        get { storedViewControllers }
+        get { isHandingTabsToUIKit ? super.viewControllers : storedViewControllers }
         set { cylSetViewControllers(newValue) }
+    }
+
+    /// [EN] While `cylHandToUIKit` runs (the classic style and Liquid Glass), `viewControllers` answers UIKit's own list:
+    ///      UIKit reads the property to build the list it selects from. FlatDesign does not use it.
+    /// [CN] `cylHandToUIKit` 执行期间（经典样式与液态玻璃），`viewControllers` 返回 UIKit 自己的列表：UIKit 读取该属性来生成
+    ///      它用于选中的列表。扁平样式不使用它。
+    private var isHandingTabsToUIKit = false
+
+    /// [EN] `-setViewControllers:animated:` of UITabBarController. UIKit must read its own list here: with more than five tabs
+    ///      `viewControllers` used to answer nil during this call, UIKit built an empty list from it, and refusing a tab tap
+    ///      then crashed with "Attempt to select tab ... that is not in the current tabs" (iOS 26, seen on 26.5).
+    /// [CN] 调用 UITabBarController 的 `-setViewControllers:animated:`。此时 UIKit 必须读到它自己的列表：超过五个 Tab 时，
+    ///      `viewControllers` 在调用期间曾返回 nil，UIKit 据此生成空列表，之后拒绝一次 Tab 点击就会崩溃（iOS 26，在 26.5 上出现）。
+    func cylHandToUIKit(_ tabs: [UIViewController]?) {
+        let wasHanding = isHandingTabsToUIKit
+        isHandingTabsToUIKit = true
+        defer { isHandingTabsToUIKit = wasHanding }
+        super.setViewControllers(tabs, animated: false)
     }
 
     open override var selectedViewController: UIViewController? {
@@ -369,7 +396,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     }
 
     open override var selectedIndex: Int {
-        get { tabBarStyleType == .flatDesign ? storedSelectedIndex : super.selectedIndex }
+        get { cylSelectedIndexInLibraryMore() ?? (tabBarStyleType == .flatDesign ? storedSelectedIndex : super.selectedIndex) }
         set { cylSetSelectedIndex(UInt(newValue)) }
     }
 

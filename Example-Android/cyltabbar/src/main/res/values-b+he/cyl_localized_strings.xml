@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">כפתור פלוס</string>
     <string name="cyl_more">עוד</string>
+    <string name="cyl_tab_card_menu">תפריט</string>
+    <string name="cyl_more_sheet_explainer">גררו את הידיות כדי לשנות את הסדר. השורות שמעל הקו תופסות את המקומות בסרגל.</string>
+    <string name="cyl_more_sheet_not_in_bar">לא בסרגל</string>
+    <string name="cyl_more_sheet_pinned">מוצמד</string>
+    <string name="cyl_more_sheet_restore">שחזור הסדר</string>
     <string name="cyl_memory_warning_title">הדמיית אזהרת זיכרון</string>
     <string name="cyl_memory_warning_detail">פורק לשוניות שלא נבחרו; הן נטענות מחדש כשבוחרים בהן</string>
     <string name="cyl_memory_warning_alert_title">אזהרת זיכרון</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">ידני: %1$s</string>
     <string name="cyl_scroll_title_real">אמיתי: %1$s</string>
     <string name="cyl_scroll_title_self_test">בדיקה עצמית: הרצת כל ההדמיות האוטומטיות ודיווח PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">העברה למעלה</string>
+    <string name="cyl_more_sheet_move_down">העברה למטה</string>
 </resources>

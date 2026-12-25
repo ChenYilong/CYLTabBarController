@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ nye beskeder";
 "加号按钮" = "Plusknap";
 "更多" = "Mere";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Træk i håndtagene for at ændre rækkefølgen. Rækker over linjen får pladserne på linjen.";
+"未显示在标签栏" = "Ikke på linjen";
+"已固定" = "Fastgjort";
+"还原顺序" = "Gendan rækkefølge";
 "模拟内存警告" = "Simuler hukommelsesadvarsel";
 "卸载未选中的 Tab，切换时重新加载" = "Fjerner faner, der ikke er valgt; de indlæses igen, når de vælges";
 "内存警告" = "Hukommelsesadvarsel";

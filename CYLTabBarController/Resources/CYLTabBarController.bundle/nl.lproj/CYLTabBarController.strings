@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ nieuwe berichten";
 "加号按钮" = "Plusknop";
 "更多" = "Meer";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Sleep de grepen om de volgorde te wijzigen. Rijen boven de lijn krijgen de plekken in de balk.";
+"未显示在标签栏" = "Niet in de balk";
+"已固定" = "Vastgezet";
+"还原顺序" = "Volgorde herstellen";
 "模拟内存警告" = "Geheugenwaarschuwing simuleren";
 "卸载未选中的 Tab，切换时重新加载" = "Ontlaadt niet-geselecteerde tabs; ze laden opnieuw bij selectie";
 "内存警告" = "Geheugenwaarschuwing";

@@ -492,6 +492,12 @@ extension CYLFlatDesignTabBar {
         let item = items[selectedIndex]
         guard item.isEnabled else { return }
 
+        // [EN] The library "More" presents its sheet: no selection and no report. [CN] 库的「更多」弹出面板：不选中、不上报。
+        if let controller = cylOwningTabBarController(), let more = controller.cylLibraryMore, item === more.cyl_tabBarItem {
+            controller.cylPresentMoreSheet()
+            return
+        }
+
         // FIX: issue #19 — a tab that needs login, tapped while logged out: the button is not selected (no animation), the
         // tap is not reported as a selection, and the login starts instead.
         // 需要登录的 Tab 在未登录时被点击：按钮不会被选中（不播放动画），不作为选中上报，改为发起登录。
@@ -629,7 +635,14 @@ extension CYLFlatDesignTabBar {
         let itemCount = items.count
         guard itemCount > 0, storage.buttons.count == itemCount else { return }
 
-        let buttonInsets = cylHorizontalButtonInsets(from: layoutInsets)
+        var buttonInsets = cylHorizontalButtonInsets(from: layoutInsets)
+        // [EN] Symmetric: the larger inset on both sides, so the plus button stays in the middle.
+        // [CN] 对称布局：两端使用较大的空白，使 PlusButton 居中。
+        if cylFlatDesignHasPlusButton() && CYLPlusButton(forOwner: self)?.cylKeepsTabBarItemsSymmetric() == true {
+            let inset = max(buttonInsets.left, buttonInsets.right)
+            buttonInsets.left = inset
+            buttonInsets.right = inset
+        }
         let contentWidth = storage.contentView.frame.width - buttonInsets.left - buttonInsets.right
         var margin: CGFloat = 0
         var buttonSpace: CGFloat = 0
@@ -662,6 +675,8 @@ extension CYLFlatDesignTabBar {
         }
         if cylFlatDesignHasPlusButton() {
             cylLayoutPlusButton()
+            (cylFlatDesignOwningTabBarController as? CYLTabBarController)?
+                .cylUpdateFoldedTabsBadge(onMoreButton: cylFlatDesignStorage.buttons.last)
         }
     }
 

@@ -165,6 +165,8 @@ class CYLTabBarManifestTest {
         assertEquals("CYLManifestTest", configuration[CYLConstants.CYLTabBarControllerThemeManagerName])
         val plus = configuration[CYLConstants.CYLTabBarControllerPlusButton] as Map<*, *>
         assertEquals(1, plus[CYLConstants.CYLPlusButtonIndexInTabBar])
+        // [EN] The manifest has no symmetry field: its `index` reaches the bar as the configuration key, which acts only when `CYLPlusButtonKeepsItemsSymmetric` is false (CYLPlusButtonSymmetryBarTest), so a manifest plus button is always in the middle. [CN] 清单没有对称字段：其 `index` 以配置键的形式到达 TabBar，仅当 `CYLPlusButtonKeepsItemsSymmetric` 为 false 时生效（CYLPlusButtonSymmetryBarTest），所以清单的 PlusButton 始终居中。
+        assertFalse(plus.containsKey(CYLConstants.CYLPlusButtonKeepsItemsSymmetric))
         assertEquals("{55, 80}", plus[CYLConstants.CYLPlusButtonSize])
         assertEquals("publish", plus[CYLConstants.CYLTabBarItemPageIdentifier])
         assertEquals("CYLTabBarManifest:test-manifest", configuration[CYLConstants.CYLTabBarControllerContext])

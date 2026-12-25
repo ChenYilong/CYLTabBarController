@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Pulsante più</string>
     <string name="cyl_more">Altro</string>
+    <string name="cyl_tab_card_menu">Menu</string>
+    <string name="cyl_more_sheet_explainer">Trascina le maniglie per cambiare l’ordine. Le righe sopra la linea occupano i posti della barra.</string>
+    <string name="cyl_more_sheet_not_in_bar">Non nella barra</string>
+    <string name="cyl_more_sheet_pinned">Fissato</string>
+    <string name="cyl_more_sheet_restore">Ripristina ordine</string>
     <string name="cyl_memory_warning_title">Simula avviso di memoria</string>
     <string name="cyl_memory_warning_detail">Scarica i pannelli non selezionati; si ricaricano quando selezionati</string>
     <string name="cyl_memory_warning_alert_title">Avviso di memoria</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuale: %1$s</string>
     <string name="cyl_scroll_title_real">Reale: %1$s</string>
     <string name="cyl_scroll_title_self_test">Autotest: esegui tutte le simulazioni automatiche, riporta PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Sposta su</string>
+    <string name="cyl_more_sheet_move_down">Sposta giù</string>
 </resources>

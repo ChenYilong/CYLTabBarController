@@ -69,14 +69,20 @@ test('the plus button: index in the middle by default, raised, with or without a
   assert.equal(model.plusButton.hasPage, true);
   assert.ok(model.plusButton.centerYMultiplier < 0.5);
   assert.equal(model.plusButton.image, '/shared/skins/2.1.0/light/plus@3x.png');
+  // [EN] A custom index acts only with symmetry off (CYLPlusButtonKeepsItemsSymmetric false: the previous release); by default the plus button
+  //      is in the middle of the shown items (PlusButton-Symmetry.md, "Precedence over the custom index"). This case is the case table's oracle.
+  // [CN] 自定义索引仅在关闭对称时生效（CYLPlusButtonKeepsItemsSymmetric 为 false：上一个版本）；默认情况下 PlusButton 位于显示项的中间
+  //      （PlusButton-Symmetry.md，“Precedence over the custom index”）。本用例是用例表的 oracle。
+  const custom = Object.assign({}, CYL_PLUS_BUTTON, {
+    CYLPlusButtonIndexInTabBar: 3,
+    CYLTabBarItemPageIdentifier: '',
+    CYLPlusButtonSize: '{60, 80}',
+  });
   const placed = reader.cylReadConfiguration(Object.assign({}, configuration, {
-    CYLTabBarControllerPlusButton: Object.assign({}, CYL_PLUS_BUTTON, {
-      CYLPlusButtonIndexInTabBar: 3,
-      CYLTabBarItemPageIdentifier: '',
-      CYLPlusButtonSize: '{60, 80}',
-    }),
+    CYLTabBarControllerPlusButton: Object.assign({}, custom, { CYLPlusButtonKeepsItemsSymmetric: false }),
   }), {});
   assert.equal(placed.plusButton.index, 3);
+  assert.equal(reader.cylReadConfiguration(Object.assign({}, configuration, { CYLTabBarControllerPlusButton: custom }), {}).plusButton.index, 1);
   assert.equal(placed.plusButton.hasPage, false);
   assert.equal(placed.plusButton.width, 60);
   assert.equal(reader.cylReadConfiguration(sharedConfiguration, {}).plusButton, null);

@@ -1,0 +1,55 @@
+/* [EN] The More sheet. A page sheet at the bottom of the page: the veil at z-index 99 like the card's, the sheet at 101. Run in the WeChat DevTools simulator, unverified on a device. [CN] 「More」弹层：页面底部的弹层，遮罩 z-index 99（与卡片相同），弹层 101。已在微信开发者工具模拟器中运行，尚未在真机上验证。 */
+.cyl-sheet-veil { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 99; background: rgba(0, 0, 0, 0.4); }
+.cyl-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 101; border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+/* [EN] The two heights: medium opens, large nearly fills the page. [CN] 两种高度：打开时为中，大几乎占满页面。 */
+.cyl-sheet-medium { height: 60%; }
+.cyl-sheet-large { height: 92%; }
+.cyl-sheet-head { display: flex; flex-direction: column; }
+.cyl-sheet-light { background: #f2f2f7; color: #000; --cyl-sheet-line: rgba(60, 60, 67, 0.29); --cyl-sheet-muted: rgba(60, 60, 67, 0.6); --cyl-sheet-row: #fff; }
+.cyl-sheet-dark { background: #1c1c1e; color: #fff; --cyl-sheet-line: rgba(84, 84, 88, 0.6); --cyl-sheet-muted: rgba(235, 235, 245, 0.6); --cyl-sheet-row: #2c2c2e; }
+/* [EN] The grabber is the tap box (88 x 24); the 36 x 5 bar is drawn inside it. [CN] 抓手是点击区域（88 x 24）；36 x 5 的条绘制在其中。 */
+.cyl-sheet-grabber { align-self: center; width: 88px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.cyl-sheet-grabber-bar { width: 36px; height: 5px; border-radius: 3px; background: var(--cyl-sheet-line); }
+.cyl-sheet-bar { display: flex; flex-direction: row; align-items: center; min-height: 44px; padding: 0 16px; }
+.cyl-sheet-lead, .cyl-sheet-trail { flex: 1; display: flex; flex-direction: row; }
+.cyl-sheet-trail { justify-content: flex-end; }
+.cyl-sheet-title { font-size: var(--cyl-sheet-text, 17px); font-weight: 600; text-align: center; }
+.cyl-sheet-button { font-size: var(--cyl-sheet-text, 17px); color: #007aff; padding: 8px 0; }
+.cyl-sheet-done { font-weight: 600; }
+.cyl-sheet-explainer { padding: 4px 16px 12px; font-size: var(--cyl-sheet-small, 13px); color: var(--cyl-sheet-muted); }
+.cyl-sheet-list { flex: 1; min-height: 0; }
+.cyl-sheet-divider { box-sizing: border-box; padding: 0 16px; display: flex; align-items: flex-end; padding-bottom: 6px; font-size: var(--cyl-sheet-small, 13px); text-transform: uppercase; color: var(--cyl-sheet-muted); }
+.cyl-sheet-row { box-sizing: border-box; display: flex; flex-direction: row; align-items: center; padding: 0 16px; background: var(--cyl-sheet-row); border-bottom: 0.5px solid var(--cyl-sheet-line); }
+.cyl-sheet-row-drag { position: relative; z-index: 2; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+/* [EN] Logical, so the icon keeps its place at the start in right to left. [CN] 使用逻辑属性，从右到左时图标仍在起始侧。 */
+/* [EN] The tinted icon: a clipped box, the image shifted out of it and its drop shadow shifted back (as the card). [CN] 着色的图标：裁剪框，图片移出框外，其投影移回（与卡片相同）。 */
+.cyl-sheet-icon { flex: none; width: 28px; height: 28px; overflow: hidden; margin-inline-end: 12px; }
+.cyl-sheet-image { display: block; width: 28px; height: 28px; transform: translateX(-200px); }
+.cyl-sheet-name { flex: 1; font-size: var(--cyl-sheet-text, 17px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* [EN] The badge dot sits before the grip and never takes its place. [CN] 角标圆点在拖动柄之前，不占用拖动柄的位置。 */
+.cyl-sheet-dot { width: 8px; height: 8px; margin: 0 12px; border-radius: 50%; background: #ff3b30; }
+/* [EN] The lock of the first row, drawn in CSS: a shackle over a body. [CN] 第一行的锁，用 CSS 绘制：锁梁在锁身之上。 */
+/* [EN] Every size of the lock is its size at the standard text size times `--cyl-sheet-scale` (the font size setting), so it grows as the row text does. [CN] 锁的每个尺寸都是标准文字大小下的尺寸乘以 `--cyl-sheet-scale`（字体大小设置），因此与行文字一同增长。 */
+.cyl-sheet-lock { width: calc(14px * var(--cyl-sheet-scale, 1)); height: calc(18px * var(--cyl-sheet-scale, 1)); display: flex; flex-direction: column; align-items: center; }
+.cyl-sheet-lock-shackle { box-sizing: border-box; width: calc(8px * var(--cyl-sheet-scale, 1)); height: calc(8px * var(--cyl-sheet-scale, 1)); border: calc(2px * var(--cyl-sheet-scale, 1)) solid var(--cyl-sheet-muted); border-bottom: none; border-radius: calc(4px * var(--cyl-sheet-scale, 1)) calc(4px * var(--cyl-sheet-scale, 1)) 0 0; }
+.cyl-sheet-lock-body { width: calc(14px * var(--cyl-sheet-scale, 1)); height: calc(9px * var(--cyl-sheet-scale, 1)); border-radius: calc(2px * var(--cyl-sheet-scale, 1)); background: var(--cyl-sheet-muted); }
+.cyl-sheet-pinned { font-size: var(--cyl-sheet-small, 13px); color: var(--cyl-sheet-muted); margin: 0 12px; }
+.cyl-sheet-grip { width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cyl-sheet-bar-line { width: 18px; height: 2px; margin: 2px 0; background: var(--cyl-sheet-muted); }
+/* [EN] The reader steps: clipped to one pixel, as the card's Close button is. [CN] 读屏步进：裁剪为一像素，与卡片的 Close 按钮相同。 */
+.cyl-sheet-step { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+/* [EN] The row and its steps share one place, so a reader finds the steps at their row. [CN] 行与其步进占同一位置，读屏在该行处找到步进。 */
+.cyl-sheet-entry { position: relative; }
+/* [EN] With a screen reader on, the steps are two 44 px buttons where the grip was. [CN] 读屏开启时，步进是拖动柄位置上的两个 44 px 按钮。 */
+.cyl-sheet-entry-reader .cyl-sheet-row { padding-inline-end: 104px; }
+.cyl-sheet-entry-reader .cyl-sheet-step { top: 0; left: auto; bottom: 0; width: 44px; height: auto; clip-path: none; display: flex; align-items: center; justify-content: center; color: var(--cyl-sheet-muted); z-index: 1; }
+.cyl-sheet-entry-reader .cyl-sheet-step-up { inset-inline-end: 60px; }
+.cyl-sheet-entry-reader .cyl-sheet-step-down { inset-inline-end: 16px; }
+.cyl-sheet-entry-reader .cyl-sheet-step-up::after { content: '\25B2'; }
+.cyl-sheet-entry-reader .cyl-sheet-step-down::after { content: '\25BC'; }
+.cyl-sheet-entry-reader .cyl-sheet-step-off { opacity: 0.3; }
+/* [EN] The space at the end of the list for the home indicator. [CN] 列表末尾为主屏指示条留出的空白。 */
+.cyl-sheet-safe { height: constant(safe-area-inset-bottom); height: env(safe-area-inset-bottom); }
+/* [EN] Dark mode: the system's dark blue and red. [CN] 深色模式：系统的深色蓝与红。 */
+.cyl-sheet-dark .cyl-sheet-button { color: #0a84ff; }
+.cyl-sheet-dark .cyl-sheet-dot { background: #ff453a; }

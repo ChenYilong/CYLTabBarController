@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">ปุ่มบวก</string>
     <string name="cyl_more">เพิ่มเติม</string>
+    <string name="cyl_tab_card_menu">เมนู</string>
+    <string name="cyl_more_sheet_explainer">ลากที่จับเพื่อเปลี่ยนลำดับ แถวเหนือเส้นจะได้ตำแหน่งบนแถบ</string>
+    <string name="cyl_more_sheet_not_in_bar">ไม่อยู่ในแถบ</string>
+    <string name="cyl_more_sheet_pinned">ปักหมุดแล้ว</string>
+    <string name="cyl_more_sheet_restore">คืนค่าลำดับ</string>
     <string name="cyl_memory_warning_title">จำลองคำเตือนหน่วยความจำ</string>
     <string name="cyl_memory_warning_detail">ปล่อยแท็บที่ไม่ได้เลือก และโหลดใหม่เมื่อเลือก</string>
     <string name="cyl_memory_warning_alert_title">คำเตือนหน่วยความจำ</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">ด้วยตนเอง: %1$s</string>
     <string name="cyl_scroll_title_real">จริง: %1$s</string>
     <string name="cyl_scroll_title_self_test">ทดสอบตัวเอง: เรียกใช้การจำลองอัตโนมัติทั้งหมด รายงาน PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">ย้ายขึ้น</string>
+    <string name="cyl_more_sheet_move_down">ย้ายลง</string>
 </resources>

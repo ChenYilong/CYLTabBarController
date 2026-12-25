@@ -26,6 +26,16 @@ class CYLTabBarAnimationFallbackTest {
 
     class Page : Fragment()
 
+    // [EN] Lottie takes any file no other library plays, and fails it on its own thread: wait for the tab to drop the view.
+    // [CN] 没有其他动画库播放的文件由 Lottie 接手，并在它自己的线程上失败：等待 Tab 移除该视图。
+    private fun waitForTheAnimationToBeGivenUp(vararg tabs: View) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (tabs.any { it.cyl_tabBarItemAnimationView != null } && System.currentTimeMillis() < deadline) {
+            Thread.sleep(10)
+            idle()
+        }
+    }
+
     @Test
     fun animationOnlyAndBothWithoutTheLibrary() = withActivity { activity ->
         val items = listOf(
@@ -38,6 +48,7 @@ class CYLTabBarAnimationFallbackTest {
         activity.setContentView(controller.view)
         idle()
         val (only, both, image) = controller.tabBar.tabBarButtonArray
+        waitForTheAnimationToBeGivenUp(only, both)
         assertNull(only.cyl_tabBarItemAnimationView)
         assertNotNull("only an animation that cannot play: the placeholder", only.iconView.drawable)
         assertEquals(View.VISIBLE, only.iconView.visibility)
@@ -72,6 +83,7 @@ class CYLTabBarAnimationFallbackTest {
         activity.setContentView(controller.view)
         idle()
         val (svga, image) = controller.tabBar.tabBarButtonArray
+        waitForTheAnimationToBeGivenUp(svga, image)
         assertNull(svga.cyl_tabBarItemAnimationView)
         assertNotNull("the placeholder", svga.iconView.drawable)
         assertNotNull("the static image", image.iconView.drawable)

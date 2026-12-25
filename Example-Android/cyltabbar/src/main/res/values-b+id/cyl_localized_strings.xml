@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Tombol plus</string>
     <string name="cyl_more">Lainnya</string>
+    <string name="cyl_tab_card_menu">Menu</string>
+    <string name="cyl_more_sheet_explainer">Seret pegangan untuk mengubah urutan. Baris di atas garis menempati tempat di bilah.</string>
+    <string name="cyl_more_sheet_not_in_bar">Tidak di bilah</string>
+    <string name="cyl_more_sheet_pinned">Disematkan</string>
+    <string name="cyl_more_sheet_restore">Pulihkan urutan</string>
     <string name="cyl_memory_warning_title">Simulasikan peringatan memori</string>
     <string name="cyl_memory_warning_detail">Membebaskan tab yang tidak dipilih; dimuat ulang saat dipilih</string>
     <string name="cyl_memory_warning_alert_title">Peringatan memori</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manual: %1$s</string>
     <string name="cyl_scroll_title_real">Nyata: %1$s</string>
     <string name="cyl_scroll_title_self_test">Uji mandiri: jalankan semua simulasi otomatis, laporkan PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Pindahkan ke atas</string>
+    <string name="cyl_more_sheet_move_down">Pindahkan ke bawah</string>
 </resources>

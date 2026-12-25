@@ -173,6 +173,7 @@ Preview of the latest version on iOS 27+
 | [macOS CI/CD 调研报告：用 Mac 服务器构建本项目](docs/Mac-CI-CD.md) | [macOS CI/CD research: building this project on Mac servers](docs/Mac-CI-CD.md) |
 | [交给 macOS 会话的未满分项与待办（Windows 会话 chen-yilong-b6）](docs/Mac-Handoff.md) | [Hand-off to macOS sessions: missing points and TODOs of Windows session chen-yilong-b6](docs/Mac-Handoff.md) |
 | [合并到 master 的评估](docs/Merge-To-Master.md) | [Merge to master readiness](docs/Merge-To-Master.md) |
+| [More sheet: the page of a tap on "More", with reordering](docs/More-Sheet.md) | [More sheet: the page of a tap on "More", with reordering](docs/More-Sheet.md) |
 | [PAG 动画 Tab 图标（与 Lottie 用法相同）](docs/PAG-Animation.md) | [PAG animated tab icons (used like Lottie)](docs/PAG-Animation.md) |
 | [只有部分 Tab 有动画（Lottie 或 PAG）](docs/Per-Tab-Animation.md) | [Only some tabs animated (Lottie or PAG)](docs/Per-Tab-Animation.md) |
 | [PlusButton 子控制器换肤测试](docs/Plus-Child-Theme-Switching-Test.md) | [Plus child theme switching test](docs/Plus-Child-Theme-Switching-Test.md) |
@@ -182,6 +183,7 @@ Preview of the latest version on iOS 27+
 | [调研：配置文件与页面注册表中的 PlusButton 注册](docs/PlusButton-Registration-Research.md) | [Research: registering the PlusButton through configurations and the page registry](docs/PlusButton-Registration-Research.md) |
 | [PlusButton 的 slot：占位与数量一致](docs/PlusButton-Slot.md) | [The PlusButton Slot: Placeholders and Matching Counts](docs/PlusButton-Slot.md) |
 | [PlusButton 子控件响应各自的点击事件](docs/PlusButton-Subview-Touches.md) | [Subviews of the PlusButton receive their own touches](docs/PlusButton-Subview-Touches.md) |
+| [PlusButton Symmetry](docs/PlusButton-Symmetry.md) | [PlusButton Symmetry](docs/PlusButton-Symmetry.md) |
 | [PlusButton 点击范围：扩大、按倍数放大与调试显示](docs/PlusButton-Touchable-Area.md) | [PlusButton touchable area: grow it, scale it, and see it](docs/PlusButton-Touchable-Area.md) |
 | [PlusButton 的实现：真实按钮、液态玻璃替身与选中态图片](docs/PlusButton.md) | [How the PlusButton works: the real button, its Liquid Glass stand-in and selected images](docs/PlusButton.md) |
 | [谁在使用？已上架 App 列表](docs/Published-Apps.md) | [Who is using it? Published apps](docs/Published-Apps.md) |
@@ -206,6 +208,7 @@ Preview of the latest version on iOS 27+
 | [Tab 的无障碍与 UI 测试](docs/Tab-Accessibility.md) | [Tab Accessibility and UI Tests](docs/Tab-Accessibility.md) |
 | [TabBar 图库](docs/Tab-Bar-Gallery.md) | [Tab Bar Gallery](docs/Tab-Bar-Gallery.md) |
 | [Tab 图标动画共用子库：CYLTabBarItemAnimation（面向协议，可扩展任意动画库）](docs/Tab-Bar-Item-Animation.md) | [The shared tab icon animation subspec: CYLTabBarItemAnimation (protocol-oriented, open to any library)](docs/Tab-Bar-Item-Animation.md) |
+| [Tab card: the long-press popup](docs/Tab-Card.md) | [Tab card: the long-press popup](docs/Tab-Card.md) |
 | [自定义 Tab 点击操作](docs/Tab-Custom-Action.md) | [Custom Tab Actions](docs/Tab-Custom-Action.md) |
 | [Tab 动画接入指南：Lottie、PAG、Rive](docs/Tab-Icon-Animation-Quick-Start.md) | [Tab icon animation quick start: Lottie, PAG and Rive](docs/Tab-Icon-Animation-Quick-Start.md) |
 | [Tab 交互：点击动画、长按、滑动切换及其他](docs/Tab-Interactions.md) | [Tab interactions: tap animations, long press, swipe, and more](docs/Tab-Interactions.md) |
@@ -246,7 +249,8 @@ Preview of the latest version on iOS 27+
 | **自动管理 PlusButton**<br>自动检测 PlusButton、计算位置并完成布局；按钮样式和 frame 由自定义类实现。 | **Automatically manages PlusButton.**<br>The library detects the PlusButton, calculates its position, and lays it out automatically. |
 | **支持动态更新**<br>可以动态添加或删除 PlusButton，并更新 TabBar 样式。 | **Supports runtime updates.**<br>Add or remove the PlusButton and update the TabBar appearance at runtime.<br>![Runtime update](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uq38ulz8g30al02w0u1.gif) |
 | **支持超出 TabBar 区域点击**<br>PlusButton 超出 TabBar 的部分仍可响应点击。 | **Supports taps outside the TabBar bounds.**<br>The portion of PlusButton extending beyond the TabBar can still receive taps.<br>![Taps outside the bar](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uqi6prqsj30j60g8js7.jpg) |
-| **支持指定 PlusButton 位置**<br>可指定 PlusButton 的位置，并支持 Airbnb 风格布局。 | **Supports a custom PlusButton position.**<br>Place the PlusButton at a custom index and support Airbnb-style layouts.<br>![Custom position](https://tva1.sinaimg.cn/large/006y8mN6gy1g92nics1hvj30a906u3ym.jpg)<br>![Airbnb-style layout](https://tva1.sinaimg.cn/large/006y8mN6gy1g92nir57tmg308w0fsapi.gif) |
+| **支持指定 PlusButton 位置**<br>可指定 PlusButton 的位置，并支持 Airbnb 风格布局。从下一版本起，需要 `keepsTabBarItemsSymmetric` 返回 false（[PlusButton Symmetry](docs/PlusButton-Symmetry.md)）。 | **Supports a custom PlusButton position.**<br>Place the PlusButton at a custom index and support Airbnb-style layouts. From the next release this needs `keepsTabBarItemsSymmetric` to return false ([PlusButton Symmetry](docs/PlusButton-Symmetry.md)).<br>![Custom position](https://tva1.sinaimg.cn/large/006y8mN6gy1g92nics1hvj30a906u3ym.jpg)<br>![Airbnb-style layout](https://tva1.sinaimg.cn/large/006y8mN6gy1g92nir57tmg308w0fsapi.gif) |
+| **Android：保存 Tab 顺序**<br>`cyl_moreSheetReorderingEnabled`、`cyl_tabOrderStorageKey`、`cyl_didReorderTabsBlock`、`tabBarController_didReorderTabsWithIdentifiers`、`cyl_resetTabOrder()`（[More Sheet](docs/More-Sheet.md)）。点击「更多」弹出排序面板（未经设备验证）。 | **Android: a stored tab order.**<br>`cyl_moreSheetReorderingEnabled`, `cyl_tabOrderStorageKey`, `cyl_didReorderTabsBlock`, `tabBarController_didReorderTabsWithIdentifiers`, `cyl_resetTabOrder()` ([More Sheet](docs/More-Sheet.md)). A tap on "More" opens the sheet to reorder in (not verified on a device). |
 | **仅显示图标并垂直居中**<br>不设置标题即可只显示图标，并可自定义 TabBar 高度。 | **Icon-only, vertically centered items.**<br>Omit the title to show only icons and customize the TabBar height.<br>![Icon-only items](https://cloud.githubusercontent.com/assets/7238866/10777333/5d7811c8-7d55-11e5-88be-8cb11bbeaf90.png) |
 | **支持自定义角标 View**<br>可以使用自定义 View 展示角标。 | **Supports custom badge views.**<br>Use a custom view to display badges.<br>![Custom badge view](https://tva1.sinaimg.cn/large/006tKfTcly1fgl0yxcaboj30yi06at8t.jpg) |
 | **动效 item 自己的角标，图标居中**<br>`CYLAnimatedItemView.badgeValue` / `badgeAttributes` / `reservesBadgeSpace`：角标由 item 自己绘制，图标居中、尺寸不变，不需要把图标和角标合成一张图片；没有图标时角标锚定在标题上，早于图标设置的角标之后仍会显示（[说明](docs/Animated-Item-Badge.md)，[iOS 验收截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-animated-item-badge-tags-ac13.png)）。 | **The animated item's own badge, the icon stays centred.**<br>`CYLAnimatedItemView.badgeValue` / `badgeAttributes` / `reservesBadgeSpace`: the item draws the badge itself, so the icon is centred and keeps its size, and no image of icon plus badge is rendered; with no icon the badge anchors on the title, and a badge set before the icon still shows ([details](docs/Animated-Item-Badge.md)). |
@@ -445,6 +449,7 @@ PlusButton.register()
 | 角标（CYLBadgeView）/ Badges (CYLBadgeView) | [使用指南](docs/Usage-Guide.md)；最小尺寸、内边距、文字属性、VoiceOver 描述 / minimum size, insets, text attributes, VoiceOver wording：[角标选项 / badge options](docs/Animated-Item-Badge.md)；其他平台 / other platforms：[跨平台 / cross-platform](docs/Animated-Item-Badge-CrossPlatform.md) |
 | 深色模式、本地化、横竖屏 / Dark Mode, localization, orientation | [使用指南](docs/Usage-Guide.md) |
 | 换肤 / Skins | [换肤](docs/Theme-Switching.md) |
+| 对称 PlusButton 与 "More" 排序页（iOS、Android 与小程序已实现、尚未在设备上验证；HarmonyOS 已实现、已在 API 21 模拟器运行）/ Symmetric PlusButton and the "More" reorder sheet (iOS, Android and the Mini Program built, unverified on a device; HarmonyOS written and run on the API 21 emulator) | [PlusButton Symmetry](docs/PlusButton-Symmetry.md)、[More sheet](docs/More-Sheet.md) |
 | 滚动时缩小或隐藏 TabBar / Minimize or hide the bar on scroll | [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md) |
 | 全部文档 / Every document | 见上方「文档索引」/ see the documentation index above |
 

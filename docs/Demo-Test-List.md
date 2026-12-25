@@ -25,6 +25,7 @@
 |:---|:---|
 | [分组 API](#cn分组-api) | [The group API](#enthe-group-api) |
 | [纯 Swift 测试列表](#cn纯-swift-测试列表) | [The pure Swift test list](#enthe-pure-swift-test-list) |
+| [「更多」面板示例](#cn更多面板示例) | [The More sheet demo](#enthe-more-sheet-demo) |
 | [限制](#cn限制) | [Limits](#enlimits) |
 | [效果](#cn效果) | [Screenshots](#enscreenshots) |
 
@@ -67,6 +68,13 @@ override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: Inde
     tableView.reloadData()
 }
 ```
+
+## [CN]「更多」面板示例
+## [EN]The More sheet demo
+
+| 中文 | English |
+|:---|:---|
+| Example-Swift 第二个 Tab →「Symmetric PlusButton demo」→「Show the More sheet demo」：八个带显式标识（tabA 到 tabH）的 Tab 与一个 PlusButton。点击「更多」，拖动排序，关闭面板后栏按新顺序显示。见 [More sheet](More-Sheet.md)。 | Example-Swift, second tab → "Symmetric PlusButton demo" → "Show the More sheet demo": eight tabs with explicit identifiers (tabA to tabH) and a PlusButton. Tap "More", drag the handles to change the order, close the sheet and the bar shows the new order. See [More sheet](More-Sheet.md). |
 
 ## [CN]限制
 ## [EN]Limits

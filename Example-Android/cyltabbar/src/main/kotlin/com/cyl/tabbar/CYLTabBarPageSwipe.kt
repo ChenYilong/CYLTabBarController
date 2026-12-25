@@ -39,6 +39,8 @@ class CYLTabBarPagesContainer internal constructor(context: Context, controller:
 
     @android.annotation.SuppressLint("ClickableViewAccessibility") // [EN] Only drags that move the pages land here. [CN] 只有移动页面的拖动会到这里。
     override fun onTouchEvent(event: MotionEvent): Boolean = swipe.onTouchEvent(event) || super.onTouchEvent(event)
+
+    internal fun cylCancelSwipe() = swipe.cancel()
 }
 
 /**
@@ -63,6 +65,16 @@ internal class CYLTabBarPageSwipe(private val controller: CYLTabBarController, p
     private var targetShownByTransaction = false
     private var velocityTracker: VelocityTracker? = null
     private var settling: ValueAnimator? = null
+
+    /**
+     * [EN] Ends a running drag without selecting: a card or the sheet opened. [CN] 结束进行中的拖动且不选中：卡片或面板已打开。
+     */
+    fun cancel() {
+        if (!dragging) return
+        dragging = false
+        recycleTracker()
+        settle(false)
+    }
 
     fun onInterceptTouchEvent(event: MotionEvent): Boolean {
         if (!controller.cyl_swipesBetweenPages || settling != null) return false
@@ -144,7 +156,11 @@ internal class CYLTabBarPageSwipe(private val controller: CYLTabBarController, p
      * [EN] Starts dragging towards `selectedIndex + direction`, when that tab may be selected. [CN] 开始向 `selectedIndex + direction` 拖动（该 Tab 可被选中时）。
      */
     private fun begin(direction: Int): Boolean {
-        val index = controller.selectedIndex + direction
+        // [EN] Not under an open card or sheet. It is not closed from here: this is asked at every move. [CN] 卡片或面板打开时不开始。此处不关闭它：每次移动都会询问。
+        if (controller.cyl_isOverlayShowing) return false
+        // [EN] A disabled tab is passed over. [CN] 跳过禁用的 Tab。
+        var index = controller.selectedIndex + direction
+        while (controller.tabBarItems.getOrNull(index)?.isEnabled == false) index += direction
         val page = controller.cyl_swipeTargetPage(index) ?: return false
         val from = controller.selectedViewController?.view ?: return false
         val existing = page.view
@@ -164,7 +180,7 @@ internal class CYLTabBarPageSwipe(private val controller: CYLTabBarController, p
         val dx = if (step > 0) rawDx.coerceIn(-width, 0f) else rawDx.coerceIn(0f, width)
         fromView?.translationX = dx
         targetView?.translationX = dx + step * width
-        controller.tabBar.cyl_updateIndicatorPosition(controller.selectedIndex, step * abs(dx) / width)
+        controller.tabBar.cyl_blendIndicator(controller.selectedIndex, target, step * abs(dx) / width)
     }
 
     private fun end(rawDx: Float, velocity: Float) {

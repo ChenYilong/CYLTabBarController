@@ -1137,6 +1137,12 @@ struct Index {
         subtitle: DemoTeardown.status(this.teardownRemaining),
         action: () => this.startTeardown(),
       } as DemoRow] } as DemoSection] : []),
+      // [EN] The symmetric PlusButton, the long-press card and the More sheet. [CN] 对称 PlusButton、长按卡片与「更多」面板。
+      ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('Symmetric PlusButton'), rows: [{
+        id: 'plus-symmetry', title: CYLLocalizedString('Symmetric PlusButton'),
+        subtitle: CYLLocalizedString('Folded tabs, long press card and More sheet'),
+        action: () => this.push('pages/PlusSymmetry', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('LiquidGlass'), rows: [{
         id: 'liquid-glass-dock', title: CYLLocalizedString('Liquid Glass: the see-through effect of the reference'),
         subtitle: CYLLocalizedString('harmonyos-liquid-glass-tabbar: tab capsule, search ball and music bar over colorful content; scroll to minimize'),

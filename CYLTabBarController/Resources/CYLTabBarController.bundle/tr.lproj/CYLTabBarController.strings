@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ yeni mesaj";
 "加号按钮" = "Artı düğmesi";
 "更多" = "Diğer";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Sırayı değiştirmek için tutamaçları sürükleyin. Çizginin üstündeki satırlar çubuktaki yerleri alır.";
+"未显示在标签栏" = "Çubukta değil";
+"已固定" = "Sabitlendi";
+"还原顺序" = "Sırayı geri yükle";
 "模拟内存警告" = "Bellek uyarısını taklit et";
 "卸载未选中的 Tab，切换时重新加载" = "Seçili olmayan sekmeleri boşaltır; seçilince yeniden yüklenir";
 "内存警告" = "Bellek uyarısı";

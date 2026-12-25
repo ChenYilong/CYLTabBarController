@@ -135,7 +135,7 @@ internal fun CYLTabBar.drawShadowImage(canvas: Canvas): Boolean {
 /**
  * [EN] Whether the app runs in Dark Mode. [CN] App 是否处于深色模式。
  */
-private fun View.isInDarkMode(): Boolean =
+internal fun View.isInDarkMode(): Boolean =
     (cyl_styleConfiguration().uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 /**
@@ -476,7 +476,9 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
                 pressedOnBubble = bubble.contains(event.x, event.y)
                 if (pressedOnBubble) press(true)
             }
-            MotionEvent.ACTION_MOVE -> if (pressedOnBubble && abs(event.x - downX) > tabBar.cyl_touchSlop) {
+            // [EN] With a card open the button keeps the touch: a drift before the lift does not drag the bubble.
+            // [CN] 卡片打开时按钮保留触摸：抬起前的偏移不会拖动气泡。
+            MotionEvent.ACTION_MOVE -> if (pressedOnBubble && tabBar.tabBarController?.cyl_isTabCardShowing != true && abs(event.x - downX) > tabBar.cyl_touchSlop) {
                 dragging = true
                 lastX = event.x
                 tabBar.parent?.requestDisallowInterceptTouchEvent(true)
@@ -507,6 +509,8 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
                 panelDrag.target = 0f
                 press(false)
                 if (event.actionMasked == MotionEvent.ACTION_UP) tabBar.cyl_selectSlot(slot)
+                // [EN] Back to the tab that is selected: the dropped one may have refused, or "More" opened its sheet. [CN] 回到实际选中的 Tab：放下处的 Tab 可能拒绝了选中，或「更多」打开了面板。
+                onSelectionChanged(tabBar, animated = true)
                 pressedOnBubble = false
                 dragging = false
             }

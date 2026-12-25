@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Plus-painike</string>
     <string name="cyl_more">Lisää</string>
+    <string name="cyl_tab_card_menu">Valikko</string>
+    <string name="cyl_more_sheet_explainer">Muuta järjestystä vetämällä kahvoista. Viivan yläpuoliset rivit saavat palkin paikat.</string>
+    <string name="cyl_more_sheet_not_in_bar">Ei palkissa</string>
+    <string name="cyl_more_sheet_pinned">Kiinnitetty</string>
+    <string name="cyl_more_sheet_restore">Palauta järjestys</string>
     <string name="cyl_memory_warning_title">Simuloi muistivaroitus</string>
     <string name="cyl_memory_warning_detail">Vapauttaa valitsemattomat välilehdet; ne ladataan uudelleen valittaessa</string>
     <string name="cyl_memory_warning_alert_title">Muistivaroitus</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuaalinen: %1$s</string>
     <string name="cyl_scroll_title_real">Todellinen: %1$s</string>
     <string name="cyl_scroll_title_self_test">Itsetesti: suorita kaikki automaattiset simulaatiot, raportoi PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Siirrä ylös</string>
+    <string name="cyl_more_sheet_move_down">Siirrä alas</string>
 </resources>

@@ -1,3 +1,7 @@
+## Unreleased
+
+* New: `keepsItemsSymmetric` on the plus button, default true; while it is true the plus button's `index` is ignored. Set it to false to restore the previous layout.
+
 ## 1.101.2
 
 * No Flutter change. Released with the HarmonyOS fix: `cyltabbar` imports the GIF timing file from the renamed `cyl-animated-item` package

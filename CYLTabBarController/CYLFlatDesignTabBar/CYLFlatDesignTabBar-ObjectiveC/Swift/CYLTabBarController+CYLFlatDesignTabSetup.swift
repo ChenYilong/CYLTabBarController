@@ -45,6 +45,12 @@ extension CYLTabBarController {
             if isViewLoaded { view.setNeedsLayout() }
         }
         storage.cylSetViewControllersStorage(cylViewControllersAligningPlusSlot(with: tabs))
+        // [EN] Symmetric folding: UIKit needs the slot in its list too, else its "More" starts one tab late (five tabs: no
+        //      "More" at all; six or more: the tab after the bar's last one is lost).
+        // [CN] 对称折叠：UIKit 的列表中也需要 slot，否则「更多」晚一个 Tab 开始（5 个 Tab：没有「更多」；6 个及以上：丢失栏上最后一个之后的 Tab）。
+        if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
+            cylHandTabsToUIKitIfMoreThanFive()
+        }
         // [EN] Legacy global (what was written last); this tab bar's own index is `-[UIView cyl_plusButtonIndex]`, read after
         //      the slot is inserted. [CN] 旧的全局变量（最后写入的值）；本 TabBar 自己的下标见 `-[UIView cyl_plusButtonIndex]`，在插入 slot 之后读取。
         CYLPlusButtonIndex = flatTabBar.cylPlusButtonIndex()

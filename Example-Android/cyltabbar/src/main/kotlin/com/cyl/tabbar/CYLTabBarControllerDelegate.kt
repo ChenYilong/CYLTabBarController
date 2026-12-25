@@ -58,9 +58,29 @@ interface CYLTabBarControllerDelegate {
     fun tabBarController_didRecognizeTabBarItemGesture(tabBarController: CYLTabBarController, gesture: CYLEnums.CYLTabBarItemGesture, control: View, viewController: CYLViewController?) { /* [EN] Optional. [CN] 可选。 */ }
 
     /**
-     * [EN] A long press on a tab button. [CN] 长按了某个 Tab 按钮。
+     * [EN] A long press on a tab button, on the plus button when a rows block is set or `tabBarController_itemsForLongPressControl`
+     *      returns a list (the control is the plus button) or, on a symmetric bar, on the library's "More" (the control is the "More"
+     *      button). A delegate counts as listening for a long press on a tab and on "More". An app that builds its rows in this callback
+     *      uses the rows block: on Android the delegate's rows are asked for before the callback on the plus button.
+     * [CN] 长按了某个 Tab 按钮；设置了 rows block 或 `tabBarController_itemsForLongPressControl` 返回列表时长按 PlusButton（控件为 PlusButton）；
+     *      或长按对称 TabBar 上库自带的「更多」（控件为「更多」按钮）。设置代理即表示在监听 Tab 与「更多」的长按。在本回调中构造各行的 App 请使用
+     *      rows block：Android 上 PlusButton 先向代理询问各行，再调用本回调。
      */
     fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) { /* [EN] Optional. [CN] 可选。 */ }
+    /**
+     * [EN] `-tabBarController:itemsForLongPressControl:`: the rows of the tab card a long press on `control` opens; null or empty for none
+     *      (the default). Asked after `tabBarController_didLongPressControl` and the gesture callback (docs/Tab-Card.md). For the plus button
+     *      alone it is asked first: null means no long press (no callback, the lift clicks); a list, also an empty one, fires the callbacks
+     *      and takes the lift.
+     * [CN] 长按 `control` 时打开的 Tab 卡片的各行；null 或空表示没有（默认）。在 `tabBarController_didLongPressControl` 与手势回调之后询问（docs/Tab-Card.md）。仅对 PlusButton 先询问：null 表示不算长按（没有回调，抬起即点击）；返回列表（空列表也算）则触发回调并接管抬起。
+     */
+    fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? = null
+
+    /**
+     * [EN] The user changed the order of the tabs, or it was reset: the identifiers in the new order (docs/More-Sheet.md).
+     * [CN] 用户调整了 Tab 顺序或顺序被还原：新顺序下的标识（docs/More-Sheet.md）。
+     */
+    fun tabBarController_didReorderTabsWithIdentifiers(tabBarController: CYLTabBarController, identifiers: List<String>) { /* [EN] Optional. [CN] 可选。 */ }
 
     /**
      * [EN] Custom tab actions: whether the tab runs an action instead of being selected. [CN] 自定义 Tab 动作：是否执行动作而不是选中。
