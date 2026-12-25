@@ -156,7 +156,8 @@ final class CYLTabBarSwipeTests: XCTestCase {
     }
 
     private func selectedName(_ controller: CYLTabBarController, _ pages: [String: UIViewController]) -> String {
-        pages.first { $0.value === controller.selectedViewController }?.key ?? "?"
+        let selected = controller.selectedViewController
+        return pages.first { $0.value === selected || $0.value === selected?.cylGetViewControllerInsteadOfNavigation() }?.key ?? "?"
     }
 
     /// [EN] A tab's item as a tap checks it: a FlatDesign button follows `cyl_tabBarItem`, the system bar `tabBarItem`.
@@ -279,8 +280,12 @@ final class CYLTabBarSwipeTests: XCTestCase {
         for style in styles {
             let (controller, pages) = makeController(style, ["A", "B"], plus: .withPage)
             let message = "style \(style.rawValue)"
-            let plusPage = try XCTUnwrap(pages["plus"])
             let plusButton = try XCTUnwrap(controller.cylContextPlusButton())
+            // [EN] The tab of the plus page, as the controller holds it. [CN] 控制器中持有的 PlusButton 页面所在的 Tab。
+            let page = try XCTUnwrap(pages["plus"])
+            let plusPage = try XCTUnwrap(controller.viewControllers?.first {
+                $0 === page || $0.cylGetViewControllerInsteadOfNavigation() === page
+            }, "\(message): \(controller.viewControllers ?? [])")
             let plusIndex = try XCTUnwrap(controller.viewControllers?.firstIndex(of: plusPage))
             XCTAssertEqual(plusIndex, 1, message)
             // [EN] A tap on the FlatDesign button under the plus button, outside the plus button's outline.
