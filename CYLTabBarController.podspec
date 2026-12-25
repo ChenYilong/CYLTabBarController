@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = "CYLTabBarController"
-  s.version      = "1.101.2"
+  s.version      = "1.110.0"
   s.summary      = "Highly customizable tabBar and tabBarController for iOS"
   s.description  = "[EN]An iOS tab bar library with classic, Liquid Glass and FlatDesign styles; Lottie, PAG, Rive and GIF animated tab icons; a raised center plus button; built-in badges with live updates; theme (skin) switching; accessibility and localization. Part of the cross-platform CYLTabBarController (also Android, Flutter, React Native, WeChat Mini Program, HarmonyOS).  [CN]【中国特色 TabBar】一行代码实现 Lottie / PAG / Rive / GIF 动画 TabBar，支持液态玻璃与 FlatDesign 样式、中间凸起的 + 号、自带红点角标（支持动态刷新）、主题切换、无障碍与多语言；跨平台版本另有 Android、Flutter、React Native、微信小程序、鸿蒙。【iOS27 & Dark Mode tested】"
   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"
