@@ -1006,6 +1006,37 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
+    /// [EN] A plus button page on the first place: the controller is made and each tab keeps its own title and image.
+    /// [CN] PlusButton 页面位于第一个位置：控制器可以创建，每个 Tab 保留自己的标题和图片。
+    func testAPlusButtonPageOnTheFirstPlaceKeepsEachTabsEntry() {
+        CYLReplacedTabsFirstPagePlusButton.register()
+        eachStyle { style in
+            checkPlusPageTabs(3, style)
+        }
+    }
+
+    /// [EN] The same without an index: the plus page of a bar with one tab is on the first place.
+    /// [CN] 不声明下标时同样如此：只有一个 Tab 时 PlusButton 页面位于第一个位置。
+    func testAOneTabBarWithAPlusButtonPageKeepsItsEntry() {
+        CYLReplacedTabsPagePlusButton.register()
+        eachStyle { style in
+            checkPlusPageTabs(1, style)
+        }
+    }
+
+    private func checkPlusPageTabs(_ count: Int, _ name: String) {
+        let widths = (0..<count).map { CGFloat(20 + $0) }
+        let entries: [[String: Any]] = widths.enumerated().map { index, width in
+            let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: 20)).image { _ in }
+            return [CYLTabBarItemTitle: "T\(index)", CYLTabBarItemImage: image]
+        }
+        let controller = CYLTabBarController(viewControllers: pages(count), tabBarItemsAttributes: entries)
+        show(controller)
+        let tabs = (controller.viewControllers ?? []).filter { !isSlot(controller, $0) }
+        XCTAssertEqual(tabs.map { $0.tabBarItem.title ?? "" }, (0..<count).map { "T\($0)" }, name)
+        XCTAssertEqual(tabs.map { $0.tabBarItem.image?.size.width ?? 0 }, widths, name)
+    }
+
     func testMoreThanFiveTabsAfterNilAreOnTheBar() {
         eachStyle { style in
             let controller = shownController(3)
@@ -1342,4 +1373,19 @@ final class CYLReplacedTabsPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassi
     static func plusChildViewController() -> UIViewController {
         UIViewController()
     }
+}
+
+/// [EN] A plus button with its own page, on the first place. [CN] 有自己页面、位于第一个位置的 PlusButton。
+final class CYLReplacedTabsFirstPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
+    static func plusButton() -> Any {
+        let button = CYLReplacedTabsFirstPagePlusButton()
+        button.frame = CGRect(x: 0, y: 0, width: 49, height: 49)
+        return button
+    }
+
+    static func plusChildViewController() -> UIViewController {
+        UIViewController()
+    }
+
+    static func indexOfPlusButtonInTabBar() -> UInt { 0 }
 }
