@@ -1037,6 +1037,24 @@ final class CYLReplacedTabsTests: XCTestCase {
         XCTAssertEqual(tabs.map { $0.tabBarItem.image?.size.width ?? 0 }, widths, name)
     }
 
+    /// [EN] Classic style: UIKit may keep a tab's button and rebuild the views in it. The badge comes back after new tabs
+    ///      (simulated: the badge view is taken off the button).
+    /// [CN] 经典样式：UIKit 可能保留 Tab 按钮但重建其中的视图。新 Tab 之后角标回到按钮上（模拟：把角标视图从按钮上移除）。
+    func testABadgeReturnsWhenItsViewLeftTheKeptButton() throws {
+        CYLUtils.liquidGlassActiveOverride = false
+        let controller = shownController(3)
+        let tabs = controller.viewControllers ?? []
+        let page = try XCTUnwrap(tabs.dropFirst().first)
+        page.cyl_showBadgeValue("5", animationType: .none)
+        spin(controller)
+        let badge = try XCTUnwrap(page.tabBarItem.cyl_badge)
+        controller.viewControllers = tabs
+        badge.removeFromSuperview()
+        spin(controller)
+        XCTAssertEqual(page.tabBarItem.cyl_badge?.text, "5")
+        XCTAssertNotNil(page.tabBarItem.cyl_badge?.superview, "the badge is not on the bar")
+    }
+
     func testMoreThanFiveTabsAfterNilAreOnTheBar() {
         eachStyle { style in
             let controller = shownController(3)
