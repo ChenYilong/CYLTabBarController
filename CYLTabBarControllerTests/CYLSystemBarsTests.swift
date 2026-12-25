@@ -1088,7 +1088,8 @@ final class CYLReplacedTabsTests: XCTestCase {
                 let first = pages(count)
                 controller.viewControllers = first
                 spin(controller)
-                XCTAssertEqual(controller.tabBar.items?.count, plus ? count + 1 : min(count, 5), name)
+                // [EN] In the classic style a plus button without a page has no tab. [CN] 经典样式中没有页面的 PlusButton 不占 Tab。
+                XCTAssertEqual(controller.tabBar.items?.count, plus && style != "classic" ? count + 1 : min(count, 5), name)
                 XCTAssertTrue(controller.selectedViewController === first[0], name)
                 XCTAssertNotNil(first[0].viewIfLoaded?.window, name)
             }
