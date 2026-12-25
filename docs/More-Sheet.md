@@ -371,13 +371,13 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E11 | iOS reorder | The divider shifts during a drag | accepted by the owner, S3 |
-| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)`（应保存标识而不是下标，并按标识恢复） | pending |
-| E14 | A tab hidden while the user reorders | It loses its saved place | pending, S15 |
-| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
-| E16 | Another controller presented | No sheet | unverified |
-| E18 | React Native and Flutter | Plain list only in the first version | pending |
+| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)`（应保存标识而不是下标，并按标识恢复） | accepted by the owner, 25 Dec 2026 |
+| E14 | A tab hidden while the user reorders | It loses its saved place | accepted by the owner, 25 Dec 2026, S15 |
+| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
+| E16 | Another controller presented | No sheet | accepted by the owner, 25 Dec 2026; unverified |
+| E18 | React Native and Flutter | Plain list only in the first version | accepted by the owner, 25 Dec 2026 |
 | E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; a phone is not checked, so this stays open |
-| E20 | Android | No new dependency, so the drag is hand-written | pending, S16 |
+| E20 | Android | No new dependency, so the drag is hand-written | accepted by the owner, 25 Dec 2026, S16 |
 | E21 | An app that sets the displayed order back | The user's order becomes the app's own | documented |
 
 ## Open questions for the owner

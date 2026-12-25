@@ -334,24 +334,24 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
 ### Exceptions
 
-This is the whole list of known departures. A new exception needs the owner. E6 to E8, E10, E22 and E23 wait for the
-owner's answer; E9 is partly done.
+This is the whole list of known departures. A new exception needs the owner. The owner accepted E3, E6 to E8, E10, E22
+and E23 on 25 Dec 2026; E9 is partly done.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
 | E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
-| E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | open: the owner decides or it is measured ([Merge blockers](#merge-blockers)) |
+| E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted by the owner, 25 Dec 2026 |
 | E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter | simulator measurement, then the owner |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included. Known from the code: with no room above the bar (a bar at the top) no card opens and the library "More" refuses the tap, so folded tabs cannot be reached | not measured |
-| E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | pending the owner, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
-| E7 | Card fill | opaque, not the frosted surface of the pictures | pending the owner, Q9 |
-| E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | pending the owner, Q10 |
+| E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
+| E7 | Card fill | opaque, not the frosted surface of the pictures | accepted by the owner, 25 Dec 2026, Q9 |
+| E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | accepted by the owner, 25 Dec 2026, Q10 |
 | E9 | iOS card input and accessibility | written: "expanded" while the card is open (iOS 18), focus returns after a close, arrow keys, Return, Space, Escape, hover fill and a focus ring (keys not while a text input is editing) | written; VoiceOver, a hardware keyboard and a pointer not tried |
-| E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | pending the owner |
-| E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | pending the owner |
-| E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | pending the owner |
-| E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | pending, unverified or documented there |
+| E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | accepted by the owner, 25 Dec 2026 |
+| E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted by the owner, 25 Dec 2026 |
+| E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted by the owner, 25 Dec 2026 |
+| E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted by the owner; E19 open; E21 documented there |
 
 ### Centering
 
@@ -407,7 +407,7 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 ## Open questions for the owner
 
 1. E5: these layouts may be unable to show a centered PlusButton. A run on each decides.
-2. E3, Android scroll mode. A [merge blocker](#merge-blockers) until decided or measured.
+2. E3, Android scroll mode: accepted by the owner, 25 Dec 2026.
 3. E4: can the 1 px criterion be met on iOS Liquid Glass? Today long titles move the PlusButton off the center with its
    slot.
 4. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there? Default: no
@@ -415,9 +415,10 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 5. Not a separate merge blocker (the rubric cap already needs verified rows). iOS uses design (A) ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the
    simulator run? It turns every three-tab bar with a PlusButton into one tab, the PlusButton and "More" of two. The card has its own
    [open questions](Tab-Card.md#open-questions-for-the-owner).
-6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not a merge blocker; question 7 is.
+6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not a merge blocker.
 7. R7: may generated blocks and files the repository keeps bilingual stay bilingual? Default: yes; the new card
-   documents stay English only. A [merge blocker](#merge-blockers).
+   documents stay English only. Answer: yes, generated blocks and files the repository keeps bilingual stay bilingual, and
+   the new card documents stay English only; accepted by the owner, 25 Dec 2026.
 
 ## More sheet
 
@@ -809,11 +810,9 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 
 This list is the only one; [Tab-Card](Tab-Card.md#open-questions-for-the-owner) links to it.
 
-- [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8, Q9 and Q10.
-- [More sheet](More-Sheet.md#exceptions): its exceptions that are neither decided by the owner nor measured.
-- [Open question 7](#open-questions-for-the-owner) of this document.
-- Every exception above that is neither decided by the owner nor measured and recorded: today E2, E3, E4, E5, E9 and E10
-  (E6, E7 and E8 are Q8, Q9 and Q10).
+- [More sheet](More-Sheet.md#exceptions): its exceptions that are neither decided by the owner nor measured: today E19, and
+  E21, which is documented only.
+- Every exception above that is neither decided by the owner nor measured and recorded: today E2, E4, E5 and E9.
 
 ### Score
 

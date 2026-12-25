@@ -557,7 +557,7 @@ own popups.
 ## Open questions for the owner
 
 Each keeps its default until answered. The merge blockers are listed in one place,
-[Merge blockers](PlusButton-Symmetry.md#merge-blockers): Q8, Q9 and Q10 here, question 7 there, and the open exceptions.
+[Merge blockers](PlusButton-Symmetry.md#merge-blockers): the open exceptions. The owner answered Q8, Q9 and Q10 here and question 7 there on 25 Dec 2026.
 
 | No. | Question | Default | Other option |
 |:---|:---|:---|:---|
@@ -568,9 +568,9 @@ Each keeps its default until answered. The merge blockers are listed in one plac
 | Q5 | A card on the Android PlusButton? | yes: add its long-press wiring, installed only when a rows block or a delegate is set (Requirement 3) | none until asked, as an exception to Requirement 3 |
 | Q6 | Separators between rows? The long-press pictures have none | none | a one-device-pixel line in the separator color between rows |
 | Q7 | The names outside iOS, `longpressitem` included (the iOS names are written) | as proposed | rename |
-| Q8 | With the app's own delegate object, iOS selects "More" before the sheet is presented. This departs from requirement 4, and so from the description, which wins | keep the limit, only if the owner accepts it as an exception | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
-| Q9 | Card fill: opaque in the first version, or frosted now? | opaque on every platform | the frosted design in Layout |
-| Q10 | Departures from the pictures, and so from the description, which wins unless the owner accepts them: width 300 (measured 301.2 to 301.3), side margin 20 (19.4), gap 10 above the control (9.05 to 9.29 above the highlight capsule), title `#000000` (`#161616`), one border color (darker sides), a sharper shadow, radius 40 (circle fit 36.4), no minimum height | accept 300 pt and the rest as built | adopt the measured values in code, this document and the case file |
+| Q8 | With the app's own delegate object, iOS selects "More" before the sheet is presented. This departs from requirement 4, and so from the description, which wins | keep the limit as an exception: accepted by the owner, 25 Dec 2026 | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
+| Q9 | Card fill: opaque in the first version, or frosted now? | opaque on every platform in this version: accepted by the owner, 25 Dec 2026 | the frosted design in Layout |
+| Q10 | Departures from the pictures, and so from the description, which wins unless the owner accepts them: width 300 (measured 301.2 to 301.3), side margin 20 (19.4), gap 10 above the control (9.05 to 9.29 above the highlight capsule), title `#000000` (`#161616`), one border color (darker sides), a sharper shadow, radius 40 (circle fit 36.4), no minimum height | accept 300 pt and the rest as built: accepted by the owner, 25 Dec 2026 | adopt the measured values in code, this document and the case file |
 
 ## Acceptance criteria
 
