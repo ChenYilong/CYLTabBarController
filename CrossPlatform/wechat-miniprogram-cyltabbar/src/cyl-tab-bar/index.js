@@ -1391,7 +1391,7 @@ Component({
         - CYL_PLUS_TITLE_HEIGHT - shownImageHeight;
       const top = plus.alignsTitle && titleHeight ? alignedTop : centerY - imageHeight / 2;
       const color = selected ? plus.selectedTitleColor : plus.titleColor;
-      const widthStyle = plus.width ? ` width: ${plus.width}px;` : '';
+      const widthStyle = plus.width ? ` width: ${plus.width}px;` : ` max-width: max(100%, ${imageWidth}px);`;
       const title = cylPlusTitle(plus, selected);
       const badge = this.cylPlusBadge(plus.identifier || 'cyl-plus-button');
       return {
@@ -1403,7 +1403,7 @@ Component({
         image,
         backgroundImage: plus.backgroundImage,
         // [EN] Without CYLPlusButtonSize the button is as wide as its content, at most the slot (or its image), so a long title ends in an ellipsis. [CN] 没有 CYLPlusButtonSize 时按钮与内容同宽，最宽为槽位（或其图片），因此长标题以省略号结束。
-        buttonStyle: `top: ${top}px; height: ${height}px;${widthStyle || ` max-width: max(100%, ${imageWidth}px);`}`,
+        buttonStyle: `top: ${top}px; height: ${height}px;${widthStyle}`,
         hitStyle: cylPlusHitStyle(plus),
         imageStyle: `width: ${imageWidth}px; height: ${imageHeight}px;`,
         titleStyle: `${cylDeclaration('color', color)}${(selected ? plus.selectedTitleFontStyle : plus.titleFontStyle) || ''}`,
@@ -1707,10 +1707,8 @@ Component({
       }
       const key = event.currentTarget.dataset.key;
       // [EN] A real tap arrived: the touch needs no recovery, and the tap that follows a recovery already done is a no-op. A row of the card is no touch of the bar. [CN] 真实的 tap 到了：这次触摸无需补回；补回已完成之后才到的 tap 不再生效。卡片的行不是 TabBar 的触摸。
-      if (event.type === 'tap' && !event.recovered && !event.synthetic) {
-        if (this.cylTapRecovery.tap(key)) {
-          return;
-        }
+      if (event.type === 'tap' && !event.recovered && !event.synthetic && this.cylTapRecovery.tap(key)) {
+        return;
       }
       if (this.cylHandlePopupTap(key, event)) {
         return;
