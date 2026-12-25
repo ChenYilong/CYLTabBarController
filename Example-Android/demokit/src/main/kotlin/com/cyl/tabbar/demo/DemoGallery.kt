@@ -417,8 +417,7 @@ object DemoGallery {
         override fun plusButton(context: Context) = CYLPlusButton(context).apply {
             val density = resources.displayMetrics.density
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.rgb(255, 45, 85)) }
-            setImageDrawable(ContextCompat.getDrawable(context, android.R.drawable.ic_input_add))
-            imageView.setColorFilter(Color.WHITE)
+            cylDemoStateImages(android.R.drawable.ic_input_add, Color.WHITE)
             minimumWidth = (72 * density).toInt(); minimumHeight = (72 * density).toInt()
         }
         override fun multiplierOfTabBarHeight(tabBarHeight: Float) = 0.1f

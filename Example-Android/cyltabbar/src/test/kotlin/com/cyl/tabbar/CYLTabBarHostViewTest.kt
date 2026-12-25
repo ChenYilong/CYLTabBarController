@@ -534,6 +534,32 @@ class CYLTabBarHostViewTest {
     }
 
     @Test
+    fun aConfiguredPlusButtonOnLiquidGlassShowsItsSelectedImage() = withActivity { activity ->
+        val host = hostView(activity)
+        val normal = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888)
+        val selected = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888)
+        // [EN] As the React Native and Flutter hosts: two images and a page. [CN] 与 React Native、Flutter 宿主相同：两张图片与一个页面。
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, normal),
+                CYLConstants.CYLTabBarItemSelectedImage to BitmapDrawable(activity.resources, selected),
+                CYLConstants.CYLTabBarItemPageIdentifier to "menu"),
+        )
+        val controller = waitForController(host)
+        controller.tabBarStyleType = CYLEnums.CYLTabBarStyleType.LiquidGlass
+        shadowOf(Looper.getMainLooper()).idle()
+        val plus = controller.tabBar.plusButton!!
+        fun shown() = (plus.currentImage as BitmapDrawable).bitmap
+        assertSame(normal, shown())
+        plus.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSame(selected, shown())
+        controller.tabBar.tabBarButtonArray[0].performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSame(normal, shown())
+    }
+
+    @Test
     fun plusBadgeSitsOnTheVisibleImage() = withActivity { activity ->        // [EN] A 40 x 40 image whose visible part is 10..30: 10 px of transparent margin on each side.
         // [CN] 40 x 40 的图片，可见部分为 10..30：四周各有 10 像素透明边距。
         val bitmap = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)

@@ -736,7 +736,7 @@
   "+alignsTitleWithTabBarItemTitles": "`CYLPlusButton.alignsTitle` (built; emulator check pending / 已编译，模拟器验证待做)",
   "+tabBarItemIdentifier": "`CYLPlusButton.identifier` (built; emulator check pending / 已编译，模拟器验证待做)",
   "+contentImage": "`CYLPlusButton.image` (built; emulator check pending / 已编译，模拟器验证待做)",
-  "+selectedContentImage": "`CYLPlusButton.selectedImage` (built; emulator check pending / 已编译，模拟器验证待做)",
+  "+selectedContentImage": "`CYLPlusButton.selectedImage` (built; emulator check pending / 已编译，模拟器验证待做); the look of a selected plus button on HarmonyOS is the baseline for Android and the Mini Program: all platforms except iOS Liquid Glass show the selected image of a selected PlusButton / 鸿蒙上选中 PlusButton 的外观是 Android 与小程序的基准：除 iOS 液态玻璃外，所有平台都显示选中 PlusButton 的选中图片",
   "+selectedContentView": "`CYLPlusButton.selectedImage` (the selected look of the plus button) (built; emulator check pending / 已编译，模拟器验证待做)",
   "-touchableRect": "`CYLPlusButton.touchableAreaScale` -> `responseRegion` (cylPlusResponseRegion) (built; emulator check pending / 已编译，模拟器验证待做)",
   "CYLPlusButton -touchableRectInView:": "`CYLPlusButton.touchableAreaScale` -> `responseRegion` (built; emulator check pending / 已编译，模拟器验证待做)",

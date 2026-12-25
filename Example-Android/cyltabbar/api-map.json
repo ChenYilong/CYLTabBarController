@@ -40,7 +40,8 @@
  },
  "+selectedContentImage": {
   "status": "done",
-  "android": "CYLPlusButtonSubclassing.selectedContentImage()"
+  "android": "CYLPlusButtonSubclassing.selectedContentImage()",
+  "note": "shown while the plus page is selected, in every style: all platforms except iOS Liquid Glass show the selected image of a selected PlusButton"
  },
  "+selectedContentView": {
   "status": "done",

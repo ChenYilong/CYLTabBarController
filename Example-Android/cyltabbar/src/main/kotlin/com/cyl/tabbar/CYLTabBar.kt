@@ -1434,25 +1434,32 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         plus.isSelected = plusButtonActive
         if (plus.cyl_alignsTitleWithTabBarItemTitles()) {
             alignPlusButtonTitle(plus, controller)
-        } else if (!plusButtonActive || plus.cyl_selectedTitleColor == null) {
-            plus.titleLabel.setTextColor(unselectedTintColor)
+        } else {
+            plus.titleLabel.setTextColor(if (plusButtonActive) selectedPlusTitleColor(plus, controller) else unselectedTintColor)
         }
     }
 
     /**
-     * [EN] The tab titles' font and colors for an aligned plus button title (the selected tab's color while the plus
-     *      button is selected).
-     * [CN] 对齐的 PlusButton 标题使用 Tab 标题的字体与颜色（PlusButton 选中时用选中 Tab 的颜色）。
+     * [EN] The title color of a selected plus button: its own, else the selected tab title color, else the tint.
+     * [CN] 选中的 PlusButton 的标题颜色：自己的颜色，否则为选中 Tab 标题颜色，否则为着色。
+     */
+    private fun selectedPlusTitleColor(plus: CYLPlusButton, controller: CYLTabBarController): Int =
+        plus.cyl_selectedTitleColor ?: controller.cyl_tabBarItemSelectedTitleColor ?: selectedTintColor
+
+    /**
+     * [EN] The tab titles' colors and font for an aligned plus button title; while the plus button is selected, its own
+     *      selected color wins over the tab's.
+     * [CN] 对齐的 PlusButton 标题使用 Tab 标题的颜色与字体；PlusButton 选中时，它自己的选中颜色优先于 Tab 的颜色。
      */
     private fun alignPlusButtonTitle(plus: CYLPlusButton, controller: CYLTabBarController) {
-        val reference = buttons.firstOrNull { it.titleLabel.text.isNotEmpty() && it.titleLabel.visibility == View.VISIBLE } ?: return
-        plus.titleLabel.typeface = reference.titleLabel.typeface
-        plus.titleLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, reference.titleLabel.textSize)
-        val selectedColor = controller.cyl_tabBarItemSelectedTitleColor ?: selectedTintColor
         // [EN] Liquid Glass: unselected in the system color, as the tab titles. [CN] 液态玻璃：未选中时与 Tab 标题一样使用系统颜色。
         val normalColor = if (styleRenderer is CYLLiquidGlassTabBarStyle) unselectedTintColor
                           else controller.cyl_tabBarItemTitleColor ?: unselectedTintColor
-        plus.titleLabel.setTextColor(if (plusButtonActive) selectedColor else normalColor)
+        // [EN] The color is set even when no tab shows a title to take the font from. [CN] 即使没有显示标题的 Tab 可提供字体，也设置颜色。
+        plus.titleLabel.setTextColor(if (plusButtonActive) selectedPlusTitleColor(plus, controller) else normalColor)
+        val reference = buttons.firstOrNull { it.titleLabel.text.isNotEmpty() && it.titleLabel.visibility == View.VISIBLE } ?: return
+        plus.titleLabel.typeface = reference.titleLabel.typeface
+        plus.titleLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, reference.titleLabel.textSize)
     }
 
     private fun indicatorTarget(): Int = when {

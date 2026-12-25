@@ -50,6 +50,10 @@
 ## [CN]什么场景下选中态图片被忽略
 ## [EN]When a selected image is ignored
 
+| 中文 | English |
+|:---|:---|
+| **本节的限制只针对 iOS 液态玻璃（系统限制：玻璃把图标分给真实按钮与替身两部分绘制）。** 除 iOS 液态玻璃外，所有平台都显示选中 PlusButton 的选中图片。Android（包括液态玻璃）、鸿蒙与小程序在 PlusButton 有页面且被选中时显示选中图片。 | **The limit of this section is for iOS Liquid Glass only (a system limit: the glass splits the icon between the real button and its stand-in).** All platforms except iOS Liquid Glass show the selected image of a selected PlusButton. Android (Liquid Glass included), HarmonyOS and the Mini Program show it while the PlusButton's page is selected. |
+
 | 样式 / Style | 有 `plusChildViewController` / With a plus child | 没有 `plusChildViewController` / Without a plus child |
 |:---|:---|:---|
 | 液态玻璃 / Liquid Glass | **替身与真实按钮都只绘制普通状态的图片**；设置的选中图片仍可通过 `-imageForState:` 读取 / **the stand-in and the real button both draw the normal image only**; a selected image it was given stays readable through `-imageForState:` | 不适用此限制 / the rule does not apply |

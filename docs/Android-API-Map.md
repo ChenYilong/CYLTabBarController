@@ -451,7 +451,7 @@
 | `` `-touchableRect` | `CYLPlusButtonSubclassing.touchableRect()` | done |  |
 | `` `+selectedContentView` | `CYLPlusButtonSubclassing.selectedContentView()` | done |  |
 | `` `+contentImage` | `CYLPlusButtonSubclassing.contentImage()` | done |  |
-| `` `+selectedContentImage` | `CYLPlusButtonSubclassing.selectedContentImage()` | done |  |
+| `` `+selectedContentImage` | `CYLPlusButtonSubclassing.selectedContentImage()` | done | shown while the plus page is selected, in every style: all platforms except iOS Liquid Glass show the selected image of a selected PlusButton |
 | `` `-isLayoutCentered` | `CYLPlusButtonSubclassing.isLayoutCentered()` | done |  |
 | `` `+matchedTabBarContext:` | `CYLPlusButtonSubclassing.matchedTabBarContext()` | done |  |
 | `CYLExternPlusButton` | `CYLPlusButton.CYLExternPlusButton` | done |  |

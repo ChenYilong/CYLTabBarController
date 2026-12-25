@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: Android shows a selected PlusButton's selected image on Liquid Glass too / Android 液态玻璃下选中的 PlusButton 也显示选中图片
+
+- **[EN]** All platforms except iOS Liquid Glass show the selected image of a selected PlusButton. **Visible change on Android:** on Liquid Glass a plus button with a page now changes to its selected image; a selected title without a color of its own takes the selected tab title color or the tint (a configured normal title color no longer stays, except on a background image); an aligned title keeps its own selected color; removing the selected image of a selected button shows the normal one again. No API change.
+- **[CN]** 除 iOS 液态玻璃外，所有平台都显示选中 PlusButton 的选中图片。**Android 上的可见变化：**液态玻璃下带页面的 PlusButton 选中后切换为选中图片；没有自己选中颜色的标题使用选中 Tab 的标题颜色或着色（配置的普通标题颜色不再保留，画在背景图上的除外）；对齐的标题保留自己的选中颜色；移除已选中按钮的选中图片后重新显示普通图片。API 不变。
+
 ### Fixed: empty tab bar after `viewControllers` is assigned again / 再次赋值 `viewControllers` 后 TabBar 为空
 
 - [EN] iOS, classic style and Liquid Glass: assigning `viewControllers` again, or `reloadTabBarItems(withAttributes:)`, with five view controllers or fewer left the tab bar without tabs, and with a bar already on screen the page was blank. The page that stays selected is shown and highlighted again, also with more than five tabs; for that another tab is selected for a moment, so its view loads. New pages select the first tab, as `UITabBarController` does. Affected: every release from 1.100.0 to 1.101.2. Seen on iOS 26.5; not yet run on other iOS versions.

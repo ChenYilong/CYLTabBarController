@@ -20,10 +20,8 @@ class DemoPlusButton(context: Context) : CYLPlusButton(context) {
         // [EN] The iOS demo's images (`post_normal`, `post_highlight` when selected), copied from the ObjC Example; a blue round plus without them. [CN] iOS 演示的图片（`post_normal`，选中时 `post_highlight`），复制自 ObjC Example；没有时为蓝色圆形加号。
         val normal = DemoAssets.drawable(context, "post_normal")
         if (normal != null) {
-            setImageDrawable(android.graphics.drawable.StateListDrawable().apply {
-                DemoAssets.drawable(context, "post_highlight")?.let { addState(intArrayOf(android.R.attr.state_selected), it) }
-                addState(intArrayOf(), normal)
-            })
+            setImageDrawable(normal)
+            setSelectedImageDrawable(DemoAssets.drawable(context, "post_highlight"))
         } else {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -52,4 +50,14 @@ class DemoPlusButton(context: Context) : CYLPlusButton(context) {
         override fun plusChildViewController(): Fragment = page
         override fun tabBarContext() = "CYLConfigurationDemo"
     }
+}
+
+/**
+ * [EN] One icon for both states: `color` (unchanged when null), yellow while selected (the demo's `post_highlight` yellow).
+ * [CN] 两种状态使用同一图标：常态用 `color`（null 时保持原色），选中时为黄色（与演示的 `post_highlight` 相同）。
+ */
+fun CYLPlusButton.cylDemoStateImages(icon: Int, color: Int? = null) {
+    fun tinted(tint: Int?) = ContextCompat.getDrawable(context, icon)?.mutate()?.apply { tint?.let { setTint(it) } }
+    setImageDrawable(tinted(color))
+    setSelectedImageDrawable(tinted(Color.rgb(255, 214, 10)))
 }

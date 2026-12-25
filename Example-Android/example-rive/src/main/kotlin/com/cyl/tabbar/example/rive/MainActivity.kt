@@ -170,12 +170,15 @@ object StartPlusButton : CYLPlusButtonSubclassing {
 
     override fun plusButton(context: Context): CYLPlusButton = CYLPlusButton(context).apply {
         val density = resources.displayMetrics.density
-        setImageDrawable(android.graphics.drawable.LayerDrawable(arrayOf(
-            GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(CourseColors.accent) },
-            ContextCompat.getDrawable(context, android.R.drawable.ic_input_add)?.mutate()?.apply { setTint(Color.WHITE) },
-        )).apply { setLayerInset(1, (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt()) })
-        setTitle("Start", null, Color.WHITE)
-        titleLabel.setTextColor(Color.WHITE)
+        fun circle(fill: Int, plus: Int) = android.graphics.drawable.LayerDrawable(arrayOf(
+            GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(fill) },
+            ContextCompat.getDrawable(context, android.R.drawable.ic_input_add)?.mutate()?.apply { setTint(plus) },
+        )).apply { setLayerInset(1, (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt()) }
+        setImageDrawable(circle(CourseColors.accent, Color.WHITE))
+        setSelectedImageDrawable(circle(Color.rgb(255, 214, 10), Color.BLACK))
+        // [EN] No title colors of its own, as iOS: the tab bar's title colors apply, on a light and on a dark bar.
+        // [CN] 与 iOS 相同，不设置自己的标题颜色：浅色与深色 TabBar 都使用 TabBar 的标题颜色。
+        setTitle("Start")
         minimumWidth = (44 * density).toInt()
         minimumHeight = (44 * density).toInt()
     }

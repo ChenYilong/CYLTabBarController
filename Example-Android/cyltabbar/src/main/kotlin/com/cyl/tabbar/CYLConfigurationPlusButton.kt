@@ -32,10 +32,11 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
      * [EN] `CYLTabBarItemTitleColor` of the configuration. The tab bar tints the plus button's title on every selection
      *      change, but a configured color wins, as on iOS (white on Example-PAG's "Menu"): it is part of the title text,
      *      a `ForegroundColorSpan` that `titleSpans` adds to every title the button sets, and a span is drawn over the
-     *      TextView's color. Selected, `cyl_selectedTitleColor` wins over it.
+     *      TextView's color. Selected, `cyl_selectedTitleColor` wins over it; without one the title takes the tab bar's
+     *      selected color, except on a background image, where it keeps this color.
      * [CN] 配置的 `CYLTabBarItemTitleColor`。TabBar 每次选中变化时为 PlusButton 标题着色，但配置的颜色优先，与 iOS 相同（Example-PAG「菜单」为白色）：
      *      它是标题文本的一部分，即 `titleSpans` 为按钮设置的每个标题添加的 `ForegroundColorSpan`，span 的颜色绘制在 TextView 颜色之上。选中时
-     *      `cyl_selectedTitleColor` 优先。
+     *      `cyl_selectedTitleColor` 优先；没有时标题使用 TabBar 的选中颜色，画在背景图上的标题除外（保持本颜色）。
      */
     internal var cyl_configurationTitleColor: Int? = null
         set(value) {
@@ -45,10 +46,11 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
         }
 
     /**
-     * [EN] The color the title is drawn in now, or null for the tab bar's tint. [CN] 当前标题的绘制颜色；null 时使用 TabBar 的着色。
+     * [EN] The color the title is drawn in now, or null for the color the tab bar sets. [CN] 当前标题的绘制颜色；null 时使用 TabBar 设置的颜色。
      */
     internal val cyl_titleDrawColor: Int?
-        get() = if (isSelected) cyl_selectedTitleColor ?: cyl_configurationTitleColor else cyl_configurationTitleColor
+        get() = if (isSelected) cyl_selectedTitleColor ?: cyl_configurationTitleColor.takeIf { background != null }
+                else cyl_configurationTitleColor
 
     private val titleSpans = object : android.text.Spannable.Factory() {
         override fun newSpannable(source: CharSequence): android.text.Spannable {

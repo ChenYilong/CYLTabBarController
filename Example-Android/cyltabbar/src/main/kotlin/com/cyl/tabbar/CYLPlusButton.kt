@@ -249,7 +249,7 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
      */
     fun setSelectedImageDrawable(drawable: Drawable?) {
         selectedImage = drawable
-        if (isSelected && drawable != null) imageView.setImageDrawable(drawable)
+        if (isSelected) imageView.setImageDrawable(drawable ?: normalImage)
     }
 
     /**
@@ -281,13 +281,10 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
     override fun setSelected(selected: Boolean) {
         super.setSelected(selected)
         cyl_refreshDefaultContentDescription()
-        // [EN] As iOS (docs/PlusButton.md): with a page of its own on Liquid Glass, the plus button keeps its normal image
-        //      while selected; the selection shows under it. FlatDesign and the classic bar keep the selected image.
-        // [CN] 与 iOS 相同（docs/PlusButton.md）：液态玻璃下 PlusButton 有自己的页面时，选中后仍显示普通图片，选中效果显示在其下方。
-        //      扁平样式与经典样式仍使用选中图片。
-        val keepsNormalImage = provider?.plusChildViewController() != null &&
-            (parent as? CYLTabBar)?.styleRenderer is CYLLiquidGlassTabBarStyle
-        imageView.setImageDrawable(if (selected && selectedImage != null && !keepsNormalImage) selectedImage else normalImage)
+        // [EN] Every style shows the selected image of a selected plus button, Liquid Glass included, as on HarmonyOS. Only the iOS
+        //      Liquid Glass style keeps the normal image (a system limit, docs/PlusButton.md).
+        // [CN] 所有样式（包括液态玻璃）下，选中的 PlusButton 都显示选中图片，与鸿蒙相同。只有 iOS 液态玻璃样式保留普通图片（系统限制，docs/PlusButton.md）。
+        imageView.setImageDrawable(if (selected) selectedImage ?: normalImage else normalImage)
         val content = selectedContent ?: provider?.selectedContentView(context)?.also { selectedContent = it; addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
         content?.visibility = if (selected) View.VISIBLE else View.GONE
         imageView.visibility = if (selected && content != null) View.INVISIBLE else View.VISIBLE
