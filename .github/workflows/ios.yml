@@ -205,6 +205,52 @@ jobs:
           path: build/unit-tests.log
           if-no-files-found: ignore
 
+  # [EN] The host view and configuration closure tests on a system older than Liquid Glass (added 2026-12-25): the runner image has
+  #      iOS 26 runtimes only, where a Swift `@convention(block)` closure behaves differently, so this job downloads iOS 17.5 and
+  #      runs on a new iPhone 15. Time limit 75 minutes: at most 30 for the download (several GB), 40 for the build and tests
+  #      (a host view test that gets no tab bar waits 30 seconds, about 36 such waits), 5 for the rest.
+  # [CN] 在液态玻璃之前的系统上运行宿主视图与配置闭包测试（2026-12-25 加入）：runner 镜像只有 iOS 26 运行时，而 Swift `@convention(block)` 闭包
+  #      在那里表现不同，因此本 job 下载 iOS 17.5，在新建的 iPhone 15 上运行。时限 75 分钟：下载（数 GB）最多 30，构建与测试 40（得不到 TabBar 的
+  #      宿主视图测试每次等待 30 秒，这样的等待约 36 处），其余 5。
+  unit-tests-ios-17-5:
+    name: Unit tests (iOS 17.5)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-ios-17-5-', github.ref) || format('ios-skip-{0}-unit-tests-ios-17-5-', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: iOS 17.5 runtime and an iPhone 15 on it
+        if: needs.changes.outputs.code == 'true'
+        timeout-minutes: 30
+        run: scripts/ci-ios-simulator.sh 17.5 "iPhone 15"
+      - name: xcodebuild test on iOS 17.5
+        if: needs.changes.outputs.code == 'true'
+        timeout-minutes: 40
+        run: >
+          scripts/unit-tests.sh "$CYL_SIMULATOR_ID"
+          -only-testing:CYLTabBarControllerTests/CYLTabBarHostViewTests
+          -only-testing:CYLTabBarControllerTests/CYLConfigurationClosureTests
+          -only-testing:CYLTabBarControllerTests/CYLTabBarHostViewTapTests
+      # [EN] The system the tests saw and any crash, also when the step above failed or ran out of time. [CN] 测试看到的系统版本以及崩溃信息；上一步失败或超时时同样打印。
+      - name: System, results and crashes
+        if: always() && needs.changes.outputs.code == 'true'
+        run: |
+          grep -E "CYL test system|CYL plus tap|swipe test|^Test Case .*(passed|failed)|error: -\[|Terminating app|uncaught exception|Restarting after|Executed [0-9]+ tests" build/unit-tests.log || true
+      - uses: actions/upload-artifact@v4
+        # [EN] A log that cannot be uploaded (GitHub's artifact service timing out) must not fail the job.
+        # [CN] 日志上传失败（GitHub 的 artifact 服务超时）不应让 job 失败。
+        continue-on-error: true
+        if: always() && needs.changes.outputs.code == 'true'
+        with:
+          name: unit-tests-ios-17-5-log
+          path: build/unit-tests.log
+          if-no-files-found: ignore
+
   # [EN] Carthage: the XCFramework a release attaches for Carthage's binary spec (docs/Carthage.md), built as the
   #      Release workflow builds it (`scripts/release.sh xcframework`, from a copy without CrossPlatform/), then a check
   #      that the binary spec is valid JSON.

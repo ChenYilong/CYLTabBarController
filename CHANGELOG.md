@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added: iOS CI runs the host view tests on iOS 17.5 / 新增：iOS CI 在 iOS 17.5 上运行宿主视图测试
+
+- **[EN]** The new job `Unit tests (iOS 17.5)` downloads that runtime and runs the `CYLTabBarHostView` and configuration closure tests on an iPhone 15: the runner image has iOS 26 runtimes only, where a fault in how a Swift closure is stored does not show (docs/Mac-CI-CD.md).
+- **[CN]** 新增的 `Unit tests (iOS 17.5)` job 下载该运行时，在 iPhone 15 上运行 `CYLTabBarHostView` 与配置闭包测试：runner 镜像只有 iOS 26 运行时，Swift 闭包存储方式的问题在那里表现不出来（docs/Mac-CI-CD.md）。
+
 ### Fixed: Android a host view takes back its own plus button / 修复：Android 宿主视图收回自己的 PlusButton
 
 - **[EN]** `CYLTabBarHostView` kept the plus button it registered under its own context: a new configuration without a plus button (or with an empty tab list) still showed or kept the earlier one, and the registration kept the removed view, and so its activity, alive. It is now taken back before each build and on removal from the window, and registered again when it is built again. A context that the configuration or a manifest gives belongs to the app: its registration stays, and keeps the view that made it, until `removePlusButtonForTabBarContext` is called. The retention was found by reading the code.
