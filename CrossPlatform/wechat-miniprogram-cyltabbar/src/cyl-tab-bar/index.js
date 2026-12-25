@@ -1714,7 +1714,12 @@ Component({
         return;
       }
       if (event.type === 'tap' && this.cylModel) {
-        this.cylRecordTap(key);
+        // [EN] A row chosen from the sheet or the card is no tap of the bar: it counts for no double tap and ends one begun. [CN] 从面板或卡片中选择的行不是 TabBar 的点击：不计入双击，并结束已开始的双击。
+        if (event.synthetic) {
+          this.cylLastTap = null;
+        } else {
+          this.cylRecordTap(key);
+        }
       }
       const model = this.cylModel;
       const plus = model.plusButton;
