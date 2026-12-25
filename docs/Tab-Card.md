@@ -574,7 +574,7 @@ Each keeps its default until answered. The merge blockers are listed in one plac
 
 ## Acceptance criteria
 
-"Automated" is a unit test that the iOS unit test job runs. The case script is run by hand: no CI job runs it. A "D" step
+"Automated" is a unit test that the iOS unit test job runs. The case script runs in the documents workflow (unverified on GitHub until that workflow has run). A "D" step
 is run by hand on a simulator or device; none has been run. The iOS demo (Example-Swift, "Symmetric PlusButton demo")
 supplies rows: first tab 1 row; second tab 2 rows, one with a dot; third tab 5 rows, one without an icon and one create
 row; the PlusButton 2 rows. Other platforms' demos must supply the same rows:

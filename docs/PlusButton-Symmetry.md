@@ -740,7 +740,8 @@ The invariant and every acceptance criterion are checked once for each row of th
 - One shared table of cases, [PlusButton-Symmetry-Cases.json](PlusButton-Symmetry-Cases.json) (`N` = 0 to 8 with each
   `C`, every row of the matrix, symmetry on, off and not implemented), read by a unit test of the two layout functions on
   every platform. `node docs/PlusButton-Symmetry-Cases.check.js` checks the file against this document and the card's
-  numbers against [Tab-Card](Tab-Card.md). No CI job runs it; adding one follows the CI change procedure and is not done. The file checks arithmetic only: it
+  numbers against [Tab-Card](Tab-Card.md). The documents workflow (`docs-navigation.yml`) runs it and
+  `node docs/More-Sheet-Cases.check.js`; unverified on GitHub until that workflow has run. The file checks arithmetic only: it
   has no case for the row boxes, text growth, an empty list, a long title, a width of 0, the "More" anchor fallback, the
   scale corner or the exact room boundary, and no behavior, color, motion or accessibility case. Its circular-corner
   radius is not read by the iOS test.
@@ -786,7 +787,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
 | Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests` `testPlusButtonLayoutKeys`, `testPlusButtonPageAndAppearanceKeys` (two tabs, index 1 is `N / 2`) | pass |
 | UIKit's "More" | `CYLTabBarControllerTests` `testPlusButtonPageCountsTowardsTheMoreTab` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | changes: the test now sets `CYLPlusButtonKeepsItemsSymmetric` false |
-| Index 1 with `N` | the other entries of `previousReleaseOracle` | iOS: the 7 `previousReleaseOracle` tests passed with the default temporarily changed to false (iOS 26.5 simulator, 23 Dec 2026). The slot rule under false is also compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4); the other platforms' entries are theirs to run |
+| Index 1 with `N` | the other entries of `previousReleaseOracle` | iOS: 7 `previousReleaseOracle` tests passed with the default temporarily changed to false (code of `d4589e204`, iOS 26.5 simulator, 23 Dec 2026). The change was not committed, and neither the command nor the log was kept, so the run cannot be repeated from this record; the case file lists 8 iOS entries, and which one was left out is not recorded. The slot rule under false is also compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4); the other platforms' entries are theirs to run |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 
 ## Scoring rubric
@@ -865,10 +866,16 @@ Request: the requirement above (the owner's words, restated in English). Branch
 - 2026-12-22, later: iOS code for the layout, the library "More" and the tab card; requirements R8 to R11 added; card
   documents corrected after an independent review. Nothing run.
 
-- [ ] Layout function and shared table, per platform (iOS written)
-- [ ] "More" on every platform that lacks one (iOS written)
-- [ ] Tab card for long press on every platform (iOS written)
-- [ ] More sheet on every platform
-- [ ] Interface, configuration key, API maps
+A box stays open until the item is verified. What is written and where it ran is in [Platform status](#platform-status).
+
+- [ ] Layout function and shared table, per platform (written: iOS, Android, HarmonyOS, Mini Program; React Native and
+      Flutter forward the key to the host views)
+- [ ] "More" on every platform that lacks one (written: iOS, Android, HarmonyOS, Mini Program)
+- [ ] Tab card for long press on every platform (written: iOS, Android, HarmonyOS, Mini Program; not the React Native and
+      Flutter iOS host views, nor the components' rows property and event)
+- [ ] More sheet on every platform (written: iOS, Android, HarmonyOS, Mini Program; the React Native and Flutter host
+      views show a plain list)
+- [ ] Interface, configuration key, API maps (the key and the names are written; `scripts/check-wrapper-names.py` checks
+      React Native, Flutter and the Mini Program)
 - [ ] Demos, tests, screens
 - [ ] Documents, skills and header comments that say the opposite
