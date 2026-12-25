@@ -68,20 +68,46 @@ test('P4: a key that is no stop is passed over', () => {
   assert.equal(cylNextStop(['a', 'b'], 'a', 1, () => false), null)
 })
 
-test('P9: a swipe is longer than 60 px and clearly sideways', () => {
+// [EN] One touch on a page with the swipe behaviour: it moves (dx, dy) and is lifted `ms` after it came down; the steps it makes.
+// [CN] 带滑动 behavior 的页面上的一次触摸：移动 (dx, dy)，按下 `ms` 后抬起；返回它产生的步进。
+function swipe(dx, dy = 0, ms = 2000, stamps = [1000, 1000 + ms]) {
   const steps = []
   const page = { ...behavior, getTabBar: () => ({ cyl_swipe: (step) => steps.push(step) }) }
-  const drag = (dx, dy) => {
-    page.cylOnSwipeStart({ touches: [{ clientX: 200, clientY: 300 }] })
-    page.cylOnSwipeEnd({ changedTouches: [{ clientX: 200 + dx, clientY: 300 + dy }] })
+  page.cylOnSwipeStart({ timeStamp: stamps[0], touches: [{ clientX: 200, clientY: 300 }] })
+  page.cylOnSwipeEnd({ timeStamp: stamps[1], changedTouches: [{ clientX: 200 + dx, clientY: 300 + dy }] })
+  return steps
+}
+
+test('P9: a slow drag is a swipe when it is longer than 60 px, and clearly sideways', () => {
+  assert.deepEqual(swipe(-70), [1])
+  assert.deepEqual(swipe(70), [-1])
+  assert.deepEqual(swipe(-61), [1])
+  assert.deepEqual(swipe(-60), [])
+  assert.deepEqual(swipe(-90, 60), [1])
+  assert.deepEqual(swipe(-89, 60), [])
+})
+
+test('P9: a short drag is a swipe when its mean speed is above 500 px/s', () => {
+  assert.deepEqual(swipe(-40, 0, 60), [1])
+  assert.deepEqual(swipe(40, 0, 60), [-1])
+  assert.deepEqual(swipe(-40, 0, 400), [])
+  // [EN] The same drag, then 300 ms of rest. [CN] 同样的拖动，之后停住 300 ms。
+  assert.deepEqual(swipe(-40, 0, 360), [])
+  assert.deepEqual(swipe(-30, 0, 60), [])
+  assert.deepEqual(swipe(-31, 0, 60), [1])
+  assert.deepEqual(swipe(-40, 30, 60), [])
+})
+
+test('P9: under 10 px is never a swipe', () => {
+  assert.deepEqual(swipe(-8, 0, 5), [])
+  assert.deepEqual(swipe(-10, 0, 5), [1])
+})
+
+test('P9: a missing or equal time stamp is no speed, and the length still counts', () => {
+  for (const stamps of [[undefined, 1060], [1000, undefined], [undefined, undefined], [1000, 1000], [1060, 1000]]) {
+    assert.deepEqual(swipe(-40, 0, 0, stamps), [], String(stamps))
+    assert.deepEqual(swipe(-70, 0, 0, stamps), [1], String(stamps))
   }
-  drag(-59, 0)
-  drag(59, 0)
-  drag(-100, 60)
-  assert.deepEqual(steps, [])
-  drag(-61, 0)
-  drag(61, 20)
-  assert.deepEqual(steps, [1, -1])
 })
 
 test('P5: no stop past an end, and none from a key that is not in the order', () => {
