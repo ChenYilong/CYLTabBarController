@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS before 26, tabs with very short titles and no icon got no badge / 修复：iOS 26 之前，没有图标且标题很短的 Tab 不显示角标
+
+- **[EN]** On the classic tab bar, when no tab had an icon and every title was narrower than 10 pt ("A", "B"), the tab buttons never counted as ready: the badges of the configuration and of `CYLTabBarHostView` (React Native, Flutter `badgeValues` and `badgeAttributes`) never appeared, the host view's tab cover images were not applied, and `performWhenTabBarItemsReady:` blocks never ran. One tab with an icon or a longer title was enough to avoid it.
+- **[CN]** 经典 TabBar 上，当所有 Tab 都没有图标且标题都窄于 10 pt（如 "A"、"B"）时，Tab 按钮一直不算就绪：配置与 `CYLTabBarHostView`（React Native、Flutter 的 `badgeValues`、`badgeAttributes`）的角标不出现，宿主视图的 Tab 覆盖图片不生效，`performWhenTabBarItemsReady:` 的 block 永远不执行。只要有一个 Tab 带图标或标题较长就不会出现。
+
 ### Added: iOS host view `selectedIndex = -2` shows the plus button's page / 新增：iOS 宿主视图 `selectedIndex = -2` 显示 PlusButton 页面
 
 - **[EN]** On `CYLTabBarHostView` for iOS, -2 selects the plus button's own page without calling `didSelectTab` or `didTapPlusButton`; the value read stays the earlier tab's index, and that index leaves the page again. It does nothing when the plus button has no page; set before the tab bar is built, the page shows once it is built. -1 changes nothing.
