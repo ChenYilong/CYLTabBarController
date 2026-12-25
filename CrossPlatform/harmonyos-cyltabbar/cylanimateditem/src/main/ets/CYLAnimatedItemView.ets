@@ -992,7 +992,7 @@ export struct CYLAnimatedItemView {
    *      that size, as iOS; a text accessory keeps at least 44 x 44 (not run on an emulator yet). `accessoryPlacement`: `Leading` and `Trailing`
    *      sit at the left or right edge of the item on both axes (mirrored in right-to-left) and the icon and title are aligned in the rest;
    *      `TopTrailing` is centred on the icon's top trailing corner, adds no size, keeps its top inside the item, lies under the badge and stays
-   *      when the icon is hidden, as iOS, also on a title without an icon (not run on an emulator yet; a countdown button is unchanged: an accessory large enough to reach its badge still covers it). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
+   *      when the icon is hidden, as iOS, also on a title without an icon (not run on an emulator yet). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
    *      and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
    *      on every move and at the end, as iOS. With Reduce Motion iOS puts the item back without animation, while here the spring back stays animated:
@@ -1005,7 +1005,7 @@ export struct CYLAnimatedItemView {
    *      宿主用 `.height()` 设置的高度不会传到横排条目，条目高度是内容加上下内边距，而 iOS 会填满宿主高度（读自 ArkUI 文档，未运行）；
    *      负数、NaN 或无穷大按 0。纯图标条目上它们加到图标尺寸之外。`accessoryWidth` / `accessoryHeight`（vp，默认 18）：0 不绘制图片，宽度为 0 时还去掉
    *      `spacing`，负数按 0，NaN 或无穷大按 18；图片附件的框（即点击区域）就是该尺寸，与 iOS 一致；文字附件至少 44 x 44（尚未在模拟器上运行）。`accessoryPlacement`：`Leading` 与 `Trailing` 在两个轴向上都位于条目的左或右边缘
-   *      （从右到左时镜像），图标与标题在剩余空间内对齐；`TopTrailing` 居中于图标的尾部上角，不占尺寸，顶部留在条目内，位于角标之下，图标隐藏时保留，与 iOS 一致，没有图标的标题也是如此（尚未在模拟器上运行；倒计时按钮未改动：大到能碰到其角标的附件仍会盖住它）。`iconHidden` 隐藏图标与角标
+   *      （从右到左时镜像），图标与标题在剩余空间内对齐；`TopTrailing` 居中于图标的尾部上角，不占尺寸，顶部留在条目内，位于角标之下，图标隐藏时保留，与 iOS 一致，没有图标的标题也是如此（尚未在模拟器上运行）。`iconHidden` 隐藏图标与角标
    *      （包括没有图标的条目标题上的角标），但保留它们的大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。开启「减弱动态效果」时 iOS 回位不做动画，这里回弹仍做动画：API 23 之前没有读取该设置的公开 API
    *      （`accessibility.isAnimationReduceEnabledSync()`）；所有者于 2026-12-24 接受了这一差异。回弹与拖动中切换尚未在模拟器上运行。
@@ -2028,6 +2028,11 @@ export struct CYLAnimatedItemView {
     if (this.cylIsRunning() && !this.cylIsEmpty(this.countdownImage)) {
       return this.countdownImage;
     }
+    return this.cylRestingImage();
+  }
+
+  /** [EN] The static image apart from `countdownImage`. [CN] `countdownImage` 之外的静态图片。 */
+  private cylRestingImage(): ResourceStr {
     if (this.isItemSelected && (!this.disabledWinsImage || this.isItemEnabled) && !this.cylIsEmpty(this.selectedImage)) {
       return this.selectedImage;
     }
@@ -2264,9 +2269,10 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] Title below, accessory above it, badge on top, as iOS (`bringSubviewToFront(anchor)`). `zIndex` orders only the children of
    *      one container, so the three share this one, a Row or Column as the item's axis. It is as large as the 1 vp corner and the title,
-   *      which the item then places as before.
+   *      which the item then places as before. While a countdown shows `countdownImage`, that icon takes the corner's place.
    * [CN] 标题在下，附件在其上，角标在最上层，与 iOS 一致（`bringSubviewToFront(anchor)`）。`zIndex` 只在同一容器的子组件之间排序，因此三者放在这
-   *      一个容器中：按条目轴向为 Row 或 Column。其尺寸为 1 vp 角点加标题，条目按原来的方式放置它。
+   *      一个容器中：按条目轴向为 Row 或 Column。其尺寸为 1 vp 角点加标题，条目按原来的方式放置它。倒计时显示 `countdownImage` 时，该图标占据
+   *      角点的位置。
    */
   @Builder
   cylCornerTitle() {
@@ -2285,12 +2291,17 @@ export struct CYLAnimatedItemView {
   @Builder
   cylCornerTitleParts() {
     this.cylCornerIcon()
-    // [EN] A Row or Column does not shrink a child by itself; a long title must wrap. [CN] Row 或 Column 默认不收缩子组件；长标题必须换行。
-    Stack() {
-      this.cylTitleLabel()
+    // [EN] No `Text` for an empty title: it would still be as wide as a countdown's widest title.
+    // [CN] 标题为空时不创建 `Text`：否则它仍与倒计时最宽的标题同宽。
+    if (this.cylTitleText().length > 0) {
+      // [EN] A Row or Column does not shrink a child by itself; a long title must wrap. [CN] Row 或 Column 默认不收缩子组件；长标题必须换行。
+      Stack() {
+        this.cylTitleLabel()
+      }
+      // [EN] No reserved room while the badge is on `countdownImage`. [CN] 角标位于 `countdownImage` 上时不预留空间。
+      .margin(this.cylBadgeIsOnTitle() ? this.cylBadgeReserve() : 0)
+      .flexShrink(1)
     }
-    .margin(this.cylBadgeReserve())
-    .flexShrink(1)
     if (this.cylBadgeIsOnTitle()) {
       // [EN] The 1 vp anchor of `cylTitle`, on the title's top trailing corner: a `position` adds no size. On the vertical axis the
       //      1 vp corner lies above the title. [CN] 与 `cylTitle` 相同的 1 vp 锚点，位于标题尾部上角：设置 `position` 不占尺寸。竖排时 1 vp
@@ -2365,10 +2376,8 @@ export struct CYLAnimatedItemView {
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())
-        // [EN] No `zIndex`. A title with a TopTrailing accessory over it is drawn by `cylCornerTitle`; only the countdown button still comes
-        //      here with one, and there an accessory large enough to reach the badge covers it (its title is as wide as the widest countdown
-        //      text). [CN] 不设置 `zIndex`。带 TopTrailing 附件的标题由 `cylCornerTitle` 绘制；只有倒计时按钮带着附件走到这里，此时大到能碰到角标
-        //      的附件会盖住它（其标题与最宽的倒计时文字同宽）。
+        // [EN] No `zIndex`: a title with a TopTrailing accessory over it is drawn by `cylCornerTitle`.
+        // [CN] 不设置 `zIndex`：带 TopTrailing 附件的标题由 `cylCornerTitle` 绘制。
       } else {
         this.cylTitleLabel()
       }
@@ -2412,13 +2421,23 @@ export struct CYLAnimatedItemView {
   }
 
   /**
-   * [EN] A title without an icon with a TopTrailing accessory over it (`cylCornerTitle`). The countdown button keeps its own path.
-   *      Not tied to the badge, so a badge that appears or goes does not build the accessory again.
-   * [CN] 没有图标、且 TopTrailing 附件压在其上的标题（`cylCornerTitle`）。倒计时按钮保持原有路径。与角标无关，因此角标出现或消失不会重建附件。
+   * [EN] A TopTrailing accessory on an item with no icon of its own: `cylCornerTitle` draws it, a countdown button too. A countdown
+   *      that starts, runs or ends, the title and the badge do not change this, so none of them builds the accessory again.
+   * [CN] 自身没有图标的 item 带有 TopTrailing 附件：由 `cylCornerTitle` 绘制，倒计时按钮也是如此。倒计时开始、进行、结束以及标题和角标
+   *      都不影响取值，因此它们不会重建附件。
    */
   private cylTitleHoldsCorner(): boolean {
-    return !this.cylShowsIcon() && !this.cylIsCountdown() && this.cylTitleText().length > 0 && this.cylHasAccessory() &&
+    return !this.cylShowsIconAtRest() && this.cylHasAccessory() &&
       this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing;
+  }
+
+  /**
+   * [EN] `cylShowsIcon` apart from `countdownImage`, which shows only while a countdown runs.
+   * [CN] 不计 `countdownImage`（仅在倒计时进行时显示）的 `cylShowsIcon`。
+   */
+  private cylShowsIconAtRest(): boolean {
+    return !this.cylIsEmpty(this.cylRestingImage()) || this.cylMakesAnimation() ||
+      (this.animationUrl.length > 0 && !this.cylIsEmpty(this.placeholderImage));
   }
 
   /** [EN] An accessory is set: a picture or a text. [CN] 设置了附件：图片或文字。 */
@@ -2460,7 +2479,7 @@ export struct CYLAnimatedItemView {
     if (this.cylTitleHoldsCorner()) {
       this.cylCornerTitle()
     } else {
-      if (this.cylShowsIcon() ? this.cylNests() : (this.cylHasAccessory() && this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing)) {
+      if (this.cylShowsIcon() && this.cylNests()) {
         this.cylCornerIcon()
       } else if (this.cylShowsIcon()) {
         this.cylIcon()

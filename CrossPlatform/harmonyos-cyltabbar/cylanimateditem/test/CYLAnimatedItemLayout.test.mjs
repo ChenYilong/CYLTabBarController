@@ -221,7 +221,7 @@ test('a TopTrailing accessory is centred on the icon corner, outside the icon st
   assert.match(view, /\.clip\(this\.cylItemGlassDrawn\(\) && this\.cylBadge\.value === null &&\s*!\(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing && this\.cylHasAccessory\(\)\)\)/);
   // [EN] Without an icon it is not dropped: the branch does not need an icon. [CN] 没有图标时不丢弃：该分支不要求有图标。
   // [EN] One icon branch for every placement of a nested item, so a placement change does not build the icon again. [CN] 嵌套条目的所有位置共用一个图标分支，改变位置不会重建图标。
-  assert.match(part('  cylGroup() {', '  cylContent() {'), /if \(this\.cylShowsIcon\(\) \? this\.cylNests\(\) : \(this\.cylHasAccessory\(\) && this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing\)\) \{/);
+  assert.match(part('  cylGroup() {', '  cylContent() {'), /if \(this\.cylShowsIcon\(\) && this\.cylNests\(\)\) \{\s*this\.cylCornerIcon\(\)\s*\} else if \(this\.cylShowsIcon\(\)\) \{/);
   assert.match(corner, /if \(this\.cylHasAccessory\(\) && this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing\) \{[\s\S]*if \(this\.cylShowsIcon\(\) && this\.cylBadge\.value !== null && this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing\) \{/);
   assert.match(corner, /\.zIndex\(this\.cylBadge\.value !== null \|\| this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing \? 1 : 0\)/);
 });
@@ -269,12 +269,23 @@ test('a badge wider than the icon adds no size', () => {
 
 test('a title without an icon lies under its TopTrailing accessory and the badge lies over both, as iOS', () => {
   assert.match(part('  cylGroup() {', '  cylContent() {'), /if \(this\.cylTitleHoldsCorner\(\)\) \{\s*this\.cylCornerTitle\(\)\s*\} else \{/);
-  // zIndex orders only the children of one container. The condition does not name the badge, so a badge that comes or goes builds nothing again.
-  assert.match(view, /return !this\.cylShowsIcon\(\) && !this\.cylIsCountdown\(\) && this\.cylTitleText\(\)\.length > 0 && this\.cylHasAccessory\(\) &&\s*this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing;/);
+  // zIndex orders only the children of one container.
+  assert.match(view, /return !this\.cylShowsIconAtRest\(\) && this\.cylHasAccessory\(\) &&\s*this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing;/);
   const box = part('  cylCornerTitle() {', '  cylCornerTitleParts() {');
   assert.match(box, /Column\(\) \{\s*this\.cylCornerTitleParts\(\)\s*\}\s*\.alignItems\(this\.cylPlacement\(\)\.crossAtStart \? HorizontalAlign\.Start : HorizontalAlign\.Center\)/);
   assert.match(box, /Row\(\) \{\s*this\.cylCornerTitleParts\(\)\s*\}/);
   const parts = part('  cylCornerTitleParts() {', '  cylAccessory() {');
-  assert.match(parts, /this\.cylCornerIcon\(\)[\s\S]*Stack\(\) \{\s*this\.cylTitleLabel\(\)\s*\}\s*\.margin\(this\.cylBadgeReserve\(\)\)\s*\.flexShrink\(1\)[\s\S]*if \(this\.cylBadgeIsOnTitle\(\)\)[\s\S]*CYLBadgeView/);
+  assert.match(parts, /this\.cylCornerIcon\(\)[\s\S]*if \(this\.cylTitleText\(\)\.length > 0\) \{[\s\S]*?Stack\(\) \{\s*this\.cylTitleLabel\(\)\s*\}[\s\S]*?\.margin\(this\.cylBadgeIsOnTitle\(\) \? this\.cylBadgeReserve\(\) : 0\)\s*\.flexShrink\(1\)\s*\}[\s\S]*if \(this\.cylBadgeIsOnTitle\(\)\)[\s\S]*CYLBadgeView/, 'no empty Text, which would keep a countdown width');
   assert.match(parts, /\.position\(\{ end: LengthMetrics\.vp\(this\.cylBadgeReserve\(\)\),\s*top: LengthMetrics\.vp\(this\.cylBadgeReserve\(\) \+ \(this\.axis === CYLAnimatedItemAxis\.Vertical \? 1 : 0\)\) \}\)\s*\.zIndex\(2\)\s*\.hitTestBehavior\(HitTestMode\.None\)\s*\.visibility\(this\.iconHidden \? Visibility\.Hidden : Visibility\.Visible\)/);
+});
+
+test('a countdown button takes the same way and its accessory is built once', () => {
+  // The gate reads nothing that start, a second or the end changes: an empty idle or finished title and `countdownImage` included.
+  const gate = part('private cylTitleHoldsCorner()', '\n  }\n');
+  assert.doesNotMatch(gate, /cylIsCountdown|cylIsRunning|cylTitleText|cylShowsIcon\(\)|countdown[A-Z]|cylBadge/);
+  assert.match(part('private cylShowsIconAtRest()', 'cylNests()'), /return !this\.cylIsEmpty\(this\.cylRestingImage\(\)\) \|\| this\.cylMakesAnimation\(\) \|\|\s*\(this\.animationUrl\.length > 0 && !this\.cylIsEmpty\(this\.placeholderImage\)\);/);
+  const resting = part('private cylRestingImage()', 'cylIsEmpty(image: ResourceStr)');
+  assert.match(resting, /this\.isItemSelected && \(!this\.disabledWinsImage \|\| this\.isItemEnabled\) && !this\.cylIsEmpty\(this\.selectedImage\)[\s\S]*return this\.selectedImage;[\s\S]*return this\.image;/);
+  assert.doesNotMatch(resting, /cylIsRunning|countdownImage/);
+  assert.match(part('  cylStaticImage(): ResourceStr {', 'private cylRestingImage()'), /this\.cylIsRunning\(\) && !this\.cylIsEmpty\(this\.countdownImage\)[\s\S]*return this\.countdownImage;\s*\}\s*return this\.cylRestingImage\(\);/);
 });
