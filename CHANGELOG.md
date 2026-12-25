@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS before 26, tabs with very short titles and no icon got no badge / 修复：iOS 26 之前，没有图标且标题很短的 Tab 不显示角标
+
+- **[EN]** On the classic tab bar, when no tab had an icon and every title was narrower than 10 pt ("A", "B"), the tab buttons never counted as ready: the badges of the configuration and of `CYLTabBarHostView` (React Native, Flutter `badgeValues` and `badgeAttributes`) never appeared, the host view's tab cover images were not applied, and `performWhenTabBarItemsReady:` blocks never ran. One tab with an icon or a longer title was enough to avoid it.
+- **[CN]** 经典 TabBar 上，当所有 Tab 都没有图标且标题都窄于 10 pt（如 "A"、"B"）时，Tab 按钮一直不算就绪：配置与 `CYLTabBarHostView`（React Native、Flutter 的 `badgeValues`、`badgeAttributes`）的角标不出现，宿主视图的 Tab 覆盖图片不生效，`performWhenTabBarItemsReady:` 的 block 永远不执行。只要有一个 Tab 带图标或标题较长就不会出现。
+
 ### Fixed: iOS a resolver or plus button action written in Swift was dropped / 修复：iOS 用 Swift 编写的页面解析器与 PlusButton 回调被丢弃
 
 - **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) added no tab bar on iOS 17.5: its page resolver was dropped from the configuration, so every tab was skipped. An app's own plain Swift closure for `CYLTabBarControllerPageResolver` (also one typed `CYLTabBarPageProvider`) or `CYLTabBarControllerPlusButtonAction` was dropped the same way on every iOS version. Both are now turned into Objective-C blocks. The iOS 17.5 case was reported from a run of 1.101.2.

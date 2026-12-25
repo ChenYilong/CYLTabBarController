@@ -68,7 +68,10 @@ extension CYLTabBarController {
             if let item = host as? UITabBarItem {
                 host = item.cyl_getActualBadgeSuperView()
             }
-            if let view = host as? UIView, view.bounds.width > 10 {
+            // FIX: before iOS 26, tabs without an icon whose titles are narrower than 10 pt never counted as ready.
+            // [EN] Such a tab holds its badge on an anchor as wide as its title ("A" is about 7 pt): laid out is enough for it.
+            // [CN] 这样的 Tab 把角标放在与标题同宽的锚点上（"A" 约 7 pt）：锚点只要已布局即可。
+            if let view = host as? UIView, view.bounds.width > 10 || (view is CYLBadgeAnchorView && !view.bounds.isEmpty) {
                 return true
             }
         }
