@@ -72,25 +72,32 @@ function cylRect(id: string): CYLBox {
   return rect;
 }
 
-/** [EN] The badge as the box's snapshot shows it: its red pixels, its centre in the window (px), and the centre from the item's trailing and bottom edges (vp). [CN] 容器截图中的角标：红色像素数、中心的窗口坐标（px），以及中心到条目尾部边与底边的距离（vp）。 */
+/** [EN] The badge as the box's snapshot shows it: its red pixels, the blue pixels of the solid accessory, its centre in the window (px), and the centre from the item's trailing and bottom edges (vp). [CN] 容器截图中的角标：红色像素数、纯色附件的蓝色像素数、中心的窗口坐标（px），以及中心到条目尾部边与底边的距离（vp）。 */
 interface CYLP3Badge {
   red: number;
+  blue: number;
   x: number;
   y: number;
   side: number;
   bottom: number;
 }
 
-async function cylBadgePlace(driver: Driver, id: string, rightToLeft: boolean, channel: number = -1): Promise<CYLP3Badge> {
+async function cylBadgePlace(driver: Driver, id: string, rightToLeft: boolean, channel: number = -1, minBlue: number = 0): Promise<CYLP3Badge> {
   try {
-    const shot = await cylBoxShot(driver, `${id}-box`, channel);
+    let shot = await cylBoxShot(driver, `${id}-box`, channel);
+    // [EN] The square's picture may not be decoded yet: wait up to 2 s for it. [CN] 方块图片可能尚未解码：最多等待 2 秒。
+    const until = Date.now() + 2000;
+    while (shot.blue < minBlue && Date.now() < until) {
+      await driver.delayMs(300);
+      shot = await cylBoxShot(driver, `${id}-box`, channel);
+    }
     cylExpect(`${id}: the badge is drawn`, shot.red > 0, shot.log);
     const box = cylRect(`${id}-box`);
     const item = cylRect(id);
     const density = display.getDefaultDisplaySync().densityPixels;
     const x = box.left + (shot.left + shot.right + 1) / 2;
     const y = box.top + (shot.top + shot.bottom + 1) / 2;
-    const place: CYLP3Badge = { red: shot.red, x: x, y: y, side: (rightToLeft ? item.left - x : x - item.right) / density, bottom: (y - item.bottom) / density };
+    const place: CYLP3Badge = { red: shot.red, blue: shot.blue, x: x, y: y, side: (rightToLeft ? item.left - x : x - item.right) / density, bottom: (y - item.bottom) / density };
     console.info(`[ParityBatch3] ${id}: badge ${place.red} red pixels, ${place.side} vp past the trailing edge, ${place.bottom} vp from the bottom`);
     return place;
   } catch (error) {
@@ -99,8 +106,21 @@ async function cylBadgePlace(driver: Driver, id: string, rightToLeft: boolean, c
   }
 }
 
+/** [EN] The least blue pixels that show the solid square is drawn: those of 10 x 10 vp of its 40 x 40. [CN] 表明纯色方块已绘制的最少蓝色像素数：其 40 x 40 中 10 x 10 vp 的像素。 */
+function cylSquareMin(): number {
+  let side = 0;
+  try {
+    side = 10 * display.getDefaultDisplaySync().densityPixels;
+  } catch (error) {
+    console.error(`[ParityBatch3] cylSquareMin threw: ${error}`);
+  }
+  expect(side > 0).assertTrue();
+  return side * side;
+}
+
 /** [EN] All of the badge is drawn, where the twin without an accessory has it. The place is taken from the bottom edge: the title ends there on both axes. [CN] 角标完整绘制，位置与没有附件的对照条目相同。以底边为基准：两个轴向上标题都在底边结束。 */
 function cylExpectSamePlace(id: string, shown: CYLP3Badge, twin: CYLP3Badge): void {
+  cylExpect(`${id}: the solid accessory is drawn`, shown.blue >= cylSquareMin() && twin.blue === 0, `${shown.blue} blue pixels, ${twin.blue} in the twin`);
   cylExpect(`${id}: the accessory does not cover the badge`, shown.red >= twin.red * 0.9, `${shown.red} red pixels, ${twin.red} without the accessory`);
   cylExpectNear(`${id}: the badge from the trailing edge`, shown.side, twin.side, 0.8);
   cylExpectNear(`${id}: the badge from the bottom edge`, shown.bottom, twin.bottom, 0.8);
@@ -116,7 +136,7 @@ async function cylTitleBadge(id: string): Promise<void> {
     const driver = await cylOpenPart('titlebadge');
     let over: CYLP3Badge | undefined = undefined;
     for (const name of [id, `${id}-res`]) {
-      const shown = await cylBadgePlace(driver, name, false);
+      const shown = await cylBadgePlace(driver, name, false, -1, cylSquareMin());
       cylExpectSamePlace(name, shown, await cylBadgePlace(driver, `${name}-twin`, false));
       const accessory = cylRect(`${name}-accessory`);
       cylExpect(`${name}: the accessory lies under the badge's centre`,
@@ -124,10 +144,13 @@ async function cylTitleBadge(id: string): Promise<void> {
         `${shown.x},${shown.y} px in ${accessory.left},${accessory.top} - ${accessory.right},${accessory.bottom} px`);
       over = over ?? shown;
     }
-    expect((await cylBoxShot(driver, `${id}-off-box`)).red).assertEqual(0);
+    const off = await cylBoxShot(driver, `${id}-off-box`);
+    expect(off.red).assertEqual(0);
+    cylExpect(`${id}-off: the solid accessory is drawn`, off.blue >= cylSquareMin(), off.log);
     cylRect(`${id}-off-accessory`);
     // [EN] A long title gives way: it wraps, and its badge stays in the item. [CN] 长标题让出空间：换行，角标仍在条目内。
-    const long = await cylBadgePlace(driver, `${id}-long`, false);
+    const long = await cylBadgePlace(driver, `${id}-long`, false, -1, cylSquareMin());
+    cylExpect(`${id}-long: the solid accessory is drawn`, long.blue >= cylSquareMin(), `${long.blue} blue pixels`);
     const item = cylRect(`${id}-long`);
     const short = cylRect(id);
     cylExpect(`${id}-long: the badge is not past the item`, long.side <= 1, `${long.side} vp past the trailing edge`);
@@ -151,7 +174,7 @@ async function cylTitleBadge(id: string): Promise<void> {
 /** [EN] The countdown button against its twin without an accessory, as `cylTitleBadge`; returns its badge. [CN] 倒计时按钮与没有附件的对照条目比较（同 `cylTitleBadge`）；返回其角标。 */
 async function cylCountdownBadge(driver: Driver, channel: number): Promise<CYLP3Badge> {
   try {
-    const shown = await cylBadgePlace(driver, 'cyl-pp-tb-cd', false, channel);
+    const shown = await cylBadgePlace(driver, 'cyl-pp-tb-cd', false, channel, cylSquareMin());
     cylExpectSamePlace('cyl-pp-tb-cd', shown, await cylBadgePlace(driver, 'cyl-pp-tb-cd-twin', false, channel));
     const accessory = cylRect('cyl-pp-tb-cd-accessory');
     cylExpect('cyl-pp-tb-cd: the accessory lies under the badge\'s centre',
@@ -164,14 +187,70 @@ async function cylCountdownBadge(driver: Driver, channel: number): Promise<CYLP3
   }
 }
 
-/** [EN] Opens `titlebadge` anew, so that no countdown runs. [CN] 重新打开 `titlebadge`，使倒计时均未开始。 */
+/** [EN] Waits up to 3 s until the label `id` is on screen, or is gone. [CN] 最多等待 3 秒，直到标签 `id` 出现在屏幕上或消失。 */
+async function cylWaitShown(driver: Driver, id: string, shown: boolean): Promise<void> {
+  try {
+    const until = Date.now() + 3000;
+    let found = await driver.findComponent(ON.id(id));
+    while ((found !== null && found !== undefined) !== shown && Date.now() < until) {
+      await driver.delayMs(200);
+      found = await driver.findComponent(ON.id(id));
+    }
+    cylExpect(`${id} ${shown ? 'is' : 'is not'} on screen`, (found !== null && found !== undefined) === shown, 'after 3000 ms');
+  } catch (error) {
+    console.error(`[ParityBatch3] cylWaitShown ${id} threw: ${error}`);
+    throw error as Error;
+  }
+}
+
+/**
+ * [EN] Opens `titlebadge` anew, so that no countdown runs. A new page shows before the old one is gone, and both have the same probe,
+ *      so another part is opened first and the old probe waited out.
+ * [CN] 重新打开 `titlebadge`，使倒计时均未开始。新页面在旧页面消失之前就已显示，且两者探测标签相同，因此先打开另一分区并等旧标签消失。
+ */
 async function cylFreshTitleBadge(): Promise<Driver> {
   try {
     const router = AppStorage.get<UIContext>('cylTestUIContext')!.getRouter();
+    const driver = Driver.create();
+    await router.replaceUrl({ url: 'testability/pages/ParityBatch3', params: { 'part': 'align' } });
+    await cylWaitShown(driver, 'cyl-p3-part-titlebadge', false);
     await router.replaceUrl({ url: 'testability/pages/ParityBatch3', params: { 'part': 'titlebadge' } });
+    await cylWaitShown(driver, 'cyl-p3-part-align', false);
+    await cylWaitShown(driver, 'cyl-p3-part-titlebadge', true);
+    await driver.delayMs(500);
     return await cylOpenPart('titlebadge');
   } catch (error) {
     console.error(`[ParityBatch3] cylFreshTitleBadge threw: ${error}`);
+    throw error as Error;
+  }
+}
+
+/** [EN] The unique id of the node `id`: a node that is built again has another one. [CN] 节点 `id` 的唯一标识：重新构建的节点标识不同。 */
+function cylNodeId(id: string): number {
+  let unique = -1;
+  try {
+    const node = AppStorage.get<UIContext>('cylTestUIContext')!.getFrameNodeById(id);
+    unique = node === null ? -1 : node.getUniqueId();
+  } catch (error) {
+    console.error(`[ParityBatch3] cylNodeId ${id} threw: ${error}`);
+  }
+  console.info(`[ParityBatch3] ${id}: node ${unique}`);
+  expect(unique > 0).assertTrue();
+  return unique;
+}
+
+/** [EN] Waits up to 2 s until the countdown button's badge is drawn, or is gone. [CN] 最多等待 2 秒，直到倒计时按钮的角标绘制出来或消失。 */
+async function cylWaitCountdownBadge(driver: Driver, drawn: boolean): Promise<void> {
+  try {
+    const until = Date.now() + 2000;
+    let shot = await cylBoxShot(driver, 'cyl-pp-tb-cd-box');
+    while ((shot.red > 0) !== drawn && Date.now() < until) {
+      await driver.delayMs(300);
+      shot = await cylBoxShot(driver, 'cyl-pp-tb-cd-box');
+    }
+    cylExpect(`the countdown badge ${drawn ? 'is' : 'is not'} drawn`, (shot.red > 0) === drawn, shot.log);
+  } catch (error) {
+    console.error(`[ParityBatch3] cylWaitCountdownBadge threw: ${error}`);
     throw error as Error;
   }
 }
@@ -207,6 +286,8 @@ interface CYLP3Shot {
   width: number;
   height: number;
   red: number;
+  /** [EN] The pixels of the solid accessory's blue (#1565c0), at half opacity with a `channel`. [CN] 纯色附件蓝色（#1565c0）的像素数；给出 `channel` 时按半透明计。 */
+  blue: number;
   /** [EN] The box of the red pixels (px in the picture), -1 without one. [CN] 红色像素的外框（图内 px），没有时为 -1。 */
   left: number;
   top: number;
@@ -234,6 +315,7 @@ async function cylShot(id: string, channel: number = -1): Promise<CYLP3Shot> {
     await snapshot.readPixelsToBuffer(buffer);
     const bytes = new Uint8Array(buffer);
     let red = 0;
+    let blue = 0;
     let first = -1;
     let left = -1;
     let top = -1;
@@ -245,6 +327,12 @@ async function cylShot(id: string, channel: number = -1): Promise<CYLP3Shot> {
       // [EN] The badge's red, in either byte order (RGBA or BGRA), as CYLAnimatedItemBadgeAnchor.test. [CN] 角标红色，两种字节顺序均可，同 CYLAnimatedItemBadgeAnchor.test。
       const matched = channel < 0 ? bytes[at + 1] < 40 && Math.max(bytes[at], bytes[at + 2]) > 230 && Math.min(bytes[at], bytes[at + 2]) < 40 :
         bytes[at + channel] - bytes[at + 1] > 40 && bytes[at + channel] - bytes[at + 2 - channel] > 40;
+      // [EN] Dimmed, the blue byte is the one that does not hold red. [CN] 半透明时，蓝色字节是不存红色的那个。
+      const square = channel < 0 ? bytes[at + 1] > 60 && bytes[at + 1] < 140 && Math.max(bytes[at], bytes[at + 2]) > 160 && Math.min(bytes[at], bytes[at + 2]) < 60 :
+        bytes[at + 2 - channel] - bytes[at + channel] > 50 && bytes[at + 2 - channel] - bytes[at + 1] > 25;
+      if (square) {
+        blue++;
+      }
       if (matched) {
         red++;
         first = first < 0 ? at / 4 : first;
@@ -258,9 +346,9 @@ async function cylShot(id: string, channel: number = -1): Promise<CYLP3Shot> {
     }
     const where = first < 0 ? 'none' : `x ${first % size.width} y ${Math.floor(first / size.width)}`;
     return {
-      width: size.width, height: size.height, red: red, left: left, top: top, right: right, bottom: bottom,
+      width: size.width, height: size.height, red: red, blue: blue, left: left, top: top, right: right, bottom: bottom,
       redChannel: first < 0 ? -1 : (bytes[first * 4] > bytes[first * 4 + 2] ? 0 : 2),
-      log: `${id}: ${size.width} x ${size.height} px, ${red} red pixels, first at ${where}, hash ${hash.toString(16)}, channel ${channel}`
+      log: `${id}: ${size.width} x ${size.height} px, ${red} red and ${blue} blue pixels, first at ${where}, hash ${hash.toString(16)}, channel ${channel}`
     };
   } catch (error) {
     console.error(`[ParityBatch3] cylShot ${id} threw: ${error}`);
@@ -299,15 +387,15 @@ async function cylBoxShot(driver: Driver, id: string, channel: number = -1): Pro
  *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp unless a check says otherwise; some checks compare px.
  *      The page shows one part of the content at a time (`cylOpenPart`), short enough to need no scroll, so no case searches a long page.
  *      A case opens the page when its part is not on screen, otherwise it keeps the open page.
- *      The countdown cases open their part anew; one starts two countdowns there.
- *      Apart from the two drag cases, which drag an item and change the drag labels, and the taps the accessory cases count, the cases change only what Measure writes (the labels and the rect of the host view) and the scroll position of the page; they may run in any order.
- *      The cases assume a left-to-right layout, so a swapped left / right shows as a wrong sign in the case whose title begins 'the four insets together'; the last case
- *      sets the app language to Arabic, opens `testability/pages/ParityBatch3Rtl` and opens a batch 3 part again; the rest of the run is in English, and the app follows the system language again from its next start.
+ *      The countdown cases open their part anew; two of them start two countdowns there, and one takes their badges away and back.
+ *      Apart from the two drag cases, which drag an item and change the drag labels, and the taps the accessory cases count, the cases change only what Measure writes (the labels and the rect of the host view) and the scroll position of the page; they may run in any order, except that the two right-to-left cases stay last.
+ *      The cases assume a left-to-right layout, so a swapped left / right shows as a wrong sign in the case whose title begins 'the four insets together'. The last two cases
+ *      set the app language to Arabic, one on `testability/pages/ParityBatch3Rtl`, one on the `titlebadge` part, and open part `align` again; the rest of the run is in English, and the app follows the system language again from its next start.
  *      The constants of the item that are asserted: the default accessory side (18 vp), the fixed padding (4 vp) and a minimum item height of 44 vp (both only while no content inset is set); the other numbers are read from the page. The box of a picture accessory is the picture (`constraintSize` in `cylAccessory`), as on iOS.
  * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明；有些检查比较 px。页面一次只显示内容的一个分区（`cylOpenPart`），短到无需滚动，所以没有用例要查找长页面。用例在其分区不在屏幕上时打开页面，否则沿用已打开的页面。
- *      倒计时用例重新打开其分区；其中一个在该处启动两个倒计时。
- *      除两个拖动用例（它们拖动条目并改变拖动标签）和附件用例计数的点击外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。用例假定从左到右的布局，所以左 / 右互换会在标题以 'the four insets together' 开头的用例中表现为符号错误；最后一个用例把应用语言设为阿拉伯语，打开 `testability/pages/ParityBatch3Rtl`，结束后重新打开批次 3 页面；本次运行的其余部分为英语，应用从下次启动起重新跟随系统语言。
+ *      倒计时用例重新打开其分区；其中两个在该处启动两个倒计时，一个去掉再恢复它们的角标。
+ *      除两个拖动用例（它们拖动条目并改变拖动标签）和附件用例计数的点击外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行，但两个从右到左的用例须留在最后。用例假定从左到右的布局，所以左 / 右互换会在标题以 'the four insets together' 开头的用例中表现为符号错误；最后两个用例把应用语言设为阿拉伯语，一个打开 `testability/pages/ParityBatch3Rtl`，一个打开 `titlebadge` 分区，结束后重新打开 `align` 分区；本次运行的其余部分为英语，应用从下次启动起重新跟随系统语言。
  *      断言的条目常量：默认附件边长（18 vp）、固定内边距（4 vp）与 44 vp 的最小条目高度（后两者仅在未设置内容内边距时）；其他数字从页面读取。图片附件的框就是图片（`cylAccessory` 中的 `constraintSize`），与 iOS 一致。
  */
 export default function parityBatch3Test() {
@@ -819,6 +907,31 @@ export default function parityBatch3Test() {
       done();
     });
 
+    it('the accessory of a countdown button is the same node after its badge goes and comes back and the countdown starts', 0, async (done: Function) => {
+      try {
+        const driver = await cylFreshTitleBadge();
+        const built = cylNodeId('cyl-pp-tb-cd-accessory');
+        // [EN] Another item's accessory has another id, so two nodes are told apart. [CN] 另一条目的附件标识不同，说明能区分两个节点。
+        expect(cylNodeId('cyl-pp-tb-h-accessory') !== built).assertTrue();
+        const after: number[] = [];
+        await cylClick(driver, 'cyl-pp-cd-badge');
+        await cylWaitCountdownBadge(driver, false);
+        after.push(cylNodeId('cyl-pp-tb-cd-accessory'));
+        await cylClick(driver, 'cyl-pp-cd-badge');
+        await cylWaitCountdownBadge(driver, true);
+        after.push(cylNodeId('cyl-pp-tb-cd-accessory'));
+        await cylClick(driver, 'cyl-pp-cd-start');
+        expect(await cylWaitText(driver, 'cyl-pp-cd-started', 'started 2', 2000)).assertEqual('started 2');
+        await driver.delayMs(500);
+        after.push(cylNodeId('cyl-pp-tb-cd-accessory'));
+        expect(after.join()).assertEqual([built, built, built].join());
+      } catch (error) {
+        console.error(`[ParityBatch3] the accessory's node threw: ${error}`);
+        throw error as Error;
+      }
+      done();
+    });
+
     it('vertical title only: the TopTrailing accessory is centred on the corner above the title', 0, async (done: Function) => {
       try {
         await cylOpenPart('titlebadge');
@@ -870,7 +983,7 @@ export default function parityBatch3Test() {
         CYLSetLocalizationLanguage('ar');
         const driver = await cylOpenPart('titlebadge');
         for (const id of ['cyl-pp-tb-h', 'cyl-pp-tb-v']) {
-          const shown = await cylBadgePlace(driver, id, true);
+          const shown = await cylBadgePlace(driver, id, true, -1, cylSquareMin());
           const twin = await cylBadgePlace(driver, `${id}-twin`, true);
           cylExpectSamePlace(id, shown, twin);
           cylExpect(`${id}: mirrored, the badge is left of the item's middle`,

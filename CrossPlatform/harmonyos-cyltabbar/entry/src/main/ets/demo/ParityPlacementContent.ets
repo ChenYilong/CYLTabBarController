@@ -4,10 +4,10 @@ import { CYLAnimatedItemView, CYLAnimatedItemAccessoryPlacement, CYLAnimatedItem
 /**
  * [EN] Items for the accessory placement cases of `ParityBatch3.test`, shown at the end of the batch 3 page: `part` 'place' (an inline
  *      accessory on both axes, an icon alone in a Stack, a long title, a title of several lines, a button that adds an accessory),
- *      'corner' (a TopTrailing accessory) or 'titlebadge' (titles without an icon, with a badge under or without a solid accessory, two countdown buttons like that and a vertical title under the default accessory). The items take only an `itemId`, so the test reads the layout rectangle of the item itself.
+ *      'corner' (a TopTrailing accessory) or 'titlebadge' (titles without an icon, with a badge under or without a solid accessory, two countdown buttons like that with buttons that start them and toggle their badges, and a vertical title under the default accessory). The items take only an `itemId`, so the test reads the layout rectangle of the item itself.
  *      Titles and labels are machine-readable English. Not run on an emulator yet.
  * [CN] `ParityBatch3.test` 附件位置用例使用的条目，显示在批次 3 页面末尾：`part` 为 'place'（两个轴向上的行内附件、Stack 中的单独图标、长标题、
- *      多行标题、添加附件的按钮）、'corner'（TopTrailing 附件）或 'titlebadge'（没有图标、带角标的标题，有或没有纯色附件；两个同样的倒计时按钮；一个默认附件下的竖排标题）。条目只设置 `itemId`，使测试读到条目本身的布局矩形。标题与标签是可由机器解析的英文。
+ *      多行标题、添加附件的按钮）、'corner'（TopTrailing 附件）或 'titlebadge'（没有图标、带角标的标题，有或没有纯色附件；两个同样的倒计时按钮，带启动倒计时和开关角标的按钮；一个默认附件下的竖排标题）。条目只设置 `itemId`，使测试读到条目本身的布局矩形。标题与标签是可由机器解析的英文。
  *      尚未在模拟器上运行。
  */
 @Component
@@ -19,6 +19,7 @@ export struct ParityPlacementContent {
   @State private accessoryTaps: number = 0;
   @State private itemTaps: number = 0;
   @State private startedCountdowns: number = 0;
+  @State private countdownBadge: string | undefined = '7';
   private solidCountdown: CYLAnimatedItemController = new CYLAnimatedItemController();
   private twinCountdown: CYLAnimatedItemController = new CYLAnimatedItemController();
 
@@ -285,7 +286,7 @@ export struct ParityPlacementContent {
     Column() {
       CYLAnimatedItemView({
         itemId: id, itemStyle: CYLAnimatedItemStyle.Countdown, countdownIdleTitle: 'A', countdownRunningTitleFormat: 'C',
-        countdownFinishedTitle: 'B', countdownDuration: 60, controller: controller, badgeValue: '7', sizesToContent: true,
+        countdownFinishedTitle: 'B', countdownDuration: 60, controller: controller, badgeValue: this.countdownBadge, sizesToContent: true,
         contentInsetTop: 4, contentInsetBottom: 4, contentInsetLeft: 4, contentInsetRight: 36,
         accessoryImage: accessory ? $r('app.media.cyl_solid_square') : '', accessoryWidth: 40, accessoryHeight: 40,
         accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing, accessoryAccessibilityText: accessory ? `corner of ${id}` : '',
@@ -325,12 +326,21 @@ export struct ParityPlacementContent {
       this.titledLong('cyl-pp-tb-h-long', 16, CYLAnimatedItemAxis.Horizontal)
       this.titledLong('cyl-pp-tb-v-long', 20, CYLAnimatedItemAxis.Vertical)
     }
-    Row({ space: 8 }) {
+    Row({ space: 16 }) {
       Button('Start').fontSize(12).accessibilityText('placement: start the countdowns').id('cyl-pp-cd-start')
         .onClick(() => {
           this.solidCountdown.startCountdown();
           this.twinCountdown.startCountdown();
         })
+      Button('Badge').fontSize(12).accessibilityText('placement: toggle the countdown badges').id('cyl-pp-cd-badge')
+        .onClick(() => {
+          this.countdownBadge = this.countdownBadge === undefined ? '7' : undefined;
+        })
+      Text(`started ${this.startedCountdowns}`).fontSize(13).fontColor($r('app.color.cyl_label')).id('cyl-pp-cd-started')
+      Text(`badge ${this.countdownBadge === undefined ? 'none' : this.countdownBadge}`).fontSize(13).fontColor($r('app.color.cyl_label'))
+        .id('cyl-pp-cd-badge-value')
+    }
+    Row({ space: 8 }) {
       this.countdownTitled('cyl-pp-tb-cd', 14, true, this.solidCountdown)
       this.countdownTitled('cyl-pp-tb-cd-twin', 15, false, this.twinCountdown)
       CYLAnimatedItemView({
@@ -339,7 +349,6 @@ export struct ParityPlacementContent {
         accessoryImage: $r('app.media.home_highlight'), accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
       })
     }
-    Text(`started ${this.startedCountdowns}`).fontSize(13).fontColor($r('app.color.cyl_label')).id('cyl-pp-cd-started')
   }
 
   build() {
