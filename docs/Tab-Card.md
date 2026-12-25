@@ -14,7 +14,7 @@ One card component per platform, shown by a long press on a tab, the library's "
 [More sheet](More-Sheet.md) instead.
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
-React Native and Flutter iOS host views have no long-press card yet. Android, its host view included: implemented, unverified. HarmonyOS: not started. Mini Program:
+React Native and Flutter iOS host views have no long-press card yet. Android, its host view included: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
@@ -193,7 +193,7 @@ cut out of the veil is two plain rectangles: the visible bar, and the part of th
 |:---|:---|:---|
 | iOS | a view of the window, over the controller and the host views | the bar and the raised PlusButton are cut out of the veil |
 | Android | a view in the window's decor view, so it covers Compose content and fragments; a dialog is another window and stays above; Back through `OnBackPressedDispatcher`, and Escape | the bar and the PlusButton |
-| HarmonyOS | an overlay of the page `Stack`, which ends at the bar, plus a transparent catcher over the bar and the PlusButton that closes the card | the bar and the PlusButton |
+| HarmonyOS | a `bindContentCover` layer over the whole window, transparent and without a transition, which also owns Back; every tap outside the card closes it | the bar and the PlusButton |
 | Mini Program | a `position: fixed` sibling at `z-index` 99, below the bar's 100, plus a transparent catcher above the bar that closes the card (the catcher and the card at 101); native components (map, video, canvas) and the native navigation bar draw above any `z-index` and are not covered, as the card does not use `cover-view` | the bar and the PlusButton |
 | React Native, Flutter | the native overlay of the platform it runs on, not a view inside the host view, which is only as high as the bar | the bar and the PlusButton |
 
@@ -429,13 +429,27 @@ there the card closes when the page hides. A programmatic selection change does 
 reach the bar. A card closed without a choice leaves every look as before it opened; on iOS "More" is set back to the
 library's own icon and title colors, so colors an app set on that item are lost. There is no open or close event.
 
+HarmonyOS. The card was run on the API 21 emulator; the first two points below are read from the SDK and the public engine and were not run.
+Known limit: a Back within about 300 ms of the card opening does nothing; the next one closes it.
+[CN] 已知限制：卡片打开后约 300 ms 内的返回键不起作用，再按一次才关闭。
+
+- The card is a content cover, so opening and closing it sends `onHidden` and `onShown` to the visible NavDestinations of
+  the app, although the page stays on screen. The library cannot turn this off; from API 21 the app can, with
+  `enableVisibilityLifecycleWithContentCover(false)` on its `Navigation`.
+- A `Navigation` push or pop closes the card (`navDestinationSwitch`); a router navigation removes its layer with the page.
+- A keyboard that comes up closes the card, as the bar it is anchored on is hidden then, and so does a scroll that hides
+  the bar. No card opens while the keyboard is up or the bar is hidden.
+  [CN] 键盘弹出时卡片关闭（此时其锚定的 TabBar 已隐藏），滚动隐藏 TabBar 时同样关闭。键盘弹出或 TabBar 隐藏时不打开卡片。
+- The card's rows stay as they were when it opened. A row's GIF icon is its first frame; until that is decoded the row has
+  no icon.
+
 ## Motion
 
 Open: the veil and the card fade in together over 200 ms, and the card scales 0.96 to 1; curve
 `cubic-bezier(0, 0, 0.58, 1)` (ease-out). The scale starts from the card's bottom right corner when the anchor's middle is
 right of the card's middle, else from the bottom left. Close: veil and card fade over 150 ms, no scale, curve
-`cubic-bezier(0.42, 0, 0.58, 1)` (ease-in-out). Reduce Motion: fade only; HarmonyOS reads the system
-setting where the platform has one and otherwise animates; the Mini Program card always animates (the component reads no
+`cubic-bezier(0.42, 0, 0.58, 1)` (ease-in-out). Reduce Motion: fade only; HarmonyOS reads no such
+setting and always animates; the Mini Program card always animates (the component reads no
 such setting and uses no `prefers-reduced-motion` rule); Android follows the animator scale. When the card takes over,
 iOS cancels the pressed tab's touch and resets its pressed look; Android resets the pressed look of the tab and keeps
 the touch, so the lift selects nothing and the bar does not scroll; on Liquid Glass the bubble stays enlarged until the
@@ -529,7 +543,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 | iOS | implemented, unverified | implemented, unverified |
 | React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
 | Android | implemented, unverified | implemented, unverified (PlusButton long press included); `image` of a static row is not read |
-| HarmonyOS | not started | not started |
+| HarmonyOS | implemented, run on the API 21 emulator only | implemented, run on the API 21 emulator only |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
 | React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |
 

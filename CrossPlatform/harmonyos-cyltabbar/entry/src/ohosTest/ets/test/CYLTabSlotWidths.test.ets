@@ -37,6 +37,20 @@ export default function cylTabSlotWidthsTest() {
       expect(Math.abs(lens[1] - (other[1] + 8)) <= 2).assertTrue();
       done();
     });
+    // [EN] With the default, a centered PlusButton mirrors the widths: the long title widens both sides alike.
+    // [CN] 默认情况下 PlusButton 居中并镜像宽度：长标题使两侧同样加宽。
+    it('a centered plus button keeps both sides equal under a long title', 0, async (done: Function) => {
+      const driver = Driver.create();
+      AppStorage.setOrCreate('cylTestLongSlotTitle', true);
+      AppStorage.setOrCreate('cylTestSymmetricSlots', true);
+      await driver.delayMs(1500);
+      const ui = AppStorage.get<UIContext>('cylTestUIContext')!;
+      const home = cylSpan(ui, 'cyl-tab-cylTestSlotHome');
+      const other = cylSpan(ui, 'cyl-tab-cylTestSlotOther');
+      expect(Math.abs(home[1] - other[1]) <= 1).assertTrue();
+      AppStorage.setOrCreate('cylTestSymmetricSlots', false);
+      done();
+    });
     // [EN] Real touches on the widened slots: a tap selects and the lens follows, and a drag ends on the slot under the finger.
     // [CN] 在加宽的槽位上做真实触摸：点击选中且镜片跟随；拖动结束于手指下的槽位。
     it('taps and a drag land on the widened slots, and the app keeps answering', 0, async (done: Function) => {

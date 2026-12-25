@@ -13,7 +13,7 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
-**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; unverified on an emulator and a device. HarmonyOS: planned.
+**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; unverified on an emulator and a device. HarmonyOS: implemented, run on the API 21 emulator only (see [HarmonyOS sheet](#harmonyos-sheet)).
 
 ## 目录 / Contents
 
@@ -34,6 +34,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Entry points](#entry-points) | [Entry points](#entry-points) |
 | [API](#api) | [API](#api) |
 | [Strings](#strings) | [Strings](#strings) |
+| [HarmonyOS sheet](#harmonyos-sheet) | [HarmonyOS sheet](#harmonyos-sheet) |
 | [Mini Program sheet](#mini-program-sheet) | [Mini Program sheet](#mini-program-sheet) |
 | [Accessibility](#accessibility) | [Accessibility](#accessibility) |
 | [Exceptions](#exceptions) | [Exceptions](#exceptions) |
@@ -259,6 +260,15 @@ On the Mini Program (the component `cyl-tab-bar`; run in the simulator, WeChat D
 | `reorder` (event) | `detail.identifiers`: the identifiers of every tab, the folded ones included, in the new order. Sent after each change the user makes in the sheet (a drop or a step), after Restore order and after a `resetTabOrder()` that changed something; a bar that only follows another bar's change sends nothing. Run in the simulator as far as the example page shows `detail.identifiers`: after a drop (MP3) and after a reset (MP10); the other cases (a step, Restore order, a bar that follows) are covered by Node tests only; unverified on a device. |
 | `resetTabOrder()` | Through `selectComponent`. Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order; it returns whether it reported. It clears the saved text also when reordering is off or the tabs have no explicit identifiers (nothing is reported for the latter). When the tabs all fit and there is no "More", it reports the tabs the bar shows now (the saved text is cleared first, so a tab that is gone is not named). With the sheet open it waits until the sheet is gone and returns false at once. A reset before the bar has its tabs clears the saved text, reports nothing and returns false. |
 
+On HarmonyOS (`CYLTabBarController` of `cyl-tab-bar-controller`; run on the API 21 emulator):
+
+| Property or function | Meaning |
+|:---|:---|
+| `moreSheetReorderingEnabled` | boolean, default true. False: the sheet is a plain list of the folded tabs, and the bar shows the app's order. |
+| `tabOrderStorageKey` | string, default `cyl.tabOrder.CYLTabBarController`. Give each different tab bar of one app its own key. `''` stores nothing: set at run time it keeps the order the bar shows. |
+| `didReorderTabs` | `(identifiers: string[]) => void`, once after each change of the order. |
+| `cyl_resetTabOrder(storageKey?: string)` | A function, not a method. Without an argument every tab bar controller that exists clears its saved order and shows the app's own; with a key only those whose `tabOrderStorageKey` is that key. |
+
 Deferred: a locked count, an initial order, extra rows, will-present and did-dismiss callbacks, a badge sum. The locked
 count is 1.
 
@@ -274,6 +284,27 @@ count is 1.
 | Trailing item | the system's own | `Done` |
 | Grabber (Mini Program only) | Expand, Collapse | `ExpandSheet`, `CollapseSheet` |
 | Reader steps (Android, Mini Program) | Move up, Move down | `MoveUp`, `MoveDown` |
+
+## HarmonyOS sheet
+
+Built and run on the API 21 emulator (HarmonyOS 6, Mate 70 Pro): all 37 `PlusSymmetry` device cases pass; where the glass veil's hole lies
+is checked by a Node test and screenshots, not by a device case. Not run: API 12 to 20, a phone, a screen reader, an app with
+`Navigation`, a Latin title in a right-to-left row. Where it differs, and what is unverified:
+
+| Point | HarmonyOS |
+|:---|:---|
+| Drag | A long press on a movable row drags it; the drawn grip is decoration. There is no system edit mode. |
+| Trailing item | The system's "OK" text (`sys.string.general_confirm`): there is no system "Done" string. |
+| Divider | Can be picked up; the list is drawn back. It is a band with its text and has no header role. |
+| Screen reader | While the touch guide is on, each movable row has "Move up" and "Move down" buttons, only the ones that move it. Unverified. |
+| Card | A full window layer above the bar (`bindContentCover`, transparent, no transition) with the veil cut out over the bar and the PlusButton; Back, the back gesture and Escape close the card and keep the page. The layer and Back are checked on the emulator. Known limit: a Back within about 300 ms of the card opening does nothing; the next one closes it. [CN] 已知限制：卡片打开后约 300 ms 内的返回键不起作用，再按一次才关闭。The fades, Escape and the reader's focus on the first row are unverified; one constant in the controller puts the card back into an overlay, where Back leaves the page. PNG row icons are tinted by a color filter, SVG ones by `fillColor`. |
+| Wide windows | The sheet stays a bottom sheet, and a tap outside it only closes it. |
+| Tabs set again | A new list with the same count and identifiers closes nothing and keeps the order shown, also with an empty key. A chosen row goes through the login check, then `shouldSelect`. |
+| Long press on "More" | `didLongPress` gets the index -1 and an empty identifier. |
+| Keyboard | A keyboard alone cannot change the order: there is the long-press drag, and the move buttons only while the touch guide is on. |
+| Open sheet | Its rows follow new titles, images, badges and the enabled state. A sheet that is closing takes no more moves. A disabled tab is not selected, and a page swipe skips it (from code it can still be selected). The rows of the "More" card stay as they were when it opened. |
+| Keyboard coming up | It closes the sheet (a new order is still applied) and the card, and neither opens while it is up. Closing was checked on the emulator. |
+| Events of the card | Opening and closing the "More" card sends `onHidden` and `onShown` to the visible NavDestinations; from API 21 the app can turn this off with `enableVisibilityLifecycleWithContentCover(false)`. A `Navigation` push or pop closes the card. Unverified. |
 
 ## Mini Program sheet
 
@@ -371,7 +402,7 @@ does not mean the behaviour of the design reference was built.
 | S14 | Badge on "More" | a dot |
 | S15 | Hidden tabs | lose their saved place |
 | S16 | Android dependency | none |
-| S17 | HarmonyOS primitive | to be chosen with that platform |
+| S17 | HarmonyOS primitive | `bindSheet` with medium and large detents and the drag bar: a system sheet as on iOS. `List` with `ForEach().onMove` reorders; `onMove` cannot exclude an item, so the pinned rows are outside that `ForEach`, and a drag of the divider is refused after the drop |
 | S18 | Mini Program primitive | the library's own component `cyl-more-sheet` (built; simulator steps at the end of this page, unverified on a device) |
 | S19 | Order of platforms | iOS first |
 | S20 | Number in the explainer | none |
@@ -393,7 +424,7 @@ name is decided, not built), the Mini Program event `reorder` with `{ identifier
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
 | Android | order, sheet, long-press card and screen reader move actions written; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
-| HarmonyOS | planned, follow iOS |
+| HarmonyOS | implemented, run on the API 21 emulator only |
 | Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5); not run on a device, unverified there |
 
 Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.

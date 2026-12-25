@@ -98,19 +98,68 @@ test('without a key a move is reported and nothing is stored', () => {
 
 test('a reset reports once, and only when it changed something', () => {
   const saved = fake({ k: '["A","C","B","D"]' });
-  assert.deepStrictEqual(cylClearTabOrder(saved.store, 'k', ['A', 'C', 'B', 'D'], app, saved.report), app);
+  const applied = [];
+  cylClearTabOrder(saved.store, 'k', ['A', 'C', 'B', 'D'], app, (order) => applied.push(order), saved.report);
+  assert.deepStrictEqual(applied, [app]);
   assert.deepStrictEqual(saved.values, {});
   assert.deepStrictEqual(saved.reports, [app]);
 
   const onlyShown = fake();
-  cylClearTabOrder(onlyShown.store, '', ['A', 'C', 'B', 'D'], app, onlyShown.report);
+  cylClearTabOrder(onlyShown.store, '', ['A', 'C', 'B', 'D'], app, () => {}, onlyShown.report);
   assert.equal(onlyShown.reports.length, 1);
 
   const onlySaved = fake({ k: '["X"]' });
-  cylClearTabOrder(onlySaved.store, 'k', app.slice(), app, onlySaved.report);
+  cylClearTabOrder(onlySaved.store, 'k', app.slice(), app, () => {}, onlySaved.report);
   assert.equal(onlySaved.reports.length, 1);
 
   const untouched = fake();
-  cylClearTabOrder(untouched.store, 'k', app.slice(), app, untouched.report);
+  cylClearTabOrder(untouched.store, 'k', app.slice(), app, () => {}, untouched.report);
   assert.deepStrictEqual(untouched.reports, []);
+});
+
+test('a reset means every bar without a key, else the bars with that key', async () => {
+  const { cylResetTarget, cylResetMeans } = await import('../src/main/ets/CYLTabOrderStore.ts');
+  assert.ok(cylResetMeans(cylResetTarget(undefined), 'a'));
+  assert.ok(cylResetMeans(cylResetTarget('a'), 'a'));
+  assert.ok(!cylResetMeans(cylResetTarget('a'), 'b'));
+  assert.ok(!cylResetMeans(cylResetTarget(''), 'b'));
+  assert.ok(cylResetMeans(cylResetTarget(''), ''));
+});
+
+// [EN] The reset of the controller: it reads the order shown, and the store applies the app's order before it reports. A reset
+//      made inside the report then finds nothing to report.
+// [CN] 控制器的还原流程：读取当前顺序，存储先应用 App 顺序再上报；上报中发起的还原因此没有可上报的内容。
+for (const withSheet of [true, false]) {
+  test(`a reset made inside the report ends, ${withSheet ? 'with' : 'without'} a sheet`, () => {
+    const saved = fake();
+    let shown = app.slice();
+    const reports = [];
+    const reset = () => cylClearTabOrder(saved.store, 'k', shown.slice(), app, (order) => { shown = order; }, report);
+    const report = (order) => {
+      reports.push(order);
+      assert.ok(reports.length < 10, 'the reports do not stop');
+      reset();
+    };
+    const moved = [app[0], app[2], app[1], app[3]];
+    if (withSheet) {
+      cylCommitTabOrder(saved.store, 'k', shown, moved, app, (order) => { shown = order; report(order); });
+      assert.deepStrictEqual(reports, [moved, app]);
+    } else {
+      saved.store.save(moved, 'k');
+      shown = moved.slice();
+      reset();
+      assert.deepStrictEqual(reports, [app]);
+    }
+    assert.deepStrictEqual(shown, app);
+    assert.deepStrictEqual(saved.values, {});
+  });
+}
+
+test('a reset before there is any tab clears the saved order and reports nothing', () => {
+  const f = fake({ k: '["B","A"]' });
+  const applied = [];
+  cylClearTabOrder(f.store, 'k', [], [], (order) => applied.push(order), f.report);
+  assert.deepStrictEqual(f.values, {});
+  assert.deepStrictEqual(f.reports, []);
+  assert.deepStrictEqual(applied, []);
 });

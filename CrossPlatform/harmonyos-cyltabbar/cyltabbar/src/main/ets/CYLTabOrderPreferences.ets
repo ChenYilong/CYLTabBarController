@@ -1,7 +1,7 @@
 /**
  * [EN] The storage of CYLTabOrderStore in @ohos.data.preferences. A failed call is logged; a failed read gives no saved
- *      order. The library's UI does not use it yet.
- * [CN] 用 @ohos.data.preferences 实现 CYLTabOrderStore 的存储。调用失败时记录日志；读取失败视为没有保存的顺序。库的界面尚未使用它。
+ *      order.
+ * [CN] 用 @ohos.data.preferences 实现 CYLTabOrderStore 的存储。调用失败时记录日志；读取失败视为没有保存的顺序。
  */
 import { preferences } from '@kit.ArkData';
 import { CYL_TAB_ORDER_PREFERENCES_NAME, CYLTabOrderStorage } from './CYLTabOrderStore';

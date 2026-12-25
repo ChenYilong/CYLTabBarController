@@ -1,10 +1,9 @@
 /**
  * [EN] The saved tab order of the More sheet (docs/More-Sheet.md, "Saving and applying"): a JSON text of identifiers under
  *      a key. The storage is an interface, so that this file runs without ArkUI; CYLTabOrderPreferences.ets implements it
- *      with @ohos.data.preferences. With an empty key the library stores and reads nothing. The library's UI does not use
- *      this file yet.
+ *      with @ohos.data.preferences. With an empty key the library stores and reads nothing.
  * [CN] 「更多」面板保存的 Tab 顺序（docs/More-Sheet.md「Saving and applying」）：以某个 key 保存标识的 JSON 文本。存储是接口，因此本文件
- *      无需 ArkUI 即可运行；CYLTabOrderPreferences.ets 用 @ohos.data.preferences 实现它。key 为空时库不存也不读。库的界面尚未使用本文件。
+ *      无需 ArkUI 即可运行；CYLTabOrderPreferences.ets 用 @ohos.data.preferences 实现它。key 为空时库不存也不读。
  */
 import { cylMoreSheetIsDefault, cylMoreSheetParse } from './CYLMoreSheetOrder';
 
@@ -62,17 +61,32 @@ export function cylCommitTabOrder(store: CYLTabOrderStore, key: string, shown: s
 }
 
 /**
- * [EN] Clears the saved order and returns the app's own, `current`; reports once, and only when a saved order existed or
- *      `shown` differed.
- * [CN] 清除保存的顺序并返回 App 自身顺序 `current`；仅当原先有保存的顺序或 `shown` 不同时上报一次。
+ * [EN] Clears the saved order, hands the app's own, `current`, to `apply`, and then reports it once, only when a saved order
+ *      existed or `shown` differed. `apply` runs first, so that a reset made from inside the report finds nothing to report.
+ * [CN] 清除保存的顺序，把 App 自身顺序 `current` 交给 `apply`，然后仅当原先有保存的顺序或 `shown` 不同时上报一次。
+ *      `apply` 先执行，使上报过程中发起的还原没有可上报的内容。
  */
 export function cylClearTabOrder(store: CYLTabOrderStore, key: string, shown: string[], current: string[],
-  report: (identifiers: string[]) => void): string[] {
+  apply: (identifiers: string[]) => void, report: (identifiers: string[]) => void): void {
   const hadSavedOrder = store.savedOrder(key) !== null;
   store.save(null, key);
+  // [EN] No tabs yet: the saved order is cleared, and there is no order to apply or report. [CN] 尚无 Tab：清除保存的顺序，没有可应用或上报的顺序。
+  if (current.length === 0) {
+    return;
+  }
   const next = current.slice();
+  apply(next.slice());
   if (hadSavedOrder || !cylMoreSheetIsDefault(shown, current)) {
     report(next.slice());
   }
-  return next;
+}
+
+/** [EN] Which bars a `cyl_resetTabOrder` call means: every one, or those with `storageKey`. [CN] `cyl_resetTabOrder` 调用针对哪些 TabBar：全部，或使用 `storageKey` 的。 */
+export function cylResetTarget(storageKey: string | undefined): string {
+  return storageKey === undefined ? '' : `=${storageKey}`;
+}
+
+/** [EN] Whether the call recorded as `target` means the bar with the key `storageKey`. [CN] 记录为 `target` 的调用是否针对 key 为 `storageKey` 的 TabBar。 */
+export function cylResetMeans(target: string, storageKey: string): boolean {
+  return target === '' || target === `=${storageKey}`;
 }

@@ -2,8 +2,9 @@ import { CYLTabBarStyleType, cyl_tabBarStyleModifier, CYLFlatDesignDarkBackgroun
 import { CYLTabBarDefaultHeight } from './CYLConstants';
 import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassContainerModifier, CYLLiquidGlassCapsuleEdge } from './CYLLiquidGlass';
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
+import { ApplicationStateChangeCallback } from '@kit.AbilityKit';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
-import { CYLPlusButton, cyl_liquidGlassContentDy } from './CYLPlusButton';
+import { CYLPlusButton, cyl_liquidGlassContentDy, cyl_plusButtonOverhang } from './CYLPlusButton';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
 import { CYLSVGAView } from './svga/CYLSVGAView';
@@ -16,6 +17,23 @@ import { CYLAnimatedItemLottie } from 'cyl-animated-item-lottie';
 import { LifecycleController } from 'cyl-utils';
 import { CYLLocalizedString, cyl_textOf } from './CYLLocalization';
 import { cylTabSlotWidths } from './CYLTabSlotWidths';
+import { cylFindTab,
+  CYL_MORE_SLOT, CYL_PLUS_SLOT, CYLBarSlots, cylBarSlots, cylMirroredInputs, cylPlusSymmetryLayout, cylShownSelection,
+  cylTabIndexes,
+  cylPlusCentered, cylRowStillPaths, cylSwipeTarget
+} from './CYLPlusSymmetry';
+import { CYLMoreItem } from './CYLMoreItem';
+import { CYLCardFrame, CYLCardInsets, CYLCardRect, cylCardFrame, cylCardRowHeight, cylCardSpace,
+  cylAvoidEdges, cylBarHoles, cylBarMoved,
+  cylBarShift, cylCardShift, cylBallOverhang } from './CYLTabCard';
+import { CYLCardCloser } from './CYLCardCloser';
+import { CYLTabCardItem } from './CYLTabCardItem';
+import { CYLConfiguredTabBarItem } from './CYLTabBarConfiguration';
+import { CYLMoreSheet, CYLMoreSheetTab } from './CYLMoreSheet';
+import { cylMoreSheetDecode, cylMoreSheetEligible, cylSheetRowState } from './CYLMoreSheetOrder';
+import { cylResetMeans, cylResetTarget, CYL_DEFAULT_TAB_ORDER_STORAGE_KEY, CYLTabOrderStore, cylClearTabOrder, cylCommitTabOrder } from './CYLTabOrderStore';
+import { CYLTabOrderPreferences } from './CYLTabOrderPreferences';
+import { CYLTabCardSession, CYLTabCardView } from './CYLTabCardView';
 import { CYLTabButtonAnimation, CYLTabButtonProperty, CYLTabButtonView, CYLTabButtonViewImpl } from './CYLTabButtonAnimation';
 
 import { vibrator } from '@kit.SensorServiceKit';
@@ -136,6 +154,25 @@ export function cyl_addTabBarControllerDeallocCallback(key: string, callback: ()
 
 /** [EN] AppStorage key bumped by cyl_restoreTabBar. [CN] cyl_restoreTabBar 递增的 AppStorage 键。 */
 export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
+
+const CYL_RESET_TAB_ORDER_STORAGE_KEY: string = 'cyl_resetTabOrder';
+const CYL_RESET_TAB_ORDER_TARGET_STORAGE_KEY: string = 'cyl_resetTabOrderTarget';
+
+/** [EN] The card has a layer of its own above the bar, which owns Back; false: an overlay of the pages and the bar. [CN] 卡片位于 TabBar 之上的独立图层（接管返回键）；false：页面与 TabBar 的覆盖层。 */
+const CYL_CARD_IN_OWN_LAYER: boolean = true;
+
+/**
+ * [EN] -cyl_resetTabOrder: tab bar controllers clear their saved order and show the app's own (docs/More-Sheet.md): every
+ *      one on screen without an argument, only those whose `tabOrderStorageKey` is `storageKey` with one. With its sheet
+ *      open the saved order is cleared at once, and the bar follows after it closes.
+ * [CN] -cyl_resetTabOrder：TabBarController 清除保存的顺序并显示 App 自身顺序（docs/More-Sheet.md）：无参数时为所有存在的控制器，
+ *      有参数时只有 `tabOrderStorageKey` 等于 `storageKey` 的控制器。面板打开时立即清除，TabBar 在面板关闭后更新。
+ */
+export function cyl_resetTabOrder(storageKey?: string): void {
+  AppStorage.setOrCreate<string>(CYL_RESET_TAB_ORDER_TARGET_STORAGE_KEY, cylResetTarget(storageKey));
+  AppStorage.setOrCreate<number>(CYL_RESET_TAB_ORDER_STORAGE_KEY,
+    (AppStorage.get<number>(CYL_RESET_TAB_ORDER_STORAGE_KEY) ?? 0) + 1);
+}
 /**
  * [EN] UNVERIFIED (static, 2026-12-05). AppStorage key: how much of a page the tab bar covers, in vp (`onBottomOverlayInsetChange`).
  * [CN] 未验证（静态编写，2026-12-05）。AppStorage 键：TabBar 覆盖页面的高度（vp）。
@@ -306,8 +343,8 @@ export function cyl_simulateMemoryWarning(): void {
 }
 
 /**
- * [EN] One place of the bar: a tab (tabIndex >= 0) or the plus button (tabIndex -1).
- * [CN] TabBar 中的一个位置：Tab（tabIndex >= 0）或加号按钮（tabIndex 为 -1）。
+ * [EN] One place of the bar: a tab (tabIndex >= 0), the plus button (tabIndex -1) or "More" (CYL_MORE_SLOT).
+ * [CN] TabBar 中的一个位置：Tab（tabIndex >= 0）、加号按钮（tabIndex 为 -1）或「更多」（CYL_MORE_SLOT）。
  */
 class CYLSlot {
   tabIndex: number = -1;
@@ -343,11 +380,71 @@ const CYLKeyboardAnimationDuration: number = 400;
  */
 @Component
 export struct CYLTabBarController {
+  /**
+   * [EN] The key of the saved order; '' stores nothing. Declared before the tabs: when both are set together, the tabs' watch
+   *      then reads the new key.
+   * [CN] 保存顺序的 key；'' 不存储。声明在 Tab 之前：两者同时设置时，Tab 的监听读到的是新 key。
+   */
+  @Prop @Watch('cylOnOrderKeyChange') tabOrderStorageKey: string = CYL_DEFAULT_TAB_ORDER_STORAGE_KEY;
   /** [EN] CYLTabBarControllerTabBarItemsAttributes; a new array updates the tabs (-updateTabBarItemAtIndex:attributes:). [CN] 新数组即更新 Tab。 */
-  @Prop tabBarItemsAttributes: CYLTabBarItemAttributes[] = [];
+  @Prop @Watch('cylOnTabsChanged') tabBarItemsAttributes: CYLTabBarItemAttributes[] = [];
   /** [EN] CYLTabBarControllerPlusButton; a new object updates the plus button in place (issue list #7). [CN] 新对象即原地更新加号按钮。 */
-  @Prop plusButton: CYLPlusButton | undefined = undefined;
+  @Prop @Watch('cylOnPlusButtonChange') plusButton: CYLPlusButton | undefined = undefined;
   @Link @Watch('cylOnSelectedIndexChange') selectedIndex: number;
+  /**
+   * [EN] The rows of the long-press card of a tab (docs/Tab-Card.md); the PlusButton is index -1. Asked at every long press,
+   *      after `didLongPress`; an empty list, null or undefined shows no card. While set, lifting the finger of a long press
+   *      never selects. "More" has its own rows (the folded tabs) and does not ask.
+   * [CN] 某 Tab 长按卡片的各行（docs/Tab-Card.md）；PlusButton 的 index 为 -1。每次长按时在 `didLongPress` 之后询问；空列表、null 或
+   *      undefined 不显示卡片。设置后长按抬手不会选中。「更多」使用自己的行（被折叠的 Tab），不询问。
+   */
+  itemsForLongPress?: (index: number, identifier: string) => CYLTabCardItem[] | null | undefined;
+  @State private cylCard: CYLTabCardSession | undefined = undefined;
+  // [EN] The card is fading out: it stays, and takes every touch, for 150 ms. [CN] 卡片正在淡出：保留 150 ms 并接收所有触摸。
+  @State private cylCardClosing: boolean = false;
+  private cylCloser: CYLCardCloser = new CYLCardCloser((task: () => void, delay: number): number => setTimeout(task, delay),
+    (timer: number): void => clearTimeout(timer));
+  private cylNavSwitch?: () => void;
+  private cylUnnamedTitles: string = '';
+  /**
+   * [EN] Whether the More sheet can reorder (docs/More-Sheet.md); false: it lists the folded tabs and the bar shows the app's
+   *      order. Reordering also needs an identifier of its own on every tab.
+   * [CN] 「更多」面板是否可重排（docs/More-Sheet.md）；false：只列出被折叠的 Tab，TabBar 显示 App 顺序。重排还要求每个 Tab 有自己的标识。
+   */
+  @Prop @Watch('cylOnOrderSettingsChange') moreSheetReorderingEnabled: boolean = true;
+  /** [EN] Once after each change of the order. [CN] 每次顺序变化后回调一次。 */
+  didReorderTabs?: (identifiers: string[]) => void;
+  @StorageProp('cyl_resetTabOrder') @Watch('cylOnResetTabOrder') private cylResetToken: number = 0;
+  // [EN] The tab indexes in the order shown; empty: the app's order. [CN] 显示顺序中的 Tab 下标；空：App 顺序。
+  @State private cylShownTabs: number[] = [];
+  @State private cylSheetShown: boolean = false;
+  private cylOrderStore: CYLTabOrderStore | undefined = undefined;
+  // [EN] From opening the sheet to its finishing step: another one does not open meanwhile. [CN] 从打开面板到收尾完成期间不再打开。
+  private cylSheetBusy: boolean = false;
+  private cylSheetAppeared: boolean = false;
+  // [EN] While the sheet is up: the identifiers it shows, and the row chosen in it. [CN] 面板打开期间：其显示顺序与选中行。
+  private cylSheetOrder: string[] = [];
+  private cylSheetChosen: string = '';
+  private cylSheetChosenIndex: number = -1;
+  // [EN] What the watches compare: a parent's re-render hands over equal objects. [CN] 监听时比较的内容：父组件重绘会传入等值的新对象。
+  private cylTabsSignature: string = '';
+  private cylPlusSignature: string = '';
+  // [EN] The pages' place in the window, the status bar's height (vp), and whether the PlusButton's click follows a long press.
+  // [CN] 页面区域在窗口中的位置、状态栏高度（vp），以及 PlusButton 的点击是否紧随长按。
+  private cylPagesLeft: number = 0;
+  private cylPagesTop: number = 0;
+  private cylPagesWidth: number = 0;
+  private cylPagesHeight: number = 0;
+  private cylStatusBarHeight: number = 0;
+  private cylPlusLongPressed: boolean = false;
+  private cylMoreLongPressed: boolean = false;
+  // [EN] This touch fired a long press: its lift then selects nothing while a card supplier is set. [CN] 本次触摸触发过长按：设置了卡片行时抬手不选中。
+  private cylTouchLongPressed: boolean = false;
+  // [EN] State: an open card's veil follows the bar as it moves. [CN] 状态变量：打开的卡片的蒙层随 TabBar 变化。
+  @State private cylBarArea: CYLCardRect = { x: 0, y: 0, width: 0, height: 0 };
+  @State private cylRowArea: CYLCardRect = { x: 0, y: 0, width: 0, height: 0 };
+  @State private cylPlusArea: CYLCardRect = { x: 0, y: 0, width: 0, height: 0 };
+  private cylAppStateCallback: ApplicationStateChangeCallback | undefined = undefined;
   /** [EN] The badge of each tab (-[UIView showBadgeValue:] on its tab button); created when unset. [CN] 每个 Tab 的角标；未设置时自动创建。 */
   @State @Watch('cylOnBadgesChange') badges: CYLBadge[] = [];
   /** [EN] The plus button's badge. [CN] 加号按钮的角标。 */
@@ -437,6 +534,11 @@ export struct CYLTabBarController {
   private cylGIFPlayback: CYLGIFImagePlayback = new CYLGIFImagePlayback();
   private cylGIFFrames: Map<string, CYLGIFImageFrames> = new Map();
   private cylGIFLoading: Set<string> = new Set();
+  // [EN] First frames of `gifFilePath` files, for rows; files that could not be decoded are not read again.
+  // [CN] `gifFilePath` 文件的首帧（供行图标）；无法解码的文件不再重复读取。
+  private cylGIFStills: Map<string, image.PixelMap> = new Map();
+  private cylGIFFailed: Set<string> = new Set();
+  private cylGIFStillLoading: Set<string> = new Set();
   private cylGIFDescriptors: Map<number, CYLGIFImageDescriptor> = new Map();
   @State private cylGIFRevision: number = 0;
   /** [EN] The one-colour detection of each GIF tab file (the item's detection, cached per file); the revision re-renders when a result arrives. [CN] 每个 GIF Tab 文件的单色检测结果（与条目相同的检测，按文件缓存）；结果到达时通过 revision 重新渲染。 */
@@ -484,8 +586,8 @@ export struct CYLTabBarController {
   @Prop hapticFeedbackStyle: CYLImpactFeedbackStyle = CYLImpactFeedbackStyle.Medium;
   /**
    * [EN] cyl_didLongPressControlBlock / -tabBarController:didLongPressControl: (issue #535): a long press on a tab (its
-   *      index) or on the plus button (CYLPlusButtonPageIndex).
-   * [CN] 长按 Tab（其索引）或加号按钮（CYLPlusButtonPageIndex）。
+   *      index) or on the plus button (CYLPlusButtonPageIndex). "More" reports CYLPlusButtonPageIndex with an empty identifier.
+   * [CN] 长按 Tab（其索引）或加号按钮（CYLPlusButtonPageIndex）。「更多」上报 CYLPlusButtonPageIndex 与空标识。
    */
   didLongPress?: (index: number, identifier: string) => void;
   /** [EN] cyl_tabBarItemLongPressDuration (ms), 500 by default. [CN] 长按时长（毫秒），默认 500。 */
@@ -515,6 +617,8 @@ export struct CYLTabBarController {
   private lastTapIndex: number = -2;
   /** [EN] The tab whose long press just fired: its click is not a tap. [CN] 刚触发长按的 Tab：其 click 不算点击。 */
   private cylLongPressedIndex: number = -2;
+  // [EN] A finger is on a bar control: only its long press is followed by a click to ignore. [CN] 手指按在 TabBar 控件上：只有其长按后会跟随需忽略的点击。
+  private cylFingerDown: boolean = false;
   private lastTapTime: number = 0;
   /**
    * [EN] CYLTabBarSlideTransitionAnimator: the new page slides in from the side of its tab (duration ms; 0 off).
@@ -627,6 +731,12 @@ export struct CYLTabBarController {
       this.cylRestoreFromScroll();
     }
     const shown = height > 0;
+    // [EN] The card is anchored on the bar, which the keyboard hides: it closes, and so does the sheet (its order is still applied).
+    // [CN] 卡片以 TabBar 定位，而键盘会隐藏 TabBar：卡片关闭，面板同样关闭（其顺序仍会应用）。
+    if (shown && !this.cylKeyboardShown) {
+      this.cylCloseCard();
+      this.cylHideSheet();
+    }
     this.cylKeyboardShown = shown;
     this.cylKeyboardMovesPage = this.cylReadKeyboardMovesPage();
     this.keyboardCoversTabBar = shown && !this.cylKeyboardMovesPage;
@@ -735,19 +845,21 @@ export struct CYLTabBarController {
     this.loaded = [this.selectedIndex];
     this.cylGIFPlayback.loops = this.tabBarItemAnimationLoops;
     this.cylLoadGIFImages();
-    while (this.badges.length < this.tabBarItemsAttributes.length) {
-      this.badges.push(new CYLBadge());
-    }
-    // [EN] The badges post cyl.badge.didShow / didClear to the observers of this controller and of LifecycleCenter.
-    // [CN] 角标把 cyl.badge.didShow / didClear 发给本控制器与 LifecycleCenter 的观察者。
-    const poster: (name: string, info: Record<string, Object>) => void = (name: string, info: Record<string, Object>): void => {
+    this.cylAddMissingBadges();
+    this.plusButtonBadge.eventPoster = (name: string, info: Record<string, Object>): void => {
       this.cylLifecycle?.registry.postLifecycleEvent(name, info);
     };
-    this.badges.forEach((badge: CYLBadge) => {
-      badge.eventPoster = poster;
-    });
-    this.plusButtonBadge.eventPoster = poster;
     this.cylObserveKeyboard();
+    this.cylObserveCardSurroundings();
+    this.cylTabsSignature = this.cylSignatureOfTabs();
+    this.cylUnnamedTitles = this.cylTitlesWithoutIdentifier();
+    this.cylPlusSignature = this.cylSignatureOfPlusButton();
+    const orderContext = this.getUIContext().getHostContext();
+    if (orderContext !== undefined) {
+      this.cylOrderStore = new CYLTabOrderStore(new CYLTabOrderPreferences(orderContext));
+    }
+    // [EN] The saved order is in place before the first layout. [CN] 首次布局前应用保存的顺序。
+    this.cylLoadOrder();
     // [EN] The Liquid Glass lens starts on the selected slot. [CN] 液态玻璃镜片从选中槽位开始。
     this.glassLensPosition = this.cylGlassSelectedSlot();
     this.cylLifecycle.aboutToAppear();
@@ -756,6 +868,8 @@ export struct CYLTabBarController {
 
   aboutToDisappear(): void {
     // [EN] The callbacks registered through cyl_addTabBarControllerDeallocCallback run here. [CN] 通过 cyl_addTabBarControllerDeallocCallback 登记的回调在此运行。
+    this.cylCloser.dispose();
+    this.cylStopObservingCardSurroundings();
     this.cylLifecycle?.aboutToDisappear();
     if (cylActiveLifecycle === this.cylLifecycle) {
       cylActiveLifecycle = undefined;
@@ -877,6 +991,10 @@ export struct CYLTabBarController {
     if (this.scrollHidden === hidden) {
       return;
     }
+    // [EN] As for tabBarHidden and the keyboard: no card over a bar that leaves the screen. [CN] 与 tabBarHidden 和键盘相同：TabBar 离开屏幕时不保留卡片。
+    if (hidden) {
+      this.cylCloseCard();
+    }
     this.scrollHidden = hidden;
     if (this.tabBarVisibilityDidChange !== undefined) {
       this.tabBarVisibilityDidChange(!hidden);
@@ -901,7 +1019,7 @@ export struct CYLTabBarController {
 
   /** [EN] The slot position of the selected tab or plus button. [CN] 选中 Tab 或加号按钮的槽位序号。 */
   private cylGlassSelectedSlot(): number {
-    return Math.max(0, this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === this.selectedIndex));
+    return Math.max(0, this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === this.cylShownSelected()));
   }
 
   /**
@@ -946,7 +1064,7 @@ export struct CYLTabBarController {
   /** [EN] The slot under a finger at x (vp, inside the capsule). [CN] 胶囊内 x 处（vp）手指下的槽位。 */
   private cylGlassSlotAt(x: number): number {
     const widths = this.cylSlotWidths();
-    const inRow = x - this.itemEdgeInsets.left;
+    const inRow = x - this.cylEdgeInsets().left;
     let center = (widths[0] ?? 0) / 2;
     for (let i = 0; i + 1 < widths.length; i++) {
       const next = center + (widths[i] + widths[i + 1]) / 2;
@@ -975,7 +1093,9 @@ export struct CYLTabBarController {
     this.glassTouchActive = false;
     const slot = this.cylSlots()[Math.round(this.glassLensPosition)];
     this.cylGlassLift(false);
-    if (slot !== undefined && slot.tabIndex >= 0 && slot.tabIndex !== this.selectedIndex) {
+    const heldForRows = this.itemsForLongPress !== undefined && this.cylTouchLongPressed;
+    if (!heldForRows && this.cylCard === undefined && !this.cylSheetShown && slot !== undefined && slot.tabIndex >= 0 && slot.tabIndex !== this.selectedIndex
+      && this.tabBarItemsAttributes[slot.tabIndex].enabled !== false) {
       this.cylTap(slot.tabIndex);
     }
     // [EN] Always settle on the real selection (a refused tab, or the plus button, sends the lens back). [CN] 总是回到实际选中项（被拒绝的 Tab 或加号按钮会让镜片返回）。
@@ -1005,7 +1125,7 @@ export struct CYLTabBarController {
           y: (2 - this.glassLensStretch) * (1 + 0.18 * this.glassLensLift),
         })
         .position({
-          x: this.itemEdgeInsets.left + this.cylSlotLeftAt(this.glassLensPosition) - 4,
+          x: this.cylEdgeInsets().left + this.cylSlotLeftAt(this.glassLensPosition) - 4,
           y: 4,
         })
         .id('cyl-glass-lens')
@@ -1064,17 +1184,29 @@ export struct CYLTabBarController {
       : Math.max(this.tabBarHeight, CYLLiquidGlassTokens.ROW_HEIGHT_EXPANDED);
   }
 
+  /** [EN] `itemEdgeInsets`, both sides the larger while the PlusButton is centered. [CN] `itemEdgeInsets`；PlusButton 居中时两侧取较大值。 */
+  private cylEdgeInsets(): CYLEdgeInsets {
+    const insets = this.itemEdgeInsets;
+    const larger = Math.max(insets.left, insets.right);
+    return this.cylKeepsItemsSymmetric() && cylPlusCentered(this.cylBar().slots) ? { top: insets.top, left: larger, bottom: insets.bottom, right: larger } : insets;
+  }
+
   /** [EN] The width the slots share: the expanded capsule's, or the bar's, less the item edge insets. [CN] 各槽位共享的宽度：展开态胶囊或 TabBar 宽度减去两端留白。 */
   private cylRowWidth(): number {
     const margins = this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? 2 * CYLLiquidGlassTokens.BAR_SIDE_MARGIN : 0;
-    return this.glassWidth - margins - this.itemEdgeInsets.left - this.itemEdgeInsets.right;
+    const insets = this.cylEdgeInsets();
+    return this.glassWidth - margins - insets.left - insets.right;
   }
 
   /** [EN] A tab title's width (vp) on one line, the wider of its two states, so selecting never moves the slots. [CN] Tab 标题单行宽度（取两种状态中较宽者，选中时槽位不移动）。 */
   private cylTabTitleWidth(index: number): number {
     const item = this.tabBarItemsAttributes[index];
+    return this.cylTitlesWidth([item?.title, item?.selectedTitle]);
+  }
+
+  private cylTitlesWidth(titles: (ResourceStr | undefined)[]): number {
     let width = 0;
-    for (const title of [item?.title, item?.selectedTitle]) {
+    for (const title of titles) {
       const text = cyl_textOf(title);
       if (text.length > 0) {
         // [EN] Measured once per text: a render asks for the widths many times. [CN] 每个文字只测量一次：一次渲染会多次读取宽度。
@@ -1092,9 +1224,24 @@ export struct CYLTabBarController {
 
   /** [EN] The slots' widths (CYLTabSlotWidths.ets). The slots keep them while the capsule narrows. [CN] 各槽位宽度；胶囊收窄时槽位保持此宽度。 */
   private cylSlotWidths(): number[] {
-    const titles: number[] = this.cylSlots().map((slot: CYLSlot) => slot.tabIndex >= 0 ? this.cylTabTitleWidth(slot.tabIndex) : -1);
-    const icons: number[] = this.cylSlots().map((slot: CYLSlot) =>
-      slot.tabIndex >= 0 && !this.cylHidesIcon(slot.tabIndex) ? this.cylIconHeight(slot.tabIndex) : 0);
+    let titles: number[] = this.cylSlots().map((slot: CYLSlot) => {
+      if (slot.tabIndex === CYL_MORE_SLOT) {
+        return this.cylTitlesWidth([CYLLocalizedString('更多')]);
+      }
+      return slot.tabIndex >= 0 ? this.cylTabTitleWidth(slot.tabIndex) : -1;
+    });
+    let icons: number[] = this.cylSlots().map((slot: CYLSlot) => {
+      if (slot.tabIndex === CYL_MORE_SLOT) {
+        return this.imageSize;
+      }
+      return slot.tabIndex >= 0 && !this.cylHidesIcon(slot.tabIndex) ? this.cylIconHeight(slot.tabIndex) : 0;
+    });
+    // [EN] A centered PlusButton: both sides get the same widths. [CN] PlusButton 居中时两侧宽度相同。
+    if (this.cylKeepsItemsSymmetric()) {
+      const slots: number[] = this.cylSlots().map((slot: CYLSlot) => slot.tabIndex);
+      titles = cylMirroredInputs(titles, slots);
+      icons = cylMirroredInputs(icons, slots);
+    }
     return cylTabSlotWidths(titles, icons, Math.max(1, this.cylRowWidth()));
   }
 
@@ -1134,7 +1281,7 @@ export struct CYLTabBarController {
    *      and down by half a title line once the title has faded. [CN] 缩小后：选中槽位从原位平移到胶囊中心，标题淡出后再下移半个标题行高。
    */
   private cylGlassSlotTranslate(slotTabIndex: number): TranslateOptions {
-    if (!this.cylGlassMinimized() || slotTabIndex !== this.selectedIndex) {
+    if (!this.cylGlassMinimized() || slotTabIndex !== this.cylShownSelected()) {
       return { x: 0, y: 0 };
     }
     const position = this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === slotTabIndex);
@@ -1150,7 +1297,7 @@ export struct CYLTabBarController {
 
   /** [EN] Minimized, only the selected slot shows; the others vanish at once, outside the morph. [CN] 缩小后只显示选中槽位，其他槽位立即消失。 */
   private cylGlassSlotVisible(slotTabIndex: number): boolean {
-    return !this.cylGlassMinimized() || slotTabIndex === this.selectedIndex;
+    return !this.cylGlassMinimized() || slotTabIndex === this.cylShownSelected();
   }
 
   /** [EN] A tab change from code is an interruption too (issue #13). [CN] 代码切换 Tab 也视为意外情况。 */
@@ -1161,6 +1308,7 @@ export struct CYLTabBarController {
 
   /** [EN] setTabBarHidden(false) shows the bar, also when scrolling had hidden it. [CN] setTabBarHidden(false) 也会恢复被滚动隐藏的 TabBar。 */
   cylOnTabBarHiddenChange(): void {
+    this.cylCloseCard();
     this.cylReportBottomOverlayInset();
     if (!this.tabBarHidden) {
       this.cylRestoreFromScroll();
@@ -1222,15 +1370,7 @@ export struct CYLTabBarController {
     if (this.tapSoundEnabled) {
       cylPlayTapSound(this.getUIContext().getHostContext() as Context, this.tapSoundPath).catch(() => {});
     }
-    if (this.hapticFeedbackEnabled) {
-      const effects = ['haptic.clock.timer', 'haptic.effect.soft', 'haptic.effect.hard'];
-      try {
-        vibrator.startVibration({ type: 'preset', effectId: effects[this.hapticFeedbackStyle], count: 1 },
-          { id: 0, usage: 'touch' }).catch(() => {});
-      } catch (e) {
-        // [EN] No vibrator or no permission. [CN] 没有振动器或没有权限。
-      }
-    }
+    this.cylHaptic();
     if (index < 0 || this.tapAnimationType === CYLTabButtonTapAnimationType.None || this.tabButtonAnimation !== undefined) {
       return;
     }
@@ -1364,15 +1504,32 @@ export struct CYLTabBarController {
       animation.cyl_playReselectAnimationWithTabButton(this.cylButtonView(index));
       return;
     }
+    const order = this.cylOrderNow();
     if (previous >= 0) {
-      animation.cyl_toRight = index > previous;
+      animation.cyl_toRight = order.indexOf(index) > order.indexOf(previous);
       animation.cyl_playDeselectAnimationWithTabButton(this.cylButtonView(previous));
     }
-    animation.cyl_fromLeft = previous >= 0 && previous < index;
+    animation.cyl_fromLeft = previous >= 0 && order.indexOf(previous) < order.indexOf(index);
     animation.cyl_playSelectAnimationWithTabButton(this.cylButtonView(index));
   }
 
   private cylLastBadgeValues: string[] = [];
+
+  /**
+   * [EN] A badge for every tab, also for tabs added later; each posts cyl.badge.didShow / didClear to the observers of this
+   *      controller and of LifecycleCenter. [CN] 每个 Tab（含后来添加的）都有角标，并向本控制器与 LifecycleCenter 的观察者发送事件。
+   */
+  private cylAddMissingBadges(): void {
+    while (this.badges.length < this.tabBarItemsAttributes.length) {
+      this.badges.push(new CYLBadge());
+    }
+    const poster: (name: string, info: Record<string, Object>) => void = (name: string, info: Record<string, Object>): void => {
+      this.cylLifecycle?.registry.postLifecycleEvent(name, info);
+    };
+    this.badges.forEach((badge: CYLBadge) => {
+      badge.eventPoster = poster;
+    });
+  }
 
   /**
    * [EN] A badge set or replaced in `badges`: tabButtonAnimation's badge-changed animation.
@@ -1416,11 +1573,14 @@ export struct CYLTabBarController {
     if (count === 0) {
       return;
     }
-    const from = this.selectedIndex < 0 ? 0 : this.selectedIndex;
-    this.cylSelect((from + step + count) % count);
+    const order = this.cylOrderNow();
+    const from = Math.max(0, order.indexOf(this.selectedIndex));
+    this.cylSelect(order[(from + step + count) % count]);
   }
 
   cylSelect(index: number): void {
+    // [EN] A later choice wins over a row the closing sheet still holds. [CN] 之后的选择优先于正在关闭的面板中待选的行。
+    this.cylSheetChosenIndex = -1;
     const identifier = this.cylIdentifier(index);
     if (this.shouldSelect !== undefined && !this.shouldSelect(index, identifier)) {
       return;
@@ -1432,7 +1592,12 @@ export struct CYLTabBarController {
             if (this.loginStateDidChange !== undefined) {
               this.loginStateDidChange(true);
             }
-            this.cylDoSelect(index, identifier);
+            this.cylTakeParentUpdate();
+            // [EN] The tab is looked up again, as the app may have changed the tabs; -1, the PlusButton, has no place to look up. [CN] App 可能已修改 Tab，重新查找；-1（PlusButton）无需查找。
+            const at = index >= 0 ? cylFindTab(this.cylAppIdentifiers(), index, identifier) : index;
+            if (index < 0 || at >= 0) {
+              this.cylDoSelect(at, identifier);
+            }
           }
         });
       }
@@ -1441,13 +1606,23 @@ export struct CYLTabBarController {
     this.cylDoSelect(index, identifier);
   }
 
+  /**
+   * [EN] After a login: the app may set new tabs in the same task as completion(true) or in loginStateDidChange. `animateTo`
+   *      takes the parent's state into this controller's properties at once, so the lookup that follows reads the new tabs.
+   * [CN] 登录之后：App 可能在调用 completion(true) 的同一任务或 loginStateDidChange 中设置新的 Tab。`animateTo` 立即将父组件状态写入本控制器的属性，随后的查找读到新的 Tab。
+   */
+  private cylTakeParentUpdate(): void {
+    this.getUIContext().animateTo({ duration: 0 }, () => {});
+  }
+
   private cylDoSelect(index: number, identifier: string): void {
     // [EN] A tab change is an interruption: the bar comes back (issue #13). [CN] 切换 Tab 视为意外情况：TabBar 恢复。
     if (index !== this.selectedIndex) {
       this.cylRestoreFromScroll();
     }
     if (this.slideTransitionDuration > 0 && index !== this.selectedIndex && index >= 0 && this.selectedIndex >= 0) {
-      this.slideOffset = index > this.selectedIndex ? 100 : -100;
+      const order = this.cylOrderNow();
+      this.slideOffset = order.indexOf(index) > order.indexOf(this.selectedIndex) ? 100 : -100;
       animateTo({ duration: this.slideTransitionDuration, curve: Curve.EaseOut }, () => { this.slideOffset = 0; });
     }
     if (index === this.selectedIndex && index >= 0) {
@@ -1510,8 +1685,17 @@ export struct CYLTabBarController {
     return descriptor;
   }
 
+  /** [EN] A local `gifFilePath` without its options. [CN] 本地 `gifFilePath` 去掉选项。 */
+  private cylGIFFile(path: string): string {
+    return path.startsWith('http') ? path : cylRiveFileAndOptions(path)[0];
+  }
+
   /** [EN] Decodes the GIF images of every tab (normal and selected). [CN] 解码所有 Tab 的 GIF 图片（普通与选中）。 */
   private cylLoadGIFImages(): void {
+    cylRowStillPaths(this.tabBarItemsAttributes.map((item: CYLTabBarItemAttributes) => item.gifFilePath === undefined
+      ? undefined : this.cylGIFFile(item.gifFilePath)), this.cylFolds()).forEach((path: string) => {
+      this.cylLoadGIFStill(path);
+    });
     this.tabBarItemsAttributes.forEach((item: CYLTabBarItemAttributes) => {
       if (item.gifFilePath !== undefined) {
         return;
@@ -1524,6 +1708,26 @@ export struct CYLTabBarController {
         }
       });
     });
+  }
+
+  /** [EN] Decodes the first frame only. [CN] 只解码首帧。 */
+  private async cylLoadGIFStill(path: string): Promise<void> {
+    if (this.cylGIFStills.has(path) || this.cylGIFFailed.has(path) || this.cylGIFStillLoading.has(path)) {
+      return;
+    }
+    this.cylGIFStillLoading.add(path);
+    try {
+      const bytes = await cylReadImageBytes(getContext(this), path);
+      const source = image.createImageSource(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      this.cylGIFStills.set(path, await source.createPixelMap());
+      await source.release();
+      this.cylGIFRevision++;
+    } catch (error) {
+      this.cylGIFFailed.add(path);
+      console.warn(`CYLTabBarController: the GIF image ${path} could not be decoded: ${(error as Error).message}`);
+    } finally {
+      this.cylGIFStillLoading.delete(path);
+    }
   }
 
   private async cylLoadGIFImage(path: string): Promise<void> {
@@ -1622,7 +1826,7 @@ export struct CYLTabBarController {
 
   /** [EN] The accessibility description: role, position and the selected state. [CN] 无障碍描述：角色、位置与选中状态。 */
   cylAccessibilityDescription(index: number): string {
-    const position = CYLLocalizedString('Tab, %1$@ of %2$@', index + 1, this.tabBarItemsAttributes.length);
+    const position = this.cylShownPosition(index, index);
     const state = this.selectedIndex === index ? CYLLocalizedString('%@, %@', position, CYLLocalizedString('选中')) : position;
     // [EN] A disabled tab says so (`CYLFlatDesignTabBarItem.enabled`). [CN] 不可用的 Tab 会读出「不可用」。
     return this.tabBarItemsAttributes[index].enabled === false ? CYLLocalizedString('%@, %@', state, CYLLocalizedString('Dimmed')) : state;
@@ -1670,12 +1874,342 @@ export struct CYLTabBarController {
   }
 
   cylSlots(): CYLSlot[] {
-    const slots: CYLSlot[] = this.tabBarItemsAttributes.map((item: CYLTabBarItemAttributes, i: number) => new CYLSlot(i, `tab-${i}`));
-    if (this.plusButton !== undefined) {
-      const at = this.plusButton.index ?? Math.floor(slots.length / 2);
-      slots.splice(Math.max(0, Math.min(at, slots.length)), 0, new CYLSlot(-1, 'plus'));
+    return this.cylBar().slots.map((index: number) => {
+      if (index === CYL_PLUS_SLOT) {
+        return new CYLSlot(index, 'plus');
+      }
+      return new CYLSlot(index, index === CYL_MORE_SLOT ? 'more' : `tab-${index}`);
+    });
+  }
+
+  private cylKeepsItemsSymmetric(): boolean {
+    return this.plusButton !== undefined && this.plusButton.keepsItemsSymmetric !== false;
+  }
+
+  /** [EN] The slots and the tabs under "More" (CYLPlusSymmetry.ts). [CN] 槽位与「更多」下的 Tab。 */
+  private cylBar(): CYLBarSlots {
+    return cylBarSlots(this.cylOrderNow(), this.plusButton !== undefined,
+      this.cylKeepsItemsSymmetric(), this.plusButton?.index);
+  }
+
+  /** [EN] A saved order shows only on a bar that folds. [CN] 仅在有折叠的 TabBar 上使用保存的顺序。 */
+  private cylOrderNow(): number[] {
+    const count = this.tabBarItemsAttributes.length;
+    if (this.cylShownTabs.length !== count || !this.cylFolds()) {
+      return cylTabIndexes(count);
     }
-    return slots;
+    return this.cylShownTabs;
+  }
+
+  private cylFolds(): boolean {
+    return this.cylKeepsItemsSymmetric() && cylPlusSymmetryLayout(this.tabBarItemsAttributes.length, null).more.length > 0;
+  }
+
+  private cylAppIdentifiers(): string[] {
+    return this.tabBarItemsAttributes.map((item: CYLTabBarItemAttributes, i: number) => this.cylIdentifier(i));
+  }
+
+  /** [EN] Every tab has an identifier the app gave, none repeated. [CN] 每个 Tab 都有 App 提供且不重复的标识。 */
+  private cylReorderable(): boolean {
+    return this.moreSheetReorderingEnabled && cylMoreSheetEligible(this.tabBarItemsAttributes.map(
+      (item: CYLTabBarItemAttributes) => (item as CYLConfiguredTabBarItem).cylIdentifierFilled ? undefined : item.identifier));
+  }
+
+  private cylLoadOrder(): void {
+    if (!this.cylReorderable()) {
+      this.cylShownTabs = [];
+      this.cylGlassMoveLens();
+      return;
+    }
+    const app = this.cylAppIdentifiers();
+    // [EN] With no key only the bar holds the order, so tabs set again show the app's own. [CN] 无 key 时重新设置 Tab 即显示 App 顺序。
+    this.cylShowOrder(this.tabOrderStorageKey.length > 0
+      ? cylMoreSheetDecode(this.cylOrderStore?.savedOrder(this.tabOrderStorageKey), app, 1) : app);
+  }
+
+  private cylShowOrder(identifiers: string[]): void {
+    const app = this.cylAppIdentifiers();
+    this.cylShownTabs = identifiers.map((identifier: string) => app.indexOf(identifier));
+    this.cylGlassMoveLens();
+  }
+
+  private cylShownIdentifiers(): string[] {
+    const app = this.cylAppIdentifiers();
+    return this.cylShownTabs.length === app.length ? this.cylShownTabs.map((index: number) => app[index]) : app;
+  }
+
+  private cylSignatureOfTabs(): string {
+    return JSON.stringify(this.tabBarItemsAttributes.map((item: CYLTabBarItemAttributes, i: number) =>
+      [this.cylIdentifier(i), (item as CYLConfiguredTabBarItem).cylIdentifierFilled === true]));
+  }
+
+  private cylSignatureOfPlusButton(): string {
+    const plus = this.plusButton;
+    return plus === undefined ? '' : `${plus.keepsItemsSymmetric !== false}|${plus.index}`;
+  }
+
+  private cylTitlesWithoutIdentifier(): string {
+    return JSON.stringify(this.tabBarItemsAttributes.map((item: CYLTabBarItemAttributes) =>
+      (item as CYLConfiguredTabBarItem).cylIdentifierFilled || item.identifier === undefined ? cyl_textOf(item.title) : ''));
+  }
+
+  /** [EN] Only other tabs (their count or identifiers) close anything, and for tabs without identifiers a new title closes the "More" card; new titles and images just show. [CN] 仅当 Tab 数量或标识变化时关闭，无标识的 Tab 换标题时关闭「更多」卡片；新标题与图片直接显示。 */
+  cylOnTabsChanged(): void {
+    this.cylAddMissingBadges();
+    this.cylLoadGIFImages();
+    const signature = this.cylSignatureOfTabs();
+    // [EN] Without identifiers, other titles mean other tabs: the "More" card's rows are those tabs and fixed, so it closes.
+    // [CN] 无标识时标题变化即视为换了 Tab：「更多」卡片的行即这些 Tab 且固定不变，因此关闭。
+    const titles = this.cylTitlesWithoutIdentifier();
+    if (titles !== this.cylUnnamedTitles) {
+      this.cylUnnamedTitles = titles;
+      if (this.cylCard?.onMore ?? false) {
+        this.cylCloseCard();
+      }
+    }
+    if (signature === this.cylTabsSignature) {
+      return;
+    }
+    this.cylTabsSignature = signature;
+    this.cylCloseCard();
+    this.cylDropSheet();
+    this.cylLoadOrder();
+  }
+
+  /** [EN] The sheet's reorder is still applied: the tabs did not change. [CN] 面板中的重排仍会应用：Tab 未变化。 */
+  cylOnPlusButtonChange(): void {
+    const signature = this.cylSignatureOfPlusButton();
+    if (signature === this.cylPlusSignature) {
+      return;
+    }
+    this.cylPlusSignature = signature;
+    this.cylCloseCard();
+    this.cylHideSheet();
+    this.cylLoadGIFImages();
+    this.cylGlassMoveLens();
+  }
+
+  cylOnOrderSettingsChange(): void {
+    this.cylCloseCard();
+    this.cylDropSheet();
+    this.cylLoadOrder();
+  }
+
+  /** [EN] An empty key only stops the saving: the bar keeps the order it shows. [CN] 空 key 只停止保存：TabBar 保持当前顺序。 */
+  cylOnOrderKeyChange(): void {
+    if (this.tabOrderStorageKey.length > 0) {
+      this.cylOnOrderSettingsChange();
+    }
+  }
+
+  /** [EN] Closes the sheet without applying its order; a row already chosen is still selected. [CN] 关闭面板且不应用其顺序；已选中的行仍会选中。 */
+  private cylDropSheet(): void {
+    this.cylSheetOrder = [];
+    this.cylHideSheet();
+  }
+
+  /**
+   * [EN] Closes the sheet. One that was never built (shown and hidden within a frame) reports no `onDisappear`: finish here.
+   * [CN] 关闭面板。从未构建的面板（同一帧内显示又隐藏）不会回调 `onDisappear`：在此收尾。
+   */
+  private cylHideSheet(): void {
+    this.cylSheetShown = false;
+    if (this.cylSheetBusy && !this.cylSheetAppeared) {
+      this.cylFinishSheet();
+    }
+  }
+
+  private cylReportOrder(identifiers: string[]): void {
+    if (this.didReorderTabs !== undefined) {
+      this.didReorderTabs(identifiers);
+    }
+  }
+
+  cylOnResetTabOrder(): void {
+    if (cylResetMeans(AppStorage.get<string>(CYL_RESET_TAB_ORDER_TARGET_STORAGE_KEY) ?? '', this.tabOrderStorageKey)) {
+      this.cyl_resetTabOrder();
+    }
+  }
+
+  cyl_resetTabOrder(): void {
+    this.cylCloseCard();
+    const app = this.cylAppIdentifiers();
+    const eligible = cylMoreSheetEligible(this.tabBarItemsAttributes.map(
+      (item: CYLTabBarItemAttributes) => (item as CYLConfiguredTabBarItem).cylIdentifierFilled ? undefined : item.identifier));
+    const store = this.cylOrderStore;
+    if (store === undefined) {
+      return;
+    }
+    const shown = this.cylSheetBusy && this.cylSheetOrder.length > 0 ? this.cylSheetOrder : this.cylShownIdentifiers();
+    if (!eligible) {
+      store.save(null, this.tabOrderStorageKey);
+      return;
+    }
+    const busy = this.cylSheetBusy;
+    // [EN] The order is in place before the report: a reset made inside `didReorderTabs` then finds nothing to do.
+    // [CN] 上报前先应用顺序：`didReorderTabs` 内发起的还原因此无事可做。
+    cylClearTabOrder(store, this.tabOrderStorageKey, shown, app, (identifiers: string[]) => {
+      if (busy) {
+        this.cylSheetOrder = identifiers;
+      } else {
+        this.cylShowOrder(identifiers);
+      }
+    }, (identifiers: string[]) => this.cylReportOrder(identifiers));
+    if (busy) {
+      // [EN] The sheet closes, and the bar follows after it is gone. [CN] 面板关闭，消失后 TabBar 更新。
+      this.cylHideSheet();
+    }
+  }
+
+  private cylOpenSheet(): void {
+    if (this.cylSheetBusy || this.cylKeyboardShown || !this.cylFolds()) {
+      return;
+    }
+    if (!this.cylReorderable()) {
+      console.debug(`CYLTabBarController: the More sheet is a plain list: ${this.moreSheetReorderingEnabled
+        ? 'a tab has no identifier of its own, or two share one' : 'moreSheetReorderingEnabled is false'}`);
+    }
+    this.cylSheetBusy = true;
+    this.cylSheetChosen = '';
+    this.cylSheetChosenIndex = -1;
+    this.cylSheetOrder = this.cylShownIdentifiers();
+    this.cylSheetShown = true;
+  }
+
+  /** [EN] A row's title: the tab's, else the identifier the app gave. [CN] 行标题：Tab 标题，否则 App 提供的标识。 */
+  private cylRowTitle(index: number): string {
+    const item = this.tabBarItemsAttributes[index];
+    const title = cyl_textOf(item.title);
+    return title.length > 0 ? title : ((item as CYLConfiguredTabBarItem).cylIdentifierFilled ? '' : (item.identifier ?? ''));
+  }
+
+  /** [EN] What the reader says for a row without a title. [CN] 无标题行的朗读名称。 */
+  private cylRowSpokenName(index: number): string {
+    return CYLLocalizedString('Tab, %1$@ of %2$@', index + 1, this.tabBarItemsAttributes.length);
+  }
+
+  /** [EN] A row's icon; a GIF shows its first frame. [CN] 行图标；GIF 显示第一帧。 */
+  private cylRowImage(index: number): ResourceStr | PixelMap | undefined {
+    const item = this.tabBarItemsAttributes[index];
+    const path: ResourceStr | undefined = item.gifFilePath ?? item.imageURL ?? item.image;
+    if (item.gifFilePath === undefined && !cylIsGIFImagePath(path)) {
+      return path;
+    }
+    return item.gifFilePath === undefined ? this.cylGIFFrames.get(path as string)?.frames[0]
+      : this.cylGIFStills.get(this.cylGIFFile(item.gifFilePath));
+  }
+
+  private cylSheetTabs(): CYLMoreSheetTab[] {
+    return this.tabBarItemsAttributes.map((item: CYLTabBarItemAttributes, i: number) => {
+      const tab = new CYLMoreSheetTab();
+      tab.index = i;
+      tab.identifier = this.cylIdentifier(i);
+      tab.title = this.cylRowTitle(i);
+      tab.spokenName = this.cylRowSpokenName(i);
+      tab.image = this.cylRowImage(i);
+      tab.showsDot = this.badges[i]?.isShowBadge() ?? false;
+      tab.badgeText = badgeAccessibilityText(this.badges[i]);
+      tab.enabled = item.enabled !== false;
+      tab.badge = this.badges[i];
+      tab.imageKey = `${JSON.stringify(item.gifFilePath ?? item.imageURL ?? item.image)}${tab.image === undefined ? '' : '+'}`;
+      return tab;
+    });
+  }
+
+  /** [EN] Changes whenever a row of the open sheet would look different. [CN] 打开的面板中任一行外观变化时随之变化。 */
+  private cylSheetRevision(): string {
+    // [EN] Read so that a decoded first frame redraws too. [CN] 读取它使解码出首帧后也重绘。
+    const decoded = this.cylGIFRevision;
+    return `${decoded} ${this.cylSheetTabs().map((tab: CYLMoreSheetTab) => cylSheetRowState(tab.title, tab.spokenName, tab.imageKey,
+      tab.showsDot, tab.badgeText, tab.enabled)).join()}`;
+  }
+
+  private cylSheetMoved(next: string[]): void {
+    const store = this.cylOrderStore;
+    // [EN] A sheet that is closing takes no more moves: its tabs or key may be gone. [CN] 正在关闭的面板不再接受移动：Tab 或 key 可能已变化。
+    if (store === undefined || !this.cylSheetShown) {
+      return;
+    }
+    // [EN] Taken before the report: a reset made inside `didReorderTabs` stays. [CN] 上报前先记录：`didReorderTabs` 内的还原保持有效。
+    cylCommitTabOrder(store, this.tabOrderStorageKey, this.cylSheetOrder, next, this.cylAppIdentifiers(),
+      (identifiers: string[]) => {
+        this.cylSheetOrder = identifiers.slice();
+        this.cylReportOrder(identifiers);
+      });
+  }
+
+  /**
+   * [EN] The one finishing step, however the sheet closed, once it is gone: the bar takes the new order, then a chosen row is
+   *      selected as a folded tab is (no `didSelectControl`: no tab button was tapped).
+   * [CN] 无论以何种方式关闭，面板消失后只执行一次的收尾步骤：TabBar 应用新顺序，然后像选中折叠 Tab 一样选中所选行（不回调
+   *      `didSelectControl`：没有点击 Tab 按钮）。
+   */
+  private cylFinishSheet(): void {
+    if (!this.cylSheetBusy) {
+      return;
+    }
+    const order = this.cylSheetOrder;
+    const chosen = this.cylSheetChosen;
+    const chosenIndex = this.cylSheetChosenIndex;
+    this.cylSheetOrder = [];
+    this.cylSheetChosen = '';
+    this.cylSheetChosenIndex = -1;
+    this.cylSheetShown = false;
+    this.cylSheetBusy = false;
+    this.cylSheetAppeared = false;
+    if (order.length === this.tabBarItemsAttributes.length && this.cylReorderable()) {
+      this.cylShowOrder(order);
+    }
+    if (chosenIndex >= 0) {
+      this.cylSelectRow(chosenIndex, chosen);
+    }
+  }
+
+  @Builder
+  cylMoreSheetContent() {
+    // [EN] A container as the root: the sheet of 5.0.0 keeps only the first frame node, which would drop the component.
+    // [CN] 根节点为容器：5.0.0 的面板只保留第一个帧节点，否则组件会被丢弃。
+    Column() {
+      CYLMoreSheet({
+        tabsNow: (): CYLMoreSheetTab[] => this.cylSheetTabs(),
+        revision: this.cylSheetRevision(),
+        order: this.cylSheetOrder,
+        slots: cylPlusSymmetryLayout(this.tabBarItemsAttributes.length, null).visible.length,
+        locked: 1,
+        reorderable: this.cylReorderable(),
+        folded: this.cylBar().folded,
+        selected: this.selectedIndex,
+        dark: this.colorMode === 'dark',
+        tint: this.tintColor,
+        iconFilter: (color: string) => cylTintColorFilter(color),
+        onOrder: (next: string[]) => this.cylSheetMoved(next),
+        onRestore: () => this.cylSheetMoved(this.cylAppIdentifiers()),
+        onChoose: (index: number, identifier: string) => {
+          this.cylSheetChosenIndex = index;
+          this.cylSheetChosen = identifier;
+          this.cylSheetShown = false;
+        },
+        onDone: () => {
+          this.cylSheetShown = false;
+        },
+      })
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+
+
+  /** [EN] The slot that looks selected. [CN] 显示为选中的槽位。 */
+  private cylShownSelected(): number {
+    return cylShownSelection(this.selectedIndex, this.cylBar().folded);
+  }
+
+  /** [EN] "Tab, k of m" among the items the bar shows, the PlusButton not counted. [CN] 按 TabBar 显示的项目计数（不含 PlusButton）。 */
+  private cylShownPosition(slot: number, fallback: number): string {
+    const items = this.cylBar().slots.filter((index: number) => index !== CYL_PLUS_SLOT);
+    const at = items.indexOf(slot);
+    return CYLLocalizedString('Tab, %1$@ of %2$@', at >= 0 ? at + 1 : fallback + 1, items.length);
   }
 
   cylPages(): number[] {
@@ -2190,6 +2724,16 @@ export struct CYLTabBarController {
         this.cylLongPressedIndex = -2;
         return;
       }
+      // [EN] A finger that rested on the bar while the sheet opened selects nothing. [CN] 面板打开时停留在 TabBar 上的手指不选中任何项。
+      if (this.cylSheetShown) {
+        this.cylSheetShown = false;
+        return;
+      }
+      // [EN] While a card is open, a tap on the bar only closes it. [CN] 卡片打开时，点击 TabBar 只关闭卡片。
+      if (this.cylCard !== undefined) {
+        this.cylCloseCard();
+        return;
+      }
       // [EN] Liquid Glass minimized: the first tap on the ball only expands it, as the reference. [CN] 液态玻璃缩小时，点按球只展开，与参考工程相同。
       if (this.cylGlassMinimized()) {
         this.cylSetGlassCollapsed(false);
@@ -2198,6 +2742,17 @@ export struct CYLTabBarController {
       this.cylTap(index);
     })
     .onTouch((event: TouchEvent) => {
+      // [EN] A long press lifted outside the tab left its mark; a new touch starts clean. [CN] 长按后在 Tab 外抬手会残留标记；新触摸时清除。
+      this.cylFingerDown = event.type !== TouchType.Up && event.type !== TouchType.Cancel;
+      if (event.type === TouchType.Down && this.itemsForLongPress !== undefined) {
+        this.cylLongPressedIndex = -2;
+      }
+      // [EN] A mark left by a lift without a click must not swallow a later key or reader activation. [CN] 无点击的抬手留下的标记不得吞掉之后的按键或朗读激活。
+      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+        setTimeout(() => {
+          this.cylLongPressedIndex = -2;
+        }, 0);
+      }
       const animation = this.tabButtonAnimation;
       if (animation === undefined) {
         return;
@@ -2208,12 +2763,393 @@ export struct CYLTabBarController {
         animation.cyl_playDehighlightAnimationWithTabButton(this.cylButtonView(index));
       }
     })
-    .parallelGesture(LongPressGesture({ duration: this.longPressDuration }).onAction(() => {
-      this.cylLongPressedIndex = index;
+    .parallelGesture(LongPressGesture({ duration: this.longPressDuration }).onAction((event: GestureEvent) => {
+      if (this.cylCard !== undefined) {
+        return;
+      }
+      this.cylLongPressedIndex = this.cylFingerDown ? index : -2;
+      this.cylTouchLongPressed = this.cylFingerDown;
       if (this.didLongPress !== undefined) {
         this.didLongPress(index, this.cylIdentifier(index));
       }
+      this.cylOpenCard(index, this.cylIdentifier(index), event);
     }))
+  }
+
+  /** [EN] The window for the card's room, and closing the card when the app leaves the foreground. [CN] 卡片可用空间与退到后台时关闭。 */
+  private cylObserveCardSurroundings(): void {
+    const context = this.getUIContext().getHostContext();
+    if (context === undefined) {
+      return;
+    }
+    // [EN] A Navigation push or pop leaves the card's layer in place: close it. [CN] Navigation 的 push、pop 不会移除卡片图层：在此关闭。
+    const navSwitch = (): void => this.cylCloseCard();
+    this.getUIContext().getUIObserver().on('navDestinationSwitch', navSwitch);
+    this.cylNavSwitch = navSwitch;
+    const callback: ApplicationStateChangeCallback = {
+      onApplicationForeground: () => {},
+      onApplicationBackground: () => this.cylCloseCard(),
+    };
+    try {
+      context.getApplicationContext().on('applicationStateChange', callback);
+      this.cylAppStateCallback = callback;
+    } catch (e) {
+      // [EN] The card then stays until it is closed by hand. [CN] 此时卡片保持到手动关闭。
+    }
+  }
+
+  /** [EN] An avoid area's insets in vp; none without a window. [CN] 避让区域边距（vp）；无窗口时为 0。 */
+  private cylAvoidInsets(type: window.AvoidAreaType): CYLCardInsets {
+    try {
+      const area = this.cylKeyboardWindow?.getWindowAvoidArea(type);
+      const rect = this.cylKeyboardWindow?.getWindowProperties().windowRect;
+      if (area !== undefined && rect !== undefined) {
+        const edges = cylAvoidEdges(area.leftRect, area.rightRect, area.topRect, rect.width);
+        return {
+          left: this.getUIContext().px2vp(edges.left),
+          right: this.getUIContext().px2vp(edges.right),
+          top: this.getUIContext().px2vp(edges.top),
+        };
+      }
+    } catch (e) {
+      // [EN] The window is gone. [CN] 窗口已销毁。
+    }
+    return { left: 0, right: 0, top: 0 };
+  }
+
+  private cylWindowWidth(): number {
+    try {
+      const rect = this.cylKeyboardWindow?.getWindowProperties().windowRect;
+      if (rect !== undefined) {
+        return this.getUIContext().px2vp(rect.width);
+      }
+    } catch (e) {
+      // [EN] The window is gone. [CN] 窗口已销毁。
+    }
+    return this.cylPagesLeft + this.cylPagesWidth;
+  }
+
+  private cylStopObservingCardSurroundings(): void {
+    const navSwitch = this.cylNavSwitch;
+    if (navSwitch !== undefined) {
+      this.cylNavSwitch = undefined;
+      this.getUIContext().getUIObserver().off('navDestinationSwitch', navSwitch);
+    }
+    const callback = this.cylAppStateCallback;
+    if (callback === undefined) {
+      return;
+    }
+    this.cylAppStateCallback = undefined;
+    try {
+      this.getUIContext().getHostContext()?.getApplicationContext().off('applicationStateChange', callback);
+    } catch (e) {
+      // [EN] Already removed. [CN] 已移除。
+    }
+  }
+
+  /** [EN] The long press on a tab or the PlusButton (index -1), after `didLongPress`. [CN] Tab 或 PlusButton 长按，在 `didLongPress` 之后。 */
+  private cylOpenCard(index: number, identifier: string, event: GestureEvent): void {
+    if (this.cylCard !== undefined || this.itemsForLongPress === undefined) {
+      return;
+    }
+    this.cylShowCard(this.itemsForLongPress(index, identifier) ?? [], -1, false, event, index);
+  }
+
+  /** [EN] The card of "More": one row per folded tab. [CN] 「更多」的卡片：每个被折叠的 Tab 一行。 */
+  private cylOpenMoreCard(event: GestureEvent): void {
+    if (this.cylCard !== undefined) {
+      return;
+    }
+    const folded = this.cylBar().folded;
+    const names: string[] = [];
+    const items = folded.map((index: number) => {
+      const tab = this.tabBarItemsAttributes[index];
+      const identifier = this.cylIdentifier(index);
+      const row = new CYLTabCardItem(identifier, this.cylRowTitle(index));
+      row.image = this.cylRowImage(index);
+      row.showsUnreadDot = this.badges[index]?.isShowBadge() ?? false;
+      row.enabled = tab.enabled !== false;
+      // [EN] The tabs may have changed by the time the card is gone. [CN] 卡片消失时 Tab 可能已变化。
+      row.action = () => this.cylSelectRow(index, identifier);
+      names.push(this.cylRowSpokenName(index));
+      return row;
+    });
+    this.cylShowCard(items, folded.indexOf(this.selectedIndex), true, event, -2, names);
+  }
+
+  /**
+   * [EN] A folded tab chosen in the sheet or the card: the login check, then `shouldSelect`, then the selection; the current
+   *      tab's row only dismisses.
+   * [CN] 在面板或卡片中选中折叠的 Tab：先登录检查，再 `shouldSelect`，然后选中；当前 Tab 的行只关闭。
+   */
+  private cylSelectRow(chosenIndex: number, chosen: string): void {
+    const index = cylFindTab(this.cylAppIdentifiers(), chosenIndex, chosen);
+    if (index < 0 || index === this.selectedIndex || this.tabBarItemsAttributes[index].enabled === false) {
+      return;
+    }
+    const identifier = this.cylIdentifier(index);
+    const select = () => {
+      // [EN] Looked up again: a login may end after the tabs changed. [CN] 重新查找：登录可能在 Tab 变化之后才完成。
+      const at = cylFindTab(this.cylAppIdentifiers(), index, identifier);
+      if (at >= 0 && (this.shouldSelect === undefined || this.shouldSelect(at, identifier))) {
+        this.cylDoSelect(at, identifier);
+      }
+    };
+    if (!this.loggedIn && this.loginRequiredTabBarItemIdentifiers.indexOf(identifier) >= 0) {
+      this.presentLogin?.(index, identifier, (loggedIn: boolean) => {
+        if (loggedIn) {
+          this.loginStateDidChange?.(true);
+          this.cylTakeParentUpdate();
+          select();
+        }
+      });
+      return;
+    }
+    select();
+  }
+
+  private cylShowCard(items: CYLTabCardItem[], currentRow: number, onMore: boolean, event: GestureEvent, pressed: number,
+    names: string[] = []): void {
+    const area = event.target?.area;
+    // [EN] No card over a bar that is not on screen. [CN] TabBar 不在屏幕上时不打开卡片。
+    if (items.length === 0 || area === undefined || this.cylSheetShown || this.cylKeyboardShown || this.scrollHidden || this.tabBarHidden) {
+      return;
+    }
+    let titleHeight = 0;
+    try {
+      titleHeight = this.getUIContext().px2vp(Number(this.getUIContext().getMeasureUtils()
+        .measureTextSize({ textContent: 'Ag', fontSize: '22fp' }).height));
+    } catch (e) {
+      // [EN] The row keeps its least height. [CN] 行保持最小高度。
+    }
+    const rowHeight = cylCardRowHeight(titleHeight);
+    // [EN] A minimized ball is moved by a translation the event's area does not include: anchor to the row. [CN] 缩小的球由平移定位，事件区域不含平移：以行定位。
+    const minimized = this.cylGlassMinimized();
+    // [EN] This controller's own areas: an id is shared by every controller of the window, so none is looked up. [CN] 使用本控制器自己的区域：id 由窗口内所有控制器共用，因此不按 id 查找。
+    const row = this.cylRowArea;
+    const control: CYLCardRect = {
+      x: Number(area.globalPosition.x), y: Number(area.globalPosition.y), width: Number(area.width), height: Number(area.height),
+    };
+    // [EN] The PlusButton's frame includes its raised part. [CN] PlusButton 的位置包含凸起部分。
+    const raised = pressed === CYLPlusButtonPageIndex ? this.cylPlusRise(minimized) : 0;
+    const frame: CYLCardFrame | undefined = cylCardFrame(
+      cylCardSpace(this.cylWindowWidth(), this.cylAvoidInsets(window.AvoidAreaType.TYPE_SYSTEM),
+        this.cylAvoidInsets(window.AvoidAreaType.TYPE_CUTOUT)),
+      {
+        x: minimized ? row.x : control.x,
+        y: (minimized ? row.y : control.y) - raised,
+        width: minimized ? row.width : control.width,
+      }, items.length, rowHeight);
+    if (frame === undefined) {
+      return;
+    }
+    const session = new CYLTabCardSession();
+    // [EN] A copy: the app may change its own list while the card is open. [CN] 副本：卡片打开期间 App 可能修改自己的列表。
+    session.items = items.slice();
+    session.frame = frame;
+    session.rowHeight = rowHeight;
+    session.currentRow = currentRow;
+    session.onMore = onMore;
+    session.names = names;
+    session.shift = cylBarShift(row, control, minimized);
+    session.rowY = row.y;
+    session.minimized = minimized;
+    this.cylEndPress(pressed);
+    this.cylHaptic();
+    this.cylCard = session;
+  }
+
+  /** [EN] How far the PlusButton stands above the bar, or above the minimized ball. [CN] PlusButton 高出 TabBar 或缩小球的高度。 */
+  private cylPlusRise(minimized: boolean): number {
+    return cylBallOverhang(cyl_plusButtonOverhang(this.plusButton, this.tabBarHeight, this.cylGlassContentDy()), minimized,
+      this.cylPlusAlignsTitle(), CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED, this.plusButton?.imageSize ?? 54,
+      this.plusButton?.centerYOffset ?? 0, CYLLiquidGlassTokens.COLLAPSED_ICON_DY);
+  }
+
+  /** [EN] The visible bar and the part of the PlusButton above it, in window vp, following the bar while the card is open. [CN] 可见的 TabBar 与 PlusButton 凸起部分（窗口 vp），卡片打开期间随 TabBar 变化。 */
+  private cylVeilHoles(): CYLCardRect[] {
+    const glass = this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass;
+    const shownPlus = this.plusButton !== undefined && this.cylGlassSlotVisible(CYLPlusButtonPageIndex);
+    const minimized = this.cylGlassMinimized();
+    const card = this.cylCard;
+    const shift = card === undefined ? 0 : cylCardShift(card.shift, card.minimized, minimized, card.rowY, this.cylRowArea.y);
+    return cylBarHoles({
+      container: cylBarMoved(this.cylBarArea, shift),
+      row: cylBarMoved(this.cylRowArea, shift),
+      side: glass ? CYLLiquidGlassTokens.BAR_SIDE_MARGIN : 0,
+      capsuleHeight: glass ? this.cylGlassRowHeight() : 0,
+      minimized: minimized,
+      plus: this.cylPlusArea,
+      overhang: shownPlus ? this.cylPlusRise(minimized) : 0,
+    });
+  }
+
+  /** [EN] The card takes over: the pressed control looks as before. [CN] 卡片接管：被按下的控件恢复原样。 */
+  private cylEndPress(pressed: number): void {
+    this.plusPressed = false;
+    if (pressed >= 0) {
+      this.tabButtonAnimation?.cyl_playDehighlightAnimationWithTabButton(this.cylButtonView(pressed));
+    }
+    if (this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass) {
+      this.glassTouchActive = false;
+      this.glassDragging = false;
+      this.cylGlassLift(false);
+      this.cylGlassMoveLens();
+    }
+  }
+
+  /** [EN] Fades the card out over 150 ms; it keeps catching touches meanwhile. [CN] 卡片在 150 ms 内淡出，期间仍接收触摸。 */
+  cylCloseCard(): void {
+    if (this.cylCard === undefined || this.cylCardClosing) {
+      return;
+    }
+    const started = this.cylCloser.close(() => {
+      this.cylCard = undefined;
+      this.cylCardClosing = false;
+    }, CYL_CARD_IN_OWN_LAYER ? 300 : 0);
+    if (started) {
+      this.cylCardClosing = true;
+    }
+  }
+
+  /** [EN] The layer went: after a close, or because a router navigation removed it. [CN] 图层消失：关闭之后，或被路由跳转移除。 */
+  private cylCardLayerGone(): void {
+    if (!this.cylCardClosing) {
+      this.cylCard = undefined;
+    }
+    this.cylCloser.layerGone();
+  }
+
+  /** [EN] A chosen row: the card closes, and once it is gone the row acts. [CN] 选中一行：卡片关闭，消失后执行。 */
+  private cylChooseCardRow(row: number): void {
+    const item = this.cylCard?.items[row];
+    const action = item?.action;
+    if (this.cylCardClosing) {
+      return;
+    }
+    if (item !== undefined && action !== undefined) {
+      this.cylCloser.setAction(() => action(item));
+    }
+    this.cylCloseCard();
+  }
+
+  @Builder
+  cylCardLayer() {
+    if (this.cylCard !== undefined) {
+      CYLTabCardView({
+        session: this.cylCard,
+        holes: this.cylVeilHoles(),
+        dark: this.colorMode === 'dark',
+        tint: this.tintColor,
+        closing: this.cylCardClosing,
+        onClose: () => this.cylCloseCard(),
+        onChoose: (row: number) => this.cylChooseCardRow(row),
+        iconFilter: (color: string) => cylTintColorFilter(color),
+      })
+    }
+  }
+
+  /**
+   * [EN] The cover's content. A container as its root: a cover takes a frame node, which a bare `if` is not.
+   * [CN] cover 的内容。根节点为容器：cover 需要帧节点，单独的 `if` 不是。
+   */
+  @Builder
+  cylCardCover() {
+    Stack() {
+      this.cylCardLayer()
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  private cylHaptic(): void {
+    if (!this.hapticFeedbackEnabled) {
+      return;
+    }
+    const effects = ['haptic.clock.timer', 'haptic.effect.soft', 'haptic.effect.hard'];
+    try {
+      vibrator.startVibration({ type: 'preset', effectId: effects[this.hapticFeedbackStyle], count: 1 },
+        { id: 0, usage: 'touch' }).catch(() => {});
+    } catch (e) {
+      // [EN] No vibrator or no permission. [CN] 没有振动器或没有权限。
+    }
+  }
+
+  /** [EN] "More": a tap or a long press on it never selects a tab. [CN] 「更多」：点击与长按都不选中 Tab。 */
+  @Builder
+  cylMore() {
+    CYLMoreItem({
+      first: this.badges[this.cylBar().folded[0]],
+      second: this.badges[this.cylBar().folded[1]],
+      selected: this.cylMoreLooksSelected(),
+      slotPosition: this.cylShownPosition(CYL_MORE_SLOT, 0),
+      titleColor: this.cylMoreLooksSelected() ? this.tintColor : this.unselectedColor,
+      iconColor: this.cylMoreLooksSelected()
+        ? (this.selectedIconColor ?? this.tintColor) : (this.iconColor ?? this.unselectedColor),
+      iconSize: this.imageSize,
+      iconTop: Math.max(0, this.tabBarHeight - 17 - 3 - this.imageSize),
+      topPadding: this.cylGlassContentDy(),
+      slotWidth: this.glassWidth <= 0 ? 0 : (this.cylSlotWidths()[this.cylBar().slots.indexOf(CYL_MORE_SLOT)] ?? 0),
+      translateX: Number(this.cylGlassSlotTranslate(CYL_MORE_SLOT).x),
+      translateY: Number(this.cylGlassSlotTranslate(CYL_MORE_SLOT).y),
+      shown: this.cylGlassSlotVisible(CYL_MORE_SLOT),
+      titleShown: !this.cylGlassMinimized(),
+      titleOffsetX: this.titlePositionAdjustment.horizontal,
+      titleOffsetY: this.titlePositionAdjustment.vertical,
+      onTap: () => this.cylMoreTapped(),
+      longPressDuration: this.longPressDuration,
+      onLongPress: (event: GestureEvent) => this.cylMoreLongPress(event),
+      onTouchDown: () => {
+        this.cylFingerDown = true;
+        this.cylMoreLongPressed = false;
+      },
+      onTouchEnd: () => {
+        this.cylFingerDown = false;
+        setTimeout(() => {
+          this.cylMoreLongPressed = false;
+        }, 0);
+      },
+    })
+  }
+
+  /** [EN] "More" also looks selected while its card is open. [CN] 「更多」的卡片打开时它也显示为选中。 */
+  private cylMoreLooksSelected(): boolean {
+    return this.cylShownSelected() === CYL_MORE_SLOT || (this.cylCard?.onMore ?? false);
+  }
+
+  private cylMoreLongPress(event: GestureEvent): void {
+    if (this.cylCard !== undefined) {
+      return;
+    }
+    this.cylMoreLongPressed = this.cylFingerDown;
+    this.cylTouchLongPressed = this.cylFingerDown;
+    // [EN] As the Mini Program reports "More": index -1, no identifier. [CN] 与小程序上报「更多」相同：index -1，无标识。
+    if (this.didLongPress !== undefined) {
+      this.didLongPress(CYLPlusButtonPageIndex, '');
+    }
+    this.cylOpenMoreCard(event);
+  }
+
+  private cylMoreTapped(): void {
+    if (this.cylMoreLongPressed) {
+      this.cylMoreLongPressed = false;
+      return;
+    }
+    // [EN] A tap that reaches the bar under the sheet only closes it. [CN] 面板下到达 TabBar 的点击只关闭面板。
+    if (this.cylSheetShown) {
+      this.cylSheetShown = false;
+      return;
+    }
+    if (this.cylCard !== undefined) {
+      this.cylCloseCard();
+      return;
+    }
+    // [EN] Liquid Glass minimized: the first tap only expands the ball. [CN] 液态玻璃缩小时，第一次点击只展开。
+    if (this.cylGlassMinimized()) {
+      this.cylSetGlassCollapsed(false);
+      return;
+    }
+    this.cylOpenSheet();
   }
 
   /**
@@ -2273,6 +3209,7 @@ export struct CYLTabBarController {
         Stack() {
           if (this.plusButton?.backgroundImage !== undefined) {
             Image(this.plusButton.backgroundImage)
+              .draggable(false)
               .width(this.plusButton?.imageSize ?? 54)
               .height(this.plusButton?.imageSize ?? 54)
               .objectFit(ImageFit.Contain)
@@ -2280,6 +3217,7 @@ export struct CYLTabBarController {
           // [EN] Item 31: no image yet keeps the layout (the slot stays). [CN] 第 31 项：尚无图片时布局不变。
           Image(this.plusPressed || this.selectedIndex === CYLPlusButtonPageIndex
             ? (this.plusButton?.selectedImage ?? this.plusButton?.image) : this.plusButton?.image)
+            .draggable(false)
             .width(this.plusButton?.imageSize ?? 54)
             .height(this.plusButton?.imageSize ?? 54)
             .objectFit(ImageFit.Contain)
@@ -2339,19 +3277,48 @@ export struct CYLTabBarController {
     .responseRegion(this.cylPlusResponseRegion())
     .overlay(this.plusButton?.showsTouchableArea ? this.cylTouchableArea : undefined)
     .id('cyl-plus-button')
+    .onAreaChange((_old: Area, area: Area) => {
+      this.cylPlusArea = { x: Number(area.globalPosition.x), y: Number(area.globalPosition.y), width: Number(area.width), height: Number(area.height) };
+    })
     .onTouch((event: TouchEvent) => {
       if (event.type === TouchType.Down) {
+        this.cylFingerDown = true;
         this.plusPressed = true;
+        this.cylPlusLongPressed = false;
       } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+        this.cylFingerDown = false;
         this.plusPressed = false;
+        setTimeout(() => {
+          this.cylPlusLongPressed = false;
+        }, 0);
       }
     })
-    .gesture(LongPressGesture({ duration: this.longPressDuration }).onAction(() => {
+    // [EN] Parallel, as on a tab: an image under the finger would otherwise take the long press for a drag. [CN] 与 Tab 相同用并行手势：否则手指下的图片会把长按当作拖拽。
+    .parallelGesture(LongPressGesture({ duration: this.longPressDuration }).onAction((event: GestureEvent) => {
+      if (this.cylCard !== undefined) {
+        return;
+      }
+      this.cylTouchLongPressed = this.cylFingerDown;
       if (this.didLongPress !== undefined) {
         this.didLongPress(CYLPlusButtonPageIndex, this.cylIdentifier(CYLPlusButtonPageIndex));
       }
+      // [EN] With a card supplier the click that follows the lift is not one. [CN] 设置了卡片行时，长按后的点击不算点击。
+      this.cylPlusLongPressed = this.cylFingerDown && this.itemsForLongPress !== undefined;
+      this.cylOpenCard(CYLPlusButtonPageIndex, this.cylIdentifier(CYLPlusButtonPageIndex), event);
     }))
     .onClick(() => {
+      if (this.cylPlusLongPressed) {
+        this.cylPlusLongPressed = false;
+        return;
+      }
+      if (this.cylSheetShown) {
+        this.cylSheetShown = false;
+        return;
+      }
+      if (this.cylCard !== undefined) {
+        this.cylCloseCard();
+        return;
+      }
       this.cylTapFeedback(CYLPlusButtonPageIndex);
       if (this.plusButton?.selectable) {
         this.cylSelect(CYLPlusButtonPageIndex);
@@ -2360,6 +3327,14 @@ export struct CYLTabBarController {
         this.plusButtonAction();
       }
     })
+  }
+
+  @Builder
+  cylCardCatcher() {
+    Column()
+      .width('100%')
+      .height('100%')
+      .onClick(() => this.cylCloseCard())
   }
 
   /**
@@ -2436,15 +3411,42 @@ export struct CYLTabBarController {
             .height('100%')
             .translate({ x: this.selectedIndex === index ? `${this.slideOffset}%` : 0 })
             .visibility(this.selectedIndex === index ? Visibility.Visible : Visibility.Hidden)
+            .accessibilityLevel(this.cylCard !== undefined ? 'no-hide-descendants' : 'auto')
+            .focusable(CYL_CARD_IN_OWN_LAYER || this.cylCard === undefined)
           }
         }, (index: number) => `page-${index}`)
+        if (!CYL_CARD_IN_OWN_LAYER) {
+          this.cylCardLayer()
+        }
       }
+      // [EN] The layer covers the bar too; Back and Escape close the card, not the page. [CN] 图层也覆盖 TabBar；返回键与 Escape 关闭卡片而非页面。
+      .bindContentCover(CYL_CARD_IN_OWN_LAYER && this.cylCard !== undefined, this.cylCardCover(), {
+        modalTransition: ModalTransition.NONE,
+        backgroundColor: Color.Transparent,
+        onDisappear: () => this.cylCardLayerGone(),
+        onWillDismiss: (_action: DismissContentCoverAction) => this.cylCloseCard(),
+      })
       .layoutWeight(1)
       .width('100%')
+      // [EN] The card's place; a rotation or a resize closes it. [CN] 卡片定位；旋转或尺寸变化时关闭。
+      .onAreaChange((_old: Area, area: Area) => {
+        if (this.cylPagesWidth !== Number(area.width) || this.cylPagesHeight !== Number(area.height)) {
+          this.cylCloseCard();
+        }
+        this.cylPagesWidth = Number(area.width);
+        this.cylPagesHeight = Number(area.height);
+        this.cylPagesLeft = Number(area.globalPosition.x);
+        this.cylPagesTop = Number(area.globalPosition.y);
+      })
       .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: 40 })
         .onActionEnd((event: GestureEvent) => {
-          if (this.swipeToSwitchTabEnabled && Math.abs(event.offsetX) > 60) {
-            this.cylSelectNeighbor(event.offsetX < 0 ? 1 : -1);
+          if (this.cylCard === undefined && !this.cylSheetShown && this.swipeToSwitchTabEnabled && Math.abs(event.offsetX) > 60) {
+            // [EN] As iOS: the swipe skips a disabled tab; calls from code do not. [CN] 与 iOS 相同：滑动跳过不可用的 Tab；代码调用不跳过。
+            const next = cylSwipeTarget(this.cylOrderNow(), this.selectedIndex, event.offsetX < 0 ? 1 : -1,
+              (index: number): boolean => this.tabBarItemsAttributes[index]?.enabled !== false);
+            if (next >= 0) {
+              this.cylSelect(next);
+            }
           }
         }), GestureMask.Normal)
 
@@ -2478,6 +3480,8 @@ export struct CYLTabBarController {
           ForEach(this.cylSlots(), (slot: CYLSlot) => {
             if (slot.tabIndex >= 0) {
               this.cylTab(slot.tabIndex)
+            } else if (slot.tabIndex === CYL_MORE_SLOT) {
+              this.cylMore()
             } else {
               this.cylPlus()
             }
@@ -2508,6 +3512,7 @@ export struct CYLTabBarController {
             return;
           }
           if (event.type === TouchType.Down) {
+            this.cylTouchLongPressed = false;
             this.glassTouchActive = true;
             this.cylGlassLift(true);
           } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
@@ -2533,9 +3538,12 @@ export struct CYLTabBarController {
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
           ? new CYLLiquidGlassCapsuleModifier(this.barTintColor, this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
           : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
-        .padding({ left: this.itemEdgeInsets.left, right: this.itemEdgeInsets.right })
+        .padding({ left: this.cylEdgeInsets().left, right: this.cylEdgeInsets().right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .id('cyl-tab-bar')
+        .onAreaChange((_old: Area, area: Area) => {
+          this.cylRowArea = { x: Number(area.globalPosition.x), y: Number(area.globalPosition.y), width: Number(area.width), height: Number(area.height) };
+        })
         }
         // [EN] Issue list #63, #64: the row holds the tabs, the plus button, the capsule and the minimized ball of every style.
         // [CN] 问题清单 #63、#64：各样式的 Tab、加号按钮、胶囊与缩小后的球都在此 Row 内。
@@ -2564,9 +3572,14 @@ export struct CYLTabBarController {
         .transition(TransitionEffect.move(TransitionEdge.BOTTOM)
           .animation({ duration: this.tabBarHiddenAnimated ? 250 : 0 }))
         .id('cyl-tab-bar-container')
+        // [EN] While a card is open the bar takes no action: a tap on it closes the card. [CN] 卡片打开时点击 TabBar 只关闭卡片。
+        .overlay(!CYL_CARD_IN_OWN_LAYER && this.cylCard !== undefined ? this.cylCardCatcher : undefined)
+        .focusable(CYL_CARD_IN_OWN_LAYER || this.cylCard === undefined)
+        .accessibilityLevel(this.cylCard !== undefined ? 'no-hide-descendants' : 'auto')
         // [EN] UNVERIFIED: a negative top margin lays the bar over the pages, which then take the whole height. [CN] 未验证：负的上外边距使 TabBar 覆盖页面，页面占满全高。
         .margin({ top: this.cylPagesUnderTabBar() && !this.keyboardCoversTabBar ? -this.cylBarHeight : 0 })
         .onAreaChange((_old: Area, area: Area) => {
+          this.cylBarArea = { x: Number(area.globalPosition.x), y: Number(area.globalPosition.y), width: Number(area.width), height: Number(area.height) };
           this.cylBarHeight = Number(area.height);
           this.cylReportBottomOverlayInset();
         })
@@ -2579,6 +3592,19 @@ export struct CYLTabBarController {
         this.titleWidths.clear();
       }
       this.glassWidth = Number(area.width);
+    })
+    .bindSheet($$this.cylSheetShown, this.cylMoreSheetContent(), {
+      detents: [SheetSize.MEDIUM, SheetSize.LARGE],
+      // [EN] A bottom sheet on wide windows too, and a tap outside it only closes it. [CN] 宽窗口上同样是底部面板，点击外部只关闭它。
+      preferType: SheetType.BOTTOM,
+      enableOutsideInteractive: false,
+      backgroundColor: this.colorMode === 'dark' ? '#1C1C1E' : '#FFFFFF',
+      dragBar: true,
+      showClose: false,
+      onWillAppear: () => {
+        this.cylSheetAppeared = true;
+      },
+      onDisappear: () => this.cylFinishSheet(),
     })
   }
 }

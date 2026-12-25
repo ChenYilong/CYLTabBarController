@@ -2,10 +2,10 @@
  * [EN] The tab order rules of docs/More-Sheet.md ("Order model") as pure functions over tab identifiers, without ArkUI; the
  *      cases are in docs/More-Sheet-Cases.json. `slots` is the number of tabs with a bar slot, `locked` the number of first
  *      tabs that do not move. Positions are row positions of `cylMoreSheetRows`, the divider counted. The PlusButton is
- *      never in a list. No function changes a list it is given. The library's UI does not use this file yet.
+ *      never in a list. No function changes a list it is given.
  * [CN] docs/More-Sheet.md「Order model」的 Tab 顺序规则：只处理 Tab 标识的纯函数，不依赖 ArkUI；用例见 docs/More-Sheet-Cases.json。
  *      `slots` 是占有栏位的 Tab 数，`locked` 是固定不动的前若干个 Tab。位置是 `cylMoreSheetRows` 中的行位置，分隔行计入。
- *      列表中不含 PlusButton。任何函数都不修改传入的列表。库的界面尚未使用本文件。
+ *      列表中不含 PlusButton。任何函数都不修改传入的列表。
  */
 
 /** [EN] The bar of a symmetric layout: tabs with a slot, whether there is "More", tabs in it. [CN] 对称布局的栏：占栏位的 Tab 数、是否有「更多」、折叠的 Tab 数。 */
@@ -33,9 +33,9 @@ function cylClamp(value: number, low: number, high: number): number {
 
 /**
  * [EN] Rules 0 to 3 of docs/PlusButton-Symmetry.md for `count` tabs when `capacity` items fit beside the PlusButton (null:
- *      no limit, the HarmonyOS bar today). The symmetric layout is not built on HarmonyOS; this is its count only.
+ *      no limit, the HarmonyOS bar today). Only the count; the layout is CYLPlusSymmetry.ts.
  * [CN] docs/PlusButton-Symmetry.md 的规则 0 至 3：`count` 个 Tab、PlusButton 之外可显示 `capacity` 项（null 表示无限制，即目前的
- *      鸿蒙栏）。鸿蒙尚未实现对称布局，这里只计算数量。
+ *      鸿蒙栏）。这里只计算数量；布局见 CYLPlusSymmetry.ts。
  */
 export function cylMoreSheetSlotsFor(count: number, capacity: number | null): CYLMoreSheetSlots {
   const n = Math.max(count, 0);
@@ -167,10 +167,10 @@ export function cylMoreSheetIsFolded(order: string[], identifier: string, slots:
   return index >= 0 && index >= cylClamp(slots, 0, order.length);
 }
 
-// [EN] Reference only, so that the shared cases run whole: the sheet reorders with the List's own drag, which needs neither
-//      `cylMoreSheetMoveStep` nor `cylMoreSheetTarget`, and "More" keeps a dot, as on iOS, not `cylMoreSheetBadge`.
-// [CN] 以下仅作参考，使共享用例完整运行：面板使用 List 自带的拖动排序，不需要 `cylMoreSheetMoveStep` 和 `cylMoreSheetTarget`；
-//      「更多」与 iOS 一样只显示圆点，不使用 `cylMoreSheetBadge`。
+// [EN] The sheet drags with the List's own drag and steps with `cylMoreSheetMoveStep` for the screen reader; "More" keeps a dot,
+//      as on iOS, so `cylMoreSheetTarget` and `cylMoreSheetBadge` are here for the shared cases only.
+// [CN] 面板使用 List 自带的拖动排序，屏幕朗读时用 `cylMoreSheetMoveStep` 逐步移动；「更多」与 iOS 一样只显示圆点，因此
+//      `cylMoreSheetTarget` 与 `cylMoreSheetBadge` 仅供共享用例使用。
 
 /** [EN] One place earlier (-1) or later (1), across the divider too. [CN] 前移（-1）或后移（1）一位，可越过分隔行。 */
 export function cylMoreSheetMoveStep(order: string[], index: number, delta: number, locked: number): string[] | null {
@@ -222,4 +222,10 @@ export function cylMoreSheetBadge(order: string[], slots: number, badges: Record
     }
   }
   return dot ? { kind: 'dot' } : (sum > 0 ? { kind: 'number', value: sum } : { kind: 'none' });
+}
+
+/** [EN] What a sheet row shows of its tab; a change of any of it draws the row again. [CN] 面板行显示的 Tab 内容；任一变化都会重绘该行。 */
+export function cylSheetRowState(title: string, spokenName: string, image: string, dot: boolean, badge: string,
+  enabled: boolean): string {
+  return JSON.stringify([title, spokenName, image, dot, badge, enabled]);
 }
