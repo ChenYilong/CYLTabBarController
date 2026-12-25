@@ -1719,12 +1719,20 @@ export struct CYLTabBarController {
     try {
       const bytes = await cylReadImageBytes(getContext(this), path);
       const source = image.createImageSource(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      let still: image.PixelMap | undefined = undefined;
       try {
-        this.cylGIFStills.set(path, await source.createPixelMap());
-      } finally {
-        // [EN] Also when the still cannot be decoded (a corrupt file). [CN] 无法解码静态图时（文件损坏）同样释放。
-        await source.release();
+        try {
+          still = await source.createPixelMap();
+        } finally {
+          // [EN] Also when the still cannot be decoded (a corrupt file). [CN] 无法解码静态图时（文件损坏）同样释放。
+          await source.release();
+        }
+      } catch (error) {
+        // [EN] A still that was decoded before the failure is not kept. [CN] 失败前已解码的静态图不保留。
+        still?.release();
+        throw error as Error;
       }
+      this.cylGIFStills.set(path, still);
       this.cylGIFRevision++;
     } catch (error) {
       this.cylGIFFailed.add(path);
@@ -2900,7 +2908,9 @@ export struct CYLTabBarController {
     const select = () => {
       // [EN] Looked up again: a login may end after the tabs changed. [CN] 重新查找：登录可能在 Tab 变化之后才完成。
       const at = cylFindTab(this.cylAppIdentifiers(), index, identifier);
-      if (at >= 0 && (this.shouldSelect === undefined || this.shouldSelect(at, identifier))) {
+      // [EN] Also disabled meanwhile: a disabled tab takes no choice. [CN] 期间被禁用的 Tab 也不可选中。
+      if (at >= 0 && this.tabBarItemsAttributes[at].enabled !== false &&
+        (this.shouldSelect === undefined || this.shouldSelect(at, identifier))) {
         this.cylDoSelect(at, identifier);
       }
     };
