@@ -484,6 +484,29 @@ class CYLTabBarHostViewTest {
         assertTrue(controller.cyl_swipeToSwitchTabEnabled)
     }
 
+    /**
+     * [EN] The bar of a host has no pages, so the key of the page swipe moves nothing. [CN] 宿主的 TabBar 没有页面，因此页面滑动的配置键不移动任何内容。
+     */
+    @Test
+    fun theSwipeKeySwitchesNothingInAHost() = withActivity { activity ->
+        val host = hostView(activity)
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("A", "B"),
+            CYLConstants.CYLTabBarControllerSwipeToSwitchTab to true,
+        )
+        val controller = waitForController(host)
+        val view = controller.pagesContainer
+        val start = android.os.SystemClock.uptimeMillis()
+        fun event(at: Long, action: Int, part: Float) =
+            view.dispatchTouchEvent(android.view.MotionEvent.obtain(start, start + at, action, view.width * part, view.height / 2f, 0))
+        assertTrue(view.width > 0 && view.height > 0)
+        event(0, android.view.MotionEvent.ACTION_DOWN, 0.9f)
+        for (step in 1..8) event(step * 60L, android.view.MotionEvent.ACTION_MOVE, 0.9f - 0.1f * step)
+        event(540, android.view.MotionEvent.ACTION_UP, 0.1f)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
+        assertEquals(0, controller.selectedIndex)
+    }
+
     @Test
     fun hostReportsThePlusPageAsMinusOne() = withActivity { activity ->
         val host = hostView(activity)

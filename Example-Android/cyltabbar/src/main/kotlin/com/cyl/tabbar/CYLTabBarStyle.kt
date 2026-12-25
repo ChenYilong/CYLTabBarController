@@ -74,6 +74,11 @@ internal interface CYLTabBarStyleRenderer {
      * [EN] The selected tab changed. [CN] 选中的 Tab 已改变。
      */
     fun onSelectionChanged(tabBar: CYLTabBar, animated: Boolean) { /* [EN] Optional: only styles that follow the selection (the glass bubble). [CN] 可选：只有跟随选中的样式需要（玻璃气泡）。 */ }
+    /**
+     * [EN] The part of the bar in which a scrolling row shows, starting from the whole bar, and the radius of its ends. [CN] 滚动整行的可见区域（初始为整个 TabBar）及两端圆角半径。
+     */
+    fun visibleRow(tabBar: CYLTabBar, out: RectF) { /* [EN] Optional: the whole width. [CN] 可选：整个宽度。 */ }
+    fun rowRadius(tabBar: CYLTabBar): Float = 0f
     fun onInterceptTouchEvent(tabBar: CYLTabBar, event: MotionEvent): Boolean = false
     fun onTouchEvent(tabBar: CYLTabBar, event: MotionEvent): Boolean = false
     /**
@@ -99,6 +104,8 @@ internal interface CYLTabBarStyleRenderer {
  *      以及该间距（像素）；铺满宽度时（未居中或放不下）为 null。经典与扁平样式共用，与 iOS 上 `UITabBar` 和 `CYLFlatDesignTabBar` 一致。
  */
 internal fun CYLTabBar.centeredItemsFrame(width: Int, itemsHeight: Int, out: Rect): Int? {
+    // [EN] A scrolling row takes the whole bar (W3). [CN] 滚动模式下整行使用整个 TabBar（W3）。
+    if (cyl_scrollMode != CYLTabBarScrollMode.Fixed) return null
     val appearance = cyl_effectiveAppearance() ?: return null
     val count = cyl_slotCount()
     if (!appearance.stackedItemPositioningCentered || count == 0) return null
@@ -306,6 +313,11 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
         out.set(side + padding, top + padding, width - side - padding, bottom - padding)
     }
 
+    override fun visibleRow(tabBar: CYLTabBar, out: RectF) { if (!panel.isEmpty) out.set(panel) }
+    override fun rowRadius(tabBar: CYLTabBar): Float = panel.height() / 2f
+
+    private val slotRect = FloatArray(2)
+
     override fun onAttach(tabBar: CYLTabBar) {
         host = tabBar
         tabBar.background = null
@@ -409,19 +421,29 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
         canvas.drawRoundRect(shape, radius, radius, paint)
 
         // [EN] The bubble behind the selected tab. [CN] 选中 Tab 后面的气泡。
-        val width = slotWidth(tabBar)
+        // [EN] M4: with slots of their own widths the bubble takes the place and width of its slot. [CN] M4：slot 宽度各异时气泡取所在 slot 的位置与宽度。
+        val real = tabBar.cyl_slotFrame(position.value, slotRect)
+        val width = if (real) slotRect[1] else slotWidth(tabBar)
         if (width <= 0f || tabBar.cyl_selectedSlot() < 0) return
         val frame = tabBar.cyl_itemsFrame
         val bubbleHeight = BUBBLE_HEIGHT * density
         // [EN] Counted from the right in a right-to-left layout, where the first tab is on the right. [CN] 从右到左布局中从右侧计算，第一个 Tab 在最右侧。
         val slotCenter = (position.value + 0.5f) * width
-        val centerX = (if (tabBar.cyl_isRightToLeftLayout) frame.right - slotCenter else frame.left + slotCenter) + offset
+        val centerX = (if (real) slotRect[0] else if (tabBar.cyl_isRightToLeftLayout) frame.right - slotCenter else frame.left + slotCenter) + offset
         val centerY = panel.centerY()
         val velocity = position.velocity / 10f
         val sx = scaleX.value / (1f - (velocity * 0.75f).coerceIn(-0.2f, 0.2f))
         val sy = scaleY.value * (1f - (velocity * 0.25f).coerceIn(-0.2f, 0.2f))
         bubble.set(centerX - width / 2f * sx, centerY - bubbleHeight / 2f * sy, centerX + width / 2f * sx, centerY + bubbleHeight / 2f * sy)
         val bubbleRadius = bubble.height() / 2f
+        // [EN] M3: a bubble that scrolls with its tab is cut by the capsule. [CN] M3：随 Tab 滚动的气泡由胶囊裁切。
+        val scrolls = tabBar.cyl_rowScrolls
+        if (scrolls) {
+            canvas.save()
+            shadowPath.rewind()
+            shadowPath.addRoundRect(shape, radius, radius, android.graphics.Path.Direction.CW)
+            canvas.clipPath(shadowPath)
+        }
         if (press > 0.01f && pages != null) {
             // [EN] The pressed bubble magnifies the dock, not the bare page: the dock's own surface (its blur and vibrancy, then its
             //      tint) through the bubble's lens and dispersion, so it never shows the page's color where the dock does not.
@@ -434,6 +456,7 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
         paint.color = if (dark) Color.WHITE else Color.BLACK
         paint.alpha = ((0.1f * (1f - press) + 0.03f * press) * 255).toInt()
         canvas.drawRoundRect(bubble, bubbleRadius, bubbleRadius, paint)
+        if (scrolls) canvas.restore()
     }
 
     private val shadowPath = android.graphics.Path()
@@ -497,7 +520,8 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
                 val width = slotWidth(tabBar).takeIf { it > 0f } ?: return true
                 val rtl = tabBar.cyl_isRightToLeftLayout
                 val last = (tabBar.cyl_slotCount() - 1).toFloat()
-                position.target = (position.target + dx / width * (if (rtl) -1f else 1f)).coerceIn(0f, last)
+                position.target = if (tabBar.cyl_slotFrame(position.target, slotRect)) tabBar.cyl_slotPositionAt(slotRect[0] + dx)
+                                  else (position.target + dx / width * (if (rtl) -1f else 1f)).coerceIn(0f, last)
                 position.snap(position.target)
                 panelDrag.snap(panelDrag.value + dx)
                 panelDrag.target = panelDrag.value

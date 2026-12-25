@@ -82,6 +82,10 @@ tasks.withType<Test> {
     // 共享的「更多」面板用例表（docs/More-Sheet.md），顺序模型的单元测试读取它。
     systemProperty("cyl.moreSheetCases", rootProject.file("../docs/More-Sheet-Cases.json").absolutePath)
     inputs.file(rootProject.file("../docs/More-Sheet-Cases.json")).withPropertyName("moreSheetCases")
+    // The shared case table of the scrollable mode and of the swipe (docs/Tab-Bar-Scroll.md).
+    // 滚动模式与滑动的共享用例表（docs/Tab-Bar-Scroll.md）。
+    systemProperty("cyl.tabBarScrollCases", rootProject.file("../docs/Tab-Bar-Scroll-Cases.json").absolutePath)
+    inputs.file(rootProject.file("../docs/Tab-Bar-Scroll-Cases.json")).withPropertyName("tabBarScrollCases")
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("robolectric.dependency.repo.id", "central-mirror")
 }

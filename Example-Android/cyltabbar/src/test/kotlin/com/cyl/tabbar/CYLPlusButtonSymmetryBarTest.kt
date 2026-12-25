@@ -60,7 +60,7 @@ class CYLPlusButtonSymmetryBarTest {
             withActivity { activity ->
                 val built = support.build(activity, n, plusPage, style.unlimited, symmetric = symmetric, requested = requested, scroll = style.scroll)
                 try {
-                    assertRow(built, row, n, where)
+                    if (style.scroll) assertScrollRow(built, n, requested, where) else assertRow(built, row, n, where)
                     checked++
                 } finally {
                     built.close()
@@ -98,12 +98,22 @@ class CYLPlusButtonSymmetryBarTest {
             withActivity { activity ->
                 val built = support.build(activity, n, plusPage, style.unlimited, symmetric = true, style = type, scroll = style.scroll)
                 try {
-                    assertRow(built, row, n, where)
+                    if (style.scroll) assertScrollRow(built, n, CYLPlusButton.INDEX_NOT_SET, where) else assertRow(built, row, n, where)
                 } finally {
                     built.close()
                 }
             }
         }
+    }
+
+    // [EN] A scroll mode does not use the symmetric layout (docs/Tab-Bar-Scroll.md, F1): every tab, no "More", the plus button at its own index.
+    // [CN] 滚动模式不使用对称布局（docs/Tab-Bar-Scroll.md 的 F1）：显示全部 Tab，没有「更多」，PlusButton 位于自身下标。
+    private fun assertScrollRow(built: CYLPlusSymmetrySupport.Built, n: Int, requested: Int, where: String) {
+        val bar = built.bar
+        assertEquals("visible tabs, $where", n, bar.cyl_visibleTabCount)
+        assertNull("no More, $where", bar.cyl_moreButton)
+        assertEquals("plus index, $where", if (requested in 0..n) requested else n / 2, bar.plusButtonIndex())
+        assertEquals("every tab beside the plus button, $where", n, bar.cyl_visibleControls().size)
     }
 
     private fun assertRow(built: CYLPlusSymmetrySupport.Built, row: CYLPlusSymmetrySupport.Expected, n: Int, where: String) {

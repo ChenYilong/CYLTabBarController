@@ -18,9 +18,9 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w360dp-h800dp-mdpi")
 class CYLAppSelectionUnderTheSheetTest {
 
-    private fun withOpenSheet(block: (CYLTabBarController) -> Unit) = withActivity { activity: FragmentActivity ->
+    private fun withOpenSheet(plusPage: Boolean = false, block: (CYLTabBarController) -> Unit) = withActivity { activity: FragmentActivity ->
         activity.getSharedPreferences("cyl_tab_order", Context.MODE_PRIVATE).edit().clear().commit()
-        val built = CYLPlusSymmetrySupport.build(activity, 8, plusPage = false, unlimited = false, symmetric = true)
+        val built = CYLPlusSymmetrySupport.build(activity, 8, plusPage = plusPage, unlimited = false, symmetric = true)
         try {
             idle()
             val decor = activity.window.decorView
@@ -51,6 +51,18 @@ class CYLAppSelectionUnderTheSheetTest {
         assertTrue(controller.cyl_switchToAdjacentTabWithStep(1, false))
         idle()
         assertEquals("tab1", controller.cyl_selectedTabBarItemIdentifier)
+        assertTrue("the sheet stays open", controller.cyl_moreSheet.isShowing)
+    }
+
+    @Test
+    fun aStepOntoThePlusPageLeavesTheSheetOpen() = withOpenSheet(plusPage = true) { controller ->
+        val order = controller.tabBar.cyl_swipeOrder(controller.viewControllers.size)
+        controller.selectedIndex = order[order.indexOf(CYLTabBarScrollLayout.PLUS_STOP) - 1]
+        idle()
+        assertTrue(controller.cyl_moreSheet.isShowing)
+        assertTrue(controller.cyl_switchToAdjacentTabWithStep(1, false))
+        idle()
+        assertTrue(controller.tabBar.plusButtonActive)
         assertTrue("the sheet stays open", controller.cyl_moreSheet.isShowing)
     }
 }
