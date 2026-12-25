@@ -58,7 +58,7 @@ final class PlusSymmetryDemoViewController: UITableViewController {
         hidesBottomBarWhenPushed = true
     }
 
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("PlusSymmetryDemoViewController is created in code only")
     }
 
@@ -82,11 +82,11 @@ final class PlusSymmetryDemoViewController: UITableViewController {
         countCell.detailTextLabel?.text = "\(tabCount)"
     }
 
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    override func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
         6
     }
 
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    override func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if indexPath.row == 0 {
             countCell.accessoryView = countStepper
             countCell.selectionStyle = .none
