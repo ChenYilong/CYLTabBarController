@@ -117,7 +117,7 @@ struct RemoteConfigSkinDemo {
   @State styleType: CYLTabBarStyleType = CYLTabBarStyleType.LiquidGlass;
   /** [EN] Bumped to rebuild the tag lists' sections (switch titles, the server line). [CN] 递增以重建 TagList 的分组（开关标题、服务器行）。 */
   @State revision: number = 0;
-  @StorageProp('cyl_colorMode') @Watch('cylOnColorModeChange') colorMode: string = 'light';
+  @StorageProp('cyl_colorMode') @Watch('cylOnColorModeChange') colorMode: string = '';
   private store?: CYLSkinStore;
   private activeOverlay: CYLSkinOverlay = cylEmptyOverlay();
   private lastFetch: number = 0;
@@ -390,7 +390,7 @@ struct RemoteConfigSkinDemo {
           }, (revision: number) => `${identifier}-${revision}`)
         }
         .alignItems(HorizontalAlign.Start)
-        .padding({ left: 20, right: 20, top: 24, bottom: 120 })
+        .padding({ left: 20, right: 20, top: 24, bottom: 24 })
       }
       .width('100%')
       .height('100%')

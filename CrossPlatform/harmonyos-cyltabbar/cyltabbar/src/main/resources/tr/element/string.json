@@ -393,6 +393,10 @@
       "value": "Liquid Glass item"
     },
     {
+      "name": "cyl_l10n_e317ef6507fa",
+      "value": "Liquid Glass long page"
+    },
+    {
       "name": "cyl_l10n_c3c1379e0a46",
       "value": "Liquid Glass: itemContentHorizontalInset ayarlanmadı"
     },
@@ -751,6 +755,10 @@
     {
       "name": "cyl_l10n_dbd4f5e49888",
       "value": "Ölçekleme ×3"
+    },
+    {
+      "name": "cyl_l10n_ebe510425f05",
+      "value": "Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar"
     },
     {
       "name": "cyl_l10n_13348442cc6a",

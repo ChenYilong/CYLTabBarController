@@ -393,6 +393,10 @@
       "value": "液态玻璃条目"
     },
     {
+      "name": "cyl_l10n_e317ef6507fa",
+      "value": "液态玻璃长页面"
+    },
+    {
       "name": "cyl_l10n_c3c1379e0a46",
       "value": "液态玻璃：itemContentHorizontalInset 未设置"
     },
@@ -751,6 +755,10 @@
     {
       "name": "cyl_l10n_dbd4f5e49888",
       "value": "缩放 ×3"
+    },
+    {
+      "name": "cyl_l10n_ebe510425f05",
+      "value": "高于屏幕的 Scroll、List、Grid 与 WaterFlow 页面：最后一行止于 TabBar 之上"
     },
     {
       "name": "cyl_l10n_13348442cc6a",

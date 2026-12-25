@@ -34,6 +34,8 @@ export interface DemoGalleryScene {
   customAction?: string;
   insets?: number;
   lottie?: boolean;
+  /** [EN] Per-tab icon rendering modes (#787): Home and Video template, Photo original, Message automatic. [CN] 每个 Tab 的图标渲染方式（#787）：Home、Video 为 template，Photo 为 original，Message 为 automatic。 */
+  iconRendering?: boolean;
   /** [EN] The middle tab pulses every 3 s until it is selected. [CN] 中间 Tab 每 3 秒跳动一次，直到被选中。 */
   suggest?: boolean;
   /** [EN] The fifth tab opens a menu of the other pages (issue #472). [CN] 第五个 Tab 打开其余页面的菜单。 */
@@ -102,7 +104,7 @@ export const DEMO_GALLERY: DemoGallerySection[] = [
     { id: 'accessibility', title: 'Accessibility identifiers', subtitle: 'Each tab has an id cyl-tab-<identifier> and a screen reader label', tabs: 5 },
     { id: 'centered-plus', title: 'Centered tabs around a plus button', subtitle: 'cyl_itemEdgeInsets packs the tabs around the plus button', tabs: 4, plus: true, insets: 30 },
     { id: 'insets', title: 'Edge insets', subtitle: 'cyl_itemEdgeInsets 16 vp at each end', tabs: 4, insets: 16 },
-    { id: 'icon-rendering', title: 'Icon rendering mode (#787)', subtitle: 'Template / original icons', unavailable: 'n/a on HarmonyOS yet: tab icons are drawn as they are (no template tint)' },
+    { id: 'icon-rendering', title: 'Icon rendering mode (#787)', subtitle: 'Template / original icons', tabs: 4, iconRendering: true },
   ] },
   { title: 'Liquid Glass robustness', scenes: [
     { id: 'plus-stand-in', title: 'Plus stand-in after an item image changes', subtitle: 'Liquid Glass only', unavailable: 'n/a on HarmonyOS: the stand-in exists because UIKit rebuilds the Liquid Glass tab bar; ArkUI updates the plus button in place' },

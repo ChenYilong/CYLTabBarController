@@ -1,5 +1,7 @@
 {
   "en": {
+    "Liquid Glass long page": "Liquid Glass long page",
+    "Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar": "Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar",
     "Row %@": "Row %@",
     "FlatDesign bar": "FlatDesign bar",
     "Plus button": "Plus button",
@@ -285,6 +287,8 @@
     "onAnimationEnd calls": "onAnimationEnd calls"
   },
   "zh-Hans": {
+    "Liquid Glass long page": "液态玻璃长页面",
+    "Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar": "高于屏幕的 Scroll、List、Grid 与 WaterFlow 页面：最后一行止于 TabBar 之上",
     "Row %@": "第 %@ 行",
     "FlatDesign bar": "扁平样式 TabBar",
     "Plus button": "加号按钮",
