@@ -43,8 +43,8 @@ export const CYLFlatDesignTintColor: ResourceColor = '#007AFF';
 export const CYLFlatDesignUnselectedColor: ResourceColor = '#8E8E93';
 
 /**
- * [EN] The bar of the FlatDesign style: the blur and the near-opaque background, then `barTintColor` when the app sets one.
- * [CN] 扁平样式的 TabBar：模糊与接近不透明的背景，App 设置了 `barTintColor` 时再叠加它。
+ * [EN] The bar of the FlatDesign style: the blur and the near-opaque background, or `barTintColor` instead of both when the app sets one.
+ * [CN] 扁平样式的 TabBar：模糊与接近不透明的背景；App 设置了 `barTintColor` 时用它代替两者。
  */
 export class CYLFlatDesignTabBarModifier implements AttributeModifier<RowAttribute> {
   barTintColor: ResourceColor | undefined;
