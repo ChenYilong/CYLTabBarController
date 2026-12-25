@@ -30,6 +30,9 @@ enum CYLTabBarItemBadgeSupport {
      */
     static let lastBadgeButton = CYLUtilsKeys.key("cyl_moveBadgeToCurrentTabButtonIfNeeded")
 
+    /// [EN] The view that showed the badge before the tabs were replaced. [CN] 替换 Tab 之前显示角标的视图。
+    static let keptBadgeHost = CYLUtilsKeys.key("cyl_rememberBadgeHostIfNeeded")
+
     /**
      * [EN] `CYL_BADGE_CORE_AVAILABLE` in Objective-C: Core (the tab bar) is part of the build.
      * [CN] Objective-C 中的 `CYL_BADGE_CORE_AVAILABLE`：Core（TabBar）参与编译。
@@ -242,6 +245,18 @@ extension UITabBarItem {
         cylMoveBadgeToCurrentTabButton(retries: 3)
     }
 
+    /**
+     * [EN] Classic style, before UIKit takes new tabs: it may keep this item's button and rebuild the views in it, which
+     *      drops the badge. The view showing the badge is remembered, so the move above can bring the badge back.
+     * [CN] 经典样式，在 UIKit 接收新 Tab 之前调用：它可能保留本 item 的按钮但重建其中的视图，角标随之丢失。记录显示角标的视图，
+     *      供上面的方法把角标移回。
+     */
+    func cylRememberBadgeHostIfNeeded() {
+        guard CYLTabBarItemBadgeSupport.isCoreAvailable, !CYLUtils.isLiquidGlassActive(), let button = cyl_tabButton,
+              let host = cylViewShowingBadge(in: button) else { return }
+        objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost, host, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+
     private func cylMoveBadgeToCurrentTabButton(retries: Int) {
         guard CYLTabBarItemBadgeSupport.isCoreAvailable, !CYLUtils.isLiquidGlassActive(), let currentButton = cyl_tabButton else {
             return
@@ -249,7 +264,20 @@ extension UITabBarItem {
         // [EN] The button is remembered on every call: a badge shown through the view controller or the button never passed the item.
         // [CN] 每次调用都记录按钮：通过视图控制器或按钮显示的角标不经过 item。
         let oldButton = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton) as? UIControl
-        let oldHost = oldButton.flatMap { $0 === currentButton ? nil : cylViewShowingBadge(in: $0) }
+        var oldHost = oldButton.flatMap { $0 === currentButton ? nil : cylViewShowingBadge(in: $0) }
+        // [EN] The same button with rebuilt views: the remembered host's badge is no longer on it.
+        // [CN] 按钮相同但其中视图已重建：记录的宿主的角标已不在按钮上。
+        if oldHost == nil, let kept = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost) as? UIView,
+           kept.cyl_isShowBadge(), kept.cyl_badge?.isDescendant(of: currentButton) == false {
+            oldHost = kept
+        }
+        // [EN] A badge the app showed on the current button after the tabs changed wins over the old one.
+        // [CN] Tab 改变后 App 在当前按钮上显示的角标优先于旧角标。
+        if let stale = oldHost, let shown = cylViewShowingBadge(in: currentButton), shown !== stale {
+            stale.cyl_clearBadge()
+            objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            oldHost = nil
+        }
         guard let oldHost, let badge = oldHost.cyl_badge else {
             objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton, currentButton, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             return
@@ -264,6 +292,7 @@ extension UITabBarItem {
             return
         }
         objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton, currentButton, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         newHost.cyl_badgeFont = oldHost.cyl_badgeFont
         newHost.cyl_badgeBackgroundColor = oldHost.cyl_badgeBackgroundColor
         newHost.cyl_badgeTextColor = oldHost.cyl_badgeTextColor

@@ -434,6 +434,7 @@ extension CYLTabBarController {
         //      `UITabBarController` 在此处崩溃。
         guard !cylIgnoresChangeDuringHandOver("viewControllers was assigned") else { return false }
         let oldTabs = viewControllers ?? []
+        oldTabs.forEach { $0.tabBarItem.cylRememberBadgeHostIfNeeded() }
         // [EN] Tabs that replace earlier ones, or follow nil or an empty list, are replaced by UIKit, whatever their number.
         // [CN] 替换已有 Tab，或在 nil、空数组之后赋的 Tab，无论数量都由 UIKit 完成替换。
         let uiKitReplaces = !oldTabs.isEmpty || cylTabsWereEmptied

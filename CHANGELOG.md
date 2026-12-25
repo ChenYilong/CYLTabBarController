@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: classic look, a badge on a kept tab after new tabs / 经典样式：新 Tab 之后保留 Tab 上的角标
+
+- [EN] iOS, classic style: tabs are now replaced by UIKit, which can keep a tab's button and rebuild the views in it. The badge of a kept tab with an icon stays; a badge the app shows or clears right after the change is not overwritten by the old value.
+- [CN] iOS 经典样式：Tab 现在由 UIKit 替换，UIKit 可能保留某个 Tab 的按钮但重建其中的视图。保留的带图标 Tab 上的角标现在不会丢失；改变 Tab 之后 App 立即显示或清除的角标不会被旧值覆盖。
+
 ### Fixed: crash with the plus button's own page on the first place / PlusButton 页面位于第一个位置时崩溃
 
 - [EN] iOS, classic style: a plus button with its own page on place 0 (`+indexOfPlusButtonInTabBar` returns 0, or a bar with one tab and no index) ended the app while the tab bar controller was being made, or when the tabs were set again, with "arithmetic overflow". 1.101.2 has the same code. Each tab keeps its own title and image.
