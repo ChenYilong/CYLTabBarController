@@ -1182,6 +1182,14 @@ final class CYLTabBarInteractionHandler: NSObject, UIGestureRecognizerDelegate {
            navigationController.viewControllers.count > 1 {
             return false
         }
+        // [EN] A tab folded under More shows in the More navigation controller: its list, the tab, then what was pushed on the
+        //      tab. A pushed page is not a root there either.
+        // [CN] 收在「More」下的 Tab 显示在 More 导航控制器中：列表、该 Tab、然后是在其上 push 的页面。push 出的页面在这里同样不是根页面。
+        if let tabBarController, (tabBarController.viewControllers?.count ?? 0) > 5,
+           tabBarController.moreNavigationController.viewIfLoaded?.window != nil,
+           tabBarController.moreNavigationController.viewControllers.count > 2 {
+            return false
+        }
         let velocity = swipe.velocity(in: tabBarController?.view)
         return abs(velocity.x) > abs(velocity.y) * 1.5
     }

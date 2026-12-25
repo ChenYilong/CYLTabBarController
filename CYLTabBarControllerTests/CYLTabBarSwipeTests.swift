@@ -102,11 +102,14 @@ final class CYLTabBarSwipeTests: XCTestCase {
 
     /// [EN] A controller with one page per name. [CN] 每个名称对应一个页面的控制器。
     private func makeController(_ style: CYLTabBarStyleType, _ names: [String],
-                                plus: CYLTestPlusButton = .none) -> (CYLTabBarController, [String: UIViewController]) {
+                                plus: CYLTestPlusButton = .none,
+                                navigation: Set<String> = []) -> (CYLTabBarController, [String: UIViewController]) {
         let context = UUID().uuidString
         contexts.append(context)
         var pages: [String: UIViewController] = [:]
-        (plus == .withPage ? names + ["plus"] : names).forEach { pages[$0] = UIViewController() }
+        (plus == .withPage ? names + ["plus"] : names).forEach {
+            pages[$0] = navigation.contains($0) ? UINavigationController(rootViewController: UIViewController()) : UIViewController()
+        }
         let resolver: PageBlock = { name, _ in pages[name] }
         var configuration: [String: Any] = [
             cylTabBarControllerContext: context,
@@ -227,6 +230,46 @@ final class CYLTabBarSwipeTests: XCTestCase {
             XCTAssertFalse(handler.gestureRecognizerShouldBegin(swipe), message)
             NSLog("swipe test: %@, gesture ran", message)
         }
+    }
+
+    /// [EN] On a system bar with more than five tabs a swipe goes into the tabs folded under More and out of them again (More
+    ///      itself is not a stop), and does not begin on a page pushed on one of them.
+    /// [CN] 超过五个 Tab 的系统 TabBar 上，滑动会进入收在「More」下的 Tab 并能再滑出来（「More」本身不停留），且在其上 push 的页面上不会开始。
+    func testASwipeReachesAndLeavesTheTabsUnderMore() throws {
+        let (controller, pages) = makeController(.default, ["A", "B", "C", "D", "E", "F"], navigation: ["F"])
+
+        for expected in ["B", "C", "D", "E", "F", "F"] {
+            try panLeft(controller)
+            XCTAssertEqual(selectedName(controller, pages), expected, "left")
+        }
+        let folded = try XCTUnwrap(pages["F"] as? UINavigationController)
+        let root = try XCTUnwrap(folded.viewControllers.first ?? controller.moreNavigationController.topViewController)
+        let more = controller.moreNavigationController
+        try XCTSkipIf(root.navigationController !== more && more.view.window == nil, "no More tab on this device")
+        NSLog("swipe test: More ran, the folded page's navigation controller is %@, More's stack %ld",
+              root.navigationController === more ? "More's" : "its own", more.viewControllers.count)
+
+        let handler = try XCTUnwrap(controller.cylInteraction.interactionHandler)
+        let swipe = CYLEndedSwipe(target: nil, action: nil)
+        handler.swipeGestureRecognizer = swipe
+        swipe.pan = CGPoint(x: -120, y: 4)
+        XCTAssertTrue(handler.gestureRecognizerShouldBegin(swipe), "at the root of a folded tab")
+        try XCTUnwrap(root.navigationController).pushViewController(UIViewController(), animated: false)
+        spin(0.8)
+        XCTAssertFalse(handler.gestureRecognizerShouldBegin(swipe), "on a page pushed under More")
+        try XCTUnwrap(root.navigationController).popViewController(animated: false)
+        spin(0.8)
+
+        for expected in ["E", "D", "C"] {
+            try panRight(controller)
+            XCTAssertEqual(selectedName(controller, pages), expected, "right")
+        }
+
+        // [EN] On the More list itself no tab is selected: a swipe does nothing. [CN] 停在 More 列表时没有选中任何 Tab：滑动无效果。
+        controller.selectedViewController = more
+        settle(controller)
+        XCTAssertFalse(controller.cyl_switchToAdjacentTab(withStep: 1, animated: false))
+        XCTAssertFalse(controller.cyl_switchToAdjacentTab(withStep: -1, animated: false))
     }
 
     /// [EN] A left pan is the next tab in a left-to-right layout and the previous one in a right-to-left layout, and the
