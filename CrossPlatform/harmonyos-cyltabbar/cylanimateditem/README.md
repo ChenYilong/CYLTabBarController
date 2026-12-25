@@ -120,6 +120,7 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
   `animationUrl` or `controller` changes, when it starts or stops taking taps (its action set or removed, `enabled` changed; for the
   first visible item without an active action also when `backgroundAction` is set or removed, or when it becomes or stops being the
   first while there is one), when it is shown again after `isHidden`, or when `axis` changes.
+  Accepted difference (25 December 2026): a stack item may be built again when it is switched on or off.
 - Countdown: `startCountdown()` uses `countdownDuration`, `startCountdown(0)` or less resets; a plain item becomes a
   countdown button; setting `itemStyle` away from `Countdown` ends a running countdown.
 
@@ -142,6 +143,7 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
   堆叠的变化保留其他条目视图，与 iOS 一致；与 iOS 不同，条目的 `iconSize`、`animationUrl` 或 `controller` 改变、开始或不再接收点击
   （设置或移除动作、改变 `enabled`；对没有有效动作的第一个可见条目，还包括设置或移除 `backgroundAction`，以及有 `backgroundAction` 时
   成为或不再是第一个）、`isHidden` 后再次显示、或 `axis` 改变时，仍会重新创建其视图。
+  已接受的差异（2026-12-25）：堆叠条目在启用或停用时可以重新创建。
 - 倒计时：`startCountdown()` 使用 `countdownDuration`，`startCountdown(0)` 或更小的值会重置；普通条目变为倒计时按钮；把
   `itemStyle` 从 `Countdown` 改走会结束正在进行的倒计时。
 
