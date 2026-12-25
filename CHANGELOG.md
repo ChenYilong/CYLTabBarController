@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a swipe reports the tab like a tap / 修复：iOS 左右滑动与点击一样上报 Tab
+
+- **[EN]** In FlatDesign a swipe (and `cyl_switchToAdjacentTab(withStep:animated:)`) switched the page without `tabBarController:didSelectControl:`, so no delegate call, tap animation, sound or haptic, and the plus button did not follow. Every style now sends `didSelectControl` and `tabBarController:didSelectViewController:` once per switch, also the second one, which no style sent before. A swipe that the login check stops or the delegate refuses sends nothing.
+- **[CN]** 扁平样式下，滑动（以及 `cyl_switchToAdjacentTab(withStep:animated:)`）切换页面时不发 `tabBarController:didSelectControl:`，因此没有代理回调、点击动画、声音与触感反馈，PlusButton 状态也不跟随。现在所有样式每次切换各发一次 `didSelectControl` 与 `tabBarController:didSelectViewController:`，后者此前任何样式都没有发送。被登录检查拦下或被代理拒绝的滑动不发任何回调。
+
 ### Added: iOS CI runs the host view tests on iOS 17.5 / 新增：iOS CI 在 iOS 17.5 上运行宿主视图测试
 
 - **[EN]** The new job `Unit tests (iOS 17.5)` downloads that runtime and runs the `CYLTabBarHostView` and configuration closure tests on an iPhone 15: the runner image has iOS 26 runtimes only, where a fault in how a Swift closure is stored does not show (docs/Mac-CI-CD.md).
