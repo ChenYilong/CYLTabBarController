@@ -72,6 +72,77 @@ function cylRect(id: string): CYLBox {
   return rect;
 }
 
+/** [EN] The badge as the box's snapshot shows it: its red pixels, its centre in the window (px), and the centre from the item's trailing and bottom edges (vp). [CN] 容器截图中的角标：红色像素数、中心的窗口坐标（px），以及中心到条目尾部边与底边的距离（vp）。 */
+interface CYLP3Badge {
+  red: number;
+  x: number;
+  y: number;
+  side: number;
+  bottom: number;
+}
+
+async function cylBadgePlace(driver: Driver, id: string, rightToLeft: boolean): Promise<CYLP3Badge> {
+  const shot = await cylBoxShot(driver, `${id}-box`);
+  cylExpect(`${id}: the badge is drawn`, shot.red > 0, shot.log);
+  const box = cylRect(`${id}-box`);
+  const item = cylRect(id);
+  const density = display.getDefaultDisplaySync().densityPixels;
+  const x = box.left + (shot.left + shot.right + 1) / 2;
+  const y = box.top + (shot.top + shot.bottom + 1) / 2;
+  const place: CYLP3Badge = { red: shot.red, x: x, y: y, side: (rightToLeft ? item.left - x : x - item.right) / density, bottom: (y - item.bottom) / density };
+  console.info(`[ParityBatch3] ${id}: badge ${place.red} red pixels, ${place.side} vp past the trailing edge, ${place.bottom} vp from the bottom`);
+  return place;
+}
+
+/** [EN] All of the badge is drawn, where the twin without an accessory has it. The place is taken from the bottom edge: the title ends there on both axes. [CN] 角标完整绘制，位置与没有附件的对照条目相同。以底边为基准：两个轴向上标题都在底边结束。 */
+function cylExpectSamePlace(id: string, shown: CYLP3Badge, twin: CYLP3Badge): void {
+  cylExpect(`${id}: the accessory does not cover the badge`, shown.red >= twin.red * 0.9, `${shown.red} red pixels, ${twin.red} without the accessory`);
+  cylExpectNear(`${id}: the badge from the trailing edge`, shown.side, twin.side, 0.8);
+  cylExpectNear(`${id}: the badge from the bottom edge`, shown.bottom, twin.bottom, 0.8);
+}
+
+/** [EN] The count in `cyl-pp-taps`: [accessory taps, item taps]. [CN] `cyl-pp-taps` 中的计数：[附件点击，条目点击]。 */
+async function cylTapCounts(driver: Driver): Promise<number[]> {
+  return (await cylText(driver, 'cyl-pp-taps')).split(',').map((part: string) => Number(part.trim().split(' ')[1]));
+}
+
+async function cylTitleBadge(id: string): Promise<void> {
+  try {
+    const driver = await cylOpenPart('titlebadge');
+    let over: CYLP3Badge | undefined = undefined;
+    for (const name of [id, `${id}-res`]) {
+      const shown = await cylBadgePlace(driver, name, false);
+      cylExpectSamePlace(name, shown, await cylBadgePlace(driver, `${name}-twin`, false));
+      const accessory = cylRect(`${name}-accessory`);
+      cylExpect(`${name}: the accessory lies under the badge's centre`,
+        shown.x > accessory.left && shown.x < accessory.right && shown.y > accessory.top && shown.y < accessory.bottom,
+        `${shown.x},${shown.y} px in ${accessory.left},${accessory.top} - ${accessory.right},${accessory.bottom} px`);
+      over = over ?? shown;
+    }
+    expect((await cylBoxShot(driver, `${id}-off-box`)).red).assertEqual(0);
+    cylRect(`${id}-off-accessory`);
+    // [EN] A long title gives way: it wraps, and its badge stays in the item. [CN] 长标题让出空间：换行，角标仍在条目内。
+    const long = await cylBadgePlace(driver, `${id}-long`, false);
+    const item = cylRect(`${id}-long`);
+    const short = cylRect(id);
+    cylExpect(`${id}-long: the badge is not past the item`, long.side <= 1, `${long.side} vp past the trailing edge`);
+    cylExpect(`${id}-long: the title wraps`, item.bottom - item.top > (short.bottom - short.top) * 1.4,
+      `${item.bottom - item.top} px, one line ${short.bottom - short.top} px`);
+    // [EN] A tap on the badge lands on the accessory under it; one beside the accessory on the item. [CN] 点角标落在其下的附件上；点附件旁边落在条目上。
+    const before = await cylTapCounts(driver);
+    await driver.click(Math.round(over!.x), Math.round(over!.y));
+    const onBadge = `accessory ${before[0] + 1}, item ${before[1]}`;
+    expect(await cylWaitText(driver, 'cyl-pp-taps', onBadge, 2000)).assertEqual(onBadge);
+    const density = display.getDefaultDisplaySync().densityPixels;
+    await driver.click(Math.round(item.right - 6 * density), Math.round(item.bottom - 6 * density));
+    const beside = `accessory ${before[0] + 1}, item ${before[1] + 1}`;
+    expect(await cylWaitText(driver, 'cyl-pp-taps', beside, 2000)).assertEqual(beside);
+  } catch (error) {
+    console.error(`[ParityBatch3] cylTitleBadge ${id} threw: ${error}`);
+    throw error as Error;
+  }
+}
+
 /** [EN] Opens the fixture page with the sections of `part` (or keeps it when it is on screen). [CN] 打开只含 `part` 分区的夹具页面（已在屏幕上则沿用）。 */
 async function cylOpenPart(part: string): Promise<Driver> {
   return await cylOpenScreen('testability/pages/ParityBatch3', `cyl-p3-part-${part}`, { 'part': part });
@@ -103,6 +174,11 @@ interface CYLP3Shot {
   width: number;
   height: number;
   red: number;
+  /** [EN] The box of the red pixels (px in the picture), -1 without one. [CN] 红色像素的外框（图内 px），没有时为 -1。 */
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
   log: string;
 }
 
@@ -118,6 +194,10 @@ async function cylShot(id: string): Promise<CYLP3Shot> {
     const bytes = new Uint8Array(buffer);
     let red = 0;
     let first = -1;
+    let left = -1;
+    let top = -1;
+    let right = -1;
+    let bottom = -1;
     let hash = 0x811c9dc5;
     for (let at = 0; at + 3 < bytes.length; at += 4) {
       hash = Math.imul(hash ^ (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)), 0x01000193) >>> 0;
@@ -125,11 +205,17 @@ async function cylShot(id: string): Promise<CYLP3Shot> {
       if (bytes[at + 1] < 40 && Math.max(bytes[at], bytes[at + 2]) > 230 && Math.min(bytes[at], bytes[at + 2]) < 40) {
         red++;
         first = first < 0 ? at / 4 : first;
+        const x = (at / 4) % size.width;
+        const y = Math.floor(at / 4 / size.width);
+        left = left < 0 ? x : Math.min(left, x);
+        top = top < 0 ? y : Math.min(top, y);
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
       }
     }
     const where = first < 0 ? 'none' : `x ${first % size.width} y ${Math.floor(first / size.width)}`;
     return {
-      width: size.width, height: size.height, red: red,
+      width: size.width, height: size.height, red: red, left: left, top: top, right: right, bottom: bottom,
       log: `${id}: ${size.width} x ${size.height} px, ${red} red pixels, first at ${where}, hash ${hash.toString(16)}`
     };
   } catch (error) {
@@ -637,7 +723,17 @@ export default function parityBatch3Test() {
       done();
     });
 
-    // [EN] Last: it changes the app language. [CN] 放在最后：它改变应用语言。
+    it('a title without an icon: the badge lies over the TopTrailing accessory and keeps its place, horizontal, as iOS', 0, async (done: Function) => {
+      await cylTitleBadge('cyl-pp-tb-h');
+      done();
+    });
+
+    it('a title without an icon: the badge lies over the TopTrailing accessory and keeps its place, vertical, as iOS', 0, async (done: Function) => {
+      await cylTitleBadge('cyl-pp-tb-v');
+      done();
+    });
+
+    // [EN] This case and the next change the app language: keep them last. [CN] 本用例与下一条修改应用语言：放在最后。
     it('right to left: Leading is the right edge on both axes and the content insets stay left and right', 0, async (done: Function) => {
       try {
         CYLSetLocalizationLanguage('ar');
@@ -661,6 +757,28 @@ export default function parityBatch3Test() {
       } finally {
         cylRestoreLanguage('');
         await AppStorage.get<UIContext>('cylTestUIContext')!.getRouter().replaceUrl({ url: 'testability/pages/ParityBatch3', params: { 'part': 'align' } });
+      }
+      done();
+    });
+
+    it('right to left: the badge keeps its place on a title under a TopTrailing accessory', 0, async (done: Function) => {
+      const router = AppStorage.get<UIContext>('cylTestUIContext')!.getRouter();
+      try {
+        CYLSetLocalizationLanguage('ar');
+        const driver = await cylOpenPart('titlebadge');
+        for (const id of ['cyl-pp-tb-h', 'cyl-pp-tb-v']) {
+          const shown = await cylBadgePlace(driver, id, true);
+          const twin = await cylBadgePlace(driver, `${id}-twin`, true);
+          cylExpectSamePlace(id, shown, twin);
+          cylExpect(`${id}: mirrored, the badge is left of the item's middle`,
+            shown.x < (cylRect(id).left + cylRect(id).right) / 2, `${shown.x} px`);
+        }
+      } catch (error) {
+        console.error(`[ParityBatch3] right to left on a title threw: ${error}`);
+        throw error as Error;
+      } finally {
+        cylRestoreLanguage('');
+        await router.replaceUrl({ url: 'testability/pages/ParityBatch3', params: { 'part': 'align' } });
       }
       done();
     });

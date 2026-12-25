@@ -2261,6 +2261,53 @@ export struct CYLAnimatedItemView {
     return { end: LengthMetrics.vp(corner - width / 2), top: LengthMetrics.vp(corner - height / 2 + shift) };
   }
 
+  /**
+   * [EN] Title below, accessory above it, badge on top, as iOS (`bringSubviewToFront(anchor)`). `zIndex` orders only the children of
+   *      one container, so the three share this one, a Row or Column as the item's axis. It is as large as the 1 vp corner and the title,
+   *      which the item then places as before.
+   * [CN] 标题在下，附件在其上，角标在最上层，与 iOS 一致（`bringSubviewToFront(anchor)`）。`zIndex` 只在同一容器的子组件之间排序，因此三者放在这
+   *      一个容器中：按条目轴向为 Row 或 Column。其尺寸为 1 vp 角点加标题，条目按原来的方式放置它。
+   */
+  @Builder
+  cylCornerTitle() {
+    if (this.axis === CYLAnimatedItemAxis.Vertical) {
+      Column() {
+        this.cylCornerTitleParts()
+      }
+      .alignItems(this.cylPlacement().crossAtStart ? HorizontalAlign.Start : HorizontalAlign.Center)
+    } else {
+      Row() {
+        this.cylCornerTitleParts()
+      }
+    }
+  }
+
+  @Builder
+  cylCornerTitleParts() {
+    this.cylCornerIcon()
+    // [EN] A Row or Column does not shrink a child by itself; a long title must wrap. [CN] Row 或 Column 默认不收缩子组件；长标题必须换行。
+    Stack() {
+      this.cylTitleLabel()
+    }
+    .margin(this.cylBadgeReserve())
+    .flexShrink(1)
+    if (this.cylBadgeIsOnTitle()) {
+      // [EN] The 1 vp anchor of `cylTitle`, on the title's top trailing corner: a `position` adds no size. On the vertical axis the
+      //      1 vp corner lies above the title. [CN] 与 `cylTitle` 相同的 1 vp 锚点，位于标题尾部上角：设置 `position` 不占尺寸。竖排时 1 vp
+      //      角点位于标题上方。
+      Stack() {
+        CYLBadgeView({ badge: this.cylBadge, anchorWidth: 1, mirrorsInRightToLeft: true })
+      }
+      .width(1)
+      .height(1)
+      .position({ end: LengthMetrics.vp(this.cylBadgeReserve()),
+        top: LengthMetrics.vp(this.cylBadgeReserve() + (this.axis === CYLAnimatedItemAxis.Vertical ? 1 : 0)) })
+      .zIndex(2)
+      .hitTestBehavior(HitTestMode.None)
+      .visibility(this.iconHidden ? Visibility.Hidden : Visibility.Visible)
+    }
+  }
+
   @Builder
   cylAccessory() {
     if (!this.cylIsEmpty(this.accessoryImage) || this.accessoryText.length > 0) {
@@ -2318,7 +2365,9 @@ export struct CYLAnimatedItemView {
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())
-        // [EN] No `zIndex`: a TopTrailing accessory lies above the title and takes the taps there, as iOS. On a short title it also covers the badge (iOS keeps the badge on top). [CN] 不设置 `zIndex`：TopTrailing 附件位于标题之上并接收该处的点击，与 iOS 一致。标题较短时它也会盖住角标（iOS 的角标仍在最上层）。
+        // [EN] No `zIndex`. A title with a TopTrailing accessory over it is drawn by `cylCornerTitle`; only the countdown button still comes
+        //      here with one, and there the accessory covers the badge of a short title. [CN] 不设置 `zIndex`。带 TopTrailing 附件的标题由
+        //      `cylCornerTitle` 绘制；只有倒计时按钮带着附件走到这里，此时附件会盖住短标题的角标。
       } else {
         this.cylTitleLabel()
       }
@@ -2361,6 +2410,16 @@ export struct CYLAnimatedItemView {
     return this.cylShowsIcon() || this.cylTitleText().length > 0;
   }
 
+  /**
+   * [EN] A title without an icon with a TopTrailing accessory over it (`cylCornerTitle`). The countdown button keeps its own path.
+   *      Not tied to the badge, so a badge that appears or goes does not build the accessory again.
+   * [CN] 没有图标、且 TopTrailing 附件压在其上的标题（`cylCornerTitle`）。倒计时按钮保持原有路径。与角标无关，因此角标出现或消失不会重建附件。
+   */
+  private cylTitleHoldsCorner(): boolean {
+    return !this.cylShowsIcon() && !this.cylIsCountdown() && this.cylTitleText().length > 0 && this.cylHasAccessory() &&
+      this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing;
+  }
+
   /** [EN] An accessory is set: a picture or a text. [CN] 设置了附件：图片或文字。 */
   private cylHasAccessory(): boolean {
     return !this.cylIsEmpty(this.accessoryImage) || this.accessoryText.length > 0;
@@ -2397,12 +2456,16 @@ export struct CYLAnimatedItemView {
 
   @Builder
   cylGroup() {
-    if (this.cylShowsIcon() ? this.cylNests() : (this.cylHasAccessory() && this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing)) {
-      this.cylCornerIcon()
-    } else if (this.cylShowsIcon()) {
-      this.cylIcon()
+    if (this.cylTitleHoldsCorner()) {
+      this.cylCornerTitle()
+    } else {
+      if (this.cylShowsIcon() ? this.cylNests() : (this.cylHasAccessory() && this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing)) {
+        this.cylCornerIcon()
+      } else if (this.cylShowsIcon()) {
+        this.cylIcon()
+      }
+      this.cylTitle()
     }
-    this.cylTitle()
   }
 
   @Builder

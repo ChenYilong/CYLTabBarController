@@ -266,3 +266,15 @@ test('a TopTrailing accessory larger than its item keeps its centre on the corne
 test('a badge wider than the icon adds no size', () => {
   assert.match(part('  cylIcon() {', '  cylCornerIcon() {'), /Stack\(\) \{\s*CYLBadgeView\([^\n]*\)\s*\}\s*\.alignContent\(Alignment\.TopEnd\)\s*\.width\(this\.iconSize\)\s*\.height\(this\.iconSize\)\s*\.hitTestBehavior\(HitTestMode\.None\)/);
 });
+
+test('a title without an icon lies under its TopTrailing accessory and the badge lies over both, as iOS', () => {
+  assert.match(part('  cylGroup() {', '  cylContent() {'), /if \(this\.cylTitleHoldsCorner\(\)\) \{\s*this\.cylCornerTitle\(\)\s*\} else \{/);
+  // zIndex orders only the children of one container. The condition does not name the badge, so a badge that comes or goes builds nothing again.
+  assert.match(view, /return !this\.cylShowsIcon\(\) && !this\.cylIsCountdown\(\) && this\.cylTitleText\(\)\.length > 0 && this\.cylHasAccessory\(\) &&\s*this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing;/);
+  const box = part('  cylCornerTitle() {', '  cylCornerTitleParts() {');
+  assert.match(box, /Column\(\) \{\s*this\.cylCornerTitleParts\(\)\s*\}\s*\.alignItems\(this\.cylPlacement\(\)\.crossAtStart \? HorizontalAlign\.Start : HorizontalAlign\.Center\)/);
+  assert.match(box, /Row\(\) \{\s*this\.cylCornerTitleParts\(\)\s*\}/);
+  const parts = part('  cylCornerTitleParts() {', '  cylAccessory() {');
+  assert.match(parts, /this\.cylCornerIcon\(\)[\s\S]*Stack\(\) \{\s*this\.cylTitleLabel\(\)\s*\}\s*\.margin\(this\.cylBadgeReserve\(\)\)\s*\.flexShrink\(1\)[\s\S]*if \(this\.cylBadgeIsOnTitle\(\)\)[\s\S]*CYLBadgeView/);
+  assert.match(parts, /\.position\(\{ end: LengthMetrics\.vp\(this\.cylBadgeReserve\(\)\),\s*top: LengthMetrics\.vp\(this\.cylBadgeReserve\(\) \+ \(this\.axis === CYLAnimatedItemAxis\.Vertical \? 1 : 0\)\) \}\)\s*\.zIndex\(2\)\s*\.hitTestBehavior\(HitTestMode\.None\)\s*\.visibility\(this\.iconHidden \? Visibility\.Hidden : Visibility\.Visible\)/);
+});

@@ -3,11 +3,11 @@ import { CYLAnimatedItemView, CYLAnimatedItemAccessoryPlacement, CYLAnimatedItem
 
 /**
  * [EN] Items for the accessory placement cases of `ParityBatch3.test`, shown at the end of the batch 3 page: `part` 'place' (an inline
- *      accessory on both axes, an icon alone in a Stack, a long title, a title of several lines, a button that adds an accessory) or
- *      'corner' (a TopTrailing accessory). The items take only an `itemId`, so the test reads the layout rectangle of the item itself.
+ *      accessory on both axes, an icon alone in a Stack, a long title, a title of several lines, a button that adds an accessory),
+ *      'corner' (a TopTrailing accessory) or 'titlebadge' (titles without an icon, with a badge under or without a solid accessory). The items take only an `itemId`, so the test reads the layout rectangle of the item itself.
  *      Titles and labels are machine-readable English. Not run on an emulator yet.
  * [CN] `ParityBatch3.test` 附件位置用例使用的条目，显示在批次 3 页面末尾：`part` 为 'place'（两个轴向上的行内附件、Stack 中的单独图标、长标题、
- *      多行标题、添加附件的按钮）或 'corner'（TopTrailing 附件）。条目只设置 `itemId`，使测试读到条目本身的布局矩形。标题与标签是可由机器解析的英文。
+ *      多行标题、添加附件的按钮）、'corner'（TopTrailing 附件）或 'titlebadge'（没有图标、带角标的标题，有或没有纯色附件）。条目只设置 `itemId`，使测试读到条目本身的布局矩形。标题与标签是可由机器解析的英文。
  *      尚未在模拟器上运行。
  */
 @Component
@@ -222,10 +222,85 @@ export struct ParityPlacementContent {
     .width(260)
   }
 
+  /**
+   * [EN] A title without an icon with badge "7", in a padded box for a snapshot. The content insets give the item no minimum height,
+   *      so its place is exact. The accessory is a solid square, so that whatever lies under it cannot show through.
+   * [CN] 没有图标、角标为 "7" 的标题，放在带内边距的容器中以便截图。设置内容内边距使条目没有最小高度，位置因此是精确的。附件是纯色方块，其下的内容
+   *      无法透出。
+   */
+  @Builder
+  titled(id: string, pad: number, axis: CYLAnimatedItemAxis, accessory: boolean, reserve: boolean, hidden: boolean) {
+    Column() {
+      CYLAnimatedItemView({
+        itemId: id, itemTitle: 'A', badgeValue: '7', axis: axis, sizesToContent: true, reservesBadgeSpace: reserve, iconHidden: hidden,
+        contentInsetTop: 4, contentInsetBottom: 4, contentInsetLeft: 4, contentInsetRight: 4,
+        accessoryImage: accessory ? $r('app.media.cyl_solid_square') : '', accessoryWidth: 32, accessoryHeight: 32,
+        accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing, accessoryAccessibilityText: accessory ? `corner of ${id}` : '',
+        onAccessoryTap: () => {
+          this.accessoryTaps++;
+        },
+        onItemTap: () => {
+          this.itemTaps++;
+        },
+      })
+    }
+    .padding(pad)
+    .id(`${id}-box`)
+  }
+
+  /** [EN] The same with a title too long for 90 vp. [CN] 同上，标题超出 90 vp。 */
+  @Builder
+  titledLong(id: string, pad: number, axis: CYLAnimatedItemAxis) {
+    Column() {
+      Column() {
+        CYLAnimatedItemView({
+          itemId: id, itemTitle: 'A title much too long', titleLines: 0, badgeValue: '7', axis: axis,
+          contentInsetTop: 4, contentInsetBottom: 4, contentInsetLeft: 4, contentInsetRight: 4,
+          accessoryImage: $r('app.media.cyl_solid_square'), accessoryWidth: 32, accessoryHeight: 32,
+          accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing, accessoryAccessibilityText: `corner of ${id}`,
+          onAccessoryTap: () => {
+            this.accessoryTaps++;
+          },
+          onItemTap: () => {
+            this.itemTaps++;
+          },
+        })
+      }
+      .width(90)
+    }
+    .padding(pad)
+    .id(`${id}-box`)
+  }
+
+  @Builder
+  titleBadge() {
+    this.counters()
+    Row() {
+      this.titled('cyl-pp-tb-h', 16, CYLAnimatedItemAxis.Horizontal, true, false, false)
+      this.titled('cyl-pp-tb-h-twin', 17, CYLAnimatedItemAxis.Horizontal, false, false, false)
+      this.titled('cyl-pp-tb-h-off', 18, CYLAnimatedItemAxis.Horizontal, true, false, true)
+      this.titled('cyl-pp-tb-h-res', 19, CYLAnimatedItemAxis.Horizontal, true, true, false)
+      this.titled('cyl-pp-tb-h-res-twin', 20, CYLAnimatedItemAxis.Horizontal, false, true, false)
+    }
+    Row() {
+      this.titled('cyl-pp-tb-v', 21, CYLAnimatedItemAxis.Vertical, true, false, false)
+      this.titled('cyl-pp-tb-v-twin', 22, CYLAnimatedItemAxis.Vertical, false, false, false)
+      this.titled('cyl-pp-tb-v-off', 23, CYLAnimatedItemAxis.Vertical, true, false, true)
+      this.titled('cyl-pp-tb-v-res', 24, CYLAnimatedItemAxis.Vertical, true, true, false)
+      this.titled('cyl-pp-tb-v-res-twin', 25, CYLAnimatedItemAxis.Vertical, false, true, false)
+    }
+    Row({ space: 8 }) {
+      this.titledLong('cyl-pp-tb-h-long', 16, CYLAnimatedItemAxis.Horizontal)
+      this.titledLong('cyl-pp-tb-v-long', 20, CYLAnimatedItemAxis.Vertical)
+    }
+  }
+
   build() {
     Column({ space: 8 }) {
       if (this.part === 'place') {
         this.place()
+      } else if (this.part === 'titlebadge') {
+        this.titleBadge()
       } else {
         this.corner()
       }

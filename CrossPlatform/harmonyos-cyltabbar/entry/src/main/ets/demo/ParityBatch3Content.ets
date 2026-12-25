@@ -75,10 +75,10 @@ interface CYLP3Row {
 export struct ParityBatch3Content {
   /**
    * [EN] The sections on the page: '' (the demo page) all of them; a fixture page of `ParityBatch3.test` passes one of 'touch' (iconHidden and
-   *      the two drag items), 'inset', 'align', 'accessory', 'misc' (wider icon, countdown, bare icon), 'rows' (badge and vertical rows), 'place' or 'corner' (`ParityPlacementContent`), so that
+   *      the two drag items), 'inset', 'align', 'accessory', 'misc' (wider icon, countdown, bare icon), 'rows' (badge and vertical rows), 'place', 'corner' or 'titlebadge' (`ParityPlacementContent`), so that
    *      page needs no scroll on a 1316 x 2832 screen. A part has no captions.
    * [CN] 页面上的分区：''（演示页）为全部；`ParityBatch3.test` 的夹具页面传入 'touch'（iconHidden 与两个拖动条目）、'inset'、'align'、
-   *      'accessory'、'misc'（较宽图标、倒计时、纯图标）、'rows'（角标与垂直行）、'place' 或 'corner'（`ParityPlacementContent`）之一，使该页在 1316 x 2832 屏幕上无需滚动。单个分区的页面没有说明文字。
+   *      'accessory'、'misc'（较宽图标、倒计时、纯图标）、'rows'（角标与垂直行）、'place'、'corner' 或 'titlebadge'（`ParityPlacementContent`）之一，使该页在 1316 x 2832 屏幕上无需滚动。单个分区的页面没有说明文字。
    */
   part: string = '';
   @State centerLeft: string = '?';
@@ -618,6 +618,9 @@ export struct ParityBatch3Content {
         }
         if (this.shows('corner')) {
           ParityPlacementContent({ part: 'corner' })
+        }
+        if (this.shows('titlebadge')) {
+          ParityPlacementContent({ part: 'titlebadge' })
         }
       }
       .width('100%')
