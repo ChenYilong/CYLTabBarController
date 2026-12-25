@@ -1833,7 +1833,7 @@
 |:---|:---|:---|
 | `CYLTabCardItem` | One row of the tab card. | `CYLTabCardItem` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
 | `CYLTabCardItem identifier` | A stable identifier. | `CYLTabCardItem.identifier` (verified on emulator: Mate 70 Pro HarmonyOS 6 (API 21), 2026-12-25 / 已在模拟器验证) |
-| `CYLTabCardItem title` | The title, one line. | `CYLTabCardItem.title` (built; run on the API 21 emulator by the `PlusSymmetry` cases / 已编译，`PlusSymmetry` 用例在 API 21 模拟器上运行过) |
+| `CYLTabCardItem title` | The title, one line. | `CYLTabCardItem.title` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabCardItem image` | The icon, tinted with the row icon color; nil: no icon box. | `CYLTabCardItem.image` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabCardItem showsUnreadDot` | A trailing unread dot. | `CYLTabCardItem.showsUnreadDot` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabCardItem isEnabled` | A disabled row is dimmed and does nothing. | `CYLTabCardItem.enabled` (built; emulator check pending / 已编译，模拟器验证待做) |

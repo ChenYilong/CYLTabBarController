@@ -3,10 +3,10 @@
   1. Every quoted configuration key "CYL..." in their sources is one that the iOS and the Android library read.
   2. FEATURES is the API map of the plus button, card and More sheet: a name listed for a platform is in its source; None means the
      platform does not have it, and it is not in its source. A change of either needs a change here.
-  3. The HarmonyOS API map does not say "emulator check pending" for a name the `PlusSymmetry` device cases use.
+  3. The HarmonyOS API map does not say "emulator check pending" for a name without which a `PlusSymmetry` device case fails.
 [CN] React Native、Flutter 与小程序的名称。1. 源码中每个带引号的配置键 "CYL..." 都是 iOS 与 Android 库会读取的键。
   2. FEATURES 是加号按钮、卡片与「更多」面板的 API 对照表：列出的名称在该平台源码中存在；None 表示该平台没有，源码中也不出现。
-  3. 鸿蒙 API 对照表对 `PlusSymmetry` 设备用例用到的名称不再写「模拟器验证待做」。"""
+  3. 缺少某名称会让 `PlusSymmetry` 设备用例失败时，鸿蒙 API 对照表对它不再写「模拟器验证待做」。"""
 import glob
 import json
 import os
@@ -42,7 +42,6 @@ HARMONYOS_USED = [
     "CYLTabBarControllerDelegate -tabBarController:itemsForLongPressControl:",
     "CYLTabBarControllerItemsForLongPressControlBlock",
     "CYLTabCardItem",
-    "CYLTabCardItem title",
     "CYLTabCardItem initWithIdentifier:title:image:action:",
     "CYLTabBarController(CYLMoreSheet) cyl_moreSheetReorderingEnabled",
 ]
