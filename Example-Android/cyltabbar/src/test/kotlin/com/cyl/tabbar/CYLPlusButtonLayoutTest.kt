@@ -51,8 +51,17 @@ class CYLPlusButtonLayoutTest {
     fun resolvePlusLayoutFollowsTheTableForEveryAndroidRowAndInput() {
         val expected = support.expectedRows()
         var checked = 0
-        for (style in support.androidStyles()) for (plusPage in style.plusPages) for (n in support.inputNumbers()) for ((name, requested) in support.requestedIndexes(n)) for (symmetric in listOf(true, null)) {
-            val row = support.expected(expected, style, n)
+        for (style in support.androidStyles()) for (plusPage in style.plusPages) for (n in support.inputNumbers()) {
+            checked += assertRowForEveryInput(support.expected(expected, style, n), style, plusPage, n)
+        }
+        // [EN] page 1 + noPage 1 + showsAllTabs 2 + scroll 2 plus pages, 9 tabs, 6 requested indexes, 2 symmetric values. [CN] 页面行 1 + 无页面行 1 + showsAllTabs 2 + 滚动 2 个 plusPage，9 个 Tab，6 种请求下标，2 种 symmetric 取值。
+        assertEquals((1 + 1 + 2 + 2) * 9 * 6 * 2, checked)
+    }
+
+    // [EN] One row of the table for every requested index and both symmetric values; the count of checks. [CN] 表中一行对应每个请求下标与两种 symmetric 取值；返回检查次数。
+    private fun assertRowForEveryInput(row: CYLPlusSymmetrySupport.Expected, style: CYLPlusSymmetrySupport.Style, plusPage: Boolean, n: Int): Int {
+        var checked = 0
+        for ((name, requested) in support.requestedIndexes(n)) for (symmetric in listOf(true, null)) {
             val where = "${style.id} plusPage=$plusPage n=$n requested=$name symmetric=$symmetric"
             val layout = CYLPlusButtonLayout.resolvePlusLayout(n, style.row, plusPage, requested.takeIf { name != "absent" && name != "negative" }, symmetric)
             assertEquals("visible, $where", row.visible, layout.visible)
@@ -63,8 +72,7 @@ class CYLPlusButtonLayoutTest {
             assertEquals("a number does not move it, $where", layout, CYLPlusButtonLayout.resolvePlusLayout(n, style.row, plusPage, requested, symmetric))
             checked++
         }
-        // [EN] page 1 + noPage 1 + showsAllTabs 2 + scroll 2 plus pages, 9 tabs, 6 requested indexes, 2 symmetric values. [CN] 页面行 1 + 无页面行 1 + showsAllTabs 2 + 滚动 2 个 plusPage，9 个 Tab，6 种请求下标，2 种 symmetric 取值。
-        assertEquals((1 + 1 + 2 + 2) * 9 * 6 * 2, checked)
+        return checked
     }
 
     /** [EN] The two sameAs rows (React Native, Flutter) run the Android rows, so the Android rows are the ones listed. [CN] 两个 sameAs 行（React Native、Flutter）运行 Android 行，所以就是列出的 Android 行。 */

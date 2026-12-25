@@ -28,7 +28,7 @@ class CYLTabCardLayoutTest {
         val window = floats(case.getJSONArray("window"))
         val safe = floats(case.getJSONArray("safe"))
         val anchor = floats(case.getJSONArray("anchor"))
-        return CYLTabCardLayout.frame(window[0], window[1], safe[0], safe[1], safe[2], anchor[0], anchor[1], anchor[2], case.getInt("rows"), rowHeight)
+        return CYLTabCardLayout.frame(CYLTabCardLayout.Space(window[0], safe[0], safe[1], safe[2]), CYLTabCardLayout.Anchor(anchor[0], anchor[1], anchor[2]), case.getInt("rows"), rowHeight)
     }
 
     /**
@@ -83,8 +83,8 @@ class CYLTabCardLayoutTest {
             val safe = floats(case.getJSONArray("safe"))
             val anchor = floats(case.getJSONArray("anchor"))
             val rows = case.getInt("rows")
-            val frame = CYLTabCardLayout.frame(window[0], window[1], safe[0], safe[1], safe[2], anchor[0], anchor[1], anchor[2], rows)
-            val mirrored = CYLTabCardLayout.frame(window[0], window[1], safe[1], safe[0], safe[2], window[0] - anchor[0] - anchor[2], anchor[1], anchor[2], rows)
+            val frame = CYLTabCardLayout.frame(CYLTabCardLayout.Space(window[0], safe[0], safe[1], safe[2]), CYLTabCardLayout.Anchor(anchor[0], anchor[1], anchor[2]), rows)
+            val mirrored = CYLTabCardLayout.frame(CYLTabCardLayout.Space(window[0], safe[1], safe[0], safe[2]), CYLTabCardLayout.Anchor(window[0] - anchor[0] - anchor[2], anchor[1], anchor[2]), rows)
             assertEquals(case.getString("name"), window[0] - frame.x - frame.width, mirrored.x, 0.01f)
             assertEquals(frame.y, mirrored.y, 0f)
             assertEquals(frame.width, mirrored.width, 0f)
@@ -97,9 +97,9 @@ class CYLTabCardLayoutTest {
      */
     @Test
     fun theEdgesGetTheMargins() {
-        val right = CYLTabCardLayout.frame(390f, 844f, 0f, 0f, 47f, 312f, 776f, 78f, 2)
+        val right = CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 0f, 0f, 47f), CYLTabCardLayout.Anchor(312f, 776f, 78f), 2)
         assertEquals(390f - 20f - right.width, right.x, 0.01f)
-        val left = CYLTabCardLayout.frame(390f, 844f, 0f, 0f, 47f, 0f, 776f, 78f, 2)
+        val left = CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 0f, 0f, 47f), CYLTabCardLayout.Anchor(0f, 776f, 78f), 2)
         assertEquals(20f, left.x, 0.01f)
     }
 
@@ -109,9 +109,9 @@ class CYLTabCardLayoutTest {
      */
     @Test
     fun anAsymmetricSafeAreaGivesEachSideItsOwnMargin() {
-        val right = CYLTabCardLayout.frame(600f, 844f, 10f, 60f, 47f, 550f, 776f, 50f, 2)
+        val right = CYLTabCardLayout.frame(CYLTabCardLayout.Space(600f, 10f, 60f, 47f), CYLTabCardLayout.Anchor(550f, 776f, 50f), 2)
         assertEquals("the right edge is clamped by its own inset: 600 - 60 - 20 - 300", 220f, right.x, 0.01f)
-        val left = CYLTabCardLayout.frame(600f, 844f, 10f, 60f, 47f, 0f, 776f, 50f, 2)
+        val left = CYLTabCardLayout.frame(CYLTabCardLayout.Space(600f, 10f, 60f, 47f), CYLTabCardLayout.Anchor(0f, 776f, 50f), 2)
         assertEquals("the left edge is clamped by its own inset: 10 + 20", 30f, left.x, 0.01f)
         assertEquals("the width follows the whole safe width: min(300, 600 - 70 - 40)", 300f, left.width, 0.01f)
     }
@@ -121,9 +121,9 @@ class CYLTabCardLayoutTest {
      */
     @Test
     fun oneRowIsACapsule() {
-        val short = CYLTabCardLayout.frame(390f, 844f, 0f, 0f, 47f, 100f, 776f, 80f, 1, rowHeight = 40f)
+        val short = CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 0f, 0f, 47f), CYLTabCardLayout.Anchor(100f, 776f, 80f), 1, rowHeight = 40f)
         assertEquals(short.height / 2, short.radius, 0.001f)
-        val normal = CYLTabCardLayout.frame(390f, 844f, 0f, 0f, 47f, 100f, 776f, 80f, 1)
+        val normal = CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 0f, 0f, 47f), CYLTabCardLayout.Anchor(100f, 776f, 80f), 1)
         assertEquals("continuous corners stop at 40", 40f, normal.radius, 0.001f)
         assertEquals("circular corners stop at 36", 36f, normal.circularRadius, 0.001f)
         assertEquals("a short row: half the height for both", short.height / 2, short.circularRadius, 0.001f)
@@ -136,14 +136,14 @@ class CYLTabCardLayoutTest {
      */
     @Test
     fun aRoomSmallerThanTheCardScrolls() {
-        val tight = CYLTabCardLayout.frame(390f, 500f, 0f, 0f, 47f, 312f, 120f, 78f, 5)
+        val tight = CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 0f, 0f, 47f), CYLTabCardLayout.Anchor(312f, 120f, 78f), 5)
         assertTrue(tight.scrolls)
         assertEquals("room = bottom edge - safe top - 8", 120f - 10f - 47f - 8f, tight.height, 0.01f)
         assertEquals("it still hangs 10 dp above the control", 110f, tight.y + tight.height, 0.01f)
-        val none = CYLTabCardLayout.frame(390f, 500f, 0f, 0f, 47f, 312f, 20f, 78f, 5)
+        val none = CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 0f, 0f, 47f), CYLTabCardLayout.Anchor(312f, 20f, 78f), 5)
         assertEquals(0f, none.height, 0f)
         assertTrue(none.scrolls)
-        val roomy = CYLTabCardLayout.frame(390f, 844f, 0f, 0f, 47f, 312f, 776f, 78f, 2)
+        val roomy = CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 0f, 0f, 47f), CYLTabCardLayout.Anchor(312f, 776f, 78f), 2)
         assertFalse(roomy.scrolls)
     }
 
@@ -152,7 +152,7 @@ class CYLTabCardLayoutTest {
      */
     @Test
     fun theSafeWidthSetsTheWidth() {
-        val frame = CYLTabCardLayout.frame(390f, 844f, 47f, 47f, 47f, 163f, 700f, 64f, 2)
+        val frame = CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 47f, 47f, 47f), CYLTabCardLayout.Anchor(163f, 700f, 64f), 2)
         assertEquals(256f, frame.width, 0.01f)
         assertEquals(67f, frame.x, 0.01f)
     }
@@ -162,7 +162,7 @@ class CYLTabCardLayoutTest {
      */
     @Test
     fun aBarAtTheTopLeavesNoRoom() {
-        val frame = CYLTabCardLayout.frame(1024f, 768f, 0f, 0f, 24f, 480f, 40f, 64f, 2)
+        val frame = CYLTabCardLayout.frame(CYLTabCardLayout.Space(1024f, 0f, 0f, 24f), CYLTabCardLayout.Anchor(480f, 40f, 64f), 2)
         assertEquals(0f, frame.height, 0f)
         assertEquals(0f, frame.radius, 0f)
     }
@@ -173,7 +173,7 @@ class CYLTabCardLayoutTest {
      */
     @Test
     fun aNarrowWindowNarrowsTheCard() {
-        val frame = CYLTabCardLayout.frame(320f, 568f, 0f, 0f, 20f, 0f, 520f, 64f, 2)
+        val frame = CYLTabCardLayout.frame(CYLTabCardLayout.Space(320f, 0f, 0f, 20f), CYLTabCardLayout.Anchor(0f, 520f, 64f), 2)
         assertEquals(280f, frame.width, 0f)
         assertEquals(20f, frame.x, 0f)
     }
@@ -185,7 +185,7 @@ class CYLTabCardLayoutTest {
      */
     @Test
     fun aWindowBelowFortyDpGivesAnEmptyCardAtTheLeftMargin() {
-        val frame = CYLTabCardLayout.frame(30f, 568f, 5f, 5f, 20f, 0f, 520f, 10f, 2)
+        val frame = CYLTabCardLayout.frame(CYLTabCardLayout.Space(30f, 5f, 5f, 20f), CYLTabCardLayout.Anchor(0f, 520f, 10f), 2)
         assertEquals(0f, frame.width, 0f)
         assertEquals(25f, frame.x, 0f)
         assertEquals("the card still has its height", true, frame.height > 0f)
@@ -199,6 +199,6 @@ class CYLTabCardLayoutTest {
         assertEquals(63.3f, CYLTabCardLayout.rowHeight(20f), 0f)
         assertEquals(63.3f, CYLTabCardLayout.rowHeight(47.3f), 0.001f)
         assertEquals(76f, CYLTabCardLayout.rowHeight(60f), 0f)
-        assertEquals("and so does the card", 17f + 3 * 76f, CYLTabCardLayout.frame(390f, 844f, 0f, 0f, 47f, 100f, 776f, 80f, 3, rowHeight = 76f).height, 0.01f)
+        assertEquals("and so does the card", 17f + 3 * 76f, CYLTabCardLayout.frame(CYLTabCardLayout.Space(390f, 0f, 0f, 47f), CYLTabCardLayout.Anchor(100f, 776f, 80f), 3, rowHeight = 76f).height, 0.01f)
     }
 }

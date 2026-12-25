@@ -67,7 +67,7 @@ class CYLTabStateFollowsTest {
 
     private fun start(n: Int = 6, symmetric: Boolean = true, style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default): CYLTabBarController {
         newActivity()
-        val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = false, unlimited = false, symmetric = symmetric, style = style)
+        val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = false, unlimited = false, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(style = style))
         built = result
         lay()
         idleFor(1000)

@@ -31,7 +31,7 @@ class CYLMoreRowWithoutIdentifierTest {
             CYLConstants.CYLTabBarItemAccessibilityLabel to "Inbox",
         )
         val tabs: List<Map<String, Any?>> = attributes("Tab0", "Tab1", "Tab2", "Tab3", "Tab4") + listOf(iconOnly)
-        val built = CYLPlusSymmetrySupport.build(activity, 6, plusPage = false, unlimited = false, symmetric = true, customAttributes = tabs)
+        val built = CYLPlusSymmetrySupport.build(activity, 6, plusPage = false, unlimited = false, symmetric = true, options = CYLPlusSymmetrySupport.Options(customAttributes = tabs))
         val decor = activity.window.decorView
         decor.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
         decor.layout(0, 0, 360, 800)
