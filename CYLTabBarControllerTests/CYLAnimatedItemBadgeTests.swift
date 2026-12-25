@@ -1091,12 +1091,17 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
     /// [EN] VoiceOver reads the badge on the tab button, as before. [CN] VoiceOver 仍在 Tab 按钮上读出角标。
     func testTheBadgeValueStaysOnTheTabButton() throws {
         let controller = makeCutTitleController(classic: false)
+        // [EN] As with VoiceOver on, which a unit test does not have: the tab buttons are accessibility elements.
+        // [CN] 与开启 VoiceOver 时一致（单元测试中没有）：Tab 按钮是无障碍元素。
+        for label in titleLabels(controller) {
+            try button(of: label).isAccessibilityElement = true
+        }
         try XCTUnwrap(controller.viewControllers?.first).tabBarItem.cyl_showBadgeValue("3", animationType: .none)
         assertNoConstraintNamesATitle(controller, "a badge is shown")
         settle(controller.view)
-        let label = try XCTUnwrap(titleLabels(controller).first { $0.text == "cyl-arriving-liquid glass-0" })
-        XCTAssertTrue(try button(of: label).accessibilityValue?.contains("3") ?? false, "on the button")
-        XCTAssertFalse(label.accessibilityValue?.contains("3") ?? false, "not on the title")
+        let labels = titleLabels(controller).filter { $0.text == "cyl-arriving-liquid glass-0" }
+        XCTAssertTrue(try labels.contains { try button(of: $0).accessibilityValue?.contains("3") ?? false }, "on the button")
+        XCTAssertFalse(labels.contains { $0.accessibilityValue?.contains("3") ?? false }, "not on the title")
     }
 
     func testABadgeOnACutTitleTakesNoConstraint() throws {

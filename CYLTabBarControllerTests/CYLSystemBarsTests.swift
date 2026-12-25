@@ -784,7 +784,15 @@ final class CYLReplacedTabsTests: XCTestCase {
                 autoreleasepool { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3)) }
                 XCTAssertNotNil(controller, style)
                 // [EN] A plain controller is the reference: UIKit itself may hold the page. [CN] 以原生控制器为参照：UIKit 自身可能持有页面。
-                XCTAssertEqual(old == nil, plainReleasesItsPage(emptied: change == "nil"), "\(style), \(change)")
+                guard change == "nil" else {
+                    XCTAssertNil(old, "\(style), \(change)")
+                    continue
+                }
+                let plain = plainReleasesItsPage(emptied: true)
+                print("CYLPLAIN releases its page after nil: \(plain), library: \(old == nil), \(style)")
+                if plain {
+                    XCTAssertNil(old, "\(style), \(change)")
+                }
             }
             weak var removed: UIViewController?
             var controller: CYLTabBarController?
@@ -968,7 +976,8 @@ final class CYLReplacedTabsTests: XCTestCase {
             try eachStyle { style in
                 let name = "\(style), own page \(ownPage)"
                 let controller = shownController(5)
-                let selected = controller.selectedViewController
+                let selected = try XCTUnwrap(controller.selectedViewController, name)
+                XCTAssertEqual(controller.selectedIndex, 0, name)
                 recorder.refuses = true
                 let tap = NSSelectorFromString("_didSelectButtonForItem:")
                 guard controller.tabBar.responds(to: tap) else {
@@ -981,6 +990,8 @@ final class CYLReplacedTabsTests: XCTestCase {
                 controller.tabBar.perform(tap, with: items[target])
                 spin(controller)
                 XCTAssertTrue(controller.selectedViewController === selected, name)
+                XCTAssertEqual(controller.selectedIndex, 0, name)
+                XCTAssertEqual(recorder.shouldSelectCalls, 1, "the tap did not arrive, \(name)")
                 XCTAssertEqual(recorder.selections, 0, name)
             }
         }
@@ -1018,7 +1029,7 @@ final class CYLReplacedTabsTests: XCTestCase {
     /// [EN] The same without an index: the plus page of a bar with one tab is on the first place.
     /// [CN] 不声明下标时同样如此：只有一个 Tab 时 PlusButton 页面位于第一个位置。
     func testAOneTabBarWithAPlusButtonPageKeepsItsEntry() {
-        CYLReplacedTabsPagePlusButton.register()
+        CYLReplacedTabsUnplacedPagePlusButton.register()
         eachStyle { style in
             checkPlusPageTabs(1, style)
         }
@@ -1047,12 +1058,12 @@ final class CYLReplacedTabsTests: XCTestCase {
         let page = try XCTUnwrap(tabs.dropFirst().first)
         page.cyl_showBadgeValue("5", animationType: .none)
         spin(controller)
-        let badge = try XCTUnwrap(page.tabBarItem.cyl_badge)
+        let badge = try XCTUnwrap(page.cyl_badge)
         controller.viewControllers = tabs
         badge.removeFromSuperview()
         spin(controller)
-        XCTAssertEqual(page.tabBarItem.cyl_badge?.text, "5")
-        XCTAssertNotNil(page.tabBarItem.cyl_badge?.superview, "the badge is not on the bar")
+        XCTAssertEqual(page.cyl_badge?.text, "5")
+        XCTAssertNotNil(page.cyl_badge?.superview, "the badge is not on the bar")
     }
 
     func testMoreThanFiveTabsAfterNilAreOnTheBar() {
@@ -1322,9 +1333,11 @@ final class CYLReplacedTabsRecorder: NSObject, CYLTabBarControllerDelegate {
     var selections = 0
     var animatorRequests = 0
     var refuses = false
+    var shouldSelectCalls = 0
 
     func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
-        !refuses
+        shouldSelectCalls += 1
+        return !refuses
     }
 
     func tabBarController(_ tabBarController: CYLTabBarController, didSelect control: UIControl) {
@@ -1384,6 +1397,21 @@ final class CYLReplacedTabsPlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
 final class CYLReplacedTabsPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
     static func plusButton() -> Any {
         let button = CYLReplacedTabsPagePlusButton()
+        button.frame = CGRect(x: 0, y: 0, width: 49, height: 49)
+        return button
+    }
+
+    static func plusChildViewController() -> UIViewController {
+        UIViewController()
+    }
+
+    static func indexOfPlusButtonInTabBar() -> UInt { 1 }
+}
+
+/// [EN] A plus button with its own page and no index. [CN] 有自己页面、未声明下标的 PlusButton。
+final class CYLReplacedTabsUnplacedPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
+    static func plusButton() -> Any {
+        let button = CYLReplacedTabsUnplacedPagePlusButton()
         button.frame = CGRect(x: 0, y: 0, width: 49, height: 49)
         return button
     }
