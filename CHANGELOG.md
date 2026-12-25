@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS CocoaPods, a build without an animation subspec did not compile / 修复：iOS CocoaPods 不引入任何动画子库时编译失败
+
+- **[EN]** With `pod 'CYLTabBarController'` or `pod 'CYLAnimatedItem'` and no animation subspec, the build stopped at `CYLAnimatedItemView.swift`: `value of type 'CYLAnimatedItemView' has no member 'isOnScreenForDeferredBuild'`. Swift Package Manager and Carthage always build the engine and were not affected, and release 1.101.2 does not have the code. Found by `pod lib lint`.
+- **[CN]** 使用 `pod 'CYLTabBarController'` 或 `pod 'CYLAnimatedItem'` 且不引入任何动画子库时，编译停在 `CYLAnimatedItemView.swift`：`value of type 'CYLAnimatedItemView' has no member 'isOnScreenForDeferredBuild'`。Swift Package Manager 与 Carthage 总是编译动效引擎，不受影响；发布版本 1.101.2 不含这段代码。由 `pod lib lint` 发现。
+
 ### Fixed: iOS before 26, tabs with very short titles and no icon got no badge / 修复：iOS 26 之前，没有图标且标题很短的 Tab 不显示角标
 
 - **[EN]** On the classic tab bar, when no tab had an icon and every title was narrower than 10 pt ("A", "B"), the tab buttons never counted as ready: the badges of the configuration and of `CYLTabBarHostView` (React Native, Flutter `badgeValues` and `badgeAttributes`) never appeared, the host view's tab cover images were not applied, and `performWhenTabBarItemsReady:` blocks never ran. One tab with an icon or a longer title was enough to avoid it.
