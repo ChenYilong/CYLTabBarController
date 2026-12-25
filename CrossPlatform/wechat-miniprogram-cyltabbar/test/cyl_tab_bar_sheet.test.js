@@ -1,11 +1,11 @@
 /**
- * [EN] The bar owns the More sheet (docs/More-Sheet.md; the sheet is PROPOSED and unverified in the WeChat DevTools simulator and on a device): a tap on "More"
+ * [EN] The bar owns the More sheet (docs/More-Sheet.md; the sheet ran in the WeChat DevTools simulator, unverified on a device): a tap on "More"
  *      opens it, selects nothing and sends no event; a tap that reaches the bar while it is up only closes it (test/cyl_tab_bar_sheet_tap.test.js); nothing opens while a card is up or a choice settles; the slots come from the installed
  *      "More". The order of the sheet applies to the bar only after the sheet is gone; the finishing step runs once for every way out (Done, the veil or the back gesture,
  *      a chosen row, removal by the library, the tabs set again, a hidden bar, a resize, a route change, the page going away, the bar detaching). A chosen row closes the
  *      sheet first and then selects by the path of a folded tab (login check, `select` event); the current tab's row only dismisses. A selected folded tab that moves
  *      keeps its selection by identifier and no other page is shown while the order is rebuilt. Nothing here ran in DevTools or on a device. Run: `npm test`.
- * [CN] TabBar 持有 More 面板（docs/More-Sheet.md；面板是拟议的，尚未在微信开发者工具模拟器和真机上验证）：点击「More」打开它，不选中任何项，不发出事件；
+ * [CN] TabBar 持有 More 面板（docs/More-Sheet.md；面板已在微信开发者工具模拟器中运行，尚未在真机上验证）：点击「More」打开它，不选中任何项，不发出事件；
  *      面板打开期间到达 TabBar 的点击只会关闭它（test/cyl_tab_bar_sheet_tap.test.js）；卡片打开或选择尚未完成时不会打开；栏位数来自已安装的「More」。面板的顺序只在面板消失之后才应用到 TabBar；每种结束方式（完成、遮罩或返回手势、选择某一行、
  *      库移除、Tab 被再次设置、隐藏的 TabBar、尺寸变化、路由变化、页面离开、TabBar 卸载）都只执行一次收尾步骤。选择某一行时先关闭面板，再按折叠 Tab 的路径选中（登录检查、`select` 事件）；
  *      当前 Tab 的那一行只关闭面板。被选中的折叠 Tab 移动后按标识保持选中，重建顺序期间不会显示另一个页面。这里没有任何内容在开发者工具或真机上运行。运行：`npm test`。
@@ -20,7 +20,7 @@ const wxml = require('./helpers/wxml')
 const { wireSheet } = require('./helpers/cyl_sheet_wiring')
 
 const names = (b) => b.events.map((event) => event.name)
-// [EN] The events of a selection (the proposed `reorder` report is not one). [CN] 与选中有关的事件（拟议的 `reorder` 报告不算）。
+// [EN] The events of a selection (the `reorder` event is not one). [CN] 与选中有关的事件（`reorder` 事件不算）。
 const selection = (b) => names(b).filter((name) => name !== 'reorder')
 const openSheet = (b) => tap(b, moreKey(b))
 const sheetItems = (b) => b.data.cylSheetItems.map((item) => item.identifier)
@@ -338,4 +338,29 @@ test('the real sheet component draws aria-selected on the row of the selected ta
   assert.deepEqual(sheet.data.list.filter((row) => row.selected).map((row) => row.id), ['t2'], 'the sheet component follows')
   const source = fs.readFileSync(path.join(DIR, '..', 'cyl-more-sheet', 'index.wxml'), 'utf8')
   assert.match(source, /data-role="row"[^>]*aria-role="button" aria-selected="\{\{item\.selected\}\}"/, 'the row says it is selected as the bar\'s items and the card\'s rows do')
+})
+
+// [EN] The app may remove the bar inside its `reorder` handler: the bar then writes nothing more. [CN] App 可能在 `reorder` 处理中移除 TabBar：之后 TabBar 不再写任何数据。
+test('a bar removed inside its reorder handler writes nothing after it', () => {
+  const run = (act) => {
+    const definition = cylLoad()
+    const b = cylMount(definition, configuration(5, {}))
+    openSheet(b)
+    b.cylOnSheetReorder({ detail: { from: 4, to: 1 } })
+    let late = null
+    const trigger = b.triggerEvent
+    b.triggerEvent = (name, detail) => {
+      trigger.call(b, name, detail)
+      if (name === 'reorder' && !late) {
+        definition.lifetimes.detached.call(b)
+        late = []
+        b.setData = (patch) => late.push(Object.keys(patch))
+      }
+    }
+    act(b)
+    assert.deepEqual(late, [])
+  }
+  run((b) => b.cylOnSheetReorder({ detail: { from: 1, to: 4 } }))
+  run((b) => b.cylOnSheetRestore())
+  run((b) => { done(b); b.resetTabOrder() })
 })

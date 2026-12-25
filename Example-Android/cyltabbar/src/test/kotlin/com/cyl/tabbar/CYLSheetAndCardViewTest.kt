@@ -175,6 +175,17 @@ class CYLSheetAndCardViewTest {
         assertTrue("six presses of Down reach a row, not ${decor.findFocus()}", decor.findFocus() in rows)
     }
 
+    @Test
+    fun focusAskedOfTheSheetGoesIntoItNotToTheSheetOrItsScrim() {
+        val controller = start(3)
+        ensureTouchMode(false)
+        val layer = openSheet(controller)
+        assertTrue(layer.requestFocus())
+        val focused = activity.window.decorView.findFocus()
+        assertTrue("not the sheet's own layer: $focused", focused !== layer)
+        assertTrue("not the scrim: $focused", focused !== layer.getChildAt(0))
+    }
+
     private fun openWithAStoredOrder(touch: Boolean): Pair<ViewGroup, CYLTabBarController> {
         val controller = start(8)
         controller.cyl_tabOrderStorageKey = "focus"
@@ -285,9 +296,12 @@ class CYLSheetAndCardViewTest {
         for (rtl in listOf(false, true)) {
             built?.close()
             val controller = start(6)
+            // [EN] Without supportsRtl no view resolves to right to left. [CN] 未声明 supportsRtl 时没有视图解析为从右到左。
+            activity.applicationInfo.flags = activity.applicationInfo.flags or ApplicationInfo.FLAG_SUPPORTS_RTL
             if (rtl) controller.tabBar.layoutDirection = View.LAYOUT_DIRECTION_RTL
             val layer = openSheet(controller)
             val row = row(layer, "Tab1")
+            assertEquals("rtl=$rtl", if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR, row.layoutDirection)
             assertEquals("rtl=$rtl", (16 * activity.resources.displayMetrics.density).toInt() to 0, row.paddingStart to row.paddingEnd)
         }
     }

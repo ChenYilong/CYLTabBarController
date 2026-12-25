@@ -100,3 +100,10 @@ test('a long press on "More" opens the card of the folded tabs: said in the thre
 test('the card recovery text says a second finger replaces the first, as the module does', () => {
   assert.match(limits, /a second finger replaces the first/)
 })
+
+test('no document says the Mini Program More sheet ran in no simulator', () => {
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8')
+  for (const text of [tabCard, symmetry, readme]) {
+    assert.doesNotMatch(text, /run in no simulator|None of it ran/)
+  }
+})

@@ -1,9 +1,9 @@
 /**
  * [EN] The `wx` storage behind the tab order session (src/cyl-utils/cyl_order_storage.js): text in, text out under the key; a missing key, a value that is not
  *      text and a runtime without the storage functions read as nothing; a call that throws (a full quota, a blocked store) is swallowed; an empty key
- *      touches nothing. The `wx` is read at each call. PROPOSED, UNVERIFIED on a device. Run: `npm test`.
+ *      touches nothing. The `wx` is read at each call. Run in the WeChat DevTools simulator, unverified on a device. Run: `npm test`.
  * [CN] 顺序会话背后的 `wx` 存储（src/cyl-utils/cyl_order_storage.js）：按键存入文本、取出文本；缺失的键、不是文本的值、没有存储函数的运行时都读作「无」；抛出异常的调用
- *      （存储已满、存储被禁用）被吞掉；空键不碰任何东西。每次调用时才读取 `wx`。拟议，尚未在真机上验证。运行：`npm test`。
+ *      （存储已满、存储被禁用）被吞掉；空键不碰任何东西。每次调用时才读取 `wx`。已在微信开发者工具模拟器中运行，尚未在真机上验证。运行：`npm test`。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')

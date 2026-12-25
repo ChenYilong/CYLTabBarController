@@ -12,7 +12,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const { cylLoad, cylMount, configuration, bar, shape, tap, moreKey } = require('./helpers/cyl_bar_harness')
-const { PROPOSED_DEFAULT_KEY } = require('../src/cyl-utils/cyl_more_sheet_session')
+const { DEFAULT_ORDER_KEY } = require('../src/cyl-utils/cyl_more_sheet_session')
 
 const names = (b) => b.events.map((event) => event.name)
 const openSheet = (b) => tap(b, moreKey(b))
@@ -73,7 +73,7 @@ test('sort mode: a move that was dropped stays saved, once, and the tap only clo
   tap(b, 't2')
   assert.deepEqual(closed(b), [false, false])
   assert.deepEqual([writes(), reports(b)], [1, 1], 'the tap saves and reports nothing more')
-  assert.equal(store().stored.has(PROPOSED_DEFAULT_KEY), true, 'the saved order stays')
+  assert.equal(store().stored.has(DEFAULT_ORDER_KEY), true, 'the saved order stays')
   assert.notDeepEqual(shape(b), ['t0', 't1', '+', 't2', 'more'], 'the bar shows the order of the sheet now that it is gone')
   assert.deepEqual([names(b).filter((name) => name !== 'reorder'), b.data.selectedIdentifier], [[], 't0'])
 })
@@ -84,7 +84,7 @@ test('sort mode: a drag that was not dropped is not saved by the tap', () => {
   store().calls.length = 0
   tap(b, 't3')
   assert.deepEqual(closed(b), [false, false])
-  assert.deepEqual([writes(), reports(b), store().stored.has(PROPOSED_DEFAULT_KEY)], [0, 0, false])
+  assert.deepEqual([writes(), reports(b), store().stored.has(DEFAULT_ORDER_KEY)], [0, 0, false])
   assert.deepEqual(shape(b), ['t0', 't1', '+', 't2', 'more'], 'the order of the app')
 })
 

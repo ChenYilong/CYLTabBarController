@@ -124,3 +124,15 @@ test('the backstop keeps the catcher for the fade (150 ms) and a little more, th
     assert.equal(b.data.cylCatching, false, `${kind}: gone at 250 ms when no closed event came`)
   }
 })
+
+test('the catcher reaches the top of the plus button\'s enlarged touchable area', () => {
+  const style = (scale) => cylMount(cylLoad(), configuration(4, { CYLPlusButtonTouchableAreaScale: scale })).data
+  for (const scale of [1, 2, 3]) {
+    const data = style(scale)
+    const button = data.cylSlots.find((slot) => slot.isPlusButton).buttonStyle
+    const top = Number(/top: (-?[\d.]+)px/.exec(button)[1])
+    const height = Number(/height: ([\d.]+)px/.exec(button)[1])
+    const raise = (height * (scale - 1)) / 2 - top
+    assert.ok(data.cylCatcherStyle.includes(` + ${raise}px);`), `scale ${scale}: ${data.cylCatcherStyle}`)
+  }
+})

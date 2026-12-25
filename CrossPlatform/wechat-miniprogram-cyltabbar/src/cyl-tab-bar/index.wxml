@@ -37,12 +37,12 @@
     <block wx:elif="{{item.isMore}}">
       <!-- [EN] "More" (PlusButton symmetry): the last item when tabs fold, drawn as a tab with three dots; a tap opens the More sheet, a long press opens the card below, and it looks selected while either is open. [CN] 「More」（PlusButton 对称）：Tab 折叠时的最后一项，绘制为带三个点的 Tab；点击打开 More 面板，长按打开下面的卡片，两者打开时它都呈选中外观。 -->
       <cyl-glass-lens wx:if="{{item.looksSelected && cylStyleType === 'liquidGlass'}}" class="cyl-more-lens" is-dark="{{cylIsDark}}" lens-style="{{cylGlassLensStyle}}" animated="{{cylLensAnimated}}" aria-hidden="true" />
-      <view class="cyl-more-content" aria-hidden="true">
-        <view class="cyl-more-icon">
+      <view class="cyl-more-content" style="{{item.contentStyle}}" aria-hidden="true">
+        <view class="cyl-more-icon" style="{{item.iconStyle}}">
           <view class="cyl-more-dot" style="{{item.dotStyle}}"></view>
           <view class="cyl-more-dot" style="{{item.dotStyle}}"></view>
           <view class="cyl-more-dot" style="{{item.dotStyle}}"></view>
-          <view wx:if="{{item.showsDot}}" class="cyl-more-badge-dot"></view>
+          <view wx:if="{{item.showsDot}}" class="cyl-more-badge-dot" style="{{item.badgeDotStyle}}"></view>
         </view>
         <text class="cyl-title" style="{{item.titleStyle}}">{{item.title}}</text>
       </view>
@@ -120,7 +120,7 @@
   bind:close="cylCloseMore"
   bind:closed="cylOnCardClosed"
 />
-<!-- [EN] The More sheet (PROPOSED, docs/More-Sheet.md): a tap on "More" opens it; it covers the bar. A sibling of the bar and the card. UNVERIFIED in the simulator and on a device. [CN] More 面板（拟议，docs/More-Sheet.md）：点击「More」打开，覆盖 TabBar。与 TabBar、卡片同级。尚未在模拟器和真机上验证。 -->
+<!-- [EN] The More sheet (docs/More-Sheet.md): a tap on "More" opens it; it covers the bar. A sibling of the bar and the card. Run in the WeChat DevTools simulator, unverified on a device. [CN] More 面板（docs/More-Sheet.md）：点击「More」打开，覆盖 TabBar。与 TabBar、卡片同级。已在微信开发者工具模拟器中运行，尚未在真机上验证。 -->
 <cyl-more-sheet
   id="cyl-more-sheet"
   open="{{cylSheetOpen && !tabBarHidden}}"

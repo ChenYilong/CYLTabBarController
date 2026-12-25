@@ -4,23 +4,23 @@
  *      (the app's own order is stored as nothing) and reports it once; the order shows in the bar only after the sheet is gone; a tab keeps
  *      its own data (title, icon, badge, animation) because tabs are paired by identifier; the finishing step of the sheet runs once.
  *      `storage` is `{ get(key), set(key, text), remove(key) }` (on the Mini Program the wx storage, synchronously); an empty `key`
- *      stores nothing. The default key of the component and the report callback are PROPOSED names, not published.
- *      UNVERIFIED on a device or in a simulator.
+ *      stores nothing. The default key of the component is `cyl.tabOrder.cyl-tab-bar` and the report callback sends the event `reorder`
+ *      (README, docs/More-Sheet.md). Run in the WeChat DevTools simulator, unverified on a device.
  * [CN] 「更多」面板的 Tab 顺序状态，不依赖 wx 与组件（docs/More-Sheet.md「Saving and applying」）：设置 Tab 时从存储读取顺序，读取从不写入；
  *      改变顺序的移动会保存（App 自己的顺序存为「无」）并只报告一次；顺序只在面板消失之后才显示在栏上；Tab 按标识配对，因此保留自己的数据
  *      （标题、图标、角标、动画）；面板的收尾步骤只执行一次。`storage` 为 `{ get(key), set(key, text), remove(key) }`（小程序里是同步的 wx 存储）；
- *      `key` 为空则不存储。组件的默认键与报告回调是「拟议」名称，尚未发布。尚未在真机或模拟器上验证。
+ *      `key` 为空则不存储。组件的默认键是 `cyl.tabOrder.cyl-tab-bar`，报告回调发出事件 `reorder`（README、docs/More-Sheet.md）。已在微信开发者工具模拟器中运行，尚未在真机上验证。
  */
 'use strict';
 
 const order = require('./cyl_more_sheet_order');
 
-// [EN] PROPOSED (unpublished): the default storage key of the component. [CN] 拟议（未发布）：组件的默认存储键。
-const PROPOSED_DEFAULT_KEY = 'cyl.tabOrder.cyl-tab-bar';
+// [EN] The default storage key of the component (README, docs/More-Sheet.md). [CN] 组件的默认存储键（README、docs/More-Sheet.md）。
+const DEFAULT_ORDER_KEY = 'cyl.tabOrder.cyl-tab-bar';
 
 function createOrderSession(options) {
   const { storage, enabled = true, locked = 1, onReorder, onFinish } = options;
-  let key = options.key === undefined ? PROPOSED_DEFAULT_KEY : options.key;
+  let key = options.key === undefined ? DEFAULT_ORDER_KEY : options.key;
   let tabs = [];            // [EN] the app's tabs, in the app's order. [CN] App 的 Tab，按 App 的顺序。
   let slots = 0;            // [EN] the tabs with a bar slot (from the installed More). [CN] 占有栏位的 Tab 数（来自已安装的 More）。
   let pending = null;       // [EN] the order of the list while the sheet is up, or null. [CN] 面板打开期间列表的顺序，或 null。
@@ -144,7 +144,8 @@ function createOrderSession(options) {
     if (key && storage) {
       storage.remove(key);
     }
-    if (!order.eligible(current())) {
+    // [EN] With no tabs yet (a bar before its configuration) there is no order to report. [CN] 还没有 Tab（配置到达之前的 TabBar）时没有可报告的顺序。
+    if (!tabs.length || !order.eligible(current())) {
       return false;
     }
     const app = order.reset(current(), lockedCount());
@@ -200,4 +201,4 @@ function createOrderSession(options) {
   return { setTabs, refresh, shown, listTabs, canRestore, slotCount, reorderable, plainReason, isOpen, open, moveRow, finish, reset, stopStoring, selectedPosition };
 }
 
-module.exports = { createOrderSession, PROPOSED_DEFAULT_KEY };
+module.exports = { createOrderSession, DEFAULT_ORDER_KEY };

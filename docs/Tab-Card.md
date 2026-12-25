@@ -347,10 +347,13 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
 - A chosen row emits `longpressitem` once, after the card is gone; no `select` is sent. `index`, `identifier` and
   `title` are the pressed tab's or the PlusButton's.
 - A folded tab chosen from "More" emits `select` (`reselect` if it is the current one, `loginrequired` if it needs a
-  login) with its own tab-order index and its `identifier`, as a tap on that tab would; "More" has no static rows.
+  login) with its own tab-order index and its `identifier`, as a tap on that tab would; "More" has no static rows. The bar also
+  sends `reorder`, whose detail is `{ identifiers }` only (see [More sheet](More-Sheet.md)).
 
 ## Behavior
 
+- Mini Program: a move of less than 10 px on both axes from where the touch began keeps the long press; before, any
+  move ended it.
 - Opens on the library's existing long press (`cyl_tabButtonLongPressMinimumDuration`, 0.5 s), at recognition, with the
   finger still down. A supplier counts as a long-press listener, so setting one is enough. Lifting that finger never
   chooses a row, also after sliding onto one.
@@ -445,7 +448,8 @@ a `data-id` attribute in the Mini Program), never part of the spoken label. The 
 card only. The page behind, the bar included, is hidden from the screen reader while the card is open; in the Mini
 Program only the bar's own root and the veil are; the page behind stays readable, because the component cannot reach the
 host page and sends no event when the card opens or closes. The Mini Program card has a one-pixel Close button of its
-own, first in the reader order and named by `strings.Close`, and its roles are `menu` and `menuitem`. The card has no
+own, first in the reader order and named by `strings.Close`, and its roles are `menu` and `menuitem`. The dot of a row
+is not read in the Mini Program: put the state into the row's title. The card has no
 label of its own, and after a close the focus returns to the pressed control on iOS and Android only (iOS: screen reader, and keyboard where
 there is a focus system; not tried with either). [I]
 
@@ -512,7 +516,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 | React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
 | Android | implemented, unverified | implemented, unverified (PlusButton long press included) |
 | HarmonyOS | not started | not started |
-| Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in no simulator and on no device, unverified (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
+| Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
 | React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |
 
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
@@ -571,6 +575,8 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | D16 | Light mode: sample each role of the colors table | the light colors |
 | D17 | Record the screen while opening and closing | 200 ms in, 150 ms out, the scale from the near corner |
 | D18 | Liquid Glass, 3 tabs: long press the library "More" several times, lift, close the card, then drag across the tabs | the card opens, nothing selected on lift, no sheet, no stutter, and no `cannot handle … dropping` line in the console |
+| D19 | Mini Program, a phone: open a card and drag, starting on the card's surface | whether the page behind scrolls; it should not |
+| D20 | Mini Program, a phone with a screen reader: swipe through the rows of the "More" card | whether the row of the current tab is spoken as selected (role `menuitem` with `aria-selected`) |
 
 | Criterion | Check |
 |:---|:---|

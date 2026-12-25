@@ -1,5 +1,5 @@
 /**
- * [EN] cyl-more-sheet (PROPOSED, unpublished; docs/More-Sheet.md): the page-sheet list of the library's "More": a grabber, the title,
+ * [EN] cyl-more-sheet (docs/More-Sheet.md): the page-sheet list of the library's "More": a grabber, the title,
  *      Done on the trailing side and Restore on the leading side only while the order differs from the app's own, an explainer, then the rows
  *      in the order of `items`: the locked first row (lock and "Pinned", no grip), the rows that take the bar's slots, the divider row "Not in the bar"
  *      (a header: it cannot be moved or chosen) and the folded rows. It is always in edit mode: a grip on each movable row, dragged with a hand-written
@@ -7,24 +7,26 @@
  *      identifiers, or with reordering off (`reorderable` false) it is a plain list of the folded tabs: no grip, no divider, no explainer, no Restore.
  *      The component keeps no order of its own: the owner sets `items`, `slots`, `locked`, and gets `reorder` ({from, to}, row positions with
  *      the divider counted), `restore`, `close` ({route}: 'done', 'dismiss' or 'choose') and, after `close`, `choose` ({identifier, position}: the place of the tab in `items`, which tells tabs with no or a repeated identifier apart).
- *      E19: it is an ordinary view: native components (map, video, canvas) draw above it and the native navigation bar is not covered.
+ *      E19: it is an ordinary view: in the simulator a `canvas` with `type="2d"` draws above it (a phone is not checked) and the native navigation bar is not covered.
  *      Two heights (detents): it opens medium; a tap on the grabber or a swipe up on the head makes it large, a tap again or a swipe down makes it medium again, and a swipe down
- *      on the medium sheet dismisses it. Each movable row has two reader steps (clipped buttons, after the row): move earlier and move later, across the divider, by the model's
- *      `moveStep` rules. The grip is a drag handle only (a tap on it does nothing, a reader uses the steps). Every control (veil, grabber, Restore, Done, rows, steps) recovers a tap
+ *      on the medium sheet dismisses it. While a row is held within 48 px of the list's top or bottom edge, in the direction the finger has moved, the list scrolls by itself, and the
+ *      rows between the old and the new place make room. Each movable row has two reader steps (after the row, at its place): move earlier and move later, across the divider, by the model's
+ *      `moveStep` rules. They are clipped to one pixel; while `wx.checkIsOpenAccessibility` (base library 2.13.0) says a screen reader is on, they are two buttons in place of the grip. The grip is a drag handle only (a tap on it does nothing, a reader uses the steps). Every control (veil, grabber, Restore, Done, rows, steps) recovers a tap
  *      that WeChat swallowed under a host `bind:longpress`, as the card does (`CylTapRecovery`). A drag and a head swipe follow the finger that began them (the touch `identifier`); a second
  *      finger is ignored. The rows are keyed by tab, and the drag survives a refresh of the same rows (a badge). The text size (`fontScale`) scales the texts and the row heights, and the
- *      drag arithmetic uses the same heights. UNVERIFIED in the simulator and on a device.
- * [CN] cyl-more-sheet（拟议，未发布；docs/More-Sheet.md）：库内「More」的页面弹层列表：抓手、标题、尾侧的「完成」、只在顺序与 App 自己的不同时才显示的
+ *      drag arithmetic uses the same heights. Run in the WeChat DevTools simulator, unverified on a device.
+ * [CN] cyl-more-sheet（docs/More-Sheet.md）：库内「More」的页面弹层列表：抓手、标题、尾侧的「完成」、只在顺序与 App 自己的不同时才显示的
  *      首侧「还原」、说明文字，然后按 `items` 的顺序列出各行：固定的第一行（锁与「Pinned」，没有拖动柄）、占用栏位的行、分隔行「Not in the bar」
  *      （标题行：不能移动也不能选择）与折叠行。它始终处于编辑状态：每个可移动行有拖动柄，用手写的触摸处理拖动（拖动柄的 touchmove），由模型的 `target`
  *      计算目标，因为小程序没有会自行排序的列表。没有唯一标识，或关闭排序（`reorderable` 为 false）时，它是只含折叠 Tab 的普通列表：没有拖动柄、
  *      分隔行、说明与「还原」。组件自己不保存顺序：所有者设置 `items`、`slots`、`locked`，并收到 `reorder`（{from, to}，行位置，分隔行计入）、
  *      `restore`、`close`（{route}：'done'、'dismiss' 或 'choose'），以及 `close` 之后的 `choose`（{identifier, position}：Tab 在 `items` 中的位置，用来区分没有标识或标识重复的 Tab）。
- *      E19：它是普通视图：原生组件（地图、视频、画布）绘制在它之上，原生导航栏不会被覆盖。
- *      两种高度（detent）：打开时为中；点击抓手或在头部上滑变为大，再次点击或下滑回到中，在中等高度下滑则关闭。每个可移动行有两个读屏步进操作（裁剪为一像素的按钮，位于该行之后）：前移与后移，
- *      可越过分隔行，规则同模型的 `moveStep`。拖动柄只用于拖动（点击它什么也不做，读屏使用步进）。每个控件（遮罩、抓手、「还原」、「完成」、行、步进）都会像卡片一样补回宿主 `bind:longpress` 下被微信吞掉的 tap
+ *      E19：它是普通视图：在模拟器中 `type="2d"` 的 `canvas` 绘制在它之上（未在真机上检查），原生导航栏不会被覆盖。
+ *      两种高度（detent）：打开时为中；点击抓手或在头部上滑变为大，再次点击或下滑回到中，在中等高度下滑则关闭。按住的行位于列表上下边缘 48 px 以内、且手指正朝该方向移动时，列表自动滚动；原位置与新位置之间的各行让位。
+ *      每个可移动行有两个读屏步进操作（位于该行之后、该行所在处）：前移与后移，可越过分隔行，规则同模型的 `moveStep`。它们裁剪为一像素；
+ *      当 `wx.checkIsOpenAccessibility`（基础库 2.13.0）表明读屏已开启时，它们是代替拖动柄的两个按钮。拖动柄只用于拖动（点击它什么也不做，读屏使用步进）。每个控件（遮罩、抓手、「还原」、「完成」、行、步进）都会像卡片一样补回宿主 `bind:longpress` 下被微信吞掉的 tap
  *      （`CylTapRecovery`）。拖动与头部滑动跟随开始它们的那根手指（触摸的 `identifier`），第二根手指被忽略。各行以 Tab 为 key，同样的行刷新（例如角标）时拖动不会中断。文字大小（`fontScale`）缩放文字与行高，
- *      拖动计算使用相同的行高。尚未在模拟器和真机上验证。
+ *      拖动计算使用相同的行高。已在微信开发者工具模拟器中运行，尚未在真机上验证。
  */
 const { rows, move, sameOrder, target, effectiveLocked } = require('../cyl-utils/cyl_more_sheet_order');
 const { cardTheme } = require('../cyl-tab-card/cyl_tab_card');
@@ -37,6 +39,11 @@ const SWIPE_PX = 40;
 const ROW_HEIGHT = 56;
 const DIVIDER_HEIGHT = 44;
 const DIVIDER_KEY = 'cyl-sheet-divider';
+// [EN] Auto scroll while a row is held (as on Android): the band at each end of the list, the step and its interval, and the move of the finger that counts as a direction. [CN] 按住某行时的自动滚动（与 Android 一致）：列表两端的区域、步长与间隔，以及算作有方向的手指移动距离。
+const EDGE_PX = 48;
+const SCROLL_STEP_PX = 8;
+const SCROLL_INTERVAL_MS = 16;
+const SLOP_PX = 8;
 
 // [EN] The text size of the user over the standard: only a positive number counts. [CN] 用户文字大小相对标准的倍数：只有正数有效。
 const cylScale = (value) => (Number(value) > 0 ? Number(value) : 1);
@@ -88,6 +95,8 @@ Component({
     rowHeight: ROW_HEIGHT,
     dividerHeight: DIVIDER_HEIGHT,
     scaleStyle: '',
+    scrollTop: 0,
+    reader: false,
   },
 
   observers: {
@@ -97,12 +106,17 @@ Component({
     // [EN] Every opening starts at the medium height. Opening and closing end every touch that was held (a drag, a head swipe, a tap waiting to be recovered), so a touchend that
     //      never came cannot lock the sheet. [CN] 每次打开都从中等高度开始。打开与关闭都会结束正在进行的触摸（拖动、头部滑动、等待补回的 tap），因此一直没有到来的 touchend 不会锁住面板。
     open(open) {
-      this.cylDrag = null;
+      this.cylStopDrag();
+      // [EN] A new list starts at its top. [CN] 新的列表从顶部开始。
+      this.cylScrollTop = 0;
       this.cylHead = null;
       if (this.cylTapRecovery) {
         this.cylTapRecovery.abort();
       }
-      this.setData(open ? { detent: 'medium', dragFrom: -1, dragTo: -1, dragOffset: 0 } : { dragFrom: -1, dragTo: -1, dragOffset: 0 });
+      this.setData(open ? { detent: 'medium', dragFrom: -1, dragTo: -1, dragOffset: 0, scrollTop: 0 } : { dragFrom: -1, dragTo: -1, dragOffset: 0 });
+      if (open) {
+        this.cylReadReader();
+      }
     },
   },
 
@@ -115,7 +129,7 @@ Component({
     },
     detached() {
       this.cylDetached = true;
-      this.cylDrag = null;
+      this.cylStopDrag();
       this.cylHead = null;
       if (this.cylTapRecovery) {
         this.cylTapRecovery.dispose();
@@ -158,6 +172,8 @@ Component({
         return {
           kind, position, key: keyOf(item, position), id: item.identifier, title: item.title, image: item.image || '', tintStyle: tint, showsDot: Boolean(item.showsDot), selected: Boolean(item.selected),
           label: item.accessibilityLabel || item.title, movable: this.data.reorderable && kind !== 'locked',
+          // [EN] Whether a reader step has a place to go: not above the first movable place, not below the last. [CN] 读屏步进是否有可去之处：不高于第一个可移动位置，不低于最后位置。
+          canMoveUp: position > lockedCount, canMoveDown: position < items.length - 1,
         };
       });
       if (!this.data.reorderable) {
@@ -171,7 +187,7 @@ Component({
         this.setData({ list, ...look });
         return;
       }
-      this.cylDrag = null;
+      this.cylStopDrag();
       this.setData({ list, dragFrom: -1, dragTo: -1, dragOffset: 0, ...look });
     },
 
@@ -311,7 +327,7 @@ Component({
         return;
       }
       // [EN] A Restore ends a drag that is held (the list is about to change). [CN] 「还原」会结束正在进行的拖动（列表即将变化）。
-      this.cylDrag = null;
+      this.cylStopDrag();
       this.setData({ dragFrom: -1, dragTo: -1, dragOffset: 0 });
       this.triggerEvent('restore', {});
     },
@@ -333,17 +349,27 @@ Component({
 
     // [EN] The drag of a grip. The dragged row follows the finger that began on the grip (a second finger is ignored); the drop place comes from the model's `target`. [CN] 拖动柄的拖动：被拖动行跟随在拖动柄上开始的那根手指（第二根手指被忽略）；落点由模型的 `target` 给出。
     cylGripStart(event) {
-      if (this.cylDrag) {
-        return;
+      const touch = event.changedTouches?.[0];
+      // [EN] A drag that is held blocks a new one only while its finger is still down (as the head swipe): a lost touchend must not leave the list dead. [CN] 尚未结束的拖动只在其手指仍按着时才阻止新的拖动（与头部滑动相同）：丢失的 touchend 不能让列表失效。
+      const held = this.cylDrag;
+      if (held) {
+        if (!touch || (touch.identifier !== held.id && (!event.touches || cylFindTouch(event.touches, held.id)))) {
+          return;
+        }
+        this.cylStopDrag();
+        this.setData({ dragFrom: -1, dragTo: -1, dragOffset: 0 });
       }
       const index = Number(event.currentTarget.dataset.index);
       const row = this.data.list[index];
       if (!row?.movable) {
         return;
       }
-      const touch = event.changedTouches?.[0];
-      this.cylDrag = { index, id: touch ? touch.identifier : undefined, startY: touch ? touch.clientY : 0 };
-      this.setData({ dragFrom: index, dragTo: index, dragOffset: 0 });
+      const startY = touch ? touch.clientY : 0;
+      const scroll = this.cylScrollTop || 0;
+      this.cylDrag = { index, id: touch ? touch.identifier : undefined, startY, lastY: startY, scroll, startScroll: scroll };
+      // [EN] `scrollTop` is written only to scroll: here it is brought up to where the user left the list. [CN] `scrollTop` 只为滚动而写入：这里把它同步到用户停留的位置。
+      this.setData({ dragFrom: index, dragTo: index, dragOffset: 0, scrollTop: scroll });
+      this.cylMeasureList(this.cylDrag);
     },
 
     cylGripMove(event) {
@@ -352,13 +378,110 @@ Component({
       if (!drag || !touch) {
         return;
       }
-      const offset = touch.clientY - drag.startY;
-      // [EN] The heights of the data, the numbers the template draws. [CN] 数据中的高度，即模板绘制所用的数值。
-      const heights = this.data.list.map((row) => (row.kind === 'split' ? this.data.dividerHeight : this.data.rowHeight));
+      drag.lastY = touch.clientY;
+      this.cylDragRow();
+      this.cylAutoScroll();
+    },
+
+    // [EN] Places the held row by the finger's way plus the way the list has scrolled. [CN] 按手指移动距离加上列表滚动距离放置被按住的行。
+    cylDragRow() {
+      const drag = this.cylDrag;
+      const offset = drag.lastY - drag.startY + drag.scroll - drag.startScroll;
+      const heights = this.cylHeights();
       const top = heights.slice(0, drag.index).reduce((sum, h) => sum + h, 0) + offset;
       const split = this.data.list.findIndex((row) => row.kind === 'split');
       const lockedCount = this.data.list.filter((row) => row.kind === 'locked').length;
       this.setData({ dragOffset: offset, dragTo: target(heights, split < 0 ? null : split, lockedCount, drag.index, top) });
+    },
+
+    // [EN] The heights of the data, the numbers the template draws. [CN] 数据中的高度，即模板绘制所用的数值。
+    cylHeights() {
+      return this.data.list.map((row) => (row.kind === 'split' ? this.data.dividerHeight : this.data.rowHeight));
+    },
+
+    // [EN] The list's frame and how far it can scroll (the rows and the safe area over its height), for the drag. [CN] 列表的 frame 与可滚动距离（各行加安全区减去其高度），供拖动使用。
+    cylMeasureList(drag) {
+      if (typeof this.createSelectorQuery !== 'function') {
+        return;
+      }
+      const query = this.createSelectorQuery();
+      query.select('.cyl-sheet-list').boundingClientRect();
+      query.select('.cyl-sheet-safe').boundingClientRect();
+      query.exec((result) => {
+        const list = result?.[0];
+        if (this.cylDrag !== drag || !list) {
+          return;
+        }
+        const content = this.cylHeights().reduce((sum, h) => sum + h, 0) + (result[1]?.height || 0);
+        drag.view = { top: list.top, bottom: list.top + list.height, max: Math.max(0, content - list.height) };
+        this.cylAutoScroll();
+      });
+    },
+
+    // [EN] The next scroll of the list under a held row, 0 for none: only at an edge, only the way the finger has moved (a still press scrolls nothing), and only as far as the list goes. [CN] 按住行时列表的下一步滚动量，0 表示不滚动：只在边缘、只沿手指移动的方向（静止按压不滚动），且不超过列表的范围。
+    cylScrollDelta(drag) {
+      const view = drag.view;
+      if (!view) {
+        return 0;
+      }
+      let step = 0;
+      if (drag.lastY < drag.startY - SLOP_PX && drag.lastY < view.top + EDGE_PX) {
+        step = -SCROLL_STEP_PX;
+      } else if (drag.lastY > drag.startY + SLOP_PX && drag.lastY > view.bottom - EDGE_PX) {
+        step = SCROLL_STEP_PX;
+      }
+      return step ? Math.min(Math.max(drag.scroll + step, 0), view.max) - drag.scroll : 0;
+    },
+
+    // [EN] Scrolls on a timer while there is somewhere to scroll; a finger that rests sends no touchmove. [CN] 只要还有可滚动之处就按定时器滚动；静止的手指不会发出 touchmove。
+    cylAutoScroll() {
+      const drag = this.cylDrag;
+      if (!drag || drag.timer || !this.cylScrollDelta(drag)) {
+        return;
+      }
+      drag.timer = setTimeout(() => {
+        drag.timer = undefined;
+        if (this.cylDrag !== drag) {
+          return;
+        }
+        const delta = this.cylScrollDelta(drag);
+        if (delta) {
+          drag.scroll += delta;
+          this.setData({ scrollTop: drag.scroll });
+          this.cylDragRow();
+          this.cylAutoScroll();
+        }
+      }, SCROLL_INTERVAL_MS);
+    },
+
+    // [EN] The one end of a held drag, whatever ends it: its timer stops and the list's place is kept. [CN] 结束拖动的唯一步骤，无论因何结束：停止定时器并记住列表位置。
+    cylStopDrag() {
+      const drag = this.cylDrag;
+      if (drag) {
+        clearTimeout(drag.timer);
+        this.cylScrollTop = drag.scroll;
+      }
+      this.cylDrag = null;
+    },
+
+    // [EN] Where the user left the list; while a row is held the drag's own number counts. [CN] 用户让列表停留的位置；按住某行时以拖动自己的数值为准。
+    cylOnScroll(event) {
+      if (!this.cylDrag) {
+        this.cylScrollTop = event.detail?.scrollTop || 0;
+      }
+    },
+
+    // [EN] Asks whether a screen reader is on (base library 2.13.0); an older one, or a failure, keeps the grips. [CN] 查询读屏是否开启（基础库 2.13.0）；更低版本或查询失败时保留拖动柄。
+    cylReadReader() {
+      if (typeof wx === 'undefined' || typeof wx.checkIsOpenAccessibility !== 'function') {
+        return;
+      }
+      const answer = (on) => {
+        if (!this.cylDetached && this.data.open) {
+          this.setData({ reader: on });
+        }
+      };
+      wx.checkIsOpenAccessibility({ success: (result) => answer(Boolean(result?.open)), fail: () => answer(false) });
     },
 
     cylGripEnd(event) {
@@ -366,19 +489,20 @@ Component({
       if (!drag || !cylFindTouch(event?.changedTouches, drag.id)) {
         return;
       }
-      this.cylDrag = null;
+      this.cylStopDrag();
       const { dragTo } = this.data;
       this.setData({ dragFrom: -1, dragTo: -1, dragOffset: 0 });
       this.cylReport(drag.index, dragTo);
     },
 
-    // [EN] The system cancelled the touch of the drag: the row goes back, nothing is reported or saved (a drop is a lift). [CN] 系统取消了拖动的触摸：该行回到原处，不报告也不保存（放下是指抬起）。
+    // [EN] The system cancelled the touch of the drag: the row goes back, nothing is reported or saved (a drop is a lift). A cancel that names no touch ends the drag too. [CN] 系统取消了拖动的触摸：该行回到原处，不报告也不保存（放下是指抬起）。不带任何触摸的取消同样结束拖动。
     cylGripCancel(event) {
       const drag = this.cylDrag;
-      if (!drag || !cylFindTouch(event?.changedTouches, drag.id)) {
+      const touches = event?.changedTouches;
+      if (!drag || (touches?.length && !cylFindTouch(touches, drag.id))) {
         return;
       }
-      this.cylDrag = null;
+      this.cylStopDrag();
       this.setData({ dragFrom: -1, dragTo: -1, dragOffset: 0 });
     },
 

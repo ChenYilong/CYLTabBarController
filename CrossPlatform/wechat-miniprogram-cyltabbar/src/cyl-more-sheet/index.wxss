@@ -1,4 +1,4 @@
-/* [EN] The More sheet (PROPOSED, unpublished). A page sheet at the bottom of the page: the veil at z-index 99 like the card's, the sheet at 101. UNVERIFIED. [CN] 「More」弹层（拟议，未发布）：页面底部的弹层，遮罩 z-index 99（与卡片相同），弹层 101。尚未验证。 */
+/* [EN] The More sheet. A page sheet at the bottom of the page: the veil at z-index 99 like the card's, the sheet at 101. Run in the WeChat DevTools simulator, unverified on a device. [CN] 「More」弹层：页面底部的弹层，遮罩 z-index 99（与卡片相同），弹层 101。已在微信开发者工具模拟器中运行，尚未在真机上验证。 */
 .cyl-sheet-veil { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 99; background: rgba(0, 0, 0, 0.4); }
 .cyl-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 101; border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden; }
 /* [EN] The two heights: medium opens, large nearly fills the page. [CN] 两种高度：打开时为中，大几乎占满页面。 */
@@ -38,6 +38,16 @@
 .cyl-sheet-bar-line { width: 18px; height: 2px; margin: 2px 0; background: var(--cyl-sheet-muted); }
 /* [EN] The reader steps: clipped to one pixel, as the card's Close button is. [CN] 读屏步进：裁剪为一像素，与卡片的 Close 按钮相同。 */
 .cyl-sheet-step { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+/* [EN] The row and its steps share one place, so a reader finds the steps at their row. [CN] 行与其步进占同一位置，读屏在该行处找到步进。 */
+.cyl-sheet-entry { position: relative; }
+/* [EN] With a screen reader on, the steps are two 44 px buttons where the grip was. [CN] 读屏开启时，步进是拖动柄位置上的两个 44 px 按钮。 */
+.cyl-sheet-entry-reader .cyl-sheet-row { padding-inline-end: 104px; }
+.cyl-sheet-entry-reader .cyl-sheet-step { top: 0; left: auto; bottom: 0; width: 44px; height: auto; clip-path: none; display: flex; align-items: center; justify-content: center; color: var(--cyl-sheet-muted); z-index: 1; }
+.cyl-sheet-entry-reader .cyl-sheet-step-up { inset-inline-end: 60px; }
+.cyl-sheet-entry-reader .cyl-sheet-step-down { inset-inline-end: 16px; }
+.cyl-sheet-entry-reader .cyl-sheet-step-up::after { content: '\25B2'; }
+.cyl-sheet-entry-reader .cyl-sheet-step-down::after { content: '\25BC'; }
+.cyl-sheet-entry-reader .cyl-sheet-step-off { opacity: 0.3; }
 /* [EN] The space at the end of the list for the home indicator. [CN] 列表末尾为主屏指示条留出的空白。 */
 .cyl-sheet-safe { height: constant(safe-area-inset-bottom); height: env(safe-area-inset-bottom); }
 /* [EN] Dark mode: the system's dark blue and red. [CN] 深色模式：系统的深色蓝与红。 */

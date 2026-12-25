@@ -1,9 +1,9 @@
 /**
- * [EN] How the More sheet looks (PROPOSED, UNVERIFIED in the simulator and on a device; docs/More-Sheet.md "Accessibility" and the Mini Program section): the rows are keyed by their tab, not
+ * [EN] How the More sheet looks (run in the WeChat DevTools simulator, unverified on a device; docs/More-Sheet.md "Accessibility" and the Mini Program section): the rows are keyed by their tab, not
  *      by position (a reader that presses "Move up" twice must not undo the first move), the divider has a key of its own and takes its text from the strings; a row icon is tinted for light and
  *      dark as the card's rows are; the end of the list keeps the bottom safe area free at both heights; the text size scales the texts and the row and divider heights, and a drag places
  *      a row by the same heights; the grabber's tap box is larger than its bar. Run: `npm test`.
- * [CN] More 面板的外观（拟议，尚未在模拟器和真机上验证；docs/More-Sheet.md「Accessibility」与小程序一节）：各行以其 Tab 为 key，而不是位置（读屏用户连按两次「上移」不能撤销第一次移动），
+ * [CN] More 面板的外观（已在微信开发者工具模拟器中运行，尚未在真机上验证；docs/More-Sheet.md「Accessibility」与小程序一节）：各行以其 Tab 为 key，而不是位置（读屏用户连按两次「上移」不能撤销第一次移动），
  *      分隔行有自己的 key 并取字符串中的文字；行图标与卡片的行一样按浅色与深色着色；列表末尾为底部安全区留出空白（两种高度都是如此）；文字大小缩放文字与行高、分隔行高度，
  *      拖动按相同的高度放置行；抓手的点击区域大于它的条。运行：`npm test`。
  */
@@ -128,7 +128,7 @@ test('the text size scales the texts and the heights of the rows and the divider
     assert.match(code, new RegExp(`${selector.replace('.', '\\.')} \\{[^}]*font-size: var\\(--cyl-sheet-(text|small), \\d+px\\);`), `${selector} follows the text size`)
   }
   assert.match(source, /<view class="cyl-sheet [^"]*" style="\{\{scaleStyle\}\}"/, 'the sheet carries the variables')
-  assert.match(source, /style="height: \{\{dividerHeight\}\}px"/)
+  assert.match(source, /style="height: \{\{dividerHeight\}\}px;/)
   assert.match(source, /style="height: \{\{rowHeight\}\}px;/)
 })
 

@@ -3,11 +3,11 @@
  *      `removeStorageSync` over a JSON text of identifiers, behind the `{ get(key), set(key, text), remove(key) }` of the order session. The
  *      `wx` of the runtime is read at each call, so a runtime without storage (or one that throws, as a full quota does) stores nothing and
  *      never breaks the bar. A missing key reads as nothing: `getStorageSync` answers '' for it, which is nothing here, and so is any value that is
- *      not text. UNVERIFIED on a device or in a simulator.
+ *      not text. Run in the WeChat DevTools simulator (MP3, MP10), unverified on a device.
  * [CN] 小程序里 Tab 顺序的存储（docs/More-Sheet.md「Saving and applying」）：以标识的 JSON 文本使用 `wx.getStorageSync`、`setStorageSync` 与
  *      `removeStorageSync`，位于顺序会话的 `{ get(key), set(key, text), remove(key) }` 之后。每次调用时才读取运行时的 `wx`，因此没有存储的运行时
  *      （或像存储已满那样抛出异常的运行时）什么也不存，也不会破坏 TabBar。缺失的键读作「无」：`getStorageSync` 对它返回 ''，在这里就是「无」；
- *      任何不是文本的值同样如此。尚未在真机或模拟器上验证。
+ *      任何不是文本的值同样如此。已在微信开发者工具模拟器中运行（MP3、MP10），尚未在真机上验证。
  */
 'use strict';
 

@@ -355,26 +355,19 @@ class CYLReorderedBarUpdatesTest {
         assertEquals(names - "C", controller.titles())
     }
 
-    /**
-     * [EN] Chooses the first folded tab in the card of "More" and runs `during` before the choice has arrived.
-     * [CN] 在「更多」的卡片中选择第一个折叠 Tab，并在选择送达前运行 `during`。
-     */
-    private fun CYLTabBarController.whileAFoldedTabIsChosen(during: CYLTabBarController.() -> Unit): Fragment {
-        val chosen = viewControllers[tabBar.cyl_visibleTabCount]
-        assertNotSame("not selected before", chosen, selectedViewController)
-        cyl_moreButtonLongPressed(tabBar.cyl_moreButton!!)
+    @Test
+    fun aChoiceStillOnItsWayArrivesBeforeTheTabsAreSetAgain() {
+        val controller = make()
+        var seen = emptyList<String?>()
+        controller.cyl_itemsForLongPressControlBlock = { _: CYLTabBarController, _: View ->
+            listOf(CYLTabCardItem("look", "Look", action = { seen = controller.titles() }))
+        }
+        controller.cyl_tabButtonLongPressed(controller.tabBar.tabBarButtonArray[1])
         settle()
         layoutDecor()
-        cardRows(this)[0].performClick()
-        during()
+        cardRows(controller)[0].performClick()
+        controller.setViewControllers(pages, names.map { tab(it + "2") })
         settle()
-        return chosen
-    }
-
-    @Test
-    fun aFoldedTabChosenBeforeTheTabsAreSetAgainIsSelected() {
-        val controller = make().reorder()
-        val chosen = controller.whileAFoldedTabIsChosen { setViewControllers(viewControllers, tabBarItemsAttributes) }
-        assertSame(chosen, controller.selectedViewController)
+        assertEquals("the action ran on the tabs of its card", names, seen)
     }
 }

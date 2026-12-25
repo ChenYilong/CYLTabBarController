@@ -2,10 +2,10 @@
  * [EN] The tab order rules of docs/More-Sheet.md ("Order model") as pure functions over tab identifiers, with no wx and no
  *      component: the cases are in docs/More-Sheet-Cases.json (shared by every platform), the iOS reference is
  *      `CYLTabOrder.swift`. `slots` is the number of tabs that have a bar slot, `locked` the number of first tabs that do not move.
- *      A position is a row position of `rows`, the divider row counted. UNVERIFIED: nothing here ran on a device or in a simulator.
+ *      A position is a row position of `rows`, the divider row counted. Run in the WeChat DevTools simulator through the More sheet (MP3, MP10), unverified on a device.
  * [CN] docs/More-Sheet.md「Order model」的 Tab 顺序规则：只处理 Tab 标识的纯函数，不依赖 wx 与组件；用例见 docs/More-Sheet-Cases.json
  *      （各平台共享），iOS 参考实现是 `CYLTabOrder.swift`。`slots` 是占有栏位的 Tab 数，`locked` 是固定不动的前若干个 Tab。
- *      位置是 `rows` 中的行位置，分隔行计入。尚未在真机或模拟器上验证。
+ *      位置是 `rows` 中的行位置，分隔行计入。已通过 More 面板在微信开发者工具模拟器中运行（MP3、MP10），尚未在真机上验证。
  */
 'use strict';
 

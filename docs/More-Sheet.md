@@ -13,7 +13,7 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
-**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; unverified on an emulator and a device. HarmonyOS: planned.
+**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; unverified on an emulator and a device. HarmonyOS: planned.
 
 ## 目录 / Contents
 
@@ -237,8 +237,9 @@ On the Mini Program (the component `cyl-tab-bar`; run in the simulator, WeChat D
 | Property or method | Meaning |
 |:---|:---|
 | `moreSheetReorderingEnabled` | Boolean, default true. False: the sheet is a plain list of the folded tabs, the bar shows the app's order, and no storage is read or written (only `resetTabOrder()` clears the saved text). Applied live. |
-| `tabOrderStorageKey` | String, default: set by the library. The `wx` storage key of the saved order (a JSON text of identifiers). An empty key stores nothing: the bar keeps the order it shows until the tabs are set again, then shows the app's order. Give each different tab bar of one app its own key; the bars that the tab pages create from one `custom-tab-bar` share one key, and a change made on one page shows on the others at once (on a page whose sheet is open, when that sheet closes; a move the user makes in that sheet first wins). Applied live. |
-| `resetTabOrder()` | Through `selectComponent`. Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order; it returns whether it reported. It clears the saved text also when reordering is off or the tabs have no explicit identifiers (nothing is reported for the latter). When the tabs all fit and there is no "More", it reports the tabs the bar shows now (the saved text is cleared first, so a tab that is gone is not named). With the sheet open it waits until the sheet is gone and returns false at once. |
+| `tabOrderStorageKey` | String, default `cyl.tabOrder.cyl-tab-bar`; set the property to use another key. The `wx` storage key of the saved order (a JSON text of identifiers). An empty key stores nothing: the bar keeps the order it shows until the tabs are set again, then shows the app's order. Give each different tab bar of one app its own key; the bars that the tab pages create from one `custom-tab-bar` share one key, and a change made on one page shows on the others at once (on a page whose sheet is open, when that sheet closes; a move the user makes in that sheet first wins). Applied live. |
+| `reorder` (event) | `detail.identifiers`: the identifiers of every tab, the folded ones included, in the new order. Sent after each change the user makes in the sheet (a drop or a step), after Restore order and after a `resetTabOrder()` that changed something; a bar that only follows another bar's change sends nothing. Run in the simulator as far as the example page shows `detail.identifiers`: after a drop (MP3) and after a reset (MP10); the other cases (a step, Restore order, a bar that follows) are covered by Node tests only; unverified on a device. |
+| `resetTabOrder()` | Through `selectComponent`. Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order; it returns whether it reported. It clears the saved text also when reordering is off or the tabs have no explicit identifiers (nothing is reported for the latter). When the tabs all fit and there is no "More", it reports the tabs the bar shows now (the saved text is cleared first, so a tab that is gone is not named). With the sheet open it waits until the sheet is gone and returns false at once. A reset before the bar has its tabs clears the saved text, reports nothing and returns false. |
 
 Deferred: a locked count, an initial order, extra rows, will-present and did-dismiss callbacks, a badge sum. The locked
 count is 1.
@@ -259,14 +260,19 @@ count is 1.
 ## Mini Program sheet
 
 The component `cyl-more-sheet` draws the sheet itself. The lines below ran in the simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5) as far as the
-steps MP1 to MP15 at the end of this page say; none ran on a device, so every line is unverified there.
+steps MP1 to MP19 at the end of this page say; none ran on a device, so every line is unverified there.
 
 - Two heights: medium (60 percent of the screen, the opening height) and large (92 percent). A tap on the grabber or a
   swipe up on the head goes to large and a swipe down returns to medium; a swipe down at medium dismisses (the same way
   out as Done).
 - A lock icon, drawn with CSS and hidden from the reader, stands before the pinned text of the locked row.
-- A screen reader has no drag. Each movable row has two buttons, hidden from the eye, that move it one place up or down by
-  the same path as a drag; the divider is skipped and a locked row is never passed.
+- A screen reader has no drag. Each movable row has two buttons that move it one place up or down by the same path as a
+  drag; the divider is skipped and a locked row is never passed. They are clipped to one pixel while no reader is on;
+  while `wx.checkIsOpenAccessibility` (base library 2.13.0) says a screen reader is on, they are two buttons in place of
+  the grip. A step with nowhere to go is marked disabled.
+- A row held within 48 px of the list's top or bottom edge, in the direction the finger has moved, scrolls the list, and
+  the rows and the divider between the old and the new place shift by one row. A new drag replaces one whose finger is
+  gone.
 - When the sheet is a plain list (reordering off, or a tab without an explicit identifier) a switch in
   `src/cyl-more-sheet/cyl_more_sheet_debug.js` writes the reason to the console. The switch is off.
 - Dark mode and right to left ran in the simulator (MP6): the icon tint of the sheet equals the card's, the bar and the sheet mirror, a drag and Done work. The styles use logical margins and dark overrides of the button and the dot.
@@ -354,7 +360,9 @@ does not mean the behaviour of the design reference was built.
 | S24 | Colors | the system's |
 
 Decided by the owner: the five public names of [API](#api), and the plain list (no drag, nothing saved) when a tab has no
-explicit identifier. Also open: the texts above.
+explicit identifier. Also decided by the owner, as names: the HarmonyOS callback `didReorderTabs` (HarmonyOS is planned: the
+name is decided, not built), the Mini Program event `reorder` with `{ identifiers }`, and the Mini Program default key
+`cyl.tabOrder.cyl-tab-bar`. Also open: the texts above.
 
 ## Platform status
 
@@ -365,7 +373,7 @@ explicit identifier. Also open: the texts above.
 | Android | order, sheet, long-press card and screen reader move actions written; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
 | HarmonyOS | planned, follow iOS |
-| Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5); not run on a device, unverified there |
+| Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5); not run on a device, unverified there |
 
 Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
 
@@ -463,5 +471,9 @@ Mini Program device steps. They ran in the simulator, not on a device (WeChat De
 | MP11 | A host `bind:longpress` on the bar: a hold of 340 ms or more on the veil, the grabber, Done, Restore order, a row, a step button and a card row still acts as a tap; a tap on the grip does nothing | PASS for the veil, the grabber, Done, a row and a card row, each with holds of 340 to 499 ms and of 500 ms and longer; a tap and a hold on the grip changed nothing. Restore order: PASS for holds of 500 ms and longer (22 tries); no hold between 340 and 499 ms was reached in 24 tries. The step buttons: NOT POSSIBLE HERE (1 x 1 px boxes for a reader; a touch lands on the row below). |
 | MP12 | Two fingers: choose a card row with a second finger while the first is still down; a second finger on a grip or on the head does not disturb the first | NOT POSSIBLE HERE. DevTools sends one real touch point; a second touch point sent by selector did not reach the handlers of the component. The node tests cover two touch points in one event. |
 | MP13 | Largest text size (the font scale of the WeChat settings): the sheet texts and the row heights grow, a drag still lands on the row under the finger; the bottom of the list clears the home indicator at both heights; the row icons take the colour of the card's; the lock mark grows with the text | PASS. At scale 1.625 the rows are 60 px, a drag of 120 px lands two places lower, the last row ends 34 px (the safe box) above the bottom at both heights, the row icons have the card's colour in light and dark, the lock grows with the text. |
-| MP14 | A swipe on the veil, the head or the explainer does not scroll the page behind; the list still scrolls | NOT POSSIBLE HERE. The page behind scrolled when swiped on the veil, the head and the explainer, but it also scrolled under a plain overlay with `catchtouchmove` that has no library code, so the simulator does not apply `catchtouchmove` to page scroll. The list kept its own swipe. Needs a phone. |
+| MP14 | A swipe on the veil, the head or the explainer does not scroll the page behind; the list still scrolls; on a phone swipe also on a list short enough not to scroll, and past the end of a long one | NOT POSSIBLE HERE. The page behind scrolled when swiped on the veil, the head and the explainer, but it also scrolled under a plain overlay with `catchtouchmove` that has no library code, so the simulator does not apply `catchtouchmove` to page scroll. The list kept its own swipe. Needs a phone. |
 | MP15 | Two bars of one `custom-tab-bar` on two pages: reorder on one page, switch to the other: the same order; the reset button shows on both | PASS. Two tab pages with the same `custom-tab-bar` (7 tabs): after a drag and Done on the first page the second page's bar showed the same order, its sheet listed it and Restore order showed on both. |
+| MP16 | A row dragged and held at the bottom edge of the list, then at the top edge | PASS. The list scrolled by itself to the end and back to the start, the rows shifted to make room, and the drop landed at the place shown. This run used the base library setting `latest`; its version was not recorded. A phone: not run. |
+| MP17 | With a screen reader on, the two step buttons stand at their rows and move them | NOT POSSIBLE HERE: no screen reader. With the component's flag forced, the buttons showed at each row, the first "up" was dimmed and "down" moved its row one place. |
+| MP18 | With a screen reader on a phone: is the row of the current tab spoken as selected (the rows are buttons with `aria-selected`) | NOT POSSIBLE HERE: no screen reader. |
+| MP19 | With a screen reader on a phone: is an ordinary tab or the plus button read as "collapsed" or "expanded" (`aria-expanded` is bound on every slot, with no value outside "More") | NOT POSSIBLE HERE: no screen reader. |

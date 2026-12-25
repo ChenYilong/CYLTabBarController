@@ -1,10 +1,10 @@
 /**
- * [EN] The More sheet demo (docs/More-Sheet.md; the sheet is PROPOSED and UNVERIFIED in the simulator and on a device): a page with its own cyl-tab-bar of Tab A to Tab H and a
+ * [EN] The More sheet demo (docs/More-Sheet.md; steps MP3, MP10 and MP15: run in the WeChat DevTools simulator, unverified on a device): a page with its own cyl-tab-bar of Tab A to Tab H and a
  *      plus button in the middle, driven by `setData`. Controls: the number of tabs (an odd number of 3 or more folds exactly 2 tabs into "More", whose tap opens the sheet and whose
  *      long press opens the card of the folded tabs), the reordering switch (`moreSheetReorderingEnabled`), whether the order is saved (`tabOrderStorageKey`: the demo's own key, or
  *      an empty one that stores nothing), and a button that clears the saved order (`resetTabOrder()` through `selectComponent`). The page shows the order the sheet last reported.
  *      The page keeps its own selection: a folded tab chosen in the sheet is selected here, no page is opened. Data functions: utils/cyl_more_sheet_demo.js.
- * [CN] More 面板演示（docs/More-Sheet.md；面板是拟议的，尚未在模拟器和真机上验证）：带有自己 cyl-tab-bar 的页面，有 Tab A 到 Tab H 和位于中间的 PlusButton，由 `setData` 驱动。
+ * [CN] More 面板演示（docs/More-Sheet.md；步骤 MP3、MP10、MP15：已在微信开发者工具模拟器中运行，尚未在真机上验证）：带有自己 cyl-tab-bar 的页面，有 Tab A 到 Tab H 和位于中间的 PlusButton，由 `setData` 驱动。
  *      控件：Tab 数量（不少于 3 的奇数恰好把 2 个 Tab 折叠进「More」，点击它打开面板，长按它打开折叠 Tab 的卡片）、排序开关（`moreSheetReorderingEnabled`）、是否保存顺序
  *      （`tabOrderStorageKey`：演示自己的键，或不存储的空键），以及清除保存顺序的按钮（经 `selectComponent` 调用 `resetTabOrder()`）。页面显示面板最近一次报告的顺序。
  *      页面有自己的选中状态：在面板中选择的折叠 Tab 在此处被选中，不打开页面。数据函数：utils/cyl_more_sheet_demo.js。
@@ -95,8 +95,8 @@ Page({
   },
 
   /**
-   * [EN] PROPOSED event `reorder` of the bar: the order of every tab after a change, written out.
-   * [CN] TabBar 拟议的事件 `reorder`：每次改变之后所有 Tab 的顺序，写出来。
+   * [EN] The event `reorder` of the bar: the order of every tab after a change, written out.
+   * [CN] TabBar 的事件 `reorder`：每次改变之后所有 Tab 的顺序，写出来。
    */
   cylOnReorder(event) {
     this.setData({ order: (event.detail.identifiers || []).join(', ') });

@@ -1,4 +1,4 @@
-<!-- [EN] The More sheet (PROPOSED, unpublished; docs/More-Sheet.md): a veil, the sheet with a grabber, the title bar, the explainer and the list. Every control that taps has a data-role and data-key and the touch handlers of the tap recovery (a tap WeChat swallowed under a host longpress); the veil, the head and the explainer catch touchmove so a swipe on them does not scroll the page behind. UNVERIFIED. [CN] 「More」弹层（拟议，未发布）：遮罩、带抓手的弹层、标题栏、说明与列表。每个可点击的控件都有 data-role、data-key 与 tap 补回的触摸处理（宿主 longpress 下被微信吞掉的 tap）；遮罩、头部与说明捕获 touchmove，因此在其上滑动不会滚动后面的页面。尚未验证。 -->
+<!-- [EN] The More sheet (docs/More-Sheet.md): a veil, the sheet with a grabber, the title bar, the explainer and the list. Every control that taps has a data-role and data-key and the touch handlers of the tap recovery (a tap WeChat swallowed under a host longpress); the veil, the head and the explainer catch touchmove so a swipe on them does not scroll the page behind. Run in the WeChat DevTools simulator, unverified on a device. [CN] 「More」弹层：遮罩、带抓手的弹层、标题栏、说明与列表。每个可点击的控件都有 data-role、data-key 与 tap 补回的触摸处理（宿主 longpress 下被微信吞掉的 tap）；遮罩、头部与说明捕获 touchmove，因此在其上滑动不会滚动后面的页面。已在微信开发者工具模拟器中运行，尚未在真机上验证。 -->
 <block wx:if="{{open}}">
   <view class="cyl-sheet-veil" data-role="veil" data-key="veil" bindtap="cylDismiss" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" catchtouchmove="cylOnTouchMove" aria-hidden="true"></view>
   <view class="cyl-sheet {{isDark ? 'cyl-sheet-dark' : 'cyl-sheet-light'}} {{detent === 'large' ? 'cyl-sheet-large' : 'cyl-sheet-medium'}}" style="{{scaleStyle}}" data-id="cyl.moreSheet" aria-role="dialog" aria-modal="true" aria-label="{{strings.More}}">
@@ -16,10 +16,13 @@
     </view>
     </view>
     <view wx:if="{{reorderable}}" class="cyl-sheet-explainer" catchtouchmove="cylNoop">{{strings.Explainer}}</view>
-    <scroll-view class="cyl-sheet-list" scroll-y="{{dragFrom < 0}}">
+    <!-- [EN] `scroll-y` stays on: WeChat applies `scroll-top` only then, and the grip catches its own touchmove, so a drag does not scroll the list by itself. [CN] `scroll-y` 保持开启：只有这样微信才应用 `scroll-top`；拖动柄捕获自己的 touchmove，因此拖动本身不会滚动列表。 -->
+    <scroll-view class="cyl-sheet-list" scroll-y="{{true}}" scroll-top="{{scrollTop}}" bindscroll="cylOnScroll">
       <block wx:for="{{list}}" wx:key="key">
-        <view wx:if="{{item.kind === 'split'}}" class="cyl-sheet-divider" style="height: {{dividerHeight}}px" aria-role="heading">{{strings.Divider}}</view>
-        <view wx:else class="cyl-sheet-row {{index === dragFrom ? 'cyl-sheet-row-drag' : ''}}" style="height: {{rowHeight}}px; {{index === dragFrom ? 'transform: translateY(' + dragOffset + 'px);' : ''}}" data-index="{{index}}" data-role="row" data-key="{{item.key}}" data-id="cyl.moreSheet.row.{{item.id}}" aria-role="button" aria-selected="{{item.selected}}" aria-label="{{item.label}}{{item.kind === 'locked' ? ', ' + strings.Pinned : ''}}" bindtap="cylRowTap" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" bindtouchmove="cylOnTouchMove">
+        <!-- [EN] While a row is held, the rows and the divider between its old and new place shift by one row. [CN] 按住某行时，其原位置与新位置之间的行与分隔行移动一个行高。 -->
+        <view wx:if="{{item.kind === 'split'}}" class="cyl-sheet-divider" style="height: {{dividerHeight}}px; {{dragFrom < 0 ? '' : dragFrom < index && index <= dragTo ? 'transform: translateY(-' + rowHeight + 'px);' : index < dragFrom && dragTo <= index ? 'transform: translateY(' + rowHeight + 'px);' : ''}}" aria-role="heading">{{strings.Divider}}</view>
+        <view wx:else class="cyl-sheet-entry {{reader && item.movable ? 'cyl-sheet-entry-reader' : ''}}">
+        <view class="cyl-sheet-row {{index === dragFrom ? 'cyl-sheet-row-drag' : ''}}" style="height: {{rowHeight}}px; {{dragFrom < 0 ? '' : index === dragFrom ? 'transform: translateY(' + dragOffset + 'px);' : dragFrom < index && index <= dragTo ? 'transform: translateY(-' + rowHeight + 'px);' : index < dragFrom && dragTo <= index ? 'transform: translateY(' + rowHeight + 'px);' : ''}}" data-index="{{index}}" data-role="row" data-key="{{item.key}}" data-id="cyl.moreSheet.row.{{item.id}}" aria-role="button" aria-selected="{{item.selected}}" aria-label="{{item.label}}{{item.kind === 'locked' ? ', ' + strings.Pinned : ''}}" bindtap="cylRowTap" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" bindtouchmove="cylOnTouchMove">
           <!-- [EN] The icon is tinted as the card's rows are: the image is drawn outside the clipped box and its drop shadow lands in place. [CN] 图标的着色与卡片的行相同：图片绘制在裁剪框之外，其投影落在原位。 -->
           <view wx:if="{{item.image}}" class="cyl-sheet-icon" aria-hidden="true"><image class="cyl-sheet-image" src="{{item.image}}" style="{{item.tintStyle}}" mode="aspectFit"></image></view>
           <view class="cyl-sheet-name" aria-hidden="true">{{item.title}}</view>
@@ -27,15 +30,16 @@
           <view wx:if="{{item.kind === 'locked'}}" class="cyl-sheet-lock" aria-hidden="true"><view class="cyl-sheet-lock-shackle"></view><view class="cyl-sheet-lock-body"></view></view>
           <view wx:if="{{item.kind === 'locked'}}" class="cyl-sheet-pinned" aria-hidden="true">{{strings.Pinned}}</view>
           <!-- [EN] The grip only drags: it catches its touches and its tap (a tap on it must not choose the row), and a reader uses the steps. [CN] 拖动柄只用于拖动：它捕获自己的触摸与 tap（点击它不能选中该行），读屏使用步进。 -->
-          <view wx:if="{{item.movable}}" class="cyl-sheet-grip" data-index="{{index}}" aria-hidden="true" catchtap="cylNoop" catchtouchstart="cylGripStart" catchtouchmove="cylGripMove" catchtouchend="cylGripEnd" catchtouchcancel="cylGripCancel">
+          <view wx:if="{{item.movable && !reader}}" class="cyl-sheet-grip" data-index="{{index}}" aria-hidden="true" catchtap="cylNoop" catchtouchstart="cylGripStart" catchtouchmove="cylGripMove" catchtouchend="cylGripEnd" catchtouchcancel="cylGripCancel">
             <view class="cyl-sheet-bar-line"></view><view class="cyl-sheet-bar-line"></view><view class="cyl-sheet-bar-line"></view>
           </view>
         </view>
-        <!-- [EN] The reader steps of a movable row, clipped to one pixel and after the row: earlier and later, across the divider. [CN] 可移动行的读屏步进，裁剪为一像素并位于该行之后：前移与后移，可越过分隔行。 -->
+        <!-- [EN] The reader steps of a movable row, after the row and at its place: earlier and later, across the divider. Clipped to one pixel, two buttons in place of the grip while a reader is on. [CN] 可移动行的读屏步进，位于该行之后、该行所在处：前移与后移，可越过分隔行。裁剪为一像素；读屏开启时是代替拖动柄的两个按钮。 -->
         <block wx:if="{{item.movable}}">
-          <view class="cyl-sheet-step" data-id="cyl.moreSheet.up.{{item.id}}" data-index="{{index}}" data-step="-1" data-role="up" data-key="{{item.key}}" aria-role="button" aria-label="{{item.label}}, {{strings.MoveUp}}" bindtap="cylStep" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" bindtouchmove="cylOnTouchMove"></view>
-          <view class="cyl-sheet-step" data-id="cyl.moreSheet.down.{{item.id}}" data-index="{{index}}" data-step="1" data-role="down" data-key="{{item.key}}" aria-role="button" aria-label="{{item.label}}, {{strings.MoveDown}}" bindtap="cylStep" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" bindtouchmove="cylOnTouchMove"></view>
+          <view class="cyl-sheet-step cyl-sheet-step-up {{item.canMoveUp ? '' : 'cyl-sheet-step-off'}}" data-id="cyl.moreSheet.up.{{item.id}}" data-index="{{index}}" data-step="-1" data-role="up" data-key="{{item.key}}" aria-role="button" aria-label="{{item.label}}, {{strings.MoveUp}}" aria-disabled="{{!item.canMoveUp}}" bindtap="cylStep" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" bindtouchmove="cylOnTouchMove"></view>
+          <view class="cyl-sheet-step cyl-sheet-step-down {{item.canMoveDown ? '' : 'cyl-sheet-step-off'}}" data-id="cyl.moreSheet.down.{{item.id}}" data-index="{{index}}" data-step="1" data-role="down" data-key="{{item.key}}" aria-role="button" aria-label="{{item.label}}, {{strings.MoveDown}}" aria-disabled="{{!item.canMoveDown}}" bindtap="cylStep" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" bindtouchmove="cylOnTouchMove"></view>
         </block>
+        </view>
       </block>
       <!-- [EN] The end of the list keeps the bottom safe area free, so the last row can be scrolled above the home indicator. [CN] 列表末尾为底部安全区留出空白，使最后一行能滚动到主屏指示条之上。 -->
       <view class="cyl-sheet-safe"></view>

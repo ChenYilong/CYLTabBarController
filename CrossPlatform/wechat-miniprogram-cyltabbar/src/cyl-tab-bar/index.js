@@ -3,12 +3,12 @@
  *      CYLTabBarController configuration (the same keys as the iOS and Android libraries, docs/Configuration-File.md)
  *      and renders the tabs, a raised plus button, badges, skins and the style types. Use it inside the mini program's
  *      `custom-tab-bar` (app.json: "tabBar": {"custom": true}). Events: `select`, `reselect`, `plustap`,
- *      `loginrequired`, `longpress`, `doubletap`, `longpressitem`; methods: `cylSelectIdentifier`, `cylShowBadgeValue`, `cylShowBadge`, `cylClearBadge`,
+ *      `loginrequired`, `longpress`, `doubletap`, `longpressitem`, `reorder`; methods: `resetTabOrder`, `cylSelectIdentifier`, `cylShowBadgeValue`, `cylShowBadge`, `cylClearBadge`,
  *      `cylSetThemeIdentifier`, `cylSetHiddenIdentifiers`, `cylSetTabBarHidden`.
  * [CN] cyl-tab-bar：微信小程序版 CYLTabBarController。自定义 TabBar 组件，接收 CYLTabBarController 配置（与 iOS、Android
  *      库相同的键，见 docs/Configuration-File.md），渲染 Tab、凸起的 PlusButton、角标、皮肤与样式。在小程序的
  *      `custom-tab-bar` 中使用（app.json："tabBar": {"custom": true}）。事件：`select`、`reselect`、`plustap`、
- *      `loginrequired`、`longpress`、`doubletap`、`longpressitem`；方法：`cylSelectIdentifier`、`cylShowBadgeValue`、`cylShowBadge`、`cylClearBadge`、
+ *      `loginrequired`、`longpress`、`doubletap`、`longpressitem`、`reorder`；方法：`resetTabOrder`、`cylSelectIdentifier`、`cylShowBadgeValue`、`cylShowBadge`、`cylClearBadge`、
  *      `cylSetThemeIdentifier`、`cylSetHiddenIdentifiers`、`cylSetTabBarHidden`。
  */
 const { cylReadConfiguration } = require('./cyl_configuration');
@@ -22,7 +22,7 @@ const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } 
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
 const { CylTapRecovery, touchId } = require('../cyl-utils/cyl_tap_recovery');
-const { createOrderSession, PROPOSED_DEFAULT_KEY } = require('../cyl-utils/cyl_more_sheet_session');
+const { createOrderSession, DEFAULT_ORDER_KEY } = require('../cyl-utils/cyl_more_sheet_session');
 const { createWxOrderStorage } = require('../cyl-utils/cyl_order_storage');
 const { CYL_MORE_SHEET_DEBUG, cylMoreSheetPlainMessage } = require('../cyl-more-sheet/cyl_more_sheet_debug');
 
@@ -62,14 +62,17 @@ function cylBarHeight(tabBarHeight) {
 
 /**
  * [EN] The height of the catcher over the bar: the bar (classic: its height and the bottom safe area; Liquid Glass: the capsule and the gap under it)
- *      plus the part of the raised plus button above the bar (docs/Tab-Card.md: "the overlay catches every touch, the bar's included").
- * [CN] TabBar 之上捕获层的高度：TabBar 本身（经典：其高度加底部安全区；液态玻璃：胶囊及其下方的间隙）加上凸起的 PlusButton 位于 TabBar 之上的部分
- *      （docs/Tab-Card.md：“遮罩捕获每一次触摸，包括 TabBar 上的”）。
+ *      plus the part of the raised plus button and of its enlarged touchable area (CYLPlusButtonTouchableAreaScale) above the bar (docs/Tab-Card.md: "the overlay catches every touch, the bar's included").
+ * [CN] TabBar 之上捕获层的高度：TabBar 本身（经典：其高度加底部安全区；液态玻璃：胶囊及其下方的间隙）加上凸起的 PlusButton 及其放大的可点击区域
+ *      （CYLPlusButtonTouchableAreaScale）位于 TabBar 之上的部分（docs/Tab-Card.md：“遮罩捕获每一次触摸，包括 TabBar 上的”）。
  */
 function cylCatcherStyle(glass, tabBarHeight, slots) {
   const plus = (slots || []).find((slot) => slot.isPlusButton);
   const top = plus ? Number(/top:\s*(-?[\d.]+)px/.exec(plus.buttonStyle || '')?.[1]) : 0;
-  const raise = Number.isFinite(top) && top < 0 ? -top : 0;
+  const height = plus ? Number(/(?:^|;\s*)height:\s*([\d.]+)px/.exec(plus.buttonStyle || '')?.[1]) : 0;
+  const hitTop = plus ? Number(/(?:^|;\s*)top:\s*(-?[\d.]+)%/.exec(plus.hitStyle || '')?.[1] || 0) : 0;
+  // [EN] The higher of the button's top and its touchable area's top (a percentage of the button's height). [CN] 按钮顶部与其可点击区域顶部（按钮高度的百分比）中更高的那个。
+  const raise = Math.max(0, -top || 0, -(top + (height * hitTop) / 100) || 0);
   return glass
     ? `height: calc(${CYL_LIQUID_GLASS_BAR_HEIGHT}px + max(8px, env(safe-area-inset-bottom)) + ${raise}px);`
     : `height: calc(${cylBarHeight(tabBarHeight)}px + env(safe-area-inset-bottom) + ${raise}px);`;
@@ -181,11 +184,16 @@ function cylSystemTheme() {
 }
 
 /**
- * [EN] The selection a render settles on: the requested key when it is one of the tabs, or when there are no tabs yet; else the first tab.
- * [CN] 一次渲染最终采用的选中项：所请求的 key 是某个 Tab、或还没有任何 Tab 时取该 key；否则取第一个 Tab。
+ * [EN] The selection a render settles on: the requested key when it is one of the tabs (or a plus button with a page), or when there are no tabs yet; else the first tab.
+ * [CN] 一次渲染最终采用的选中项：所请求的 key 是某个 Tab（或带页面的 PlusButton）、或还没有任何 Tab 时取该 key；否则取第一个 Tab。
  */
 function cylResolveSelection(model, requested, order) {
-  return order.includes(requested) || order.length === 0 ? requested : cylFirstIdentifier(model);
+  return (order.includes(requested) && !cylIsPagelessPlus(model, requested)) || order.length === 0 ? requested : cylFirstIdentifier(model);
+}
+
+/** [EN] Whether the key is the plus button's and the plus button has no page: it can never be selected. [CN] 该 key 是否是没有页面的 PlusButton 的 key：它永远不能被选中。 */
+function cylIsPagelessPlus(model, key) {
+  return Boolean(model.plusButton && !model.plusButton.hasPage && key === model.plusButton.key);
 }
 
 /**
@@ -348,11 +356,13 @@ function cylFirstIdentifier(model) {
 
 /**
  * [EN] Gives every tab and the plus button a `key` that is unique in the bar: its identifier when no other one has it,
- *      else `cyl-tab-<position>` (the plus button counts at its place). Tabs without identifier or title, repeated
+ *      else `cyl-tab-<position>`, the tab's place among the app's tabs (the plus button is not counted, so a tab keeps its
+ *      key when a reload changes the tab count and moves the plus button). Tabs without identifier or title, repeated
  *      identifiers, and an identifier that differs from the page identifier are all told apart by position, as iOS
  *      selects by index.
- * [CN] 为每个 Tab 与 PlusButton 生成在 TabBar 中唯一的 `key`：没有其他项使用其标识时用标识，否则用 `cyl-tab-<位置>`（PlusButton
- *      按其位置计数）。没有标识或标题、标识重复、标识与页面标识不同的 Tab 都按位置区分，与 iOS 按 index 选中一致。
+ * [CN] 为每个 Tab 与 PlusButton 生成在 TabBar 中唯一的 `key`：没有其他项使用其标识时用标识，否则用 `cyl-tab-<位置>`，即 Tab 在 App 的
+ *      Tab 中的位置（不计 PlusButton，因此重新加载改变 Tab 数并移动 PlusButton 时 Tab 的 key 不变）。没有标识或标题、标识重复、标识与页面
+ *      标识不同的 Tab 都按位置区分，与 iOS 按 index 选中一致。
  */
 function cylAssignKeys(model) {
   const used = new Set();
@@ -375,7 +385,7 @@ function cylAssignKeys(model) {
       plusPosition = position;
       position += 1;
     }
-    item.key = unique(item.identifier, position);
+    item.key = unique(item.identifier, index);
     position += 1;
   });
   if (plus) {
@@ -621,7 +631,7 @@ Component({
      * [CN] 保存的 Tab 顺序（标识的 JSON 文本）所用的 `wx` 存储键。默认值由库设置。空字符串表示不存储：顺序只保存在栏上，直到再次设置 Tab，App 自己保存顺序报告给出的内容。
      *      同一 App 中不同的 TabBar 请使用各自的键；各 Tab 页面由同一个 custom-tab-bar 创建的 TabBar 必须共用一个键。实时生效。
      */
-    tabOrderStorageKey: { type: String, value: PROPOSED_DEFAULT_KEY },
+    tabOrderStorageKey: { type: String, value: DEFAULT_ORDER_KEY },
   },
 
   data: {
@@ -643,8 +653,8 @@ Component({
     //      ternary binding handed the card an empty list in WeChat DevTools 2.02 (base library 3.18.1). [CN] 卡片绘制的唯一列表：来源是 More 时为 More 的行，来源是长按时为长按的行。
     //      在此选择而不是在模板中：三元表达式绑定在微信开发者工具 2.02（基础库 3.18.1）中给卡片传了空列表。
     cylCardRows: [],
-    // [EN] The More sheet (cyl-more-sheet, PROPOSED, docs/More-Sheet.md): open or not, the list in the order being edited, the slots, whether it drags, whether
-    //      Restore shows, and its texts. [CN] 「More」面板（cyl-more-sheet，拟议，docs/More-Sheet.md）：是否打开、按正在编辑的顺序排列的列表、栏位数、是否可拖动、
+    // [EN] The More sheet (cyl-more-sheet, docs/More-Sheet.md): open or not, the list in the order being edited, the slots, whether it drags, whether
+    //      Restore shows, and its texts. [CN] 「More」面板（cyl-more-sheet，docs/More-Sheet.md）：是否打开、按正在编辑的顺序排列的列表、栏位数、是否可拖动、
     //      是否显示「还原」，以及它的文字。
     cylSheetOpen: false,
     cylSheetItems: [],
@@ -954,7 +964,8 @@ Component({
       const itemStyle = this.cylTabBarItemStyle(model);
       const styleType = cylBarStyleType(itemStyle, model.styleType);
       this.cylWriteData(this.cylChangedData({
-        ...this.cylSelectionMirror(model, selected),
+        // [EN] With no tabs yet the mirror is not written, so a `selectedIndex` or `selectedIdentifier` given before the configuration still counts. [CN] 还没有 Tab 时不写回镜像，因此在配置之前给出的 `selectedIndex` 或 `selectedIdentifier` 仍然有效。
+        ...(model.items.length ? this.cylSelectionMirror(model, selected) : {}),
         ...lensPatch,
         ...bar,
         // [EN] A "More" that is gone (tabs added or hidden, the key turned off) takes its card with it. [CN] 不再存在的「More」连同其卡片一起消失（Tab 增减或隐藏、键被关闭）。
@@ -1026,7 +1037,7 @@ Component({
           cylTitleLine(slots)));
       }
       if (model.more) {
-        slots.push(this.cylMoreSlot(model, selected, open, expanded));
+        slots.push(this.cylMoreSlot(model, selected, open, expanded, cylTitleLine(slots)));
       }
       // [EN] Every slot but "More" looks selected when it is selected. [CN] 除「More」外，每个槽位选中时即呈选中外观。
       slots.forEach((slot) => {
@@ -1060,18 +1071,24 @@ Component({
      * [CN] TabBar 的 Tab 折叠时（PlusButton 对称）的「More」槽位：最后一个槽位，算一项。折叠的 Tab 被选中时为选中状态，任一折叠 Tab 有角标时
      *      显示红点，折叠的 Tab 以 `rows` 提供给卡片。标题为配置本地化表（`strings`）中的「More」。使用第一个 Tab 的颜色，图标为三个点。
      */
-    cylMoreSlot(model, selectedKey, open, expanded = open) {
+    cylMoreSlot(model, selectedKey, open, expanded = open, titleLine = cylTitleLine([])) {
       const rows = model.items.slice(model.visibleCount).map((item) => this.cylMoreRow(item, selectedKey));
       const selected = rows.some((row) => row.checked);
       // [EN] While its card is open "More" looks selected (and the current tab keeps its look), though nothing is selected. [CN] 卡片打开时「More」呈选中外观（当前 Tab 保持其外观），尽管没有选中任何项。
       const looksSelected = selected || Boolean(open);
       const strings = this.data.strings;
       const title = strings?.More || 'More';
+      // [EN] "More" is drawn like its neighbours: the first tab's color, title offset, title font, background and icon line. [CN] 「More」与相邻项画法一致：第一个 Tab 的颜色、标题偏移、标题字体、背景与图标行。
       const first = model.items[0];
       let color = '';
+      let fontStyle = '';
+      let background = '';
       if (first) {
         color = looksSelected ? first.selectedTitleColor : first.titleColor;
+        fontStyle = looksSelected ? first.selectedTitleFontStyle : first.titleFontStyle;
+        background = looksSelected ? first.selectedBackgroundColor : first.backgroundColor;
       }
+      const badged = model.items.slice(model.visibleCount).find((item) => cylBadgeText(this.cylBadges[item.identifier]) !== '');
       return {
         key: model.more.key,
         isPlusButton: false,
@@ -1083,9 +1100,13 @@ Component({
         // [EN] The held open look (drawn until the card is gone). [CN] 保持的打开外观（绘制到卡片消失为止）。
         open: Boolean(open),
         title,
-        titleStyle: cylDeclaration('color', color),
+        titleStyle: `${first?.titleStyle || ''}${cylDeclaration('color', color)}${fontStyle || ''}`,
+        contentStyle: cylDeclaration('background-color', background),
+        iconStyle: `height: ${titleLine.iconHeight}px;`,
         dotStyle: cylDeclaration('background-color', color),
         showsDot: rows.some((row) => row.showsUnreadDot),
+        // [EN] The badge dot takes the color a badge of that tab has. [CN] 角标圆点使用该 Tab 角标的颜色。
+        badgeDotStyle: badged ? cylDeclaration('background-color', this.cylBadgeItem(badged.identifier, true).color) : '',
         rows,
         accessibilityLabel: title,
         accessibilityIdentifier: model.more.key,
@@ -1153,11 +1174,13 @@ Component({
     cylRequestedKey(model, recent, order) {
       const indexSet = this.data.selectedIndex;
       let requested = recent;
+      // [EN] An index or identifier that names a plus button without a page asks for nothing: the current selection stays. [CN] 指向没有页面的 PlusButton 的下标或标识不请求任何东西：保持当前选中项。
+      const selectable = (key) => (cylIsPagelessPlus(model, key) ? '' : key);
       if (!requested && indexSet >= 0 && indexSet !== this.cylIndexMirror && order[indexSet]) {
-        requested = order[indexSet];
+        requested = selectable(order[indexSet]);
       }
       if (!requested && this.data.selectedIdentifier !== this.cylIdentifierMirror) {
-        requested = cylKeyOfIdentifier(model, this.data.selectedIdentifier);
+        requested = selectable(cylKeyOfIdentifier(model, this.data.selectedIdentifier));
       }
       return requested || this.cylSelectedKey;
     },
@@ -1379,7 +1402,8 @@ Component({
         title,
         image,
         backgroundImage: plus.backgroundImage,
-        buttonStyle: `top: ${top}px; height: ${height}px;${widthStyle}`,
+        // [EN] Without CYLPlusButtonSize the button is as wide as its content, at most the slot (or its image), so a long title ends in an ellipsis. [CN] 没有 CYLPlusButtonSize 时按钮与内容同宽，最宽为槽位（或其图片），因此长标题以省略号结束。
+        buttonStyle: `top: ${top}px; height: ${height}px;${widthStyle || ` max-width: max(100%, ${imageWidth}px);`}`,
         hitStyle: cylPlusHitStyle(plus),
         imageStyle: `width: ${imageWidth}px; height: ${imageHeight}px;`,
         titleStyle: `${cylDeclaration('color', color)}${(selected ? plus.selectedTitleFontStyle : plus.titleFontStyle) || ''}`,
@@ -1786,7 +1810,7 @@ Component({
         storage: createWxOrderStorage(),
         enabled: this.cylOrderEnabled,
         locked: 1,
-        // [EN] PROPOSED event (unpublished, in no README or doc): `reorder`, `detail.identifiers`, once for each finished change of the order. [CN] 拟议的事件（未发布，不在任何 README 或文档中）：`reorder`，`detail.identifiers`，顺序每完成一次改变就发出一次。
+        // [EN] The event `reorder` (README, docs/More-Sheet.md): `detail.identifiers`, once for each finished change of the order. [CN] 事件 `reorder`（README、docs/More-Sheet.md）：`detail.identifiers`，顺序每完成一次改变就发出一次。
         onReorder: (identifiers) => {
           // [EN] This bar's own change of the order is newer than a push that waited for its sheet. [CN] 本 TabBar 自己对顺序的改动比等待面板的推送更新。
           this.cylReloadPending = false;
@@ -2476,6 +2500,10 @@ Component({
       clearTimeout(this.cylAnimationTimer);
       const fireworks = model.playsFireworks && !item?.tapAnimation ? this.cylTabBarFireworks(key) : null;
       this.setData({ cylAnimatingIdentifier: '', cylFireworks: null }, () => {
+        // [EN] The bar may have detached before the callback: no write and no timer then. [CN] 回调之前 TabBar 可能已 detached：此时不写数据，也不建定时器。
+        if (this.cylIsDetached()) {
+          return;
+        }
         this.setData({ cylAnimatingIdentifier: key, cylAnimatingName: name, cylFireworks: fireworks });
         this.cylAnimationTimer = setTimeout(() => this.setData({ cylAnimatingIdentifier: '', cylFireworks: null }),
           model.animationDuration + (fireworks ? 900 : 100));
@@ -2681,6 +2709,10 @@ Component({
      *      （observer 在 setData 内运行）。
      */
     cylWriteData(patch, callback) {
+      // [EN] A detached bar draws nothing: the app may remove it inside its `reorder` handler. [CN] 已 detached 的 TabBar 不再绘制：App 可能在自己的 `reorder` 处理中移除它。
+      if (this.cylIsDetached()) {
+        return;
+      }
       if (Object.keys(patch).length === 0) {
         if (callback) {
           callback();

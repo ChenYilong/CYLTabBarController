@@ -11,7 +11,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
-const { PROPOSED_DEFAULT_KEY } = require('../src/cyl-utils/cyl_more_sheet_session')
+const { DEFAULT_ORDER_KEY } = require('../src/cyl-utils/cyl_more_sheet_session')
 
 // [EN] The recovery waits 60 ms for a tap; the flag that swallows the tap of a long press lives 400 ms. [CN] 补回等待 tap 60 ms；吞掉长按之后 tap 的标记存活 400 ms。
 const WAIT = 60
@@ -123,13 +123,13 @@ test('a long press timer that fires under an open sheet starts no long press and
 
 test('a Restore that arrives after the sheet closed does nothing: the saved order and the bar stay as Done left them', () => {
   const definition = cylLoad()
-  global.wx.setStorageSync(PROPOSED_DEFAULT_KEY, JSON.stringify(['t0', 't2', 't3', 't1', 't4']))
+  global.wx.setStorageSync(DEFAULT_ORDER_KEY, JSON.stringify(['t0', 't2', 't3', 't1', 't4']))
   const b = cylMount(definition, configuration(5, {}))
   tap(b, moreKey(b))
   b.cylOnSheetClose({ detail: { route: 'done' } })
   const shown = b.data.cylSlots.map((slot) => slot.key)
   b.cylOnSheetRestore()
-  assert.equal(global.wx.cylTestStorage.stored.has(PROPOSED_DEFAULT_KEY), true, 'the saved order stays')
+  assert.equal(global.wx.cylTestStorage.stored.has(DEFAULT_ORDER_KEY), true, 'the saved order stays')
   assert.deepEqual(b.events.filter((event) => event.name === 'reorder'), [], 'nothing is reported')
   assert.deepEqual(b.data.cylSlots.map((slot) => slot.key), shown)
 })

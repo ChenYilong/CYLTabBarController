@@ -2,10 +2,10 @@
  * [EN] The real bar wired to the real More sheet, as the bar's own template wires them: the `<cyl-more-sheet>` element is read from
  *      `src/cyl-tab-bar/index.wxml`, its property bindings are evaluated against the bar's data after every `setData`, and the sheet's events
  *      reach the handlers the template names (`bind:close`, `bind:choose`, `bind:reorder`, `bind:restore`), in the order the sheet sends them.
- *      The sheet has no layout here: a drag is driven through its own grip handlers. PROPOSED component, UNVERIFIED in the simulator and on a device.
+ *      The sheet has no layout here: a drag is driven through its own grip handlers. The component ran in the WeChat DevTools simulator, unverified on a device.
  * [CN] 真实的 TabBar 与真实的 More 面板按 TabBar 自己的模板接线：从 `src/cyl-tab-bar/index.wxml` 读取 `<cyl-more-sheet>` 元素，每次 `setData`
  *      之后按 TabBar 的数据计算其属性绑定，面板的事件按面板发出的顺序送到模板中所指名的处理函数（`bind:close`、`bind:choose`、`bind:reorder`、
- *      `bind:restore`）。这里没有布局：拖动通过面板自己的拖动柄处理函数驱动。拟议的组件，尚未在模拟器和真机上验证。
+ *      `bind:restore`）。这里没有布局：拖动通过面板自己的拖动柄处理函数驱动。该组件已在微信开发者工具模拟器中运行，尚未在真机上验证。
  */
 const path = require('node:path')
 

@@ -1,10 +1,10 @@
 /**
- * [EN] The order session when renders nest and bars meet (docs/More-Sheet.md "Saving and applying"; PROPOSED and UNVERIFIED in the simulator and on a device): a render that the app's
+ * [EN] The order session when renders nest and bars meet (docs/More-Sheet.md "Saving and applying"; UNVERIFIED in the simulator and on a device): a render that the app's
  *      handler starts while the end of a sheet runs (a waiting reset reports) wins, also when the key or the switch changed (the session of the newest tabs stays, the sheet lists the tabs the
  *      bar draws); a waiting reset reports the tabs of the render that changed the key; a push from another bar that meets an open sheet is made up when the sheet closes (a move made in that
  *      sheet wins); a plus button that shares an identifier with a tab keeps its selection when the tabs are set again; a card does not open over a place another bar's sheet changed;
  *      a reset that reported nothing is still followed by the other bars. Run: `npm test`.
- * [CN] 渲染嵌套与 TabBar 相遇时的顺序会话（docs/More-Sheet.md「Saving and applying」；拟议，尚未在模拟器和真机上验证）：面板结束时（等待中的还原发出报告）App 的处理函数引发的渲染优先，
+ * [CN] 渲染嵌套与 TabBar 相遇时的顺序会话（docs/More-Sheet.md「Saving and applying」；尚未在模拟器和真机上验证）：面板结束时（等待中的还原发出报告）App 的处理函数引发的渲染优先，
  *      键或开关变化时同样如此（保留最新 Tab 的会话，面板列出 TabBar 所绘制的 Tab）；等待中的还原报告改变键的那次渲染的 Tab；来自其他 TabBar 的推送遇到打开的面板时，在面板关闭时补上
  *      （在该面板中所做的移动优先）；与某个 Tab 共用标识的 PlusButton 在 Tab 被再次设置后保持选中；卡片不会打开在另一个 TabBar 的面板改变了的位置上；
  *      没有报告的还原仍会被其他 TabBar 跟随。运行：`npm test`。
@@ -13,9 +13,9 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 
 const { cylLoad, cylMount, configuration, tabs, shape, tap, moreKey } = require('./helpers/cyl_bar_harness')
-const { PROPOSED_DEFAULT_KEY } = require('../src/cyl-utils/cyl_more_sheet_session')
+const { DEFAULT_ORDER_KEY } = require('../src/cyl-utils/cyl_more_sheet_session')
 
-const KEY = PROPOSED_DEFAULT_KEY
+const KEY = DEFAULT_ORDER_KEY
 const APP = ['t0', 't1', '+', 't2', 'more']
 const MOVED = ['t0', 't2', '+', 't3', 'more']
 const MOVED_IDS = ['t0', 't2', 't3', 't1', 't4']

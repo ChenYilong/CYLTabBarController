@@ -3,10 +3,10 @@
  *      that counts reads and writes: decode never writes; a move that changes nothing saves and reports nothing; the app's own order is
  *      stored as nothing; the new order shows only after the sheet is gone; a replaced tab leaves the saved order of the others in place and the new tab goes last (with no key the order is dropped when the tabs are set again), and a tab set again keeps its
  *      own data; the finishing step runs once; reset reports only a change; the selection follows the tab's identity, not its position.
- *      The key and the report callback are PROPOSED names (unpublished). UNVERIFIED on a device. Run: `npm test`.
+ *      The default key is `cyl.tabOrder.cyl-tab-bar` and the report callback sends the event `reorder`. UNVERIFIED on a device. Run: `npm test`.
  * [CN] 「更多」面板的顺序存储与应用（docs/More-Sheet.md「Saving and applying」），用会统计读写次数的假存储测试：decode 从不写入；没有变化的
  *      移动不保存也不报告；App 自己的顺序存为「无」；新顺序只在面板消失后显示；被替换的 Tab 不影响其他 Tab 已保存的顺序、新的 Tab 排在最后（没有键时，再次设置 Tab 会丢弃顺序），重新设置的 Tab 保留自己的数据；
- *      收尾步骤只执行一次；还原只在有变化时报告；选中状态跟随 Tab 的标识而不是位置。键与报告回调是「拟议」名称（未发布）。尚未在真机上验证。运行：`npm test`。
+ *      收尾步骤只执行一次；还原只在有变化时报告；选中状态跟随 Tab 的标识而不是位置。默认键是 `cyl.tabOrder.cyl-tab-bar`，报告回调发出事件 `reorder`。尚未在真机上验证。运行：`npm test`。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -374,4 +374,12 @@ test('a move needs the sheet up and cannot land on the divider; without a storag
   bare.open({})
   assert.equal(bare.moveRow(4, 1), true)
   assert.deepEqual(reports, [['A', 'D', 'B', 'C', 'E']])
+})
+
+test('a reset before the bar has tabs clears the saved text and reports nothing', () => {
+  const { store, session, reports } = make({ [KEY]: JSON.stringify(['A', 'C', 'B']) })
+  session.setTabs([], 0)
+  assert.equal(session.reset(), false)
+  assert.deepEqual(reports, [])
+  assert.equal(store.get(KEY), undefined)
 })

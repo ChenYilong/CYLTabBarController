@@ -112,6 +112,23 @@ class CYLTabOrderRebuildTest {
     }
 
     @Test
+    fun aReloadByPageIdOnAReorderedBarTakesTheNewAppOrder() {
+        val registry = CYLTabBarPageRegistry()
+        registry.registerPageProvider({ _, _ -> CYLPlusSymmetrySupport.Page() }, names)
+        val controller = fromPageIdentifiers(registry, names)
+        controller.cyl_tabOrderStorageKey = null
+        controller.cyl_applyTabOrder(userOrder)
+        idle()
+        assertEquals("the bar is reordered", userOrder, controller.titles())
+        val newOrder = listOf("F", "A", "B", "C", "D", "E")
+        controller.reloadTabBarItemsWithAttributes(attributes(*newOrder.toTypedArray()))
+        idle()
+        controller.cyl_resetTabOrder()
+        idle()
+        assertEquals(newOrder, controller.titles())
+    }
+
+    @Test
     fun aReloadWithTheAppsOwnListKeepsEveryPageUnderItsTitle() {
         val controller = storedBar()
         assertEquals("the bar is reordered", userOrder, controller.titles())

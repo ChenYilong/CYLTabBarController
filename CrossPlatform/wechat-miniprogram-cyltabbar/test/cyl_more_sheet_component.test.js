@@ -1,13 +1,13 @@
 /**
- * [EN] The `cyl-more-sheet` component (PROPOSED, unpublished; docs/More-Sheet.md "Anatomy" and "Reordering") in the fake runtime: the rows
+ * [EN] The `cyl-more-sheet` component (docs/More-Sheet.md "Anatomy" and "Reordering") in the fake runtime: the rows
  *      (locked first row without a grip, bar rows, the divider as a header, folded rows), a plain list without identifiers or with reordering
  *      off, a tap that closes first and then chooses, the drag of a grip through the model's `target`, a drop on its own place that reports
  *      nothing, Done and the veil, and the template (no grip on the locked row, the badge dot before the grip, Restore only while the order
- *      differs, the explainer only with a drag). UNVERIFIED in the simulator and on a device. Run: `npm test`.
- * [CN] `cyl-more-sheet` 组件（拟议，未发布；docs/More-Sheet.md「Anatomy」与「Reordering」）在模拟运行时中：各行（固定的第一行没有拖动柄、
+ *      differs, the explainer only with a drag). Run in the WeChat DevTools simulator, unverified on a device. Run: `npm test`.
+ * [CN] `cyl-more-sheet` 组件（docs/More-Sheet.md「Anatomy」与「Reordering」）在模拟运行时中：各行（固定的第一行没有拖动柄、
  *      栏上的行、作为标题的分隔行、折叠行）、没有标识或关闭排序时的普通列表、先关闭再选择的点击、经模型 `target` 的拖动柄拖动、落在原位的拖动
  *      不报告、「完成」与遮罩，以及模板（固定行没有拖动柄、角标圆点在拖动柄之前、只在顺序不同时才有「还原」、只有可拖动时才有说明）。
- *      尚未在模拟器和真机上验证。运行：`npm test`。
+ *      已在微信开发者工具模拟器中运行，尚未在真机上验证。运行：`npm test`。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -123,7 +123,7 @@ test('a tap during a drag chooses nothing', () => {
 
 test('the template: no grip on a locked row, the dot before the grip, Restore only while the order differs, the explainer only with a drag', () => {
   const wxml = fs.readFileSync(path.join(DIR, 'index.wxml'), 'utf8').replace(/\s+/g, ' ')
-  assert.match(wxml, /wx:if="\{\{item\.movable\}\}" class="cyl-sheet-grip"/)
+  assert.match(wxml, /wx:if="\{\{item\.movable && !reader\}\}" class="cyl-sheet-grip"/)
   assert.ok(wxml.indexOf('cyl-sheet-dot') < wxml.indexOf('cyl-sheet-grip'), 'the dot is drawn before the grip, so it never takes its place')
   assert.match(wxml, /wx:if="\{\{reorderable && canRestore\}\}"/)
   assert.match(wxml, /<view wx:if="\{\{reorderable\}\}" class="cyl-sheet-explainer"/)

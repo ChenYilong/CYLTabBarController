@@ -1,11 +1,11 @@
 /**
  * [EN] The data of the More sheet demo page (pages/more-sheet, docs/More-Sheet.md): the configuration of a bar with 3 to 8 tabs titled Tab A to Tab H, each with its
  *      own explicit identifier (the sheet reorders only then), a plus button in the middle with symmetry on (so an odd number of 3 or more tabs folds exactly 2 tabs into
- *      "More"), and the long press rows of the symmetry demo (Row 1 ...). Titles are generic. No `wx` here: the functions are plain data. PROPOSED sheet, UNVERIFIED in the
- *      simulator and on a device.
+ *      "More"), and the long press rows of the symmetry demo (Row 1 ...). Titles are generic. No `wx` here: the functions are plain data. Run through the page in the WeChat DevTools simulator, unverified on a
+ *      device.
  * [CN] More 面板演示页（pages/more-sheet，docs/More-Sheet.md）的数据：有 3 到 8 个标题为 Tab A 到 Tab H 的 Tab 的 TabBar 配置，每个 Tab 有自己的显式标识（面板只在这时才允许排序）、
  *      位于中间且对称开启的 PlusButton（因此不少于 3 的奇数个 Tab 恰好把 2 个 Tab 折叠进「More」），以及对称演示的长按行（Row 1 ……）。标题都是通用的。这里不使用 `wx`：函数都是纯数据。
- *      面板是拟议的，尚未在模拟器和真机上验证。
+ *      通过页面已在微信开发者工具模拟器中运行，尚未在真机上验证。
  */
 const { cylSymmetryRows } = require('./cyl_symmetry_demo');
 

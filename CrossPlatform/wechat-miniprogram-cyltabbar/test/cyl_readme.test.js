@@ -12,12 +12,8 @@ const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8')
 const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'cyl-tab-bar', 'index.js'), 'utf8')
 
 test('the Events list names every event the bar emits', () => {
-  // [EN] PROPOSED events are in no README until the owner publishes them: they are named here, so a new event cannot slip in unlisted. [CN] 拟议的事件在所有者发布之前不出现在任何 README 中：在此点名，因此新事件不会漏列。
-  const PROPOSED = ['reorder']
-  const all = [...new Set([...source.matchAll(/triggerEvent\('([a-z]+)'/g)].map((match) => match[1]))]
-  const emitted = all.filter((name) => !PROPOSED.includes(name))
-  PROPOSED.forEach((name) => assert.ok(all.includes(name) && !readme.includes(`\`${name}\``), `${name} is emitted and in no README`))
-  assert.ok(emitted.includes('longpressitem') && emitted.includes('longpress') && emitted.length >= 7, emitted.join())
+  const emitted = [...new Set([...source.matchAll(/triggerEvent\('([a-z]+)'/g)].map((match) => match[1]))]
+  assert.ok(emitted.includes('longpressitem') && emitted.includes('longpress') && emitted.includes('reorder') && emitted.length >= 8, emitted.join())
   const line = /Events: ([^\n]*)/.exec(readme)[1]
   emitted.forEach((name) => assert.ok(line.includes(`\`${name}\``), `Events lists ${name}`))
 })

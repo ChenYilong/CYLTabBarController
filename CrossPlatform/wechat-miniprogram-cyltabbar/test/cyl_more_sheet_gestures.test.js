@@ -1,9 +1,9 @@
 /**
- * [EN] The touches of the More sheet (PROPOSED, UNVERIFIED in the simulator and on a device; docs/More-Sheet.md): a tap that WeChat swallowed under a host `bind:longpress` is recovered on every
+ * [EN] The touches of the More sheet (the taps ran in the WeChat DevTools simulator, MP11; the step buttons, a hold on Restore order of 340 to 499 ms, two fingers and the page scroll behind the sheet could not be run there; unverified on a device; docs/More-Sheet.md): a tap that WeChat swallowed under a host `bind:longpress` is recovered on every
  *      control of the sheet, as on the card (veil, grabber, Done, Restore, a row, a reader step), and a swipe on a control is no tap; a tap on a grip does nothing (it is a drag handle, a reader uses
  *      the steps); a drag follows the finger that began on its grip and survives a refresh of the same rows (a badge), while any other change of the rows, opening, closing, Restore or a cancel
  *      ends it; the head swipe follows its own finger; the veil, the head and the explainer keep the page behind from scrolling. Run: `npm test`.
- * [CN] More 面板的触摸（拟议，尚未在模拟器和真机上验证；docs/More-Sheet.md）：宿主 `bind:longpress` 下被微信吞掉的 tap 在面板的每个控件上都会补回，与卡片相同（遮罩、抓手、「完成」、「还原」、行、读屏步进），
+ * [CN] More 面板的触摸（点击已在微信开发者工具模拟器中运行，MP11；读屏步进按钮、「还原」上 340 至 499 毫秒的按住、双指与面板后页面的滚动无法在该模拟器中运行；尚未在真机上验证；docs/More-Sheet.md）：宿主 `bind:longpress` 下被微信吞掉的 tap 在面板的每个控件上都会补回，与卡片相同（遮罩、抓手、「完成」、「还原」、行、读屏步进），
  *      控件上的滑动不是点击；点击拖动柄什么也不做（它只是拖动手柄，读屏使用步进）；拖动跟随在其拖动柄上开始的那根手指，并在同样的行刷新（角标）时保持，而行的任何其他变化、打开、关闭、
  *      「还原」或取消都会结束它；头部滑动跟随自己的手指；遮罩、头部与说明使其后的页面不滚动。运行：`npm test`。
  */
@@ -206,7 +206,8 @@ const lift = (sheet, id = 1, y = 0) => sheet.cylGripEnd({ changedTouches: [finge
 test('a drag follows the finger that began on its grip: a second finger starts nothing, moves nothing and lifts nothing', () => {
   const sheet = open()
   begin(sheet, 4, 1, 100)
-  begin(sheet, 5, 2, 300)
+  // [EN] The first finger is still down, so both are in `touches`. [CN] 第一根手指仍按着，因此两根都在 `touches` 中。
+  sheet.cylGripStart({ ...grip(5), changedTouches: [finger(2, 300)], touches: [finger(1, 100), finger(2, 300)] })
   assert.equal(sheet.data.dragFrom, 4, 'the second finger started no drag')
   move(sheet, [finger(2, 900), finger(1, 0)])
   assert.equal(sheet.data.dragOffset, -100, 'the offset is the first finger\'s, whatever the order of touches')
