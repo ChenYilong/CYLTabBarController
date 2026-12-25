@@ -491,6 +491,11 @@ extension CYLFlatDesignTabBar {
               let items = storage.items, selectedIndex < items.count else { return }
         let item = items[selectedIndex]
         guard item.isEnabled else { return }
+        // [EN] A disabled plus button blocks its page, also from the slot under it, tapped outside the button's outline.
+        // [CN] 被禁用的 PlusButton 挡住它的页面，包括点在按钮轮廓外、落在其下方的占位按钮上的情况。
+        if let page = item.childViewController, cylOwningTabBarController()?.cylIsPageOfDisabledPlusButton(page) == true {
+            return
+        }
 
         // FIX: issue #19 — a tab that needs login, tapped while logged out: the button is not selected (no animation), the
         // tap is not reported as a selection, and the login starts instead.

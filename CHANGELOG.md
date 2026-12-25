@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixed: iOS a disabled plus button blocks its page / 修复：iOS 被禁用的 PlusButton 挡住它的页面
+
+- **[EN]** A disabled plus button with a plus child view controller did not keep the user off that page: a swipe, a tap on the tab under the button (FlatDesign and the system tab bar) and VoiceOver on that tab could select it. All of them now leave it alone; on the system bar the item of the tab under the button is disabled with the button. `selectedIndex` in code still selects the page. Found by reading the code.
+- **[CN]** 带子控制器的 PlusButton 被禁用后，用户仍可能进入其页面：滑动、点按钮下方的 Tab（扁平样式与系统 TabBar）以及对该 Tab 使用 VoiceOver 都可能选中它。现在这些操作都不再选中它；系统 TabBar 上按钮下方 Tab 的 item 随按钮一起禁用。代码中的 `selectedIndex` 仍可选中该页面。通过阅读代码发现。
+
+### Fixed: iOS a swipe began on a page pushed under More / 修复：iOS 在「More」下 push 出的页面上仍能开始滑动切换
+
+- **[EN]** A swipe must not begin on a pushed page, but on a tab folded under More the pushed page lives in the More navigation controller, which the check did not look at. It now does. Found by reading the code.
+- **[CN]** push 出的页面上不应开始滑动，但对收在「More」下的 Tab，push 出的页面位于 More 导航控制器中，原检查没有查看它。现在会查看。通过阅读代码发现。
+
 ### Fixed: iOS swipe to switch tabs is mirrored in right-to-left / 修复：iOS 从右到左布局下左右滑动切换镜像
 
 - **[EN]** In a right-to-left layout a left swipe still went to the next tab and the page slid in from the right. A right swipe now goes to the next tab and the page slides in from the left, as the mirrored tab bar reads. Left-to-right is unchanged, and `cyl_switchToAdjacentTab(withStep:animated:)` still counts by index.

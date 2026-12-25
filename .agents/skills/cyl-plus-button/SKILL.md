@@ -48,6 +48,7 @@ An aligned title is shown whole: a UIKit content container whose rounded corners
 
 ## Other limits
 
+- A disabled plus button (`isEnabled = false`) with a plus child view controller blocks that page: swipe, the slot under it, the system tab bar (its item is disabled with it) and VoiceOver. Code (`selectedIndex`) still selects it. docs/Tab-Interactions.md, "Swipe to switch tabs".
 - iOS 27.1 vertical bar (`allowsVerticalBar`, unfolded iPhone Duo): the Y offset methods are ignored, because the button is centered in the bar.
 - Taps and `tabBarController:didSelectControl:`: use `plusButton.reportsTapsToDelegate` (default YES; NO keeps the plus button's taps out). ⚠️ `cyl_userInteractionDisabled` / `cyl_shouldNotSelect` are deprecated: they were also the library's selection lock, so the plus button stopped reporting once its page was selected. Do not decide reporting from the layout at creation. See [PlusButton-Badge](../../../docs/PlusButton-Badge.md).
 - Touchable area on Liquid Glass: points above the bar reach the plus button through `CYLTabBarOverflowTouchView` (iOS 26+), but a point in a neighboring tab's column goes to the system tab bar's gesture, not the plus button. Do not override `-touchableRect` to return `frame`: it disables `touchableAreaOutsets` and `touchableAreaScale`.

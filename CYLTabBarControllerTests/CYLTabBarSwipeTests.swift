@@ -272,6 +272,73 @@ final class CYLTabBarSwipeTests: XCTestCase {
         XCTAssertFalse(controller.cyl_switchToAdjacentTab(withStep: -1, animated: false))
     }
 
+    /// [EN] While the plus button is disabled, neither a swipe, nor a tap on the slot under it, nor the delegate selects its
+    ///      page, and the system tab under it is disabled. Code still selects it, and enabling the button brings all back.
+    /// [CN] PlusButton 被禁用时，滑动、点其下方的占位按钮与代理都不会选中它的页面，其下方的系统 Tab 也被禁用。代码仍可选中；启用按钮后全部恢复。
+    func testADisabledPlusButtonBlocksItsPage() throws {
+        for style in styles {
+            let (controller, pages) = makeController(style, ["A", "B"], plus: .withPage)
+            let message = "style \(style.rawValue)"
+            let plusPage = try XCTUnwrap(pages["plus"])
+            let plusButton = try XCTUnwrap(controller.cylContextPlusButton())
+            let plusIndex = try XCTUnwrap(controller.viewControllers?.firstIndex(of: plusPage))
+            XCTAssertEqual(plusIndex, 1, message)
+            // [EN] A tap on the FlatDesign button under the plus button, outside the plus button's outline.
+            // [CN] 点在扁平样式中 PlusButton 下方的占位按钮上（PlusButton 轮廓之外）。
+            func tapSlot() throws {
+                let bar = try XCTUnwrap(controller.cyl_tabBar as? CYLFlatDesignTabBar)
+                bar.cylTabBarDidSelectButton(bar.cylFlatDesignStorage.buttons[plusIndex])
+                settle(controller)
+            }
+
+            // [EN] Enabled: the swipe and the slot select the page. [CN] 启用时：滑动与占位按钮都能选中该页面。
+            try panLeft(controller)
+            XCTAssertEqual(selectedName(controller, pages), "plus", "\(message): swipe, enabled")
+            try panRight(controller)
+            if style == .flatDesign {
+                try tapSlot()
+                XCTAssertEqual(selectedName(controller, pages), "plus", "\(message): slot, enabled")
+                controller.selectedIndex = 0
+                settle(controller)
+            }
+
+            plusButton.isEnabled = false
+            settle(controller)
+            if style != .flatDesign {
+                XCTAssertFalse(plusPage.tabBarItem.isEnabled, message)
+                NSLog("swipe test: %@, the tab button under the disabled plus button is enabled %d", message,
+                      plusPage.cyl_tabButton?.isEnabled == true ? 1 : 0)
+            }
+            try panLeft(controller)
+            XCTAssertEqual(selectedName(controller, pages), "B", "\(message): a swipe passes over it")
+            try panRight(controller)
+            XCTAssertEqual(selectedName(controller, pages), "A", "\(message): and on the way back")
+            if style == .flatDesign {
+                try tapSlot()
+                XCTAssertEqual(selectedName(controller, pages), "A", "\(message): slot, disabled")
+            }
+            XCTAssertFalse(controller.cylTabBarController(controller, shouldSelect: plusPage), message)
+            controller.selectedIndex = plusIndex
+            settle(controller)
+            XCTAssertEqual(selectedName(controller, pages), "plus", "\(message): code still selects it")
+            controller.selectedIndex = 0
+            settle(controller)
+
+            plusButton.isEnabled = true
+            settle(controller)
+            XCTAssertTrue(plusPage.tabBarItem.isEnabled, message)
+            XCTAssertTrue(controller.cylTabBarController(controller, shouldSelect: plusPage), message)
+
+            // [EN] An item the app disabled itself stays disabled. [CN] App 自己禁用的 item 保持禁用。
+            plusPage.tabBarItem.isEnabled = false
+            plusButton.isEnabled = false
+            plusButton.isEnabled = true
+            settle(controller)
+            XCTAssertFalse(plusPage.tabBarItem.isEnabled, message)
+            NSLog("swipe test: %@, disabled plus button ran", message)
+        }
+    }
+
     /// [EN] A left pan is the next tab in a left-to-right layout and the previous one in a right-to-left layout, and the
     ///      new page slides in from that side.
     /// [CN] 从左到右布局下左滑是下一个 Tab，从右到左布局下是上一个；新页面从对应一侧滑入。
