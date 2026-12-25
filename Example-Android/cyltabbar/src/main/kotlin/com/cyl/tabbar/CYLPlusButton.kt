@@ -193,6 +193,8 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
     internal var tabLabelHidden = false
     private var normalImage: Drawable? = null
     private var selectedImage: Drawable? = null
+    internal val cyl_normalImage: Drawable? get() = normalImage
+    internal val cyl_selectedImage: Drawable? get() = selectedImage
     private var selectedContent: View? = null
 
     init {

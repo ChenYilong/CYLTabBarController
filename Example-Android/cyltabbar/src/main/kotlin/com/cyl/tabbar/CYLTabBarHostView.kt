@@ -666,7 +666,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             if (control !== tabBarController.tabBar.cyl_moreButton) {
                 val identifier = if (index >= 0) tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty() else plusIdentifier(configuration)
                 val title = if (index >= 0) tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty()
-                    else (configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.get(CYLConstants.CYLTabBarItemTitle)?.toString().orEmpty()
+                    // [EN] The title the plus button shows, which is translated; the configuration may hold its key. [CN] PlusButton 显示的标题（已翻译）；配置中可能是其键。
+                    else (control as? CYLPlusButton)?.cyl_title.orEmpty()
                 didLongPressTab?.invoke(index, identifier, title)
             }
         }
@@ -682,11 +683,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
                 val index = (control as? CYLTabBarItemButton)?.index ?: -1
                 val identifier = if (index >= 0) tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty() else plusIdentifier(configuration)
                 val plus = configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>
-                val title = if (index >= 0) tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty() else plus?.get(CYLConstants.CYLTabBarItemTitle)?.toString().orEmpty()
+                val title = if (index >= 0) tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty() else (control as? CYLPlusButton)?.cyl_title.orEmpty()
                 val attributes = if (index >= 0) tabBarController.tabBarItemsAttributes.getOrNull(index) else plus
                 itemsForLongPressTab?.invoke(index, identifier, title) ?: longPressItems(attributes, index, identifier, title)
             }
         }
+        builtConfiguration = configuration
         controller.cyl_itemsForLongPressControlBlock = if (cyl_canGiveLongPressRows(controller, configuration)) longPressRowsBlock else null
         // [EN] The app's state once it set one; until then the cached one. [CN] App 设置过时使用其状态；之前使用缓存的状态。
         // [EN] `tabBarController` is still unset here, so the setter only stores the value. [CN] 此时 `tabBarController` 尚未设置，setter 只保存值。
@@ -734,6 +736,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private var longPressRowsBlock: CYLTabBarControllerItemsForLongPressControlBlock? = null
 
+    // [EN] The configuration the controller was built from, its routed file read. [CN] 控制器创建时所用的配置，路由文件已读入。
+    private var builtConfiguration: Map<String, Any?>? = null
+
     /**
      * [EN] Whether this host can give rows for a long press: the app's supplier is set, or a tab or the plus button has static rows (key
      *      `CYLTabBarItemLongPressItems`) in the attributes the controller was built from.
@@ -751,7 +756,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private fun cyl_syncLongPressRowsBlock() {
         val controller = tabBarController ?: return
-        val configuration = effectiveConfiguration() ?: return
+        val configuration = builtConfiguration ?: return
         controller.cyl_itemsForLongPressControlBlock = if (cyl_canGiveLongPressRows(controller, configuration)) longPressRowsBlock else null
     }
 
@@ -784,6 +789,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     private fun removeController() {
         tabBarController?.cyl_dismissTabCard(animated = false)
+        builtConfiguration = null
         val controller = tabBarController ?: return
         val activity = controller.activity
         if (!activity.isFinishing && !activity.supportFragmentManager.isStateSaved) {

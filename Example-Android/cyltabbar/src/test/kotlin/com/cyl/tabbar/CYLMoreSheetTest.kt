@@ -1,9 +1,11 @@
 package com.cyl.tabbar
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import org.junit.After
@@ -18,6 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * [EN] The sheet of the library "More" and its long-press card (docs/More-Sheet.md).
@@ -80,6 +83,42 @@ class CYLMoreSheetTest {
     private fun find(view: View, description: String): View? =
         if (view.contentDescription?.toString() == description) view
         else (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it), description) } }
+
+    private fun textViews(view: View): List<TextView> =
+        if (view is TextView) listOf(view) else (view as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { textViews(group.getChildAt(it)) } }.orEmpty()
+
+    /** [EN] A Latin title, the explainer and the "Not in the bar" line of an open sheet, laid out. [CN] 已打开面板中的拉丁文标题、说明与「不在栏中」一行，已布局。 */
+    private fun sheetTexts(rightToLeft: Boolean): List<TextView> {
+        val controller = build()
+        activity.applicationInfo.flags = activity.applicationInfo.flags or ApplicationInfo.FLAG_SUPPORTS_RTL
+        if (rightToLeft) controller.tabBar.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        controller.tapMore()
+        val decor = activity.window.decorView
+        decor.measure(View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
+        decor.layout(0, 0, 360, 800)
+        idle()
+        val all = textViews(controller.cyl_moreSheet.layerView!!)
+        return listOf("Tab E", CYLLocalization.string(activity, R.string.cyl_more_sheet_explainer),
+            CYLLocalization.string(activity, R.string.cyl_more_sheet_not_in_bar)).map { wanted -> all.first { it.text.toString() == wanted } }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun inARightToLeftSheetLatinTextsStartAtTheRight() {
+        for (view in sheetTexts(rightToLeft = true)) {
+            assertEquals(View.LAYOUT_DIRECTION_RTL, view.layoutDirection)
+            val line = requireNotNull(view.layout)
+            assertEquals("${view.text} ends at the right edge", line.width.toFloat(), line.getLineRight(0), 1f)
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun inALeftToRightSheetTextsStartAtTheLeft() {
+        for (view in sheetTexts(rightToLeft = false)) {
+            assertEquals("${view.text} starts at the left edge", 0f, requireNotNull(view.layout).getLineLeft(0), 1f)
+        }
+    }
 
     @Test
     fun aTapOnMoreOpensOneSheetAndSelectsAndReportsNothing() {
@@ -281,6 +320,27 @@ class CYLMoreSheetTest {
         val controller = build()
         controller.tapMore()
         assertTrue(controller.cyl_moreSheet.hasInsets)
+        val layer = controller.cyl_moreSheet.layerView as ViewGroup
+        val panel = layer.getChildAt(1) as ViewGroup
+        val bars = androidx.core.view.WindowInsetsCompat.Builder()
+            .setInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars(), androidx.core.graphics.Insets.of(0, 24, 0, 0))
+            .setInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars(), androidx.core.graphics.Insets.of(0, 0, 0, 48))
+            .build()
+        androidx.core.view.ViewCompat.dispatchApplyWindowInsets(layer, bars)
+        fun lay() {
+            layer.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
+            layer.layout(0, 0, 400, 800)
+        }
+        lay()
+        assertEquals("the rows end above the navigation bar", 48, panel.paddingBottom)
+        // [EN] A drag of the header up: the large height, which ends below the status bar. [CN] 向上拖动标题栏：大高度，止于状态栏之下。
+        val header = panel.getChildAt(0)
+        fun drag(action: Int, y: Float) = android.view.MotionEvent.obtain(0, 0, action, 10f, y, 0).also { header.dispatchTouchEvent(it); it.recycle() }
+        drag(android.view.MotionEvent.ACTION_DOWN, 700f)
+        drag(android.view.MotionEvent.ACTION_UP, 100f)
+        lay()
+        val density = activity.resources.displayMetrics.density
+        assertEquals(24 + (8 * density).toInt(), panel.top)
     }
 
     @Test

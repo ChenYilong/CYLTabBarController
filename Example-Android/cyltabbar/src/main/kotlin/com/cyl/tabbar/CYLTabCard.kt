@@ -21,6 +21,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -167,6 +168,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
     private var anchor: View? = null
     private var onDismiss: (() -> Unit)? = null
     private var lifecycleObserver: LifecycleEventObserver? = null
+    private var previousFocus: View? = null
 
     /**
      * [EN] Whether a card is open (a card that is fading out is not). [CN] 是否有卡片打开（正在淡出的不算）。
@@ -213,6 +215,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
         if (!hasRoom(decor, anchor, rows.size)) return false
         this.anchor = anchor
         this.onDismiss = onDismiss
+        previousFocus = decor.findFocus()
         blocked = (0 until decor.childCount).map { decor.getChildAt(it) }.map { Blocked(it, it.importantForAccessibility, (it as? ViewGroup)?.descendantFocusability) }
         for (entry in blocked) {
             entry.view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -280,16 +283,27 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
         back = null
         lifecycleObserver?.let { activity.lifecycle.removeObserver(it) }
         lifecycleObserver = null
-        (current.parent as? ViewGroup)?.removeView(current)
+        current.ended = true
+        // [EN] Gone at once, while the page still takes no focus, so the focus the layer held lands nowhere. [CN] 立即设为 GONE，此时页面仍不接收焦点，覆盖层持有的焦点不会落到任何地方。
+        current.visibility = View.GONE
         for (entry in blocked) {
             entry.view.importantForAccessibility = entry.accessibility
             entry.focus?.let { (entry.view as? ViewGroup)?.descendantFocusability = it }
         }
         blocked = emptyList()
+        // [EN] Removed later: this may run while the decor view hands a configuration change to its children, and taking one out of that
+        //      loop crashes it. [CN] 稍后移除：此时 decor view 可能正在向子视图分发配置变化，在这个循环中移除子视图会导致崩溃。
+        (current.parent as? ViewGroup)?.let { decor -> decor.post { decor.removeView(current) } }
         val control = anchor
         anchor = null
         val dismissed = onDismiss
         onDismiss = null
+        // [EN] The view focus goes back to where it was, else to the pressed control (no effect in touch mode), before the callbacks, so a row
+        //      action that moves it wins. [CN] 视图焦点回到原处，原来没有时交给被按的控件（触摸模式下无效果）；在回调之前进行，因此移动焦点的行操作优先。
+        // [EN] Nothing when the control left the window (the bar goes), and never to a view that cannot be seen whole: a scrolling page would jump to it.
+        // [CN] 控件已离开窗口（TabBar 被移除）时什么也不做，也不交给无法完整看到的视图：否则可滚动页面会跳过去。
+        if (control != null && control.isAttachedToWindow) (previousFocus?.takeIf { it.cyl_isSeenWhole() } ?: control).requestFocus()
+        previousFocus = null
         dismissed?.invoke()
         if (control != null && control.isAttachedToWindow) control.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
         after()
@@ -328,6 +342,14 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
          */
         private var leaving = false
 
+        /**
+         * [EN] Set when the card is gone: its layer leaves the window a step later, and nothing still on its way from it may reach a newer card.
+         * [CN] 卡片消失时设置：其覆盖层稍后才离开窗口，仍在途中的调用不得作用到新的卡片上。
+         */
+        var ended = false
+
+        private fun closeCard() { if (!ended) onClose() }
+
         init {
             layoutDirection = if (rtl) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
             val paint = TextPaint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TITLE_SP, resources.displayMetrics) }
@@ -341,15 +363,15 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
             }
             rows.forEachIndexed { position, row ->
                 val view = CYLTabCardRowView(context, row, colors, (rowHeightDp * density).toInt(), rtl)
-                view.setOnClickListener { if (row.item.isEnabled) onChoose(position) }
+                view.setOnClickListener { if (row.item.isEnabled && !ended) onChoose(position) }
                 content.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (rowHeightDp * density).toInt()))
                 rowViews += view
             }
             card.scroll.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            card.onDismiss = onClose
+            card.onDismiss = ::closeCard
             veil.colors = colors
             veil.holes = holes
-            veil.onTap = onClose
+            veil.onTap = ::closeCard
             // [EN] The closed look is set before the layer is added, so the first frame never shows the card or the veil; `enter()` only animates. [CN] 在覆盖层加入之前就设为关闭时的外观，因此第一帧不会出现卡片或蒙层；`enter()` 只做动画。
             card.alpha = 0f
             veil.alpha = 0f
@@ -377,15 +399,26 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
         override fun onConfigurationChanged(newConfig: android.content.res.Configuration?) {
             super.onConfigurationChanged(newConfig)
             // [EN] A change of the configuration (language, font size, dark mode, orientation) closes the card: its rows and place are stale. [CN] 配置变化（语言、字号、深色模式、方向）会关闭卡片：其各行与位置已过期。
-            post { onClose() }
+            post { closeCard() }
         }
 
         override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
             if (event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE) {
-                if (event.action == android.view.KeyEvent.ACTION_UP) onClose()
+                if (event.action == android.view.KeyEvent.ACTION_UP) closeCard()
                 return true
             }
             return super.dispatchKeyEvent(event)
+        }
+
+        // [EN] The wheel, a touchpad and a hovering pointer stop here: the page behind does not react, as for touch. The rows and their scroll
+        //      view had their turn before. [CN] 滚轮、触控板与悬停指针止步于此：与触摸一样，后面的页面不响应。各行及其滚动视图已先行处理。
+        override fun onGenericMotionEvent(event: MotionEvent): Boolean =
+            super.onGenericMotionEvent(event) || event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onHoverEvent(event: MotionEvent): Boolean {
+            super.onHoverEvent(event)
+            return true
         }
 
         /**
@@ -408,7 +441,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
             super.onLayout(changed, left, top, right, bottom)
             val frame = currentFrame()
             // [EN] Insets that arrive after the card opened can leave no room: then it closes. [CN] 卡片打开之后才到达的内边距可能使空间不足：此时关闭卡片。
-            if (!frame.opens && width > 0 && !leaving) post { onClose() }
+            if (!frame.opens && width > 0 && !leaving) post { closeCard() }
             val widthPx = (frame.width * density).toInt()
             val heightPx = (frame.height * density).toInt()
             card.configure(colors, frame.circularRadius * density, density)
@@ -428,7 +461,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
         override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
             super.onSizeChanged(w, h, oldw, oldh)
             // [EN] A rotation or a resize closes the card (its place is no longer right). [CN] 旋转或改变大小会关闭卡片（其位置不再正确）。
-            if (oldw > 0 && oldh > 0 && (w != oldw || h != oldh)) post { onClose() }
+            if (oldw > 0 && oldh > 0 && (w != oldw || h != oldh)) post { closeCard() }
         }
 
         // [EN] The focus goes to the first row by design (docs/Tab-Card.md, accessibility). [CN] 按设计，焦点落在第一行（docs/Tab-Card.md，无障碍）。
@@ -619,6 +652,7 @@ internal class CYLTabCardRowView(context: Context, row: CYLTabCardRow, colors: C
         background = StateListDrawable().apply {
             val wash = ColorDrawable(colors.pressed)
             addState(intArrayOf(android.R.attr.state_pressed), wash)
+            addState(intArrayOf(android.R.attr.state_hovered, android.R.attr.state_enabled), ColorDrawable(colors.pressed))
             addState(intArrayOf(android.R.attr.state_focused), ColorDrawable(colors.pressed))
             addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
         }
@@ -763,4 +797,12 @@ internal class CYLTabCardCreateIcon(private val fill: Int, private val punch: In
     private companion object {
         const val CIRCLE_SHARE = 0.95f
     }
+}
+
+/**
+ * [EN] Whether the view is on screen with nothing of it cut off: in a shown page, not scrolled out of sight. [CN] 视图是否完整地显示在屏幕上：所在页面可见，且未被滚出视野。
+ */
+internal fun View.cyl_isSeenWhole(): Boolean {
+    val visible = android.graphics.Rect()
+    return isAttachedToWindow && isShown && getGlobalVisibleRect(visible) && visible.width() >= width && visible.height() >= height
 }

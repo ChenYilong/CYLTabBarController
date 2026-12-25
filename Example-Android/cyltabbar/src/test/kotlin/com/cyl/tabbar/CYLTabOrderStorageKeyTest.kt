@@ -32,6 +32,9 @@ class CYLTabOrderStorageKeyTest {
 
     @Test
     fun aMinifiedAppKeepsTheNamesOfSubclasses() {
-        assertTrue(java.io.File("consumer-rules.pro").readText().contains("-keepnames class * extends com.cyl.tabbar.CYLTabBarController"))
+        val rules = java.io.File("consumer-rules.pro").readLines().map { it.trim() }
+        assertTrue("the rule is not commented out", rules.any { it.startsWith("-keepnames class * extends com.cyl.tabbar.CYLTabBarController") })
+        val build = java.io.File("build.gradle.kts").readLines().map { it.trim() }
+        assertTrue("and apps get it", build.any { !it.startsWith("//") && it.contains("consumerProguardFiles(\"consumer-rules.pro\")") })
     }
 }

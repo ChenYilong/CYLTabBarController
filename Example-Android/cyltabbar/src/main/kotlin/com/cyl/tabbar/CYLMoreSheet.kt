@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -33,7 +34,7 @@ import androidx.lifecycle.LifecycleEventObserver
  * [EN] One tab of the sheet. [CN] 面板中的一个 Tab。
  */
 internal class CYLMoreSheetEntry(val title: CharSequence, val icon: Drawable?, val showsBadge: Boolean, val badgeDescription: CharSequence?, val isCurrent: Boolean,
-                                 val spoken: CharSequence = title)
+                                 val spoken: CharSequence = title, val isEnabled: Boolean = true)
 
 /**
  * [EN] What the sheet shows. `identifiers` null: the plain list of `entries`, the folded tabs. Else `entries` are in the order of
@@ -63,6 +64,12 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
     private var observer: LifecycleEventObserver? = null
     private var blocked: List<Blocked> = emptyList()
     private var unlisten: (() -> Unit)? = null
+    private var previousFocus: View? = null
+
+    /**
+     * [EN] Runs when the sheet is gone, by any way out. [CN] 面板以任何方式消失时执行。
+     */
+    var onClosed: (() -> Unit)? = null
 
     /**
      * [EN] What the sheet takes from a view of the window, given back when it is gone. [CN] 面板从窗口中某个视图拿走的东西，面板消失后归还。
@@ -90,6 +97,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
     ): Boolean {
         if (layer != null) return false
         val decor = activity.window.decorView as? ViewGroup ?: return false
+        previousFocus = decor.findFocus()
         blocked = (0 until decor.childCount).map { decor.getChildAt(it) }.map { Blocked(it, it.importantForAccessibility, (it as? ViewGroup)?.descendantFocusability) }
         for (entry in blocked) {
             entry.view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -128,7 +136,9 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
     /**
      * [EN] Removes the sheet without its finishing callback: the tabs under it were replaced. [CN] 移除面板且不回调结束步骤：其下的 Tab 已被替换。
      */
-    fun discard() {
+    fun discard(restoreFocus: Boolean = true) {
+        // [EN] Not when the bar leaves the window: the view that had the focus may be leaving with it. [CN] TabBar 离开窗口时不归还：原先持有焦点的视图可能正随之离开。
+        if (!restoreFocus) previousFocus = null
         close()
     }
 
@@ -141,12 +151,20 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         observer = null
         unlisten?.invoke()
         unlisten = null
-        (current.parent as? ViewGroup)?.removeView(current)
+        current.ended = true
+        // [EN] Gone at once, while the page still takes no focus, so the focus the layer held lands nowhere. [CN] 立即设为 GONE，此时页面仍不接收焦点，覆盖层持有的焦点不会落到任何地方。
+        current.visibility = View.GONE
         for (entry in blocked) {
             entry.view.importantForAccessibility = entry.accessibility
             entry.focus?.let { (entry.view as? ViewGroup)?.descendantFocusability = it }
         }
         blocked = emptyList()
+        // [EN] Removed later: this may run while the decor view hands a configuration change to its children, and taking one out of that
+        //      loop crashes it. [CN] 稍后移除：此时 decor view 可能正在向子视图分发配置变化，在这个循环中移除子视图会导致崩溃。
+        (current.parent as? ViewGroup)?.let { decor -> decor.post { decor.removeView(current) } }
+        previousFocus?.takeIf { it.cyl_isSeenWhole() }?.requestFocus()
+        previousFocus = null
+        onClosed?.invoke()
         return true
     }
 
@@ -170,7 +188,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         private val rowViews = HashMap<String, View>()
         private var large = false
         private var topInset = 0
-        private var ended = false
+        var ended = false
         var hasInsets = false
             private set
 
@@ -233,6 +251,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             if (order != null) {
                 body.addView(text(string(R.string.cyl_more_sheet_explainer), 13f, secondary).apply {
+                    textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                     setPadding(dp(16), dp(8), dp(16), dp(8))
                     ViewCompat.setScreenReaderFocusable(this, true)
                 })
@@ -243,7 +262,12 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM))
             ViewCompat.setAccessibilityPaneTitle(panel, string(R.string.cyl_more))
             ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
-                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                // [EN] The root's insets or the dispatched ones, the larger on each side: what comes down from the decor view may have the bars
+                //      taken out, while this layer covers the whole window. [CN] 根视图的内边距与分发到的内边距逐边取较大者：从 decor view 传下来的值可能已扣除
+                //      系统栏，而覆盖层覆盖整个窗口。
+                val types = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                val root = ViewCompat.getRootWindowInsets(this)?.getInsets(types) ?: androidx.core.graphics.Insets.NONE
+                val bars = androidx.core.graphics.Insets.max(root, insets.getInsets(types))
                 hasInsets = true
                 topInset = bars.top
                 panel.setPadding(bars.left, 0, bars.right, bars.bottom)
@@ -332,6 +356,16 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             return super.dispatchKeyEvent(event)
         }
 
+        // [EN] The wheel, a touchpad and a hovering pointer stop here: the page behind does not react, as for touch. [CN] 滚轮、触控板与悬停指针止步于此：与触摸一样，后面的页面不响应。
+        override fun onGenericMotionEvent(event: MotionEvent): Boolean =
+            super.onGenericMotionEvent(event) || event.isFromSource(InputDevice.SOURCE_CLASS_POINTER)
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onHoverEvent(event: MotionEvent): Boolean {
+            super.onHoverEvent(event)
+            return true
+        }
+
         // [EN] `finish` ends the sheet, not the activity. [CN] `finish` 结束的是面板，不是 Activity。
         @SuppressLint("ChromeOsOnConfigurationChanged")
         override fun onConfigurationChanged(newConfig: android.content.res.Configuration?) {
@@ -361,6 +395,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                 }
                 if (identifier == null) {
                     list.addView(text(string(R.string.cyl_more_sheet_not_in_bar), 13f, secondary).apply {
+                        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                         setPadding(dp(16), dp(16), dp(16), dp(8))
                         ViewCompat.setAccessibilityHeading(this, true)
                         ViewCompat.setScreenReaderFocusable(this, true)
@@ -390,6 +425,9 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         private fun restoreOrder() = change(content.current)
 
         private fun change(next: List<String>) {
+            // [EN] The closed layer is removed a moment later and still gets the lift of a finger: nothing is moved or reported then.
+            // [CN] 已关闭的覆盖层稍后才移除，仍会收到手指抬起：此时不再移动或上报任何内容。
+            if (ended) return
             val before = order ?: return
             if (next == before) return
             order = next
@@ -441,13 +479,16 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             setBackgroundColor(if (dark) 0xFF2C2C2E.toInt() else 0xFFFFFFFF.toInt())
             isClickable = true
             isFocusable = true
-            setOnClickListener { choose() }
+            // [EN] A disabled tab's row is dimmed and cannot be chosen; it can still be moved. [CN] 禁用 Tab 的行变暗且不能选择；仍可移动。
+            setOnClickListener { if (entry.isEnabled) choose() }
+            alpha = if (entry.isEnabled) 1f else 0.4f
             isSelected = entry.isCurrent
             val steps = if (movable && identifier != null) steps(identifier) else emptyList()
             accessibilityDelegate = object : AccessibilityDelegate() {
                 override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     info.className = android.widget.Button::class.java.name
+                    info.isEnabled = entry.isEnabled
                     steps.forEach { info.addAction(AccessibilityNodeInfo.AccessibilityAction(it.id, it.label)) }
                 }
 
@@ -465,7 +506,11 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                 if (copy != null) imageTintList = ColorStateList.valueOf(textColor)
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(16) })
-            addView(text(entry.title, 17f, textColor).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+            addView(text(entry.title, 17f, textColor).apply {
+                // [EN] A title in another script still starts beside the icon. [CN] 其他书写方向的标题同样从图标旁开始。
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            },
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             // [EN] The badge dot stands before the grip, never in its place. [CN] 角标圆点位于拖动手柄之前，不占其位置。
             if (entry.showsBadge) {

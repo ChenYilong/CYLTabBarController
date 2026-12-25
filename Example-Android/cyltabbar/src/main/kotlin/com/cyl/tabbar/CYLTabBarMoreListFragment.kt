@@ -100,6 +100,14 @@ class CYLTabBarMoreListFragment : Fragment() {
                 })
             }
             contentDescription = listOfNotNull(item.accessibilityLabel ?: item.title, badge?.contentDescription).joinToString(", ")
+            // [EN] A disabled tab's row is dimmed and read as not enabled; a tap on it does nothing. [CN] 禁用 Tab 的行变暗并朗读为不可用；点击无效果。
+            alpha = if (item.isEnabled) 1f else 0.4f
+            accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.isEnabled = item.isEnabled
+                }
+            }
             setOnClickListener { if (!controller.cyl_closesOnly()) controller.cyl_tabButtonTapped(button) }
         }
     }

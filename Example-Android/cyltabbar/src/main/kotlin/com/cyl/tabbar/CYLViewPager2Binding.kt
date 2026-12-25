@@ -4,8 +4,11 @@
 
 package com.cyl.tabbar
 
+import android.view.MotionEvent
+import android.view.View
 import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 
@@ -79,7 +82,14 @@ internal class CYLViewPager2Host(private val controller: CYLTabBarController, va
         }
     }
 
+    // [EN] No swipe while the card or the sheet is up. The pager's own `isUserInputEnabled` is never written: it is the app's.
+    // [CN] 卡片或面板打开时不能滑动。从不写翻页控件的 `isUserInputEnabled`：它属于 App。
+    private val overlayGate = object : RecyclerView.SimpleOnItemTouchListener() {
+        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean = controller.cyl_isOverlayShowing
+    }
+
     fun attach() {
+        (viewPager.getChildAt(0) as? RecyclerView)?.addOnItemTouchListener(overlayGate)
         viewPager.adapter = adapter
         keepEveryPage()
         viewPager.registerOnPageChangeCallback(callback)
@@ -103,11 +113,54 @@ internal class CYLViewPager2Host(private val controller: CYLTabBarController, va
         }
     }
 
-    override fun cyl_showPage(index: Int) = showPage(index, smooth = viewPager.isAttachedToWindow)
+    // [EN] No smooth scroll while the adapter's changes are not laid out yet: it would aim at the page that had this position before.
+    // [CN] adapter 的变化尚未布局时不做平滑滚动：否则会以原先占据该位置的页面为目标。
+    override fun cyl_showPage(index: Int) =
+        showPage(index, smooth = viewPager.isAttachedToWindow && (viewPager.getChildAt(0) as? RecyclerView)?.hasPendingAdapterUpdates() != true)
+
+    // [EN] The pages take their new places without the item animation, which would slide them across the selected one. [CN] 页面直接到达新位置，不播放会使它们滑过选中页面的项动画。
+    private fun skipItemAnimationOnce() {
+        val pages = viewPager.getChildAt(0) as? RecyclerView ?: return
+        val animator = pages.itemAnimator ?: return
+        pages.itemAnimator = null
+        pages.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                pages.removeOnLayoutChangeListener(this)
+                if (pages.itemAnimator == null) pages.itemAnimator = animator
+            }
+        })
+    }
 
     override fun cyl_pagesDidChange() {
         keepEveryPage()
+        skipItemAnimationOnce()
         @Suppress("NotifyDataSetChanged") // [EN] Any page may have changed. [CN] 任何页面都可能变化。
         adapter.notifyDataSetChanged()
+    }
+
+    // [EN] The pager goes to the selected page's new place BEFORE the adapter is told: the adapter then finds the pager on its way there and
+    //      changes no page's lifecycle, and no page scrolls by. [CN] 在通知 adapter 之前先让翻页控件跳到选中页面的新位置：adapter 因此发现翻页控件正在移动，
+    //      不改变任何页面的生命周期，也没有页面滚过。
+    override fun cyl_pagesDidMove(index: Int) {
+        showPage(index, smooth = false)
+        cyl_pagesDidChange()
+    }
+
+    /**
+     * [EN] A card or the sheet opened: a drag under way snaps back to the selected page. [CN] 卡片或面板打开：进行中的拖动回到选中页面。
+     */
+    fun cyl_setOverlayShowing(showing: Boolean) {
+        if (!showing || viewPager.isFakeDragging || viewPager.scrollState != ViewPager2.SCROLL_STATE_DRAGGING) return
+        val pages = viewPager.getChildAt(0) as? RecyclerView ?: return
+        syncing = true
+        try {
+            // [EN] A real scroll back to the selected page, so the pager reaches IDLE again; `setCurrentItem` without a scroll would leave it settling.
+            // [CN] 用真实滚动回到选中页面，使翻页控件重新进入 IDLE；不滚动的 `setCurrentItem` 会让它停在 SETTLING。
+            pages.stopScroll()
+            pages.layoutManager?.findViewByPosition(controller.selectedIndex)?.let { pages.scrollBy(it.left, it.top) }
+            pages.stopScroll()
+        } finally {
+            syncing = false
+        }
     }
 }

@@ -446,7 +446,7 @@
 | `` `+shouldSelectPlusChildViewController` | `CYLPlusButtonSubclassing.shouldSelectPlusChildViewController()` | done |  |
 | `` `+tabBarContext` | `CYLPlusButtonSubclassing.tabBarContext()` | done |  |
 | `` `+alignsTitleWithTabBarItemTitles` | `CYLPlusButtonSubclassing.alignsTitleWithTabBarItemTitles()` | done |  |
-| `` `+keepsTabBarItemsSymmetric` | `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` | done | default true: the plus button is always in the middle of the visible items and the custom index acts only for false; tabs that do not split evenly fold into More, never a single tab |
+| `` `+keepsTabBarItemsSymmetric` | `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` | done | default true: the plus button is always in the middle of the visible items and the custom index acts only for false; tabs that do not split evenly fold into More, never a single tab; CYLPlusButton.cyl_keepsTabBarItemsSymmetric() reads what the registered button answers |
 | `` `+tabBarItemIdentifier` | `CYLPlusButtonSubclassing.tabBarItemIdentifier()` | done |  |
 | `` `-touchableRect` | `CYLPlusButtonSubclassing.touchableRect()` | done |  |
 | `` `+selectedContentView` | `CYLPlusButtonSubclassing.selectedContentView()` | done |  |
@@ -2018,7 +2018,12 @@
 | `CYLTabBar.cyl_moreButton` | The "More" tab button, or null / 「更多」Tab 按钮，没有时为 null |
 | `CYLTabBar.cyl_visibleTabCount` | How many tabs the bar shows before "More" / 「更多」之前显示的 Tab 数 |
 | `CYLTabBar.cyl_indicator` | QMUI indicator / QMUI 指示条 |
-| `CYLTabBar.cyl_scrollMode` | QMUI scrollable mode (shows every tab) / QMUI 可滚动模式（显示全部 Tab） |
+| `CYLTabBarController.cyl_isTabCardShowing` | Whether a long press card is open / 长按卡片是否打开 |
+| `CYLTabCardItem.hasUnreadDot` | Whether the row draws its unread dot / 该行是否绘制未读圆点 |
+| `CYLTabBarHostView.itemsForLongPressTab` | The host view's rows of a long press card / 宿主视图的长按卡片行 |
+| `CYLTabBarHostView.didSelectLongPressItem` | A chosen row of the host view's card / 宿主视图卡片中选中的行 |
+| `CYLConstants.CYLTabBarItemLongPressItems` | Configuration key of the static card rows / 静态卡片行的配置键 |
+| `CYLTabBar.cyl_scrollMode` | QMUI scrollable mode, shows every tab (a symmetric bar still folds an odd number) / QMUI 可滚动模式，显示全部 Tab（对称栏的奇数个仍会折叠） |
 | `CYLTabBar.cyl_updateIndicatorPosition` | Indicator for an app's own pager / 供 App 自己的翻页控件使用 |
 | `CYLTabBar.cyl_itemWidthWeights` | Tab widths by weight / 按权重分配宽度 |
 | `CYLTabBarController.cyl_swipesBetweenPages` | Swipe between pages / 滑动翻页 |

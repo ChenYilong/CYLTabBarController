@@ -385,6 +385,9 @@ class CYLTabCardDeliveryTest {
             controller.cyl_dismissTabCard(animated = false)
             assertEquals("both are removed together", observers, lifecycle.observerCount)
             assertFalse(activity.onBackPressedDispatcher.hasEnabledCallbacks())
+            // [EN] Gone at once, and out of the window a moment later. [CN] 立即不可见，稍后移出窗口。
+            assertEquals(View.GONE, layer.visibility)
+            idle()
             assertFalse(layer.isAttachedToWindow)
         } finally {
             built.close()

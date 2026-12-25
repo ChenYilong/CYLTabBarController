@@ -458,15 +458,32 @@ Release note wording. The method returns true by default, so an app with a PlusB
   folding adds a placeholder, so `viewControllers.count` and the control's index change. Use
   `cyl_selectedIndexIgnoringPlusButton` to identify a tab.
 
-Three Android fixes apply also with false and without a PlusButton / 三项 Android 修复在返回 false 与没有 PlusButton 时同样生效:
+These Android changes apply also with false and without a PlusButton / 以下 Android 改动在返回 false 与没有 PlusButton 时同样生效:
 
 - A tab chosen after a login is selected where it is then; the same holds after the delegate was asked. 登录后（以及询问代理后）按所选 Tab 当时的位置选中。
 - The list of "More" goes away when "More" does. 「更多」消失时其列表一并消失。
 - A skin manager set before the first tabs keeps their titles and icons; before, the next skin emptied them. 在首批 Tab
   之前设置的皮肤管理器保留其标题与图标；此前下一次换肤会将其清空。
+- The list of "More" loads again by itself when its tabs change; before, it did when its page was built and on a tap on
+  "More". 「更多」的列表在 Tab 变化时自行重新加载；此前只在页面创建时与点击「更多」时加载。
+- A swipe on a tab and the built-in page swipe pass over a disabled tab. Tab 上的滑动与内置翻页滑动越过禁用的 Tab。
+- A disabled tab's row in that list is dimmed and read as not enabled ([More sheet](More-Sheet.md#choosing-a-row)).
+  该列表中禁用 Tab 的行变暗，读屏读作不可用。
+- A badge style set on a tab goes to its rebuilt button, with or without a badge showing. 设置在 Tab 上的角标样式随之交给
+  重建的按钮，无论角标是否正在显示。
+- The PlusButton gets its own title and images back when the next skin does not give them. 下一个皮肤不提供标题与图片时，
+  PlusButton 恢复自己的标题与图片。
+- With a long press listener or supplier set, a screen reader's long press and a held D-pad centre or Enter on a tab run
+  it. 设置了长按监听或行提供方法时，读屏的长按操作以及在 Tab 上按住方向键中心键或回车键同样触发。任何代理都算作监听（Any delegate counts as a listener, so a held key then selects nothing；因此按住按键不再选中）。
 
 On a symmetric bar whose tabs the user reordered, an icon from a URL that arrives late goes to its tab, and is dropped
 when the tab is gone. 在用户重排过 Tab 的对称栏上，迟到的 URL 图标交给它的 Tab；该 Tab 已离开时丢弃。
+
+A PlusButton with a page of its own also changes its look on Android, with false too: when selected it shows its selected
+image on Liquid Glass as in the other styles, and its title takes its selected title color (else the selected tab title
+color or the tint) in every style ([PlusButton](PlusButton.md)). 带自己页面的 PlusButton 在 Android 上的外观也有变化
+（返回 false 时同样如此）：选中后液态玻璃样式与其他样式一样显示选中图片；所有样式下标题使用它的选中标题颜色（没有则为
+选中 Tab 的标题颜色或着色）。
 
 Apart from these, return false from `keepsTabBarItemsSymmetric`, or set the key to false, to restore the previous release's behavior.
 

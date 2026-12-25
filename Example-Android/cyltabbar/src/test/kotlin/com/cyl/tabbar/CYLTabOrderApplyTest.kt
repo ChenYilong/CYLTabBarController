@@ -82,6 +82,26 @@ class CYLTabOrderApplyTest {
     }
 
     @Test
+    fun aResetBeforeTheFirstTabsForgetsTheOrderAndReportsNothing() {
+        store("""["A","D","C","B","E","F"]""")
+        val controller = CYLTabBarController(activity)
+        controller.context = context
+        controller.cyl_didReorderTabsBlock = { _, order -> reports.add(order) }
+        controller.delegate = object : CYLTabBarControllerDelegate {
+            override fun tabBarController_didReorderTabsWithIdentifiers(tabBarController: CYLTabBarController, identifiers: List<String>) {
+                reports.add(identifiers)
+            }
+        }
+        controller.cyl_resetTabOrder()
+        assertNull("the stored order is gone", preferences.getString(key, null))
+        assertEquals(emptyList<List<String>>(), reports)
+        controller.setViewControllers(names.map { Page() }, attributes(names))
+        activity.setContentView(controller.view)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(names, controller.titles())
+    }
+
+    @Test
     fun aHostViewsBarKeepsTheAppsOrder() {
         store("""["A","D","C","B","E","F"]""")
         val controller = build()

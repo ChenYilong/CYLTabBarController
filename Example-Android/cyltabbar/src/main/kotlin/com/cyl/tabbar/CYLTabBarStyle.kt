@@ -509,6 +509,8 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
                 panelDrag.target = 0f
                 press(false)
                 if (event.actionMasked == MotionEvent.ACTION_UP) tabBar.cyl_selectSlot(slot)
+                // [EN] Back to the tab that is selected: the dropped one may have refused, or "More" opened its sheet. [CN] 回到实际选中的 Tab：放下处的 Tab 可能拒绝了选中，或「更多」打开了面板。
+                onSelectionChanged(tabBar, animated = true)
                 pressedOnBubble = false
                 dragging = false
             }

@@ -142,9 +142,9 @@ frame. A tab with only an animation view (Lottie, PAG, Rive, SVGA) has no image 
 
 | State | Look and behavior |
 |:---|:---|
-| Pressed, hovered | the pressed fill behind the whole row; no ripple, no scale. iOS: a pointer over an enabled row shows the fill (not tried with a pointer) |
-| Disabled | the whole row at 40 % opacity; it does nothing |
-| Focused | the platform's focus ring. iOS: a 2 pt ring in the tint color on the row reached with the arrow keys (not tried with a keyboard) |
+| Pressed, hovered | the pressed fill behind the whole row; no ripple, no scale. iOS and Android: a pointer over an enabled row shows the fill (not tried with a pointer) |
+| Disabled | the whole row at 40 % opacity; it does nothing (for a tab's row: [the rule of every platform](More-Sheet.md#choosing-a-row)) |
+| Focused | the platform's focus ring. iOS: a 2 pt ring in the tint color on the row reached with the arrow keys (not tried with a keyboard). Android: the pressed fill, no ring |
 | Keyboard, D-pad | up and down move, Enter or Space chooses, Escape or Back closes. iOS: up, down, Return, Space and Escape are key commands of the card (not while a text input is editing; not tried with a keyboard). The Mini Program has no keyboard handling |
 
 ## Colors, dark mode, skins, right to left
@@ -192,7 +192,7 @@ cut out of the veil is two plain rectangles: the visible bar, and the part of th
 | Platform | Overlay, plausible and unproven | What stays crisp |
 |:---|:---|:---|
 | iOS | a view of the window, over the controller and the host views | the bar and the raised PlusButton are cut out of the veil |
-| Android | a view in the window's decor view, so it covers Compose content and fragments; a dialog is another window and stays above; Back through `OnBackInvokedCallback` or a key listener | the bar and the PlusButton |
+| Android | a view in the window's decor view, so it covers Compose content and fragments; a dialog is another window and stays above; Back through `OnBackPressedDispatcher`, and Escape | the bar and the PlusButton |
 | HarmonyOS | an overlay of the page `Stack`, which ends at the bar, plus a transparent catcher over the bar and the PlusButton that closes the card | the bar and the PlusButton |
 | Mini Program | a `position: fixed` sibling at `z-index` 99, below the bar's 100, plus a transparent catcher above the bar that closes the card (the catcher and the card at 101); native components (map, video, canvas) and the native navigation bar draw above any `z-index` and are not covered, as the card does not use `cover-view` | the bar and the PlusButton |
 | React Native, Flutter | the native overlay of the platform it runs on, not a view inside the host view, which is only as high as the bar | the bar and the PlusButton |
@@ -213,7 +213,7 @@ Element type of `longPressItems`: React Native `CYLTabCardItem` (a TypeScript ty
 class), Mini Program a plain object with the same keys. `identifier` and `title` are required; every other field is
 optional and takes the default above.
 
-Construction, per platform (proposed except iOS; the Mini Program takes a plain object with the same keys):
+Construction, per platform (iOS built; Android: built, unverified on a device, the names wait for Q7; the others proposed; the Mini Program takes a plain object with the same keys):
 
 ```kotlin
 // Android (the enum goes into CYLEnums, as CYLEnums.CYLTabBarItemGesture does)
@@ -276,7 +276,7 @@ limit. "Current" (the check mark) is set by the library for "More" rows only and
 
 ## Proposed API
 
-Except on iOS and in the Mini Program, the names are proposals (open question on names). The Mini Program's names (the
+Android: built, unverified on a device; the names wait for Q7. Except on iOS, Android and in the Mini Program, the names are proposals (open question on names). The Mini Program's names (the
 key `CYLTabBarItemLongPressItems` with its alias `longPressItems`, and the event `longpressitem`) are built and wait for
 Q7. The existing long-press callbacks (`cyl_didLongPressControlBlock`, `-tabBarController:didLongPressControl:`,
 `CYLTabBarItemGestureLongPress` and their equivalents) fire **first** and unchanged; the rows are asked for after them,
@@ -297,7 +297,7 @@ identifier then cannot tell those rows apart.
 | Platform | Signature | Where it is set |
 |:---|:---|:---|
 | iOS (implemented, unverified) | `(CYLTabBarController, UIControl) -> [CYLTabCardItem]` | `cyl_itemsForLongPressControlBlock`; `-tabBarController:itemsForLongPressControl:` (any tab button and the PlusButton) |
-| Android | `(CYLTabBarController, View) -> List<CYLTabCardItem>` | `cyl_itemsForLongPressControlBlock`; `tabBarController_itemsForLongPressControl` |
+| Android | `(CYLTabBarController, View) -> List<CYLTabCardItem>?`; null from the delegate method on the PlusButton means no long press, with the block null is the same as an empty list | `cyl_itemsForLongPressControlBlock`; `tabBarController_itemsForLongPressControl` |
 | HarmonyOS | `(index: number, identifier: string) => CYLTabCardItem[]`; the PlusButton is index -1 | `itemsForLongPress` |
 | Host views (iOS, Android) | `(index, identifier, title) -> items`, the PlusButton index -1 | `itemsForLongPressTab` (Android built; iOS not written); when it returns nothing the static rows below apply |
 
@@ -321,8 +321,9 @@ change adds it to their key lists (iOS `CYLTabBarController+CYLConfiguration.swi
 `CYLTabBarConfiguration.ets`; the Mini Program's `cyl_configuration.js` is the only reader there, so the card change
 itself adds the key to it, and it reads it now, with the alias `longPressItems`; the new key wins when both are set).
 Until then iOS keeps the unknown key and logs a warning in DEBUG. A row without an identifier or a title is dropped, an
-unknown `kind` is `normal`, and an image of the wrong type is no image. All proposed, except in the Mini Program, where
-it is built.
+unknown `kind` is `normal`, and an image of the wrong type is no image. Built in the Mini Program; Android: built,
+unverified on a device, the names wait for Q7, and `image` of a static row is not read (Android 不读取静态行的 `image`);
+proposed elsewhere.
 
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
 `onTabSelect`; the PlusButton is index -1. The card has no appearance keys.
@@ -416,6 +417,10 @@ pictures press the **current** tab, so they cannot tell a highlight from the sel
 | the card's padding above the first row or below the last | nothing |
 | anywhere outside the card: the veil, "More", another tab, the current tab, the PlusButton | the card closes; the touch goes no further; the selection is unchanged |
 
+A tab's row that is disabled follows [the rule of every platform](More-Sheet.md#choosing-a-row). Android: under the card
+the pages take no swipe (a `ViewPager2` included), no wheel and no hover. Android：卡片之下的页面不响应滑动（包括
+`ViewPager2`）、滚轮与悬停。
+
 Also closes on: Back and the back gesture (Android, HarmonyOS), the accessibility escape, rotation or resize, a change of
 the text size (iOS), the app going to the background, and a reload of the tabs (before the reload; on Android also a skin applied or turned off, also one that changes no tab; Android 上应用或关闭皮肤时同样先关闭，即使它不改变任何 Tab). The overlay keeps
 catching touches while it fades out. iOS also closes it on a push or pop in the selected tab, when the bar hides and
@@ -432,7 +437,9 @@ right of the card's middle, else from the bottom left. Close: veil and card fade
 `cubic-bezier(0.42, 0, 0.58, 1)` (ease-in-out). Reduce Motion: fade only; HarmonyOS reads the system
 setting where the platform has one and otherwise animates; the Mini Program card always animates (the component reads no
 such setting and uses no `prefers-reduced-motion` rule); Android follows the animator scale. When the card takes over,
-the platform cancels the pressed tab's touch and resets its pressed look. The finger that made the long press highlights
+iOS cancels the pressed tab's touch and resets its pressed look; Android resets the pressed look of the tab and keeps
+the touch, so the lift selects nothing and the bar does not scroll; on Liquid Glass the bubble stays enlarged until the
+finger lifts (Android 立即复原按下外观但保留该触摸，抬手不选中，TabBar 不滚动；液态玻璃下气泡在手指抬起前保持放大). The finger that made the long press highlights
 no row when it slides onto the card. [I] (the pictures show end states only)
 
 ## Accessibility
@@ -451,7 +458,14 @@ host page and sends no event when the card opens or closes. The Mini Program car
 own, first in the reader order and named by `strings.Close`, and its roles are `menu` and `menuitem`. The dot of a row
 is not read in the Mini Program: put the state into the row's title. The card has no
 label of its own, and after a close the focus returns to the pressed control on iOS and Android only (iOS: screen reader, and keyboard where
-there is a focus system; not tried with either). [I]
+there is a focus system; not tried with either). Android: the screen reader's focus returns to the pressed control, the
+input focus to the view that had it when that view can still be seen whole, else to the pressed control, and no field
+gets a cursor that had none (输入焦点回到原先持有且仍能完整看到的视图，否则交给被按控件，原本没有光标的输入框不会出现光标). [I]
+
+Android: while a long press applies, a tab button and "More" offer the long click action to a screen reader and take a
+held D-pad centre or Enter. Any delegate
+counts as a long press listener, so a held key then selects nothing. The PlusButton does not: its card opens by touch only. Android：长按适用时，Tab 按钮与「更多」
+向读屏提供长按操作，并响应按住方向键中心键或回车键；任何代理都算作长按监听，因此按住按键不再选中。PlusButton 不提供，其卡片只能触摸打开。
 
 ## The library "More"
 
@@ -514,7 +528,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 |:---|:---|:---|
 | iOS | implemented, unverified | implemented, unverified |
 | React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
-| Android | implemented, unverified | implemented, unverified (PlusButton long press included) |
+| Android | implemented, unverified | implemented, unverified (PlusButton long press included); `image` of a static row is not read |
 | HarmonyOS | not started | not started |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
 | React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |

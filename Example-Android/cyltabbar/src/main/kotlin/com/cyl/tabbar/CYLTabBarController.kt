@@ -269,6 +269,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     internal interface CYLPagesHost {
         fun cyl_showPage(index: Int)
         fun cyl_pagesDidChange()
+        /** [EN] The same pages in another order; `index` is the selected page's new place. [CN] 页面相同、顺序改变；`index` 为选中页面的新位置。 */
+        fun cyl_pagesDidMove(index: Int)
     }
 
     internal var cyl_pagesHost: CYLPagesHost? = null
@@ -904,7 +906,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     private fun cyl_explicitIdentifiers(attributes: List<Map<String, Any?>>, count: Int): List<String?> = (0 until count).map {
         val tab = attributes.getOrNull(it)
-        if (tab == null || tab[CYLTabBarConfiguration.RENAMED_IDENTIFIER_KEY] == true) null else tab[CYLConstants.CYLTabBarItemIdentifier] as? String
+        val identifier = tab?.get(CYLConstants.CYLTabBarItemIdentifier) as? String
+        identifier.takeIf { it != tab?.get(CYLTabBarConfiguration.RENAMED_IDENTIFIER_KEY) }
     }
 
     /**
@@ -999,7 +1002,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         tabBarItems = cyl_aligned(tabBarItems, from, target)
         viewControllers = target
         cyl_selectSilently(target.indexOf(selected))
-        cyl_pagesHost?.cyl_pagesDidChange()
+        cyl_pagesHost?.cyl_pagesDidMove(selectedIndex)
         // [EN] The plus button's page stays alone on screen: a commit would show the selected tab's page under it.
         // [CN] PlusButton 的页面保持单独显示：提交会在其下显示选中 Tab 的页面。
         if (!tabBar.plusButtonActive) commitPages()
@@ -1074,7 +1077,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (moved) cyl_moveTabs(cyl_appTabs)
         // [EN] A report names every tab, or none is made. [CN] 上报须包含全部 Tab，否则不上报。
         val identifiers = cyl_explicitIdentifiers(tabBarItemsAttributes, viewControllers.size)
-        if (CYLMoreSheetOrder.eligible(identifiers)) cyl_reportTabOrder(identifiers.filterNotNull())
+        if (identifiers.isNotEmpty() && CYLMoreSheetOrder.eligible(identifiers)) cyl_reportTabOrder(identifiers.filterNotNull())
     }
 
     /**
@@ -1163,7 +1166,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (removed.isNotEmpty()) fragmentManager.beginTransaction().apply { removed.forEach { remove(it) } }.commitNowAllowingStateLoss()
         this.viewControllers = viewControllers
         this.tabBarItemsAttributes = tabBarItemsAttributes
-        tabBarItems = viewControllers.indices.map { index -> makeItem(tabBarItemsAttributes.getOrNull(index) ?: emptyMap()) }
+        // [EN] A tab stays disabled with its page, also with the page that replaces it; positions do not count. [CN] 禁用状态随页面保留（替换它的页面也一样），与位置无关。
+        val disabled = shown.filterIndexedTo(HashSet()) { index, _ -> tabBarItems.getOrNull(index)?.isEnabled == false }
+        if (replaced != null && shown.getOrNull(replaced) in disabled) tabs.getOrNull(replaced)?.let { disabled.add(it) }
+        tabBarItems = viewControllers.indices.map { index ->
+            makeItem(tabBarItemsAttributes.getOrNull(index) ?: emptyMap()).also { if (viewControllers[index] in disabled) it.isEnabled = false }
+        }
         // [EN] In the app's order: tabs that share a page ID are given their pages in that order.
         // [CN] 按 App 顺序：共用页面 ID 的 Tab 按此顺序取回页面。
         pagesByPageIdentifier.clear()
@@ -1174,7 +1182,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [EN] When the order moved the tabs, the selected one stays selected by identity (a new page in its place takes over).
         // [CN] 顺序移动了 Tab 时，按对象保持选中项（接替它的新页面继承选中）。
         if (byIdentity && wanted >= 0) cyl_selectSilently(wanted) else if (selectedIndex >= viewControllers.size) selectedIndex = 0
-        cyl_pagesHost?.cyl_pagesDidChange()
+        if (byIdentity && viewControllers != shown && viewControllers.size == shown.size && viewControllers.toSet() == shown.toSet()) {
+            cyl_pagesHost?.cyl_pagesDidMove(selectedIndex)
+        } else {
+            cyl_pagesHost?.cyl_pagesDidChange()
+        }
         commitPages()
         cyl_reloadTabButtons(if (byIdentity) places else null, iconViewProviders)
         // [EN] New buttons get the skin's badge look again (a carried-over badge keeps it). [CN] 新按钮重新获得皮肤的角标外观（转移过来的角标保持该外观）。
@@ -1353,8 +1365,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val shown = cyl_card.show(
             rows, button, cyl_cardHoles(), tabBar.cyl_cardColors(), tabBar.cyl_isRightToLeftLayout,
             { position -> pages.getOrNull(position)?.let { cyl_selectFoldedTab(it) } },
-            { tabBar.cyl_moreCardOpen = false },
+            {
+                tabBar.cyl_moreCardOpen = false
+                cyl_overlayDidChange()
+            },
         )
+        cyl_overlayDidChange()
         // [EN] "More" looks selected while its card is open. [CN] 卡片打开期间「更多」显示为选中。
         tabBar.cyl_moreCardOpen = shown
         if (shown) cyl_playCardOpenHaptic()
@@ -1429,7 +1445,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     internal fun cyl_gestureSelectablePage(index: Int): Fragment? {
         val page = viewControllers.getOrNull(index) ?: return null
-        if (tabBar.plusButtonActive) return null
+        if (tabBar.plusButtonActive || tabBarItems.getOrNull(index)?.isEnabled == false) return null
         val delegate = delegate
         if (delegate?.tabBarController_shouldPerformCustomActionForViewController(this, page) ?: cyl_isCustomActionTabViewController(page)) return null
         if (!cyl_loggedIn && (delegate?.tabBarController_requiresLoginToSelectViewController(this, page) ?: cyl_isLoginRequiredForViewController(page))) return null
@@ -1532,6 +1548,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
     }
 
+    internal fun cyl_reloadMoreList() { moreList?.cyl_reloadRows() }
+
     /**
      * [EN] Shows or hides the list of "More" in the pages container. [CN] 在页面容器中显示或隐藏「更多」的列表。
      */
@@ -1559,7 +1577,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] The bar left the window: the sheet goes without applying anything. [CN] 栏离开了窗口：直接移除面板，不应用任何内容。
      */
     internal fun cyl_discardMoreSheet() {
-        cyl_moreSheetInstance?.discard()
+        cyl_moreSheetInstance?.discard(restoreFocus = false)
     }
 
     /**
@@ -1569,6 +1587,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     internal fun cyl_presentMoreSheet(): Boolean {
         if (cyl_tabCard?.isShowing == true || cyl_moreSheetInstance?.isShowing == true) return false
+        // [EN] A card still fading out is ended first, so the sheet does not record what the card has blocked. [CN] 先结束仍在淡出的卡片，避免面板把卡片的屏蔽状态当作原值记录。
+        cyl_tabCard?.dismiss(animated = false)
         if (!tabBar.cyl_keepsItemsSymmetric()) return false
         // [EN] Another bar with this key may have saved a newer order: show it first, so a move here does not overwrite it.
         // [CN] 使用同一键的另一个栏可能保存了更新的顺序：先显示它，避免在此的移动将其覆盖。
@@ -1585,7 +1605,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             val badge = button?.cylBadgeState?.badge?.takeIf { button.cylIsShowBadge() }
             val title = cyl_rowTitle(item)
             return CYLMoreSheetEntry(title, item.image, badge != null, badge?.contentDescription, index == selectedIndex && !tabBar.plusButtonActive,
-                item.accessibilityLabel ?: title)
+                item.accessibilityLabel ?: title, item.isEnabled)
         }
         val folded = tabs.drop(slots)
         val content = if (!reorderable) {
@@ -1595,7 +1615,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             CYLMoreSheetContent(tabs.indices.map(::entry), byTab, cyl_appTabs.map { byTab[tabs.indexOf(it)] }, slots, CYLMoreSheetOrder.effectiveLocked(1, slots, tabs.size))
         }
         val rtl = tabBar.cyl_isRightToLeftLayout
-        return cyl_moreSheet.show(content, rtl, CYLUserInterface.isDark(activity), { before, order -> cyl_didMoveTabs(before, order, content.current) }, onFinish = { order, chosen, position ->
+        val focusedBefore = activity.window.decorView.findFocus()
+        val sheet = cyl_moreSheet
+        sheet.onClosed = { cyl_overlayDidChange() }
+        val opened = sheet.show(content, rtl, CYLUserInterface.isDark(activity), { before, order -> cyl_didMoveTabs(before, order, content.current) }, onFinish = { order, chosen, position ->
             val page = when {
                 chosen != null -> tabs.getOrNull(identifiers.indexOf(chosen))
                 position != null -> folded.getOrNull(position)
@@ -1605,10 +1628,24 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             if (order != null) {
                 cyl_applyTabOrder(order)
             }
-            cyl_focusMoreButton()
+            cyl_focusMoreButton(focusedBefore)
             if (page != null && (page !== selectedViewController || cyl_isMoreSelected || tabBar.plusButtonActive)) cyl_selectFoldedTab(page)
         })
+        cyl_overlayDidChange()
+        return opened
     }
+
+    /**
+     * [EN] The sheet or the card opened or went: while one is up, a swipe between the pages (the library's or a pager's) does not move them.
+     * [CN] 面板或卡片打开或消失：打开期间，页面间的滑动（库自带的或翻页控件的）不移动页面。
+     */
+    private fun cyl_overlayDidChange() {
+        val up = cyl_tabCard?.isShowing == true || cyl_moreSheetInstance?.isShowing == true
+        if (up) (pagesContainer as? CYLTabBarPagesContainer)?.cyl_cancelSwipe()
+        (cyl_pagesHost as? CYLViewPager2Host)?.cyl_setOverlayShowing(up)
+    }
+
+    internal val cyl_isOverlayShowing: Boolean get() = cyl_tabCard?.isShowing == true || cyl_moreSheetInstance?.isShowing == true
 
     /**
      * [EN] The focus of a screen reader and of the keyboard returns to "More", as after the card; it would otherwise start from the
@@ -1616,9 +1653,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] 读屏与键盘焦点回到「更多」，与卡片相同；否则会从窗口顶部重新开始。
      */
     @SuppressLint("AccessibilityFocus")
-    private fun cyl_focusMoreButton() {
+    private fun cyl_focusMoreButton(focusedBefore: View? = null) {
         val more = tabBar.cyl_moreButton ?: return
-        more.requestFocus()
+        // [EN] A view outside the bar that had the input focus before the sheet keeps it. [CN] 面板打开前持有输入焦点的 TabBar 之外的视图保留焦点。
+        val keeps = focusedBefore != null && focusedBefore.isAttachedToWindow && generateSequence(focusedBefore.parent) { it.parent }.none { it === tabBar }
+        if (!keeps) more.requestFocus()
         more.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
     }
 
@@ -1626,7 +1665,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] A row of the sheet: login, custom action, `shouldSelect`, selection, `didSelect`; no `didSelectControl`. [CN] 面板中的一行：登录检查、自定义动作、`shouldSelect`、选中、`didSelect`；不回调 `didSelectControl`。
      */
     private fun cyl_selectFoldedTab(page: Fragment) {
-        if (page !in viewControllers) return
+        val at = viewControllers.indexOf(page)
+        // [EN] A disabled tab is refused first: no login, custom action or `shouldSelect` runs, and nothing is reported. [CN] 首先拒绝禁用的 Tab：不执行登录、自定义动作与 `shouldSelect`，也不上报任何内容。
+        if (at < 0 || tabBarItems.getOrNull(at)?.isEnabled == false) return
         val delegate = delegate
         // [EN] In the order of docs/More-Sheet.md, "Choosing a row": login first. [CN] 按 docs/More-Sheet.md「Choosing a row」的顺序：先检查登录。
         val select = select@{
@@ -1717,11 +1758,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private fun cyl_showLongPressCard(items: List<CYLTabCardItem>, control: View) {
         // [EN] A control still held when the sheet opened gets no card over it. [CN] 面板打开时仍被按住的控件，不在面板上弹出卡片。
         if (cyl_moreSheetInstance?.isShowing == true) return
+        // [EN] The choice is read from the rows that were drawn: the app's list may have changed since. [CN] 从绘制出的行中读取选择：App 的列表之后可能已改变。
+        val rows = items.map { CYLTabCardRow(it) }
         val shown = cyl_card.show(
-            items.map { CYLTabCardRow(it) }, control, cyl_cardHoles(), tabBar.cyl_cardColors(), tabBar.cyl_isRightToLeftLayout,
-            { position -> items.getOrNull(position)?.takeIf { it.isEnabled }?.let { chosen -> chosen.action?.invoke(chosen) } },
-            {},
+            rows, control, cyl_cardHoles(), tabBar.cyl_cardColors(), tabBar.cyl_isRightToLeftLayout,
+            { position -> rows.getOrNull(position)?.item?.takeIf { it.isEnabled }?.let { chosen -> chosen.action?.invoke(chosen) } },
+            { cyl_overlayDidChange() },
         )
+        cyl_overlayDidChange()
         if (shown) cyl_playCardOpenHaptic()
     }
 
@@ -2252,6 +2296,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     // MARK: - CYLTabBarItemGesture (#535) 手势
 
     var cyl_tabBarItemGestureHandler: CYLTabBarItemGestureHandler? = null
+        set(value) { field = value; tabBar.cyl_syncPlusLongPress() }
     var cyl_tabBarItemDoubleTapInterval: Double = 0.3
         set(value) { field = value; tabBar.tabBarButtonArray.forEach { it.doubleTapInterval = value } }
     var cyl_tabBarItemLongPressDuration: Double = 0.5
@@ -2376,6 +2421,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      *      「更多」（控件为「更多」按钮）时调用。设置它即表示在监听 Tab 与「更多」的长按。
      */
     var cyl_didLongPressControlBlock: CYLTabBarControllerDidLongPressControlBlock? = null
+        set(value) { field = value; tabBar.cyl_syncPlusLongPress() }
     /**
      * [EN] `cyl_itemsForLongPressControlBlock`: the rows of the tab card a long press on a tab opens (docs/Tab-Card.md). Asked after the long
      *      press callbacks; nothing or an empty list means no card, as before. A tab is not selected on lift: Android never did after a long press.
@@ -2530,7 +2576,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] `-cyl_switchToAdjacentTabWithStep:animated:`: true when a tab was selected. [CN] 切换到相邻 Tab；选中了则返回 true。
      */
     fun cyl_switchToAdjacentTabWithStep(step: Int, animated: Boolean): Boolean {
-        val target = selectedIndex + step
+        // [EN] A disabled tab is passed over, as iOS goes to the next tab that can be selected. [CN] 跳过禁用的 Tab，与 iOS 切换到下一个可选中的 Tab 一致。
+        var target = selectedIndex + step
+        while (step != 0 && tabBarItems.getOrNull(target)?.isEnabled == false) target += step
         if (target !in viewControllers.indices) return false
         val button = tabBar.cyl_tabBarButtonWithTabIndex(target) ?: return false
         cyl_tabButtonTapped(button)
@@ -2654,6 +2702,31 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     /**
+     * [EN] The skin's title and images of the plus button. Each part it changed gets the plus button's own back with the next skin,
+     *      unless it was changed since. [CN] 皮肤给 PlusButton 的标题与图片。它改动的每一部分在换下一套皮肤时恢复 PlusButton 自己的值，期间被改过的除外。
+     */
+    private fun cyl_applyThemePlusButtonAttributes(attributes: Map<String, Any?>) {
+        val plus = tabBar.plusButton ?: return
+        val title = plus.cyl_title
+        val image = plus.cyl_normalImage
+        val selectedImage = plus.cyl_selectedImage
+        updatePlusButtonWithAttributes(attributes)
+        val themedTitle = plus.cyl_title
+        val themedImage = plus.cyl_normalImage
+        val themedSelectedImage = plus.cyl_selectedImage
+        if (themedTitle != title) themeRestores += {
+            if (tabBar.plusButton === plus && plus.cyl_title == themedTitle) {
+                plus.setTitle(title, plus.cyl_selectedTitle, plus.cyl_selectedTitleColor)
+                cyl_applyNavigationTitleOfSelectedPage()
+            }
+        }
+        if (themedImage !== image) themeRestores += { if (tabBar.plusButton === plus && plus.cyl_normalImage === themedImage) plus.setImageDrawable(image) }
+        if (themedSelectedImage !== selectedImage) themeRestores += {
+            if (tabBar.plusButton === plus && plus.cyl_selectedImage === themedSelectedImage) plus.setSelectedImageDrawable(selectedImage)
+        }
+    }
+
+    /**
      * [EN] `-cyl_applyTabBarTheme:`: a `CYLTabBarTheme` (null restores the launch attributes). [CN] 应用主题（null 恢复启动时的属性）。
      */
     fun cyl_applyTabBarTheme(theme: Any?) {
@@ -2686,7 +2759,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         } else if (styleChanged) {
             cyl_setTabs(viewControllers, tabBarItemsAttributes, byApp = false, inPlace = true)
         }
-        tabBarTheme.cyl_plusButtonAttributesForTabBarController(this)?.let { updatePlusButtonWithAttributes(it) }
+        tabBarTheme.cyl_plusButtonAttributesForTabBarController(this)?.let { cyl_applyThemePlusButtonAttributes(it) }
         tabBarTheme.cyl_tabBarAppearanceForTabBarController(this)?.let { appearance ->
             appearance.backgroundColor?.let { setByTheme(it, { cyl_tabBarBackgroundColor }) { value -> cyl_tabBarBackgroundColor = value } }
             appearance.shadowColor?.let { setByTheme(it, { cyl_tabBarShadowColor }) { value -> cyl_tabBarShadowColor = value } }

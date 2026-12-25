@@ -114,7 +114,7 @@ the Mini Program shows it behind its sheet and its card.
 | Which "More" shows the sheet | Only the library "More": `keepsTabBarItemsSymmetric` true, a PlusButton, and a layout that folds. |
 | UIKit's own "More" and its Edit screen | Untouched. The library never sets `customizableViewControllers`. |
 | Reordering switch | `moreSheetReorderingEnabled`, default true. False: the sheet is a plain list of the folded tabs. |
-| Eligibility | Every tab has an explicit identifier, non-empty, unique, case-sensitive: the `CYLTabBarItemIdentifier` attribute. A value set only on the view controller does not count, so that the sheet, the launch and later sets read one source; nor does the default of the getter, which depends on the tab's position. Otherwise the sheet is the plain list, nothing is read or saved, and DEBUG logs why. |
+| Eligibility | Every tab has an explicit identifier, non-empty, unique, case-sensitive: the `CYLTabBarItemIdentifier` attribute. A value set only on the view controller does not count, so that the sheet, the launch and later sets read one source; nor does the default of the getter, which depends on the tab's position. An identifier the library had to rename because the file repeats it does not count on Android; iOS counts it today（库因配置文件中重复而改名的标识在 Android 上不算数；iOS 目前仍算数）. Otherwise the sheet is the plain list, nothing is read or saved, and DEBUG logs why. |
 | No tab folds | There is no "More" and no sheet; a saved order stays in storage, unused. |
 
 ## Anatomy (iOS)
@@ -205,6 +205,24 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
 
 The sheet closes first. Then the tab is selected by the path of a folded tab: login check, custom action,
 `shouldSelect`, selection, `didSelect`; no `didSelectControl`, because no tab button was tapped.
+
+**A disabled tab (the rule of every platform).** The row of a disabled tab (`isEnabled` false) is dimmed and cannot be
+chosen, in all three places: the More sheet, the card of "More" (long press) and the full page "More" list. In the sheet
+it can still be moved, by hand and by the steps. A screen reader reads the row as not enabled. The selection of a folded
+tab refuses a disabled tab first, before login, custom action and `shouldSelect`, so none of them runs and nothing is
+reported. The app can still select the tab in code (`selectedIndex`). Status: Android done; iOS and HarmonyOS to follow.
+On Android a tab disabled while the sheet or the card is open is refused at once and looks disabled when it next opens.
+On Android a swipe on a tab and the built-in page swipe (`cyl_swipesBetweenPages`) pass over a disabled tab to the next
+one; a `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page, as from every page a tap
+cannot select. A skin change or an item update keeps a tab disabled.
+
+**禁用的 Tab（所有平台的规则）。** 禁用 Tab（`isEnabled` 为 false）的行在三处都变暗且不可选择：「更多」面板、「更多」的卡片
+（长按）与整页的「更多」列表。在面板中它仍可移动（拖动与移动步骤均可）。读屏将该行读作不可用。选择折叠的 Tab 时最先拒绝禁用的
+Tab，早于登录检查、自定义操作与 `shouldSelect`，因此三者都不执行，也不上报任何事件。App 仍可用代码选中它
+（`selectedIndex`）。状态：Android 已完成；iOS 与 HarmonyOS 待实现。在 Android 上，面板或卡片打开期间被禁用的 Tab 立即被
+拒绝，下次打开时显示为禁用。在 Android 上，Tab 上的滑动与内置翻页滑动（`cyl_swipesBetweenPages`）越过禁用的 Tab 到下一个；
+用 `cyl_setupWithViewPager2` 绑定的 `ViewPager2` 从禁用 Tab 的页面弹回，与其他不能点击选中的页面相同。换肤或更新单个 item 后
+禁用状态保持。
 
 ## Entry points
 
@@ -303,7 +321,10 @@ language (`CYLLocalization.language`) closes the sheet, as a system language cha
 bar's: right to left follows that language, else the system. An app whose manifest lacks `android:supportsRtl` gets an
 unmirrored sheet. A folded tab's row shows its title, else its accessibility label, else its
 `CYLTabBarItemIdentifier`. With keys the sheet starts on its first row. A tap that lands on a tab or on the PlusButton
-while the sheet is open only closes it.
+while the sheet is open only closes it. After the sheet the view that had the input focus gets it back when it can still be seen whole,
+and no field gets a cursor that had none; "More" takes the input focus only when that view is in the bar or gone. Under the sheet the pages take no swipe (a `ViewPager2` included), no wheel and no hover.
+面板关闭后，原先持有输入焦点且仍能完整看到的视图重新获得焦点，原本没有光标的输入框不会出现光标；只有当该视图在 TabBar 中或已离开时，「更多」才获得输入焦点。面板之下的页面不响应滑动（包括
+`ViewPager2`）、滚轮与悬停。
 
 ## Exceptions
 
@@ -318,7 +339,7 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E11 | iOS reorder | The divider shifts during a drag | accepted by the owner, S3 |
-| E13 | Apps that index tabs by position | They see display positions after a reorder | pending |
+| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)`（应保存标识而不是下标，并按标识恢复） | pending |
 | E14 | A tab hidden while the user reorders | It loses its saved place | pending, S15 |
 | E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E16 | Another controller presented | No sheet | unverified |

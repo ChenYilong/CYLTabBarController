@@ -472,15 +472,39 @@ fun View.cylClearBadge() {
 /**
  * [EN] Moves this view's badge to [target], which takes over its value, style, appearance values and pause state; this view loses it. Used when a view is
  *      rebuilt (a skin makes new tab buttons): the badge must survive, so the old badge is taken out without a `didClear` and the new one is shown
- *      without an animation. Nothing happens when this view has no badge or [target] is this view.
+ *      without an animation. When this view has no badge, only the style that was set on it goes to [target], where [target] has none of its own. Nothing happens when [target] is this view.
  * [CN] 把本视图的角标移到 [target]：值、样式、外观值与暂停状态都由 [target] 接手，本视图不再有角标。视图被重建时使用（换肤会创建新的 Tab 按钮）：
- *      角标必须保留，所以旧角标不发出 `didClear` 就被取走，新角标不播放动画地显示。本视图没有角标或 [target] 就是本视图时什么也不做。
+ *      角标必须保留，所以旧角标不发出 `didClear` 就被取走，新角标不播放动画地显示。本视图没有角标时，只把其上设置过、且 [target] 自身没有的样式交给它。[target] 就是本视图时什么也不做。
  */
 fun View.cylMoveBadgeTo(target: View) {
     if (target === this) return
     val old = cylBadgeState
-    val value = old.value ?: return
     val new = target.cylBadgeState
+    val value = old.value
+    if (value == null) {
+        // [EN] No badge now, but the style set on this view is kept for the next one. Only what was set: the target may have its own.
+        // [CN] 此刻没有角标，但本视图上设置的样式要留给下一个。只复制设置过的值：target 可能有自己的样式。
+        new.explicitMaximumBadgeNumber = new.explicitMaximumBadgeNumber ?: old.explicitMaximumBadgeNumber
+        new.explicitCenterOffset = new.explicitCenterOffset ?: old.explicitCenterOffset
+        new.explicitMargin = new.explicitMargin ?: old.explicitMargin
+        new.explicitRadius = new.explicitRadius ?: old.explicitRadius
+        new.explicitCornerRadius = new.explicitCornerRadius ?: old.explicitCornerRadius
+        new.explicitFont = new.explicitFont ?: old.explicitFont
+        new.explicitBackgroundColor = new.explicitBackgroundColor ?: old.explicitBackgroundColor
+        new.explicitTextColor = new.explicitTextColor ?: old.explicitTextColor
+        new.explicitBorderColor = new.explicitBorderColor ?: old.explicitBorderColor
+        new.explicitBorderWidth = new.explicitBorderWidth ?: old.explicitBorderWidth
+        new.contentInsets = new.contentInsets ?: old.contentInsets
+        new.textAttributes = new.textAttributes ?: old.textAttributes
+        new.accessibilityDescription = new.accessibilityDescription ?: old.accessibilityDescription
+        if (new.minimumSize == CYLSize.zero) new.minimumSize = old.minimumSize
+        if (new.style == CYLEnums.CYLBadgeStyle.RedDot) new.style = old.style
+        if (!old.respectsReduceMotion) new.respectsReduceMotion = false
+        if (old.hostReplacedByIconView) new.hostReplacedByIconView = true
+        if (old.keepShowingPlusButtonLabel) new.keepShowingPlusButtonLabel = true
+        if (new.delayIfNeededForSeconds == 0.0) new.delayIfNeededForSeconds = old.delayIfNeededForSeconds
+        return
+    }
     new.explicitMaximumBadgeNumber = old.explicitMaximumBadgeNumber; new.explicitCenterOffset = old.explicitCenterOffset
     new.explicitMargin = old.explicitMargin; new.explicitRadius = old.explicitRadius; new.explicitCornerRadius = old.explicitCornerRadius
     new.explicitFont = old.explicitFont; new.explicitBackgroundColor = old.explicitBackgroundColor; new.explicitTextColor = old.explicitTextColor

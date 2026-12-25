@@ -312,6 +312,61 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
+     * [EN] The static rows of a routed file stay when the app sets its supplier and takes it away again.
+     * [CN] App 设置提供方法后又取走，路由文件中的静态行仍然保留。
+     */
+    @Test
+    fun theStaticRowsOfARoutedFileOutliveTheSupplier() = withActivity { activity ->
+        val name = "cyl-rows-" + java.util.UUID.randomUUID() + ".json"
+        val file = java.io.File(activity.cacheDir, name)
+        file.writeText(
+            """{"CYLTabBarControllerTabBarItemsAttributes": [{"CYLTabBarItemIdentifier": "home", "CYLTabBarItemTitle": "Home"},
+            {"CYLTabBarItemIdentifier": "message", "CYLTabBarItemTitle": "Message"}, {"CYLTabBarItemIdentifier": "me", "CYLTabBarItemTitle": "Me"}],
+            "CYLTabBarControllerPlusButton": {"CYLTabBarItemIdentifier": "plus", "CYLTabBarItemTitle": "Menu",
+            "CYLTabBarItemLongPressItems": [{"identifier": "p1", "title": "Plus first"}]}}""",
+        )
+        val host = hostView(activity)
+        host.configuration = mapOf(CYLConstants.CYLTabBarControllerConfigurationRoute to "sandbox:Caches/$name")
+        val controller = waitForController(host)
+        assertNotNull(controller.cyl_itemsForLongPressControlBlock)
+        host.itemsForLongPressTab = { _, _, _ -> null }
+        host.itemsForLongPressTab = null
+        assertNotNull("the file's rows are still there", controller.cyl_itemsForLongPressControlBlock)
+        file.delete()
+        Unit
+    }
+
+    /**
+     * [EN] The host reports the title the plus button shows, translated, not the key in the configuration.
+     * [CN] 宿主上报 PlusButton 显示的（已翻译的）标题，而不是配置中的键。
+     */
+    @Test
+    fun theHostReportsTheTranslatedTitleOfThePlusButton() = withActivity("en") { activity ->
+        val folder = "cyl-titles-" + java.util.UUID.randomUUID()
+        java.io.File(activity.cacheDir, "$folder/en.lproj").apply { mkdirs() }.resolve("Localizable.strings").writeText("\"tab.publish\" = \"Publish\";")
+        val host = hostView(activity)
+        val titles = ArrayList<String>()
+        host.didLongPressTab = { _, _, title -> titles.add(title) }
+        host.didSelectLongPressItem = { _, _, _, title -> titles.add(title) }
+        host.configuration = configuration(
+            listOf(tab("Home"), tab("Message"), tab("Me")),
+            plus(activity, CYLConstants.CYLTabBarItemTitle to "tab.publish", rows(entry("p1", "Plus first"))),
+        ) + (CYLConstants.CYLTabBarControllerLocalization to mapOf(CYLConstants.CYLTabBarLocalizationPath to "sandbox:Caches/$folder"))
+        val controller = waitForController(host)
+        val plusButton = controller.tabBar.plusButton!!
+        assertEquals("Publish", plusButton.cyl_title)
+        touch(plusButton, android.view.MotionEvent.ACTION_DOWN)
+        idleFor(700)
+        touch(plusButton, android.view.MotionEvent.ACTION_UP)
+        settle()
+        cardRows(controller)[0].performClick()
+        settle()
+        assertEquals(listOf("Publish", "Publish"), titles)
+        java.io.File(activity.cacheDir, folder).deleteRecursively()
+        Unit
+    }
+
+    /**
      * [EN] While the card is open, everything of the window is out of the screen reader's reach, a view beside the host too.
      * [CN] 卡片打开期间，窗口中的一切都不在读屏的范围内，与宿主并列的视图也是。
      */
