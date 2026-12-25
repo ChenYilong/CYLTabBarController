@@ -75,7 +75,7 @@ test('folded tabs with the real tap code: the events carry the tab-order index, 
     const by = (name) => b.events.filter((event) => event.name === name && event.detail.identifier === 't4').map((event) => event.detail.index)
     assert.deepEqual(by('select'), [5], 'five tabs and the plus button: t4 is position 5')
     assert.deepEqual(by('reselect'), [5])
-    assert.deepEqual(by('doubletap'), [], 'a folded tab has no button: it reports no double tap (docs/Tab-Card.md)')
+    assert.deepEqual(by('doubletap'), [], 'a chosen row is no tap of the bar: no double tap')
     assert.notEqual(b.data.cylAnimatingIdentifier, 't4', 'a folded tab has no slot to animate')
     assert.equal(b.data.cylAnimatingIdentifier, 't0', 'the animation of the shown tab is untouched')
   })
