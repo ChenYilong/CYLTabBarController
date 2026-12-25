@@ -377,7 +377,12 @@ With true, the center of the PlusButton equals the center of the tab bar.
   bar, not the screen.
 - HarmonyOS: mirror the title widths before `cylTabSlotWidths` (`CYLTabSlotWidths.ets`).
 - Mini Program: every slot and the PlusButton slot are `flex: 1` (`src/cyl-tab-bar/index.wxss:26-28`, `index.wxml:6`), so
-  matching counts center it; unverified on a device.
+  matching counts center it; unverified on a device. The geometry test is in `example/test-ui` (it needs WeChat
+  DevTools, so CI does not run it). Run on 2026-12-25: Windows 11, DevTools simulator, iPhone 12/13 Pro (390 x 844),
+  base library 3.18.1, `node --test --test-name-pattern="within 1 px" test-ui/cyl_tab_bar.ui.test.js`: passed (four tabs,
+  and one tab with "More"; long titles; right to left with "More": slot centres 82 / 195 / 308 mirrored within 1 px).
+  It failed with `min-width: 0` taken from `.cyl-tab` (PlusButton 14.1 px off centre, slot widths 31.4 px apart) and with
+  `direction: ltr` on the bar (slots not mirrored).
 
 Mirrored insets override an app's one-sided insets.
 
