@@ -50,6 +50,12 @@ private final class CYLEndedSwipe: CYLTabBarSwipeGestureRecognizer {
     override func velocity(in _: UIView?) -> CGPoint { CGPoint(x: pan.x * 10, y: pan.y * 10) }
 }
 
+/// [EN] The plus button of a test controller: none, a button only, or a button with the page named "plus".
+/// [CN] 测试控制器的 PlusButton：无、仅按钮，或带名为 "plus" 页面的按钮。
+private enum CYLTestPlusButton {
+    case none, buttonOnly, withPage
+}
+
 /**
  [EN] The page swipe (`cyl_swipeToSwitchTabEnabled`, docs/Tab-Interactions.md). The pages are looked up by name, so the
       tests hold with and without a placeholder slot for the plus button. The log says which styles ran.
@@ -95,13 +101,14 @@ final class CYLTabBarSwipeTests: XCTestCase {
     }
 
     /// [EN] A controller with one page per name. [CN] 每个名称对应一个页面的控制器。
-    private func makeController(_ style: CYLTabBarStyleType, _ names: [String]) -> (CYLTabBarController, [String: UIViewController]) {
+    private func makeController(_ style: CYLTabBarStyleType, _ names: [String],
+                                plus: CYLTestPlusButton = .none) -> (CYLTabBarController, [String: UIViewController]) {
         let context = UUID().uuidString
         contexts.append(context)
         var pages: [String: UIViewController] = [:]
-        names.forEach { pages[$0] = UIViewController() }
+        (plus == .withPage ? names + ["plus"] : names).forEach { pages[$0] = UIViewController() }
         let resolver: PageBlock = { name, _ in pages[name] }
-        let configuration: [String: Any] = [
+        var configuration: [String: Any] = [
             cylTabBarControllerContext: context,
             cylTabBarControllerStyleType: NSNumber(value: style.rawValue),
             cylTabBarControllerTabBarItemsAttributes: names.map {
@@ -110,6 +117,16 @@ final class CYLTabBarSwipeTests: XCTestCase {
             cylTabBarControllerPageResolver: resolver,
             cylTabBarControllerPageLookupOrder: [cylTabBarPageSourceResolver]
         ]
+        if plus != .none {
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image {
+                $0.fill(CGRect(x: 0, y: 0, width: 24, height: 24))
+            }
+            var plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemImage: image]
+            if plus == .withPage {
+                plusButton[cylTabBarItemPageIdentifier] = "plus"
+            }
+            configuration[cylTabBarControllerPlusButton] = plusButton
+        }
         let controller = CYLTabBarController(configuration: configuration)
         show(controller)
         XCTAssertEqual(controller.tabBarStyleType, style)
@@ -137,6 +154,79 @@ final class CYLTabBarSwipeTests: XCTestCase {
 
     private func selectedName(_ controller: CYLTabBarController, _ pages: [String: UIViewController]) -> String {
         pages.first { $0.value === controller.selectedViewController }?.key ?? "?"
+    }
+
+    /// [EN] A tab's item as a tap checks it: a FlatDesign button follows `cyl_tabBarItem`, the system bar `tabBarItem`.
+    /// [CN] 点击时检查的 item：扁平样式按钮以 `cyl_tabBarItem` 为准，系统 TabBar 以 `tabBarItem` 为准。
+    private func setTab(_ page: UIViewController, enabled: Bool, _ controller: CYLTabBarController) {
+        if controller.tabBarStyleType == .flatDesign {
+            page.cyl_tabBarItem.isEnabled = enabled
+        } else {
+            page.tabBarItem.isEnabled = enabled
+        }
+    }
+
+    /// [EN] A pan across the page goes to the next or the previous tab: it does not wrap, passes over a disabled tab, a
+    ///      refused tab and the plus button's placeholder, and stops at a tab that needs login.
+    /// [CN] 页面上的横向拖动切换到下一个或上一个 Tab：不循环，跳过被禁用的 Tab、被拒绝的 Tab 与 PlusButton 的占位，停在需要登录的 Tab 处。
+    func testAPanAcrossThePageSelectsTheNextAndThePreviousTab() throws {
+        for style in styles {
+            let (controller, pages) = makeController(style, ["A", "B", "C", "D"], plus: .buttonOnly)
+            let message = "style \(style.rawValue)"
+            let second = try XCTUnwrap(pages["B"])
+            let third = try XCTUnwrap(pages["C"])
+            let hasPlaceholder = (controller.viewControllers ?? []).contains { $0.cyl_isPlaceholder }
+            NSLog("swipe test: %@, plus button placeholder %d", message, hasPlaceholder ? 1 : 0)
+            if CYLConstants.isLiquidGlassActive() || style == .flatDesign {
+                XCTAssertTrue(hasPlaceholder, message)
+            }
+            let recorder = CYLSwipeRecorder()
+            controller.delegate = recorder
+
+            // [EN] All tabs in turn, both ways, and no wrap. [CN] 按顺序经过所有 Tab（双向），且不循环。
+            for expected in ["B", "C", "D", "D"] {
+                try panLeft(controller)
+                XCTAssertEqual(selectedName(controller, pages), expected, "\(message): left")
+            }
+            for expected in ["C", "B", "A", "A"] {
+                try panRight(controller)
+                XCTAssertEqual(selectedName(controller, pages), expected, "\(message): right")
+            }
+
+            // [EN] Neither a short slow drag nor a vertical one is a swipe. [CN] 短而慢的拖动与竖向拖动都不算滑动。
+            try pan(controller, CGPoint(x: -40, y: 0))
+            try pan(controller, CGPoint(x: -70, y: 200))
+            XCTAssertEqual(selectedName(controller, pages), "A", message)
+
+            setTab(second, enabled: false, controller)
+            recorder.refused = [third]
+            try panLeft(controller)
+            XCTAssertEqual(selectedName(controller, pages), "D", "\(message): disabled and refused tabs are passed over")
+            try panRight(controller)
+            XCTAssertEqual(selectedName(controller, pages), "A", "\(message): and on the way back")
+
+            setTab(second, enabled: true, controller)
+            recorder.refused = []
+            var logins = 0
+            controller.cyl_loginStateProvider = { false }
+            controller.cyl_loginHandler = { _, _, _ in logins += 1 }
+            controller.cyl_loginRequiredTabBarItemIdentifiers = ["C"]
+            try panLeft(controller)
+            XCTAssertEqual(selectedName(controller, pages), "B", message)
+            try panLeft(controller)
+            XCTAssertEqual(selectedName(controller, pages), "B", "\(message): a login tab stops the swipe")
+            XCTAssertEqual(logins, 1, message)
+
+            // [EN] The pan begins only when it is horizontal. [CN] 只有横向拖动才会开始。
+            let handler = try XCTUnwrap(controller.cylInteraction.interactionHandler)
+            let swipe = CYLEndedSwipe(target: nil, action: nil)
+            handler.swipeGestureRecognizer = swipe
+            swipe.pan = CGPoint(x: -120, y: 4)
+            XCTAssertTrue(handler.gestureRecognizerShouldBegin(swipe), message)
+            swipe.pan = CGPoint(x: 4, y: -120)
+            XCTAssertFalse(handler.gestureRecognizerShouldBegin(swipe), message)
+            NSLog("swipe test: %@, gesture ran", message)
+        }
     }
 
     /// [EN] A left pan is the next tab in a left-to-right layout and the previous one in a right-to-left layout, and the
