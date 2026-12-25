@@ -959,17 +959,19 @@ extension CYLTabBarController {
         var toViewController: UIViewController?
         var isToPlusPage = false
         // [EN] The next tab that can be selected. A tab whose item is disabled is skipped, before the login check: a tap on it does
-        //      nothing (the plus child is selected by the plus button, not by its item). A tab the delegate refuses is skipped; a tab that needs login stops the swipe there and
+        //      nothing (the plus child is selected by the plus button, not by its item, and is skipped while that button is
+        //      disabled). A tab the delegate refuses is skipped; a tab that needs login stops the swipe there and
         //      starts the login, as a tap does (FIX: issue #19 / #118). A plus button with a child view controller is a tab too: a swipe
         //      selects its page without asking the delegate, as a tap on the plus button does.
         // [CN] 下一个可以选中的 Tab。item 被禁用的 Tab 在登录检查之前跳过：点击它没有任何反应（PlusButton 子控制器由 PlusButton 选中，与其
-        //      item 无关）。代理拒绝的 Tab 会被跳过；需要登录的 Tab 与点击一样，停在该处并发起登录（FIX: issue #19 / #118）。带子控制器的
+        //      item 无关，该按钮被禁用时跳过）。代理拒绝的 Tab 会被跳过；需要登录的 Tab 与点击一样，停在该处并发起登录（FIX: issue #19 / #118）。带子控制器的
         //      PlusButton 也是一个 Tab：滑动选中其页面且不询问代理，与点击 PlusButton 相同。
         while index >= 0 && index < viewControllers.count {
             let candidate = viewControllers[index]
             let plusChild = hasPlusChildViewController() ? cylPrivate.cylContextPlusChildViewController() : nil
             let isPlusChildViewController = plusChild.map { candidate.cylIsEqual(to: $0) } ?? false
-            if cylCanSwipe(to: candidate) && (isPlusChildViewController || cylTabItemIsEnabled(candidate)) {
+            if cylCanSwipe(to: candidate)
+                && (isPlusChildViewController ? !cylIsPageOfDisabledPlusButton(candidate) : cylTabItemIsEnabled(candidate)) {
                 if cyl_interceptLoginIfNeeded(for: candidate) {
                     return false
                 }

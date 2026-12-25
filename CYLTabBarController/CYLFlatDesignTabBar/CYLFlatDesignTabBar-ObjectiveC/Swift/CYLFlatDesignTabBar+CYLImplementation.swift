@@ -491,6 +491,11 @@ extension CYLFlatDesignTabBar {
               let items = storage.items, selectedIndex < items.count else { return }
         let item = items[selectedIndex]
         guard item.isEnabled else { return }
+        // [EN] A disabled plus button blocks its page, also from the slot under it, tapped outside the button's outline.
+        // [CN] 被禁用的 PlusButton 挡住它的页面，包括点在按钮轮廓外、落在其下方的占位按钮上的情况。
+        if let page = item.childViewController, cylOwningTabBarController()?.cylIsPageOfDisabledPlusButton(page) == true {
+            return
+        }
 
         // [EN] The library "More" presents its sheet: no selection and no report. [CN] 库的「更多」弹出面板：不选中、不上报。
         if let controller = cylOwningTabBarController(), let more = controller.cylLibraryMore, item === more.cyl_tabBarItem {
