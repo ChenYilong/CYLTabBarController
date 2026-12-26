@@ -196,8 +196,17 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             // [EN] An answer to an older tap: a newer one is still to be answered. [CN] 对较早点击的应答：更新的点击尚未应答。
             if (answered in 1 until tapNumber) return
             field = value
+            storedSelectedIndex = value
             applySelectedIndex()
         }
+
+    /**
+     * [EN] The tab a login or a rebuild selects: the app's [selectedIndex], or the tab the user tapped (or logout selected)
+     *      after it, so a tap the app has not answered yet is kept. [selectedIndex] itself still returns the app's value.
+     * [CN] 登录或重建时选中的 Tab：App 的 [selectedIndex]，或其后用户点击（或退出登录选中）的 Tab，使尚未应答的点击得以保留。
+     *      [selectedIndex] 本身仍返回 App 的值。
+     */
+    private var storedSelectedIndex: Int = -1
 
     /**
      * [EN] The number of the latest tab tap, read it inside [didSelectTab]: 1 for the first, one more for each later
@@ -335,6 +344,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             if (after != before && after >= 0) {
                 // [EN] Newer than any tap still to be answered. [CN] 新于任何尚未应答的点击。
                 tapNumber++
+                storedSelectedIndex = after
                 didSelectTab?.invoke(after, controller.cyl_tabBarItemIdentifiers.getOrNull(after).orEmpty())
             }
         }
@@ -665,6 +675,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
                 val index = tabBarController.viewControllers.indexOf(viewController)
                 if (index < 0) return
                 tapNumber++
+                storedSelectedIndex = index
                 didSelectTab?.invoke(index, tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty())
             }
         }
@@ -739,11 +750,11 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     private fun applySelectedIndex() {
         val controller = tabBarController ?: return
-        val page = controller.viewControllers.getOrNull(selectedIndex) ?: return
+        val page = controller.viewControllers.getOrNull(storedSelectedIndex) ?: return
         // [EN] Never a tab that needs login while logged out, whatever the order the app sets the values in (as iOS).
         // [CN] 未登录时不选中需要登录的 Tab，无论 App 以何种顺序设置这些值（与 iOS 相同）。
         if (!controller.cyl_loggedIn && controller.cyl_isLoginRequiredForViewController(page)) return
-        if (controller.selectedIndex != selectedIndex) controller.selectedIndex = selectedIndex
+        if (controller.selectedIndex != storedSelectedIndex) controller.selectedIndex = storedSelectedIndex
     }
 
     private fun applyBadgeValues() {
