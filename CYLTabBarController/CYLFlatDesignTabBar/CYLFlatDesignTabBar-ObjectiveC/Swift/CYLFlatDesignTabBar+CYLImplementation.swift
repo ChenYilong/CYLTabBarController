@@ -59,6 +59,8 @@ final class CYLFlatDesignTabBarStorage: NSObject {
     let backgroundImageView = UIImageView()
     var shadowImageView: UIImageView?
     let contentView = UIView()
+    /// [EN] The row of the scrollable mode, nil in the fixed one. [CN] 滚动模式的整行，固定模式时为 nil。
+    var scrollRow: CYLTabBarScrollRow?
     weak var plusButton: UIButton?
 
     weak var delegate: CYLFlatDesignTabBarDelegate?
@@ -167,6 +169,10 @@ extension CYLFlatDesignTabBar {
         guard let items = storage.items, !items.isEmpty, let changedItem = note.object as? CYLFlatDesignTabBarItem,
               let index = items.firstIndex(where: { $0 == changedItem }), index < storage.buttons.count else { return }
         storage.buttons[index].tabBarItem = changedItem
+        // [EN] W5: a new title or icon changes the widths of a scrolling row. [CN] W5：新的标题或图标会改变滚动整行的宽度。
+        if storage.scrollRow != nil {
+            setNeedsLayout()
+        }
         // [EN] The selected item's own `standardAppearance` styles the whole bar. [CN] 选中 item 自身的 `standardAppearance` 作用于整个 TabBar。
         cylUpdateAppearanceIfNeeded()
     }
@@ -213,8 +219,10 @@ extension CYLFlatDesignTabBar {
     @objc(cyl_flatDesignSetItems:)
     func cylFlatDesignSetItems(_ items: [CYLFlatDesignTabBarItem]?) {
         let storage = cylFlatDesignStorage
-        // [EN] As before: only two equal arrays are skipped (nil always reloads). [CN] 与以前相同：只跳过两个相等的数组（nil 总会重新加载）。
-        if let oldItems = storage.items, let items, (oldItems as NSArray).isEqual(to: items) {
+        // [EN] Only the same item objects are skipped (nil always reloads): tabs set again get new items that compare equal to the
+        //      old ones, and the pages' new items would never get a button.
+        // [CN] 只跳过完全相同的 item 对象（nil 总会重新加载）：重新设置 Tab 会生成与旧 item “相等”的新 item，跳过会使页面的新 item 永远没有按钮。
+        if let oldItems = storage.items, let items, oldItems.elementsEqual(items, by: ===) {
             return
         }
         if let selectedItem = cylFlatDesignSelectedItem(), !(items ?? []).contains(selectedItem) {
@@ -593,6 +601,9 @@ extension CYLFlatDesignTabBar {
             button.clipsToBounds = false
             storage.contentView.insertSubview(button, at: 0)
             storage.buttons.append(button)
+            // [EN] The page keeps its button: the one stored before this reload is no longer in the bar.
+            // [CN] 页面保存着它的按钮：本次重新加载前保存的按钮已不在 TabBar 中。
+            item.childViewController?.cyl_tabButton = button
         }
         // [EN] A different item may be selected now. [CN] 现在选中的可能是另一个 item。
         cylUpdateAppearanceIfNeeded()
@@ -607,6 +618,12 @@ extension CYLFlatDesignTabBar {
         storage.selectedItemIndex = selectedIndex
         for (index, button) in storage.buttons.enumerated() {
             button.isSelected = (index == selectedIndex)
+        }
+        // [EN] S1: the row follows the selection. [CN] S1：整行跟随选中项。
+        if storage.scrollRow?.placedFor.isEmpty == false {
+            cylScrollToSelectedTab(animated: true)
+        } else if storage.scrollRow != nil {
+            setNeedsLayout()
         }
         // [EN] The newly selected item may bring its own appearance. [CN] 新选中的 item 可能有自己的 appearance。
         cylUpdateAppearanceIfNeeded()
@@ -646,12 +663,20 @@ extension CYLFlatDesignTabBar {
         var buttonInsets = cylHorizontalButtonInsets(from: layoutInsets)
         // [EN] Symmetric: the larger inset on both sides, so the plus button stays in the middle.
         // [CN] 对称布局：两端使用较大的空白，使 PlusButton 居中。
-        if cylFlatDesignHasPlusButton() && CYLPlusButton(forOwner: self)?.cylKeepsTabBarItemsSymmetric() == true {
+        if !cylScrolls && cylFlatDesignHasPlusButton() && CYLPlusButton(forOwner: self)?.cylKeepsTabBarItemsSymmetric() == true {
             let inset = max(buttonInsets.left, buttonInsets.right)
             buttonInsets.left = inset
             buttonInsets.right = inset
         }
         let contentWidth = storage.contentView.frame.width - buttonInsets.left - buttonInsets.right
+        if cylScrolls {
+            cylLayoutScrollRow(in: CGRect(x: buttonInsets.left, y: 0, width: contentWidth, height: storage.contentView.frame.height))
+            if cylFlatDesignHasPlusButton() {
+                cylLayoutPlusButton()
+            }
+            return
+        }
+        cylRemoveScrollRow()
         var margin: CGFloat = 0
         var buttonSpace: CGFloat = 0
         let buttonY: CGFloat = 0
@@ -800,7 +825,12 @@ extension CYLFlatDesignTabBar {
             return super.hitTest(point, with: event)
         }
         let storage = cylFlatDesignStorage
-        if let plusButton = storage.plusButton {
+        // [EN] S4: a touch that stops a moving row does only that. [CN] S4：按停移动中整行的触摸只做这一件事。
+        if let scrollView = storage.scrollRow?.scrollView, scrollView.isDecelerating, self.point(inside: point, with: event) {
+            return scrollView
+        }
+        let rowTakesTouch = cylScrollRowTakesTouch(at: point)
+        if rowTakesTouch, let plusButton = storage.plusButton {
             // FIX: issue #202 — a subview of the plus button that takes touches gets them first.
             // PlusButton 中自己接收触摸的子视图优先获得触摸。
             let cylPlusButton = plusButton as? CYLPlusButton
@@ -823,17 +853,17 @@ extension CYLFlatDesignTabBar {
             if touchableFrame.contains(point) && (!cylFlatDesignHasPlusChildViewController() || isOutsideBar) {
                 return plusButton
             }
-            if let plusSuperview = plusButton.superview, plusSuperview.frame.contains(point), plusSuperview.cyl_isPlaceholder,
+            if let plusSuperview = plusButton.superview, plusSuperview.convert(plusSuperview.bounds, to: self).contains(point), plusSuperview.cyl_isPlaceholder,
                plusSuperview.cylCanNotResponseEvent(), !plusButton.cylCanNotResponseEvent() {
                 // [CN] 防止误触PlusButton轮廓外， 且在tabBarButton范围内，否则会切换到空白 placeholder vc 上。
                 // [EN] Prevent taps outside the plus button but inside its tab button from switching to the blank placeholder page.
                 return plusButton
             }
         }
-        for button in storage.buttons {
+        for button in storage.buttons where rowTakesTouch {
             // [CN] 如果imageView超出TabBar范围，增加imageView响应区域 [EN] An image view that sticks out of the bar takes touches too
             let imageRect = button.actualBadgeSuperView().convert(button.imageView.bounds, to: self)
-            if (button.frame.contains(point) || imageRect.contains(point)) && !button.cylCanNotResponseEvent() {
+            if (button.convert(button.bounds, to: self).contains(point) || imageRect.contains(point)) && !button.cylCanNotResponseEvent() {
                 return button
             }
         }

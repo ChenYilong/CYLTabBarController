@@ -40,6 +40,12 @@ extension CYLTabBarController {
         }
         flatTabBar.cyl_tabbarItemsCount = UInt(tabs.count)
         super.viewControllers = tabs
+        // [EN] After the library "More" cleared UIKit's list, UIKit compares with the app's own list and ignores the same
+        //      tabs: hand them over (UIKit reads its own list meanwhile).
+        // [CN] 库「更多」清空 UIKit 列表后，UIKit 与 App 自己的列表比较并忽略相同的 Tab：改用移交方式（期间 UIKit 读取自己的列表）。
+        if (super.viewControllers ?? []).isEmpty, !tabs.isEmpty {
+            cylHandToUIKit(tabs)
+        }
         if #available(iOS 27.1, *) {
             storage.cylSetDidRefreshSystemTabBarVisibility(false)
             if isViewLoaded { view.setNeedsLayout() }
@@ -50,6 +56,10 @@ extension CYLTabBarController {
         // [CN] 对称折叠：UIKit 的列表中也需要 slot，否则「更多」晚一个 Tab 开始（5 个 Tab：没有「更多」；6 个及以上：丢失栏上最后一个之后的 Tab）。
         if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
             cylHandTabsToUIKitIfMoreThanFive()
+        } else if cylIsScrollModeActive {
+            // [EN] F1: every tab is in the bar, so UIKit gets a short list and never makes its "More".
+            // [CN] F1：所有 Tab 都在栏中，因此只给 UIKit 较短的列表，使其不生成「更多」。
+            cylInstallLibraryMoreIfNeeded()
         }
         // [EN] Legacy global (what was written last); this tab bar's own index is `-[UIView cyl_plusButtonIndex]`, read after
         //      the slot is inserted. [CN] 旧的全局变量（最后写入的值）；本 TabBar 自己的下标见 `-[UIView cyl_plusButtonIndex]`，在插入 slot 之后读取。

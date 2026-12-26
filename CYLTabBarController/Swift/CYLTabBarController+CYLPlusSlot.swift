@@ -92,7 +92,9 @@ extension CYLTabBarController {
     ///      without a plus button or when it returns false.
     /// [CN] PlusButton 保持两侧相等（`+keepsTabBarItemsSymmetric`）时 `tabCount` 个 Tab 的布局；没有 PlusButton 或返回 false 时为 nil。
     func cylSymmetricPlusLayout(forTabCount tabCount: Int) -> CYLPlusLayout? {
-        guard let plusButton = cylPrivate.cylContextPlusButton(), plusButton.cylKeepsTabBarItemsSymmetric() else { return nil }
+        // [EN] F1: a scrolling bar shows every tab: no symmetric layout and no "More". [CN] F1：滚动的栏显示所有 Tab：不使用对称布局与「更多」。
+        guard !cylIsScrollModeActive,
+              let plusButton = cylPrivate.cylContextPlusButton(), plusButton.cylKeepsTabBarItemsSymmetric() else { return nil }
         return CYLPlusSymmetry.layout(tabCount: tabCount, capacity: cylSymmetricPlusCapacity())
     }
 
@@ -449,7 +451,10 @@ extension CYLTabBarController {
         let tabs = cylViewControllersByRemovingPlusSlot(viewControllers)
         // [EN] An installed library "More" stays through a size class change, and so does its dot.
         // [CN] 已安装的库「更多」在尺寸类别变化后仍在，圆点也保留。
-        if let more = cylLibraryMore {
+        if cylIsScrollModeActive {
+            // [EN] Every tab shows its own badge. [CN] 每个 Tab 显示自己的角标。
+            wantsDot = false
+        } else if let more = cylLibraryMore {
             wantsDot = more.tabs.contains { $0.cylHasRememberedBadge }
         } else if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
             let systemItems = tabBar.items ?? []
@@ -662,8 +667,16 @@ extension CYLTabBarController {
         guard cylLibraryMore == nil else { return }
         let all = viewControllers ?? []
         let appTabs = cylViewControllersByRemovingPlusSlot(all)
-        guard let layout = cylSymmetricPlusLayout(forTabCount: appTabs.count), layout.hasMore else { return }
-        let folded = layout.more.map { appTabs[$0] }
+        let folded: [UIViewController]
+        if cylIsScrollModeActive {
+            // [EN] The library "More" only holds the pages UIKit cannot: from the fifth on. It has no button in the bar.
+            // [CN] 库「更多」在此只承载 UIKit 放不下的页面（第五个起），栏中没有它的按钮。
+            guard all.count > CYLPlusSymmetry.maximumSystemItemCount else { return }
+            folded = Array(all.dropFirst(CYLPlusSymmetry.maximumSystemItemCount - 1))
+        } else {
+            guard let layout = cylSymmetricPlusLayout(forTabCount: appTabs.count), layout.hasMore else { return }
+            folded = layout.more.map { appTabs[$0] }
+        }
         let more = CYLLibraryMoreViewController(foldedTabs: folded, owner: self)
         let shownByUIKit = all.filter { !more.folds($0) } + [more]
         for tab in all where tab.parent === self {

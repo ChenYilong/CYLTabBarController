@@ -170,7 +170,10 @@ final class CYLTabBarScrollTests: XCTestCase {
     }
 
     func testEveryTabIsInTheBarAndTheRowScrollsToTheSelectedOne() throws {
-        let (controller, pages) = makeController(names, configuration: scrollable)
+        // [EN] A wide space, so that the middle of the row is not held by an end. [CN] 间距较大，使行的中部不受两端限制。
+        var configuration = scrollable
+        configuration[cylTabBarControllerItemSpaceInScrollMode] = 60
+        let (controller, pages) = makeController(names, configuration: configuration)
         XCTAssertEqual(controller.cyl_scrollMode, .scrollable)
         var buttons = frames(controller)
         XCTAssertEqual(buttons.count, names.count, "no tab is folded into More")
@@ -179,14 +182,14 @@ final class CYLTabBarScrollTests: XCTestCase {
         XCTAssertGreaterThan(buttons.last?.maxX ?? 0, width, "the row is wider than the bar")
         XCTAssertEqual(buttons[0].minX, 0, accuracy: 1, "the row starts at its start")
 
-        controller.selectedIndex = 5
+        controller.selectedIndex = 4
         spin(0.6)
-        XCTAssertTrue(controller.selectedViewController === pages[5], "a tab past the fifth is shown")
-        XCTAssertEqual(controller.selectedIndex, 5)
-        XCTAssertFalse(pages[5].parent === controller.moreNavigationController, "UIKit's More does not hold the page")
-        XCTAssertNotNil(pages[5].view.window)
+        XCTAssertTrue(controller.selectedViewController === pages[4], "a tab past the fourth is shown")
+        XCTAssertEqual(controller.selectedIndex, 4)
+        XCTAssertFalse(pages[4].parent === controller.moreNavigationController, "UIKit's More does not hold the page")
+        XCTAssertNotNil(pages[4].view.window)
         buttons = frames(controller)
-        XCTAssertEqual(buttons[5].midX, width / 2, accuracy: 1, "the selected tab is in the middle")
+        XCTAssertEqual(buttons[4].midX, width / 2, accuracy: 1, "the selected tab is in the middle")
 
         controller.selectedIndex = 7
         spin(0.6)

@@ -22,14 +22,35 @@ enum CYLTabBarScrollLayout {
     /// [EN] W2 to W4: the width of every slot in a bar `barWidth` wide. [CN] W2 至 W4：宽度为 `barWidth` 的 TabBar 中每个 slot 的宽度。
     static func widths(of slots: [Slot], barWidth: CGFloat, space: CGFloat) -> [CGFloat] {
         guard !slots.isEmpty else { return [] }
-        // Stub: as the fixed bar, equal widths.
-        return slots.map { _ in barWidth / CGFloat(slots.count) }
+        let half = barWidth / CGFloat(slots.count) / 2
+        let needs = slots.map { $0.isPlusButton ? max($0.width, half) : $0.width + space }
+        // [EN] W4: wider than the bar: every slot as wide as it needs. [CN] W4：超过 TabBar：各 slot 恰为所需宽度。
+        guard needs.reduce(0, +) <= barWidth else { return needs }
+        // [EN] W3: equal widths; a slot that needs more keeps it, the others share the rest. [CN] W3：等宽；需求更大的保持需求，其余均分剩余。
+        var widths = needs
+        var sharing = Array(needs.indices)
+        var rest = barWidth
+        while !sharing.isEmpty {
+            let share = rest / CGFloat(sharing.count)
+            let wider = sharing.filter { needs[$0] > share }
+            if wider.isEmpty {
+                for index in sharing {
+                    widths[index] = share
+                }
+                break
+            }
+            rest -= wider.reduce(0) { $0 + needs[$1] }
+            sharing.removeAll { wider.contains($0) }
+        }
+        return widths
     }
 
     /// [EN] S1: how far the row is scrolled from its start so that slot `index` is in the middle, as far as the ends allow.
     /// [CN] S1：为使第 `index` 个 slot 居中（以两端为限），整行从起始端滚动的距离。
     static func scrolled(toShow index: Int, of widths: [CGFloat], barWidth: CGFloat) -> CGFloat {
-        return 0
+        guard widths.indices.contains(index) else { return 0 }
+        let middle = widths[..<index].reduce(0, +) + widths[index] / 2
+        return min(max(middle - barWidth / 2, 0), max(widths.reduce(0, +) - barWidth, 0))
     }
 }
 
