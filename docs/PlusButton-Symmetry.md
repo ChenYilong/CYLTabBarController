@@ -703,12 +703,12 @@ its rows; the components' rows property and event are not written yet.
 | `ios-liquidGlass/default` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
 | `ios-liquidGlass/system` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
 | `ios-liquidGlass/liquidGlass` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
-| `ios-classic-page/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-classic-page/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-classic-page/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-classic-noPage/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-classic-noPage/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-classic-noPage/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-classic-page/default` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
+| `ios-classic-page/system` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
+| `ios-classic-page/liquidGlass` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
+| `ios-classic-noPage/default` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
+| `ios-classic-noPage/system` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
+| `ios-classic-noPage/liquidGlass` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
 | `ios-systemTabBar-page/default` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `ios-systemTabBar-page/system` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `ios-systemTabBar-page/liquidGlass` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
@@ -1154,6 +1154,34 @@ Tab）运行过（05:27 至 05:34）：屏幕保持调用前的液态玻璃布�
 安装 `CYLFlatDesignTabBar`（`CYLTabBarController+CYLTabBarAccessors.swift:77-79`），在重新设置 Tab 之前没有任何 Tab 按钮；重新
 设置后即 `ios-flatDesign` 行。只有同时保存普通 `UITabBar`（`cyl_setTabBar(_:)`）时才不会出现扁平栏，此时绘制出的 `CYLTabBar`
 没有 Tab 按钮，只有 PlusButton。库的任何路径都不会产生这种状态；这两行未作为已展示的行运行。
+
+#### Classic / 经典样式
+
+[EN] Framework with the crash fix; iPhone 16e on iOS 26.5 (23F77), 390 x 844 pt. The throwaway app's `Info.plist` also set
+`UIDesignRequiresCompatibility`, so Liquid Glass is not active (the app reads `CYLConstants.isLiquidGlassActive()` false).
+This is the compatibility design on iOS 26, not an iOS 17 or 18 system. 5 tabs, so `t0 t1 + t2 More(t3,t4)` is expected
+with and without a PlusButton page.
+
+[CN] 使用包含崩溃修复的 framework；iPhone 16e，iOS 26.5（23F77），390 x 844 pt。一次性 App 的 `Info.plist` 另设了
+`UIDesignRequiresCompatibility`，因此液态玻璃未生效（App 读到 `CYLConstants.isLiquidGlassActive()` 为 false）。这是 iOS 26
+的兼容设计，并非 iOS 17 或 18 系统。5 个 Tab，因此有无 PlusButton 页面都应为 `t0 t1 + t2 More(t3,t4)`。
+
+| Row / 行 | `styleType` | Start; load (1, 5, 15 min); other `xcodebuild` |
+|:---|:---|:---|
+| `ios-classic-page` | `default` | 05:43:15; 854, 662, 634; 3 |
+| `ios-classic-noPage` | `default` | 05:44:11; 802, 682, 643; 3 |
+| `ios-classic-page` | `system` | 05:44:42; 680, 664, 638; 3 |
+| `ios-classic-noPage` | `system` | 05:45:39; 637, 652, 635; 3 |
+| `ios-classic-page` | `liquidGlass` | 05:46:53; 633, 644, 633; 4 |
+| `ios-classic-noPage` | `liquidGlass` | 05:47:39; 750, 676, 646; 3 |
+
+[EN] The same result in all six. Layout: `T0` 45.54, `T1` 136.62, PlusButton 195.00, `T2` 253.37, More 344.46; bar center
+195.00. "More": the sheet opens (y 388.3, height 455.7) listing `T3` and `T4` below "Not in the bar", `selectedIndex` 0.
+Card: holding `T1` shows "Row 1", `selectedIndex` 0.
+
+[CN] 六次结果相同。布局：`T0` 45.54、`T1` 136.62、PlusButton 195.00、`T2` 253.37、「更多」344.46；栏中心 195.00。「更多」：面板
+弹出（y 388.3，高 455.7），"Not in the bar" 之下为 `T3`、`T4`，`selectedIndex` 为 0。卡片：按住 `T1` 显示 "Row 1"，
+`selectedIndex` 0。
 
 ## Test plan
 
