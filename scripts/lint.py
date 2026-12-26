@@ -349,8 +349,10 @@ def baseline_path(name, folder=None):
     # [EN] Both resolved, then compared: no name or link leads out (Sonar pythonsecurity:S8707).
     # [CN] 两者都解析后再比较：名称与链接都无法指向目录之外。
     folder = os.path.realpath(folder or os.environ.get("CYL_LINT_BASELINE_DIR") or LINT / "baseline")
-    path = os.path.realpath(os.path.join(folder, f"{name}.txt"))
-    if not path.startswith(folder + os.sep):
+    path = os.path.realpath(os.path.join(folder, f"{os.path.basename(name)}.txt"))
+    # [EN] A root folder (its name ends with the separator) and the folder itself are refused too.
+    # [CN] 根目录（名称以分隔符结尾）与目录本身同样拒绝。
+    if folder.endswith(os.sep) or path == folder or os.path.commonpath([folder, path]) != folder:
         raise ToolError(f"the baseline of {name} is outside {folder}: {path}")
     return Path(path)
 
@@ -511,15 +513,19 @@ def refuses_baseline(name, folder):
 
 def unguarded_baselines():
     """[EN] What the guard of `baseline_path` gets wrong: it must accept a linter name, and refuse a name that climbs out,
-    an absolute path and a baseline file that links out of its folder.
-    [CN] `baseline_path` 防护的错误之处：应接受 linter 名称，拒绝向上跳出的名称、绝对路径，以及链接到目录之外的基线文件。
+    an absolute path and a baseline file that links out of its folder, to the folder itself or to a sibling folder whose
+    name starts with the folder name.
+    [CN] `baseline_path` 防护的错误之处：应接受 linter 名称，拒绝向上跳出的名称、绝对路径，以及链接到目录之外、链接到目录本身或链接到
+    名称以该目录名开头的同级目录的基线文件。
     """
     with tempfile.TemporaryDirectory(prefix="cyl-lint-test-") as temp:
         folder = Path(temp) / "baseline"
         folder.mkdir()
         (folder / "py.txt").symlink_to(Path(temp) / "outside.txt")
+        (folder / "ts.txt").symlink_to(folder)
+        (folder / "yaml.txt").symlink_to(Path(temp) / "baseline-evil" / "yaml.txt")
         wrong = ["refused sh"] if refuses_baseline("sh", folder) else []
-        wrong += [f"accepted {name!r}" for name in ("../../x", str(Path(temp) / "x"), "py")
+        wrong += [f"accepted {name!r}" for name in ("../../x", str(Path(temp) / "x"), "py", "ts", "yaml")
                   if not refuses_baseline(name, folder)]
     return wrong
 
