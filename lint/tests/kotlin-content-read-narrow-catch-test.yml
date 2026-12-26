@@ -10,6 +10,16 @@ valid:
     val bytes = try { cached() } catch (e: IOException) { resolver.openInputStream(fallback) }
   - |
     val text = try { parse(value) } catch (e: IOException) { null }
+  - |
+    val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: Exception) { null }
+  - |
+    val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: RuntimeException) { null }
+  - |
+    val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: Throwable) { null }
+  - |
+    val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: java.lang.Exception) { null }
+  - |
+    val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: kotlin.Exception) { null }
 invalid:
   - |
     val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: SecurityException) { null }
@@ -17,3 +27,7 @@ invalid:
     val bytes = try { resolver.openInputStream(uri) } catch (e: FileNotFoundException) { null }
   - |
     val bytes = try { CYLTabBarItemAnimationFiles.readBytes(context, file) } catch (error: java.io.IOException) { null }
+  - |
+    val descriptor = try { resolver.openAssetFileDescriptor(uri, "r") } catch (e: IOException) { null }
+  - |
+    val bytes = try { val stream = resolver.openInputStream(uri); stream?.readBytes() } catch (e: IOException) { null }

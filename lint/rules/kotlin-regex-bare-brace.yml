@@ -1,9 +1,10 @@
 # [EN] From the Android launch crash fixed in aed3c8cda and 13dab9139.
 # [CN] 来自 aed3c8cda 与 13dab9139 修复的 Android 启动崩溃。
 # [EN] Seen: a literal in `Regex(…)`, `kotlin.text.Regex(…)`, `Pattern.compile(…)` or before `.toRegex()`. Not seen: a pattern
-#      built elsewhere; `RegexOption.LITERAL` is not looked at.
+#      built elsewhere; `RegexOption.LITERAL` is not looked at. In an ordinary string, four or more backslashes in a row
+#      can be paired wrongly, so a bare `}` after them is missed, or an escaped one reported.
 # [CN] 能发现：`Regex(…)`、`kotlin.text.Regex(…)`、`Pattern.compile(…)` 中或 `.toRegex()` 前的字面量；不能发现：在别处拼出的表达式；
-#      不考虑 `RegexOption.LITERAL`。
+#      不考虑 `RegexOption.LITERAL`。普通字符串中连续四个及以上反斜杠可能配对错误：其后的裸 `}` 会漏报，或已转义的 `}` 被误报。
 id: kotlin-regex-bare-brace
 language: kotlin
 severity: error

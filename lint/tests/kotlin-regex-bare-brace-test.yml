@@ -33,3 +33,9 @@ invalid:
     val compiled = Pattern.compile("^\\{x}$")
   - |
     val qualified = kotlin.text.Regex("""^\{x}$""")
+  - |
+    val afterCount = Regex("""[0-9]{2,3}x}""")
+  - |
+    val afterQuote = Regex("""\Q{\E}""")
+  - |
+    val afterOrdinaryQuote = Regex("\\Q{\\E}")

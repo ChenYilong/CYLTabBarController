@@ -26,4 +26,4 @@ rule:
           kind: catch_block
           has:
             kind: user_type
-            regex: "^(java\\.lang\\.)?(Exception|RuntimeException|Throwable)$"
+            regex: "^(java\\.lang\\.|kotlin\\.)?(Exception|RuntimeException|Throwable)$"
