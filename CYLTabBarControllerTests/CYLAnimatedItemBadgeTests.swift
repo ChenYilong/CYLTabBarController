@@ -874,7 +874,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
 
     // MARK: - [EN] A tab title takes no constraint [CN] Tab 标题不加任何约束
 
-    private func makeCutTitleController(classic: Bool) -> CYLTabBarController {
+    private func makeCutTitleController(classic: Bool) throws -> CYLTabBarController {
         CYLUtils.liquidGlassActiveOverride = classic ? false : nil
         addTeardownBlock { CYLUtils.liquidGlassActiveOverride = nil }
         let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController(), UIViewController()],
@@ -885,6 +885,11 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         window.isHidden = false
         windows.append(window)
         settle(controller.view)
+        if classic {
+            // [EN] The override does not change UIKit's bar: a classic test proves nothing on a glass bar. [CN] 开关不改变 UIKit 的 TabBar：玻璃 TabBar 上的经典样式测试不能证明任何事。
+            try XCTSkipUnless(allViews(controller.tabBar).contains { NSStringFromClass(type(of: $0)) == "UITabBarButton" },
+                              "the bar of this system is not the classic one")
+        }
         return controller
     }
 
@@ -919,7 +924,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
     }
 
     private func checkHitTest(classic: Bool) throws {
-        let controller = makeCutTitleController(classic: classic)
+        let controller = try makeCutTitleController(classic: classic)
         let tabBar = controller.tabBar
         for label in titleLabels(controller) {
             let point = label.convert(CGPoint(x: label.bounds.midX, y: label.bounds.midY), to: tabBar)
@@ -939,7 +944,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
     }
 
     func testNewTabsAndAReloadPinNothingToATitle() throws {
-        let controller = makeCutTitleController(classic: false)
+        let controller = try makeCutTitleController(classic: false)
         let kept = try XCTUnwrap(controller.viewControllers)
         controller.viewControllers = [kept[0], kept[1], UIViewController()]
         assertNoConstraintNamesATitle(controller, "after new tabs")
@@ -988,7 +993,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
     }
 
     private func checkBadge(classic: Bool) throws {
-        let controller = makeCutTitleController(classic: classic)
+        let controller = try makeCutTitleController(classic: classic)
         let first = try XCTUnwrap(controller.viewControllers?.first)
         first.cyl_showBadgeValue("3", animationType: .none)
         assertNoConstraintNamesATitle(controller, "a badge is shown")
@@ -1014,7 +1019,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
     }
 
     private func checkBadgeToIconAndBack(classic: Bool) throws {
-        let controller = makeCutTitleController(classic: classic)
+        let controller = try makeCutTitleController(classic: classic)
         let first = try XCTUnwrap(controller.viewControllers?.first)
         first.cyl_showBadgeValue("3", animationType: .none)
         settle(controller.view)
@@ -1036,8 +1041,12 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         try checkBadgeToIconAndBack(classic: false)
     }
 
+    func testABadgeGoesFromACutTitleToTheIconAndBackInTheClassicStyle() throws {
+        try checkBadgeToIconAndBack(classic: true)
+    }
+
     private func makeBadgedCutTitleController(_ badge: String = "3") throws -> (CYLTabBarController, [UILabel]) {
-        let controller = makeCutTitleController(classic: false)
+        let controller = try makeCutTitleController(classic: false)
         try XCTUnwrap(controller.viewControllers?.first).cyl_showBadgeValue(badge, animationType: .none)
         assertNoConstraintNamesATitle(controller, "a badge is shown")
         settle(controller.view)
@@ -1090,7 +1099,15 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
 
     /// [EN] VoiceOver reads the badge on the tab button, as before. [CN] VoiceOver 仍在 Tab 按钮上读出角标。
     func testTheBadgeValueStaysOnTheTabButton() throws {
-        let controller = makeCutTitleController(classic: false)
+        try checkBadgeValueOnTheButton(classic: false)
+    }
+
+    func testTheBadgeValueStaysOnTheTabButtonInTheClassicStyle() throws {
+        try checkBadgeValueOnTheButton(classic: true)
+    }
+
+    private func checkBadgeValueOnTheButton(classic: Bool) throws {
+        let controller = try makeCutTitleController(classic: classic)
         // [EN] As with VoiceOver on, which a unit test does not have: the tab buttons are accessibility elements.
         // [CN] 与开启 VoiceOver 时一致（单元测试中没有）：Tab 按钮是无障碍元素。
         for label in titleLabels(controller) {
@@ -1106,6 +1123,10 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
 
     func testABadgeOnACutTitleTakesNoConstraint() throws {
         try checkBadge(classic: false)
+    }
+
+    func testABadgeOnACutTitleTakesNoConstraintInTheClassicStyle() throws {
+        try checkBadge(classic: true)
     }
 
     func testASystemTabWithNoIconShowsItsBadgeOnTheTitle() throws {
