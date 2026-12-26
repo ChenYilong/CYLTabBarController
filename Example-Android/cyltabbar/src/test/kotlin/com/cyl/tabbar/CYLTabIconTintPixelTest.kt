@@ -259,6 +259,28 @@ class CYLTabIconTintPixelTest {
         }
     }
 
+    /** [EN] A URL icon is never tinted, also under "template", as on iOS. [CN] 网络图标从不着色，"template" 下也一样，与 iOS 相同。 */
+    @Test
+    fun aUrlIconStaysOriginalUnderTemplate() = withActivity { activity ->
+        val path = file(activity, "F6", 1).absolutePath
+        val tabs = listOf("A", "B").map {
+            mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImageURL to path,
+                CYLConstants.CYLTabBarItemIconRenderingMode to "template", CYLConstants.CYLTabBarItemIconColor to Color.RED,
+                CYLConstants.CYLTabBarItemSelectedIconColor to Color.RED)
+        }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
+        activity.setContentView(controller.view)
+        var waited = 0
+        while (controller.tabBar.tabBarButtonArray.any { it.item.image == null } && waited++ < 100) {
+            Thread.sleep(50)
+            idle()
+        }
+        controller.tabBar.tabBarButtonArray.forEach {
+            assertTrue("the URL icon arrived", it.item.image != null)
+            assertNull("a URL icon under template", it.iconView.colorFilter)
+        }
+    }
+
     /** [EN] Compares both buttons' icons with the table; `tint` null means original. [CN] 对照表检查两个按钮的图标；`tint` 为 null 表示原图。 */
     private fun checkIcons(failures: MutableList<String>, controller: CYLTabBarController, size: Int, scale: Int, name: String, codes: String,
                       tint: Int?, label: String) {
