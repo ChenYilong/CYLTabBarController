@@ -196,6 +196,14 @@ open class CYLTabBarHostView: UIView {
      */
     @objc open var configuration: [String: Any]? {
         didSet {
+            // [EN] Without a configuration the host starts a new life (React Native recycles the view so): taps count from 1 again,
+            //      and a number an app kept from before does not drop its next `selectedIndex`.
+            // [CN] 没有配置时宿主开始新的生命周期（React Native 即如此回收视图）：点击重新从 1 编号，App 之前保留的编号不会使下一次
+            //      `selectedIndex` 被丢弃。
+            if configuration == nil {
+                tapNumber = 0
+                answeredTapNumber = 0
+            }
             appConfiguration = configuration
             reloadConfiguration()
         }
