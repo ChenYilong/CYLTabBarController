@@ -99,9 +99,8 @@ jobs:
           grep -E ': error:|BUILD (SUCCEEDED|FAILED)' build/framework.log | head -40 || true
           exit $status
         shell: bash {0}
-      - name: Framework build-for-testing (information)
+      - name: Framework build-for-testing
         if: always()
-        continue-on-error: true
         run: |
           mkdir -p build
           xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO > build/build.log 2>&1
