@@ -1,0 +1,82 @@
+# [EN] `dart analyze` with each package's analysis_options.yaml (flutter_lints plus the stricter settings). Uses the
+#      `flutter` on PATH; on Linux without one, the pinned SDK is downloaded. The findings can differ between Flutter
+#      versions: the baseline is written with the pinned version.
+# [CN] 按各包的 analysis_options.yaml 运行 `dart analyze`（flutter_lints 加严格设置）。优先用 PATH 中的 flutter；Linux 上没有时下载
+#      固定版本。不同 Flutter 版本结果可能不同：基线用固定版本生成。
+"""Dart analyzer adapter of scripts/lint.py."""
+
+import re
+import shutil
+from pathlib import Path
+
+from cyl_lint import Finding, ToolError, Unavailable
+
+NAME = "dart"
+VERSION = "3.47.9"
+TOOL = f"dart analyze (Flutter {VERSION})"
+PINS = {"linux-x86_64": ("https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/"
+                         f"flutter_linux_{VERSION}-stable.tar.xz",
+                         "25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a")}
+
+
+def match(path):
+    """[EN] The files of this linter. [CN] 本 linter 的文件。"""
+    return path.endswith(".dart")
+
+
+def triggers(path):
+    """[EN] Other files whose change changes the answer. [CN] 会影响结果的其他文件。"""
+    return path.rsplit("/", 1)[-1] in ("analysis_options.yaml", "pubspec.yaml")
+
+
+def packages(every):
+    """[EN] Folders that have both a pubspec.yaml and an analysis_options.yaml. [CN] 同时含两种配置文件的目录。"""
+    names = set(every)
+    found = [name[:-len("analysis_options.yaml")] for name in every if name.endswith("analysis_options.yaml")]
+    return sorted(folder for folder in found if folder + "pubspec.yaml" in names)
+
+
+def extra(every):
+    """[EN] Everything inside the packages: the analyzer needs the whole package. [CN] 分析器需要整个包。"""
+    folders = tuple(packages(every))
+    return [name for name in every if folders and name.startswith(folders)]
+
+
+def flutter(ctx):
+    """[EN] The `flutter` command. [CN] 找到 flutter 命令。"""
+    found = shutil.which("flutter")
+    if found:
+        return Path(found).resolve()
+    if ctx.platform() not in PINS:
+        raise Unavailable("Flutter is not installed")
+    return ctx.fetch("flutter", VERSION, PINS) / "flutter" / "bin" / "flutter"
+
+
+def run(ctx):
+    """[EN] `pub get` in every package, then one analysis of the outer packages. [CN] 逐包 pub get 后分析外层包。"""
+    command = flutter(ctx)
+    folders = packages([str(p.relative_to(ctx.work)).replace("\\", "/") for p in ctx.work.rglob("*") if p.is_file()])
+    if not folders:
+        raise ToolError("no package with pubspec.yaml and analysis_options.yaml")
+    for folder in folders:
+        ctx.run([str(command), "--suppress-analytics", "pub", "get"], ok=(0,), cwd=ctx.work / folder)
+    outer = [f for f in folders if not any(f != other and f.startswith(other) for other in folders)]
+    done = ctx.run([str(command.parent / "dart"), "--suppress-analytics", "analyze", "--format=machine",
+                    *[str(ctx.work / folder) for folder in outer]], ok=(0, 1, 2, 3))
+    findings = []
+    for line in (done.stdout + done.stderr).splitlines():
+        parts = re.split(r"(?<!\\)\|", line)
+        if len(parts) == 8 and parts[0] in ("INFO", "WARNING", "ERROR"):
+            path = ctx.relative(parts[3])
+            if path in ctx.files:
+                findings.append(Finding(parts[2].lower(), path, int(parts[4]), parts[7].replace("\\|", "|")))
+    if done.returncode != 0 and not findings:
+        raise ToolError(f"dart analyze exited {done.returncode}: {(done.stdout + done.stderr).strip()[-800:]}")
+    return findings
+
+
+_PACKAGE = {"pkg/pubspec.yaml": "name: sample\nenvironment:\n  sdk: ^3.0.0\ndev_dependencies:\n  flutter_lints: ^6.0.0\n",
+            "pkg/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n"}
+GOOD = dict(_PACKAGE, **{"pkg/lib/sample.dart": "int twice(int value) => value * 2;\n"})
+BAD = dict(_PACKAGE, **{"pkg/lib/sample.dart": "void log() {\n  print('one');\n}\n"})
+MORE = {"pkg/lib/sample.dart": "void log() {\n  print('one');\n  print('two');\n}\n"}
