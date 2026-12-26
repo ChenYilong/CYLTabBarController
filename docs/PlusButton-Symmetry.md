@@ -362,6 +362,7 @@ and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E9 is partly done.
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | accepted by the owner, 25 Dec 2026 |
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted by the owner, 25 Dec 2026 |
 | E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted by the owner, 25 Dec 2026 |
+| E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape--iphone-横屏) | open, for the owner |
 | E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted by the owner; E19 open; E21 documented there |
 
 ### Centering
@@ -381,10 +382,11 @@ With true, the center of the PlusButton equals the center of the tab bar.
   `cylPlusButtonIndex()` with a vertical offset only, so matching counts center it. The horizontal insets
    can differ only when `respectsVerticalStatusBarSafeArea` keeps a one-sided safe area: mirror them.
 - iOS Liquid Glass: UIKit sizes the items on its platter, a long title widens its button, and the PlusButton follows its
-  slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). Titles of one width give equal slots and a centred
-  button; a title wider than the others widens its button even when every title fits, and the PlusButton follows its slot
+  slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). In portrait, titles of one width give equal slots and a
+  centred button; a title wider than the others widens its button even when every title fits, and the PlusButton follows its slot
   off the center (measured 27 Dec 2026, [runs](#runs-of-2026-12-27-fixes-on-ios)). The PlusButton stays on its slot: E4, accepted by the owner,
-  27 Dec 2026.
+  27 Dec 2026. In landscape on an iPhone it is on neither the slot's nor the bar's center: E24, open
+  ([runs](#iphone-in-landscape--iphone-横屏)).
 - Android: mirror `cyl_itemWidthWeights` (`CYLTabBar.kt:1372-1382`) and one-sided item insets inside the bar. The safe
   area padding that narrows the whole bar (`CYLTabBarController.kt:113`) moves the bar itself: the measure is against the
   bar, not the screen.
@@ -413,6 +415,7 @@ PlusButton center; what was measured on iOS is in the last column (E5), the othe
 |:---|:---|:---|
 | iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covered the PlusButton on iPad iOS 26.1 (fixed on 27 Dec 2026) | Liquid Glass on an iPadOS 27.2 simulator: `C` = 4, the PlusButton centred in portrait and landscape ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)); on 26 Dec 2026 the glass covered it ([run](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)), since 27 Dec 2026 it is drawn above the glass ([runs](#runs-of-2026-12-27-fixes-on-ios)). FlatDesign: every tab, no "More", PlusButton centred |
 | iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified | iPadOS 27.2 simulator: the bar stayed at the bottom, also with `mode = .tabSidebar`; no top bar and no sidebar was shown ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
+| iPhone, landscape | centred on the slot, then on its tab title's center line (issue #636) | Liquid Glass on an iOS 27.2 simulator: not centred, 1.67 pt right with 4 tabs and 2.00 pt left with 8 ([runs](#iphone-in-landscape--iphone-横屏)); E24 |
 | iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | iPhone Duo simulator, iOS 27.1: the library's "More" after a fix of 27 Dec 2026, the PlusButton centred on its slot ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
 | Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measurable here: the simulator minimized neither this bar nor a plain `UITabBarController` ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
 | HarmonyOS collapsed glass capsule | not read | not measured |
@@ -433,6 +436,8 @@ PlusButton center; what was measured on iOS is in the last column (E5), the othe
 7. R7: may generated blocks and files the repository keeps bilingual stay bilingual? Default: yes; the new card
    documents stay English only. Answer: yes, generated blocks and files the repository keeps bilingual stay bilingual, and
    the new card documents stay English only; accepted by the owner, 25 Dec 2026.
+8. E24: in landscape on an iPhone the PlusButton is off the bar center, because it follows its tab's title. Should it
+   be centred on the bar or the slot there, leaving the title's center line, or is the offset accepted? Not changed.
 
 ## More sheet
 
@@ -1237,7 +1242,9 @@ rotation asked for in code; default style, PlusButton without a page. Run 27 Dec
 **Open, for the owner; nothing was changed.** In landscape the PlusButton does not sit on the bar centre. Its image stays
 on the center line of its tab's title (issue #636), and that title is 1.67 pt right of its slot's center there. With 8 tabs
 "More" is also wider than the other tabs (73.67 against 66.00), which moves the slot left. The accepted exception E4 covers
-titles of different widths, not the 4 tab case, where all slots are 66.00 wide.
+titles of different widths, not the 4 tab case, where all slots are 66.00 wide. In landscape the PlusButton's view also
+starts at y 289.83, about 17 pt above the bar's top (307); in portrait it is inside the bar (766.67 against 761). This was
+not checked visually. Listed as E24.
 
 [CN] iPhone 16e 模拟器（iOS 27.2）横屏时 PlusButton 不在栏中心：4 个 Tab 偏右 1.67 pt，8 个 Tab 偏左 2.00 pt；竖屏为 0。
 PlusButton 的图片与其 Tab 标题中心对齐（issue #636），而横屏时该标题比 slot 中心偏右 1.67 pt；8 个 Tab 时「More」更宽，slot
@@ -1264,7 +1271,7 @@ nothing was changed for it.**
 | iOS 27.2, alone, without `xcodebuild` (below) | 4 failures. Also 4 with a test build made before the first commit of this round. |
 | iOS 27.2, the whole class (16 tests) | 4 failures, all in this test; the other 15 pass. |
 | iOS 26.5, alone, the same test build | passes. |
-| GitHub CI on `0c3c47bec` (macOS 26 runner), an earlier commit of this branch | passes (633 tests, 4 skipped, 0 failures). |
+| GitHub CI on `0c3c47bec` (macOS 26 runner, Xcode 26.6; the simulator's iOS version not read), an earlier commit of this branch | passes (633 tests, 4 skipped, 0 failures). |
 
 - Failed: the own offset is (0, 0), not (1, 1); the other tab's badge is `#FF0000` at (0, 0), not the skin's `#00FF00` at
   (3, 4); after the skin switch the badge text is nil, not "2". The two "own color" assertions pass, but `#FF0000` is also
