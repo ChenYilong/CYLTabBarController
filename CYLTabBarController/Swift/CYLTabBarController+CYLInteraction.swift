@@ -695,19 +695,19 @@ extension CYLTabBarController {
      * [CN] 液态玻璃下、且 `CYLTabBar` 已拿到系统手势时为 YES：此时 Tab 按钮的触摸经由 `-cyl_liquidGlassTabBarGestureRecognizerDidUpdate:`。
      */
     /**
-     * [EN] `tabBar` when it really is a `CYLTabBar`; nil otherwise (FlatDesign).
-     * [CN] `tabBar` 确实是 `CYLTabBar` 时返回它；否则（扁平样式）返回 nil。
+     * [EN] `tabBar` when it really is a `CYLTabBar`; nil otherwise (FlatDesign). `tabBar` is typed `CYLTabBar` without a
+     *      check, so `as? CYLTabBar` on it always succeeds in an optimized build: ask the object for its class.
+     * [CN] `tabBar` 确实是 `CYLTabBar` 时返回它；否则（扁平样式）返回 nil。`tabBar` 未经检查就标注为 `CYLTabBar`，开启优化的构建中
+     *      对它做 `as? CYLTabBar` 总是成功：必须向对象询问它的类。
      */
-    private var cylCheckedTabBar: CYLTabBar? {
-        let systemTabBar: UITabBar = tabBar
-        return systemTabBar as? CYLTabBar
+    var cylCheckedTabBar: CYLTabBar? {
+        tabBar.isKind(of: CYLTabBar.self) ? tabBar : nil
     }
 
     func cylLiquidGlassReceivesTabTouches() -> Bool {
-        // [EN] FIX: a FlatDesign controller's `tabBar` is not a `CYLTabBar` (the Objective-C property type is not checked):
-        //      a real cast, or reading its recognizers crashed on the first touch in FlatDesign on iOS 26.
-        // [CN] FIX：扁平样式控制器的 `tabBar` 不是 `CYLTabBar`（Objective-C 属性类型不做检查）：必须做真正的类型转换，否则在 iOS 26 扁平样式下
-        //      首次触摸时读取其手势会崩溃。
+        // [EN] FIX: a FlatDesign controller's `tabBar` is not a `CYLTabBar`; reading its recognizers crashed on the first
+        //      touch under Liquid Glass.
+        // [CN] FIX：扁平样式控制器的 `tabBar` 不是 `CYLTabBar`；液态玻璃下首次触摸时读取其手势会崩溃。
         guard CYLConstants.isLiquidGlassActive(), let tabBar = cylCheckedTabBar else { return false }
         return (tabBar.liquidGlassContinuousGestureRecognizer as UIGestureRecognizer?) != nil ||
             (tabBar.liquidGlassLongGestureRecognizer as UIGestureRecognizer?) != nil
@@ -1225,8 +1225,7 @@ extension CYLTabBarController {
      */
     @objc(tabBarController:beginShowPlatterLiquidLensViewForControl:)
     func cylTabBarController(_ tabBarController: CYLTabBarController, beginShowPlatterLiquidLensViewFor control: UIControl) {
-        let tabBar: UITabBar = tabBarController.tabBar
-        guard CYLConstants.isLiquidGlassActive(), let tabBar = tabBar as? CYLTabBar else {
+        guard CYLConstants.isLiquidGlassActive(), let tabBar = tabBarController.cylCheckedTabBar else {
             return
         }
         let delegate = cylDelegate
@@ -1289,8 +1288,7 @@ extension CYLTabBarController {
 
     @objc(tabBarController:shouldShowPlatterLiquidLensViewForControl:)
     open dynamic func tabBarController(_ tabBarController: CYLTabBarController, shouldShowPlatterLiquidLensViewFor _: UIControl) -> Bool {
-        let tabBar: UITabBar = tabBarController.tabBar
-        guard CYLConstants.isLiquidGlassActive(), let tabBar = tabBar as? CYLTabBar else {
+        guard CYLConstants.isLiquidGlassActive(), let tabBar = tabBarController.cylCheckedTabBar else {
             return false
         }
         guard hasPlusChildViewController() else {

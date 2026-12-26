@@ -1111,6 +1111,13 @@ Tab 时进程结束（`SIGBUS`、`EXC_BAD_ACCESS`）：有卡片行提供者（6
 `as? CYLTabBar`（反汇编中属性调用前没有动态类型转换），扁平样式的栏被当作 `CYLTabBar` 读取。`master`（`c55c475e6`）上
 代码相同。未试过不开优化的构建。测试：`testAFlatDesignTabBarIsNotTreatedAsACYLTabBarUnderLiquidGlass`。
 
+[EN] Fixed the same day: the controller asks the object for its class (`isKind(of:)`) before it treats `tabBar` as a
+`CYLTabBar`; no public name changed. With the rebuilt framework the disassembly shows that class check, a tap on "More"
+with 6 tabs leaves the process running, and a tap on `T1` with 4 tabs selects it (same simulator and app, load 449 to 509).
+
+[CN] 当天已修复：控制器在把 `tabBar` 当作 `CYLTabBar` 之前向对象询问它的类（`isKind(of:)`），公开名称未变。重新构建后，
+反汇编中可见该判断；6 个 Tab 时点击「更多」进程仍在运行，4 个 Tab 时点击 `T1` 即选中（同一模拟器与 App，负载 449 至 509）。
+
 ## Test plan
 
 - One shared table of cases, [PlusButton-Symmetry-Cases.json](PlusButton-Symmetry-Cases.json) (`N` = 0 to 8 with each
