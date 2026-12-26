@@ -699,7 +699,7 @@ its rows; the components' rows property and event are not written yet.
 
 | Row id / `styleType` | Platform | Layout | "More" | Card |
 |:---|:---|:---|:---|:---|
-| `ios-flatDesign/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-flatDesign/flatDesign` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
 | `ios-liquidGlass/default` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
 | `ios-liquidGlass/system` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
 | `ios-liquidGlass/liquidGlass` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
@@ -709,14 +709,14 @@ its rows; the components' rows property and event are not written yet.
 | `ios-classic-noPage/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | `ios-classic-noPage/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | `ios-classic-noPage/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-systemTabBar-page/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-systemTabBar-page/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-systemTabBar-page/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-systemTabBar-noPage/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-systemTabBar-noPage/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-systemTabBar-page/default` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-systemTabBar-page/system` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-systemTabBar-page/liquidGlass` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-systemTabBar-noPage/default` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-systemTabBar-noPage/system` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `android-page/default` | Android | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator |
 | `android-page/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
 | `android-page/flatDesign` | Android | implemented, run on the API 37 emulator | implemented, unverified | implemented, unverified |
@@ -1117,6 +1117,43 @@ with 6 tabs leaves the process running, and a tap on `T1` with 4 tabs selects it
 
 [CN] 当天已修复：控制器在把 `tabBar` 当作 `CYLTabBar` 之前向对象询问它的类（`isKind(of:)`），公开名称未变。重新构建后，
 反汇编中可见该判断；6 个 Tab 时点击「更多」进程仍在运行，4 个 Tab 时点击 `T1` 即选中（同一模拟器与 App，负载 449 至 509）。
+
+#### FlatDesign / 扁平样式
+
+[EN] Framework with the crash fix above; iPhone 16e on iOS 27.2 (24B8117), 390 x 844 pt, `flatDesign`, 6 tabs, no
+PlusButton page. Start 05:38:07, load 375, 542, 610; 3 other `xcodebuild`. Layout: `T0`, `T1`, Post, `T2`, More;
+PlusButton center 195.00, `CYLFlatDesignTabBar` center 195.00. "More": the sheet opens (y 393.6, height 442.4) and
+`selectedIndex` stays 0. Card: holding `T1` shows "Row 1", `selectedIndex` 0.
+
+[CN] 使用包含上述崩溃修复的 framework；iPhone 16e，iOS 27.2（24B8117），390 x 844 pt，`flatDesign`，6 个 Tab，无 PlusButton
+页面。05:38:07 开始，负载 375、542、610；其他 `xcodebuild` 3 个。布局：`T0`、`T1`、Post、`T2`、More；PlusButton 中心
+195.00，`CYLFlatDesignTabBar` 中心 195.00。「更多」：面板弹出（y 393.6，高 442.4），`selectedIndex` 保持 0。卡片：按住 `T1`
+显示 "Row 1"，`selectedIndex` 0。
+
+#### Rows without a public-API host / 公开 API 无法构造宿主的行
+
+[EN] `ios-systemTabBar-*` (6 rows): the library installs `CYLTabBar` for every style but FlatDesign. The nearest public call,
+`cyl_setTabBar(_:)` with a plain `UITabBar` after the view loaded, changes the stored reference only: UIKit still draws the
+`CYLTabBar`, and `setViewControllers` then returns before it hands the tabs to UIKit
+(`CYLTabBarController+CYLTabSetup.swift:487`). Run for `default`, `system` and `liquidGlass`, with and without a page, 5
+tabs, 05:27 to 05:34: the screen kept the Liquid Glass layout from before the call (5 items, PlusButton 195.00, "More",
+sheet, card), so it shows nothing about these rows. Their capacity is covered by the unit test stand-in only.
+
+[EN] `ios-flatDesignWithoutItsBar-*` (2 rows): setting `tabBarStyleType` to `.flatDesign` after load installs
+`CYLFlatDesignTabBar` on the next use of `cyl_tabBar` (`CYLTabBarController+CYLTabBarAccessors.swift:77-79`), with no tab
+buttons until the tabs are set again; setting them again gives the `ios-flatDesign` row. Only with a plain `UITabBar` stored
+too (`cyl_setTabBar(_:)`) does no flat bar appear, and then the drawn `CYLTabBar` has no tab buttons, only the PlusButton.
+No library path produces that state; the rows were not run as shown rows.
+
+[CN] `ios-systemTabBar-*`（6 行）：除扁平样式外，库对所有样式都安装 `CYLTabBar`。最接近的公开调用是在视图加载后用普通
+`UITabBar` 调用 `cyl_setTabBar(_:)`，它只改变保存的引用：UIKit 仍绘制 `CYLTabBar`，之后 `setViewControllers` 在把 Tab 交给
+UIKit 之前就返回（`CYLTabBarController+CYLTabSetup.swift:487`）。对 `default`、`system`、`liquidGlass`（有无页面，5 个
+Tab）运行过（05:27 至 05:34）：屏幕保持调用前的液态玻璃布局，因此不能说明这些行的任何情况；其容量只由单元测试的替身覆盖。
+
+[CN] `ios-flatDesignWithoutItsBar-*`（2 行）：视图加载后把 `tabBarStyleType` 设为 `.flatDesign`，下一次使用 `cyl_tabBar` 时就会
+安装 `CYLFlatDesignTabBar`（`CYLTabBarController+CYLTabBarAccessors.swift:77-79`），在重新设置 Tab 之前没有任何 Tab 按钮；重新
+设置后即 `ios-flatDesign` 行。只有同时保存普通 `UITabBar`（`cyl_setTabBar(_:)`）时才不会出现扁平栏，此时绘制出的 `CYLTabBar`
+没有 Tab 按钮，只有 PlusButton。库的任何路径都不会产生这种状态；这两行未作为已展示的行运行。
 
 ## Test plan
 
