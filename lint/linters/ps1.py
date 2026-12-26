@@ -57,8 +57,11 @@ def run(ctx):
 GOOD = {"tool.ps1": "function Get-CylName {\n    return 'cyl'\n}\nGet-CylName\n"}
 BAD = {"tool.ps1": "try {\n    Get-Item -Path 'x'\n} catch { }\n"}
 MORE = {"tool.ps1": "try {\n    Get-Item -Path 'x'\n} catch { }\ntry {\n    Get-Item -Path 'y'\n} catch { }\n"}
-# [EN] `[1]` is a wildcard to PowerShell: the file itself must be analysed, not `a1.ps1`.
-# [CN] `[1]` 对 PowerShell 是通配符：必须分析这个文件本身，而不是 `a1.ps1`。
-ODD = ({"a[1].ps1": BAD["tool.ps1"], "a1.ps1": GOOD["tool.ps1"]}, ("a[1].ps1",))
+# [EN] `[1]` is a wildcard to PowerShell and a backtick its escape character: each file itself must be analysed (`a1.ps1` is the
+#      clean file that `a[1].ps1` would match). The names with backticks check the pinned tools: an older pwsh skipped some.
+# [CN] `[1]` 对 PowerShell 是通配符，反引号是其转义字符：每个文件本身都必须被分析（`a1.ps1` 是 `a[1].ps1` 会匹配到的干净文件）。
+#      含反引号的文件名用来检查固定版本的工具：旧版 pwsh 会漏掉其中一些。
+_ODD_NAMES = ("a[1].ps1", "a`[1].ps1", "a`]b.ps1", "x``.ps1", "c[d`]e.ps1")
+ODD = (dict({name: BAD["tool.ps1"] for name in _ODD_NAMES}, **{"a1.ps1": GOOD["tool.ps1"]}), _ODD_NAMES)
 # [EN] A script that does not parse (unclosed parenthesis) must be a finding. [CN] 无法解析的脚本（括号未闭合）必须报告。
 BROKEN = {"broken.ps1": "function Get-CylName {\n    param([string]$Name\n    Write-Output $Name\n"}
