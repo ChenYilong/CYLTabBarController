@@ -594,7 +594,8 @@ Mini Program device steps. They ran in the simulator, not on a device (WeChat De
 [EN] 27 Dec 2026, 10:05 to 10:08 NZDT, iPhone 16e simulator on iOS 27.2 (24B8117), load average 280 to 360. A throwaway
 app that uses only public API that `master` also has: a controller from a configuration, a tab selected, the same pages set
 again, and the appearance callbacks of every page printed. Three builds: `master` (`ab62e07fb`), this change before its two
-fixes, and this change with both. The symmetric PlusButton and the library "More" exist on this change only: the same
+fixes, and this change with both. The "After the fixes" column is from a run of 10:26 to 10:27 with the app built from the
+library with both fixes (`0a56b9c`; later library edits are comments only). The symmetric PlusButton and the library "More" exist on this change only: the same
 PlusButton setting gives a plain PlusButton with UIKit's "More" on `master`. The 4 tab cases were run with and without a
 PlusButton, with the same results.
 
@@ -611,7 +612,7 @@ no callbacks in the 4 tab cases only because it shows no bar items and no page a
 repaired. With the More sheet open, the status row app (`-hStyle liquidGlass -hTabs 8 -hReloadAfter 40`, a tap on "More"
 first) was run after both fixes, 10:09 to 10:10: the sheet closed, the bar kept its five items and only the selected first
 page was told (`willDisappear`, `willAppear`, `didAppear`). The "After the fixes" column was run once more on an iOS
-26.5 simulator (10:11 to 10:21) with the same results.
+26.5 simulator (10:28 to 10:29, the same app) with the same results.
 
 [EN] Unit tests, failing against the library before the two fixes, on iOS 26.5 and 27.2:
 `testSettingTheTabsAgainTellsNoOtherPage`, `testSettingTheTabsAgainKeepsAFoldedPageShownByMore` and
@@ -621,6 +622,7 @@ complete callback order rests on the app runs above.
 [CN] 与 `master` 对比（2026-12-27 10:05 至 10:08 NZDT，iOS 27.2 模拟器，三个构建）：重置 Tab 后，本改动曾让不在屏幕上的页面收到
 出现/消失回调，两处均为本改动的回归，现已修复：只有选中页面收到回调。`master` 没有对称 PlusButton 与库的「更多」，这一项在 `master`
 上不适用，实际运行的是普通 PlusButton 加 UIKit 的「更多」。`master` 在 4 个 Tab 时不发回调，是因为重置后 Tab 栏为空、页面消失；选中
-「更多」中页面时 `master` 回到第一个页面。面板打开时的场景在两处修复后重新运行过（10:09 至 10:10）；修复后一列在
+「更多」中页面时 `master` 回到第一个页面。“修复后”一列取自 10:26 至 10:27 的运行（库为 `0a56b9c`，之后只改过注释）。面板打开时的场景在两处修复后用同一库
+重新运行过（10:09 至 10:10）；修复后一列在
 iOS 26.5 模拟器上结果相同。单元测试在两处修复前的库上失败
 （iOS 26.5 与 27.2）；测试包没有宿主 App，收不到 `didAppear`，完整的回调顺序以上述 App 运行为准。
