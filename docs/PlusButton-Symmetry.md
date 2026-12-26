@@ -715,8 +715,8 @@ its rows; the components' rows property and event are not written yet.
 | `ios-systemTabBar-noPage/default` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `ios-systemTabBar-noPage/system` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `android-page/default` | Android | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator |
 | `android-page/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
 | `android-page/flatDesign` | Android | implemented, run on the API 37 emulator | implemented, unverified | implemented, unverified |
@@ -1134,37 +1134,42 @@ PlusButton center 195.00, `CYLFlatDesignTabBar` center 195.00. "More": the sheet
 
 [EN] `ios-systemTabBar-*` (6 rows): the library installs `CYLTabBar` for every style but FlatDesign. The nearest public call,
 `cyl_setTabBar(_:)` with a plain `UITabBar` after the view loaded, changes the stored reference only: UIKit still draws the
-`CYLTabBar`, and `setViewControllers` then returns before it hands the tabs to UIKit
-(`CYLTabBarController+CYLTabSetup.swift:487`). Run for `default`, `system` and `liquidGlass`, with and without a page, 5
+`CYLTabBar`, and `setViewControllers` then returns without setting up the tab items; it only runs
+`cylHandTabsToUIKitIfMoreThanFive()` (`CYLTabBarController+CYLTabSetup.swift:487-490`). Run for `default`, `system` and `liquidGlass`, with and without a page, 5
 tabs, 05:27 to 05:34: the screen kept the Liquid Glass layout from before the call (5 items, PlusButton 195.00, "More",
 sheet, card), so it shows nothing about these rows. Their capacity is covered by the unit test stand-in only.
 
-[EN] `ios-flatDesignWithoutItsBar-*` (2 rows): setting `tabBarStyleType` to `.flatDesign` after load installs
-`CYLFlatDesignTabBar` on the next use of `cyl_tabBar` (`CYLTabBarController+CYLTabBarAccessors.swift:77-79`), with no tab
-buttons until the tabs are set again; setting them again gives the `ios-flatDesign` row. Only with a plain `UITabBar` stored
-too (`cyl_setTabBar(_:)`) does no flat bar appear, and then the drawn `CYLTabBar` has no tab buttons, only the PlusButton.
-No library path produces that state; the rows were not run as shown rows.
+[EN] `ios-flatDesignWithoutItsBar-*` (2 rows): not run, because this framework build links FlatDesign. Here, setting
+`tabBarStyleType` to `.flatDesign` after load installs `CYLFlatDesignTabBar` on the next use of `cyl_tabBar`
+(`CYLTabBarController+CYLTabBarAccessors.swift:77-79`), with no tab buttons until the tabs are set again; setting them
+again gives the `ios-flatDesign` row. From the code, not run: in an install without the FlatDesign part (the CocoaPods
+`CYLFlatDesignTabBar` subspec) there is no class to install, and the `CYLTabBar` stays, which is the state of these rows.
+With a plain `UITabBar` stored too (`cyl_setTabBar(_:)`) the drawn `CYLTabBar` had no tab buttons, only the PlusButton.
 
 [CN] `ios-systemTabBar-*`（6 行）：除扁平样式外，库对所有样式都安装 `CYLTabBar`。最接近的公开调用是在视图加载后用普通
-`UITabBar` 调用 `cyl_setTabBar(_:)`，它只改变保存的引用：UIKit 仍绘制 `CYLTabBar`，之后 `setViewControllers` 在把 Tab 交给
-UIKit 之前就返回（`CYLTabBarController+CYLTabSetup.swift:487`）。对 `default`、`system`、`liquidGlass`（有无页面，5 个
+`UITabBar` 调用 `cyl_setTabBar(_:)`，它只改变保存的引用：UIKit 仍绘制 `CYLTabBar`，之后 `setViewControllers` 不配置 Tab 项目就返回，
+只执行 `cylHandTabsToUIKitIfMoreThanFive()`（`CYLTabBarController+CYLTabSetup.swift:487-490`）。对 `default`、`system`、`liquidGlass`（有无页面，5 个
 Tab）运行过（05:27 至 05:34）：屏幕保持调用前的液态玻璃布局，因此不能说明这些行的任何情况；其容量只由单元测试的替身覆盖。
 
-[CN] `ios-flatDesignWithoutItsBar-*`（2 行）：视图加载后把 `tabBarStyleType` 设为 `.flatDesign`，下一次使用 `cyl_tabBar` 时就会
-安装 `CYLFlatDesignTabBar`（`CYLTabBarController+CYLTabBarAccessors.swift:77-79`），在重新设置 Tab 之前没有任何 Tab 按钮；重新
-设置后即 `ios-flatDesign` 行。只有同时保存普通 `UITabBar`（`cyl_setTabBar(_:)`）时才不会出现扁平栏，此时绘制出的 `CYLTabBar`
-没有 Tab 按钮，只有 PlusButton。库的任何路径都不会产生这种状态；这两行未作为已展示的行运行。
+[CN] `ios-flatDesignWithoutItsBar-*`（2 行）：未运行，因为本次 framework 构建链接了扁平样式。在此构建中，视图加载后把
+`tabBarStyleType` 设为 `.flatDesign`，下一次使用 `cyl_tabBar` 时就会安装 `CYLFlatDesignTabBar`
+（`CYLTabBarController+CYLTabBarAccessors.swift:77-79`），在重新设置 Tab 之前没有任何 Tab 按钮；重新设置后即 `ios-flatDesign`
+行。以下由代码读出、未运行：不含扁平样式部分（CocoaPods 的 `CYLFlatDesignTabBar` subspec）的安装中没有可安装的类，
+`CYLTabBar` 保留，即这两行的状态。若同时保存普通 `UITabBar`（`cyl_setTabBar(_:)`），绘制出的 `CYLTabBar` 没有 Tab 按钮，
+只有 PlusButton。
 
 #### Classic / 经典样式
 
 [EN] Framework with the crash fix; iPhone 16e on iOS 26.5 (23F77), 390 x 844 pt. The throwaway app's `Info.plist` also set
 `UIDesignRequiresCompatibility`, so Liquid Glass is not active (the app reads `CYLConstants.isLiquidGlassActive()` false).
 This is the compatibility design on iOS 26, not an iOS 17 or 18 system. 5 tabs, so `t0 t1 + t2 More(t3,t4)` is expected
-with and without a PlusButton page.
+with and without a PlusButton page. The two kinds look the same on screen (a capacity of 4 and of 5 give the
+same rows); what differs, and was read, is the slot entry of `viewControllers`: the page `post`, or a placeholder.
 
 [CN] 使用包含崩溃修复的 framework；iPhone 16e，iOS 26.5（23F77），390 x 844 pt。一次性 App 的 `Info.plist` 另设了
 `UIDesignRequiresCompatibility`，因此液态玻璃未生效（App 读到 `CYLConstants.isLiquidGlassActive()` 为 false）。这是 iOS 26
-的兼容设计，并非 iOS 17 或 18 系统。5 个 Tab，因此有无 PlusButton 页面都应为 `t0 t1 + t2 More(t3,t4)`。
+的兼容设计，并非 iOS 17 或 18 系统。5 个 Tab，因此有无 PlusButton 页面都应为 `t0 t1 + t2 More(t3,t4)`。两类在屏幕上相同（容量 4 与 5
+得到相同的行）；读到的差别是 `viewControllers` 中的 slot 项：页面 `post` 或占位控制器。
 
 | Row / 行 | `styleType` | Start; load (1, 5, 15 min); other `xcodebuild` |
 |:---|:---|:---|
