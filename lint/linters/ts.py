@@ -43,10 +43,11 @@ def run(ctx):
             for result in ctx.json(ctx.report(report)) for message in result["messages"]]
 
 
+_JS = "src/sample.js"
 GOOD = {"src/sample.ts": "export function first(items: string[]): string {\n  return items[0] ?? '';\n}\n",
-        "src/sample.js": "export function same(a, b) {\n  return a === b;\n}\n"}
+        _JS: "export function same(a, b) {\n  return a === b;\n}\n"}
 BAD = {"src/sample.ts": "export function first(items: string[]): string {\n  return items[0]!;\n}\n",
-       "src/sample.js": "export function same(a, b) {\n  return a == b;\n}\n"}
-MORE = {"src/sample.js": "export function same(a, b) {\n  return a == b;\n}\nexport const other = { key: 1, key: 2 };\n"}
+       _JS: "export function same(a, b) {\n  return a == b;\n}\n"}
+MORE = {_JS: "export function same(a, b) {\n  return a == b;\n}\nexport const other = { key: 1, key: 2 };\n"}
 # [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
-DASH = {"--ignore-pattern=x.js": BAD["src/sample.js"], "-x.js": BAD["src/sample.js"]}
+DASH = {"--ignore-pattern=x.js": BAD[_JS], "-x.js": BAD[_JS]}

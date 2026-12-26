@@ -36,12 +36,13 @@ def run(ctx):
             for item in ctx.json(done.stdout)["comments"]]
 
 
-GOOD = {"tool.sh": "#!/usr/bin/env bash\necho \"$1\"\n"}
-BAD = {"tool.sh": "#!/usr/bin/env bash\necho $1\n"}
-MORE = {"tool.sh": "#!/usr/bin/env bash\necho $1\necho $2\n"}
+_SAMPLE = "tool.sh"
+GOOD = {_SAMPLE: "#!/usr/bin/env bash\necho \"$1\"\n"}
+BAD = {_SAMPLE: "#!/usr/bin/env bash\necho $1\n"}
+MORE = {_SAMPLE: "#!/usr/bin/env bash\necho $1\necho $2\n"}
 # [EN] A developer's rc file must not change the result. [CN] 开发者的 rc 文件不得改变结果。
 PERSONAL = ({".shellcheckrc": "disable=SC2086\n"}, BAD)
 # [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
-DASH = {"--rcfile=x.sh": BAD["tool.sh"], "-x.sh": BAD["tool.sh"], "x.sh": "#!/bin/sh\ndisable=all\n"}
+DASH = {"--rcfile=x.sh": BAD[_SAMPLE], "-x.sh": BAD[_SAMPLE], "x.sh": "#!/bin/sh\ndisable=all\n"}
 # [EN] A file name must not start a workflow command in the output. [CN] 文件名不得在输出中引出工作流命令。
-INJECT = {"a\n::notice::injected.sh": BAD["tool.sh"]}
+INJECT = {"a\n::notice::injected.sh": BAD[_SAMPLE]}

@@ -41,10 +41,11 @@ def run(ctx):
             for item in ctx.json(done.stdout)]
 
 
-GOOD = {"CYLTabBarController/Sample.swift": "var bar: Bar { unsafeBitCast(source, to: Bar.self) }\n"}
-BAD = {"CYLTabBarController/Sample.swift": "var bar: Bar { unsafeDowncast(source, to: Bar.self) }\n"}
-MORE = {"CYLTabBarController/Sample.swift": "var bar: Bar { unsafeDowncast(source, to: Bar.self) }\n"
+_SAMPLE = "CYLTabBarController/Sample.swift"
+GOOD = {_SAMPLE: "var bar: Bar { unsafeBitCast(source, to: Bar.self) }\n"}
+BAD = {_SAMPLE: "var bar: Bar { unsafeDowncast(source, to: Bar.self) }\n"}
+MORE = {_SAMPLE: "var bar: Bar { unsafeDowncast(source, to: Bar.self) }\n"
                                             "var tab: Tab { unsafeDowncast(source, to: Tab.self) }\n"}
 # [EN] A source in a folder whose name starts with a dot is scanned too. [CN] 名称以点开头的目录中的源码同样扫描。
-ODD = ({"CYLTabBarController/.hidden/Sample.swift": BAD["CYLTabBarController/Sample.swift"]},
+ODD = ({"CYLTabBarController/.hidden/Sample.swift": BAD[_SAMPLE]},
        ("CYLTabBarController/.hidden/Sample.swift",))

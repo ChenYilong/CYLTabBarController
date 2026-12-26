@@ -20,6 +20,10 @@ PINS = {"linux-x86_64": ("https://storage.googleapis.com/flutter_infra_release/r
                          f"flutter_linux_{VERSION}-stable.tar.xz",
                          "25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a")}
 
+_PUBSPEC = "pubspec.yaml"
+_OPTIONS = "analysis_options.yaml"
+_SETTINGS = (_OPTIONS, _PUBSPEC)
+
 
 def match(path):
     """[EN] The files of this linter. [CN] 本 linter 的文件。"""
@@ -28,14 +32,14 @@ def match(path):
 
 def triggers(path):
     """[EN] Other files whose change changes the answer. [CN] 会影响结果的其他文件。"""
-    return path.rsplit("/", 1)[-1] in ("analysis_options.yaml", "pubspec.yaml")
+    return path.rsplit("/", 1)[-1] in _SETTINGS
 
 
 def packages(every):
     """[EN] Folders that have both a pubspec.yaml and an analysis_options.yaml. [CN] 同时含两种配置文件的目录。"""
     names = set(every)
-    found = [name[:-len("analysis_options.yaml")] for name in every if name.endswith("analysis_options.yaml")]
-    return sorted(folder for folder in found if folder + "pubspec.yaml" in names)
+    found = [name[:-len(_OPTIONS)] for name in every if name.endswith(_OPTIONS)]
+    return sorted(folder for folder in found if folder + _PUBSPEC in names)
 
 
 def extra(every):
@@ -67,7 +71,7 @@ def run(ctx):
                     *[str(ctx.work / folder) for folder in outer]], ok=(0, 1, 2, 3))
     # [EN] The analyzer also reports on the two settings files of a package; a baseline can hold those rows too.
     # [CN] 分析器还会报告包的两个设置文件；这些结果同样可以写入基线。
-    wanted = set(ctx.files) | {folder + name for folder in folders for name in ("analysis_options.yaml", "pubspec.yaml")}
+    wanted = set(ctx.files) | {folder + name for folder in folders for name in _SETTINGS}
     findings, skipped = [], 0
     for line in (done.stdout + done.stderr).splitlines():
         parts = re.split(r"(?<!\\)\|", line)
@@ -84,16 +88,19 @@ def run(ctx):
     return findings
 
 
-_PACKAGE = {"pkg/pubspec.yaml": "name: sample\nenvironment:\n  sdk: ^3.0.0\ndev_dependencies:\n  flutter_lints: ^6.0.0\n",
-            "pkg/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n"}
-GOOD = dict(_PACKAGE, **{"pkg/lib/sample.dart": "int twice(int value) => value * 2;\n"})
-BAD = dict(_PACKAGE, **{"pkg/lib/sample.dart": "void log() {\n  print('one');\n}\n"})
-MORE = {"pkg/lib/sample.dart": "void log() {\n  print('one');\n  print('two');\n}\n"}
+_SAMPLE_PUBSPEC = "pkg/" + _PUBSPEC
+_SAMPLE_OPTIONS = "pkg/" + _OPTIONS
+_SAMPLE = "pkg/lib/sample.dart"
+_PACKAGE = {_SAMPLE_PUBSPEC: "name: sample\nenvironment:\n  sdk: ^3.0.0\ndev_dependencies:\n  flutter_lints: ^6.0.0\n",
+            _SAMPLE_OPTIONS: "include: package:flutter_lints/flutter.yaml\n"}
+GOOD = dict(_PACKAGE, **{_SAMPLE: "int twice(int value) => value * 2;\n"})
+BAD = dict(_PACKAGE, **{_SAMPLE: "void log() {\n  print('one');\n}\n"})
+MORE = {_SAMPLE: "void log() {\n  print('one');\n  print('two');\n}\n"}
 # [EN] A finding in the package's own settings file (an unknown rule here) is reported like any other.
 # [CN] 包自身设置文件中的结果（这里是不存在的规则）与其他结果一样报告。
-ODD = (dict(GOOD, **{"pkg/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n"
-                                                  "linter:\n  rules:\n    - no_such_lint_rule\n"}),
-       ("pkg/analysis_options.yaml",))
+ODD = (dict(GOOD, **{_SAMPLE_OPTIONS: "include: package:flutter_lints/flutter.yaml\n"
+                                      "linter:\n  rules:\n    - no_such_lint_rule\n"}),
+       (_SAMPLE_OPTIONS,))
 # [EN] `**/pubspec.yaml` is excluded: its finding (a missing asset) is not gated, and the analyzer's exit code is no error.
 # [CN] `**/pubspec.yaml` 已排除：其中的结果（资源文件缺失）不做门禁，分析器的非零退出码也不算错误。
-EXCLUDED = dict(GOOD, **{"pkg/pubspec.yaml": _PACKAGE["pkg/pubspec.yaml"] + "flutter:\n  assets:\n    - assets/missing.png\n"})
+EXCLUDED = dict(GOOD, **{_SAMPLE_PUBSPEC: _PACKAGE[_SAMPLE_PUBSPEC] + "flutter:\n  assets:\n    - assets/missing.png\n"})

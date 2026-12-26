@@ -39,14 +39,15 @@ def run(ctx):
             for item in ctx.json(done.stdout)]
 
 
+_SAMPLE = ".github/workflows/sample.yml"
 _HEAD = "name: sample\non: push\njobs:\n  one:\n    runs-on: ubuntu-latest\n    steps:\n"
-GOOD = {".github/workflows/sample.yml": _HEAD + "      - run: echo \"$HOME\"\n"}
-BAD = {".github/workflows/sample.yml": _HEAD + "      - run: echo ${{ matrix.missing }}\n"}
-MORE = {".github/workflows/sample.yml": _HEAD + "      - run: echo ${{ matrix.missing }}\n      - run: echo ${{ matrix.other }}\n"}
+GOOD = {_SAMPLE: _HEAD + "      - run: echo \"$HOME\"\n"}
+BAD = {_SAMPLE: _HEAD + "      - run: echo ${{ matrix.missing }}\n"}
+MORE = {_SAMPLE: _HEAD + "      - run: echo ${{ matrix.missing }}\n      - run: echo ${{ matrix.other }}\n"}
 # [EN] A developer's rc file must not change the result. [CN] 开发者的 rc 文件不得改变结果。
 PERSONAL = ({".shellcheckrc": "disable=SC2086\n"},
-            {".github/workflows/sample.yml": _HEAD + "      - run: echo $1\n"})
+            {_SAMPLE: _HEAD + "      - run: echo $1\n"})
 # [EN] Replacing one ShellCheck finding of a `run:` script by another must fail. [CN] `run:` 脚本中换成另一条 ShellCheck 结果必须失败。
-SWAP = ({".github/workflows/sample.yml": _HEAD + "      - run: |\n          echo $1\n"},
-        {".github/workflows/sample.yml": _HEAD + "      - run: |\n          x=`date`\n          echo \"$x\"\n"},
+SWAP = ({_SAMPLE: _HEAD + "      - run: |\n          echo $1\n"},
+        {_SAMPLE: _HEAD + "      - run: |\n          x=`date`\n          echo \"$x\"\n"},
         "shellcheck:SC2006")

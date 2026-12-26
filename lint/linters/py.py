@@ -30,8 +30,9 @@ def run(ctx):
             for item in ctx.json(done.stdout)]
 
 
-GOOD = {"tool.py": "def total(values):\n    return sum(values)\n"}
-BAD = {"tool.py": "def add(value, into=[]):\n    into.append(value)\n    return into\n"}
-MORE = {"tool.py": "def add(value, into=[]):\n    into.append(value)\n    return into\n\n\ndef put(value, into={}):\n    into[value] = 1\n    return into\n"}
+_SAMPLE = "tool.py"
+GOOD = {_SAMPLE: "def total(values):\n    return sum(values)\n"}
+BAD = {_SAMPLE: "def add(value, into=[]):\n    into.append(value)\n    return into\n"}
+MORE = {_SAMPLE: "def add(value, into=[]):\n    into.append(value)\n    return into\n\n\ndef put(value, into={}):\n    into[value] = 1\n    return into\n"}
 # [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
-DASH = {"--config=x.py": BAD["tool.py"], "-x.py": BAD["tool.py"]}
+DASH = {"--config=x.py": BAD[_SAMPLE], "-x.py": BAD[_SAMPLE]}

@@ -47,7 +47,8 @@ def run(ctx):
             for entry in tree.findall("file") for error in entry.findall("error")]
 
 
-GOOD = {"src/Sample.kt": "fun read(text: String): Int? = text.toIntOrNull()\n"}
-BAD = {"src/Sample.kt": "fun load(run: () -> Unit) {\n    try {\n        run()\n    } catch (error: IllegalStateException) {\n    }\n}\n"}
-MORE = {"src/Sample.kt": "fun load(run: () -> Unit) {\n    try {\n        run()\n    } catch (error: IllegalStateException) {\n    }\n"
+_SAMPLE = "src/Sample.kt"
+GOOD = {_SAMPLE: "fun read(text: String): Int? = text.toIntOrNull()\n"}
+BAD = {_SAMPLE: "fun load(run: () -> Unit) {\n    try {\n        run()\n    } catch (error: IllegalStateException) {\n    }\n}\n"}
+MORE = {_SAMPLE: "fun load(run: () -> Unit) {\n    try {\n        run()\n    } catch (error: IllegalStateException) {\n    }\n"
                          "    try {\n        run()\n    } catch (failure: IllegalArgumentException) {\n    }\n}\n"}
