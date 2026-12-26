@@ -353,19 +353,39 @@ def gate(linters, name, root):
     return len(new)
 
 
-def changed_languages(linters, base, head):
+def changed_languages(linters, root, base, head):
     """[EN] The linters a pull request needs, as a matrix list; every one when the change is unknown.
     [CN] 拉取请求需要运行的 linter 列表；改动未知时返回全部。
     """
     runnable = [n for n, m in linters.items() if not getattr(m, "MANUAL", None)]
-    done = subprocess.run(["git", "-C", str(REPO), "diff", "--no-renames", "--name-only", f"{base}...{head}"],
-                          capture_output=True, text=True, check=False) if base and head else None
+    # [EN] `-z`: without it git quotes non-ASCII names and they match nothing. [CN] 不用 `-z` 时非 ASCII 文件名会被加引号而匹配不到。
+    done = subprocess.run(["git", "-C", str(root), "diff", "--no-renames", "--name-only", "-z", f"{base}...{head}"],
+                          capture_output=True, check=False) if base and head else None
     if done is None or done.returncode != 0:
         return runnable
-    names = done.stdout.splitlines()
+    names = [n for n in done.stdout.decode("utf-8", "surrogateescape").split("\0") if n]
     if any(n.startswith(SHARED) for n in names):
         return runnable
     return [n for n in runnable if any(linters[n].match(f) or getattr(linters[n], "triggers", lambda _: False)(f) for f in names)]
+
+
+def changed_in_new_repository(file, temp):
+    """[EN] `--changed` on a new repository whose second commit adds `file`: (exit code, output).
+    [CN] 在临时仓库中第二个提交新增 `file` 后运行 `--changed`。
+    """
+    root = temp / "repository"
+    root.mkdir()
+    git = ["git", "-C", str(root), "-c", "user.name=lint", "-c", "user.email=lint@example.invalid",
+           "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    for command in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "base"]):
+        subprocess.run(git + command, env=env, check=True, capture_output=True)
+    (root / file).write_text("let one = 1\n", encoding="utf-8")
+    for command in (["add", "--", file], ["commit", "-q", "-m", "head"]):
+        subprocess.run(git + command, env=env, check=True, capture_output=True)
+    done = subprocess.run([sys.executable, "-I", __file__, "--changed", "HEAD~1", "HEAD", "--root", str(root)],
+                          env=env, capture_output=True, text=True, check=False)
+    return done.returncode, done.stdout + done.stderr
 
 
 def self_test(linters, names):
@@ -424,6 +444,11 @@ def self_test(linters, names):
                 commands = [line for line in output.splitlines() if line.lstrip().startswith("::notice")]
                 checks.append(("a file name starts no workflow command", 1,
                                (f"{got}, {commands}" if commands else got, output)))
+            unicode_name = getattr(linter, "UNICODE", None)
+            if unicode_name:
+                got, output = changed_in_new_repository(unicode_name, temp)
+                checks.append(("a non-ASCII file selects the linter", 0,
+                               (got if f'"{name}"' in output else f"{got} without {name}", output)))
             for what, expected, (got, output) in checks:
                 if got != expected:
                     failed += 1
@@ -457,7 +482,7 @@ def main():
             print(f"{name:10} {linter.TOOL:40} {'not run: ' + state if state else 'runs'}")
         return 0
     if args.changed:
-        print(f"languages={json.dumps(changed_languages(linters, *args.changed))}")
+        print(f"languages={json.dumps(changed_languages(linters, root, *args.changed))}")
         return 0
     if args.self_test:
         return self_test(linters, args.only or list(linters))

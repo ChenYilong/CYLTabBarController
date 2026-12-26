@@ -33,5 +33,7 @@ def run(ctx):
 GOOD = {"Sources/Sample.swift": "func first(_ items: [Int]) -> Int {\n    items.first ?? 0\n}\n"}
 BAD = {"Sources/Sample.swift": "func first(_ items: [Int]) -> Int {\n    items.first!\n}\n"}
 MORE = {"Sources/Sample.swift": "func first(_ items: [Int]) -> Int {\n    items.first!\n}\nfunc last(_ items: [Int]) -> Int {\n    items.last!\n}\n"}
+# [EN] A change to only this file must still select the linter. [CN] 只改这个文件时仍须选中本 linter。
+UNICODE = "中文.swift"
 # [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
 DASH = {"--config=x.swift": BAD["Sources/Sample.swift"], "-x.swift": BAD["Sources/Sample.swift"]}
