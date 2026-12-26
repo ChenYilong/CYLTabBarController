@@ -78,6 +78,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | [Task log](#task-log) | [Task log](#task-log) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO (2026-12-22): keep the tab bar symmetric around the PlusButton](#todo-2026-12-22-keep-the-tab-bar-symmetric-around-the-plusbutton) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO (2026-12-22): keep the tab bar symmetric around the PlusButton](#todo-2026-12-22-keep-the-tab-bar-symmetric-around-the-plusbutton) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-25 (Windows 11 Pro 10.0.22631): CI checks, wrappers, scripts](#runs-of-2026-12-25-windows-11-pro-10022631-ci-checks-wrappers-scripts) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-25 (Windows 11 Pro 10.0.22631): CI checks, wrappers, scripts](#runs-of-2026-12-25-windows-11-pro-10022631-ci-checks-wrappers-scripts) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26 (Windows 11 Pro 10.0.22631): platform rows](#runs-of-2026-12-26-windows-11-pro-10022631-platform-rows) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26 (Windows 11 Pro 10.0.22631): platform rows](#runs-of-2026-12-26-windows-11-pro-10022631-platform-rows) |
 
 <!-- navigation:end -->
 
@@ -773,6 +774,9 @@ Without the symmetric layout, "More" in a React Native or Flutter host selects "
 feature is not started there.
 
 The invariant and every acceptance criterion are checked once for each row of this table.
+
+[EN] Run records by row: [Runs of 2026-12-26](#runs-of-2026-12-26-windows-11-pro-10022631-platform-rows).
+[CN] 各行的运行记录见 [2026-12-26 的运行](#runs-of-2026-12-26-windows-11-pro-10022631-platform-rows)。
 
 ### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
 
@@ -1471,3 +1475,14 @@ None of the workflow changes has run on GitHub: unverified there.
 
 HarmonyOS API map: a name says "run on the API 21 emulator" when a `PlusSymmetry` case would fail without it. No case
 asserts a card item's title, image, unread dot, enabled state or kind, so those names stay "emulator check pending".
+
+### Runs of 2026-12-26 (Windows 11 Pro 10.0.22631): platform rows
+
+[EN] Commit `0c3c47bec`. These are host runs without a screen: they do not change the state of a row in [Platform status](#platform-status).
+[CN] 提交 `0c3c47bec`。以下是没有屏幕的主机运行，不改变“平台状态”表中各行的状态。
+
+| Rows / 行 | Device / 设备 | Date / 日期 | Command / 命令 | Measured / 实测 |
+|:---|:---|:---|:---|:---|
+| `harmonyos/default`, `system`, `flatDesign`, `liquidGlass` | [EN] host, no emulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `for d in CrossPlatform/harmonyos-cyltabbar/*/test; do node --test $d/*.test.mjs; done` | [EN] 412 tests, 412 passed (`cyltabbar` 140, `entry` 25, `cylanimateditem` 216, `cylanimateditemrive` 23, `cylbadge` 8) [CN] 412 项测试，全部通过 |
+| `miniprogram/default`, `system`, `flatDesign`, `liquidGlass` | [EN] host, no simulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `node --test "test/*.test.js"` (in `CrossPlatform/wechat-miniprogram-cyltabbar`) | [EN] 1042 tests, 1042 passed [CN] 1042 项测试，全部通过 |
+| `reactnative-ios/*`, `reactnative-android/*` | [EN] host, no emulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `yarn tsc --noEmit`, `yarn jest` (in `CrossPlatform/react-native-cyltabbar`) | [EN] `tsc` reports no error; 46 tests in 5 suites, 46 passed [CN] `tsc` 无错误；5 组共 46 项测试，全部通过 |

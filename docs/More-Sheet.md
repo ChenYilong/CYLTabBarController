@@ -483,6 +483,15 @@ in 10 of 10 after them
 [CN] Flutter，`liquidGlass`，3 个 Tab，2026-12-27：26 日有一次首次点击「更多」未弹出面板。未能复现：修复前后各 10 次全新安装并启动，
 首次点击全部弹出面板（见上述链接）。原因未知；未做修改。
 
+Run records (commit `0c3c47bec`). These are host runs without a screen: they do not change the state of a row above.
+运行记录（提交 `0c3c47bec`）。以下是没有屏幕的主机运行，不改变上表各行的状态。
+
+| Rows / 行 | Device / 设备 | Date / 日期 | Command / 命令 | Measured / 实测 |
+|:---|:---|:---|:---|:---|
+| HarmonyOS | [EN] host, no emulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `node --test cyltabbar/test/*.test.mjs` (in `CrossPlatform/harmonyos-cyltabbar`) | [EN] 140 tests, 140 passed [CN] 140 项测试，全部通过 |
+| Mini Program | [EN] host, no simulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `node --test "test/*.test.js"` (in `CrossPlatform/wechat-miniprogram-cyltabbar`) | [EN] 1042 tests, 1042 passed [CN] 1042 项测试，全部通过 |
+| React Native on iOS and Android | [EN] host, no emulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `yarn jest` (in `CrossPlatform/react-native-cyltabbar`) | [EN] 46 tests, 46 passed; Flutter: not run [CN] 46 项测试，全部通过；Flutter：未运行 |
+
 ## Scoring rubric
 
 100 points. 60 passes. Ready and merge at an independent score of 90 (a session that wrote none of the code), with no
