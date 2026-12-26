@@ -202,7 +202,9 @@ class Context:
         """[EN] Makes an unpacked file executable (zip files lose the bit). [CN] 给解压出的文件加可执行权限。"""
         if not Path(path).is_file():
             raise ToolError(f"missing after unpacking: {Path(path).name}")
-        os.chmod(path, 0o755)
+        # [EN] Owner only: the user who unpacked it is the one who runs it (Sonar python:S2612).
+        # [CN] 仅所有者可读写执行：解压与运行是同一个用户。
+        os.chmod(path, 0o700)
         return str(path)
 
 
