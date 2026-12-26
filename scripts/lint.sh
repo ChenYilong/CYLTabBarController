@@ -3,7 +3,8 @@
 #        bash scripts/lint.sh                          # all that can run here
 #        bash scripts/lint.sh --only swift             # one: swift kotlin ts dart ets py sh yaml ps1 ast-grep
 #        bash scripts/lint.sh --list
-#        bash scripts/lint.sh --update-baseline swift  # accept the current findings (visible in review)
+#        bash scripts/lint.sh --update-baseline swift  # drop baseline rows that are no longer found
+#        bash scripts/lint.sh --update-baseline swift --allow-grow  # also accept the findings not in the baseline
 #        bash scripts/lint.sh --self-test              # prove the gate with invented samples
 #      Exit 0: clean; 1: new findings; 2: a tool could not run.
 # [CN] 本仓库的全部 linter，本地与 CI 用法一致（docs/Lint.md）。退出码 0：干净；1：有新结果；2：工具无法运行。

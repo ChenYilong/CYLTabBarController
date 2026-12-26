@@ -46,14 +46,15 @@
 bash scripts/lint.sh                          # all that can run here / 运行本机能运行的全部
 bash scripts/lint.sh --only swift             # swift kotlin ts dart py sh yaml ps1 ast-grep ets
 bash scripts/lint.sh --list                   # linters and versions / 列出 linter 与版本
-bash scripts/lint.sh --update-baseline swift  # accept the current findings / 接受当前结果
+bash scripts/lint.sh --update-baseline swift  # drop rows no longer found / 删除已找不到的行
+bash scripts/lint.sh --update-baseline swift --allow-grow  # accept new findings / 接受新结果
 bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 ```
 
 | 退出码 / Exit code | 中文 | English |
 |:---|:---|:---|
-| 0 | 没有新结果 | No new finding |
-| 1 | 有新结果 | New findings |
+| 0 | 没有新结果，基线没有多余的行 | No new finding and no unused baseline row |
+| 1 | 有新结果或多余的基线行 | New findings or unused baseline rows |
 | 2 | 工具无法运行（下载、校验和、运行环境、报告缺失、脚本异常），或什么都没有检查 | A tool could not run (download, checksum, runtime, missing report, an exception in the script), or nothing was checked |
 
 | 中文 | English |
@@ -68,10 +69,10 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 
 | 中文 | English |
 |:---|:---|
-| 基线每行一条结果：`规则<TAB>文件<TAB>源码行内容`，不含行号，所以在别处增删代码不会产生新结果。相同的行按次数计：多出一条即失败。改动一条已接受结果所在的那一行，或把它移到别的文件，它就算新结果。 | A baseline holds one line per finding: `rule<TAB>file<TAB>source line`, without line numbers, so edits elsewhere create no new finding. Equal lines are counted: one more than accepted fails. Editing the line of an accepted finding, or moving it to another file, makes it new. |
-| 结果被修掉后，门禁会提示基线里有多少条已找不到；运行 `--update-baseline` 删除它们。 | When findings are fixed, the gate says how many baseline lines it no longer finds; `--update-baseline` drops them. |
-| 有意接受新结果：`bash scripts/lint.sh --update-baseline <语言>`，提交基线改动。新增的每一行都出现在 diff 中，由评审决定。 | To accept a finding on purpose: `bash scripts/lint.sh --update-baseline <language>` and commit the baseline. Every added line shows in the diff, for review to decide. |
-| `--self-test` 对每个 linter 用虚构样例验证：干净样例通过、违规失败、写入基线后通过、再多一条违规重新失败。CI 在检查代码前先运行它。 | `--self-test` proves each linter with invented samples: the clean one passes, the violation fails, it passes once in a baseline, and one more violation fails again. CI runs it before checking the code. |
+| 基线每行一条结果：`规则<TAB>文件<TAB>源码行内容`，不含行号，所以在别处增删代码不会产生新结果。相同的行按次数计：多出一条即失败。改动一条已接受结果所在的那一行，或把它移到别的文件，它就算新结果。内容相同的行无法区分新旧，提示可能指向原有的那一行。 | A baseline holds one line per finding: `rule<TAB>file<TAB>source line`, without line numbers, so edits elsewhere create no new finding. Equal lines are counted: one more than accepted fails. Editing the line of an accepted finding, or moving it to another file, makes it new. Lines with the same text cannot be told apart, so the report may point at the older one. |
+| 基线中只要有一行在本次运行中找不到，门禁就失败（退出码 1），已删除或已排除文件的行也一样：用 `--update-baseline <语言>` 收缩基线。否则多余的行会让以后内容相同的新结果通过。 | A baseline row that the run no longer finds fails the gate (exit 1), rows of deleted or excluded files included: shrink the baseline with `--update-baseline <language>`. An unused row would let a later finding with the same text pass. |
+| `--update-baseline` 默认只删行：有基线之外的结果时列出它们并以 1 退出。有意接受时加 `--allow-grow`：`bash scripts/lint.sh --update-baseline <语言> --allow-grow`，再提交基线；新增的每一行都出现在 diff 中。 | `--update-baseline` only removes rows: findings that are not in the baseline are listed and it exits 1. To accept them on purpose add `--allow-grow`: `bash scripts/lint.sh --update-baseline <language> --allow-grow`, and commit the baseline; every added line shows in the diff. |
+| `--self-test` 对每个 linter 用虚构样例验证：干净样例通过、违规失败、写入基线后通过、再多一条违规重新失败、多余的基线行失败。CI 在检查代码前先运行它。 | `--self-test` proves each linter with invented samples: the clean one passes, the violation fails, it passes once in a baseline, one more violation fails again, and an unused baseline row fails. CI runs it before checking the code. |
 | CI 中 PR 只运行其改动涉及的语言；改动 `lint/`、`scripts/lint.*`、`.sonarcloud.properties` 或 `lint.yml` 时全部运行；推送到 `master` 与手动运行时全部运行；只改文档时跳过（`scripts/ci-changes.sh`）。新结果在 PR 上以标注显示。全部在 Linux 上运行。 | In CI a pull request runs only the languages it changes; a change to `lint/`, `scripts/lint.*`, `.sonarcloud.properties` or `lint.yml` runs all of them, as do a push to `master` and a manual run; a documents-only change skips them (`scripts/ci-changes.sh`). New findings are annotated on the pull request. Everything runs on Linux. |
 
 ## [CN]各语言规则集
@@ -173,7 +174,7 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | 1. 先找工具是否已有规则：有就加进该语言的配置。 | 1. Look for a built-in rule first; when a tool has one, add it to that language's config. |
 | 2. 没有则在 `lint/rules/<id>.yml` 写 ast-grep 规则，注释写明来自哪个修复提交。 | 2. Otherwise write an ast-grep rule in `lint/rules/<id>.yml` and name the fix commit in its comment. |
 | 3. 在 `lint/tests/<id>-test.yml` 给出样例：修复前的代码放 `invalid`，修复后的放 `valid`。 | 3. Give samples in `lint/tests/<id>-test.yml`: the code before the fix under `invalid`, after it under `valid`. |
-| 4. 运行 `bash scripts/lint.sh --only ast-grep`（先测样例，再扫描）。现有命中要么修掉，要么用 `--update-baseline` 记入基线。 | 4. Run `bash scripts/lint.sh --only ast-grep` (samples first, then the scan). Fix existing hits, or accept them with `--update-baseline`. |
+| 4. 运行 `bash scripts/lint.sh --only ast-grep`（先测样例，再扫描）。现有命中要么修掉，要么用 `--update-baseline ast-grep --allow-grow` 记入基线。 | 4. Run `bash scripts/lint.sh --only ast-grep` (samples first, then the scan). Fix existing hits, or accept them with `--update-baseline ast-grep --allow-grow`. |
 
 ## [CN]忽略单条结果
 ## [EN]Silencing one finding

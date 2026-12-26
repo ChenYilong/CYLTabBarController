@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # [EN] The lint gate of this repository (docs/Lint.md). Run it through `scripts/lint.sh`, locally and in CI.
 #      One adapter per linter lives in `lint/linters/`. Every finding is turned into (rule, file, source line) and compared with
-#      `lint/baseline/<name>.txt`: only findings that are not in the baseline fail. Exit 0: clean; 1: new findings or a failed
-#      rule sample; 2: a tool could not run, or nothing was checked.
+#      `lint/baseline/<name>.txt`: new findings fail, and so do baseline rows that are no longer found. Exit 0: clean; 1: new
+#      findings, unused baseline rows or a failed rule sample; 2: a tool could not run, or nothing was checked.
 # [CN] 本仓库的 lint 门禁（docs/Lint.md）。本地与 CI 都通过 `scripts/lint.sh` 运行。每个 linter 在 `lint/linters/` 有一个适配器。
-#      每条结果归一为（规则、文件、源码行），与 `lint/baseline/<名称>.txt` 比较：只有基线里没有的结果才失败。
-#      退出码 0：干净；1：有新结果或规则样例失败；2：工具无法运行，或什么都没有检查。
-"""Lint gate: new findings fail, baseline findings do not."""
+#      每条结果归一为（规则、文件、源码行），与 `lint/baseline/<名称>.txt` 比较：新结果失败，基线中已找不到的行也失败。
+#      退出码 0：干净；1：有新结果、多余的基线行或规则样例失败；2：工具无法运行，或什么都没有检查。
+"""Lint gate: new findings and unused baseline rows fail, baseline findings do not."""
 
 import argparse
 import collections
@@ -298,12 +298,12 @@ def read_baseline(name):
 
 
 def write_baseline(name, keys):
-    """[EN] One sorted line per finding, so a review sees what was accepted. [CN] 每条结果一行并排序，评审时可见。"""
+    """[EN] One sorted line per finding, so a diff shows what was accepted. [CN] 每条结果一行并排序，diff 中可见。"""
     path = baseline_path(name)
     path.parent.mkdir(parents=True, exist_ok=True)
     header = (f"# [EN] Accepted findings of `scripts/lint.sh --only {name}` (docs/Lint.md): rule, file, source line.\n"
-              f"#      Written by `scripts/lint.sh --update-baseline {name}`; every added line is a finding accepted in review.\n"
-              f"# [CN] `scripts/lint.sh --only {name}` 已接受的结果：规则、文件、源码行。新增的每一行都是评审中接受的结果。\n")
+              f"#      Written by `scripts/lint.sh --update-baseline {name}`; every added line is an accepted finding.\n"
+              f"# [CN] `scripts/lint.sh --only {name}` 已接受的结果：规则、文件、源码行。新增的每一行都是一条被接受的结果。\n")
     path.write_text(header + "".join(f"{key}\n" for key in sorted(keys)), encoding="utf-8")
 
 
@@ -332,7 +332,9 @@ def say(text):
 
 
 def gate(linters, name, root):
-    """[EN] Prints the new findings of one linter; returns how many. [CN] 打印新结果并返回数量。"""
+    """[EN] Prints the new findings and the unused baseline rows of one linter; returns how many there are of both.
+    [CN] 打印新结果与多余的基线行，返回两者的总数。
+    """
     keyed = findings_of(linters, name, root)
     baseline = read_baseline(name)
     seen = collections.Counter()
@@ -347,10 +349,41 @@ def gate(linters, name, root):
             print(f"::error file={property_value(finding.path)},line={max(finding.line, 1)},"
                   f"title={property_value('lint ' + name)}::"
                   f"{annotate(finding.rule + ': ' + finding.message)}")
-    gone = sum((baseline - seen).values())
-    note = f", {gone} in the baseline no longer found (--update-baseline {name} drops them)" if gone and root == REPO else ""
-    print(f"{name}: {len(new)} new, {len(keyed) - len(new)} in the baseline{note}")
-    return len(new)
+    # [EN] An unused row would let a later finding with the same text pass, so it fails too.
+    # [CN] 多余的行会让以后内容相同的结果通过，所以同样失败。
+    stale = baseline - seen
+    gone = sum(stale.values())
+    if gone:
+        for key, count in sorted(stale.items()):
+            print(plain(f"no longer found (x{count}): {' | '.join(key.split(chr(9)))}"))
+        message = f"baseline rows no longer found: run scripts/lint.sh --update-baseline {name} to shrink it"
+        print(f"{name}: {message}")
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::error file={property_value(f'lint/baseline/{name}.txt')},title={property_value('lint ' + name)}::"
+                  f"{annotate(message)}")
+    print(f"{name}: {len(new)} new, {len(keyed) - len(new)} in the baseline, {gone} no longer found")
+    return len(new) + gone
+
+
+def update_baseline(linters, name, root, allow_grow):
+    """[EN] Removes the rows that are no longer found; adds findings only with `allow_grow`. Returns how many findings
+    stay outside the baseline.
+    [CN] 删除已找不到的行；只有 `allow_grow` 时才添加结果。返回仍在基线之外的结果数。
+    """
+    found = collections.Counter(key for _, key in findings_of(linters, name, root))
+    old = read_baseline(name)
+    added, removed = found - old, sum((old - found).values())
+    kept = found if allow_grow else found & old
+    if allow_grow or baseline_path(name).is_file():
+        write_baseline(name, kept.elements())
+    more = f", {sum(added.values())} added" if allow_grow else ""
+    print(f"{name}: baseline has {sum(kept.values())} findings ({removed} removed{more})")
+    if allow_grow or not added:
+        return 0
+    for key, count in sorted(added.items()):
+        print(plain(f"not added (x{count}): {' | '.join(key.split(chr(9)))}"))
+    print(f"{name}: {sum(added.values())} findings are not in the baseline; add --allow-grow to accept them")
+    return sum(added.values())
 
 
 def changed_languages(linters, root, base, head):
@@ -429,18 +462,32 @@ def self_test(linters, names):
 
             checks = [("clean sample passes", 0, code("--only", name, "--root", str(steps[0]))),
                       ("invented violation fails", 1, code("--only", name, "--root", str(steps[1]))),
-                      ("baseline is written", 0, code("--update-baseline", name, "--root", str(steps[1]))),
+                      ("an update alone adds nothing", 1, code("--update-baseline", name, "--root", str(steps[1]))),
+                      ("baseline is written", 0,
+                       code("--update-baseline", name, "--allow-grow", "--root", str(steps[1]))),
                       ("baseline finding passes", 0, code("--only", name, "--root", str(steps[1]))),
                       ("one more violation fails", 1, code("--only", name, "--root", str(steps[2])))]
+            rows_file = temp / "baseline" / f"{name}.txt"
+            if rows_file.is_file():
+                rows = [r for r in rows_file.read_text(encoding="utf-8").split("\n") if r and not r.startswith("#")]
+                rows_file.write_text("".join(f"{r}\n" for r in rows * 3), encoding="utf-8")
+                checks.append(("fixed findings fail until the baseline shrinks", 1,
+                               code("--only", name, "--root", str(steps[0]))))
+                checks.append(("an unused row hides no new line", 1, code("--only", name, "--root", str(steps[1]))))
+                checks.append(("an update removes the unused rows", 0,
+                               code("--update-baseline", name, "--root", str(steps[1]))))
+                checks.append(("the shrunk baseline passes", 0, code("--only", name, "--root", str(steps[1]))))
+            no_rows = str(temp / "no-baseline")
             dash = getattr(linter, "DASH", None)
             if dash:
-                got, output = code("--only", name, "--root", sample("dash", dash))
+                got, output = code("--only", name, "--root", sample("dash", dash), CYL_LINT_BASELINE_DIR=no_rows)
                 missed = [p for p in dash if p.startswith("-")
                           and not any(line.startswith(f"{p}:") for line in output.splitlines())]
                 checks.append(("names like options are linted", 1, (got if not missed else f"{got}, not {missed}", output)))
             inject = getattr(linter, "INJECT", None)
             if inject:
-                got, output = code("--only", name, "--root", sample("inject", inject), GITHUB_ACTIONS="true")
+                got, output = code("--only", name, "--root", sample("inject", inject), GITHUB_ACTIONS="true",
+                                   CYL_LINT_BASELINE_DIR=no_rows)
                 commands = [line for line in output.splitlines() if line.lstrip().startswith("::notice")]
                 checks.append(("a file name starts no workflow command", 1,
                                (f"{got}, {commands}" if commands else got, output)))
@@ -469,11 +516,15 @@ def main():
     parser.add_argument("--list", action="store_true", help="the linters and whether they can run here")
     parser.add_argument("--only", choices=sorted(linters), action="append", help="run one linter")
     parser.add_argument("--update-baseline", choices=sorted(linters), metavar="LANGUAGE",
-                        help="accept the current findings of one linter")
+                        help="drop the baseline rows of one linter that are no longer found")
+    parser.add_argument("--allow-grow", action="store_true",
+                        help="with --update-baseline: also accept the findings that are not in the baseline")
     parser.add_argument("--self-test", action="store_true", help="prove the gate with invented samples")
     parser.add_argument("--changed", nargs=2, metavar=("BASE", "HEAD"), help="CI: the linters a change needs")
     parser.add_argument("--root", type=Path, default=REPO, help="lint another folder (tests)")
     args = parser.parse_args()
+    if args.allow_grow and not args.update_baseline:
+        parser.error("--allow-grow goes with --update-baseline")
     root = args.root.resolve()
 
     if args.list:
@@ -497,9 +548,7 @@ def main():
             if manual:
                 raise Unavailable(manual)
             if args.update_baseline:
-                keys = [key for _, key in findings_of(linters, name, root)]
-                write_baseline(name, keys)
-                print(f"{name}: baseline written with {len(keys)} findings")
+                new += update_baseline(linters, name, root, args.allow_grow)
             else:
                 new += gate(linters, name, root)
             ran += 1
