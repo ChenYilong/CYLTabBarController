@@ -58,7 +58,7 @@ extension CYLFlatDesignTabBar {
 
     /// [EN] Whether the owning controller ever changed its scroll mode. [CN] 所属控制器是否改变过滚动模式。
     var cylScrollModeWasChanged: Bool {
-        let owner = (cylOwningTabBarController() as? CYLTabBarController) ?? (cylFlatDesignStorage.delegate as? CYLTabBarController)
+        let owner = cylOwningTabBarController() ?? (cylFlatDesignStorage.delegate as? CYLTabBarController)
         return owner?.cylScrollSettings.modeWasChanged == true
     }
 
