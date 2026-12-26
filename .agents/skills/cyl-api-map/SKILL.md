@@ -94,6 +94,7 @@ Read the document for the feature before using its API. The public API is in the
 | Image-only tabs | [Image-Only-Tabs](../../../docs/Image-Only-Tabs.md) |
 | Per-tab colors | [Tab-Item-Colors](../../../docs/Tab-Item-Colors.md) |
 | Icon rendering mode: one image tinted per state, or original colors (`CYLTabBarItemIconRenderingMode`, `CYLTabBarControllerIconRenderingMode`, #787) | [Tab-Item-Colors](../../../docs/Tab-Item-Colors.md) |
+| How a tint colours an icon (template = alpha mask, original = own colours), test icons and expected pixels for every platform | [Icon-Tint](../../../docs/Icon-Tint.md) |
 | Tab positioning, width, spacing | [Tab-Item-Positioning](../../../docs/Tab-Item-Positioning.md) |
 | A different title when selected | [TabBarItem-Selected-Title](../../../docs/TabBarItem-Selected-Title.md) |
 | FlatDesign appearance | [FlatDesign-StandardAppearance](../../../docs/FlatDesign-StandardAppearance.md) |

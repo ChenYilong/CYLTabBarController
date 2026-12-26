@@ -23,6 +23,8 @@
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/FAQ.md
 //   - FlatDesign × UITabBarAppearance
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/FlatDesign-StandardAppearance.md
+//   - Icon Tint / 图标着色
+//     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Icon-Tint.md
 //   - Automatic centering of image-only tabs / 纯图标 Tab 的自动居中
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Image-Only-Tabs.md
 //   - The lifecycle library CYLDeallocBlockExecutor / 生命周期库 CYLDeallocBlockExecutor
