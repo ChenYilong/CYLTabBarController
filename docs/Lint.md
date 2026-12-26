@@ -54,12 +54,12 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 |:---|:---|:---|
 | 0 | 没有新结果 | No new finding |
 | 1 | 有新结果 | New findings |
-| 2 | 工具无法运行（下载、校验和、运行环境、报告缺失） | A tool could not run (download, checksum, runtime, missing report) |
+| 2 | 工具无法运行（下载、校验和、运行环境、报告缺失、脚本异常），或什么都没有检查 | A tool could not run (download, checksum, runtime, missing report, an exception in the script), or nothing was checked |
 
 | 中文 | English |
 |:---|:---|
 | 需要 `python3`、`curl`、`unzip`、`tar`；`ts` 需要 Node 与 npm，`kotlin` 需要 Java（`JAVA_HOME` 或 `PATH`）。下载的工具固定版本，有 macOS arm64 与 Linux x86-64 两套，每次运行校验 SHA-256，只用 HTTPS，缓存在 `~/.cache/cyl-lint`（`CYL_LINT_CACHE` 可改）。 | Needs `python3`, `curl`, `unzip` and `tar`; `ts` needs Node with npm, `kotlin` needs Java (`JAVA_HOME` or `PATH`). Downloaded tools are pinned for macOS arm64 and Linux x86-64, checked against their SHA-256 on every run, fetched over HTTPS only and cached in `~/.cache/cyl-lint` (`CYL_LINT_CACHE` moves it). |
-| 运行全部时，缺少运行环境的语言会打印 `SKIP`；用 `--only` 点名时以 2 退出。 | In a full run a language whose runtime is missing prints `SKIP`; asked for by name with `--only`, it exits 2. |
+| 运行全部时，缺少运行环境的语言会打印 `SKIP`，末尾再列出一次；全部被跳过时以 2 退出。用 `--only` 点名时缺少环境以 2 退出。 | In a full run a language whose runtime is missing prints `SKIP` and is listed again at the end; when every one is skipped the run exits 2. Asked for by name with `--only`, a missing runtime exits 2. |
 | 检查对象是 git 已知的文件（含尚未提交且未被忽略的新文件），去掉 `.sonarcloud.properties` 的 `sonar.exclusions`：SonarCloud 与本门禁共用一份排除列表。工具在临时副本上运行，不改动仓库。 | The files are the ones git knows (new, not ignored files included), minus `sonar.exclusions` of `.sonarcloud.properties`: one list of excluded paths rules both SonarCloud and this gate. Tools run on a temporary copy and change nothing in the repository. |
 
 ## [CN]门禁与基线

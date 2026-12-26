@@ -2,10 +2,10 @@
 # [EN] The lint gate of this repository (docs/Lint.md). Run it through `scripts/lint.sh`, locally and in CI.
 #      One adapter per linter lives in `lint/linters/`. Every finding is turned into (rule, file, source line) and compared with
 #      `lint/baseline/<name>.txt`: only findings that are not in the baseline fail. Exit 0: clean; 1: new findings or a failed
-#      rule sample; 2: a tool could not run.
+#      rule sample; 2: a tool could not run, or nothing was checked.
 # [CN] 本仓库的 lint 门禁（docs/Lint.md）。本地与 CI 都通过 `scripts/lint.sh` 运行。每个 linter 在 `lint/linters/` 有一个适配器。
 #      每条结果归一为（规则、文件、源码行），与 `lint/baseline/<名称>.txt` 比较：只有基线里没有的结果才失败。
-#      退出码 0：干净；1：有新结果或规则样例失败；2：工具无法运行。
+#      退出码 0：干净；1：有新结果或规则样例失败；2：工具无法运行，或什么都没有检查。
 """Lint gate: new findings fail, baseline findings do not."""
 
 import argparse
@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
 import types
 import zipfile
 from pathlib import Path
@@ -323,12 +324,13 @@ def self_test(linters, names):
     violation fails again. Runs this script as CI does and checks the exit codes.
     [CN] 每个 linter：干净样例通过、虚构违规失败、写入基线后通过、再多一条违规重新失败；按 CI 的方式运行并检查退出码。
     """
-    failed = 0
+    failed = tested = 0
     for name in names:
         linter = linters[name]
         if getattr(linter, "MANUAL", None):
             print(f"SKIP {name}: {linter.MANUAL}")
             continue
+        tested += 1
         with tempfile.TemporaryDirectory(prefix="cyl-lint-test-") as temp:
             temp = Path(temp)
             steps = []
@@ -360,6 +362,9 @@ def self_test(linters, names):
                     break
             else:
                 print(f"OK {name}: {', '.join(what for what, _, _ in checks)}")
+    if not tested:
+        print("ERROR nothing was tested: every selected linter was skipped", file=sys.stderr)
+        return 2
     return 1 if failed else 0
 
 
@@ -389,7 +394,8 @@ def main():
         return self_test(linters, args.only or list(linters))
 
     names = [args.update_baseline] if args.update_baseline else (args.only or list(linters))
-    new = broken = 0
+    new = broken = ran = 0
+    skipped = []
     for name in names:
         linter = linters[name]
         manual = getattr(linter, "MANUAL", None)
@@ -402,21 +408,36 @@ def main():
                 print(f"{name}: baseline written with {len(keys)} findings")
             else:
                 new += gate(linters, name, root)
+            ran += 1
         except Unavailable as error:
             # [EN] Running all: a missing runtime is skipped and said so. Asked for by name: exit 2.
             # [CN] 运行全部时缺少环境则跳过并说明；点名运行时退出码 2。
             print(f"{'ERROR' if args.only or args.update_baseline else 'SKIP'} {name}: {error}", file=sys.stderr)
             broken += bool(args.only or args.update_baseline)
-        except (ToolError, OSError, KeyError, TypeError, ValueError) as error:
-            # [EN] Also an unwritable cache or a report of another shape: never "new findings".
-            # [CN] 缓存不可写或报告格式不符同样算工具错误，不能当作"有新结果"。
-            print(f"ERROR {name}: {type(error).__name__}: {error}", file=sys.stderr)
-            broken += 1
+            if not (args.only or args.update_baseline):
+                skipped.append(name)
         except SampleError as error:
             print(f"FAIL {name}: {error}", file=sys.stderr)
             new += 1
+            ran += 1
+        except Exception as error:  # noqa: BLE001 - whatever an adapter raises, it is never "new findings"
+            # [EN] Exit 2 for everything else, with the traceback when it is not an expected tool failure.
+            # [CN] 其余一律退出码 2；非预期的工具错误同时打印调用栈。
+            if not isinstance(error, (ToolError, OSError)):
+                traceback.print_exc()
+            print(f"ERROR {name}: {type(error).__name__}: {error}", file=sys.stderr)
+            broken += 1
+    if skipped:
+        print(f"not checked (skipped): {', '.join(skipped)}", file=sys.stderr)
+    if not ran and not broken:
+        print("ERROR nothing was checked: every selected linter was skipped", file=sys.stderr)
+        return 2
     return 2 if broken else (1 if new else 0)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception:  # noqa: BLE001 - a crash of this script must not look like "new findings" (exit 1)
+        traceback.print_exc()
+        sys.exit(2)
