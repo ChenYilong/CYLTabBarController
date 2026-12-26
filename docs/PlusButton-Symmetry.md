@@ -1039,6 +1039,14 @@ recorded for each try. Cause unknown; nothing was changed.
 [CN] Flutter 首次点击「更多」：26 日那次未弹出面板的情况未能复现。全新卸载、安装、启动后 30 秒点一次，修复前代码 10/10、修复后代码
 10/10 弹出面板（负载见上）。各次未记录其他 `xcodebuild` 进程数量。原因未知；未做修改。
 
+[EN] React Native's "More" and its selected FlatDesign title, run on 27 Dec 07:35 to 07:41 (load 550 to 780) on the
+iOS 27.2 simulator with the app built at 03:06 (before the later fixes of that day), the example's items cut to three for
+the run: a tap on "More" presented the plain list with `Nearby` and `Messages`, choosing `Nearby` left "More" selected;
+on `flatDesign` "Post" was red as the other titles and green once selected. The long press was not repeated.
+[CN] React Native 的「更多」与扁平样式选中标题：27 日 07:35 至 07:41 在 iOS 27.2 模拟器上用 03:06 构建的应用运行（早于当天后续修复），
+示例临时减为三个 Tab：点击「更多」弹出含 `Nearby`、`Messages` 的列表，选择后「更多」保持选中；扁平样式下「Post」未选中时与其他标题
+同为红色，选中后为绿色。长按未重跑。
+
 [EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript or Dart, a
 device. Screenshots were not added to the image repository (nothing is pushed here).
 [CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、JavaScript 或 Dart 收到的 `onTabSelect`、真机。截图未加入图片仓库。
