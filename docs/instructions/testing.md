@@ -73,6 +73,7 @@ it.
 | CI job (`ios.yml`) | Local command |
 |:---|:---|
 | shellcheck | `shellcheck scripts/*.sh` |
+| Lint gate (`lint.yml`, one job per language; [Lint](../Lint.md)) | `bash scripts/lint.sh`, or `bash scripts/lint.sh --only <language>` for one job |
 | SwiftPM lint | `scripts/spm-lint.sh` |
 | Framework build and analyze | its two `xcodebuild` commands, then its warning count, which must be 0 |
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
