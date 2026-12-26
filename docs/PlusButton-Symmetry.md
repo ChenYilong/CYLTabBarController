@@ -1221,6 +1221,28 @@ what the public `viewControllers` getter answers. That was the app's full list a
 unit test without a host app did not reproduce it, because the trait that changes there is not public. A tap, the hinge
 and a rotation could not be driven on the Duo here (`axe` could not read its screens).
 
+#### iPhone in landscape / iPhone 横屏
+
+[EN] iPhone 16e simulator, iOS 27.2, the same throwaway app built against the framework of code `3b6b89563`, portrait then a
+rotation asked for in code; default style, PlusButton without a page. Run 27 Dec 2026 08:02 to 08:04, load average about 960,
+690, 640 at the start; 3 other `xcodebuild`.
+
+| Tabs | Orientation; bar centre | Slot centre | PlusButton (its image and its "Post" title) | From the bar centre |
+| ---: | :--- | ---: | ---: | ---: |
+| 4 | portrait; 195.00 | 195.00 | 195.00 | 0 |
+| 4 | landscape; 422.00 | 422.00 | 423.67 | 1.67 pt right |
+| 8 | portrait; 195.00 | 195.00 | 195.00 | 0 |
+| 8 | landscape; 422.00 | 418.33 | 420.00 | 2.00 pt left |
+
+**Open, for the owner; nothing was changed.** In landscape the PlusButton does not sit on the bar centre. Its image stays
+on the center line of its tab's title (issue #636), and that title is 1.67 pt right of its slot's center there. With 8 tabs
+"More" is also wider than the other tabs (73.67 against 66.00), which moves the slot left. The accepted exception E4 covers
+titles of different widths, not the 4 tab case, where all slots are 66.00 wide.
+
+[CN] iPhone 16e 模拟器（iOS 27.2）横屏时 PlusButton 不在栏中心：4 个 Tab 偏右 1.67 pt，8 个 Tab 偏左 2.00 pt；竖屏为 0。
+PlusButton 的图片与其 Tab 标题中心对齐（issue #636），而横屏时该标题比 slot 中心偏右 1.67 pt；8 个 Tab 时「More」更宽，slot
+左移。E4 只涵盖标题宽度不同的情况，不涵盖 4 个 Tab 的情况。**待 owner 决定，未做修改。**
+
 ### Runs of 2026-12-27: iOS unit test scheme, last run
 
 [EN] One run of the whole scheme on the code of this section, on a new iOS 27.2 iPhone 16e simulator, Xcode 27.2 (27B52):
