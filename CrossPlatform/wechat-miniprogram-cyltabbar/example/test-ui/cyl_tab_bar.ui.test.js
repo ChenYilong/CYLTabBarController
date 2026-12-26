@@ -1126,10 +1126,10 @@ test('the language row: five languages and Follow system, Arabic right to left (
 
 /**
  * [EN] The plus button against the bar's centre in pixels (docs/PlusButton-Symmetry.md "Centering": within 1 px), with the example's
- *      titles and with long titles that cannot break (a slot may not widen for its title), with and without a "More". Not run here
- *      (needs the example's npm packages); the same measurement ran on the package's component in the DevTools simulator.
+ *      titles and with long titles that cannot break (a slot may not widen for its title), with and without a "More", and right to left
+ *      (every slot mirrored, "More" leftmost). Needs WeChat DevTools: docs/PlusButton-Symmetry.md "Centering" records the runs.
  * [CN] PlusButton 与 TabBar 中心的像素差（docs/PlusButton-Symmetry.md「Centering」：不超过 1 px），分别使用示例的标题和无法折行的长标题，
- *      带与不带「More」。此处未运行（需要示例的 npm 包）；同样的测量已在开发者工具模拟器中对包内组件运行。
+ *      带与不带「More」，以及从右到左（每个槽位镜像，「More」在最左侧）。需要微信开发者工具：运行记录见 docs/PlusButton-Symmetry.md「Centering」。
  */
 test('the plus button is at the bar centre within 1 px, also with long titles and with a More (docs/PlusButton-Symmetry.md Centering)', async () => {
   await miniProgram.switchTab('/pages/home/index');
@@ -1185,6 +1185,35 @@ test('the plus button is at the bar centre within 1 px, also with long titles an
     const long = await measure();
     assert.ok(long.offset <= 1 && long.spread <= 1, `centred with long titles, hidden ${hidden}: ${JSON.stringify(long)}`);
   }
+  // [EN] Right to left, with the More of the last pass: every slot is where its mirror image was, More leftmost, the plus button still centred. [CN] 从右到左（沿用上一轮的 More）：每个槽位位于原位置的镜像处，More 在最左侧，PlusButton 仍居中。
+  const centres = () => miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    setTimeout(() => {
+      bar.createSelectorQuery().select('.cyl-tab-bar').boundingClientRect().selectAll('.cyl-tab').boundingClientRect().exec((result) => {
+        resolve({ width: result[0].left + result[0].right, slots: result[1].map((rect) => ({ key: rect.dataset.key, x: (rect.left + rect.right) / 2 })) });
+      });
+    }, 600);
+  }));
+  const leftToRight = await centres();
+  const language = async (code) => {
+    await miniProgram.evaluate((value) => { getCurrentPages().pop().cyl_setLanguage(value); }, code);
+    await cylSleep(CYL_SETTLE_MS * 3);
+  };
+  await language('ar');
+  // [EN] A language change puts the example's tabs back: hide 'city' again. [CN] 切换语言会恢复示例的 Tab：再次隐藏 'city'。
+  await miniProgram.evaluate(() => { getCurrentPages().pop().getTabBar().selectComponent('#cyl-tab-bar').cylSetHiddenIdentifiers(['city']); });
+  await cylSleep(CYL_SETTLE_MS);
+  const rightToLeft = await centres();
+  const mirrored = await measure();
+  await language(null);
+  assert.deepEqual(rightToLeft.slots.map((slot) => slot.key), leftToRight.slots.map((slot) => slot.key), 'the same slots');
+  rightToLeft.slots.forEach((slot, i) => {
+    assert.ok(Math.abs(slot.x - (rightToLeft.width - leftToRight.slots[i].x)) <= 1, `${slot.key} is mirrored: ${JSON.stringify({ leftToRight, rightToLeft })}`);
+  });
+  const more = rightToLeft.slots[rightToLeft.slots.length - 1];
+  assert.ok(rightToLeft.slots.every((slot) => slot === more || slot.x > more.x), `More is leftmost: ${JSON.stringify(rightToLeft)}`);
+  assert.ok(mirrored.offset <= 1, `centred right to left: ${JSON.stringify(mirrored)}`);
   await restore();
   await miniProgram.reLaunch('/pages/home/index');
   await cylSleep(CYL_SETTLE_MS * 2);

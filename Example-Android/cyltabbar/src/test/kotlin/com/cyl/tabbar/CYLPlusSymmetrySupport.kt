@@ -119,11 +119,8 @@ internal object CYLPlusSymmetrySupport {
      *      caller closes it, as the registry of plus buttons is static.
      * [CN] 有 `n` 个 Tab、已注册 PlusButton（`plusPage` 时带页面）的控制器，`unlimited` 时取消限制。调用方负责关闭，因为 PlusButton 注册表是静态的。
      */
-    fun build(
-        activity: FragmentActivity, n: Int, plusPage: Boolean, unlimited: Boolean, symmetric: Boolean?, requested: Int = CYLPlusButton.INDEX_NOT_SET,
-        style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default, scroll: Boolean = false,
-        customAttributes: List<Map<String, Any?>>? = null,
-    ): Built {
+    fun build(activity: FragmentActivity, n: Int, plusPage: Boolean, unlimited: Boolean, symmetric: Boolean?, options: Options = Options()): Built {
+        val (requested, style, scroll, customAttributes) = options
         val context = "symmetry-${counter++}"
         CYLPlusButton.registerPlusButton(GridProvider(context, requested, if (plusPage) Page() else null, symmetric))
         val titles = Array(n) { "Tab$it" }
@@ -133,6 +130,14 @@ internal object CYLPlusSymmetrySupport {
         idle()
         return Built(controller, context)
     }
+
+    /** [EN] What most tests leave as it is. [CN] 多数测试保持默认的选项。 */
+    data class Options(
+        val requested: Int = CYLPlusButton.INDEX_NOT_SET,
+        val style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default,
+        val scroll: Boolean = false,
+        val customAttributes: List<Map<String, Any?>>? = null,
+    )
 
     /** [EN] Measures and lays the controller's view out at `width` px, which is not a multiple of the slot count on purpose. [CN] 以 `width` 像素测量并布局控制器的视图；宽度特意不是 slot 数的倍数。 */
     fun layout(controller: CYLTabBarController, width: Int = 1079, height: Int = 2400) {

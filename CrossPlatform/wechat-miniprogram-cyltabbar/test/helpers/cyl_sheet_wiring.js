@@ -66,7 +66,7 @@ function wireSheet(bar) {
   sheet.triggerEvent = (name, detail) => {
     emit.call(sheet, name, detail)
     const handler = bindings[name]
-    if (handler) bar[handler].call(bar, { detail })
+    if (handler) bar[handler]({ detail })
   }
   const barWrite = bar.setData
   bar.setData = function wired(patch, callback) {

@@ -1128,87 +1128,40 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val wasReordered = shown != appBefore
         val oldAttributes = List(shown.size) { tabBarItemsAttributes.getOrNull(it) ?: emptyMap() }
         val oldIdentifiers = cyl_explicitIdentifiers(oldAttributes, shown.size)
-        var given = List(tabs.size) { attributes.getOrNull(it) ?: emptyMap() }
+        val asGiven = List(tabs.size) { attributes.getOrNull(it) ?: emptyMap() }
         val pageIdentifierOf = { entry: Map<String, Any?> -> CYLTabBarPageRegistry.pageIdentifierOfTab(entry) }
-        // [EN] Only a list of the app on a reordered bar needs reading: a call of the library names its tab (`replaced`, or the same pages).
-        // [CN] 仅当栏已重排且列表来自 App 时需要解读：库自身的调用指明了它的 Tab（`replaced`，或相同的页面）。
-        val reading = if (!wasReordered || replaced != null) null else CYLTabPairing.reading(shown, appBefore, tabs,
-            oldIdentifiers.all { it != null } && oldIdentifiers == cyl_explicitIdentifiers(given, tabs.size), !cyl_tabOrderStorageKey.isNullOrEmpty())
+        val reading = readingOf(shown, appBefore, tabs, oldIdentifiers, asGiven, replaced)
         // [EN] Whether `given` differs from the app's list: else that list is stored as it came, whatever its length.
         // [CN] `given` 是否与 App 的列表不同：否则按原样（无论长度）保存该列表。
-        var rearranged = false
-        if (byApp && !paired && (reading == CYLTabPairing.Reading.SAME_PAGES || reading == CYLTabPairing.Reading.REMOVAL)) {
-            // [EN] Each page takes the entry that names it, from the whole list: after a removal that list may still hold the tab that went.
-            // [CN] 每个页面从整个列表中取指向它的条目：移除之后该列表可能仍含有已离开的 Tab。
-            val identifiers = cyl_explicitIdentifiers(attributes, attributes.size)
-            val own = tabs.map { oldIdentifiers.getOrNull(shown.indexOf(it)) }
-            if (own.all { identifier -> identifier != null && identifiers.count { it == identifier } == 1 } && own.toSet().size == own.size) {
-                given = own.map { attributes[identifiers.indexOf(it)] }
-                rearranged = true
-            }
-        } else if (!paired && reading == CYLTabPairing.Reading.APP_PAGES) {
-            given = appBefore.map { given[shown.indexOf(it)] }
-            rearranged = true
-        }
+        val (given, rearranged) = givenEntries(shown, oldIdentifiers, appBefore, tabs, attributes, reading.takeUnless { paired }, byApp)
         val paired = CYLTabPairing.places(shown, oldIdentifiers, oldAttributes.map(pageIdentifierOf), appBefore.map { shown.indexOf(it) },
             tabs, cyl_explicitIdentifiers(given, tabs.size), given.map(pageIdentifierOf))
-        cyl_appTabs = when {
-            !wasReordered -> tabs.toList()
-            replaced != null -> appBefore.map { if (it === shown[replaced]) tabs[replaced] else it }
-            reading == CYLTabPairing.Reading.REMOVAL -> appBefore.filter { it in tabs }
-            reading == CYLTabPairing.Reading.SAME_PAGES && !byApp -> appBefore
-            reading == CYLTabPairing.Reading.AS_SHOWN -> appBefore.map { tabs[shown.indexOf(it)] }
-            else -> tabs.toList()
-        }
+        cyl_appTabs = appTabsAfter(shown, appBefore, tabs, reading, replaced, byApp)
         val viewControllers = if (inPlace && cyl_tabOrderStorageKey.isNullOrEmpty()) tabs else cyl_orderedTabs(tabs, given)
         val tabBarItemsAttributes = if (viewControllers == tabs && !rearranged) attributes else cyl_aligned(given, tabs, viewControllers)
         // [EN] A bar that was never reordered keeps to positions, as in the previous release.
         // [CN] 未重排过的栏按位置对应，与上一个版本相同。
         val byIdentity = wasReordered || viewControllers != tabs
         if (byIdentity && shown.isNotEmpty()) cyl_reorders++
-        val places = IntArray(viewControllers.size) {
-            if (byIdentity) paired[tabs.indexOf(viewControllers[it])] else if (it < shown.size) it else -1
-        }
+        val places = placesAfter(shown.size, tabs, viewControllers, paired, byIdentity)
         val iconViewProviders = if (byIdentity) tabBar.tabBarButtonArray.map { it.cyl_iconViewProvider } else emptyList()
         // [EN] The first set has nothing to continue: what came with it in the app's order moves to the order shown.
         // [CN] 首次设置没有可延续的内容：随之按 App 顺序给出的数据移到显示顺序。
-        cyl_carry(if (shown.isEmpty()) IntArray(viewControllers.size) { tabs.indexOf(viewControllers[it]) } else places, tabBarItemsAttributes,
-            byIdentity || shown.isEmpty())
+        carryTabs(shown.isEmpty(), tabs, viewControllers, places, tabBarItemsAttributes, byIdentity)
         // [EN] The selected tab: its page, else the page that took its place in the order, else the tab that carries it on.
         // [CN] 选中的 Tab：其页面；否则接替其顺序位置的页面；否则延续它的 Tab。
         val selectedAt = shown.indexOf(selected)
-        val successor = if (selected == null || selected in viewControllers) selected else when {
-            replaced != null -> tabs.getOrNull(replaced).takeIf { selectedAt == replaced }
-            reading == CYLTabPairing.Reading.AS_SHOWN -> tabs.getOrNull(selectedAt)
-            reading == CYLTabPairing.Reading.APP_PAGES -> tabs.getOrNull(appBefore.indexOf(selected))
-            else -> null
-        }
-        val wanted = successor?.let { viewControllers.indexOf(it) }?.takeIf { it >= 0 } ?: if (selectedAt < 0) -1 else places.indexOf(selectedAt)
-        val removed = this.viewControllers.filter { it !in viewControllers && it.isAdded }
-        if (removed.isNotEmpty()) fragmentManager.beginTransaction().apply { removed.forEach { remove(it) } }.commitNowAllowingStateLoss()
+        val successor = successorOf(selected, viewControllers, tabs, appBefore, reading, replaced, selectedAt)
+        val wanted = wantedIndex(successor, viewControllers, places, selectedAt)
+        removeFragmentsNotIn(viewControllers)
         this.viewControllers = viewControllers
         this.tabBarItemsAttributes = tabBarItemsAttributes
-        // [EN] A tab stays disabled with its page, also with the page that replaces it; positions do not count. [CN] 禁用状态随页面保留（替换它的页面也一样），与位置无关。
-        val disabled = shown.filterIndexedTo(HashSet()) { index, _ -> tabBarItems.getOrNull(index)?.isEnabled == false }
-        if (replaced != null && shown.getOrNull(replaced) in disabled) tabs.getOrNull(replaced)?.let { disabled.add(it) }
-        tabBarItems = viewControllers.indices.map { index ->
-            makeItem(tabBarItemsAttributes.getOrNull(index) ?: emptyMap()).also { if (viewControllers[index] in disabled) it.isEnabled = false }
-        }
-        // [EN] In the app's order: tabs that share a page ID are given their pages in that order.
-        // [CN] 按 App 顺序：共用页面 ID 的 Tab 按此顺序取回页面。
-        pagesByPageIdentifier.clear()
-        for (page in cyl_appTabs) {
-            val entry = tabBarItemsAttributes.getOrNull(viewControllers.indexOf(page)) ?: emptyMap()
-            CYLTabBarPageRegistry.pageIdentifierOfTab(entry)?.let { pagesByPageIdentifier.getOrPut(it) { ArrayList() } += page }
-        }
+        tabBarItems = itemsAfter(shown, replaced, tabs, viewControllers)
+        collectPagesByPageIdentifier()
         // [EN] When the order moved the tabs, the selected one stays selected by identity (a new page in its place takes over).
         // [CN] 顺序移动了 Tab 时，按对象保持选中项（接替它的新页面继承选中）。
-        if (byIdentity && wanted >= 0) cyl_selectSilently(wanted) else if (selectedIndex >= viewControllers.size) selectedIndex = 0
-        if (byIdentity && viewControllers != shown && viewControllers.size == shown.size && viewControllers.toSet() == shown.toSet()) {
-            cyl_pagesHost?.cyl_pagesDidMove(selectedIndex)
-        } else {
-            cyl_pagesHost?.cyl_pagesDidChange()
-        }
+        selectAfter(byIdentity, wanted, viewControllers.size)
+        tellPagesHost(byIdentity, shown)
         commitPages()
         cyl_reloadTabButtons(if (byIdentity) places else null, iconViewProviders)
         // [EN] New buttons get the skin's badge look again (a carried-over badge keeps it). [CN] 新按钮重新获得皮肤的角标外观（转移过来的角标保持该外观）。
@@ -1221,6 +1174,103 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [CN] 每次重新设置 Tab（包括换肤与重新加载）都让只执行一次的布局 block 再执行一次，与 iOS 相同（`cylRearmViewDidLayoutSubviewsBlockInvokeOnce`）。
         cylLifecycleCallbacks.rearmLifecycleCallback(LAYOUT_BLOCK_KEY)
         cylLifecycleCallbacks.invokeLifecycleCallbacks(LifecycleEvent.viewDidLayoutSubviews, LifecycleTiming.end)
+    }
+
+    // [EN] Only a list of the app on a reordered bar needs reading: a call of the library names its tab (`replaced`, or the same pages).
+    // [CN] 仅当栏已重排且列表来自 App 时需要解读：库自身的调用指明了它的 Tab（`replaced`，或相同的页面）。
+    private fun readingOf(shown: List<Fragment>, appBefore: List<Fragment>, tabs: List<Fragment>, oldIdentifiers: List<String?>,
+                          given: List<Map<String, Any?>>, replaced: Int?): CYLTabPairing.Reading? =
+        if (shown == appBefore || replaced != null) null else CYLTabPairing.reading(shown, appBefore, tabs,
+            oldIdentifiers.all { it != null } && oldIdentifiers == cyl_explicitIdentifiers(given, tabs.size), !cyl_tabOrderStorageKey.isNullOrEmpty())
+
+    // [EN] The entry of every tab in `tabs`' order, and whether it differs from the app's list. `reading` is null when the caller paired them already.
+    // [CN] 按 `tabs` 顺序排列的各 Tab 条目，以及它是否与 App 的列表不同。调用方已配对时 `reading` 为 null。
+    private fun givenEntries(shown: List<Fragment>, oldIdentifiers: List<String?>, appBefore: List<Fragment>, tabs: List<Fragment>,
+                             attributes: List<Map<String, Any?>>, reading: CYLTabPairing.Reading?, byApp: Boolean): Pair<List<Map<String, Any?>>, Boolean> {
+        val given = List(tabs.size) { attributes.getOrNull(it) ?: emptyMap() }
+        if (byApp && (reading == CYLTabPairing.Reading.SAME_PAGES || reading == CYLTabPairing.Reading.REMOVAL)) {
+            // [EN] Each page takes the entry that names it, from the whole list: after a removal that list may still hold the tab that went.
+            // [CN] 每个页面从整个列表中取指向它的条目：移除之后该列表可能仍含有已离开的 Tab。
+            val identifiers = cyl_explicitIdentifiers(attributes, attributes.size)
+            val own = tabs.map { oldIdentifiers.getOrNull(shown.indexOf(it)) }
+            if (own.all { identifier -> identifier != null && identifiers.count { it == identifier } == 1 } && own.toSet().size == own.size) {
+                return own.map { attributes[identifiers.indexOf(it)] } to true
+            }
+        } else if (reading == CYLTabPairing.Reading.APP_PAGES) {
+            return appBefore.map { given[shown.indexOf(it)] } to true
+        }
+        return given to false
+    }
+
+    private fun appTabsAfter(shown: List<Fragment>, appBefore: List<Fragment>, tabs: List<Fragment>, reading: CYLTabPairing.Reading?,
+                             replaced: Int?, byApp: Boolean): List<Fragment> = when {
+        shown == appBefore -> tabs.toList()
+        replaced != null -> appBefore.map { if (it === shown[replaced]) tabs[replaced] else it }
+        reading == CYLTabPairing.Reading.REMOVAL -> appBefore.filter { it in tabs }
+        reading == CYLTabPairing.Reading.SAME_PAGES && !byApp -> appBefore
+        reading == CYLTabPairing.Reading.AS_SHOWN -> appBefore.map { tabs[shown.indexOf(it)] }
+        else -> tabs.toList()
+    }
+
+    // [EN] For every place shown, the old place of its tab, or -1. [CN] 每个显示位置上 Tab 的旧位置，没有则为 -1。
+    private fun placesAfter(oldCount: Int, tabs: List<Fragment>, viewControllers: List<Fragment>, paired: IntArray, byIdentity: Boolean) =
+        IntArray(viewControllers.size) {
+            if (byIdentity) paired[tabs.indexOf(viewControllers[it])] else if (it < oldCount) it else -1
+        }
+
+    // [EN] The first set has nothing to continue: what came with it in the app's order moves to the order shown.
+    // [CN] 首次设置没有可延续的内容：随之按 App 顺序给出的数据移到显示顺序。
+    private fun carryTabs(first: Boolean, tabs: List<Fragment>, viewControllers: List<Fragment>, places: IntArray,
+                          attributes: List<Map<String, Any?>>, byIdentity: Boolean) {
+        cyl_carry(if (first) IntArray(viewControllers.size) { tabs.indexOf(viewControllers[it]) } else places, attributes, byIdentity || first)
+    }
+
+    private fun successorOf(selected: Fragment?, viewControllers: List<Fragment>, tabs: List<Fragment>, appBefore: List<Fragment>,
+                            reading: CYLTabPairing.Reading?, replaced: Int?, selectedAt: Int): Fragment? = when {
+        selected == null || selected in viewControllers -> selected
+        replaced != null -> tabs.getOrNull(replaced).takeIf { selectedAt == replaced }
+        reading == CYLTabPairing.Reading.AS_SHOWN -> tabs.getOrNull(selectedAt)
+        reading == CYLTabPairing.Reading.APP_PAGES -> tabs.getOrNull(appBefore.indexOf(selected))
+        else -> null
+    }
+
+    private fun wantedIndex(successor: Fragment?, viewControllers: List<Fragment>, places: IntArray, selectedAt: Int): Int =
+        successor?.let { viewControllers.indexOf(it) }?.takeIf { it >= 0 } ?: if (selectedAt < 0) -1 else places.indexOf(selectedAt)
+
+    private fun removeFragmentsNotIn(kept: List<Fragment>) {
+        val removed = viewControllers.filter { it !in kept && it.isAdded }
+        if (removed.isNotEmpty()) fragmentManager.beginTransaction().apply { removed.forEach { remove(it) } }.commitNowAllowingStateLoss()
+    }
+
+    // [EN] A tab stays disabled with its page, also with the page that replaces it; positions do not count. [CN] 禁用状态随页面保留（替换它的页面也一样），与位置无关。
+    private fun itemsAfter(shown: List<Fragment>, replaced: Int?, tabs: List<Fragment>, pages: List<Fragment>): List<CYLTabBarItem> {
+        val disabled = shown.filterIndexedTo(HashSet()) { index, _ -> tabBarItems.getOrNull(index)?.isEnabled == false }
+        if (replaced != null && shown.getOrNull(replaced) in disabled) tabs.getOrNull(replaced)?.let { disabled.add(it) }
+        return pages.indices.map { index ->
+            makeItem(tabBarItemsAttributes.getOrNull(index) ?: emptyMap()).also { if (pages[index] in disabled) it.isEnabled = false }
+        }
+    }
+
+    // [EN] In the app's order: tabs that share a page ID are given their pages in that order.
+    // [CN] 按 App 顺序：共用页面 ID 的 Tab 按此顺序取回页面。
+    private fun collectPagesByPageIdentifier() {
+        pagesByPageIdentifier.clear()
+        for (page in cyl_appTabs) {
+            val entry = tabBarItemsAttributes.getOrNull(viewControllers.indexOf(page)) ?: emptyMap()
+            CYLTabBarPageRegistry.pageIdentifierOfTab(entry)?.let { pagesByPageIdentifier.getOrPut(it) { ArrayList() } += page }
+        }
+    }
+
+    private fun selectAfter(byIdentity: Boolean, wanted: Int, count: Int) {
+        if (byIdentity && wanted >= 0) cyl_selectSilently(wanted) else if (selectedIndex >= count) selectedIndex = 0
+    }
+
+    private fun tellPagesHost(byIdentity: Boolean, shown: List<Fragment>) {
+        if (byIdentity && viewControllers != shown && viewControllers.size == shown.size && viewControllers.toSet() == shown.toSet()) {
+            cyl_pagesHost?.cyl_pagesDidMove(selectedIndex)
+        } else {
+            cyl_pagesHost?.cyl_pagesDidChange()
+        }
     }
 
     private fun makeItem(attributes: Map<String, Any?>): CYLTabBarItem {
@@ -1602,6 +1652,15 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_moreSheetInstance?.discard(restoreFocus = false)
     }
 
+    // [EN] The sheet ended: the page of the chosen row, else of `position` among the folded tabs. [CN] 面板结束：所选行的页面，否则为折叠 Tab 中第 `position` 个。
+    private fun moreSheetDidFinish(order: List<String>?, chosen: Fragment?, position: Int?, folded: List<Fragment>, focusedBefore: View?) {
+        val page = chosen ?: position?.let { folded.getOrNull(it) }
+        // [EN] The new order first, also when no row was chosen. [CN] 先应用新顺序，未选行时也一样。
+        if (order != null) cyl_applyTabOrder(order)
+        cyl_focusMoreButton(focusedBefore)
+        if (page != null && (page !== selectedViewController || cyl_isMoreSelected || tabBar.plusButtonActive)) cyl_selectFoldedTab(page)
+    }
+
     /**
      * [EN] The sheet of a tap on the library "More". It selects and reports nothing. Nothing opens while the card or the sheet is
      *      up (the lift after a long press on "More" arrives with the card shown).
@@ -1641,17 +1700,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val sheet = cyl_moreSheet
         sheet.onClosed = { cyl_overlayDidChange() }
         val opened = sheet.show(content, rtl, CYLUserInterface.isDark(activity), { before, order -> cyl_didMoveTabs(before, order, content.current) }, onFinish = { order, chosen, position ->
-            val page = when {
-                chosen != null -> tabs.getOrNull(identifiers.indexOf(chosen))
-                position != null -> folded.getOrNull(position)
-                else -> null
-            }
-            // [EN] The new order first, also when no row was chosen. [CN] 先应用新顺序，未选行时也一样。
-            if (order != null) {
-                cyl_applyTabOrder(order)
-            }
-            cyl_focusMoreButton(focusedBefore)
-            if (page != null && (page !== selectedViewController || cyl_isMoreSelected || tabBar.plusButtonActive)) cyl_selectFoldedTab(page)
+            moreSheetDidFinish(order, chosen?.let { tabs.getOrNull(identifiers.indexOf(it)) }, position.takeIf { chosen == null }, folded, focusedBefore)
         })
         cyl_overlayDidChange()
         return opened
@@ -1663,7 +1712,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     private fun cyl_overlayDidChange() {
         val up = cyl_tabCard?.isShowing == true || cyl_moreSheetInstance?.isShowing == true
-        if (up) (pagesContainer as? CYLTabBarPagesContainer)?.cyl_cancelSwipe()
+        if (up) (pagesContainer as? CYLTabBarPagesContainer)?.cylCancelSwipe()
         (cyl_pagesHost as? CYLViewPager2Host)?.cyl_setOverlayShowing(up)
     }
 
@@ -2331,10 +2380,31 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     // MARK: - CYLSelectedIndexIgnoringPlusButton (#515)
 
+    /**
+     * [EN] [viewControllers] (Android's list never holds the plus button's page), in the order shown: after the user reorders the tabs
+     *      this is that order, not the order of the app's list (docs/More-Sheet.md, E13).
+     * [CN] 即 [viewControllers]（Android 的列表从不含 PlusButton 的页面），按显示顺序排列：用户重排 Tab 之后即该顺序，而不是 App 列表的顺序
+     *      （docs/More-Sheet.md，E13）。
+     */
     val cyl_viewControllersIgnoringPlusButton: List<Fragment> get() = viewControllers
+
+    /**
+     * [EN] [selectedIndex], a place in [cyl_viewControllersIgnoringPlusButton] as shown: after a reorder it is the selected tab's new place,
+     *      not its place in the app's list, and setting it selects the tab shown there. To keep a selection across launches or reorders save
+     *      `cyl_selectedTabBarItemIdentifier` and restore it with `cyl_indexOfTabBarItemIdentifier`. The selected plus button keeps the
+     *      previous tab here.
+     * [CN] 即 [selectedIndex]，是显示顺序的 [cyl_viewControllersIgnoringPlusButton] 中的位置：重排之后为选中 Tab 的新位置，而不是它在 App 列表中的位置，
+     *      设置它会选中显示在该位置的 Tab。要跨启动或重排保存选中项，请保存 `cyl_selectedTabBarItemIdentifier`，并用 `cyl_indexOfTabBarItemIdentifier`
+     *      恢复。选中 PlusButton 时这里保持之前的 Tab。
+     */
     var cyl_selectedIndexIgnoringPlusButton: Int
         get() = selectedIndex
         set(value) { selectedIndex = value }
+
+    /**
+     * [EN] `index` unchanged: Android's indexes never count the plus button. It does not translate between the app's order and the order shown.
+     * [CN] 原样返回 `index`：Android 的下标从不计入 PlusButton。它不在 App 顺序与显示顺序之间转换。
+     */
     fun cyl_selectedIndexForIndexIgnoringPlusButton(index: Int): Int = index
 
     // MARK: - CYLTabBarItemStyle (#773)

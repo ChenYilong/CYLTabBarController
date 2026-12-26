@@ -18,6 +18,9 @@ on:
       - "scripts/remote-config.py"
       - "scripts/check-core-without-firebase.py"
       - "scripts/check-remote-config-template.sh"
+      - "scripts/check-ci-runs-doc-checks.py"
+      - "scripts/check-wrapper-names.py"
+      - ".github/workflows/*.yml"
       - "*.podspec"
       - "Package.swift"
       - ".github/workflows/docs-navigation.yml"
@@ -42,6 +45,9 @@ on:
       - "scripts/remote-config.py"
       - "scripts/check-core-without-firebase.py"
       - "scripts/check-remote-config-template.sh"
+      - "scripts/check-ci-runs-doc-checks.py"
+      - "scripts/check-wrapper-names.py"
+      - ".github/workflows/*.yml"
       - "*.podspec"
       - "Package.swift"
       - ".github/workflows/docs-navigation.yml"
@@ -82,6 +88,15 @@ jobs:
         run: python3 scripts/check-core-without-firebase.py
       - name: Check the copies of the Remote Config demo template
         run: bash scripts/check-remote-config-template.sh
+      # [EN] The shared case files of the plus button, the card and the More sheet against their documents (Node is on the runner). [CN] 加号按钮、卡片与「更多」面板的共享用例文件与其文档一致（运行器自带 Node）。
+      - name: Check the shared case files
+        run: |
+          node docs/PlusButton-Symmetry-Cases.check.js
+          node docs/More-Sheet-Cases.check.js
+          python3 scripts/check-ci-runs-doc-checks.py
+      # [EN] The configuration keys and feature names of React Native, Flutter and the Mini Program. [CN] React Native、Flutter 与小程序的配置键与功能名称。
+      - name: Check the wrapper names
+        run: python3 scripts/check-wrapper-names.py
       # [EN] A Swift protocol holds requirements only, no bodies (docs/instructions/code.md): catches Swift written without a compiler. [CN] Swift 协议只含要求、不含函数体：发现未经编译器编写的 Swift 错误。
       - name: Check the Swift protocol bodies
         run: python3 scripts/check-swift-protocol-bodies.py CYLTabBarController

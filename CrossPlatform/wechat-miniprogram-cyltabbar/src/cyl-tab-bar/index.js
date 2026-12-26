@@ -513,6 +513,34 @@ function cylPlusHitStyle(plus) {
   return `width: ${plus.touchableAreaScale * 100}%; height: ${plus.touchableAreaScale * 100}%; left: ${(1 - plus.touchableAreaScale) * 50}%; top: ${(1 - plus.touchableAreaScale) * 50}%;${shown}`;
 }
 
+/**
+ * [EN] A tap for `doubletap`. A row chosen from the sheet or the card is no tap of the bar: it counts for none and ends one begun.
+ * [CN] 记录用于 `doubletap` 的点击。从面板或卡片中选择的行不是 TabBar 的点击：不计入双击，并结束已开始的双击。
+ */
+function cylNoteTap(bar, key, isRow) {
+  if (isRow) {
+    bar.cylLastTap = null;
+  } else {
+    bar.cylRecordTap(key);
+  }
+}
+
+/**
+ * [EN] Select and play at once on the tapped bar; the page's own bar continues the playback (cylPlayback).
+ * [CN] 在被点击的 TabBar 上立即选中并播放；页面自己的 TabBar 继续该播放（cylPlayback）。
+ */
+function cylSelectTapped(tapped, context, key) {
+  cylLastSelection.context = context;
+  cylLastSelection.key = key;
+  cylLastSelection.time = Date.now();
+  tapped.cylSelect(key, true);
+  cylLiveBars.forEach((bar) => {
+    if (bar !== tapped) {
+      bar.cylFollowSelection(context, key);
+    }
+  });
+}
+
 Component({
   options: {
     addGlobalClass: false,
@@ -1391,7 +1419,7 @@ Component({
         - CYL_PLUS_TITLE_HEIGHT - shownImageHeight;
       const top = plus.alignsTitle && titleHeight ? alignedTop : centerY - imageHeight / 2;
       const color = selected ? plus.selectedTitleColor : plus.titleColor;
-      const widthStyle = plus.width ? ` width: ${plus.width}px;` : '';
+      const widthStyle = plus.width ? ` width: ${plus.width}px;` : ` max-width: max(100%, ${imageWidth}px);`;
       const title = cylPlusTitle(plus, selected);
       const badge = this.cylPlusBadge(plus.identifier || 'cyl-plus-button');
       return {
@@ -1403,7 +1431,7 @@ Component({
         image,
         backgroundImage: plus.backgroundImage,
         // [EN] Without CYLPlusButtonSize the button is as wide as its content, at most the slot (or its image), so a long title ends in an ellipsis. [CN] 没有 CYLPlusButtonSize 时按钮与内容同宽，最宽为槽位（或其图片），因此长标题以省略号结束。
-        buttonStyle: `top: ${top}px; height: ${height}px;${widthStyle || ` max-width: max(100%, ${imageWidth}px);`}`,
+        buttonStyle: `top: ${top}px; height: ${height}px;${widthStyle}`,
         hitStyle: cylPlusHitStyle(plus),
         imageStyle: `width: ${imageWidth}px; height: ${imageHeight}px;`,
         titleStyle: `${cylDeclaration('color', color)}${(selected ? plus.selectedTitleFontStyle : plus.titleFontStyle) || ''}`,
@@ -1707,45 +1735,30 @@ Component({
       }
       const key = event.currentTarget.dataset.key;
       // [EN] A real tap arrived: the touch needs no recovery, and the tap that follows a recovery already done is a no-op. A row of the card is no touch of the bar. [CN] 真实的 tap 到了：这次触摸无需补回；补回已完成之后才到的 tap 不再生效。卡片的行不是 TabBar 的触摸。
-      if (event.type === 'tap' && !event.recovered && !event.synthetic) {
-        if (this.cylTapRecovery.tap(key)) {
-          return;
-        }
+      if (event.type === 'tap' && !event.recovered && !event.synthetic && this.cylTapRecovery.tap(key)) {
+        return;
       }
       if (this.cylHandlePopupTap(key, event)) {
         return;
       }
       if (event.type === 'tap' && this.cylModel) {
-        this.cylRecordTap(key);
+        cylNoteTap(this, key, event.synthetic);
       }
       const model = this.cylModel;
-      const plus = model.plusButton;
-      const isPlusButton = Boolean(plus) && key === plus.key;
-      const item = isPlusButton ? plus : model.items.find((candidate) => candidate.key === key);
-      if (!item) {
+      const detail = this.cylDetail(key);
+      if (!detail) {
         return;
       }
-      // [EN] The position as if nothing folded, the plus button counted: a folded tab has an index too. [CN] 按未折叠时的位置（PlusButton 计入）：折叠的 Tab 也有 index。
-      const index = cylTabOrder(model).indexOf(key);
-      const detail = {
-        index,
-        identifier: item.identifier,
-        // [EN] The localized title, e.g. for the login alert ("Log in to view “Me”"). [CN] 本地化后的标题，例如用于登录提示。
-        title: item.title,
-        pageIdentifier: item.pageIdentifier,
-        pageParameters: cylCopyParameters(item.pageParameters),
-        context: model.context,
-        isPlusButton,
-      };
+      const isPlusButton = detail.isPlusButton;
       // [EN] A tap that selects nothing still changes the page's state: a card being asked for is not opened afterwards (a selection bumps the token itself). [CN] 不选中任何项的点击同样改变页面状态：正在请求的卡片之后不再打开（选中会自己使令牌递增）。
-      if (model.loginRequiredIdentifiers.includes(item.identifier) && !this.data.loggedIn) {
+      if (model.loginRequiredIdentifiers.includes(detail.identifier) && !this.data.loggedIn) {
         this.cylCancelCardRequest();
         this.triggerEvent('loginrequired', detail);
         return;
       }
       this.cylPlayTapAnimation(key);
       this.cylPlayTabButtonTapFeedback();
-      if (isPlusButton && !plus.hasPage) {
+      if (isPlusButton && !model.plusButton.hasPage) {
         this.cylCancelCardRequest();
         this.triggerEvent('plustap', detail);
         return;
@@ -1756,17 +1769,7 @@ Component({
         this.triggerEvent('reselect', detail);
         return;
       }
-      // [EN] Select and play at once on the tapped bar; the page's own bar continues the playback (cylPlayback).
-      // [CN] 在被点击的 TabBar 上立即选中并播放；页面自己的 TabBar 继续该播放（cylPlayback）。
-      cylLastSelection.context = model.context || '';
-      cylLastSelection.key = key;
-      cylLastSelection.time = Date.now();
-      this.cylSelect(key, true);
-      cylLiveBars.forEach((bar) => {
-        if (bar !== this) {
-          bar.cylFollowSelection(model.context || '', key);
-        }
-      });
+      cylSelectTapped(this, model.context || '', key);
       this.triggerEvent('select', detail);
     },
 

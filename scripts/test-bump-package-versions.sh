@@ -62,6 +62,16 @@ if [ "$(cat "$log")" = "$(printf '## 0.3.0
 * own
 ')" ]; then ok; else bad "Flutter pubspec not at <old>: CHANGELOG untouched"; fi
 
+# [EN] A `## Unreleased` section becomes the entry of the release, with its notes and without a placeholder. [CN] `## Unreleased` 一节成为该版本的条目。
+printf 'name: f\nversion: 1.106.0\n' > "$tmp/CrossPlatform/flutter_cyltabbar/pubspec.yaml"
+printf '## Unreleased\n\n* New: a key.\n\n## 1.106.0\n\n* old\n' > "$log"
+sh scripts/bump-package-versions.sh 1.106.0 1.107.0 "$tmp" > /dev/null 2>&1
+if [ "$(cat "$log")" = "$(printf '## 1.107.0\n\n* New: a key.\n\n## 1.106.0\n\n* old\n')" ]; then ok; else bad "Unreleased becomes the release entry"; fi
+# An empty one gets the placeholder, so check-tag still stops.
+printf '## Unreleased\n\n## 1.107.0\n\n* old\n' > "$log"
+sh scripts/bump-package-versions.sh 1.107.0 1.108.0 "$tmp" > /dev/null 2>&1
+if [ "$(grep -c '^## Unreleased' "$log")" = 0 ] && [ "$(head -n 1 "$log")" = "## 1.108.0" ] && grep -q '^\* Released with CYLTabBarController 1.108.0. (placeholder' "$log"; then ok; else bad "empty Unreleased: placeholder entry"; fi
+
 # --- scripts/check-flutter-changelog.sh: the placeholder stops a real release, a dry run and a written note pass.
 mkdir -p "$tmp/g/CrossPlatform/flutter_cyltabbar"
 glog="$tmp/g/CrossPlatform/flutter_cyltabbar/CHANGELOG.md"

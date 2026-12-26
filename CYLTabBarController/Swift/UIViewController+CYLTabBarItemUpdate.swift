@@ -540,7 +540,7 @@ extension UIViewController {
     private func cylTitle(of tabViewController: UIViewController, in tabBarController: CYLTabBarController) -> String? {
         if tabBarController.tabBarStyleType == .flatDesign,
            let item = CYLFlatDesignLookup.tabBarItem(of: tabViewController) {
-            return item.value(forKey: "title") as? String
+            return item.cylValue(forKey: "title") as? String
         }
         return tabViewController.tabBarItem.title
     }

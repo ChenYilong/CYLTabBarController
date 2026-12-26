@@ -381,18 +381,18 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
                 val dx = event.x - downX
                 // [EN] The lift after a long press the library took over is neither a swipe nor a tap, however far the finger went; after a hold it did not take over, a
                 //      slide still swipes and a lift in place does nothing, as before. [CN] 库接管的长按之后，抬起既不是滑动也不是点击，无论手指移动多远；库没有接管的按住之后，滑动仍是滑动，原地抬起什么也不做，与之前相同。
-                if (longPressTookOver) {
-                    // nothing
-                } else if (abs(dx) > 48 * resources.displayMetrics.density) {
-                    onSwipe?.invoke(dx < 0)
-                } else if (!longPressed) {
-                    val now = event.eventTime
-                    if (now - lastTapTime <= doubleTapInterval * 1000) {
-                        lastTapTime = 0
-                        onDoubleTap?.invoke()
-                    } else {
-                        lastTapTime = now
-                        performClick()
+                when {
+                    longPressTookOver -> Unit // nothing
+                    abs(dx) > 48 * resources.displayMetrics.density -> onSwipe?.invoke(dx < 0)
+                    !longPressed -> {
+                        val now = event.eventTime
+                        if (now - lastTapTime <= doubleTapInterval * 1000) {
+                            lastTapTime = 0
+                            onDoubleTap?.invoke()
+                        } else {
+                            lastTapTime = now
+                            performClick()
+                        }
                     }
                 }
             }

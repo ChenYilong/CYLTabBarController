@@ -181,6 +181,13 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
   another order by the app changes only that default while a saved order exists.
 - While the bar is reordered, `viewControllers` and `tabBarItemsAttributes` follow the displayed order. Setting those
   tabs again keeps each tab with its own attributes.
+- On Android the index members then report places of the displayed order: `selectedIndex`,
+  `cyl_selectedIndexIgnoringPlusButton` and `cyl_viewControllersIgnoringPlusButton`, and
+  `cyl_selectedIndexForIndexIgnoringPlusButton` returns its argument. Save `cyl_selectedTabBarItemIdentifier` to keep a
+  selection, and restore it with `cyl_indexOfTabBarItemIdentifier`.
+  Android 上下标成员此时报告显示顺序中的位置：`selectedIndex`、`cyl_selectedIndexIgnoringPlusButton` 与
+  `cyl_viewControllersIgnoringPlusButton`，`cyl_selectedIndexForIndexIgnoringPlusButton` 原样返回参数。要保存选中项请保存
+  `cyl_selectedTabBarItemIdentifier`，并用 `cyl_indexOfTabBarItemIdentifier` 恢复。
 - Give the controller its own `tabOrderStorageKey` before its first appearance.
 - On Android, a bar already on screen that shares the key with the bar just reordered keeps its old order until its own
   sheet opens; the sheet reads the saved order first.
@@ -211,8 +218,8 @@ The sheet closes first. Then the tab is selected by the path of a folded tab: lo
 chosen, in all three places: the More sheet, the card of "More" (long press) and the full page "More" list. In the sheet
 it can still be moved, by hand and by the steps. A screen reader reads the row as not enabled. The selection of a folded
 tab refuses a disabled tab first, before login, custom action and `shouldSelect`, so none of them runs and nothing is
-reported. The app can still select the tab in code (`selectedIndex`). Status: Android and HarmonyOS done (HarmonyOS run on the API 21 emulator only);
-iOS to follow; the Mini Program has no disabled tabs.
+reported. The app can still select the tab in code (`selectedIndex`). Status: Android, HarmonyOS and iOS done (HarmonyOS run
+on the API 21 emulator only; iOS by unit tests on an iOS 26.4 simulator, not by hand); the Mini Program has no disabled tabs.
 On Android a tab disabled while the sheet or the card is open is refused at once and looks disabled when it next opens.
 On Android a swipe on a tab and the built-in page swipe (`cyl_swipesBetweenPages`) pass over a disabled tab to the next
 one; a `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page, as from every page a tap
@@ -221,7 +228,7 @@ cannot select. A skin change or an item update keeps a tab disabled.
 **禁用的 Tab（所有平台的规则）。** 禁用 Tab（`isEnabled` 为 false）的行在三处都变暗且不可选择：「更多」面板、「更多」的卡片
 （长按）与整页的「更多」列表。在面板中它仍可移动（拖动与移动步骤均可）。读屏将该行读作不可用。选择折叠的 Tab 时最先拒绝禁用的
 Tab，早于登录检查、自定义操作与 `shouldSelect`，因此三者都不执行，也不上报任何事件。App 仍可用代码选中它
-（`selectedIndex`）。状态：Android 与 HarmonyOS 已完成（HarmonyOS 仅在 API 21 模拟器上运行）；iOS 待实现；小程序没有禁用的 Tab。在 Android 上，面板或卡片打开期间被禁用的 Tab 立即被
+（`selectedIndex`）。状态：Android、HarmonyOS 与 iOS 已完成（HarmonyOS 仅在 API 21 模拟器上运行；iOS 为 iOS 26.4 模拟器上的单元测试，未手动验证）；小程序没有禁用的 Tab。在 Android 上，面板或卡片打开期间被禁用的 Tab 立即被
 拒绝，下次打开时显示为禁用。在 Android 上，Tab 上的滑动与内置翻页滑动（`cyl_swipesBetweenPages`）越过禁用的 Tab 到下一个；
 用 `cyl_setupWithViewPager2` 绑定的 `ViewPager2` 从禁用 Tab 的页面弹回，与其他不能点击选中的页面相同。换肤或更新单个 item 后
 禁用状态保持。
@@ -288,7 +295,8 @@ count is 1.
 
 ## HarmonyOS sheet
 
-Built and run on the API 21 emulator (HarmonyOS 6, Mate 70 Pro): all 37 `PlusSymmetry` device cases pass; where the glass veil's hole lies
+Built and run on the API 21 emulator (HarmonyOS 6, Mate 70 Pro): an earlier state of this branch had 37 `PlusSymmetry` device cases, and all of them passed; the file has
+40 now, and no result for all 40 is recorded here (unverified); where the glass veil's hole lies
 is checked by a Node test and screenshots, not by a device case. Not run: API 12 to 20, a phone, a screen reader, an app with
 `Navigation`, a Latin title in a right-to-left row. Where it differs, and what is unverified:
 
@@ -371,13 +379,13 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E11 | iOS reorder | The divider shifts during a drag | accepted by the owner, S3 |
-| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)`（应保存标识而不是下标，并按标识恢复） | pending |
-| E14 | A tab hidden while the user reorders | It loses its saved place | pending, S15 |
-| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
-| E16 | Another controller presented | No sheet | unverified |
-| E18 | React Native and Flutter | Plain list only in the first version | pending |
+| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)`（应保存标识而不是下标，并按标识恢复） | accepted by the owner, 25 Dec 2026 |
+| E14 | A tab hidden while the user reorders | It loses its saved place | accepted by the owner, 25 Dec 2026, S15 |
+| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
+| E16 | Another controller presented | No sheet | accepted by the owner, 25 Dec 2026; unverified |
+| E18 | React Native and Flutter | Plain list only in the first version | accepted by the owner, 25 Dec 2026 |
 | E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; a phone is not checked, so this stays open |
-| E20 | Android | No new dependency, so the drag is hand-written | pending, S16 |
+| E20 | Android | No new dependency, so the drag is hand-written | accepted by the owner, 25 Dec 2026, S16 |
 | E21 | An app that sets the displayed order back | The user's order becomes the app's own | documented |
 
 ## Open questions for the owner
