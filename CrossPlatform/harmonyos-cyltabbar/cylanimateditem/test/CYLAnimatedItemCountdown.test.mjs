@@ -131,8 +131,34 @@ test('an expired, finished, reset or future cache is not taken up', () => {
   assert.equal(make(c, store, 'k').countdown.state, CYLCountdownIdle, 'the clock was set back');
 });
 
+test('start with 0, a negative value or NaN resets a running countdown and does not start one', () => {
+  for (const seconds of [0, -1, NaN]) {
+    const store = storage();
+    const { countdown, events } = make(clock(1000), store, 'k');
+    countdown.start(60);
+    events.length = 0;
+    countdown.start(seconds);
+    assert.equal(countdown.state, CYLCountdownIdle, `start(${seconds}) resets`);
+    assert.equal(store.values.size, 0, `start(${seconds}) drops the cache`);
+    assert.deepEqual(events, [], `start(${seconds}) runs no callback`);
+  }
+});
+
 test('one width for every title', () => {
   const width = cylCountdownTitleWidth('Get code', '%d s left', 'Resend', 60, 16);
   assert.ok(width >= Math.ceil(cylCountdownTitleWidth('', '%d s left', '', 9, 16)));
   assert.ok(cylCountdownTitleWidth('获取验证码', '还剩%d秒', '重新获取', 60, 16) >= 16 * 5);
+});
+
+const cylViewSource = (await import('node:fs')).readFileSync(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+
+test('startCountdown without a value uses countdownDuration; 0 or less resets; a plain item becomes a countdown button (iOS)', () => {
+  assert.match(cylViewSource, /startCountdown\(seconds\?: number\): void \{\s*this\.cylStartCountdown\(seconds\);/);
+  assert.match(cylViewSource, /const duration: number = seconds === undefined \? this\.countdownDuration : seconds;/);
+  assert.match(cylViewSource, /if \(duration > 0 && this\.itemStyle !== CYLAnimatedItemStyle\.Countdown\) \{\s*this\.itemStyle = CYLAnimatedItemStyle\.Countdown;\s*\}\s*this\.cylCountdown\?\.start\(duration\);/);
+});
+
+test('leaving the countdown style ends a countdown, as iOS', () => {
+  assert.match(cylViewSource, /@Prop @Watch\('cylItemStyleDidChange'\) itemStyle: CYLAnimatedItemStyle/);
+  assert.match(cylViewSource, /cylItemStyleDidChange\(\): void \{\s*if \(this\.itemStyle === CYLAnimatedItemStyle\.Countdown\) \{\s*this\.cylCountdownKeyDidChange\(\);\s*\} else if \(this\.cylCountdown && this\.cylCountdown\.state !== CYLCountdownIdle\) \{\s*this\.cylCountdown\.reset\(\);/);
 });

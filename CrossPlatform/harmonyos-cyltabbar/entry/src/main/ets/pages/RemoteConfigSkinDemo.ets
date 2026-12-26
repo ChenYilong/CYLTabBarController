@@ -370,20 +370,20 @@ struct RemoteConfigSkinDemo {
       Column()
         .width('100%')
         .height('100%')
-        .linearGradient({ angle: 135, colors: cylPlateColors(this.skin.bar, this.skin.tint).map((color: string, i: number): [ResourceColor, number] => [color, i / 2]) })
+        .linearGradient({ angle: 135, colors: cylPlateColors(this.skin.bar, this.skin.tint, this.colorMode === 'dark').map((color: string, i: number): [ResourceColor, number] => [color, i / 2]) })
       Scroll() {
         Column({ space: 6 }) {
           Text(`${CYL_TAB_TITLES[index] ?? identifier} · skin ${this.skin.name}`)
             .fontSize(24)
             .fontWeight(FontWeight.Bold)
-            .fontColor(cylTextOn(cylPlateColors(this.skin.bar, this.skin.tint)))
+            .fontColor(cylTextOn(cylPlateColors(this.skin.bar, this.skin.tint, this.colorMode === 'dark')))
           Text(`${this.statusLine}\n${this.badgesText}`)
             .fontSize(12)
-            .fontColor(cylTextOn(cylPlateColors(this.skin.bar, this.skin.tint)))
+            .fontColor(cylTextOn(cylPlateColors(this.skin.bar, this.skin.tint, this.colorMode === 'dark')))
             .id(`cyl-remote-config-status-${identifier}`)
           Text(this.serverText)
             .fontSize(12)
-            .fontColor(cylTextOn(cylPlateColors(this.skin.bar, this.skin.tint)))
+            .fontColor(cylTextOn(cylPlateColors(this.skin.bar, this.skin.tint, this.colorMode === 'dark')))
           // [EN] `revision` in the key rebuilds the sections when a switch or the server changed. [CN] key 中的 `revision` 使开关或服务器变化后重建分组。
           ForEach([this.revision], (revision: number) => {
             CYLTagListView({ tagList: this.tagLists.listFor(identifier, this.sections()) })

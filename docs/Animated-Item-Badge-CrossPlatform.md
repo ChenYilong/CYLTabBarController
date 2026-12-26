@@ -281,7 +281,7 @@
 | Platform | Icon views confirmed | State |
 |:---|:---|:---|
 | Android | `CYLAnimatedItemView`: `iconView` and `animationView` share the icon slot; `accessoryView` is separate. Tab button: also `cyl_customIconView` and `cyl_tabBarItemAnimationView`. Plus button: `imageView` (from the source) | The anchor is the icon slot, above a top trailing accessory: tested, passed without a code change. A tab anchors on the `iconView` box also when an animation of another size shows (not changed) |
-| HarmonyOS | one icon `Stack`: symbol or image, and the animation; the accessory is separate, in the same `Stack` when top trailing (from the source) | The badge is on the icon slot. A top trailing accessory is drawn **above** the badge, unlike iOS and Android (not changed; the overlap is an owner question). Not run |
+| HarmonyOS | one icon `Stack`: symbol or image, and the animation; the accessory is separate, in a container around that `Stack` when top trailing (from the source) | The badge is on the icon slot, above a top trailing accessory as on iOS and Android, since 2026-12-24 (from the source). Not run |
 | Mini Program | one icon view: still image layers, GIF image or canvas, engine view; the accessory is separate (from the markup) | The anchor is in the icon slot, never on the accessory: model test. Layout not run |
 | React Native and Flutter (through the native cores) | the native views | Not run separately |
 

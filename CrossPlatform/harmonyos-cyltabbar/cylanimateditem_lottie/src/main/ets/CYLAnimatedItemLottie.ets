@@ -10,7 +10,7 @@
  *      `CYLAnimatedItemView` 都播放 Lottie 文件。由 cyltabbar 的 `CYLLottieIcon` 与 CollectionViewClassifyMenu 的 `CYLLottiePlayer` /
  *      `CYLLottieIconView` 合并而来。
  */
-import lottie, { AnimationItem } from '@ohos/lottie';
+import lottie, { AnimationEventName, AnimationItem } from '@ohos/lottie';
 import { image } from '@kit.ImageKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
@@ -21,6 +21,7 @@ import {
   CYLAnimatedItemSource, cylAnimatedItemParseHexColor,
   CYL_RESOURCE_DECODE_FAILED, CYL_RESOURCE_NOT_FOUND
 } from 'cyl-animated-item';
+import { cylLottieOneEndPerPass } from './CYLAnimatedItemLottieEnd';
 
 let cylLottieCount: number = 0;
 
@@ -56,7 +57,9 @@ export class CYLAnimatedItemLottiePlayer extends CYLAnimatedItemPlayer {
       }
       this.applyColorsToItem();
     });
-    item.addEventListener('complete', () => this.didEnd());
+    cylLottieOneEndPerPass((event: string, callback: () => void) => {
+      item.addEventListener(event as AnimationEventName, callback);
+    }, () => this.didEnd());
   }
 
   get isPlaying(): boolean {

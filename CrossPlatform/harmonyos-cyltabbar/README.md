@@ -20,3 +20,7 @@ CYLTabBarController({
 ```
 
 UNVERIFIED (2026-12-05): FlatDesign and Liquid Glass pages reach under the bar; `onBottomOverlayInsetChange` reports the covered height; `CYLAnimatedItemView.animationRestingProgress`.
+
+**[EN]** Since 2026-12-24 (no emulator case checks this): the tab selected when the controller appears does not play: a Lottie or SVGA icon shows its last frame and a Rive icon rests, until the selection changes, as iOS; tap it to play it. In FlatDesign it plays at launch, as iOS (seen on iOS 26.5 with PAG and Lottie icons).
+
+**[CN]** 自 2026-12-24 起（没有模拟器用例检查此项）：控制器出现时选中的 Tab 不播放：Lottie 或 SVGA 图标显示最后一帧，Rive 图标保持静止，直到选中项改变，与 iOS 一致；点击它即可播放。扁平样式下启动时会播放，与 iOS 一致（在 iOS 26.5 上用 PAG 与 Lottie 图标看到）。

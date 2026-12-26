@@ -1,8 +1,11 @@
-import { CYLAnimatedItemView, CYLAnimatedItemAxis, CYLAnimatedItemAnimationContext } from './CYLAnimatedItemView';
+import {
+  CYLAnimatedItemView, CYLAnimatedItemAxis, CYLAnimatedItemAnimationContext, CYLAnimatedItemController
+} from './CYLAnimatedItemView';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
 import { CYLAnimatedItemStackModel, CYLAnimatedItemStackItem, CYLAnimatedItemStackElement } from './CYLAnimatedItemStackModel';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { LifecycleController } from 'cyl-utils';
+import { LengthMetrics } from '@kit.ArkUI';
 
 /**
  * [EN] The screen reader role of a stack item: a button when it acts, text otherwise. `accessibilityRole` exists from API 18
@@ -32,12 +35,12 @@ class CYLStackItemRoleModifier implements AttributeModifier<ColumnAttribute> {
  *      view's width minus `contentMargin` on each side. Screen reader: the items are read one by one, top to bottom; an item
  *      with an action is a button, decoration (no title, no accessibility text, no action) is hidden, and the first item
  *      reads as a button for the background action when it has no action of its own. `animationBuilder` is handed to every
- *      item, as `CYLAnimatedItemView.animationBuilder`.
+ *      item, as `CYLAnimatedItemView.animationBuilder`; without one each item uses its built-in engine view.
  * [CN] 每个元素都是 `CYLAnimatedItemView`（动效图标在标题上方）的居中竖向堆叠：空状态、占位图、引导卡片。对应 iOS 的 `CYLAnimatedItemStackView`
  *      （CYLTableViewPlaceHolder `CYLPlaceholderStackView` 的通用形式）。条目、动作与处理保存在 `model`（`CYLAnimatedItemStackModel`）中：点击带动作的条目
  *      执行该动作的处理；点击其他位置执行 `backgroundAction`（没有动作的条目不接收点击，点击会到达背景）。标题按视图宽度减去两侧 `contentMargin` 换行。
  *      读屏：条目自上而下逐个朗读；带动作的条目是按钮，装饰条目（无标题、无无障碍文字、无动作）隐藏，第一个条目没有自己的动作时作为背景动作的按钮朗读。
- *      `animationBuilder` 传给每个条目，与 `CYLAnimatedItemView.animationBuilder` 相同。
+ *      `animationBuilder` 传给每个条目，与 `CYLAnimatedItemView.animationBuilder` 相同；不传时每个条目使用自己的内置引擎视图。
  */
 @Component
 export struct CYLAnimatedItemStackView {
@@ -76,16 +79,16 @@ export struct CYLAnimatedItemStackView {
   @Prop titleColor: ResourceColor = '';
   /** [EN] The title font size of every item. [CN] 所有条目的标题字号。 */
   @Prop titleFontSize: number = 16;
-  @BuilderParam animationBuilder: (context: CYLAnimatedItemAnimationContext) => void = this.cylNoAnimation;
+  /**
+   * [EN] The animation view of every item; without one (the default) each item uses its built-in engine view, as `CYLAnimatedItemView.animationBuilder`.
+   * [CN] 每个条目的动画视图；不传（默认）时每个条目使用自己的内置引擎视图，与 `CYLAnimatedItemView.animationBuilder` 相同。
+   */
+  @BuilderParam animationBuilder?: (context: CYLAnimatedItemAnimationContext) => void;
   @State private revision: number = 0;
   @State private viewWidth: number = 0;
   private cylListener: () => void = () => {
     this.revision = this.model.revision;
   };
-
-  @Builder
-  cylNoAnimation(context: CYLAnimatedItemAnimationContext) {
-  }
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemStackView> | undefined = undefined;
 
@@ -123,10 +126,26 @@ export struct CYLAnimatedItemStackView {
     return this.viewWidth > 0 && !this.model.hugsContent ? this.model.maxItemWidth(this.viewWidth - 2 * this.cylContentInset()) : undefined;
   }
 
+  /** [EN] The space before an element: on its leading side in a row (so it follows right-to-left), above it in a column. [CN] 元素之前的间距：在一行中位于前侧（因此随从右到左布局而变），在一列中位于上方。 */
+  private cylSpacingMargin(spacingBefore: number): LocalizedMargin {
+    return this.model.isHorizontal ? { start: LengthMetrics.vp(spacingBefore) } : { top: LengthMetrics.vp(spacingBefore) };
+  }
+
+  /**
+   * [EN] The space before an element now: a kept view must not use the one of the element it was created from.
+   * [CN] 元素当前之前的间距：保留下来的视图不能使用创建它时那个元素的值。
+   */
+  private cylSpacingBefore(element: CYLAnimatedItemStackElement): number {
+    const now = this.cylElementList().find((other: CYLAnimatedItemStackElement) => other.viewKey === element.viewKey);
+    return now === undefined ? element.spacingBefore : now.spacingBefore;
+  }
+
+  // [EN] A kept element is not built again, so each component that shows the model reads `revision`: ArkUI then applies all of
+  //      its arguments again. [CN] 保留下来的元素不会重新创建，因此每个显示模型的组件都读取 `revision`：ArkUI 随之重新应用其全部参数。
   @Builder
   cylItemView(item: CYLAnimatedItemStackItem) {
     CYLAnimatedItemView({
-      itemTitle: item.title,
+      itemTitle: this.revision >= 0 ? item.title : '',
       image: item.image as ResourceStr,
       animationUrl: item.animationUrl,
       axis: CYLAnimatedItemAxis.Vertical,
@@ -155,6 +174,7 @@ export struct CYLAnimatedItemStackView {
       stackAnimationDarkTint: this.model.animationDarkTint,
       isBare: true,
       sizesToContent: true,
+      controller: item.controller as CYLAnimatedItemController | undefined,
       animationBuilder: this.animationBuilder,
     })
   }
@@ -167,7 +187,7 @@ export struct CYLAnimatedItemStackView {
             //      tint inheritance, like every item. [CN] 分隔线是堆叠拥有的条目视图（内部分隔线模式），与所有条目一样使用堆叠生效的图标颜色与着色继承。
             CYLAnimatedItemView({
               cylInternalDivider: true,
-              cylInternalDividerColor: this.model.dividerColor,
+              cylInternalDividerColor: this.revision >= 0 ? this.model.dividerColor : '',
               cylInternalDividerLength: this.model.dividerLength,
               cylInternalDividerVertical: this.model.isHorizontal,
               stackIconColor: this.model.iconColor,
@@ -177,55 +197,56 @@ export struct CYLAnimatedItemStackView {
               sizesToContent: true,
               itemId: element.key
             })
-              .margin(this.model.isHorizontal ? { left: element.spacingBefore } : { top: element.spacingBefore })
+              .margin(this.cylSpacingMargin(this.cylSpacingBefore(element)))
           } else {
-            this.cylItemElement(element.item, element.spacingBefore)
+            this.cylItemElement(element)
           }
-        }, (element: CYLAnimatedItemStackElement) => `${element.key}#${this.revision}`)
+        }, (element: CYLAnimatedItemStackElement) => element.viewKey)
   }
 
   @Builder
-  cylItemElement(item: CYLAnimatedItemStackItem, spacingBefore: number) {
+  cylItemElement(element: CYLAnimatedItemStackElement) {
           // [EN] Each element is a wrapper around a bare item view: the wrapper takes the tap and is what the screen reader
           //      reads; the item view only draws (`isBare`), sized by its content (B29). Only an element that acts gets a
           //      click, so the others are not announced as actionable and let a tap through to the background.
           // [CN] 每个元素是包裹纯绘制条目视图（`isBare`）的容器：容器接收点击并由读屏朗读，条目视图按内容决定尺寸（B29）。只有可执行动作的元素才有点击，
           //      其他元素不会被读作可操作，并让点击穿透到背景。
-          if (this.model.takesTaps(item)) {
+          if (this.revision >= 0 && this.model.takesTaps(element.item)) {
             Column() {
-              this.cylItemView(item)
+              this.cylItemView(element.item)
             }
-            .margin(this.model.isHorizontal ? { left: spacingBefore } : { top: spacingBefore })
+            .margin(this.cylSpacingMargin(this.cylSpacingBefore(element)))
             .constraintSize({ maxWidth: this.cylMaxItemWidth() })
-            .opacity(item.alpha)
-            .id(`${item.id}-element`)
+            .opacity(element.item.alpha)
+            .id(`${element.item.id}-element`)
             .onClick(() => {
-              this.model.tapItem(item);
+              this.model.tapItem(element.item);
             })
             .attributeModifier(new CYLStackItemRoleModifier(true))
             .accessibilityGroup(true)
-            .accessibilityText(this.model.accessibilityTextOf(item))
+            .accessibilityText(this.model.accessibilityTextOf(element.item))
             .accessibilityLevel('yes')
           } else {
             Column() {
-              this.cylItemView(item)
+              this.cylItemView(element.item)
             }
-            .margin(this.model.isHorizontal ? { left: spacingBefore } : { top: spacingBefore })
+            .margin(this.cylSpacingMargin(this.cylSpacingBefore(element)))
             .constraintSize({ maxWidth: this.cylMaxItemWidth() })
-            .opacity(item.alpha)
-            .id(`${item.id}-element`)
+            .opacity(element.item.alpha)
+            .id(`${element.item.id}-element`)
             .hitTestBehavior(HitTestMode.None)
             .attributeModifier(new CYLStackItemRoleModifier(false))
             .accessibilityGroup(true)
-            .accessibilityText(this.model.accessibilityTextOf(item))
-            .accessibilityLevel(this.model.isAccessibilityHidden(item) ? 'no-hide-descendants' : 'yes')
+            .accessibilityText(this.model.accessibilityTextOf(element.item))
+            .accessibilityLevel(this.model.isAccessibilityHidden(element.item) ? 'no-hide-descendants' : 'yes')
           }
   }
 
   build() {
     Column() {
       // [EN] One column (default) or one row (`axis` 'horizontal', iOS `axis`). [CN] 一列（默认）或一行（`axis` 为 'horizontal'，iOS `axis`）。
-      if (this.model.isHorizontal && this.revision >= 0) {
+      // [EN] `revision` is read first, so a vertical stack also becomes a row when `axis` changes. [CN] 先读取 `revision`，使竖向堆叠在 `axis` 改变时也能变为一行。
+      if (this.revision >= 0 && this.model.isHorizontal) {
         Row() {
           this.cylElements()
         }
@@ -237,10 +258,17 @@ export struct CYLAnimatedItemStackView {
         .alignItems(HorizontalAlign.Center)
       }
     }
-    .width(this.model.hugsContent ? undefined : '100%')
+    // [EN] Reading `revision` here runs the root's attributes again after every model change. [CN] 在此读取 `revision`，使模型每次变化后根节点的属性重新应用。
+    .width(this.revision >= 0 && this.model.hugsContent ? undefined : '100%')
     .height(this.model.hugsContent ? undefined : '100%')
-    // [EN] `dispatchesItemTaps` false: the stack takes no touches, the host row gets them. [CN] `dispatchesItemTaps` 为 false：堆叠不接收触摸，由宿主行处理。
-    .hitTestBehavior(this.model.dispatchesItemTaps ? HitTestMode.Default : HitTestMode.None)
+    // [EN] The stack blocks what lies behind it, as an iOS view does. Without a background action its own click is refused, so the host row that
+    //      contains it gets the tap (iOS adds its tap recognizer only with one); items with an action still take theirs.
+    // [CN] 堆叠会挡住其后面的内容，与 iOS 视图一致。没有背景动作时拒绝其自身的点击，由包含它的宿主行接收（iOS 仅在有背景动作时添加点击识别器）；带动作的
+    //      条目仍接收自己的点击。
+    .hitTestBehavior(HitTestMode.Default)
+    .onGestureJudgeBegin((info: GestureInfo, event: BaseGestureEvent) =>
+      info.type === GestureControl.GestureType.CLICK && this.model.backgroundAction === undefined ?
+        GestureJudgeResult.REJECT : GestureJudgeResult.CONTINUE)
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
     .padding({ top: this.model.contentMargin, bottom: this.model.contentMargin,

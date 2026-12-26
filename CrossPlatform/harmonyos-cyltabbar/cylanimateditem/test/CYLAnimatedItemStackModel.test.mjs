@@ -6,6 +6,7 @@
 import './cyl-ts-import.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 const {
   CYLAnimatedItemStackModel, CYLAnimatedItemStackItem, CYLAnimatedItemStackDefaultSpacing,
 } = await import('../src/main/ets/CYLAnimatedItemStackModel.ts');
@@ -268,4 +269,97 @@ test('icon colors: the stack default, an item\'s own color wins, each property o
   assert.equal(stack.iconColorOf(edit, true), '#007AFF');
   remove.selectedIconColor = '#34C759';
   assert.equal(stack.iconColorOf(remove, true), '#34C759');
+});
+
+// [EN] The component is ArkUI and does not run on Node, so these read its source. [CN] 组件是 ArkUI，不能在 Node 上运行，因此下面两个用例读取其源代码。
+const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
+// [EN] Without comments, so that a line that is commented out does not count. [CN] 去掉注释，被注释掉的行不算。
+const code = view.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+test('the axis and the hit testing of the root read revision (source text)', () => {
+  assert.match(code, /if \(this\.revision >= 0 && this\.model\.isHorizontal\)/, 'revision is read before the axis');
+  assert.match(code, /\.width\(this\.revision >= 0 && this\.model\.hugsContent \? undefined : '100%'\)/, 'the root reads revision');
+  assert.match(code, /\.hitTestBehavior\(HitTestMode\.Default\)/);
+});
+
+test('the space before an element of a row is on its leading side, so it follows right-to-left', () => {
+  assert.doesNotMatch(code, /\bleft: (element\.)?spacingBefore/);
+  assert.match(code, /isHorizontal \? \{ start: LengthMetrics\.vp\(spacingBefore\) \} : \{ top: LengthMetrics\.vp\(spacingBefore\) \}/);
+  assert.equal(code.match(/\.margin\(this\.cylSpacingMargin\(/g)?.length, 3, 'the divider and both item wrappers');
+});
+
+test('an item can carry a controller, which the stack hands to its item view', () => {
+  const item = new CYLAnimatedItemStackItem('a');
+  assert.ok('controller' in item);
+  assert.equal(item.controller, undefined);
+  const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
+  assert.match(view, /controller: item\.controller as CYLAnimatedItemController \| undefined,/);
+});
+
+// [EN] The view keeps an element by `viewKey`, so a change of the stack leaves the other views, as iOS.
+// [CN] 视图按 `viewKey` 保留元素，因此堆叠的变化保留其他视图，与 iOS 一致。
+test('a view key stays through changes of the stack and is per item instance', () => {
+  const stack = new CYLAnimatedItemStackModel();
+  const first = new CYLAnimatedItemStackItem('first');
+  const second = new CYLAnimatedItemStackItem('second');
+  first.id = 'same';
+  second.id = 'same';
+  stack.append(first);
+  stack.append(second);
+  const keys = () => stack.elements.map((e) => e.viewKey);
+  const [a, b] = keys();
+  assert.notEqual(a, b, 'two items with the same id');
+  second.title = 'changed';
+  stack.update();
+  assert.deepEqual(keys(), [a, b], 'after update()');
+  const third = new CYLAnimatedItemStackItem('third');
+  stack.append(third);
+  assert.deepEqual(keys().slice(0, 2), [a, b], 'after an append');
+  stack.move(third, 0);
+  assert.deepEqual(keys().slice(1), [a, b], 'after a reorder');
+  stack.move(third, 2);
+  stack.remove(second);
+  assert.equal(keys()[0], a, 'after a removal');
+  assert.equal(keys().length, 2);
+  assert.ok(!keys().includes(b));
+  stack.showsDividers = true;
+  assert.equal(new Set(keys()).size, 3, 'two items and their divider');
+});
+
+test('a view key changes with what a kept view would not read again', () => {
+  const stack = new CYLAnimatedItemStackModel();
+  const item = new CYLAnimatedItemStackItem('first');
+  stack.append(item);
+  const key = () => stack.elements[0].viewKey;
+  const start = key();
+  item.iconSize = 32;
+  const sized = key();
+  assert.notEqual(sized, start, 'iconSize');
+  const controller = {};
+  item.controller = controller;
+  const held = key();
+  assert.notEqual(held, sized, 'controller');
+  item.controller = controller;
+  assert.equal(key(), held, 'the same controller again');
+  assert.equal(item.controller, controller);
+  item.animationUrl = 'lottie/other.json';
+  assert.notEqual(key(), held, 'animationUrl');
+});
+
+test('the stack view reads revision wherever a kept element shows the model', () => {
+  const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
+  assert.match(view, /\(element: CYLAnimatedItemStackElement\) => element\.viewKey\)/);
+  assert.doesNotMatch(view, /\$\{this\.revision\}/);
+  assert.match(view, /itemTitle: this\.revision >= 0 \? item\.title : '',/);
+  assert.match(view, /cylInternalDividerColor: this\.revision >= 0 \? this\.model\.dividerColor : '',/);
+  assert.match(view, /if \(this\.revision >= 0 && this\.model\.takesTaps\(element\.item\)\) \{/);
+  assert.equal(view.match(/\.margin\(this\.cylSpacingMargin\(this\.cylSpacingBefore\(element\)\)\)/g)?.length, 3);
+  assert.match(view, /private cylSpacingBefore\(element: CYLAnimatedItemStackElement\): number \{[\s\S]{0,120}this\.cylElementList\(\)/);
+  assert.match(view, /return now === undefined \? element\.spacingBefore : now\.spacingBefore;/);
+});
+
+// [EN] An empty default would replace every item's engine view. [CN] 空的默认值会替换掉每个条目的引擎视图。
+test('a stack without its own animationBuilder leaves each item its engine view', () => {
+  assert.match(view, /@BuilderParam animationBuilder\?: \(context: CYLAnimatedItemAnimationContext\) => void;\n/);
+  assert.doesNotMatch(view, /cylNoAnimation/);
 });

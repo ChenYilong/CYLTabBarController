@@ -2,19 +2,19 @@
 //      (`animatedItemViewShouldBeginDrag:`), and the end says whether the drag was cancelled
 //      (`animatedItemView:didEndDragWithTranslation:cancelled:`). Plain TypeScript, unit-tested on Node. Built with hvigor;
 //      the veto and the counters are checked on the x86_64 emulator by `ParityBatch4.test` (no veto, true, false and throwing).
-//      No ohosTest case covers whether a vertical swipe that starts on an item still scrolls a parent Scroll. No ohosTest case presses
-//      HOME or another system key during a drag, so no ohosTest drives a cancel; the `onActionCancel` handler in `CYLAnimatedItemView.ets` ran
-//      in hand runs (HOME pressed with the finger down): at `9807977fd` (moves 75), `98b2290ca` (moves 81, lastDx 24, lastDy 7) and `cf3713ebc` (moves 76, lastDx 23, lastDy 7), each with endsWithCancel 1; `end(true, ...)` is Node-tested; the spring-back is not shown.
+//      The veto moved to the view's gesture judge (`allows`), before the pan is recognised: that and the `ParityBatch4.test` cases for a vertical swipe over a parent Scroll passed in `ohosTest` on `7dab8bf71` (with the veto at the start of the pan the two cases that expect the page to scroll failed on the x86_64 emulator at `7b49aae`). No ohosTest case presses
+//      HOME or another system key during a drag, so no ohosTest drives a system cancel (the case that turns `isDragEnabled` false during a drag drives the other cancelled end; ran in `ohosTest` on `7dab8bf71`); the `onActionCancel` handler in `CYLAnimatedItemView.ets` ran
+//      in hand runs made before the drag changes of 2026-12-24 (HOME pressed with the finger down): at `9807977fd` (moves 75), `98b2290ca` (moves 81, lastDx 24, lastDy 7) and `cf3713ebc` (moves 76, lastDx 23, lastDy 7), each with endsWithCancel 1; `end(true, ...)` is Node-tested; the spring-back is not shown.
 // [CN] 动效条目的拖动，与 iOS 的 `CYLAnimatedItemViewDelegate` 一致：App 可在拖动开始前否决
 //      （`animatedItemViewShouldBeginDrag:`），结束时说明拖动是否被取消
 //      （`animatedItemView:didEndDragWithTranslation:cancelled:`）。纯 TypeScript，在 Node 上做单元测试。已用 hvigor 编译；
 //      否决与计数由 `ParityBatch4.test` 在 x86_64 模拟器上验证（无否决、返回 true、返回 false、抛出异常）。
-//      没有 ohosTest 用例覆盖“在条目上开始的纵向滑动是否仍会滚动父 Scroll”。没有 ohosTest 用例在拖动期间按 HOME 或其他系统键，
-//      所以没有 ohosTest 驱动取消；`CYLAnimatedItemView.ets` 中的 `onActionCancel` 处理函数在 `9807977fd`（moves 75）、`98b2290ca`（moves 81、lastDx 24、lastDy 7）与 `cf3713ebc`（moves 76、lastDx 23、lastDy 7）上的手动运行中运行过（手指按下时按 HOME，每次 endsWithCancel 1）；`end(true, ...)` 在 Node 上测试；回弹没有被展示。
+//      否决现在在视图的手势判定（`allows`）中、平移被识别之前询问：这一点与父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例已随 `7dab8bf71` 的 `ohosTest` 运行（否决在平移开始时询问的版本上，期望页面滚动的两个用例在 `7b49aae` 的 x86_64 模拟器上失败）。没有 ohosTest 用例在拖动期间按 HOME 或其他系统键，
+//      所以没有 ohosTest 驱动系统取消（在拖动期间把 `isDragEnabled` 变为 false 的用例驱动另一种取消的结束，已随 `7dab8bf71` 的 `ohosTest` 运行）；`CYLAnimatedItemView.ets` 中的 `onActionCancel` 处理函数在 `9807977fd`（moves 75）、`98b2290ca`（moves 81、lastDx 24、lastDy 7）与 `cf3713ebc`（moves 76、lastDx 23、lastDy 7）上的手动运行中运行过（均早于 2026-12-24 的拖动改动；手指按下时按 HOME，每次 endsWithCancel 1）；`end(true, ...)` 在 Node 上测试；回弹没有被展示。
 
 /**
- * [EN] What an ended drag reports: the translation (vp) and whether the system cancelled it.
- * [CN] 已结束的拖动上报的内容：位移（vp）以及是否被系统取消。
+ * [EN] What an ended drag reports: the translation (vp) and whether it was cancelled (by the system, or because `isDragEnabled` turned false).
+ * [CN] 已结束的拖动上报的内容：位移（vp）以及是否被取消（被系统取消，或因 `isDragEnabled` 变为 false）。
  */
 export interface CYLAnimatedItemDragEnd {
   dx: number;
@@ -30,30 +30,35 @@ export class CYLAnimatedItemDragState {
   lastY: number = 0;
 
   /**
-   * [EN] A drag starts: it begins when dragging is enabled and the veto (when set) answers true. A veto that throws or
-   *      answers anything but true stops it. Returns whether it began.
-   * [CN] 拖动开始：拖动已启用且否决回调（若设置）返回 true 时才开始。回调抛出异常或返回非 true 都会阻止。返回是否开始。
+   * [EN] Whether a pan may become a drag: dragging is enabled and the veto (when set) answers true. A veto that throws or
+   *      answers anything but true refuses it; a disabled drag does not ask the veto. The view asks this before the pan is
+   *      recognised (its gesture judge), as iOS asks in `gestureRecognizerShouldBegin`, so a refused pan leaves the touch to a
+   *      parent Scroll. It changes no drag state.
+   * [CN] 平移能否成为拖动：拖动已启用且否决回调（若设置）返回 true。回调抛出异常或返回非 true 都会拒绝；拖动未启用时不询问否决回调。
+   *      视图在平移被识别之前询问（手势判定），与 iOS 在 `gestureRecognizerShouldBegin` 中询问一致，因此被拒绝的平移把触摸留给父 Scroll。
+   *      它不改变任何拖动状态。
    */
-  begin(enabled: boolean, shouldBegin?: () => boolean): boolean {
-    this.active = false;
-    this.lastX = 0;
-    this.lastY = 0;
+  allows(enabled: boolean, shouldBegin?: () => boolean): boolean {
     if (!enabled) {
       return false;
     }
-    if (shouldBegin !== undefined) {
-      let answer: boolean = false;
-      try {
-        answer = shouldBegin() === true;
-      } catch (_error) {
-        answer = false;
-      }
-      if (!answer) {
-        return false;
-      }
+    if (shouldBegin === undefined) {
+      return true;
     }
-    this.active = true;
-    return true;
+    try {
+      return shouldBegin() === true;
+    } catch (error) {
+      console.warn(`[CYLAnimatedItem] shouldBeginDrag threw, the drag is vetoed: ${error}`);
+      return false;
+    }
+  }
+
+  /** [EN] The recognised pan starts: it is a drag when `allows` answered true for it. Returns whether it began. [CN] 已识别的平移开始：`allows` 对它返回 true 时即为拖动。返回是否开始。 */
+  begin(allowed: boolean): boolean {
+    this.active = allowed;
+    this.lastX = 0;
+    this.lastY = 0;
+    return allowed;
   }
 
   /**

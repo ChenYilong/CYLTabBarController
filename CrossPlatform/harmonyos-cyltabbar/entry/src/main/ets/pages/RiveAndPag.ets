@@ -1,4 +1,5 @@
 import { CYLAnimatedItemView, CYLLocalizedString } from 'cyl-tab-bar-controller';
+import { CYLAnimatedItemController, CYLAnimatedItemPlayer } from 'cyl-animated-item';
 import { CYLAnimatedItemRive } from 'cyl-animated-item-rive';
 import { CYLAnimatedItemPAG } from 'cyl-animated-item-pag';
 
@@ -19,6 +20,61 @@ const RIVE_MENU: string = 'rive/menu_button.riv#stateMachine=State%20Machine&inp
 const PAG_FILE: string = 'pag/demo.pag';
 const TINT_RED: string = '#FF3B30FF';
 const TINT_GREEN: string = '#34C759FF';
+
+/**
+ * [EN] A selected item with `stopAnimation()`, `showAnimationLastFrame()` and `restartAnimation()` buttons and the player's progress
+ *      and playing state (ids `cyl-rp-<kind>-*`). Judge the result by the picture: Rive reports no progress ('none'). The button labels
+ *      are plain English test text.
+ * [CN] 带 `stopAnimation()`、`showAnimationLastFrame()`、`restartAnimation()` 按钮并显示播放器进度与播放状态的选中条目
+ *      （id 为 `cyl-rp-<kind>-*`）。以画面判断结果：Rive 不提供进度（显示 'none'）。按钮文字是英文测试文字。
+ */
+@Component
+struct CYLRivePagProbe {
+  kind: string = '';
+  url: string = '';
+  private controller: CYLAnimatedItemController = new CYLAnimatedItemController();
+  private player: CYLAnimatedItemPlayer | undefined = undefined;
+  private timer: number = -1;
+  @State progress: string = 'no player';
+  @State playing: string = '?';
+  @State lastFrameFlag: boolean = false;
+
+  aboutToAppear(): void {
+    this.timer = setInterval(() => {
+      const player = this.player;
+      const value = player?.progress;
+      this.progress = player === undefined ? 'no player' : (value === undefined ? 'none' : value.toFixed(2));
+      this.playing = player === undefined ? '?' : `${player.isPlaying}`;
+    }, 200);
+  }
+
+  aboutToDisappear(): void {
+    clearInterval(this.timer);
+  }
+
+  build() {
+    Column({ space: 6 }) {
+    Row({ space: 6 }) {
+      CYLAnimatedItemView({
+        itemId: `cyl-rp-${this.kind}`, isBare: true, animationUrl: this.url, iconSize: 48, isItemSelected: true, animationLoops: true,
+        controller: this.controller, showsLastFrameWhenSelected: this.lastFrameFlag,
+        onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
+          this.player = player;
+        },
+      })
+      Button('Stop').fontSize(12).accessibilityText(`${this.kind}: Stop`).id(`cyl-rp-${this.kind}-stop`).onClick(() => this.controller.stopAnimation())
+      Button('Last frame').fontSize(12).accessibilityText(`${this.kind}: Last frame`).id(`cyl-rp-${this.kind}-last`).onClick(() => this.controller.showAnimationLastFrame())
+      Button('Restart').fontSize(12).accessibilityText(`${this.kind}: Restart`).id(`cyl-rp-${this.kind}-restart`).onClick(() => this.controller.restartAnimation())
+      Text(this.progress).fontSize(12).fontColor($r('app.color.cyl_label')).id(`cyl-rp-${this.kind}-progress`)
+      Text(this.playing).fontSize(12).fontColor($r('app.color.cyl_label')).id(`cyl-rp-${this.kind}-playing`)
+    }
+    Button('Last-frame flag').fontSize(12).accessibilityText(`${this.kind}: Last-frame flag`).id(`cyl-rp-${this.kind}-flag`).onClick(() => {
+      this.lastFrameFlag = !this.lastFrameFlag;
+    })
+    }
+    .margin({ top: 8 })
+  }
+}
 
 @Entry
 @Component
@@ -92,73 +148,83 @@ struct RiveAndPag {
       .padding({ left: 12 })
       .backgroundColor($r('app.color.cyl_bar_background'))
 
-      this.caption(CYLLocalizedString('Rive menu button (menu_button.riv, isOpen): plain and tinted'))
-      Row() {
-        this.cell('cyl-rive-menu-button', RIVE_MENU, '', CYLLocalizedString('plain'))
-        this.cell('cyl-rive-menu-button-tint', RIVE_MENU, TINT_RED, CYLLocalizedString('tint #FF3B30FF'))
-      }
-      .width('100%')
+      Scroll() {
+        Column() {
+          this.caption(CYLLocalizedString('Rive menu button (menu_button.riv, isOpen): plain and tinted'))
+          Row() {
+            this.cell('cyl-rive-menu-button', RIVE_MENU, '', CYLLocalizedString('plain'))
+            this.cell('cyl-rive-menu-button-tint', RIVE_MENU, TINT_RED, CYLLocalizedString('tint #FF3B30FF'))
+          }
+          .width('100%')
+          CYLRivePagProbe({ kind: 'rive', url: RIVE_MENU })
 
-      Row() {
-        Text(CYLLocalizedString('PAG file: plain and tinted'))
-          .fontSize(13)
-          .fontColor('#8A8A8E')
-          .layoutWeight(1)
-        Toggle({ type: ToggleType.Switch, isOn: this.showsPag })
-          .id('cyl-pag-show')
-          .accessibilityText(CYLLocalizedString('PAG file: plain and tinted'))
-          .onChange((isOn: boolean) => {
-            if (isOn) {
-              CYLAnimatedItemPAG.register();
+          Row() {
+            Text(CYLLocalizedString('PAG file: plain and tinted'))
+              .fontSize(13)
+              .fontColor('#8A8A8E')
+              .layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.showsPag })
+              .id('cyl-pag-show')
+              .accessibilityText(CYLLocalizedString('PAG file: plain and tinted'))
+              .onChange((isOn: boolean) => {
+                if (isOn) {
+                  CYLAnimatedItemPAG.register();
+                }
+                this.showsPag = isOn;
+              })
+          }
+          .width('100%')
+          .padding({ top: 24, bottom: 8 })
+          if (this.showsPag) {
+            Row() {
+              this.cell('cyl-pag-plain', PAG_FILE, '', CYLLocalizedString('plain'))
+              this.cell('cyl-pag-tint', PAG_FILE, TINT_GREEN, CYLLocalizedString('tint #34C759FF'))
             }
-            this.showsPag = isOn;
-          })
-      }
-      .width('100%')
-      .padding({ top: 24, bottom: 8 })
-      if (this.showsPag) {
-        Row() {
-          this.cell('cyl-pag-plain', PAG_FILE, '', CYLLocalizedString('plain'))
-          this.cell('cyl-pag-tint', PAG_FILE, TINT_GREEN, CYLLocalizedString('tint #34C759FF'))
+            .width('100%')
+            CYLRivePagProbe({ kind: 'pag', url: PAG_FILE })
+          }
+          if (this.showsPag && !this.pagAvailable) {
+            Text(CYLLocalizedString('PAG sample missing: run python3 scripts/fetch-animation-resources.py PAGResources, then build with scripts/harmonyos-build.sh'))
+              .fontSize(12)
+              .fontColor('#FF3B30')
+              .margin({ top: 8 })
+              .id('cyl-pag-missing')
+          }
+
+          Row({ space: 16 }) {
+            Button(this.open ? CYLLocalizedString('Open: on') : CYLLocalizedString('Open: off'))
+              .id('cyl-rive-toggle-open')
+              .onClick(() => {
+                this.open = !this.open;
+              })
+            Button(CYLLocalizedString('Replay'))
+              .id('cyl-rive-replay')
+              .onClick(() => {
+                this.restartToken += 1;
+              })
+          }
+          .margin({ top: 32 })
+
+          Row() {
+            Text(this.loops ? CYLLocalizedString('Loop: on') : CYLLocalizedString('Loop: off'))
+              .fontSize(15)
+              .layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.loops })
+              .id('cyl-rive-loop')
+              .onChange((isOn: boolean) => {
+                this.loops = isOn;
+              })
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 24 })
+          .accessibilityGroup(true)
+          .accessibilityText(this.loops ? CYLLocalizedString('Loop: on') : CYLLocalizedString('Loop: off'))
         }
         .width('100%')
+        .padding({ bottom: 40 })
       }
-      if (this.showsPag && !this.pagAvailable) {
-        Text(CYLLocalizedString('PAG sample missing: run python3 scripts/fetch-animation-resources.py PAGResources, then build with scripts/harmonyos-build.sh'))
-          .fontSize(12)
-          .fontColor('#FF3B30')
-          .margin({ top: 8 })
-          .id('cyl-pag-missing')
-      }
-
-      Row({ space: 16 }) {
-        Button(this.open ? CYLLocalizedString('Open: on') : CYLLocalizedString('Open: off'))
-          .id('cyl-rive-toggle-open')
-          .onClick(() => {
-            this.open = !this.open;
-          })
-        Button(CYLLocalizedString('Replay'))
-          .id('cyl-rive-replay')
-          .onClick(() => {
-            this.restartToken += 1;
-          })
-      }
-      .margin({ top: 32 })
-
-      Row() {
-        Text(this.loops ? CYLLocalizedString('Loop: on') : CYLLocalizedString('Loop: off'))
-          .fontSize(15)
-          .layoutWeight(1)
-        Toggle({ type: ToggleType.Switch, isOn: this.loops })
-          .id('cyl-rive-loop')
-          .onChange((isOn: boolean) => {
-            this.loops = isOn;
-          })
-      }
+      .layoutWeight(1)
       .width('100%')
-      .padding({ left: 16, right: 16, top: 24 })
-      .accessibilityGroup(true)
-      .accessibilityText(this.loops ? CYLLocalizedString('Loop: on') : CYLLocalizedString('Loop: off'))
     }
     .width('100%')
     .height('100%')

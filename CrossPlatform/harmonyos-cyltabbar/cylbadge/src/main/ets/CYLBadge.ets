@@ -566,6 +566,8 @@ export struct CYLBadgeView {
             .width((this.badge.radius ?? this.appearance().radius) * 2)
             .height((this.badge.radius ?? this.appearance().radius) * 2)
             .fill(this.badge.backgroundColor ?? this.appearance().backgroundColor)
+            // [EN] On the leaf too: the overlay's `None` below does not cover its children, and a touch would stop here (iOS: the badge takes none). [CN] 叶子节点也要设置：下面浮层的 `None` 不覆盖其子节点，否则触摸会停在这里（iOS 的角标不接收触摸）。
+            .hitTestBehavior(HitTestMode.None)
         } else {
           // [EN] Every text attribute is written each time, with its default when unset, so a removed one leaves nothing behind. [CN] 每次写入全部文字属性（未设置时写默认值），取消后不残留。
           Text(this.badge.displayText())
@@ -589,6 +591,7 @@ export struct CYLBadgeView {
               ? (this.badge.cornerRadius ?? this.appearance().cornerRadius) : 100)
             .border({ width: this.badge.borderWidth ?? this.appearance().borderWidth,
               color: this.badge.borderColor ?? this.appearance().borderColor ?? Color.Transparent })
+            .hitTestBehavior(HitTestMode.None)
         }
       }
       // [EN] The badge's own size. Without it, in an anchor smaller than the badge (the 1 vp anchor of a title) the text is drawn at the bottom of the

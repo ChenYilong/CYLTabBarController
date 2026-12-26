@@ -38,6 +38,7 @@ export function CYLRiveAnimationBuilder(context: CYLAnimatedItemAnimationContext
     loops: context.loops,
     loopPolicy: CYLRiveLoopPolicy.WhilePlaying,
     registerReplay: (replay: () => void) => context.setRestartHandler(replay),
+    registerHold: (hold: (progress: number) => void) => context.setHoldHandler?.(hold),
     onLoaded: () => context.onLoaded(),
     onEnded: () => context.onEnded(),
     onLoadError: (_message: string) => context.onFailed(),

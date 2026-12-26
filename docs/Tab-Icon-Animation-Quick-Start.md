@@ -93,7 +93,7 @@ cd Example-Swift && pod install && open *.xcworkspace
 | **第 1 步**：在 Podfile 中引入一个子库，然后执行 `pod install`，用 `.xcworkspace` 打开工程。只写 `pod 'CYLTabBarController'` 时没有任何动画代码，Tab 只显示图片。 | **Step 1**: add one subspec to the Podfile, run `pod install` and open the `.xcworkspace`. With `pod 'CYLTabBarController'` alone there is no animation code, and tabs show their images. |
 | **第 2 步**：把动画文件拖入工程，并确认勾选了 App target（出现在 Build Phases 的 Copy Bundle Resources 中）。 | **Step 2**: drag the animation file into the project, with the app target checked (it appears in Copy Bundle Resources under Build Phases). |
 | **第 3 步**：在 `tabBarItemsAttributes` 中加入 key。**图片 key 要保留**：动画库不可用或文件加载失败时显示它。 | **Step 3**: add the keys to `tabBarItemsAttributes`. **Keep the image keys**: they show when the library is missing or the file fails to load. |
-| **第 4 步**：运行并点击 Tab。启动时选中的 Tab 不播放，直接显示最后一帧（#389），要点其他 Tab 才能看到播放。 | **Step 4**: run and tap a tab. The tab selected at launch does not play and shows its last frame (#389), so tap another tab to see it play. |
+| **第 4 步**：运行并点击 Tab。启动时选中的 Tab 不播放，直接显示最后一帧（#389），要点其他 Tab 才能看到播放。更正（2026-12-24）：扁平样式除外，启动时选中的 Tab 会播放一次（在 iOS 26.5 上用 PAG 与 Lottie 图标实测）。 | **Step 4**: run and tap a tab. The tab selected at launch does not play and shows its last frame (#389), so tap another tab to see it play. Correction (2026-12-24): not in FlatDesign, where the tab selected at launch plays once (measured on iOS 26.5 with PAG and Lottie icons). |
 
 ### [CN]Lottie
 ### [EN]Lottie

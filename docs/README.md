@@ -93,6 +93,7 @@
 | [自定义 Tab 点击操作](Tab-Custom-Action.md) | [Custom Tab Actions](Tab-Custom-Action.md) |
 | [Tab 动画接入指南：Lottie、PAG、Rive](Tab-Icon-Animation-Quick-Start.md) | [Tab icon animation quick start: Lottie, PAG and Rive](Tab-Icon-Animation-Quick-Start.md) |
 | [Tab 交互：点击动画、长按、滑动切换及其他](Tab-Interactions.md) | [Tab interactions: tap animations, long press, swipe, and more](Tab-Interactions.md) |
+| [评分标准：鸿蒙动画条目按 iOS 表现（PR 899）](Tab-Item-Animated-Rubric.md) | [Rubric: HarmonyOS animated items behave like iOS (PR 899)](Tab-Item-Animated-Rubric.md) |
 | [单个 Tab 的颜色](Tab-Item-Colors.md) | [Per-tab Colors](Tab-Item-Colors.md) |
 | [Tab 的排列方式](Tab-Item-Positioning.md) | [Tab Item Positioning](Tab-Item-Positioning.md) |
 | [评审：页面注册表的实现是否符合最初的架构设计](Tab-Page-Registry-Review.md) | [Review: does the page registry implementation match the original design](Tab-Page-Registry-Review.md) |
@@ -213,6 +214,7 @@ docs/
 ├── Tab-Custom-Action.md
 ├── Tab-Icon-Animation-Quick-Start.md
 ├── Tab-Interactions.md
+├── Tab-Item-Animated-Rubric.md
 ├── Tab-Item-Colors.md
 ├── Tab-Item-Positioning.md
 ├── Tab-Page-Registry-Review.md

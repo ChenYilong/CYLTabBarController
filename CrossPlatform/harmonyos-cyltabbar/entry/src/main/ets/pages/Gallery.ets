@@ -1,3 +1,4 @@
+import { LengthMetrics } from '@kit.ArkUI';
 import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { DEMO_GALLERY, DemoGalleryScene, DemoGallerySection } from '../demo/DemoGalleryScenes';
 
@@ -17,7 +18,11 @@ struct Gallery {
   private open(scene: DemoGalleryScene): void {
     const router = this.getUIContext().getRouter();
     if (scene.unavailable !== undefined) {
-      this.getUIContext().getPromptAction().showToast({ message: scene.unavailable });
+      try {
+        this.getUIContext().getPromptAction().showToast({ message: CYLLocalizedString(scene.unavailable) });
+      } catch (error) {
+        console.warn(`[Gallery] showToast failed: ${error}`);
+      }
     } else if (scene.system === true) {
       router.pushUrl({ url: 'pages/SystemTabs', params: {} as GalleryRoute });
     } else {
@@ -27,11 +32,11 @@ struct Gallery {
 
   @Builder
   header(title: string) {
-    Text(title)
+    Text(CYLLocalizedString(title))
       .fontSize(13)
       .fontColor('#6D6D72')
       .width('100%')
-      .padding({ left: 16, top: 16, bottom: 6 })
+      .padding({ start: LengthMetrics.vp(16), top: LengthMetrics.vp(16), bottom: LengthMetrics.vp(6) })
       .backgroundColor($r('app.color.cyl_grouped_background'))
   }
 
@@ -51,11 +56,11 @@ struct Gallery {
           .layoutWeight(1)
           .maxLines(1)
           .textAlign(TextAlign.Center)
-          .margin({ right: 52 })
+          .margin({ end: LengthMetrics.vp(52) })
       }
       .height(44)
       .width('100%')
-      .padding({ left: 12 })
+      .padding({ start: LengthMetrics.vp(12) })
       .backgroundColor($r('app.color.cyl_bar_background'))
 
       List() {
@@ -64,10 +69,10 @@ struct Gallery {
             ForEach(section.scenes, (scene: DemoGalleryScene) => {
               ListItem() {
                 Column() {
-                  Text(scene.title)
+                  Text(CYLLocalizedString(scene.title))
                     .fontSize(15)
                     .fontColor(scene.unavailable !== undefined ? '#8A8A8E' : $r('app.color.cyl_label'))
-                  Text(scene.unavailable ?? scene.subtitle)
+                  Text(CYLLocalizedString(scene.unavailable ?? scene.subtitle))
                     .fontSize(12)
                     .fontColor('#8A8A8E')
                     .margin({ top: 3 })
@@ -77,8 +82,8 @@ struct Gallery {
                 .padding({ left: 16, right: 16, top: 8, bottom: 8 })
                 .backgroundColor($r('app.color.cyl_row_background'))
                 .accessibilityGroup(true)
-                .accessibilityText(scene.title)
-                .accessibilityDescription(scene.unavailable ?? scene.subtitle)
+                .accessibilityText(CYLLocalizedString(scene.title))
+                .accessibilityDescription(CYLLocalizedString(scene.unavailable ?? scene.subtitle))
                 .id(`cyl-row-gallery-${scene.id}`)
                 .onClick(() => this.open(scene))
               }

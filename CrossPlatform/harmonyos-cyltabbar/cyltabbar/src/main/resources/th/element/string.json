@@ -5,6 +5,14 @@
       "value": "\"%@\" needs a login (issue #19)"
     },
     {
+      "name": "cyl_l10n_4877a2d7445a",
+      "value": "“รูปภาพ” เปิดกล่องโต้ตอบ (cyl_customActionTabBarItemIdentifiers)"
+    },
+    {
+      "name": "cyl_l10n_3db7915399e4",
+      "value": "#tint=title and a fixed #tint=#RRGGBBAA&darkTint=#RRGGBBAA tab icon"
+    },
+    {
       "name": "cyl_l10n_bffed61338ea",
       "value": "%@ CYLTabBarController บน HarmonyOS"
     },
@@ -41,20 +49,52 @@
       "value": "28 x 28 item w / h (px)"
     },
     {
+      "name": "cyl_l10n_d8c1c15ce56e",
+      "value": "8 แท็บโดยไม่มี “เพิ่มเติม” ของระบบ"
+    },
+    {
       "name": "cyl_l10n_11c10e292292",
       "value": "80 x 60 item w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_8cda9dc1808b",
+      "value": "A NEW bubble above \"Me\"; \"Photo\" opens a dialog"
+    },
+    {
+      "name": "cyl_l10n_520903e2943f",
+      "value": "A bounce on select and reselect"
     },
     {
       "name": "cyl_l10n_3bace5e10a4d",
       "value": "A fake console publishes skins and badges; the app changes when it fetches and activates (hilog tag CYLRemoteConfigDemo)"
     },
     {
+      "name": "cyl_l10n_a98c65483139",
+      "value": "บับเบิลสีเทาแทนแบดจ์สีแดง"
+    },
+    {
+      "name": "cyl_l10n_257bf516aa1c",
+      "value": "ปุ่มใหญ่ตรงกลาง"
+    },
+    {
       "name": "cyl_l10n_f76391cdec21",
       "value": "A missing GIF, SVGA, PAG, Lottie and Rive file, and an unknown type: the callback and the global listener"
     },
     {
+      "name": "cyl_l10n_d420ee14ec84",
+      "value": "A navigation bar above the tab bar controller"
+    },
+    {
+      "name": "cyl_l10n_b6f1993bad40",
+      "value": "สแต็กการนำทางในทุกแท็บ (cyl_pushViewController)"
+    },
+    {
       "name": "cyl_l10n_2772a4c5e4ef",
       "value": "A one-color file takes the built-in tint of its state and color mode; a multi-color file keeps its colors"
+    },
+    {
+      "name": "cyl_l10n_a34cbde51910",
+      "value": "A raised round CYLPlusButton"
     },
     {
       "name": "cyl_l10n_0b0ae9062c5a",
@@ -65,12 +105,24 @@
       "value": "Acc"
     },
     {
+      "name": "cyl_l10n_c1611f86d3e2",
+      "value": "ตัวระบุการช่วยการเข้าถึง"
+    },
+    {
       "name": "cyl_l10n_b4b30fbcfef1",
       "value": "Accessory 28 x 28"
     },
     {
       "name": "cyl_l10n_520ed92512d9",
       "value": "Accessory 80 x 60"
+    },
+    {
+      "name": "cyl_l10n_7909cbcacd91",
+      "value": "เพิ่มบับเบิลแจ้งเตือนพิเศษ"
+    },
+    {
+      "name": "cyl_l10n_d6b6b668dbca",
+      "value": "แอนิเมชัน"
     },
     {
       "name": "cyl_l10n_4d3d8ce4d921",
@@ -85,12 +137,28 @@
       "value": "ArkUI Tabs แถบแท็บระบบของ HarmonyOS ที่มีแท็บเดียวกัน"
     },
     {
+      "name": "cyl_l10n_a0b479551c9d",
+      "value": "ArkUI Tabs, the system tab bar, for comparison"
+    },
+    {
       "name": "cyl_l10n_0557fa923dce",
       "value": "กลับ"
     },
     {
+      "name": "cyl_l10n_19448c7b96bb",
+      "value": "เปลี่ยนสีพื้นหลัง"
+    },
+    {
       "name": "cyl_l10n_8665e238c516",
       "value": "ป้าย: %@"
+    },
+    {
+      "name": "cyl_l10n_5c7d39f4788e",
+      "value": "Badges on the ArkUI system tab bar"
+    },
+    {
+      "name": "cyl_l10n_972e73b7a882",
+      "value": "พื้นฐาน"
     },
     {
       "name": "cyl_l10n_6b2186414c82",
@@ -137,8 +205,36 @@
       "value": "CYLDetailsViewController (navigation bar hidden)"
     },
     {
+      "name": "cyl_l10n_6172f9a242ab",
+      "value": "CYLTabBarController embeds navigation stacks"
+    },
+    {
+      "name": "cyl_l10n_b29f568d29e4",
+      "value": "CYLTabBarController แบบสไตล์ระบบ"
+    },
+    {
+      "name": "cyl_l10n_cd688ebb6b02",
+      "value": "CYLTabBarController with 8 tabs"
+    },
+    {
+      "name": "cyl_l10n_163a883501c3",
+      "value": "CYLTabBarController พร้อม Liquid Glass"
+    },
+    {
+      "name": "cyl_l10n_2cdd6778c245",
+      "value": "CYLTabBarController ที่ดัชนีเริ่มต้นไม่ใช่ศูนย์"
+    },
+    {
       "name": "cyl_l10n_8795570ddeef",
       "value": "CYLTabBarItemBackgroundColor / CYLTabBarItemSelectedBackgroundColor"
+    },
+    {
+      "name": "cyl_l10n_26f3c72f4145",
+      "value": "CYLTabBarItemBackgroundColor / SelectedBackgroundColor"
+    },
+    {
+      "name": "cyl_l10n_1d5d586d293e",
+      "value": "CYLTabBarItemSelectedTitleColor per tab"
     },
     {
       "name": "cyl_l10n_687f0fbab628",
@@ -147,6 +243,10 @@
     {
       "name": "cyl_l10n_d7c01888e55e",
       "value": "CYLTabBarSVGAFilePath: เล่นหนึ่งครั้งเมื่อเลือก ไม่เช่นนั้นแสดงเฟรมแรก"
+    },
+    {
+      "name": "cyl_l10n_42d511125bc0",
+      "value": "CYLTabBarStyleTypeFlatDesign; \"Photo\" opens a dialog"
     },
     {
       "name": "cyl_l10n_132201f60522",
@@ -177,12 +277,20 @@
       "value": "Centered"
     },
     {
+      "name": "cyl_l10n_db935bb665e4",
+      "value": "แท็บจัดกึ่งกลางรอบปุ่มบวก"
+    },
+    {
       "name": "cyl_l10n_fa3d06c1b1e9",
       "value": "CYLFlatDesignTabBarItem ไม่จัดกึ่งกลาง (แบบระบบ)"
     },
     {
       "name": "cyl_l10n_5e74163d3804",
       "value": "CYLFlatDesignTabBarItem จัดกึ่งกลาง"
+    },
+    {
+      "name": "cyl_l10n_2fa71c1554bb",
+      "value": "ดีไซน์คลาสสิกบนทุกระบบ"
     },
     {
       "name": "cyl_l10n_5adb0dc263ad",
@@ -205,6 +313,18 @@
       "value": "ความโค้งมุม"
     },
     {
+      "name": "cyl_l10n_a980b9303b7b",
+      "value": "Countdown style"
+    },
+    {
+      "name": "cyl_l10n_c2e2cd95f613",
+      "value": "การทำงานแบบกำหนดเองเมื่อแตะปุ่ม"
+    },
+    {
+      "name": "cyl_l10n_856d69b5240b",
+      "value": "การทำงานแบบกำหนดเองบนแท็บปกติ"
+    },
+    {
       "name": "cyl_l10n_4d242c36821c",
       "value": "สีกำหนดเอง"
     },
@@ -215,6 +335,18 @@
     {
       "name": "cyl_l10n_a45350c25311",
       "value": "ค่าสูงสุดกำหนดเอง (9)"
+    },
+    {
+      "name": "cyl_l10n_e640e342997e",
+      "value": "กำหนดการแตะเอง"
+    },
+    {
+      "name": "cyl_l10n_a4b0a56bfbc7",
+      "value": "ปรับแต่งสไตล์การแจ้งเตือน"
+    },
+    {
+      "name": "cyl_l10n_8de09d1d34b4",
+      "value": "ปรับแต่งสีของแท็บที่เลือก"
     },
     {
       "name": "cyl_l10n_3924c958175e",
@@ -269,12 +401,44 @@
       "value": "Drag: shouldBeginDrag true"
     },
     {
+      "name": "cyl_l10n_f394b53ef85c",
+      "value": "Each tab has an id cyl-tab-<identifier> and a screen reader label"
+    },
+    {
+      "name": "cyl_l10n_cfaf68847ee6",
+      "value": "Edge insets"
+    },
+    {
       "name": "cyl_l10n_484afb8d54ec",
       "value": "Edges"
     },
     {
       "name": "cyl_l10n_6c9c8521b88d",
       "value": "Edges item w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_b672e68067a1",
+      "value": "Eight tabs that bounce"
+    },
+    {
+      "name": "cyl_l10n_8dacd7376ec1",
+      "value": "แปดแท็บพร้อม Liquid Glass"
+    },
+    {
+      "name": "cyl_l10n_7a4ec7db1170",
+      "value": "แปดแท็บ เต็มความกว้าง"
+    },
+    {
+      "name": "cyl_l10n_f210e321d18e",
+      "value": "การฝัง"
+    },
+    {
+      "name": "cyl_l10n_58320f479fc5",
+      "value": "Every tab bounces when tapped"
+    },
+    {
+      "name": "cyl_l10n_f2d6d91e4607",
+      "value": "Every tab has its own title color and background"
     },
     {
       "name": "cyl_l10n_7e0a1ad9a767",
@@ -353,8 +517,28 @@
       "value": "Icon hidden"
     },
     {
+      "name": "cyl_l10n_396dbd898af9",
+      "value": "โหมดการเรนเดอร์ไอคอน (#787)"
+    },
+    {
       "name": "cyl_l10n_7401a8e0f00c",
       "value": "Icon shown"
+    },
+    {
+      "name": "cyl_l10n_f42801cd5023",
+      "value": "Icons shrink and grow back on a tap"
+    },
+    {
+      "name": "cyl_l10n_f55fc8eff580",
+      "value": "เลียนแบบสไตล์การแจ้งเตือนของระบบ"
+    },
+    {
+      "name": "cyl_l10n_c6b4bec53be2",
+      "value": "รูปแบบพิเศษ"
+    },
+    {
+      "name": "cyl_l10n_1c30da3d8d41",
+      "value": "Issue #472: the fifth tab opens a menu of the other pages"
     },
     {
       "name": "cyl_l10n_7d74f3b92b19",
@@ -383,6 +567,22 @@
     {
       "name": "cyl_l10n_4b896e9a3dde",
       "value": "Liquid Glass item"
+    },
+    {
+      "name": "cyl_l10n_84d5ae019cf8",
+      "value": "เฉพาะ Liquid Glass"
+    },
+    {
+      "name": "cyl_l10n_4bafcbf649a8",
+      "value": "ความทนทานของ Liquid Glass"
+    },
+    {
+      "name": "cyl_l10n_9a654410695b",
+      "value": "Liquid Glass with 8 tabs"
+    },
+    {
+      "name": "cyl_l10n_a51f4847a6f3",
+      "value": "Liquid Glass พร้อมแบดจ์"
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
@@ -433,6 +633,14 @@
       "value": "Lottie item without a resting progress"
     },
     {
+      "name": "cyl_l10n_2bee839cfcfa",
+      "value": "Lottie tab icons that play on select"
+    },
+    {
+      "name": "cyl_l10n_f035e7141338",
+      "value": "Lottie tint URLs"
+    },
+    {
       "name": "cyl_l10n_983696096694",
       "value": "ระยะขอบ"
     },
@@ -461,8 +669,24 @@
       "value": "Missing file item"
     },
     {
+      "name": "cyl_l10n_edf70dc5a1c1",
+      "value": "ผสมรายการที่ปรับสไตล์กับรายการของระบบ"
+    },
+    {
+      "name": "cyl_l10n_9071345e23e8",
+      "value": "Mix styled and system items with 8 tabs"
+    },
+    {
       "name": "cyl_l10n_d3da97e2d9ae",
       "value": "เพิ่มเติม"
+    },
+    {
+      "name": "cyl_l10n_a9abe051f1ea",
+      "value": "แก้ไข “เพิ่มเติม” กับ 8 แท็บ"
+    },
+    {
+      "name": "cyl_l10n_0d261c8769ba",
+      "value": "มากกว่าห้าแท็บ"
     },
     {
       "name": "cyl_l10n_f52beaaf8a8d",
@@ -479,6 +703,14 @@
     {
       "name": "cyl_l10n_03c2e7e41ffc",
       "value": "ใหม่"
+    },
+    {
+      "name": "cyl_l10n_29e09f6af67c",
+      "value": "API ใหม่"
+    },
+    {
+      "name": "cyl_l10n_4455dbec417c",
+      "value": "New, 99+, a blue 1, a dot, none"
     },
     {
       "name": "cyl_l10n_1e8f217bdf71",
@@ -525,6 +757,10 @@
       "value": "One color file: the built-in tint"
     },
     {
+      "name": "cyl_l10n_07e26898b45d",
+      "value": "One navigation bar for all tabs"
+    },
+    {
       "name": "cyl_l10n_5745fcaaf4fb",
       "value": "One-color animated icon"
     },
@@ -539,6 +775,22 @@
     {
       "name": "cyl_l10n_287e78fd65af",
       "value": "ข้อความอื่น"
+    },
+    {
+      "name": "cyl_l10n_098bbec7876a",
+      "value": "P4 Gestures"
+    },
+    {
+      "name": "cyl_l10n_f27321cef4a3",
+      "value": "P4 Midoff"
+    },
+    {
+      "name": "cyl_l10n_879420a86150",
+      "value": "P4 SwitchOff"
+    },
+    {
+      "name": "cyl_l10n_018cf771e54f",
+      "value": "P4 SwitchOn"
     },
     {
       "name": "cyl_l10n_11390d71d5b2",
@@ -561,6 +813,10 @@
       "value": "หยุดชั่วคราว"
     },
     {
+      "name": "cyl_l10n_d02616eb2a3a",
+      "value": "Per-tab colors and backgrounds"
+    },
+    {
       "name": "cyl_l10n_c03d53b70feb",
       "value": "รูปภาพ"
     },
@@ -569,8 +825,16 @@
       "value": "Plain"
     },
     {
+      "name": "cyl_l10n_e9f0bfc969cb",
+      "value": "Plain style"
+    },
+    {
       "name": "cyl_l10n_de3c731be563",
       "value": "เล่น"
+    },
+    {
+      "name": "cyl_l10n_7cc8679f804b",
+      "value": "ตัวแทนปุ่มบวกหลังจากภาพของรายการเปลี่ยน"
     },
     {
       "name": "cyl_l10n_41b77539cc64",
@@ -613,6 +877,10 @@
       "value": "เปิดตัวควบคุมที่รูปปุ่มบวกเปลี่ยนหลัง 2 วินาที เลย์เอาต์ต้องไม่ขยับ"
     },
     {
+      "name": "cyl_l10n_f1a22857b501",
+      "value": "Q left / width / item width (px)"
+    },
+    {
       "name": "cyl_l10n_7a1a5f3e79fd",
       "value": "อ่าน"
     },
@@ -622,7 +890,7 @@
     },
     {
       "name": "cyl_l10n_26fccddf2f94",
-      "value": "Reading"
+      "value": "การอ่าน"
     },
     {
       "name": "cyl_l10n_ee38e4d5dd68",
@@ -639,6 +907,14 @@
     {
       "name": "cyl_l10n_ba2e321351b3",
       "value": "ปล่อย Tab Bar Controller (ใน 3 วินาที)"
+    },
+    {
+      "name": "cyl_l10n_791ad6dd8697",
+      "value": "การแจ้งเตือน"
+    },
+    {
+      "name": "cyl_l10n_53b882b71c3f",
+      "value": "แจ้งเตือนพร้อมแอนิเมชัน"
     },
     {
       "name": "cyl_l10n_2b4b497db414",
@@ -773,12 +1049,24 @@
       "value": "สปริง (ต่อเนื่อง)"
     },
     {
+      "name": "cyl_l10n_a04b032e3355",
+      "value": "แอนิเมชันสปริง"
+    },
+    {
       "name": "cyl_l10n_0a00b2238071",
       "value": "สปริง 1 ครั้ง"
     },
     {
+      "name": "cyl_l10n_ad464f96999b",
+      "value": "Start 0"
+    },
+    {
       "name": "cyl_l10n_266389c346f1",
       "value": "Start 5 s"
+    },
+    {
+      "name": "cyl_l10n_704fe311637a",
+      "value": "Start plain"
     },
     {
       "name": "cyl_l10n_cddbd3031f6f",
@@ -791,6 +1079,22 @@
     {
       "name": "cyl_l10n_11a755d598c0",
       "value": "Stop"
+    },
+    {
+      "name": "cyl_l10n_3d1f85c2c483",
+      "value": "ชวนให้แตะ"
+    },
+    {
+      "name": "cyl_l10n_76a3711d5432",
+      "value": "สไตล์การแจ้งเตือนของระบบ"
+    },
+    {
+      "name": "cyl_l10n_58bc8ff9c16e",
+      "value": "System tab bar style"
+    },
+    {
+      "name": "cyl_l10n_c7ed6766b47e",
+      "value": "System tab bar with \"More\""
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -837,8 +1141,20 @@
       "value": "รูปลักษณ์แถบแท็บ"
     },
     {
+      "name": "cyl_l10n_d12d05c4d5f0",
+      "value": "Template / original icons"
+    },
+    {
+      "name": "cyl_l10n_276b451d0215",
+      "value": "The center button shows a menu instead of a page"
+    },
+    {
       "name": "cyl_l10n_abf44ef609ef",
       "value": "The file's colors"
+    },
+    {
+      "name": "cyl_l10n_2c46beda5067",
+      "value": "The icon jumps when tapped and the badge bounces"
     },
     {
       "name": "cyl_l10n_7c4aecba91c3",
@@ -849,6 +1165,10 @@
       "value": "The menu button (menu_button.riv, isOpen) with Loop on and off, and a PAG file, plain and tinted"
     },
     {
+      "name": "cyl_l10n_f6204de604b2",
+      "value": "แท็บกลางกะพริบทุก 3 วินาทีจนกว่าจะถูกเลือก"
+    },
+    {
       "name": "cyl_l10n_48740e1a57dd",
       "value": "The navigation bar is hidden while this page is shown"
     },
@@ -857,8 +1177,16 @@
       "value": "ปุ่มบวกยื่นออกจากแถบ ส่วนที่อยู่เหนือแถบก็ตอบสนองด้วย (แสดงเป็นสีแดง)"
     },
     {
+      "name": "cyl_l10n_1ebb68cb2c8a",
+      "value": "แบดจ์แบบเดียวกันบน CYLTabBarController"
+    },
+    {
       "name": "cyl_l10n_9b6633b75bf2",
       "value": "แท็บ “ฉัน” ต้องเข้าสู่ระบบ (issue #19); แตะเพื่อสลับ"
+    },
+    {
+      "name": "cyl_l10n_63037c7fc2bd",
+      "value": "สามแท็บ; เต็มความกว้าง"
     },
     {
       "name": "cyl_l10n_a4ffdcf0dc1f",
@@ -867,6 +1195,14 @@
     {
       "name": "cyl_l10n_a4d0d101d6a3",
       "value": "บนซ้าย"
+    },
+    {
+      "name": "cyl_l10n_d3958b630b25",
+      "value": "UIKit's \"More\" controller"
+    },
+    {
+      "name": "cyl_l10n_fdabd6c28fa3",
+      "value": "ตัวแก้ไข “เพิ่มเติม” ของ UIKit"
     },
     {
       "name": "cyl_l10n_0c008dad7670",
@@ -893,6 +1229,22 @@
       "value": "Weak reference: %@"
     },
     {
+      "name": "cyl_l10n_e92cdbeede98",
+      "value": "พร้อมเอฟเฟกต์การกด"
+    },
+    {
+      "name": "cyl_l10n_676430525726",
+      "value": "Z left / width / item width (px)"
+    },
+    {
+      "name": "cyl_l10n_4b348429b8aa",
+      "value": "a badge on a title without an icon: shown, then with iconHidden"
+    },
+    {
+      "name": "cyl_l10n_5d703cefac3f",
+      "value": "a bare icon of 32 vp with four insets of 8"
+    },
+    {
       "name": "cyl_l10n_c6d27d953da9",
       "value": "a second item without a resting progress (resting 0), looping at speed 1"
     },
@@ -909,8 +1261,16 @@
       "value": "acc 28"
     },
     {
-      "name": "cyl_l10n_4c99d1f5c851",
-      "value": "accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)"
+      "name": "cyl_l10n_a0303949da61",
+      "value": "accessory 0 x 0: image w / h, item w (px)"
+    },
+    {
+      "name": "cyl_l10n_022dff183e32",
+      "value": "accessory 0 x 0; content insets of 2 and of 0"
+    },
+    {
+      "name": "cyl_l10n_27d72399e621",
+      "value": "accessory 80 x 60, 28 x 28 and the default 18 x 18; each accessory box is its picture (sizesToContent)"
     },
     {
       "name": "cyl_l10n_a5aeac0a37c8",
@@ -951,6 +1311,14 @@
     {
       "name": "cyl_l10n_e38d6ac40a62",
       "value": "applyColors: a view model color property of a data-bound .riv"
+    },
+    {
+      "name": "cyl_l10n_d777f5b4932c",
+      "value": "bare with a title, w (px)"
+    },
+    {
+      "name": "cyl_l10n_93673ebf3f3d",
+      "value": "bare: item w / h, icon w (px)"
     },
     {
       "name": "cyl_l10n_b58520050854",
@@ -1001,6 +1369,14 @@
       "value": "control: title left at the start (px)"
     },
     {
+      "name": "cyl_l10n_022e4f88fe02",
+      "value": "countdown buttons without and with insets 2 / 2 / 3 / 3"
+    },
+    {
+      "name": "cyl_l10n_8bc50ab3c2c8",
+      "value": "countdown w, plain / insets (px)"
+    },
+    {
       "name": "cyl_l10n_84f65e5aace4",
       "value": "countdownRemainingSeconds"
     },
@@ -1011,6 +1387,22 @@
     {
       "name": "cyl_l10n_f9e724cd2c72",
       "value": "countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds"
+    },
+    {
+      "name": "cyl_l10n_2ca5005b12d1",
+      "value": "countdownState of the plain item"
+    },
+    {
+      "name": "cyl_l10n_1dc76f6a59a9",
+      "value": "cyl_customActionTabBarItemIdentifiers"
+    },
+    {
+      "name": "cyl_l10n_c5ef6c6a5d5e",
+      "value": "cyl_itemEdgeInsets 16 vp at each end"
+    },
+    {
+      "name": "cyl_l10n_9874ae02d86b",
+      "value": "cyl_itemEdgeInsets packs the tabs around the plus button"
     },
     {
       "name": "cyl_l10n_2306a585ae00",
@@ -1089,6 +1481,10 @@
       "value": "end %d, %d"
     },
     {
+      "name": "cyl_l10n_b4ae1973cdaf",
+      "value": "first of three unsized, w (px)"
+    },
+    {
       "name": "cyl_l10n_4abddd944c2e",
       "value": "harmonyos-liquid-glass-tabbar: แคปซูลแท็บ ลูกบอลค้นหา และแถบเพลงเหนือเนื้อหาสีสันสดใส เลื่อนเพื่อย่อ"
     },
@@ -1129,6 +1525,18 @@
       "value": "inset w / h (px)"
     },
     {
+      "name": "cyl_l10n_44636a42c6f9",
+      "value": "insets 0: title gaps l / r / t / b (px)"
+    },
+    {
+      "name": "cyl_l10n_181ba2131530",
+      "value": "insets 2: item h (px)"
+    },
+    {
+      "name": "cyl_l10n_b06fa2e2e18c",
+      "value": "insets 2: title gaps l / r / t / b (px)"
+    },
+    {
       "name": "cyl_l10n_324025a89515",
       "value": "itemContentHorizontalInset ไม่ได้ตั้งค่า: รายการแบบแบนและรายการ Liquid Glass ทั้งสถานะปกติและที่เลือก"
     },
@@ -1151,6 +1559,22 @@
     {
       "name": "cyl_l10n_7eb3ed130ccf",
       "value": "move %d, %d"
+    },
+    {
+      "name": "cyl_l10n_647bd61eaad4",
+      "value": "n/a on HarmonyOS yet: tab icons are drawn as they are (no template tint)"
+    },
+    {
+      "name": "cyl_l10n_a56e7668d18a",
+      "value": "n/a on HarmonyOS: ArkUI Tabs has no automatic \"More\" tab; see \"8 tabs without the system More\""
+    },
+    {
+      "name": "cyl_l10n_30c09290c83c",
+      "value": "n/a on HarmonyOS: the \"More\" editor (Edit, drag, Done) is UIKit API"
+    },
+    {
+      "name": "cyl_l10n_e31b1bc902ce",
+      "value": "n/a on HarmonyOS: the stand-in exists because UIKit rebuilds the Liquid Glass tab bar; ArkUI updates the plus button in place"
     },
     {
       "name": "cyl_l10n_e366b80e6a3b",
@@ -1225,6 +1649,10 @@
       "value": "selectedIndex = %@ (หน้าของปุ่มบวกคือ %@ ไม่ใช่ดัชนีแท็บ); แตะเพื่อไปแท็บถัดไป"
     },
     {
+      "name": "cyl_l10n_222f84ffe6d5",
+      "value": "selectedIndex = 2 หลังจากแสดง"
+    },
+    {
       "name": "cyl_l10n_ee5b6ac6461b",
       "value": "selectedIndex และ PlusButton (issue #515)"
     },
@@ -1251,6 +1679,10 @@
     {
       "name": "cyl_l10n_969322a8f9d8",
       "value": "sizes of the iconHidden items below"
+    },
+    {
+      "name": "cyl_l10n_94f14f51f656",
+      "value": "sizesToContent w, then title w (px)"
     },
     {
       "name": "cyl_l10n_57609997e4fb",
@@ -1339,6 +1771,18 @@
     {
       "name": "cyl_l10n_df35d4fea551",
       "value": "vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge"
+    },
+    {
+      "name": "cyl_l10n_c940d1204e65",
+      "value": "vertical items in rows of 300 vp"
+    },
+    {
+      "name": "cyl_l10n_a237c149dec7",
+      "value": "vertical, icon 60 wider than the title, Center / Leading, items 260 x 110 vp"
+    },
+    {
+      "name": "cyl_l10n_95d4f76b6a7a",
+      "value": "weighted w (px)"
     },
     {
       "name": "cyl_l10n_2a0608059131",
