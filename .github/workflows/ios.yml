@@ -199,11 +199,11 @@ jobs:
           path: build/unit-tests.log
           if-no-files-found: ignore
 
-  # [EN] The host view tests on a system older than Liquid Glass (added 2026-12-25): the runner image has
+  # [EN] The host view and configuration closure tests on a system older than Liquid Glass (added 2026-12-25): the runner image has
   #      iOS 26 runtimes only, where a Swift `@convention(block)` closure behaves differently, so this job downloads iOS 17.5 and
   #      runs on a new iPhone 15. Time limit 75 minutes: at most 30 for the download (several GB), 40 for the build and tests
   #      (a host view test that gets no tab bar waits 30 seconds, about 36 such waits), 5 for the rest.
-  # [CN] 在液态玻璃之前的系统上运行宿主视图测试（2026-12-25 加入）：runner 镜像只有 iOS 26 运行时，而 Swift `@convention(block)` 闭包
+  # [CN] 在液态玻璃之前的系统上运行宿主视图与配置闭包测试（2026-12-25 加入）：runner 镜像只有 iOS 26 运行时，而 Swift `@convention(block)` 闭包
   #      在那里表现不同，因此本 job 下载 iOS 17.5，在新建的 iPhone 15 上运行。时限 75 分钟：下载（数 GB）最多 30，构建与测试 40（得不到 TabBar 的
   #      宿主视图测试每次等待 30 秒，这样的等待约 36 处），其余 5。
   unit-tests-ios-17-5:
@@ -231,6 +231,7 @@ jobs:
           -only-testing:CYLTabBarControllerTests/CYLTabBarHostViewTapTests
           -only-testing:CYLTabBarControllerTests/CYLTabBarSwipeTests
           -only-testing:CYLTabBarControllerTests/CYLTabBarScrollTests
+          -only-testing:CYLTabBarControllerTests/CYLConfigurationClosureTests
       # [EN] The system the tests saw and any crash, also when the step above failed or ran out of time. [CN] 测试看到的系统版本以及崩溃信息；上一步失败或超时时同样打印。
       - name: System, results and crashes
         if: always() && needs.changes.outputs.code == 'true'
