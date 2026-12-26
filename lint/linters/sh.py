@@ -36,3 +36,5 @@ BAD = {"tool.sh": "#!/usr/bin/env bash\necho $1\n"}
 MORE = {"tool.sh": "#!/usr/bin/env bash\necho $1\necho $2\n"}
 # [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
 DASH = {"--rcfile=x.sh": BAD["tool.sh"], "-x.sh": BAD["tool.sh"], "x.sh": "#!/bin/sh\ndisable=all\n"}
+# [EN] A file name must not start a workflow command in the output. [CN] 文件名不得在输出中引出工作流命令。
+INJECT = {"a\n::notice::injected.sh": BAD["tool.sh"]}

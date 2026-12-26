@@ -277,7 +277,9 @@ def findings_of(linters, name, root):
             text = " ".join(text.split())
             if len(text) > LINE_LIMIT:
                 text = f"{text[:120]} #{hashlib.sha256(text.encode()).hexdigest()[:12]}"
-            keyed.append((finding, f"{finding.rule}\t{finding.path}\t{text}"))
+            # [EN] A line break in a file name would split the baseline row. [CN] 文件名中的换行会拆断基线行。
+            path_key = finding.path.replace("\r", "%0D").replace("\n", "%0A")
+            keyed.append((finding, f"{finding.rule}\t{path_key}\t{text}"))
     return keyed
 
 
@@ -310,6 +312,25 @@ def annotate(value):
     return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
+def property_value(value):
+    """[EN] Escapes a workflow command property. [CN] 转义工作流命令的属性值。"""
+    return annotate(value).replace(":", "%3A").replace(",", "%2C")
+
+
+def plain(text):
+    """[EN] One output line the Actions runner cannot read as a command, whatever file names or tool output it holds.
+    [CN] 把任意文件名或工具输出变成 Actions runner 不会当作命令的一行。
+    """
+    text = annotate(text).replace("##[", "## [")
+    return f"lint: {text}" if text.lstrip().startswith("::") else text
+
+
+def say(text):
+    """[EN] Prints untrusted text to stderr line by line. [CN] 按行安全地打印到 stderr。"""
+    for line in text.split("\n"):
+        print(plain(line), file=sys.stderr)
+
+
 def gate(linters, name, root):
     """[EN] Prints the new findings of one linter; returns how many. [CN] 打印新结果并返回数量。"""
     keyed = findings_of(linters, name, root)
@@ -321,9 +342,10 @@ def gate(linters, name, root):
         if seen[key] > baseline[key]:
             new.append(finding)
     for finding in new:
-        print(f"{finding.path}:{finding.line}: {finding.rule}: {finding.message}")
+        print(plain(f"{finding.path}:{finding.line}: {finding.rule}: {finding.message}"))
         if os.environ.get("GITHUB_ACTIONS"):
-            print(f"::error file={finding.path},line={max(finding.line, 1)},title=lint {name}::"
+            print(f"::error file={property_value(finding.path)},line={max(finding.line, 1)},"
+                  f"title={property_value('lint ' + name)}::"
                   f"{annotate(finding.rule + ': ' + finding.message)}")
     gone = sum((baseline - seen).values())
     note = f", {gone} in the baseline no longer found (--update-baseline {name} drops them)" if gone and root == REPO else ""
@@ -372,7 +394,8 @@ def self_test(linters, names):
                 steps.append(root)
             env = dict(os.environ, CYL_LINT_BASELINE_DIR=str(temp / "baseline"))
 
-            def code(*arguments, env=env):
+            def code(*arguments, env=env, **extra):
+                env = dict(env, **extra)
                 done = subprocess.run([sys.executable, "-I", __file__, *arguments], env=env,
                                       capture_output=True, text=True, check=False)
                 return done.returncode, done.stdout + done.stderr
@@ -395,10 +418,16 @@ def self_test(linters, names):
                 missed = [p for p in dash if p.startswith("-")
                           and not any(line.startswith(f"{p}:") for line in output.splitlines())]
                 checks.append(("names like options are linted", 1, (got if not missed else f"{got}, not {missed}", output)))
+            inject = getattr(linter, "INJECT", None)
+            if inject:
+                got, output = code("--only", name, "--root", sample("inject", inject), GITHUB_ACTIONS="true")
+                commands = [line for line in output.splitlines() if line.lstrip().startswith("::notice")]
+                checks.append(("a file name starts no workflow command", 1,
+                               (f"{got}, {commands}" if commands else got, output)))
             for what, expected, (got, output) in checks:
                 if got != expected:
                     failed += 1
-                    print(f"FAIL {name}: {what}: exit {got}, expected {expected}\n{output}")
+                    say(f"FAIL {name}: {what}: exit {got}, expected {expected}\n{output}")
                     break
             else:
                 print(f"OK {name}: {', '.join(what for what, _, _ in checks)}")
@@ -452,20 +481,20 @@ def main():
         except Unavailable as error:
             # [EN] Running all: a missing runtime is skipped and said so. Asked for by name: exit 2.
             # [CN] 运行全部时缺少环境则跳过并说明；点名运行时退出码 2。
-            print(f"{'ERROR' if args.only or args.update_baseline else 'SKIP'} {name}: {error}", file=sys.stderr)
+            say(f"{'ERROR' if args.only or args.update_baseline else 'SKIP'} {name}: {error}")
             broken += bool(args.only or args.update_baseline)
             if not (args.only or args.update_baseline):
                 skipped.append(name)
         except SampleError as error:
-            print(f"FAIL {name}: {error}", file=sys.stderr)
+            say(f"FAIL {name}: {error}")
             new += 1
             ran += 1
         except Exception as error:  # noqa: BLE001 - whatever an adapter raises, it is never "new findings"
             # [EN] Exit 2 for everything else, with the traceback when it is not an expected tool failure.
             # [CN] 其余一律退出码 2；非预期的工具错误同时打印调用栈。
             if not isinstance(error, (ToolError, OSError)):
-                traceback.print_exc()
-            print(f"ERROR {name}: {type(error).__name__}: {error}", file=sys.stderr)
+                say(traceback.format_exc().rstrip())
+            say(f"ERROR {name}: {type(error).__name__}: {error}")
             broken += 1
     if skipped:
         print(f"not checked (skipped): {', '.join(skipped)}", file=sys.stderr)
@@ -479,5 +508,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception:  # noqa: BLE001 - a crash of this script must not look like "new findings" (exit 1)
-        traceback.print_exc()
+        say(traceback.format_exc().rstrip())
         sys.exit(2)
