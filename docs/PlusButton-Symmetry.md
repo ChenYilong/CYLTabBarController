@@ -65,6 +65,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
@@ -634,7 +635,10 @@ With false, and without a PlusButton, UIKit's "More" is unchanged.
 
 ### "More" in the iOS host view
 
-Code written for React Native and Flutter (`CYLTabBarHostView.swift`), unverified until a simulator run:
+Code written for React Native and Flutter (`CYLTabBarHostView.swift`), run on an iOS 27.2 simulator on 26 Dec 2026
+([React Native](#runs-of-2026-12-26-react-native-on-an-ios-simulator), and an uncommitted copy of the
+[Flutter](#runs-of-2026-12-26-flutter-on-an-ios-simulator) example);
+the `onTabSelect` report was not observed there:
 
 - A tap on "More" presents the [More sheet](More-Sheet.md) as a plain list, with reordering off; a controller whose view
   alone was added presents it from the window's root controller.
@@ -740,10 +744,10 @@ its rows; the components' rows property and event are not written yet.
 | `reactnative-android/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-android/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-android/liquidGlass` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
-| `flutter-ios/default` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
-| `flutter-ios/system` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
-| `flutter-ios/flatDesign` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
-| `flutter-ios/liquidGlass` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+| `flutter-ios/default` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
+| `flutter-ios/system` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
+| `flutter-ios/flatDesign` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator (3 and 4 tabs), [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
+| `flutter-ios/liquidGlass` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
 | `flutter-android/default` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
 | `flutter-android/system` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
 | `flutter-android/flatDesign` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
@@ -872,6 +876,53 @@ axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press 
 [EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript, a device.
 Screenshots were not added to the image repository (nothing is pushed here).
 [CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、JavaScript 收到的 `onTabSelect`、真机。截图未加入图片仓库。
+
+### Runs of 2026-12-26: Flutter on an iOS simulator
+
+[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), Flutter 3.47.9, a new iPhone 16e
+simulator (`iPhone17,5`), iOS 27.2 (24B8117), 390 x 844 pt at 3x, light mode.
+
+The committed Flutter example resolves the released mirror `CYLTabBarController-Swift`, not this checkout's library, and
+cannot be pointed at this checkout without changing repository files. These runs used an uncommitted copy of
+`CrossPlatform/flutter_cyltabbar`, outside the repository, whose two `Package.swift` files point at this checkout
+(the built binary contains `CYLPlusSymmetry` and `Package.resolved` pins no mirror). Its `main.dart` also read the number of
+tabs and the first `styleType` from a file. A run of the committed example as it is was not made.
+
+Builds: 22:58:52 to 23:01:39 (load average 410.11, 517.36, 519.89; 2 other `xcodebuild` processes) and, after a change to
+the copy's `main.dart`, 23:07:33 to 23:08:32 (load average 318.57, 325.56, 407.26; 2 others); both succeeded, the runs used
+the second. Runs: 23:08:45 to 23:25 and 23:39:09 to 23:43:56, load average from 7.51 to 950.57 at the launches; the number
+of other `xcodebuild` processes was not recorded for these runs.
+
+[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4，Xcode 27.2，Flutter 3.47.9，新建的 iPhone 16e 模拟器，iOS 27.2
+（24B8117），390 x 844 pt @3x，浅色。仓库中的 Flutter 示例解析的是已发布的镜像，而非本检出的库，且不修改仓库文件就无法指向本检出。
+本次运行使用仓库之外、未提交的插件与示例副本，其两个 `Package.swift` 指向本检出（二进制含 `CYLPlusSymmetry`，`Package.resolved`
+未固定镜像），副本的 `main.dart` 另从文件读取 Tab 数量与初始 `styleType`。未按原样运行仓库中的示例。构建两次均成功（负载
+410.11 与 318.57；各另有 2 个 `xcodebuild`），运行使用第二次构建。各次运行启动时的负载在 7.51 到 950.57 之间；这些运行未记录其他 `xcodebuild` 进程数量。
+
+```sh
+cd <copy of CrossPlatform/flutter_cyltabbar>/example
+flutter build ios --simulator --debug
+xcrun simctl install <iPhone> build/ios/iphonesimulator/Runner.app
+xcrun simctl launch <iPhone> com.cyl.tabbar.flutterCyltabbarExample
+axe describe-ui --udid <iPhone>; axe tap -x <x> -y <y> --udid <iPhone>
+axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press / 长按
+```
+
+| `styleType` | Tabs | Measured, `x` centres in pt / 实测中心 `x`（pt） |
+|:---|:---|:---|
+| `default`, `system`, `liquidGlass` (the same numbers and the same glass look / 数值与外观相同) | 4 | slots 66.27, 128.80, PlusButton 191.33, 257.53, 323.73; PlusButton 55 x 80, centre 191.23; bar centre 195.00, so **3.77 pt off**, more than `1 / scale` (1/3 pt) / 偏离栏中心 3.77 pt |
+| the same / 同上 | 3 | `Refresh` 109.00, PlusButton slot 195.00, "More" 281.00; PlusButton centre 195.17 (0.17 pt off) |
+| `flatDesign` | 4 | items 39, 117, PlusButton 195.00, 273, 351: centred. Its title "Post" is drawn white on the light bar and cannot be read / 标题为白色，看不清 |
+| `flatDesign` | 3 | 65, PlusButton 195.00, "More" 325: centred |
+| all four / 四种 | 3 | a tap on "More" presents a plain list, `Nearby` and `Messages` with red dots and a done button, no drag handles; choosing `Nearby` leaves "More" selected with its dot / 点击「更多」弹出纯列表；选择后「更多」保持选中 |
+| all four / 四种 | 3 | a 1.2 s long press on "More" opens the card: `Nearby` with a check mark, `Messages` with a dot / 长按打开卡片 |
+
+[EN] In the first `liquidGlass` run with 3 tabs (23:09:25) the tap on "More" opened no sheet; the run at 23:39:09 opened it, and its values are the ones above.
+[CN] `liquidGlass` 3 个 Tab 的第一次运行（23:09:25）中，点击「更多」未弹出面板；23:39:09 的运行弹出了，上表为该次数值。
+
+[EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to Dart, a device.
+Screenshots were not added to the image repository (nothing is pushed here).
+[CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、Dart 收到的 `onTabSelect`、真机。截图未加入图片仓库。
 
 ## Test plan
 

@@ -430,7 +430,7 @@ explicit identifier. Also decided by the owner, as names: the HarmonyOS callback
 | Platform | Sheet |
 |:---|:---|
 | iOS | built, unverified until the simulator steps run; unit tests run on iPad and iPhone simulators on 26 Dec 2026 ([runs](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators)) |
-| React Native and Flutter on iOS | plain list, reordering off; unverified |
+| React Native and Flutter on iOS | plain list, reordering off. Flutter: open for the committed example, which resolves the released mirror, not this checkout; an uncommitted copy pointed at this checkout ran on an iOS 27.2 simulator on 26 Dec 2026. React Native: run on that simulator with this checkout. Run: tap "More", choose a row, long press; `onTabSelect` not observed, no device ([React Native](PlusButton-Symmetry.md#runs-of-2026-12-26-react-native-on-an-ios-simulator), [Flutter](PlusButton-Symmetry.md#runs-of-2026-12-26-flutter-on-an-ios-simulator)) |
 | Android | order, sheet and long-press card run on the API 37 emulator, parts again on API 34; the screen reader move actions have unit tests only; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
 | HarmonyOS | implemented, run on the API 21 emulator only |
