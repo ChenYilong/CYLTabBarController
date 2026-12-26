@@ -1,12 +1,12 @@
 // [EN] Layout rules of `CYLAnimatedItemView` that iOS has as `alignment`, `contentInsets` and `accessorySize`: where the
 //      content group goes, whether the app's insets or the fixed padding are used, and which accessory size is used. Plain
 //      TypeScript, unit-tested on Node. An earlier version was built with hvigor and checked on the x86_64 emulator by
-//      `ParityBatch3.test`, left-to-right only. The inset and accessory size rules as they are now passed in `ohosTest` on `7dab8bf71`
-//      yet, and neither is the right-to-left case. The padding stays left / right (not mirrored), as iOS, and negative, NaN or
+//      `ParityBatch3.test`, left-to-right only. The inset and accessory size rules, the right-to-left case included, passed in `ohosTest`
+//      on `7dab8bf71`. The padding stays left / right (not mirrored), as iOS, and negative, NaN or
 //      infinite insets count as 0.
 // [CN] `CYLAnimatedItemView` 中与 iOS 的 `alignment`、`contentInsets`、`accessorySize` 对应的布局规则：内容组的位置、使用 App 的内边距
 //      还是固定内边距、使用哪个附件尺寸。纯 TypeScript，在 Node 上做单元测试。较早的版本已用 hvigor 编译，并由 `ParityBatch3.test` 在 x86_64
-//      模拟器上验证，仅限从左到右。当前的内边距与附件尺寸规则已随 `7dab8bf71` 的 `ohosTest` 运行，从右到左的用例也是如此。内边距保持左 / 右（不镜像），与 iOS
+//      模拟器上验证，仅限从左到右。内边距与附件尺寸规则（含从右到左的用例）已在 `7dab8bf71` 的 `ohosTest` 中通过。内边距保持左 / 右（不镜像），与 iOS
 //      一致；负数、NaN 或无穷大的内边距按 0。
 
 /**

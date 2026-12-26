@@ -172,8 +172,8 @@ export class CYLAnimatedItemAnimationContext {
    * [EN] Optional: an own view registers how it stops. The item then calls the handler with the progress of `stopAnimation()` (the
    *      resting progress; 0 on a host-driven item) or `showAnimationLastFrame()` (1), and, while it plays itself and is at rest, with
    *      `animationRestingProgress` (at registration, when it changes, on deselection, and when `drivesAnimationPlayback` turns on; never for a .riv file, Rive has no progress). The view stops on that progress, as an iOS
-   *      view's `stopAnimation` / `showAnimationLastFrame`. A hold asked before the registration is delivered at once. Not run on an
-   *      emulator yet.
+   *      view's `stopAnimation` / `showAnimationLastFrame`. A hold asked before the registration is delivered at once. Ran in `ohosTest`
+   *      on `7dab8bf71`.
    * [CN] 可选：自定义视图注册其停住方式。条目随后以 `stopAnimation()` 的进度（静止进度；宿主驱动时为 0）或 `showAnimationLastFrame()` 的 1
    *      调用处理器；自行播放且静止时还会传 `animationRestingProgress`（注册时、值变化时、取消选中时，以及开启 `drivesAnimationPlayback` 时；.riv 文件从不发送，Rive 没有进度）。视图停在该进度，相当于 iOS 视图的
    *      `stopAnimation` / `showAnimationLastFrame`。注册之前请求的停住会立即送达。已随 `7dab8bf71` 的 `ohosTest` 运行。
