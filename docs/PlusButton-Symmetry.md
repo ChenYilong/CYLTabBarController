@@ -1041,9 +1041,17 @@ the repository pointed at this checkout, not the committed example. Builds: Flut
 uninstall, install and launch cycles with `liquidGlass` and 3 tabs, one `axe tap --tap-style physical -x 281 -y 792` 30 s
 after the launch, the sheet opened 10 of 10 times on code `0c3c47bec` (27 Dec 00:09:32 to 00:31:24, load 321.64 to 906.56)
 and 10 of 10 times on code `e6db38041` (03:33:38 to 03:42:18, load 273.33 to 675.75). Other `xcodebuild` processes were not
-recorded for each try. Cause unknown; nothing was changed.
+recorded for each try.
+
+[EN] A further 20 such cycles with the same app (built 27 Dec 03:03, before the later fixes of that day), a new iOS 27.2
+iPhone 16e simulator, 08:09:43 to 08:34:29, load average 193 to 1003 (1 min), 4 other `xcodebuild` at the start and the end:
+19 opened the sheet and **1 did not** (try 18, tap 08:31:10, load 809): `axe` returned 0 and, more than 12 s later, the bar and
+the page were as before the tap. So the miss of 26 Dec is reproduced. Whether the touch reached the app is not known. Cause
+unknown; **open**, nothing was changed.
 [CN] Flutter 首次点击「更多」：26 日那次未弹出面板的情况未能复现。全新卸载、安装、启动后 30 秒点一次，修复前代码 10/10、修复后代码
-10/10 弹出面板（负载见上）。各次未记录其他 `xcodebuild` 进程数量。原因未知；未做修改。
+10/10 弹出面板（负载见上）。各次未记录其他 `xcodebuild` 进程数量。之后用同一 App 再做 20 次（08:09:43 至 08:34:29）：19 次弹出
+面板，1 次（第 18 次，08:31:10）点击 12 秒以后仍无面板，26 日的现象得到复现。触摸是否送达 App 未知；原因未知，**未解决**，
+未做修改。
 
 [EN] React Native's "More" and its selected FlatDesign title, run on 27 Dec 07:35 to 07:41 (load 550 to 780) on the
 iOS 27.2 simulator with the app built at 03:06 (before the later fixes of that day), the example's items cut to three for
