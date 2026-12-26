@@ -340,7 +340,9 @@ def plain(text):
     """[EN] One output line the Actions runner cannot read as a command, whatever file names or tool output it holds.
     [CN] 把任意文件名或工具输出变成 Actions runner 不会当作命令的一行。
     """
-    text = annotate(text).replace("##[", "## [")
+    # [EN] No `%25` here: the runner decodes it only in the data of a command, so a plain line would keep it.
+    # [CN] 这里不转义 `%`：runner 只在命令数据中解码 `%25`，普通行会原样显示。
+    text = text.replace("\r", "%0D").replace("\n", "%0A").replace("##[", "## [")
     return f"lint: {text}" if text.lstrip().startswith("::") else text
 
 
