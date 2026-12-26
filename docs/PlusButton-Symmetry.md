@@ -346,7 +346,7 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 ### Exceptions
 
 This is the whole list of known departures. A new exception needs the owner. The owner accepted E3, E6 to E8, E10, E22
-and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E9 is partly done.
+and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E24 was decided under the E4 answer of 27 Dec 2026; E9 is partly done.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
