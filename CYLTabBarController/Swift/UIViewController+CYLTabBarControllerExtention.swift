@@ -673,7 +673,11 @@ extension UIViewController {
      * [CN] 承载页面所在 Tab 角标的视图或 item（Objective-C 中的 `kActualView`）。
      */
     private var cyl_badgeHost: NSObject? {
-        cylGetViewControllerInsteadOfNavigation().cyl_getActualBadgeSuperView() as? NSObject
+        let viewController = cylGetViewControllerInsteadOfNavigation()
+        // [EN] As the item's own calls: a badge of an earlier button moves first, so it does not overwrite this call.
+        // [CN] 与 item 自身的调用一致：先移动旧按钮上的角标，避免它覆盖本次调用。
+        viewController.tabBarItem.cylMoveBadgeToCurrentTabButtonIfNeeded()
+        return viewController.cyl_getActualBadgeSuperView() as? NSObject
     }
 
     private func cylForwardToBadgeHost(_ selectorName: String, _ object: Any? = nil) {

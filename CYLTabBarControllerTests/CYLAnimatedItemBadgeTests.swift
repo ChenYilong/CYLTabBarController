@@ -872,6 +872,263 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         XCTAssertTrue(badges(controller, "3").isEmpty, "cleared on every host")
     }
 
+    // MARK: - [EN] A tab title takes no constraint [CN] Tab 标题不加任何约束
+
+    private func makeCutTitleController(classic: Bool) throws -> CYLTabBarController {
+        CYLUtils.liquidGlassActiveOverride = classic ? false : nil
+        addTeardownBlock { CYLUtils.liquidGlassActiveOverride = nil }
+        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController(), UIViewController()],
+                                             tabBarItemsAttributes: (0..<3).map { [cylTabBarItemTitle: "cyl-arriving-liquid glass-\($0)"] },
+                                             styleType: .default, context: UUID().uuidString)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller.view)
+        if classic {
+            // [EN] The override does not change UIKit's bar: a classic test proves nothing on a glass bar. [CN] 开关不改变 UIKit 的 TabBar：玻璃 TabBar 上的经典样式测试不能证明任何事。
+            try XCTSkipUnless(allViews(controller.tabBar).contains { NSStringFromClass(type(of: $0)) == "UITabBarButton" },
+                              "the bar of this system is not the classic one")
+        }
+        return controller
+    }
+
+    private func allViews(_ root: UIView) -> [UIView] { [root] + root.subviews.flatMap { allViews($0) } }
+
+    private func titleLabels(_ controller: UIViewController) -> [UILabel] {
+        allViews(controller.view).compactMap { $0 as? UILabel }.filter { $0.text?.hasPrefix("cyl-arriving") == true }
+    }
+
+    /// [EN] A constraint that names a tab title overflows the stack on the next layout of an iOS 26 bar. So the constraints
+    ///      are counted before any layout, and switched off so that a failure does not end the whole run.
+    /// [CN] 指向 Tab 标题的约束会在 iOS 26 TabBar 下一次布局时导致栈溢出。因此在任何布局之前计数，并随即停用，避免失败时整个测试进程崩溃。
+    private func assertNoConstraintNamesATitle(_ controller: UIViewController, _ message: String, line: UInt = #line) {
+        let labels = titleLabels(controller)
+        XCTAssertFalse(labels.isEmpty, "\(message): no title label", line: line)
+        let naming = allViews(controller.view).flatMap { $0.constraints }.filter { constraint in
+            constraint.isActive && labels.contains { $0 === constraint.firstItem || $0 === constraint.secondItem }
+        }
+        XCTAssertEqual(naming.count, 0, "\(message): \(naming)", line: line)
+        NSLayoutConstraint.deactivate(naming)
+        // [EN] A constraint is only the sign: the overflow needs a title that is itself in Auto Layout.
+        // [CN] 约束只是表象：栈溢出的条件是标题自身进入了 Auto Layout。
+        for label in labels where label.responds(to: NSSelectorFromString("_wantsAutolayout")) {
+            XCTAssertEqual(label.value(forKey: "_wantsAutolayout") as? Bool, false, "\(message): the title is in Auto Layout", line: line)
+        }
+        let onAnchor = allViews(controller.view).flatMap { $0.constraints }.filter { constraint in
+            [constraint.firstItem, constraint.secondItem].contains { item in
+                (item as? UIView).map { NSStringFromClass(type(of: $0)) == "CYLBadgeAnchorView" } ?? false
+            }
+        }
+        XCTAssertEqual(onAnchor.count, 0, "\(message): \(onAnchor)", line: line)
+    }
+
+    private func checkHitTest(classic: Bool) throws {
+        let controller = try makeCutTitleController(classic: classic)
+        let tabBar = controller.tabBar
+        for label in titleLabels(controller) {
+            let point = label.convert(CGPoint(x: label.bounds.midX, y: label.bounds.midY), to: tabBar)
+            let before = allViews(tabBar).count
+            _ = tabBar.hitTest(point, with: nil)
+            XCTAssertEqual(allViews(tabBar).count, before, "the hit test added a view")
+            assertNoConstraintNamesATitle(controller, "after the hit test")
+        }
+    }
+
+    func testTheHitTestOfATitleOnlyTabAddsNothing() throws {
+        try checkHitTest(classic: false)
+    }
+
+    func testTheHitTestOfATitleOnlyTabAddsNothingInTheClassicStyle() throws {
+        try checkHitTest(classic: true)
+    }
+
+    func testNewTabsAndAReloadPinNothingToATitle() throws {
+        let controller = try makeCutTitleController(classic: false)
+        let kept = try XCTUnwrap(controller.viewControllers)
+        controller.viewControllers = [kept[0], kept[1], UIViewController()]
+        assertNoConstraintNamesATitle(controller, "after new tabs")
+        settle(controller.view)
+        controller.reloadTabBarItems(withAttributes: (0..<3).map { [cylTabBarItemTitle: "cyl-arriving-liquid glass-\($0)"] })
+        assertNoConstraintNamesATitle(controller, "after a reload")
+        settle(controller.view)
+        assertNoConstraintNamesATitle(controller, "after the layout")
+    }
+
+    /// [EN] Each visible badge "3" against the top right corner of the title under it, in window coordinates.
+    /// [CN] 每个可见角标相对于其下方标题右上角的位置（window 坐标）。
+    private func badgePlaces(_ controller: UIViewController, _ title: String) -> [CGPoint] {
+        let labels = visibleViews(in: controller.view).compactMap { $0 as? UILabel }.filter { $0.text == title && $0.bounds.width > 0 }
+        return badges(controller, "3").compactMap { badge in
+            let center = badge.convert(CGPoint(x: badge.bounds.midX, y: badge.bounds.midY), to: nil)
+            let corners = labels.map { $0.convert(CGPoint(x: $0.bounds.maxX, y: $0.bounds.minY), to: nil) }
+            guard let corner = corners.min(by: { hypot($0.x - center.x, $0.y - center.y) < hypot($1.x - center.x, $1.y - center.y) }) else { return nil }
+            return CGPoint(x: center.x - corner.x, y: center.y - corner.y)
+        }
+    }
+
+    /// [EN] Every badge "3" view, hidden ones too, with its superviews: what a failure prints.
+    /// [CN] 所有角标视图（含隐藏的）及其父视图链：失败时打印。
+    private func everyBadge(_ controller: UIViewController) -> String {
+        allViews(controller.view).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "3" }.map { badge in
+            sequence(first: badge, next: { $0.superview }).prefix(6).map {
+                "\(type(of: $0)) \($0.frame) hidden \($0.isHidden) alpha \($0.alpha)"
+            }.joined(separator: " < ")
+        }.joined(separator: " | ")
+    }
+
+    /// [EN] Measured on the code before the repair, with titles that fit: the anchor was pinned to the title's frame.
+    /// [CN] 在修复前的代码上、用放得下的标题测得：锚点固定在标题的 frame 上。
+    private let badgeFromTitleCorner = CGPoint(x: 2, y: 0)
+
+    private func assertBadgeOnTitle(_ controller: UIViewController, _ title: String, _ message: String, line: UInt = #line) {
+        let places = badgePlaces(controller, title)
+        let found = places.isEmpty ? " " + everyBadge(controller) : ""
+        XCTAssertFalse(places.isEmpty, "\(message): no visible badge on \(title)\(found)", line: line)
+        print("CYLPLACE \(name) \(message) \(places)")
+        for place in places {
+            XCTAssertEqual(place.x, badgeFromTitleCorner.x, accuracy: 1, message, line: line)
+            XCTAssertEqual(place.y, badgeFromTitleCorner.y, accuracy: 1, message, line: line)
+        }
+    }
+
+    private func checkBadge(classic: Bool) throws {
+        let controller = try makeCutTitleController(classic: classic)
+        let first = try XCTUnwrap(controller.viewControllers?.first)
+        first.cyl_showBadgeValue("3", animationType: .none)
+        assertNoConstraintNamesATitle(controller, "a badge is shown")
+        func check(_ message: String, _ title: String = "cyl-arriving-liquid glass-0") {
+            assertNoConstraintNamesATitle(controller, message)
+            settle(controller.view)
+            assertNoConstraintNamesATitle(controller, message)
+            assertBadgeOnTitle(controller, title, message)
+        }
+        check("shown")
+        controller.selectedIndex = 1
+        check("after the selection changed")
+        controller.view.window?.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+        check("turned")
+        controller.view.window?.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        check("turned back")
+        first.tabBarItem.title = "cyl-arriving-liquid glass-9"
+        check("the title changed", "cyl-arriving-liquid glass-9")
+        // [EN] New tabs, the first page kept: its badge is still on its title. [CN] 新 Tab、保留第一个页面：角标仍在其标题上。
+        let kept = try XCTUnwrap(controller.viewControllers)
+        controller.viewControllers = [kept[0], kept[1], UIViewController()]
+        check("after new tabs", first.tabBarItem.title ?? "")
+    }
+
+    private func checkBadgeToIconAndBack(classic: Bool) throws {
+        let controller = try makeCutTitleController(classic: classic)
+        let first = try XCTUnwrap(controller.viewControllers?.first)
+        first.cyl_showBadgeValue("3", animationType: .none)
+        settle(controller.view)
+        first.tabBarItem.image = icon()
+        assertNoConstraintNamesATitle(controller, "the icon arrives")
+        settle(controller.view)
+        assertNoConstraintNamesATitle(controller, "the icon arrived")
+        let inTitles = titleLabels(controller).flatMap { allViews($0) }.filter { ($0 as? CYLBadgeTextDisplaying)?.text == "3" && !$0.isHidden }
+        XCTAssertTrue(inTitles.isEmpty, "no badge is left in a title: \(inTitles)")
+        XCTAssertFalse(badges(controller, "3").isEmpty, "the badge is on the icon")
+        first.tabBarItem.image = nil
+        assertNoConstraintNamesATitle(controller, "the icon goes")
+        settle(controller.view)
+        assertNoConstraintNamesATitle(controller, "the icon went")
+        assertBadgeOnTitle(controller, "cyl-arriving-liquid glass-0", "back on the title")
+    }
+
+    func testABadgeGoesFromACutTitleToTheIconAndBack() throws {
+        try checkBadgeToIconAndBack(classic: false)
+    }
+
+    func testABadgeGoesFromACutTitleToTheIconAndBackInTheClassicStyle() throws {
+        try checkBadgeToIconAndBack(classic: true)
+    }
+
+    private func makeBadgedCutTitleController(_ badge: String = "3") throws -> (CYLTabBarController, [UILabel]) {
+        let controller = try makeCutTitleController(classic: false)
+        try XCTUnwrap(controller.viewControllers?.first).cyl_showBadgeValue(badge, animationType: .none)
+        assertNoConstraintNamesATitle(controller, "a badge is shown")
+        settle(controller.view)
+        XCTAssertFalse(badges(controller, badge).isEmpty, "the badge is shown")
+        return (controller, titleLabels(controller).filter { $0.text == "cyl-arriving-liquid glass-0" })
+    }
+
+    private func button(of label: UILabel) throws -> UIControl {
+        try XCTUnwrap(sequence(first: label as UIView, next: { $0.superview }).compactMap { $0 as? UIControl }.first)
+    }
+
+    /// [EN] Fume keeps the title of the selected tab transparent; the badge is not part of the title.
+    /// [CN] Fume 让选中 Tab 的标题保持透明；角标不属于标题。
+    func testABadgeStaysWhenATapAnimationHidesTheTitle() throws {
+        let (controller, labels) = try makeBadgedCutTitleController()
+        for label in labels {
+            CYLTabButtonFumeAnimation().cyl_playSelectAnimation(withTabButton: try button(of: label), iconView: UIView(), titleLabel: label)
+        }
+        XCTAssertFalse(badges(controller, "3").isEmpty, "hidden with the title")
+    }
+
+    func testABadgeStaysWhenAViewReplacesTheTabButton() throws {
+        let (controller, labels) = try makeBadgedCutTitleController()
+        for label in labels {
+            try button(of: label).cylReplaceTabButton(withNewView: UIView(frame: CGRect(x: 0, y: 0, width: 30, height: 30)), show: true)
+        }
+        settle(controller.view)
+        XCTAssertFalse(badges(controller, "3").isEmpty, "hidden with the title")
+    }
+
+    /// [EN] A title that clips cuts nothing off the badge. [CN] 裁剪的标题不会切掉角标。
+    func testABadgeIsNotCutByATitleThatClips() throws {
+        let (controller, labels) = try makeBadgedCutTitleController("99+")
+        labels.forEach { $0.clipsToBounds = true }
+        settle(controller.view)
+        let found = badges(controller, "99+")
+        XCTAssertFalse(found.isEmpty)
+        XCTAssertTrue(found.allSatisfy { badge in !labels.contains { badge.isDescendant(of: $0) } }, "the badge is inside the title")
+    }
+
+    func testABadgeSitsAtTheCornerOfAShortTitle() throws {
+        let controller = makeController(style: .default, allTitleOnly: true)
+        try XCTUnwrap(controller.viewControllers?.first).cyl_showBadgeValue("3", animationType: .none)
+        settle(controller.view)
+        assertBadgeOnTitle(controller, "Messages", "a short title")
+        controller.view.window?.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+        settle(controller.view)
+        assertBadgeOnTitle(controller, "Messages", "turned")
+    }
+
+    /// [EN] VoiceOver reads the badge on the tab button, as before. [CN] VoiceOver 仍在 Tab 按钮上读出角标。
+    func testTheBadgeValueStaysOnTheTabButton() throws {
+        try checkBadgeValueOnTheButton(classic: false)
+    }
+
+    func testTheBadgeValueStaysOnTheTabButtonInTheClassicStyle() throws {
+        try checkBadgeValueOnTheButton(classic: true)
+    }
+
+    private func checkBadgeValueOnTheButton(classic: Bool) throws {
+        let controller = try makeCutTitleController(classic: classic)
+        // [EN] As with VoiceOver on, which a unit test does not have: the tab buttons are accessibility elements.
+        // [CN] 与开启 VoiceOver 时一致（单元测试中没有）：Tab 按钮是无障碍元素。
+        for label in titleLabels(controller) {
+            try button(of: label).isAccessibilityElement = true
+        }
+        try XCTUnwrap(controller.viewControllers?.first).tabBarItem.cyl_showBadgeValue("3", animationType: .none)
+        assertNoConstraintNamesATitle(controller, "a badge is shown")
+        settle(controller.view)
+        let labels = titleLabels(controller).filter { $0.text == "cyl-arriving-liquid glass-0" }
+        XCTAssertTrue(try labels.contains { try button(of: $0).accessibilityValue?.contains("3") ?? false }, "on the button")
+        XCTAssertFalse(labels.contains { $0.accessibilityValue?.contains("3") ?? false }, "not on the title")
+    }
+
+    func testABadgeOnACutTitleTakesNoConstraint() throws {
+        try checkBadge(classic: false)
+    }
+
+    func testABadgeOnACutTitleTakesNoConstraintInTheClassicStyle() throws {
+        try checkBadge(classic: true)
+    }
+
     func testASystemTabWithNoIconShowsItsBadgeOnTheTitle() throws {
         try check(style: .default)
     }
