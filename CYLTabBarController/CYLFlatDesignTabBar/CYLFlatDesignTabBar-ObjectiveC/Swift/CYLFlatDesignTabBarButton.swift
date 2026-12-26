@@ -194,6 +194,25 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         return tabBar.selectedItem?.standardAppearance ?? tabBar.standardAppearance
     }
 
+    /// [EN] The states whose icon color came from the item. [CN] 图标颜色来自 item 的状态。
+    private var itemIconColorStates: Set<UInt> = []
+
+    /// [EN] `effectiveAppearance`'s icon and title part, the item's own icon colors over its `iconColor`, which would win over
+    ///      any other color channel of the component.
+    /// [CN] `effectiveAppearance` 的图标与标题部分，item 自身的图标颜色覆盖其 `iconColor`（否则 `iconColor` 优先于组件的其他颜色通道）。
+    private func iconAppearance(for item: CYLFlatDesignTabBarItem?) -> UITabBarItemAppearance? {
+        guard let appearance = effectiveAppearance?.stackedLayoutAppearance else { return nil }
+        guard item?.cylIconColor != nil || item?.cylSelectedIconColor != nil else { return appearance }
+        let copy = appearance.copy()
+        if let color = item?.cylIconColor {
+            copy.normal.iconColor = color
+        }
+        if let color = item?.cylSelectedIconColor {
+            copy.selected.iconColor = color
+        }
+        return copy
+    }
+
     /// [EN] The state appearance of the current state, nil without an appearance: the component's (`itemAppearance`, set from
     ///      `effectiveAppearance` on every update), so the icon and title part lives in `CYLAnimatedItemView`.
     /// [CN] 当前状态的 state appearance，没有 appearance 时为 nil：即组件的（`itemAppearance`，每次更新时由 `effectiveAppearance` 设置），图标与标题部分
@@ -356,7 +375,19 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         let item = tabBarItemStorage
         isEnabled = item?.isEnabled ?? false
         // [EN] The bar's (or the selected item's) appearance, icon and title part, to the component. [CN] 把 TabBar（或选中 item）外观的图标与标题部分交给组件。
-        itemAppearance = effectiveAppearance?.stackedLayoutAppearance
+        itemAppearance = iconAppearance(for: item)
+        // [EN] With no appearance the item's icon colors are explicit colors of the component. Only a state this button set
+        //      before or sets now is written, so a subclass's own icon colors stay.
+        // [CN] 没有 appearance 时，item 的图标颜色作为组件的显式颜色。只写入本按钮此前或现在设置过的状态，子类自己的图标颜色保持不变。
+        for (state, color) in [(UIControl.State.normal, item?.cylIconColor), (.selected, item?.cylSelectedIconColor)]
+        where color != nil || itemIconColorStates.contains(state.rawValue) {
+            setSubclassIconColor(color, for: state)
+            if color == nil {
+                itemIconColorStates.remove(state.rawValue)
+            } else {
+                itemIconColorStates.insert(state.rawValue)
+            }
+        }
 
         var image = item?.image
         if isSelected, let selectedImage = item?.selectedImage {

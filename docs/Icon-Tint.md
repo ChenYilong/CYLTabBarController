@@ -144,7 +144,7 @@
 |:---|:---|
 | 屏幕上的数值是着色经玻璃合成后的结果，与 `tintColor` 略有差异；浅色模式下 F5 的读数正好是着色与背景各一半的混合，说明透明度原样保留。图标视图本身只保存带原透明度的白色蒙版，颜色由系统合成，因此 `layer.render` 读不到。 | A value on screen is the tint after the glass composited it, slightly off `tintColor`; in light mode F5 reads exactly half tint, half background, so its alpha is kept as it is. The icon view itself holds only a white mask with the source's alpha, and the system adds the color, so `layer.render` cannot read it. |
 | [单个 Tab 的颜色](Tab-Item-Colors.md)记载在 iOS 26.1 上选中时可见单个 Tab 的图标颜色；本次在 26.5 上未见到。 | [Per-tab colors](Tab-Item-Colors.md) records that a per-tab icon color shows when selected on iOS 26.1; it did not show here on 26.5. |
-| FlatDesign 使用选中 item 的 appearance（没有时用 TabBar 的）中当前状态的 `iconColor`；没有时选中用 `tintColor`，未选中用 `systemGray`（iOS 26.5 浅色模式下由 `layer.render` 读出 (0,136,255) 与 (142,142,147)）。测试用红、蓝两色经 TabBar appearance 设置。 | FlatDesign uses the `iconColor` of the current state from the selected item's appearance (else the bar's); without one, `tintColor` when selected and `systemGray` otherwise (read with `layer.render` on iOS 26.5 in light mode: (0,136,255) and (142,142,147)). The tests set red and blue through the bar appearance. |
+| FlatDesign 中，Tab 自己的 `CYLTabBarItemIconColor`（未选中）与 `CYLTabBarItemSelectedIconColor`（选中）优先；没有时使用选中 item 的 appearance（没有时用 TabBar 的）中当前状态的 `iconColor`；再没有时选中用 `tintColor`，未选中用 `systemGray`。 | In FlatDesign a tab's own `CYLTabBarItemIconColor` (unselected) and `CYLTabBarItemSelectedIconColor` (selected) come first; else the `iconColor` of the current state from the selected item's appearance (else the bar's); else `tintColor` when selected and `systemGray` otherwise. |
 
 ## [CN]SF 符号
 ## [EN]SF Symbols
@@ -175,7 +175,6 @@
 
 | 中文 | English |
 |:---|:---|
-| FlatDesign 不使用 `CYLTabBarItemIconColor` 与 `CYLTabBarItemSelectedIconColor`：它的单个 Tab 同步只写入标题颜色、字体与背景色。请用 TabBar appearance 的 `iconColor`。 | FlatDesign does not use `CYLTabBarItemIconColor` or `CYLTabBarItemSelectedIconColor`: its per-tab sync writes title colors, fonts and backgrounds only. Use the bar appearance's `iconColor`. |
 | iOS 26.5 的液态玻璃上，未选中的模板图标是标签颜色，上表列出的设置都改变不了它；单个 Tab 的图标颜色在选中时也不生效（iOS 17.5 上生效）。 | On the Liquid Glass bar of iOS 26.5 an unselected template icon takes the label color and none of the settings in the table above changes it; the per-tab icon colors have no effect when selected either (they work on iOS 17.5). |
 | More Tab 的图标与动画图标的着色未在本次测量。 | The More tab icon and animated icon tints were not measured here. |
 | `automatic` 的 `UIImage` 在系统 TabBar 上是模板，在 FlatDesign 上是原图。 | An `automatic` `UIImage` is a template on the system bar and an original in FlatDesign. |

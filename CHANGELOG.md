@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS FlatDesign uses the per-tab icon colors / 修复：iOS 扁平样式使用单个 Tab 的图标颜色
+
+- **[EN]** FlatDesign ignored `CYLTabBarItemIconColor` and `CYLTabBarItemSelectedIconColor` (and the configuration keys `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor` that fill them). It now tints each tab's template icon with them. Without the keys nothing changes.
+- **[CN]** 扁平样式忽略 `CYLTabBarItemIconColor` 与 `CYLTabBarItemSelectedIconColor`（以及为其提供值的配置键 `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`）。现在用它们为各 Tab 的模板图标着色。未设置这些键时没有变化。
+
 ### Fixed: iOS the icon rendering mode key keeps the icon's size / 修复：iOS 设置图标渲染方式后图标尺寸不变
 
 - **[EN]** With `CYLTabBarItemIconRenderingMode`, an image below the screen scale came out smaller (on a 3x screen a 48 x 48 image at scale 1 became 16 x 16). The icon now keeps its size in points.

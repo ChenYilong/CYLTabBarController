@@ -239,11 +239,6 @@ final class CYLIconTintTests: XCTestCase {
         window.rootViewController = controller
         window.isHidden = false
         windows.append(window)
-        if style == .flatDesign {
-            settle(controller.view)
-            setFlatIconColors(of: controller)
-        }
-
         var found: [UIImageView] = []
         for _ in 0..<40 {
             settle(controller.view)
@@ -266,17 +261,6 @@ final class CYLIconTintTests: XCTestCase {
         let selected = try XCTUnwrap(left.first(where: isInSelectedLayer) ?? left.first, "no icon on the selected tab")
         let unselected = try XCTUnwrap(right.first { !isInSelectedLayer($0) } ?? right.first, "no icon on the unselected tab")
         return (selected, unselected)
-    }
-
-    /// [EN] FlatDesign reads icon colors from the bar's appearance only, not from the per-tab keys.
-    /// [CN] FlatDesign 只从 TabBar 的 appearance 读取图标颜色，不读取单个 Tab 的键。
-    private func setFlatIconColors(of controller: CYLTabBarController) {
-        let appearance = UITabBarAppearance()
-        appearance.stackedLayoutAppearance.normal.iconColor = Self.blue
-        appearance.stackedLayoutAppearance.selected.iconColor = Self.red
-        controller.tabBar.standardAppearance = appearance
-        if #available(iOS 15.0, *) { controller.tabBar.scrollEdgeAppearance = appearance }
-        settle(controller.view)
     }
 
     // MARK: The control 对照
@@ -438,6 +422,78 @@ final class CYLIconTintTests: XCTestCase {
             XCTAssertEqual(normal.size, image.size, row)
             XCTAssertEqual(selected.size, image.size, "\(row), selected")
         }
+    }
+
+    // MARK: Per-tab icon colors in FlatDesign 扁平样式单个 Tab 的图标颜色
+
+    private static func dynamic(_ light: UIColor, _ dark: UIColor) -> UIColor {
+        UIColor { $0.userInterfaceStyle == .dark ? dark : light }
+    }
+
+    private func assertIcon(_ view: UIImageView, _ color: UIColor, _ row: String, line: UInt = #line) {
+        let pixel = bitmap(of: view, scale: 3).sample(24, 24)
+        let wanted = rgba(color, in: view)
+        print("ICONTINT | flat per-tab colour | \(row) | \(pixel) | wanted \(wanted)")
+        XCTAssertTrue(pixel.isClose(to: wanted), "\(row): \(pixel), wanted \(wanted)", line: line)
+    }
+
+    /// [EN] `CYLTabBarItemIconColor` and `CYLTabBarItemSelectedIconColor` colour each FlatDesign tab, over the bar appearance.
+    /// [CN] `CYLTabBarItemIconColor` 与 `CYLTabBarItemSelectedIconColor` 为每个扁平样式 Tab 着色，优先于 TabBar appearance。
+    func testFlatDesignHonoursThePerTabIconColorKeys() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else { throw XCTSkip("FlatDesign is not compiled into this target") }
+        let image = Self.image(.disc, scale: 3).withRenderingMode(.alwaysTemplate)
+        let base: [AnyHashable: Any] = [cylTabBarItemImage: image, cylTabBarItemSelectedImage: image]
+        let green = Self.color(0, 1, 0)
+        let magenta = Self.color(1, 0, 1)
+        let selectedFirst = Self.dynamic(Self.red, Self.color(1, 1, 0))
+        let unselectedSecond = Self.dynamic(Self.blue, Self.color(0, 1, 1))
+        let first = base.merging([cylTabBarItemIconColor: green, cylTabBarItemSelectedIconColor: selectedFirst]) { $1 }
+        let second = base.merging([cylTabBarItemIconColor: unselectedSecond, cylTabBarItemSelectedIconColor: magenta]) { $1 }
+        for dark in [false, true] {
+            for barHasAppearance in [false, true] {
+                let row = "\(dark ? "dark" : "light") | \(barHasAppearance ? "bar appearance" : "no appearance")"
+                let pair = try icons([first, second], style: .flatDesign, dark: dark) { $0.size == image.size }
+                let controller = try XCTUnwrap(windows.last?.rootViewController as? CYLTabBarController)
+                if barHasAppearance {
+                    let appearance = UITabBarAppearance()
+                    appearance.stackedLayoutAppearance.normal.iconColor = Self.color(0.5, 0.5, 0)
+                    appearance.stackedLayoutAppearance.selected.iconColor = Self.color(0, 0.5, 0.5)
+                    controller.tabBar.standardAppearance = appearance
+                    settle(controller.view)
+                }
+                assertIcon(pair.selected, selectedFirst, "\(row) | tab 0 selected")
+                assertIcon(pair.unselected, unselectedSecond, "\(row) | tab 1 unselected")
+                controller.selectedIndex = 1
+                settle(controller.view, seconds: 0.2)
+                assertIcon(pair.selected, green, "\(row) | tab 0 unselected")
+                assertIcon(pair.unselected, magenta, "\(row) | tab 1 selected")
+                // [EN] A later change of the key reaches the bar. [CN] 之后修改该键会反映到 TabBar。
+                let changed = try XCTUnwrap(controller.viewControllers?.first)
+                XCTAssertTrue(controller.updateTabBarItem(for: changed, attributes: [cylTabBarItemIconColor: unselectedSecond]))
+                settle(controller.view, seconds: 0.2)
+                assertIcon(pair.selected, unselectedSecond, "\(row) | tab 0 unselected, changed")
+            }
+        }
+    }
+
+    /// [EN] Without the keys FlatDesign looks as before: `tintColor` when selected, `systemGray` otherwise.
+    /// [CN] 不设置这两个键时扁平样式外观不变：选中为 `tintColor`，未选中为 `systemGray`。
+    func testFlatDesignWithoutIconColorKeysKeepsItsDefaultColors() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else { throw XCTSkip("FlatDesign is not compiled into this target") }
+        let image = Self.image(.disc, scale: 3).withRenderingMode(.alwaysTemplate)
+        let item: [AnyHashable: Any] = [cylTabBarItemImage: image, cylTabBarItemSelectedImage: image]
+        for dark in [false, true] {
+            let row = "\(dark ? "dark" : "light") | no keys"
+            let pair = try icons([item, item], style: .flatDesign, dark: dark) { $0.size == image.size }
+            assertIcon(pair.selected, pair.selected.tintColor, "\(row) | selected")
+            assertIcon(pair.unselected, .systemGray, "\(row) | unselected")
+        }
+        // [EN] One key colors its own state only. [CN] 单个键只影响对应状态。
+        let green = Self.color(0, 1, 0)
+        let one = item.merging([cylTabBarItemIconColor: green]) { $1 }
+        let pair = try icons([one, one], style: .flatDesign, dark: false) { $0.size == image.size }
+        assertIcon(pair.selected, pair.selected.tintColor, "light | normal key only | selected")
+        assertIcon(pair.unselected, green, "light | normal key only | unselected")
     }
 
     // MARK: SF Symbols
