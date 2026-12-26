@@ -30,6 +30,8 @@ static id CYLRNJSONObject(NSString *JSON);
   /// [EN] The last memory warning request handled. [CN] 最近处理的内存警告请求。
   int _memoryWarningRequest;
   int _playAllRequest;
+  /// [EN] Whether the props' selection has reached the host view since the mount. [CN] 挂载后属性中的选中是否已交给宿主视图。
+  BOOL _selectionApplied;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -95,7 +97,20 @@ static id CYLRNJSONObject(NSString *JSON);
     _manifestURL = manifestURL;
     _hostView.manifestURL = manifestURL.length > 0 ? manifestURL : nil;
   }
-  _hostView.selectedIndex = newViewProps.selectedIndex;
+  // [EN] Only when one of the two changes, as on Android: another prop's update must not apply an old index again. The number first,
+  //      the next selection write uses it.
+  // [CN] 仅在两者之一变化时设置，与 Android 一致：其他属性的更新不能再次应用旧下标。先设置编号，下一次选中写入会使用它。
+  const auto &previousViewProps = *std::static_pointer_cast<CyltabbarViewProps const>(_props);
+  if (!_selectionApplied || newViewProps.selectedIndex != previousViewProps.selectedIndex ||
+      newViewProps.answeredTapNumber != previousViewProps.answeredTapNumber) {
+    _selectionApplied = YES;
+    // [EN] An older core has no tap numbers: only that feature is lost, no unrecognized selector. [CN] 旧版核心没有点击编号：仅失去该功能，
+    //      不会出现 unrecognized selector。
+    if ([_hostView respondsToSelector:@selector(setAnsweredTapNumber:)]) {
+      _hostView.answeredTapNumber = newViewProps.answeredTapNumber;
+    }
+    _hostView.selectedIndex = newViewProps.selectedIndex;
+  }
   _hostView.tabBarHidden = newViewProps.tabBarHidden;
   // [EN] [horizontal, vertical]; empty keeps the configuration's offset. [CN] [水平, 垂直]；为空时使用配置中的偏移。
   const auto &titleOffset = newViewProps.titlePositionAdjustment;
@@ -198,6 +213,7 @@ static id CYLRNJSONObject(NSString *JSON)
   _hostView.animationLoops = NO;
   _badgeStylesJSON = nil;
   _plusButtonBadgeStyleJSON = nil;
+  _selectionApplied = NO;
   _hostView.selectedIndex = -1;
 }
 
@@ -232,8 +248,11 @@ static id CYLRNJSONObject(NSString *JSON)
   if (!_eventEmitter) {
     return;
   }
+  // [EN] 0 from an older core, which does not number taps. [CN] 旧版核心不给点击编号，传 0。
+  const NSInteger tapNumber = [_hostView respondsToSelector:@selector(tapNumber)] ? _hostView.tapNumber : 0;
   std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
-      ->onTabSelect(CyltabbarViewEventEmitter::OnTabSelect{.index = (int)index, .identifier = std::string(identifier.UTF8String)});
+      ->onTabSelect(CyltabbarViewEventEmitter::OnTabSelect{
+          .index = (int)index, .identifier = std::string(identifier.UTF8String), .tapNumber = (int)tapNumber});
 }
 
 - (void)emitTabLongPressAtIndex:(NSInteger)index identifier:(NSString *)identifier title:(NSString *)title

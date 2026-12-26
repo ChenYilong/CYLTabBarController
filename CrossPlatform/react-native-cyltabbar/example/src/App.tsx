@@ -464,6 +464,7 @@ function CYLMainTabBar({
   const dark = useColorScheme() === 'dark';
   const colors = dark ? DARK : LIGHT;
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [answeredTapNumber, setAnsweredTapNumber] = useState(0);
   const [plusPageSelected, setPlusPageSelected] = useState(false);
   const [decorated, setDecorated] = useState(false);
   const [coverShown, setCoverShown] = useState(true);
@@ -637,7 +638,9 @@ function CYLMainTabBar({
         plusButtonBadge={decorated ? { value: '1', animation: 'bounce' } : undefined}
         tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].light] : []}
         tabCoverDarkImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].dark] : []}
-        onTabSelect={(index) => {
+        answeredTapNumber={answeredTapNumber}
+        onTabSelect={(index, _identifier, tapNumber) => {
+          setAnsweredTapNumber(tapNumber);
           setPlusPageSelected(index < 0);
           if (index < 0) return;
           if (index !== selectedIndex || plusPageSelected) markBadge(index);
@@ -665,6 +668,7 @@ function CYLMainTabBar({
                 onLoggedInChange(true);
                 setPlusPageSelected(false);
                 markBadge(index);
+                setAnsweredTapNumber(0);
                 setSelectedIndex(index);
               },
             },

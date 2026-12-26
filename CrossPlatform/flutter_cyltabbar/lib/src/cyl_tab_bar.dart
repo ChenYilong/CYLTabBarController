@@ -219,6 +219,8 @@ class CYLTabBar extends StatefulWidget {
     this.onLifecycleEvent,
     this.configuration = const {},
     this.selectedIndex,
+    this.answeredTapNumber = 0,
+    this.onTapNumber,
     this.badgeValues = const [],
     this.plusButtonBadgeValue = '',
     this.badgeAnimation = CYLTabBarBadgeAnimation.none,
@@ -275,6 +277,16 @@ class CYLTabBar extends StatefulWidget {
 
   /// The selected tab, among [items]. Null leaves the selection to the user's taps.
   final int? selectedIndex;
+
+  /// The number from [onTapNumber] that [selectedIndex] answers, set in the same build. An answer to a tap older than the
+  /// newest one is not applied, so quick taps do not move the selection back. Leave it 0 when your app chooses the tab
+  /// by itself. Android and iOS. On iOS the numbers work only with a core that has `tapNumber` and `answeredTapNumber`
+  /// (a release after 1.101.2); with an older one a late answer applies as before.
+  final int answeredTapNumber;
+
+  /// Called just before [onTabSelect] with the number of that tap. Android and iOS. Not called on iOS with a core that
+  /// does not number taps (see [answeredTapNumber]).
+  final void Function(int tapNumber)? onTapNumber;
 
   /// A badge per tab: `''` none, `'dot'` a red dot, anything else a text.
   final List<String> badgeValues;
@@ -421,6 +433,7 @@ class _CYLTabBarState extends State<CYLTabBar> {
   Map<String, Object?> get _creationParamsMap => {
         'configuration': _configurationJSON,
         'selectedIndex': widget.selectedIndex ?? -1,
+        'answeredTapNumber': widget.answeredTapNumber,
         'badgeValues': widget.badgeValues,
         'plusButtonBadgeValue': widget.plusButtonBadgeValue,
         'badgeAnimation': widget.badgeAnimation.index,
@@ -457,8 +470,13 @@ class _CYLTabBarState extends State<CYLTabBar> {
       _configurationJSON = json;
       channel?.invokeMethod<void>('setConfiguration', json);
     }
-    if (widget.selectedIndex != oldWidget.selectedIndex) {
-      channel?.invokeMethod<void>('setSelectedIndex', widget.selectedIndex ?? -1);
+    if (widget.selectedIndex != oldWidget.selectedIndex || widget.answeredTapNumber != oldWidget.answeredTapNumber) {
+      final index = widget.selectedIndex ?? -1;
+      // [EN] With a number: {index, answeredTapNumber}, which the Android and iOS hosts read. Without one: the plain index.
+      // [CN] 带编号时为 {index, answeredTapNumber}，Android 与 iOS 宿主读取；不带编号时为纯下标。
+      channel?.invokeMethod<void>(
+          'setSelectedIndex',
+          widget.answeredTapNumber > 0 ? {'index': index, 'answeredTapNumber': widget.answeredTapNumber} : index);
     }
     if (!listEquals(widget.badgeValues, oldWidget.badgeValues)) {
       channel?.invokeMethod<void>('setBadgeValues', widget.badgeValues);
@@ -526,6 +544,8 @@ class _CYLTabBarState extends State<CYLTabBar> {
       switch (call.method) {
         case 'onTabSelect':
           if (arguments is Map) {
+            final tapNumber = arguments['tapNumber'] as int?;
+            if (tapNumber != null) widget.onTapNumber?.call(tapNumber);
             widget.onTabSelect?.call(arguments['index'] as int, (arguments['identifier'] as String?) ?? '');
           }
         case 'onPlusButtonPress':

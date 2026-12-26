@@ -871,6 +871,45 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertEqual(selectedIndex, -1);
 }
 
+/// [EN] The app's answer to tap 1 (`selectedIndex` of tab A, with that number) arrives after tap 2 on tab B: B stays selected.
+/// [CN] App 对第 1 次点击的回应（带该编号的 Tab A `selectedIndex`）在第 2 次点击 Tab B 之后才到达：B 保持选中。
+- (void)testALateSelectedIndexDoesNotUndoALaterTap {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    __block NSInteger reportedIndex = -1;
+    hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
+        reportedIndex = index;
+    };
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a" },
+                                                                               @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b" } ] };
+    hostView.selectedIndex = 0;
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertEqual(tabBarController.selectedIndex, 0u);
+    [tabBarController.tabBar layoutIfNeeded];
+    // [EN] A tap: UIKit selects the page, then the tap is reported once. With Liquid Glass the selection itself reports it.
+    // [CN] 一次点击：UIKit 选中页面，随后只上报一次。液态玻璃下由选中本身上报。
+    void (^tap)(NSUInteger) = ^(NSUInteger index) {
+        UIViewController *page = tabBarController.viewControllers[index];
+        UIControl *button = page.cyl_tabButton;
+        XCTAssertNotNil(button);
+        tabBarController.selectedViewController = page;
+        if (![CYLConstants isLiquidGlassActive]) {
+            [(id<CYLTabBarControllerDelegate>)hostView tabBarController:tabBarController didSelectControl:button];
+        }
+    };
+    tap(0);
+    NSInteger firstTap = hostView.tapNumber;
+    XCTAssertEqual(firstTap, 1);
+    tap(1);
+    XCTAssertEqual(hostView.tapNumber, 2);
+    XCTAssertEqual(tabBarController.selectedIndex, 1u);
+    XCTAssertEqual(reportedIndex, 1);
+    // [EN] The late answer to tap 1. [CN] 迟到的第 1 次点击回应。
+    hostView.answeredTapNumber = firstTap;
+    hostView.selectedIndex = 0;
+    XCTAssertEqual(tabBarController.selectedIndex, 1u, @"a late selectedIndex must not undo the later tap");
+}
+
 - (void)testTheControllerKeepsItsOwnDelegateBehavior {
     CYLTabBarHostView *hostView = [self hostViewInWindow];
     hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ] };

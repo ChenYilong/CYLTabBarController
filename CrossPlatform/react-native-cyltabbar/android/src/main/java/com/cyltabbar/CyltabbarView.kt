@@ -28,7 +28,7 @@ class CyltabbarView(private val reactContext: ThemedReactContext) : CYLTabBarHos
     //      plus button, the badges), or the plus button could not be tapped there.
     // [CN] Android 只把触摸分发给包含触摸点的视图：组件高度同时包含高出 TabBar 的部分（PlusButton、角标），否则那里的 PlusButton 无法点击。
     heightIncludesOverflow = true
-    didSelectTab = { index, identifier -> dispatch(TabSelectEvent(surfaceId(), id, index, identifier)) }
+    didSelectTab = { index, identifier -> dispatch(TabSelectEvent(surfaceId(), id, index, identifier, tapNumber)) }
     didTapPlusButton = { dispatch(PlusButtonPressEvent(surfaceId(), id, tabBarController?.context.orEmpty())) }
     preferredHeightDidChange = { height -> dispatch(TabBarLayoutEvent(surfaceId(), id, height.toDouble())) }
     didLongPressTab = { index, identifier, title -> dispatch(TabLongPressEvent(surfaceId(), id, index, identifier, title)) }
@@ -54,6 +54,26 @@ class CyltabbarView(private val reactContext: ThemedReactContext) : CYLTabBarHos
       if (value > field) playAllAnimations()
       field = value
     }
+
+  // [EN] The two props of one answer, applied together after React Native set all props. [CN] 一次应答的两个属性，在 React Native 设置完所有属性后一起应用。
+  var pendingSelectedIndex = -1
+    set(value) {
+      field = value
+      selectionChanged = true
+    }
+  var pendingAnsweredTapNumber = 0
+    set(value) {
+      field = value
+      selectionChanged = true
+    }
+  private var selectionChanged = false
+
+  fun applySelection() {
+    if (!selectionChanged) return
+    selectionChanged = false
+    answeredTapNumber = pendingAnsweredTapNumber
+    selectedIndex = pendingSelectedIndex
+  }
 
   fun applyConfigurationJSON(json: String?) {
     if (json == configurationJSON) return
@@ -89,12 +109,13 @@ class CyltabbarView(private val reactContext: ThemedReactContext) : CYLTabBarHos
   }
 }
 
-class TabSelectEvent(surfaceId: Int, viewId: Int, private val index: Int, private val identifier: String) :
+class TabSelectEvent(surfaceId: Int, viewId: Int, private val index: Int, private val identifier: String, private val tapNumber: Int) :
   Event<TabSelectEvent>(surfaceId, viewId) {
   override fun getEventName() = "topTabSelect"
   override fun getEventData(): WritableMap = Arguments.createMap().apply {
     putInt("index", index)
     putString("identifier", identifier)
+    putInt("tapNumber", tapNumber)
   }
 }
 

@@ -8,6 +8,10 @@ import {
 type TabSelectEvent = Readonly<{
   index: CodegenTypes.Int32;
   identifier: string;
+  /**
+   * The number of this tap (Android and iOS; 0 where the host does not number taps).
+   */
+  tapNumber: CodegenTypes.Int32;
 }>;
 
 type PlusButtonPressEvent = Readonly<{
@@ -54,6 +58,10 @@ export interface NativeProps extends ViewProps {
    * The selected tab; -1 leaves the selection to the tab bar.
    */
   selectedIndex?: CodegenTypes.WithDefault<CodegenTypes.Int32, -1>;
+  /**
+   * The tap number that `selectedIndex` answers; 0 for the app's own choice.
+   */
+  answeredTapNumber?: CodegenTypes.WithDefault<CodegenTypes.Int32, 0>;
   /**
    * One value per tab: "" no badge, "dot" a red dot, anything else a number or text.
    */

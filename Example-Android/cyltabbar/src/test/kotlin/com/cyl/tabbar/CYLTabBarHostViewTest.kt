@@ -79,6 +79,64 @@ class CYLTabBarHostViewTest {
     private fun cacheLoggedIn(activity: FragmentActivity, value: Boolean) =
         activity.getSharedPreferences("CYLTabBarController", android.content.Context.MODE_PRIVATE).edit().putBoolean("CYLTabBarControllerLoggedIn", value).commit()
 
+    /** [EN] A logged out host on A; B needs login, is requested, and the app logs in and selects it, as the examples do. [CN] 未登录、位于 A 的宿主；B 需要登录，App 按示例的方式登录后选中它。 */
+    private fun hostAfterLoggingInToB(activity: FragmentActivity): Pair<CYLTabBarHostView, CYLTabBarController> {
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        var requested = -1
+        host.didRequestLogin = { index, _, _ -> requested = index }
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = loginConfiguration()
+        val controller = waitForController(host)
+        tap(controller, 1)
+        assertEquals(1, requested)
+        assertEquals(0, controller.selectedIndex)
+        host.loggedIn = true
+        host.selectedIndex = 1
+        assertEquals(1, controller.selectedIndex)
+        return host to controller
+    }
+
+    private fun tap(controller: CYLTabBarController, index: Int) = controller.cyl_tabButtonTapped(controller.tabBar.tabBarButtonArray[index])
+
+    /** [EN] What React Native and Flutter do with an answer: the number, then the index. [CN] React Native 与 Flutter 应答的做法：先编号，后下标。 */
+    private fun answer(host: CYLTabBarHostView, index: Int, tapNumber: Int) {
+        host.answeredTapNumber = tapNumber
+        host.selectedIndex = index
+    }
+
+    @Test
+    fun aLateAnswerToAnOlderTapIsNotApplied() = withActivity { activity ->
+        val (host, controller) = hostAfterLoggingInToB(activity)
+        val numbers = mutableListOf<Int>()
+        host.didSelectTab = { _, _ -> numbers += host.tapNumber }
+        tap(controller, 0)
+        tap(controller, 1)
+        assertEquals(listOf(1, 2), numbers)
+        answer(host, 0, 1)
+        assertEquals(1, controller.selectedIndex)
+        answer(host, 1, 2)
+        assertEquals(1, controller.selectedIndex)
+    }
+
+    @Test
+    fun theAnswerToTheNewestTapAndTheAppsOwnChoiceAreApplied() = withActivity { activity ->
+        val (host, controller) = hostAfterLoggingInToB(activity)
+        // [EN] The app declines the newest tap. [CN] App 拒绝最新的点击。
+        tap(controller, 0)
+        answer(host, 1, host.tapNumber)
+        assertEquals(1, controller.selectedIndex)
+        // [EN] The app's own choice has no number, also after taps it did not answer. [CN] App 自己的选择没有编号，未应答的点击之后也是如此。
+        tap(controller, 0)
+        tap(controller, 1)
+        host.selectedIndex = 0
+        assertEquals(0, controller.selectedIndex)
+        // [EN] A number from an earlier instance of the view is not older. [CN] 来自视图上一个实例的编号不算旧。
+        answer(host, 1, host.tapNumber + 5)
+        assertEquals(1, controller.selectedIndex)
+    }
+
     @Test
     fun withoutTheAppsLoginStateTheCachedOneIsUsedAndReported() = withActivity { activity ->
         cacheLoggedIn(activity, true)

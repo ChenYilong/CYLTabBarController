@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号、其注释（英文部分）与 HarmonyOS NEXT（ArkTS / ArkUI）对应接口；尚未实现时为 TODO。液态玻璃相关接口也计入。任务与参考项目见 [Android-Library.md](Android-Library.md) 的任务记录。 | Every public symbol of the iOS library, its comment (English part) and its HarmonyOS NEXT (ArkTS / ArkUI) counterpart; TODO while not implemented. Liquid Glass APIs count too. Task and reference projects: the task log of [Android-Library.md](Android-Library.md). |
-| **完成率：83 / 100**（已实现 1417 / 共 1692 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 83 / 100** (1417 of 1692 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
+| **完成率：83 / 100**（已实现 1417 / 共 1694 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 83 / 100** (1417 of 1694 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
 
 
 ### `CYLBadgeView/CAAnimation+CYLBadgeExtention.h`
@@ -872,6 +872,8 @@
 | `CYLTabBarHostView -setConfigurationJSON:` | — | `CYLTabBarConfigurationParser.configurationWithString(json, CYLTabBarConfigurationFormat.JSON)` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarHostView imageResolver` | Turns an image value of a tab or of the plus button (`CYLTabBarItemImage`, `CYLTabBarItemSelectedImage`) into a UIImage. Called on a background queue; return nil to let the view handle the value: a URL string is downloaded, anything else (an image name, `system:…`, a path) goes to the library as it is. | `CYLTabBarConfiguration.imageResolver` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarHostView selectedIndex` | The selected tab, -1 to leave it to the user's taps. | `CYLTabBarController.selectedIndex` (@Link) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarHostView tapNumber` | The number of the latest tab tap, read it inside `didSelectTab`: 1 for the first, one more for each later report, 0 before any. A selection the app or the library makes is not reported and not numbered, except a logout that moves the selection off a tab that needs login: `didSelectTab` reports it with a number. Setting `configuration` to nil starts the numbering again. | TODO: taps are not numbered on HarmonyOS / 待做：HarmonyOS 未给点击编号 |
+| `CYLTabBarHostView answeredTapNumber` | The `tapNumber` that the next `selectedIndex` answers, set it just before; 0 (the default) for the app's own choice, which is always applied. It is used once. An answer to a tap older than the latest one is not applied, so a late answer does not move the selection back. Known limit: with FlatDesign, setting `selectedIndex` back inside `didSelectTab` does not decline the tap (docs/Login-Required-Tabs.md). | TODO: taps are not numbered on HarmonyOS / 待做：HarmonyOS 未给点击编号 |
 | `CYLTabBarHostView badgeValues` | A badge per tab: @"" none, @"dot" a red dot, anything else a text. | `CYLTabBarController.badges` (a `CYLBadge` per tab) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarHostView plusButtonBadgeValue` | The plus button's badge: @"" or nil none, @"dot" a red dot, anything else a text. | `CYLTabBarController.plusButtonBadge` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarHostView badgeAnimationType` | The animation of text badges (tabs and plus button), `CYLBadgeAnimationTypeNone` by default. | `CYLBadge.animationType` / `cyl_showBadgeValue(value, animationType)` (built; emulator check pending / 已编译，模拟器验证待做) |
