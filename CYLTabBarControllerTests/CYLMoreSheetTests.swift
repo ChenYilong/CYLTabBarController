@@ -436,6 +436,39 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertEqual(page.events.last, "willAppear", page.events.joined(separator: ", "))
     }
 
+    func testSettingTheTabsAgainKeepsMoreHighlightedForAFoldedPage() throws {
+        // [EN] The selected page sits under "More" (8 tabs): after the same tabs are set again it stays selected and "More"
+        //      stays highlighted.
+        // [CN] 选中页面位于「更多」中（8 个 Tab）：重新设置同样的 Tab 后仍被选中，「更多」仍高亮。
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let page = tabs[6]
+        controller.selectedViewController = page
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        controller.viewControllers = tabs
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertTrue(controller.selectedViewController === page)
+        XCTAssertTrue(controller.tabBar.selectedItem === controller.tabBar.items?.last)
+    }
+
+    func testSettingTheTabsAgainTellsNoOtherPage() throws {
+        // [EN] Setting the same tabs again shows the selected page again: a page that was never on screen is told nothing.
+        // [CN] 重新设置同样的 Tab 会让选中页面重新显示：从未显示过的页面不收到任何回调。
+        for tabCount in [4, 8] {
+            let controller = shownController(tabCount: tabCount)
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            let tabs = controller.cylViewControllersIgnoringPlusButton()
+            let pages = try tabs.map { try XCTUnwrap($0 as? CountingViewController) }
+            pages.forEach { $0.events = [] }
+            controller.viewControllers = tabs
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            XCTAssertEqual(pages[1].events, [], "\(tabCount) tabs")
+            XCTAssertTrue(controller.selectedViewController === pages[0], "\(tabCount) tabs")
+            XCTAssertNotNil(pages[0].view.window, "\(tabCount) tabs")
+            XCTAssertTrue(controller.tabBar.selectedItem === pages[0].tabBarItem, "\(tabCount) tabs")
+        }
+    }
+
     func testASizeClassChangeKeepsTheInstalledFoldCount() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("needs trait overrides") }
         let controller = shownController(tabCount: 7)
