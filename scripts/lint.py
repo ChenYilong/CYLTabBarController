@@ -512,6 +512,14 @@ def self_test(linters, names):
                 missed = [p for p in dash if p.startswith("-")
                           and not any(line.startswith(f"{p}:") for line in output.splitlines())]
                 checks.append(("names like options are linted", 1, (got if not missed else f"{got}, not {missed}", output)))
+            odd = getattr(linter, "ODD", None)
+            if odd:
+                files, reported = odd
+                got, output = code("--only", name, "--root", sample("odd", files), CYL_LINT_BASELINE_DIR=no_rows)
+                lines = output.splitlines()
+                wrong = [p for p in files if (p in reported) != any(line.startswith(f"{p}:") for line in lines)]
+                checks.append(("files with unusual paths are linted", 1,
+                               (got if not wrong else f"{got}, wrong for {wrong}", output)))
             broken_sample = getattr(linter, "BROKEN", None)
             if broken_sample:
                 checks.append(("a file that does not parse fails", 1,

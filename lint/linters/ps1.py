@@ -16,11 +16,13 @@ SHELL = {"darwin-arm64": (f"{_RELEASE}-osx-arm64.tar.gz",
                           "3f52dfa9246041c054f5014f43662e0823c25ad4a0e61401c878ad15b7863e27"),
          "linux-x86_64": (f"{_RELEASE}-linux-x64.tar.gz",
                           "a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb")}
+# [EN] The analyzer has no `-LiteralPath`, so each name is escaped. [CN] 分析器没有 `-LiteralPath`，所以逐个转义文件名。
 RUNNER = """param([string]$Module, [string]$Settings, [string]$Out, [string]$List)
 $ErrorActionPreference = 'Stop'
 Import-Module $Module
 $found = @(foreach ($file in (Get-Content -LiteralPath $List)) {
-    Invoke-ScriptAnalyzer -Path $file -Settings $Settings | ForEach-Object {
+    $path = [System.Management.Automation.WildcardPattern]::Escape($file)
+    Invoke-ScriptAnalyzer -Path $path -Settings $Settings | ForEach-Object {
         [pscustomobject]@{ rule = $_.RuleName; file = $file; line = $_.Line; message = $_.Message }
     }
 })
@@ -55,5 +57,8 @@ def run(ctx):
 GOOD = {"tool.ps1": "function Get-CylName {\n    return 'cyl'\n}\nGet-CylName\n"}
 BAD = {"tool.ps1": "try {\n    Get-Item -Path 'x'\n} catch { }\n"}
 MORE = {"tool.ps1": "try {\n    Get-Item -Path 'x'\n} catch { }\ntry {\n    Get-Item -Path 'y'\n} catch { }\n"}
+# [EN] `[1]` is a wildcard to PowerShell: the file itself must be analysed, not `a1.ps1`.
+# [CN] `[1]` 对 PowerShell 是通配符：必须分析这个文件本身，而不是 `a1.ps1`。
+ODD = ({"a[1].ps1": BAD["tool.ps1"], "a1.ps1": GOOD["tool.ps1"]}, ("a[1].ps1",))
 # [EN] A script that does not parse (unclosed parenthesis) must be a finding. [CN] 无法解析的脚本（括号未闭合）必须报告。
 BROKEN = {"broken.ps1": "function Get-CylName {\n    param([string]$Name\n    Write-Output $Name\n"}
