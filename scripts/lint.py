@@ -161,10 +161,16 @@ class Context:
         folder.mkdir(parents=True, exist_ok=True)
         if not archive.is_file() or sha256(archive) != expected:
             partial = folder / "download.part"
+            if partial.is_file():
+                partial.unlink()
             # [EN] HTTPS only, redirects included (Sonar shell:S6506). [CN] 只允许 HTTPS，重定向同样。
-            self.run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "4",
-                      "--connect-timeout", "20", "--max-time", str(max(1, int(self.timeout() * 0.9))),
-                      "-o", str(partial), url], ok=(0,))
+            done = self.run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "4",
+                             "--connect-timeout", "20", "--max-time", str(max(1, int(self.timeout() * 0.9))),
+                             "-o", str(partial), url], ok=(0,))
+            # [EN] curl can exit 0 with `--retry` after it failed to connect; then there is no file.
+            # [CN] 带 `--retry` 时连接失败后 curl 可能仍以 0 退出，此时没有文件。
+            if not partial.is_file():
+                raise ToolError(f"download failed: {url}: {done.stderr.strip()[-300:]}")
             got = sha256(partial)
             if got != expected:
                 partial.unlink()
