@@ -69,6 +69,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS unit test scheme, last run](#runs-of-2026-12-27-ios-unit-test-scheme-last-run) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS unit test scheme, last run](#runs-of-2026-12-27-ios-unit-test-scheme-last-run) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
@@ -1219,6 +1220,50 @@ what the public `viewControllers` getter answers. That was the app's full list a
 "More"; while UIKit handles a trait change the getter now answers UIKit's own list. The evidence is the simulator run: a
 unit test without a host app did not reproduce it, because the trait that changes there is not public. A tap, the hinge
 and a rotation could not be driven on the Duo here (`axe` could not read its screens).
+
+### Runs of 2026-12-27: iOS unit test scheme, last run
+
+[EN] One run of the whole scheme on the code of this section, on a new iOS 27.2 iPhone 16e simulator, Xcode 27.2 (27B52):
+
+[CN] 对本节代码完整运行一次 scheme：新建的 iOS 27.2 iPhone 16e 模拟器，Xcode 27.2（27B52）：
+
+```bash
+xcodebuild test -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
+  -destination 'id=<new simulator>' -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+```
+
+[EN] Started 07:41:37 (load average 408, 452, 555; 2 other `xcodebuild` processes), ended 07:48:32 (load 640, 643, 622; 2 other).
+It did not time out: 637 tests executed, 4 skipped, 4 failures in 278.6 s. All 4 are assertions of one test,
+`CYLConfigurationBadgesTests.testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle`. **Open: this test fails on iOS 27.2 and
+nothing was changed for it.**
+
+| Run of that test | Result |
+| :--- | :--- |
+| iOS 27.2, alone, without `xcodebuild` (below) | 4 failures. Also 4 with a test build made before the first commit of this round. |
+| iOS 27.2, the whole class (16 tests) | 4 failures, all in this test; the other 15 pass. |
+| iOS 26.5, alone, the same test build | passes. |
+| GitHub CI on `0c3c47bec` (macOS 26 runner), an earlier commit of this branch | passes (633 tests, 4 skipped, 0 failures). |
+
+- Failed: the own offset is (0, 0), not (1, 1); the other tab's badge is `#FF0000` at (0, 0), not the skin's `#00FF00` at
+  (3, 4); after the skin switch the badge text is nil, not "2". The two "own color" assertions pass, but `#FF0000` is also
+  the default badge color, so they do not show that the configured style arrived.
+- The colors and offsets after the switch pass. It is the only test in the class whose skins set the badge color and offset.
+- Hypothesis, not verified: the tab buttons are replaced after the first badge is shown.
+- A test without `xcodebuild`: `xcrun simctl spawn <udid> <Xcode>/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest -XCTest CYLTabBarControllerTests.<Class>/<test> <CYLTabBarControllerTests.xctest>`,
+  with `SIMCTL_CHILD_DYLD_FRAMEWORK_PATH` and `SIMCTL_CHILD_DYLD_LIBRARY_PATH` set to the build's product folders.
+
+[EN] An app did not show it on iOS 27.2. A throwaway app (not in the repository), built with `swiftc` against the same test
+build: two tabs with images, badge "1" with color `#FF0000` and offset (1, 1) on the first, badge "2" on the second; with and
+without the two skins of the test; in a window of its scene and in a `UIWindow(frame:)` without a scene; read after 1.2 s
+and 6 s. In all four cases each tab button had one badge view with its text, at offsets (1, 1) and (3, 4) with the skins,
+(1, 1) and (0, 0) without. The badge color was not read. This covers these cases only.
+
+[CN] 2026-12-27 07:41:37 开始（负载 408、452、555；另有 2 个 `xcodebuild`），07:48:32 结束（负载 640、643、622；另有 2 个）。
+未超时：执行 637 个测试，跳过 4 个，4 个失败，用时 278.6 秒。4 个失败都是同一个测试的断言。**未解决：该测试在 iOS 27.2
+上失败，未为它做任何修改。** 同一测试构建在 iOS 26.5 上通过；本轮第一个提交之前的测试构建在 27.2 上同样失败；该分支较早
+提交 `0c3c47bec` 的 GitHub CI 通过。皮肤切换后颜色与偏移的断言通过，角标文字为 nil。推测（未验证）：首次显示角标后 Tab 按钮
+被替换。在 iOS 27.2 上，一次性 App（两个 Tab、有无皮肤、有无 scene 的窗口四种情况）中每个 Tab 按钮都有一个带文字的角标，偏移
+正确；未读取角标颜色，结论仅限这些情况。
 
 ## Test plan
 
