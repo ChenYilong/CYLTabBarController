@@ -556,12 +556,16 @@ static const void *const CYLScrollHideSimulationListExpandedKey = &CYLScrollHide
             [sections addObject:@{ @"title" : [self cyl_themeListSectionTitle], @"rows" : themeRows }];
         }
     }
-    [sections addObject:@{ @"title" : CYLDemoLocalizedString(@"跳转与对比"),
-                           @"rows" : @[ [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowCompareSystemTabBar],
+    NSMutableArray<CYLDemoRow *> *navigationRows = [NSMutableArray arrayWithArray:@[ [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowCompareSystemTabBar],
                                         [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowPushSystemStyle],
                                         [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowPushFlatDesign],
-                                        [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowPopPushDemo],
-                                        [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowScrollTabs] ] }];
+                                        [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowPopPushDemo] ]];
+    // [EN] A new demo row goes on a tab other than the first (the examples rule): the second tab only.
+    // [CN] 新增演示行放在第一个以外的 Tab（示例规则）：仅第二个 Tab。
+    if ([self isKindOfClass:[CYLSameCityViewController class]]) {
+        [navigationRows addObject:[CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowScrollTabs]];
+    }
+    [sections addObject:@{ @"title" : CYLDemoLocalizedString(@"跳转与对比"), @"rows" : navigationRows }];
     return sections;
 }
 
