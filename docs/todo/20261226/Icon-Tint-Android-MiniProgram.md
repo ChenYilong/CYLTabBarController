@@ -206,3 +206,38 @@ test run red and green). Missing: run the test on both commits; owner decision o
 
 [CN] 得分 50/100（100：像素测试修复前红、修复后绿，automatic 模式定案，小程序完成；60：测试实际跑出红和绿）。缺：在两个
 提交上运行测试；第 1 到 3 项的负责人决定；小程序。
+
+### Running the red and green test · 运行红绿测试
+
+[EN] Predicted red result on the old code, not measured: the template test has exactly 240 wrong pixels, all F5 (5 points
+× 2 buttons × 2 sizes × 2 tints × 3 styles × light and dark), each alpha 255 where 128 is expected; the original test
+passes. Any other failure means the test harness is wrong (padding, density, Liquid Glass drawing): fix it first.
+With the heavy lock held: `git restore --source=740ca280a --worktree --` on `CYLTabBar.kt` and `CYLTabIconTint.kt`;
+run `:cyltabbar:testDebugUnitTest --tests com.cyl.tabbar.CYLTabIconTintPixelTest`; then
+`git restore --source=HEAD --worktree -- .../CYLTabBar.kt`, delete `CYLTabIconTint.kt`, check `git status` is clean and
+run it again.
+
+[CN] 旧代码上的预期红色结果（未实测）：模板测试恰好 240 个错误像素，全部在 F5（5 个取样点 × 2 个按钮 × 2 种尺寸 × 2 种
+着色 × 3 种样式 × 浅色与深色），每个应为 alpha 128、实为 255；原图测试通过。出现其他失败说明测试本身有问题（内边距、
+密度、液态玻璃绘制），先修测试。持有 heavy lock 时：对 `CYLTabBar.kt` 与 `CYLTabIconTint.kt` 执行
+`git restore --source=740ca280a --worktree --`；运行
+`:cyltabbar:testDebugUnitTest --tests com.cyl.tabbar.CYLTabIconTintPixelTest`；再对 `CYLTabBar.kt` 执行
+`git restore --source=HEAD --worktree --`，删除 `CYLTabIconTint.kt`，确认 `git status` 干净后再跑一次。
+
+### Open decision · 待定决策
+
+[EN] "Do not tint originals" and "no default change" conflict. Proposal, with no new option: in "automatic" mode an image
+given as a name, path or URL is never tinted; a `Drawable` object is a template on the Default and Liquid Glass styles
+and original in FlatDesign. `item.attributes[CYLTabBarItemImage]` still holds the `String` or `Drawable`
+(`CYLTabBarController.kt:865-868`), so the two can be told apart; the React Native and Flutter host view turns URLs into
+drawables first (`CYLTabBarHostView.kt:554-562`) and would need the same care. It reverses D2 and changes the FlatDesign
+assertions in `aTranslucentIconWithAnExplicitIconColorKeepsItsAlpha` and
+`flatUnsetModeTintsOnlyTheUnselectedIconWithoutAColor`. Side effect of the committed fix: the platform `ic_menu_*` icons
+(maximum alpha 153) are now tinted at 60 %, reverting `e33edaa8a` as the iOS rule asks.
+
+[CN] “不给原图着色”与“不改默认行为”互相冲突。建议（不新增选项）："automatic" 模式下按名称、路径或 URL 给出的图片从不
+着色；`Drawable` 对象在 Default 与液态玻璃样式按模板、在扁平样式按原图。`item.attributes[CYLTabBarItemImage]` 仍保存
+`String` 或 `Drawable`（`CYLTabBarController.kt:865-868`），可以区分；React Native 与 Flutter 的 host view 会先把 URL 转成
+drawable（`CYLTabBarHostView.kt:554-562`），需要同样处理。该建议会推翻 D2，并修改
+`aTranslucentIconWithAnExplicitIconColorKeepsItsAlpha` 与 `flatUnsetModeTintsOnlyTheUnselectedIconWithoutAColor` 中的扁平
+样式断言。已提交修复的副作用：平台 `ic_menu_*` 图标（最大 alpha 153）现在以 60% 着色，按 iOS 规则撤销了 `e33edaa8a`。
