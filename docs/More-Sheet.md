@@ -40,6 +40,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Exceptions](#exceptions) | [Exceptions](#exceptions) |
 | [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
@@ -428,7 +429,7 @@ explicit identifier. Also decided by the owner, as names: the HarmonyOS callback
 
 | Platform | Sheet |
 |:---|:---|
-| iOS | built, unverified until the simulator steps run |
+| iOS | built, unverified until the simulator steps run; unit tests run on iPad and iPhone simulators on 26 Dec 2026 ([runs](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators)) |
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
 | Android | order, sheet and long-press card run on the API 37 emulator, parts again on API 34; the screen reader move actions have unit tests only; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
@@ -436,6 +437,33 @@ explicit identifier. Also decided by the owner, as names: the HarmonyOS callback
 | Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5); not run on a device, unverified there |
 
 Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
+
+### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
+
+[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52). Two new simulators: iPad Pro 11-inch (M5) (`iPad17,2`), iPadOS 27.2 (24B8117), and iPhone 16e (`iPhone17,5`), iOS 27.2 (24B8117). One build, then one run per device:
+
+```sh
+xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+xcodebuild test-without-building -xctestrun <built .xctestrun> -destination 'id=<new simulator>' \
+  -destination-timeout 600 -parallel-testing-enabled NO \
+  -only-testing:CYLTabBarControllerTests/CYLPlusSymmetryTests \
+  -only-testing:CYLTabBarControllerTests/CYLMoreSheetTests \
+  -only-testing:CYLTabBarControllerTests/CYLMoreSheetOrderTests
+```
+
+[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4（26D5036l），Xcode 27.2（27B52）。两台新建模拟器：iPad Pro 11 英寸（M5）（`iPad17,2`），iPadOS 27.2（24B8117）；iPhone 16e（`iPhone17,5`），iOS 27.2（24B8117）。构建一次，每台设备运行一次，命令同上。
+
+| Device | Start | Load average (1, 5, 15 min); other `xcodebuild` processes | `CYLMoreSheetTests` | `CYLMoreSheetOrderTests` |
+|:---|:---|:---|:---|:---|
+| iPad Pro 11-inch (M5) | 22:25:50 | 571.58, 529.13, 605.58; 3 | 49 passed, 1 skipped, 0 failed | 6 passed |
+| iPhone 16e | 22:28:45 | 644.45, 605.72, 625.83; 3 | 49 passed, 1 skipped, 0 failed | 6 passed |
+
+[EN] The skipped case, on both devices, is the one that presents for real (`testARealPresentationFinishesOnce`, "the test
+host did not complete a presentation"), so presenting, dismissing and the swipe are not shown. No device step (M1 to M15)
+was run by this; M9 (iPad regular width, split view) stays open.
+[CN] 两台设备上跳过的都是真实弹出的用例（`testARealPresentationFinishesOnce`），因此弹出、关闭与下滑手势没有得到验证。本次没有执行任何
+设备步骤（M1 至 M15）；M9（iPad 宽屏、分屏）仍未完成。
 
 ## Scoring rubric
 
