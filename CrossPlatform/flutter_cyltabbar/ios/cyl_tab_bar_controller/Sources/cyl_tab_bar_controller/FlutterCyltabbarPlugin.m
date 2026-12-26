@@ -65,10 +65,12 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
 
 /// The platform view: a `CYLTabBarHostView` with a method channel. 平台视图：带 method channel 的 `CYLTabBarHostView`。
 // [EN] Tap numbers came with a later CYLTabBarController: both properties are reached at run time, so the plugin compiles and runs
-//      against an older one, only without numbers (a late answer applies, as before).
+//      against an older one, only without numbers (a late answer applies, as before). nil then: `onTabSelect` goes to Dart without
+//      `tapNumber`, so `onTapNumber` is not called (0 is not a tap number).
 // [CN] 点击编号来自更新版本的 CYLTabBarController：两个属性都在运行时访问，插件对旧版也能编译运行，只是没有编号（迟到的应答照旧生效）。
-static NSNumber *CYLFlutterTapNumber(CYLTabBarHostView *hostView) {
-    return [hostView respondsToSelector:NSSelectorFromString(@"tapNumber")] ? [hostView valueForKey:@"tapNumber"] : @0;
+//      此时返回 nil：发给 Dart 的 `onTabSelect` 不带 `tapNumber`，因此不调用 `onTapNumber`（0 不是点击编号）。
+static NSNumber *_Nullable CYLFlutterTapNumber(CYLTabBarHostView *hostView) {
+    return [hostView respondsToSelector:NSSelectorFromString(@"tapNumber")] ? [hostView valueForKey:@"tapNumber"] : nil;
 }
 
 @interface CYLFlutterTabBarView : NSObject <FlutterPlatformView>
@@ -96,8 +98,9 @@ static NSNumber *CYLFlutterTapNumber(CYLTabBarHostView *hostView) {
         __weak FlutterMethodChannel *weakChannel = channel;
         __weak CYLTabBarHostView *weakHostView = _hostView;
         _hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
-            [weakChannel invokeMethod:@"onTabSelect"
-                            arguments:@{ @"index" : @(index), @"identifier" : identifier, @"tapNumber" : CYLFlutterTapNumber(weakHostView) }];
+            NSMutableDictionary *payload = [@{ @"index" : @(index), @"identifier" : identifier } mutableCopy];
+            payload[@"tapNumber"] = CYLFlutterTapNumber(weakHostView);
+            [weakChannel invokeMethod:@"onTabSelect" arguments:payload];
         };
         _hostView.didTapPlusButton = ^{
             [weakChannel invokeMethod:@"onPlusButtonPress" arguments:nil];
