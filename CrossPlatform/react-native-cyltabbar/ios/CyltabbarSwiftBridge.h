@@ -31,10 +31,14 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)setConfigurationJSON:(nullable NSString *)json;
 @property (nonatomic, copy, nullable) NSString *manifestURL;
 @property (nonatomic) NSInteger selectedIndex;
-/// [EN] The number of the latest tap, and the number of the tap the next `selectedIndex` answers. [CN] 最近一次点击的编号，以及下一次
-///      `selectedIndex` 所应答点击的编号。
+/// [EN] The number of the latest tap, and the number of the tap the next `selectedIndex` answers. Optional: a CYLTabBarController
+///      older than these (an app that keeps a locked pod) has neither, so check `respondsToSelector:` before each use.
+/// [CN] 最近一次点击的编号，以及下一次 `selectedIndex` 所应答点击的编号。可选：更早的 CYLTabBarController（App 锁定了旧 pod）没有这两个
+///      属性，每次使用前先检查 `respondsToSelector:`。
+@optional
 @property (nonatomic, readonly) NSInteger tapNumber;
 @property (nonatomic) NSInteger answeredTapNumber;
+@required
 @property (nonatomic) BOOL tabBarHidden;
 @property (nonatomic, strong, nullable) NSValue *titlePositionAdjustment;
 - (NSString *)simulateMemoryWarning;
