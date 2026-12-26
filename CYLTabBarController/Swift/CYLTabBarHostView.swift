@@ -200,6 +200,8 @@ open class CYLTabBarHostView: UIView {
             //      and a number an app kept from before does not drop its next `selectedIndex`.
             // [CN] 没有配置时宿主开始新的生命周期（React Native 即如此回收视图）：点击重新从 1 编号，App 之前保留的编号不会使下一次
             //      `selectedIndex` 被丢弃。
+            // [EN] Narrow case: nil then a new value while answers are in flight can apply a late one the old numbering would drop.
+            // [CN] 少见情况：应答在途时先置 nil 再设新值，原编号本会丢弃的迟到应答可能生效。
             if configuration == nil {
                 tapNumber = 0
                 answeredTapNumber = 0
