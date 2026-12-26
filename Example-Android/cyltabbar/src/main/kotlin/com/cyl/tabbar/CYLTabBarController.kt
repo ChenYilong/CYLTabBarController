@@ -2540,7 +2540,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             CYLConstants.CYLTabBarItemDarkImage, CYLConstants.CYLTabBarItemSelectedDarkImage, CYLConstants.CYLTabBarItemImageURL,
             CYLConstants.CYLTabBarItemSelectedImageURL, CYLConstants.CYLTabBarItemImageURLSize)
         @JvmStatic fun cyl_tabBarControllerForContext(context: String?): CYLTabBarController? = synchronized(active) {
-            active.entries.filter { (it.key.context ?: CYLPlusButton.DEFAULT_TAB_BAR_CONTEXT) == (context ?: CYLPlusButton.DEFAULT_TAB_BAR_CONTEXT) }.maxByOrNull { it.value }?.key
+            // [EN] A destroyed controller not collected yet is not live: reloaded, it would make a plus button with its dead activity.
+            // [CN] 已销毁但尚未回收的控制器不算存活：若重新加载它，会用已销毁的 Activity 创建 PlusButton。
+            active.entries.filter { !it.key.activity.isDestroyed && (it.key.context ?: CYLPlusButton.DEFAULT_TAB_BAR_CONTEXT) == (context ?: CYLPlusButton.DEFAULT_TAB_BAR_CONTEXT) }
+                .maxByOrNull { it.value }?.key
         }
 
         /**

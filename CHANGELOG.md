@@ -26,6 +26,8 @@
 
 - **[EN]** The plus button created for a context stayed in a static cache after its activity was destroyed: the old activity was kept after a rotation, and with a button registered once per process the new activity showed the old button, with a skin's title and images still on it. The button now leaves with its controller and the provider makes a new one. **Visible change:** what the app set on the button itself (a badge, a title) has to be set again after the activity is recreated, as for the tabs.
 - **[CN]** 为某个 context 创建的 PlusButton 在 Activity 销毁后仍留在静态缓存中：旋转后旧 Activity 无法回收；每个进程只注册一次时，新 Activity 显示旧按钮，皮肤的标题与图片还在上面。现在按钮随控制器释放，由提供者创建新按钮。**可见变化：**App 直接设置在按钮上的内容（角标、标题）需要在 Activity 重建后重新设置，与 Tab 相同。
+- **[EN]** Also: `cyl_tabBarControllerForContext` no longer returns a controller whose activity is destroyed, so registering again then does not build a button with that activity.
+- **[CN]** 另外：`cyl_tabBarControllerForContext` 不再返回 Activity 已销毁的控制器，因此此时再次注册不会用该 Activity 创建按钮。
 
 ### Fixed: Android two tab bars sharing a PlusButton page / 修复：Android 两个 TabBar 共用 PlusButton 页面
 

@@ -44,6 +44,40 @@ class CYLPlusButtonRecreatedTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
 
+    // [EN] A button no bar holds, made with the activity, goes with it too. [CN] 用该 Activity 创建、没有 TabBar 持有的按钮同样随它释放。
+    @Test
+    fun aButtonNoBarHoldsGoesWithItsActivity() {
+        val host = Robolectric.buildActivity(Host::class.java).setup().visible()
+        idle()
+        CYLPlusButton.registerPlusButton(object : CYLPlusButtonSubclassing {
+            override fun plusButton(context: android.content.Context) = CYLPlusButton(context)
+            override fun tabBarContext() = "CYLPlusButtonRecreatedTest-unheld"
+        })
+        try {
+            assertNull(CYLPlusButton.plusButtonForTabBarContext("CYLPlusButtonRecreatedTest-unheld")?.parent)
+            val button = CYLPlusButton.plusButtonForTabBarContext("CYLPlusButtonRecreatedTest-unheld", host.get())!!
+            assertNull(button.parent)
+            host.pause().stop().destroy()
+            assertNull(CYLPlusButton.plusButtonForTabBarContext("CYLPlusButtonRecreatedTest-unheld"))
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext("CYLPlusButtonRecreatedTest-unheld")
+        }
+    }
+
+    // [EN] Registering again after an activity is gone, its controller not collected yet, makes no button with it.
+    // [CN] Activity 销毁后（其控制器尚未回收）再次注册，不会用它创建按钮。
+    @Test
+    fun registeringAfterADestroyMakesNoButtonWithTheDeadActivity() {
+        CYLPlusButton.registerPlusButton(Provider)
+        val host = Robolectric.buildActivity(Host::class.java).setup().visible()
+        idle()
+        val dead = host.get().controller
+        host.pause().stop().destroy()
+        CYLPlusButton.registerPlusButton(Provider)
+        assertNull(CYLPlusButton.plusButtonForTabBarContext(Provider.tabBarContext()))
+        assertNull(CYLTabBarController.cyl_tabBarControllerForContext(dead.context))
+    }
+
     @Test
     fun theButtonAndItsSkinDoNotOutliveTheActivity() {
         CYLPlusButton.registerPlusButton(Provider)
