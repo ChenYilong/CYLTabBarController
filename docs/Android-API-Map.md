@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1228 个计入的符号；done 1200、partial 28、planned 0、n/a 253）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1228 counted symbols; done 1200, partial 28, planned 0, n/a 253). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1228 个计入的符号；done 1200、partial 28、planned 0、n/a 256）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1228 counted symbols; done 1200, partial 28, planned 0, n/a 256). |
 
 ## 目录 / Contents
 
@@ -336,6 +336,7 @@
 | `CYLFlatDesignTabBar` `selectedItem` | `CYLTabBar.selectedItem` | done | The item tapped last that has no cyl_tapBlock, of a bar used on its own; null: none |
 | `CYLFlatDesignTabBar` `selectedIndex` | `CYLTabBarController.selectedIndex` | partial | on the controller |
 | `CYLFlatDesignTabBar` `tabBarButtons` | `CYLTabBar.tabBarButtonArray` | done |  |
+| `CYLFlatDesignTabBar` `standardAppearance` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBar` `tintColor` | `CYLTabBar.tintColor` | done |  |
 | `CYLFlatDesignTabBar` `barTintColor` | `CYLTabBar.barTintColor` | done |  |
 | `CYLFlatDesignTabBar` `backgroundImage` | `CYLTabBar.backgroundImage` | done |  |
@@ -383,6 +384,7 @@
 | `CYLFlatDesignTabBarItem` `badgeColor` | `View.cylBadgeBackgroundColor` | partial | on the tab button |
 | `CYLFlatDesignTabBarItem` `cylflatdesign_tabBarController` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` `titlePositionAdjustment` | `CYLTabBarItem.titlePositionAdjustment` | done |  |
+| `CYLFlatDesignTabBarItem` `standardAppearance` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` `-setTitleTextAttributes:forState:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` `-titleTextAttributesForState:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` `-setBadgeTextAttributes:forState:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
@@ -1413,6 +1415,7 @@
 | `CYLThemeManager` `-init` | `CYLThemeManager(name) / CYLThemeManagerCenter.themeManagerWithName` | done |  |
 | `CYLThemeManager` `+new` | `CYLThemeManager(name) / CYLThemeManagerCenter.themeManagerWithName` | done |  |
 | `CYLThemeManager` `name` | `CYLThemeManager.name` | done |  |
+| `CYLThemeManager` `respondsSystemStyleAutomatically` | — | n/a | no separate switch: an Android theme manager follows Dark Mode once `identifierForTrait` is set |
 | `CYLThemeManager` `identifierForTrait` | `CYLThemeManager.identifierForTrait` | done |  |
 | `CYLThemeManager` `themeIdentifiers` | `CYLThemeManager.themeIdentifiers` | done |  |
 | `CYLThemeManager` `themes` | `CYLThemeManager.themes` | done |  |
