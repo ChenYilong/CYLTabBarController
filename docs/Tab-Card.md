@@ -322,7 +322,7 @@ on the state at press time.
 | Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (implemented, unverified) |
 | Event, React Native and Flutter | (proposed, not written) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
 | React Native codegen (iOS emitter written, not built; it needs this spec, which is not in this change) | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
-| Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
+| Flutter method channel (iOS sends it, checked for syntax only; the Dart handler is not written) | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
 | Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` |
 
 Who reads the key: the host views and the wrappers. The iOS configuration parser reads it
