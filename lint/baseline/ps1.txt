@@ -1,0 +1,10 @@
+# [EN] Accepted findings of `scripts/lint.sh --only ps1` (docs/Lint.md): rule, file, source line.
+#      Written by `scripts/lint.sh --update-baseline ps1`; every added line is a finding accepted in review.
+# [CN] `scripts/lint.sh --only ps1` 已接受的结果：规则、文件、源码行。新增的每一行都是评审中接受的结果。
+PSAvoidUsingEmptyCatchBlock	release-ram.ps1	foreach ($window in @($shell.Windows())) { try { $window.Quit() } catch { } }
+PSReviewUnusedParameter	release-ram.ps1	[int]$Brightness = 1
+PSReviewUnusedParameter	release-ram.ps1	[string[]]$Extra = @(),
+PSReviewUnusedParameter	release-ram.ps1	[string[]]$KeepEmulator = @(),
+PSReviewUnusedParameter	release-ram.ps1	[string[]]$Only = @(),
+PSReviewUnusedParameter	release-ram.ps1	[string[]]$Skip = @(),
+PSUseShouldProcessForStateChangingFunctions	release-ram.ps1	function Stop-Named([string]$Label, [string[]]$Names, [string]$PathPattern = '') {

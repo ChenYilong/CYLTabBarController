@@ -1,0 +1,57 @@
+# [EN] PSScriptAnalyzer on the PowerShell scripts. PowerShell and the analyzer module are pinned downloads; `pwsh` from
+#      PATH is used only on a platform that has no pin.
+# [CN] 对 PowerShell 脚本运行 PSScriptAnalyzer。PowerShell 与分析模块都用固定版本下载；仅当当前平台没有固定版本时才用 PATH 中的 `pwsh`。
+"""PSScriptAnalyzer adapter of scripts/lint.py."""
+
+import shutil
+
+from cyl_lint import Finding, Unavailable
+
+NAME = "ps1"
+TOOL = "PSScriptAnalyzer 1.25.0"
+MODULE = {"any": ("https://www.powershellgallery.com/api/v2/package/PSScriptAnalyzer/1.25.0",
+                  "14e634c828eb98efb9f40b2918ba90f139ed5eccdf663a2a747736d996995d60")}
+_RELEASE = "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/powershell-7.7.1"
+SHELL = {"darwin-arm64": (f"{_RELEASE}-osx-arm64.tar.gz",
+                          "3f52dfa9246041c054f5014f43662e0823c25ad4a0e61401c878ad15b7863e27"),
+         "linux-x86_64": (f"{_RELEASE}-linux-x64.tar.gz",
+                          "a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb")}
+RUNNER = """param([string]$Module, [string]$Settings, [string]$Out, [string]$List)
+$ErrorActionPreference = 'Stop'
+Import-Module $Module
+$found = @(foreach ($file in (Get-Content -LiteralPath $List)) {
+    Invoke-ScriptAnalyzer -Path $file -Settings $Settings | ForEach-Object {
+        [pscustomobject]@{ rule = $_.RuleName; file = $file; line = $_.Line; message = $_.Message }
+    }
+})
+ConvertTo-Json -InputObject $found -Depth 3 | Set-Content -LiteralPath $Out
+"""
+
+
+def match(path):
+    """[EN] The files of this linter. [CN] 本 linter 的文件。"""
+    return path.endswith((".ps1", ".psm1", ".psd1")) and path != "lint/PSScriptAnalyzerSettings.psd1"
+
+
+def run(ctx):
+    """[EN] One analyzer run over every script. [CN] 对全部脚本运行一次分析器。"""
+    if ctx.platform() in SHELL:
+        shell = ctx.binary(ctx.fetch("pwsh", "7.7.1", SHELL) / "pwsh")
+    else:
+        shell = shutil.which("pwsh")
+    if not shell:
+        raise Unavailable("pwsh is not installed")
+    package = ctx.fetch("psscriptanalyzer", "1.25.0", {"any": MODULE["any"]})
+    runner, names, report = ctx.temp / "run.ps1", ctx.temp / "files.txt", ctx.temp / "pssa.json"
+    runner.write_text(RUNNER, encoding="utf-8")
+    names.write_text("".join(f"{name}\n" for name in ctx.files), encoding="utf-8")
+    ctx.run([shell, "-NoProfile", "-NonInteractive", "-File", str(runner), "-Module",
+             str(package / "PSScriptAnalyzer.psd1"), "-Settings", str(ctx.lint / "PSScriptAnalyzerSettings.psd1"),
+             "-Out", str(report), "-List", str(names)], ok=(0,))
+    return [Finding(item["rule"], item["file"], item["line"] or 0, item["message"])
+            for item in ctx.json(ctx.report(report))]
+
+
+GOOD = {"tool.ps1": "function Get-CylName {\n    return 'cyl'\n}\nGet-CylName\n"}
+BAD = {"tool.ps1": "try {\n    Get-Item -Path 'x'\n} catch { }\n"}
+MORE = {"tool.ps1": "try {\n    Get-Item -Path 'x'\n} catch { }\ntry {\n    Get-Item -Path 'y'\n} catch { }\n"}
