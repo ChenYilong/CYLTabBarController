@@ -62,6 +62,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured on master (iOS simulator, 2026-12-22)](#measured-on-master-ios-simulator-2026-12-22) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured on master (iOS simulator, 2026-12-22)](#measured-on-master-ios-simulator-2026-12-22) |
 | [Index notes for Android and HarmonyOS](#index-notes-for-android-and-harmonyos) | [Index notes for Android and HarmonyOS](#index-notes-for-android-and-harmonyos) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
@@ -752,6 +753,49 @@ Without the symmetric layout, "More" in a React Native or Flutter host selects "
 feature is not started there.
 
 The invariant and every acceptance criterion are checked once for each row of this table.
+
+### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
+
+[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52). Two new simulators: iPad Pro 11-inch (M5) (`iPad17,2`), iPadOS 27.2 (24B8117), and iPhone 16e (`iPhone17,5`), iOS 27.2 (24B8117). One build, then one run per device:
+
+```sh
+xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+xcodebuild test-without-building -xctestrun <built .xctestrun> -destination 'id=<new simulator>' \
+  -destination-timeout 600 -parallel-testing-enabled NO \
+  -only-testing:CYLTabBarControllerTests/CYLPlusSymmetryTests \
+  -only-testing:CYLTabBarControllerTests/CYLMoreSheetTests \
+  -only-testing:CYLTabBarControllerTests/CYLMoreSheetOrderTests
+```
+
+[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4（26D5036l），Xcode 27.2（27B52）。两台新建模拟器：iPad Pro 11 英寸（M5）（`iPad17,2`），iPadOS 27.2（24B8117）；iPhone 16e（`iPhone17,5`），iOS 27.2（24B8117）。构建一次，每台设备运行一次，命令同上。
+
+| Device | Start | Load average (1, 5, 15 min); other `xcodebuild` processes | `CYLPlusSymmetryTests` | `CYLMoreSheetTests` | `CYLMoreSheetOrderTests` |
+|:---|:---|:---|:---|:---|:---|
+| iPad Pro 11-inch (M5) | 22:25:50 | 571.58, 529.13, 605.58; 3 | 43 passed | 49 passed, 1 skipped | 6 passed |
+| iPhone 16e | 22:28:45 | 644.45, 605.72, 625.83; 3 | 43 passed | 49 passed, 1 skipped | 6 passed |
+
+[EN] On each device: 99 tests run, 1 skipped, 0 failures. The skipped case is
+`testARealPresentationFinishesOnce` ("the test host did not complete a presentation").
+[CN] 每台设备：运行 99 个用例，跳过 1 个，失败 0 个。跳过的是 `testARealPresentationFinishesOnce`（测试宿主没有完成一次弹出）。
+
+| Row id / `styleType` | What these tests asserted, the same on both devices / 两台设备上相同的断言 |
+|:---|:---|
+| `ios-liquidGlass/default` | `C` = 4 and the case table for `N` = 0 to 8 through a controller, with and without a PlusButton page / 经控制器：`C` = 4，`N` = 0 至 8 符合用例表，有无 PlusButton 页面 |
+| `ios-flatDesign/flatDesign` | the same; PlusButton centre within `1 / scale` pt of the bar centre (0.5 pt on the iPad, 1/3 pt on the iPhone) for 2, 4 and 6 tabs, also with a long first title and right to left / 同上；2、4、6 个 Tab 时 PlusButton 中心与栏中心之差不超过 `1 / scale` pt，长标题与从右到左也通过 |
+| `ios-classic-page/default`, `ios-classic-noPage/default` | the case table with the Liquid Glass override off (`C` = 4 and 5); PlusButton centre within `1 / scale` pt for 2 and 4 tabs, short titles / 关闭液态玻璃覆盖值后符合用例表；2、4 个 Tab 短标题时居中 |
+| `ios-systemTabBar-page/default`, `ios-systemTabBar-noPage/default`, `ios-flatDesignWithoutItsBar-page/flatDesign`, `ios-flatDesignWithoutItsBar-noPage/flatDesign` | the case table with a plain `UITabBar` stored as the bar, a stand-in and not a real host of that kind / 用例表，以普通 `UITabBar` 代替，并非真实的该类宿主 |
+| every `ios-*/system` and `ios-*/liquidGlass` row | these tests do not select that `styleType`: nothing recorded / 用例未选择该 `styleType`：无记录 |
+
+[EN] The values are pass or fail against the stated tolerance; the tests print no coordinates. The test bundle has no host
+app and nothing was seen on a screen, so every row above stays "implemented, unverified". No case was skipped for a regular
+width, so the test windows had no regular horizontal size class: the iPad run shows nothing about the iPad regular-width
+layout, the top bar or the sidebar. Printed card removal times, iPad / iPhone, in seconds: escape 0.010 and 0.013 / 0.012
+and 0.012, space 0.171 / 0.166, return 0.169 / 0.164, push 0.300 / 0.204, pop 0.172 / 0.180, background 0.171 / 0.164,
+resize 0.169 / 0.169, presented page 0.176 / 0.180, hidden bar 0.176 / 0.173.
+[CN] 结果仅为是否在给定容差内通过，用例不打印坐标。测试包没有宿主 App，屏幕上没有看到任何内容，因此上表各行仍为「implemented,
+unverified」。没有用例因 regular 宽度而跳过，即测试窗口的水平尺寸类别不是 regular：iPad 上的运行不能说明 iPad 宽屏布局、顶部栏或侧边栏。
+卡片移除耗时见上面英文段落。
 
 ## Test plan
 
