@@ -281,6 +281,16 @@ class CYLTabIconTintPixelTest {
         }
     }
 
+    /** [EN] `setTabBarItemIcon` draws its icons as they are, as on iOS. [CN] `setTabBarItemIcon` 按原图绘制图标，与 iOS 相同。 */
+    @Test
+    fun anIconSetInPlaceStaysOriginalUnderTemplate() = withActivity { activity ->
+        val controller = controller(activity, CYLEnums.CYLTabBarStyleType.Default, "template", Color.RED)
+        val icon = drawable(activity, "F6", 1)
+        controller.setTabBarItemIcon(icon, null, null, 0)
+        idle()
+        assertNull(controller.tabBar.tabBarButtonArray[0].iconView.colorFilter)
+    }
+
     /** [EN] Compares both buttons' icons with the table; `tint` null means original. [CN] 对照表检查两个按钮的图标；`tint` 为 null 表示原图。 */
     private fun checkIcons(failures: MutableList<String>, controller: CYLTabBarController, size: Int, scale: Int, name: String, codes: String,
                       tint: Int?, label: String) {
