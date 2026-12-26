@@ -9,7 +9,6 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.TouchDelegate
@@ -189,41 +188,27 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     /**
      * [EN] The selected tab, -1 to leave it to the user's taps. [CN] 选中的 Tab，-1 表示由用户点击决定。
-     * [EN] React Native and Flutter answer [didSelectTab] later, so after quick taps the answer to an earlier one arrives
-     *      when a later tab is already selected: such a late answer keeps the latest tap instead of moving back.
-     * [CN] React Native 与 Flutter 稍后才应答 [didSelectTab]，因此快速点击后，较早点击的应答到达时已选中了之后的 Tab：
-     *      这种迟到的应答保持最后一次点击，不会跳回。
      */
     var selectedIndex: Int = -1
         set(value) {
-            if (value >= 0) appSetsSelection = true
-            field = latestTapIfLateEcho(value) ?: value
+            field = value
             applySelectedIndex()
         }
 
-    /** [EN] The app set [selectedIndex] at least once, so it answers taps. [CN] App 至少设置过一次 [selectedIndex]，即会应答点击。 */
-    private var appSetsSelection = false
-
-    /** [EN] Taps reported and not yet answered, oldest first: index to uptime. [CN] 已报告、尚未应答的点击，按时间先后：下标与时刻。 */
-    private val unansweredTaps = ArrayDeque<Pair<Int, Long>>()
+    /**
+     * [EN] The number of the latest tab tap, read it inside [didSelectTab]: 1 for the first, one more for each later
+     *      report, 0 before any.
+     * [CN] 最近一次点击 Tab 的编号，在 [didSelectTab] 中读取：第一次为 1，之后每次报告加 1，尚无点击时为 0。
+     */
+    var tapNumber: Int = 0
+        private set
 
     /**
-     * [EN] The latest tapped index when `value` answers an earlier tap, else null (the app's own choice). Taps older than
-     *      [TAP_ANSWER_WINDOW_MS] are forgotten, so an app that does not answer can still select them.
-     * [CN] 当 `value` 是对较早点击的应答时返回最后点击的下标，否则返回 null（App 自己的选择）。超过 [TAP_ANSWER_WINDOW_MS]
-     *      的点击会被忘记，因此不应答的 App 仍可选中它们。
+     * [EN] The [tapNumber] that the next [selectedIndex] answers, set it just before; 0 (the default) for the app's own
+     *      choice. It is used once.
+     * [CN] 下一次设置的 [selectedIndex] 所应答的 [tapNumber]，在其之前设置；0（默认）表示 App 自己的选择。只使用一次。
      */
-    private fun latestTapIfLateEcho(value: Int): Int? {
-        val oldest = SystemClock.uptimeMillis() - TAP_ANSWER_WINDOW_MS
-        while (unansweredTaps.isNotEmpty() && unansweredTaps.first().second < oldest) unansweredTaps.removeFirst()
-        val position = unansweredTaps.indexOfFirst { it.first == value }
-        if (position < 0 || position == unansweredTaps.lastIndex) {
-            unansweredTaps.clear()
-            return null
-        }
-        repeat(position + 1) { unansweredTaps.removeFirst() }
-        return unansweredTaps.last().first
-    }
+    var answeredTapNumber: Int = 0
 
     /**
      * [EN] A badge per tab: "" none, "dot" a red dot, anything else a text. [CN] 每个 Tab 一个角标：""无，"dot"红点，其他为文字。
@@ -343,7 +328,11 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             // [CN] App 在未登录时设置的选中（可能先于登录状态到达）现在生效。
             if (value) return applySelectedIndex()
             val after = controller.selectedIndex
-            if (after != before && after >= 0) didSelectTab?.invoke(after, controller.cyl_tabBarItemIdentifiers.getOrNull(after).orEmpty())
+            if (after != before && after >= 0) {
+                // [EN] Newer than any tap still to be answered. [CN] 新于任何尚未应答的点击。
+                tapNumber++
+                didSelectTab?.invoke(after, controller.cyl_tabBarItemIdentifiers.getOrNull(after).orEmpty())
+            }
         }
     var didRequestLogin: ((index: Int, identifier: String, title: String) -> Unit)? = null
     /**
@@ -631,7 +620,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         return {
             didTapPlusButton?.invoke()
             // [EN] Its own page is shown: reported like iOS, index -1. [CN] 显示其自己的页面：与 iOS 相同，报告下标 -1。
-            if (plusHasPage) didSelectTab?.invoke(-1, plusIdentifier)
+            if (plusHasPage) {
+                tapNumber++
+                didSelectTab?.invoke(-1, plusIdentifier)
+            }
         }
     }
 
@@ -668,7 +660,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             override fun tabBarController_didSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController) {
                 val index = tabBarController.viewControllers.indexOf(viewController)
                 if (index < 0) return
-                if (appSetsSelection) unansweredTaps.addLast(index to SystemClock.uptimeMillis())
+                tapNumber++
                 didSelectTab?.invoke(index, tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty())
             }
         }
@@ -973,9 +965,6 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         const val BADGE_ANIMATION = "animation"
         const val BADGE_RADIUS = "radius"
         const val BADGE_CENTER_OFFSET = "centerOffset"
-
-        /** [EN] How long a tap waits for the app's answer, in ms. [CN] 点击等待 App 应答的时长（毫秒）。 */
-        private const val TAP_ANSWER_WINDOW_MS = 2000L
 
         /**
          * [EN] The room left above the icons for a badge, in dp. [CN] 图标上方为角标留出的空间（dp）。

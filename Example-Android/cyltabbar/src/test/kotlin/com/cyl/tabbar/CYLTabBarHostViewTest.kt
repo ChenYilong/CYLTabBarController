@@ -100,43 +100,41 @@ class CYLTabBarHostViewTest {
 
     private fun tap(controller: CYLTabBarController, index: Int) = controller.cyl_tabButtonTapped(controller.tabBar.tabBarButtonArray[index])
 
+    /** [EN] What React Native and Flutter do with an answer: the number, then the index. [CN] React Native 与 Flutter 应答的做法：先编号，后下标。 */
+    private fun answer(host: CYLTabBarHostView, index: Int, tapNumber: Int) {
+        host.answeredTapNumber = tapNumber
+        host.selectedIndex = index
+    }
+
     @Test
-    fun aLateEchoOfAnEarlierTapDoesNotMoveTheSelectionBack() = withActivity { activity ->
+    fun aLateAnswerToAnOlderTapIsNotApplied() = withActivity { activity ->
         val (host, controller) = hostAfterLoggingInToB(activity)
-        // [EN] A then B before the app answered; React Native and Flutter then set both, late and in order. [CN] App 应答前先点 A 再点 B；React Native 与 Flutter 之后按顺序迟到地设置两者。
+        val numbers = mutableListOf<Int>()
+        host.didSelectTab = { _, _ -> numbers += host.tapNumber }
         tap(controller, 0)
         tap(controller, 1)
-        host.selectedIndex = 0
+        assertEquals(listOf(1, 2), numbers)
+        answer(host, 0, 1)
         assertEquals(1, controller.selectedIndex)
-        host.selectedIndex = 1
+        answer(host, 1, 2)
         assertEquals(1, controller.selectedIndex)
     }
 
     @Test
-    fun anAppThatAnswersOnlyTheLastStateKeepsTheLatestTap() = withActivity { activity ->
+    fun theAnswerToTheNewestTapAndTheAppsOwnChoiceAreApplied() = withActivity { activity ->
         val (host, controller) = hostAfterLoggingInToB(activity)
+        // [EN] The app declines the newest tap. [CN] App 拒绝最新的点击。
         tap(controller, 0)
-        tap(controller, 1)
-        tap(controller, 0)
-        // [EN] Only the last state arrives: it matches the first tap too. [CN] 只到达最后的状态：它也与第一次点击相同。
-        host.selectedIndex = 0
-        assertEquals(0, controller.selectedIndex)
-        assertEquals(0, host.selectedIndex)
-    }
-
-    @Test
-    fun theAppsOwnSelectionStillWins() = withActivity { activity ->
-        val (host, controller) = hostAfterLoggingInToB(activity)
-        // [EN] A tap the app answers with another tab. [CN] App 用另一个 Tab 应答点击。
-        tap(controller, 0)
-        host.selectedIndex = 1
+        answer(host, 1, host.tapNumber)
         assertEquals(1, controller.selectedIndex)
-        // [EN] An app that never answered its taps selects an old one later. [CN] 从不应答点击的 App 稍后选中旧的 Tab。
+        // [EN] The app's own choice has no number, also after taps it did not answer. [CN] App 自己的选择没有编号，未应答的点击之后也是如此。
         tap(controller, 0)
         tap(controller, 1)
-        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(3))
         host.selectedIndex = 0
         assertEquals(0, controller.selectedIndex)
+        // [EN] A number from an earlier instance of the view is not older. [CN] 来自视图上一个实例的编号不算旧。
+        answer(host, 1, host.tapNumber + 5)
+        assertEquals(1, controller.selectedIndex)
     }
 
     @Test
