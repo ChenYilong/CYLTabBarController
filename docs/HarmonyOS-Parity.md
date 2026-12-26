@@ -19,8 +19,8 @@
 | 鸿蒙系统版本：HarmonyOS 6.0.1 (API 21, SDK 6.0.1.112 Release), DevEco Studio 6.0 (DS-243.24978.46.36.601251), ArkTS / ArkUI, Stage model | HarmonyOS version: HarmonyOS 6.0.1 (API 21, SDK 6.0.1.112 Release), DevEco Studio 6.0 (DS-243.24978.46.36.601251), ArkTS / ArkUI, Stage model |
 | 原则：API 对标 iOS 端；example 对标 iOS 端 Objective-C Example，一比一复刻；内部实现对标 Android 端 Kotlin 源码（`Example-Android/cyltabbar`）迁移到鸿蒙。 | Principles: the API matches iOS; the example is a one-to-one replica of the iOS Objective-C Example; the internals are ported from the Android Kotlin sources (`Example-Android/cyltabbar`). |
 | 表 1：iOS 库的全部公开 API；表 2：iOS Objective-C Example 的全部演示（[ObjC-Example-Parity](ObjC-Example-Parity/README.md)）。第二列为鸿蒙对应实现，默认 TODO；每完成一个功能，在 `scripts/harmonyos-api-map.json`（API）或 `scripts/harmonyos-parity.json`（演示）写入实现并运行 `python3 scripts/harmonyos-parity.py`，移除一个 TODO。 | Table 1: every public API of the iOS library; table 2: every demo of the iOS Objective-C Example ([ObjC-Example-Parity](ObjC-Example-Parity/README.md)). The second column is the HarmonyOS implementation, TODO by default; for each feature done, write it into `scripts/harmonyos-api-map.json` (APIs) or `scripts/harmonyos-parity.json` (demos) and run `python3 scripts/harmonyos-parity.py`, removing one TODO. |
-| **完成率（两表合并）：84 / 100**：API 1437 / 1712，演示 56 / 56；没有 TODO 即 100。 | **Score (both tables): 84 / 100**: APIs 1437 / 1712, demos 56 / 56; no TODO left is 100. |
-| **验证率：26 / 100**：已验证或不适用 477 / 1768。 | **Verified rate: 26 / 100**: verified or not applicable 477 / 1768. |
+| **完成率（两表合并）：84 / 100**：API 1437 / 1713，演示 56 / 56；没有 TODO 即 100。 | **Score (both tables): 84 / 100**: APIs 1437 / 1713, demos 56 / 56; no TODO left is 100. |
+| **验证率：26 / 100**：已验证或不适用 477 / 1769。 | **Verified rate: 26 / 100**: verified or not applicable 477 / 1769. |
 | **满分标准（100 分）**：表 1 与表 2 没有 TODO，且每行第二列只能是以下三种状态之一；`--check` 拒绝不带状态的行。 | **Full-score criteria (100)**: no TODO in tables 1 and 2, and every row second column has one of the three statuses below; `--check` rejects a row without one. |
 | 1. 已编译：`<鸿蒙 API / 文件>` + `(built; emulator check pending / 已编译，模拟器验证待做)`。条件：实现在 `cyltabbar`（库）或 `entry`（演示）中，`scripts/harmonyos-build.sh` 构建成功（`BUILD SUCCESSFUL`），演示可从 entry 的界面进入。计入完成率。 | 1. Built: `<HarmonyOS API / file>` + `(built; emulator check pending / 已编译，模拟器验证待做)`. Requires: implemented in `cyltabbar` (library) or `entry` (demo), `scripts/harmonyos-build.sh` succeeds (`BUILD SUCCESSFUL`), and a demo can be reached from the entry UI. Counts toward the score. |
 | 2. 已验证：`<鸿蒙 API / 文件>` + `(verified on emulator: <机型> HarmonyOS <版本>, <日期> / 已在模拟器验证)`。条件：在模拟器或真机上运行，行为与 iOS Example 一致；可见改动附截图（`docs/assets/`）。 | 2. Verified: `<HarmonyOS API / file>` + `(verified on emulator: <device> HarmonyOS <version>, <date> / 已在模拟器验证)`. Requires: run on the emulator or a real device and behaving as in the iOS Example; a visible change has a screenshot (`docs/assets/`). |
@@ -1890,6 +1890,7 @@
 | iOS 公开 API / iOS public API | 鸿蒙对应实现 / HarmonyOS implementation | 接口注释 / Comment |
 |:---|:---|:---|
 | `CYLPlusButtonCurrentWidth()` | N/A on HarmonyOS: the plus button slot is laid out by the component; `cyl_plusButtonOverhang(plusButton, tabBarHeight)` gives how far it rises / 不适用：加号按钮槽位由组件布局；`cyl_plusButtonOverhang` 给出凸起高度 | — |
+| `CYLTabBarScrollMode` | TODO | Whether the tabs that do not fit scroll sideways (`cyl_scrollMode`, docs/Tab-Bar-Scroll.md). |
 
 ### `CYLTabBarItemAnimation/CYLTabBarItemAnimationColorCount.h`
 
