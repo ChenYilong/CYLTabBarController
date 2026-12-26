@@ -7,6 +7,7 @@
 
 #import <XCTest/XCTest.h>
 #import <CYLTabBarController/CYLTabBarController.h>
+#import "CYLTabBarControllerTests-Swift.h"
 
 /**
  * [EN] The thirteen public names Objective-C had before the Swift migration. Compiling this file is the check that they
@@ -104,6 +105,17 @@ static UIView<CYLBadgeTextDisplaying> *CYLRestoredTestsBadge(UIView *view) {
     [tabBarController setValue:@YES forKey:@"tabBarItemAnimationViewAdded"];
     XCTAssertTrue(tabBarController.tabBarItemAnimationViewAdded);
     XCTAssertTrue([tabBarController isTabBarItemAnimationViewAdded]);
+}
+
+/// [EN] `+multiplerInCenterY` is declared on `CYLPlusButton` again and, as before, not implemented there.
+/// [CN] `+multiplerInCenterY` 重新在 `CYLPlusButton` 上声明，且与以前一样，该类本身不实现。
+- (void)testDeprecatedCenterMultiplierNameCompilesOnCYLPlusButton {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    XCTAssertFalse([CYLPlusButton respondsToSelector:@selector(multiplerInCenterY)]);
+    XCTAssertThrowsSpecificNamed([CYLPlusButton multiplerInCenterY], NSException, NSInvalidArgumentException, @"as before");
+#pragma clang diagnostic pop
+    XCTAssertEqual([CYLTestLegacyCenterPlusButton multiplerInCenterY], 0.3, @"a subclass that overrides it still answers");
 }
 
 - (void)testHostBadgeKeysSetTheBadge {

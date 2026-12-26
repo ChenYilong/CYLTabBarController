@@ -80,11 +80,34 @@
 #import "CYLAnimatedItemView.h"
 #endif
 #endif
+// [EN] Entered through the Swift header itself (it imports the umbrella before it declares its classes). [CN] 经由 Swift 头文件进入（它在声明类之前先导入伞头文件）。
+#if defined(CYLTABBARCONTROLLER_SWIFT_H)
+#define CYL_SWIFT_CLASSES_PENDING 1
+#endif
 #if defined(SWIFT_PACKAGE)
 #pragma clang module import CYLTabBarController
 #elif __has_include(<CYLTabBarController/CYLTabBarController-Swift.h>)
 #import <CYLTabBarController/CYLTabBarController-Swift.h>
 #elif __has_include("CYLTabBarController-Swift.h")
 #import "CYLTabBarController-Swift.h"
+#endif
+
+/*!
+ * [EN] Deprecated names of Swift classes. Here, after the import above: a category needs the class declared. SwiftPM declares
+ *      them in its forwarding header.
+ * [CN] Swift 类的已废弃名称。放在上面的导入之后：类别要求类已声明。SwiftPM 在其转发头文件中声明。
+ */
+#if !defined(SWIFT_PACKAGE) && !defined(CYL_SWIFT_CLASSES_PENDING) && defined(CYLTABBARCONTROLLER_SWIFT_H)
+@interface CYLPlusButton (CYLPlusButtonDeprecated)
+
+/*!
+ * [EN] Deprecated. Use `+multiplierOfTabBarHeight:` instead. Declared for Objective-C source compatibility only: `CYLPlusButton`
+ *      does not implement it, as before. A Swift subclass that implements it is still asked, after `+multiplierOfTabBarHeight:`.
+ * [CN] 已废弃，请改用 +multiplierOfTabBarHeight:。仅为 Objective-C 源码兼容而声明：与以前一样，`CYLPlusButton` 本身不实现它。
+ *      实现了它的 Swift 子类仍会在 `+multiplierOfTabBarHeight:` 之后被询问。
+ */
++ (CGFloat)multiplerInCenterY __attribute__((deprecated("Deprecated in 1.6.0. Use `+multiplierOfTabBarHeight:` instead.")));
+
+@end
 #endif
 #endif

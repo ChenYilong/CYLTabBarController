@@ -20,4 +20,3 @@ class - CYLRiveTabBarItemAnimator  # Rive adapter, not built by the Xcode projec
 property CYLRiveTabBarItemAnimator animator  # Rive adapter, not built by the Xcode project, so not checked
 function - CYLTabBarItemsAttributesAddingPAGFiles  # PAG adapter, not built by the Xcode project, so not checked
 
-method CYLPlusButton +multiplerInCenterY  # deprecated override point, declared on CYLPlusButtonSubclassing
