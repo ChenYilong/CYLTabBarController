@@ -544,7 +544,7 @@ Device steps on iOS. They ran in the simulator, not on a device: iPhone 16e on i
 the throwaway app of [PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)
 with the framework of 27 Dec 2026 (the FlatDesign crash fix included), 05:51 to 06:50, load average 440 to 890. The M6
 fix is in the framework from 06:27 on; M7 was run again with it at 07:28 and failed, and passed after its two fixes
-([runs of 10:05 to 10:10](#m7-compared-with-master)). Frames were read from the app, gestures sent with `axe`, one
+([runs of 10:05 to 10:29](#m7-compared-with-master)). Frames were read from the app, gestures sent with `axe`, one
 simulator at a time. A physical iPhone or iPad was not used.
 
 | Step | Check | Simulator |
@@ -591,13 +591,19 @@ Mini Program device steps. They ran in the simulator, not on a device (WeChat De
 
 ### M7 compared with `master`
 
-[EN] 27 Dec 2026, 10:05 to 10:08 NZDT, iPhone 16e simulator on iOS 27.2 (24B8117), load average 280 to 360. A throwaway
+[EN] 27 Dec 2026, NZDT, iPhone 16e simulators on iOS 27.2 (24B8117) unless stated, load average 280 to 490. A throwaway
 app that uses only public API that `master` also has: a controller from a configuration, a tab selected, the same pages set
-again, and the appearance callbacks of every page printed. Three builds: `master` (`ab62e07fb`), this change before its two
-fixes, and this change with both. The "After the fixes" column is from a run of 10:26 to 10:27 with the app built from the
-library with both fixes (`0a56b9c`; later library edits are comments only). The symmetric PlusButton and the library "More" exist on this change only: the same
-PlusButton setting gives a plain PlusButton with UIKit's "More" on `master`. The 4 tab cases were run with and without a
-PlusButton, with the same results.
+again, and the appearance callbacks of every page printed. The symmetric PlusButton and the library "More" exist on this
+change only: the same PlusButton setting gives a plain PlusButton with UIKit's "More" on `master`. The 4 tab cases were run
+with and without a PlusButton, with the same results. The runs:
+
+- 10:05 to 10:08: `master` (`ab62e07fb`), this change before its two fixes, and an app with both fixes compiled at 09:03,
+  before the second fix was committed. The first two are the `master` and "Before the fixes" columns. The third gave the
+  results of the "After the fixes" column, but no commit names its build, so that column was run again.
+- 10:09 to 10:10: the More sheet open case (below), with the library that has both fixes.
+- 10:26 to 10:27: the "After the fixes" column, from an app built again from the library with both fixes (`0a56b9c`; later
+  library edits are comments only).
+- 10:28 to 10:29: that same app on an iOS 26.5 simulator, with the same results.
 
 | Case | `master` (`ab62e07fb`) | Before the fixes | After the fixes |
 |:---|:---|:---|:---|
@@ -610,19 +616,29 @@ PlusButton, with the same results.
 again; in the last from UIKit selecting the first tab before the library moved the selection back to "More". `master` sends
 no callbacks in the 4 tab cases only because it shows no bar items and no page after the reset, which this change had
 repaired. With the More sheet open, the status row app (`-hStyle liquidGlass -hTabs 8 -hReloadAfter 40`, a tap on "More"
-first) was run after both fixes, 10:09 to 10:10: the sheet closed, the bar kept its five items and only the selected first
-page was told (`willDisappear`, `willAppear`, `didAppear`). The "After the fixes" column was run once more on an iOS
-26.5 simulator (10:28 to 10:29, the same app) with the same results.
+first) was run with the same library: the sheet closed, the bar kept its five items and only the selected first page was
+told (`willDisappear`, `willAppear`, `didAppear`).
 
 [EN] Unit tests, failing against the library before the two fixes, on iOS 26.5 and 27.2:
 `testSettingTheTabsAgainTellsNoOtherPage`, `testSettingTheTabsAgainKeepsAFoldedPageShownByMore` and
-`testSettingTheTabsAgainKeepsAPageShownByUIKitsMore`. Their bundle has no app, so no `didAppear` arrives in them; the
-complete callback order rests on the app runs above.
+`testSettingTheTabsAgainKeepsAPageShownByUIKitsMore`. Their bundle has no app, so no `didAppear` arrives in them. For a
+selected page under the library "More" the order differs beyond that: the unit test receives `willDisappear`,
+`didDisappear`, `willAppear`, the app run `willDisappear`, `willAppear`, `didDisappear`, `didAppear`. The difference is not
+explained. The unit test pins what its bundle receives, not the order in an app; that rests on the app runs above.
 
-[CN] 与 `master` 对比（2026-12-27 10:05 至 10:08 NZDT，iOS 27.2 模拟器，三个构建）：重置 Tab 后，本改动曾让不在屏幕上的页面收到
-出现/消失回调，两处均为本改动的回归，现已修复：只有选中页面收到回调。`master` 没有对称 PlusButton 与库的「更多」，这一项在 `master`
-上不适用，实际运行的是普通 PlusButton 加 UIKit 的「更多」。`master` 在 4 个 Tab 时不发回调，是因为重置后 Tab 栏为空、页面消失；选中
-「更多」中页面时 `master` 回到第一个页面。“修复后”一列取自 10:26 至 10:27 的运行（库为 `0a56b9c`，之后只改过注释）。面板打开时的场景在两处修复后用同一库
-重新运行过（10:09 至 10:10）；修复后一列在
-iOS 26.5 模拟器上结果相同。单元测试在两处修复前的库上失败
-（iOS 26.5 与 27.2）；测试包没有宿主 App，收不到 `didAppear`，完整的回调顺序以上述 App 运行为准。
+[CN] 与 `master` 对比（2026-12-27，NZDT；除另注明外为 iOS 27.2 (24B8117) 的 iPhone 16e 模拟器，load average 280 至 490）：
+重置 Tab 后，本改动曾让不在屏幕上的页面收到出现/消失回调，两处均为本改动的回归，现已修复：只有选中页面收到回调。`master`
+没有对称 PlusButton 与库的「更多」，这一项在 `master` 上不适用，实际运行的是普通 PlusButton 加 UIKit 的「更多」。4 个 Tab 的
+场景有无 PlusButton 各运行一次，结果相同。`master` 在 4 个 Tab 时不发回调，是因为重置后 Tab 栏为空、页面消失；选中「更多」中
+页面时 `master` 回到第一个页面。各次运行：
+
+- 10:05 至 10:08：`master`（`ab62e07fb`）、两处修复前的本改动，以及 09:03 编译的含两处修复的 App（当时第二处修复尚未提交）。
+  前两者即「`master`」与「修复前」两列。第三者的结果与「修复后」一列相同，但没有提交能指明它的构建，因此该列重新运行。
+- 10:09 至 10:10：More 面板打开时的场景，使用含两处修复的库：面板关闭，栏保留五个项，只有选中的第一个页面收到回调
+  （`willDisappear`、`willAppear`、`didAppear`）。
+- 10:26 至 10:27：「修复后」一列，App 由含两处修复的库重新构建（`0a56b9c`；之后库只改过注释）。
+- 10:28 至 10:29：同一 App 在 iOS 26.5 模拟器上运行，结果相同。
+
+单元测试在两处修复前的库上失败（iOS 26.5 与 27.2）。测试包没有宿主 App，收不到 `didAppear`。库的「更多」中的选中页面顺序还有
+别的差异：单元测试收到 `willDisappear`、`didDisappear`、`willAppear`，App 中为 `willDisappear`、`willAppear`、
+`didDisappear`、`didAppear`。差异原因未查明。单元测试固定的是测试包收到的回调，不是 App 中的顺序；后者以上述 App 运行为准。
