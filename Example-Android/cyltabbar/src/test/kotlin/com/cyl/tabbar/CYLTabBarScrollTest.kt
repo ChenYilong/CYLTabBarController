@@ -1053,6 +1053,34 @@ class CYLTabBarScrollTest : CYLRobolectricTestCase() {
     }
 
     @Test
+    fun aPlusButtonTheRowMovesAwayUnderAFingerIsNotTappedM3() = withActivity { activity ->
+        scrollingHost(activity, overflow = true) { host, tabBar ->
+            val plus = tabBar.plusButton!!
+            val middle = (plus.x + plus.width / 2f).toInt() - tabBar.width / 2
+            var taps = 0
+            host.tabBarController!!.delegate = object : CYLTabBarControllerDelegate {
+                override fun tabBarController_didSelectControl(tabBarController: CYLTabBarController, control: View) { taps++ }
+            }
+            tabBar.scrollTo(middle, 0)
+            idle()
+            val bar = android.graphics.Rect()
+            tabBar.getDrawingRect(bar)
+            host.offsetDescendantRectToMyCoords(tabBar, bar)
+            val x = plus.left - tabBar.scrollX + plus.width / 2f
+            val y = bar.top - 3f
+            val start = android.os.SystemClock.uptimeMillis()
+            fun send(action: Int) = host.dispatchTouchEvent(android.view.MotionEvent.obtain(start, start + 30, action, x, y, 0))
+            send(android.view.MotionEvent.ACTION_DOWN)
+            tabBar.scrollTo(0, 0)
+            idle()
+            assertTrue("cut off", plus.left - tabBar.scrollX >= tabBar.width)
+            send(android.view.MotionEvent.ACTION_UP)
+            idle(2)
+            assertEquals(0, taps)
+        }
+    }
+
+    @Test
     fun theRaisedPartInTheStripOfAHostViewScrollsAndTapsS3() = withActivity { activity ->
         scrollingHost(activity, overflow = true) { host, tabBar ->
             val plus = tabBar.plusButton!!

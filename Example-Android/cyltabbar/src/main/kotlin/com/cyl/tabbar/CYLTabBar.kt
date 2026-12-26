@@ -2364,6 +2364,13 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     internal fun cyl_visibleRowEnds(): Pair<Int, Int> = cyl_visibleRow().let { it.left.toInt() to it.right.toInt() }
 
+    // [EN] Whether a scrolling row shows nothing of `view`. [CN] 滚动整行是否已完全看不到 `view`。
+    private fun cyl_isCutOff(view: View): Boolean {
+        if (!cyl_rowScrolls) return false
+        val (left, right) = cyl_visibleRowEnds()
+        return view.right - scrollX <= left || view.left - scrollX >= right
+    }
+
     /**
      * [EN] The plus button is always on top, as on iOS: drawn after the tabs, the style's layers above them (the Liquid
      *      Glass dock's rim and bubble highlight) and the indicator, so nothing the bar draws cuts it where it rises past
@@ -2416,6 +2423,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         cyl_holdForPlus(event)
         if (cyl_routedDrag(event, plus)) return true
         val forwarded = MotionEvent.obtain(event).apply { offsetLocation(scrollX - plus.left.toFloat(), -plus.top.toFloat()) }
+        // [EN] M3: a button the row has moved out of sight under a resting finger is not tapped. A drag still goes on. [CN] M3：手指按住期间整行把按钮移出可见范围时，不触发点击；拖动照常进行。
+        if (event.actionMasked == MotionEvent.ACTION_UP && cyl_isCutOff(plus)) forwarded.action = MotionEvent.ACTION_CANCEL
         val handled = plus.dispatchTouchEvent(forwarded)
         forwarded.recycle()
         return handled

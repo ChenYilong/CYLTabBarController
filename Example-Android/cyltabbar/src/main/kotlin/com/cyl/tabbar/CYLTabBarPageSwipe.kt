@@ -192,7 +192,11 @@ internal class CYLTabBarPageSwipe(private val controller: CYLTabBarController, p
         val existing = page.view
         val added = !page.isAdded && !page.isDetached
         val view = if (existing != null) existing.also { it.visibility = View.VISIBLE } else controller.cyl_showPageForSwipe(page)
-        view ?: return false
+        if (view == null) {
+            // [EN] A page without a view cannot be swiped in: one added just now leaves again. [CN] 没有视图的页面无法滑入：刚添加的页面随即移除。
+            if (added && page.isAdded) controller.cyl_removePageAfterSwipe(page)
+            return false
+        }
         targetShownByTransaction = existing == null
         targetAddedBySwipe = added && stop == CYLTabBarScrollLayout.PLUS_STOP
         step = logical

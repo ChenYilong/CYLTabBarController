@@ -592,7 +592,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     private fun applyTabBarHidden(hidden: Boolean, animated: Boolean) {
         val wasHidden = tabBar.visibility != View.VISIBLE
-        if (wasHidden == hidden) return
+        // [EN] While a hide is still animating the bar is VISIBLE: a request to show it must not be lost. [CN] 隐藏动画进行中 TabBar 仍为 VISIBLE：显示请求不能丢失。
+        if (wasHidden == hidden && !(cyl_isHidingTabBar && !hidden)) return
+        // [EN] The end of an earlier animation would set the bar GONE again. [CN] 否则之前动画的结束回调会再次把 TabBar 设为 GONE。
+        tabBar.animate().cancel()
         cyl_tabCard?.dismiss(animated = false)
         cyl_isHidingTabBar = hidden
         // [EN] S5 of docs/Tab-Bar-Scroll.md: the row of a hidden bar does not move. [CN] docs/Tab-Bar-Scroll.md 的 S5：隐藏的 TabBar 不移动整行。
@@ -1595,8 +1598,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] A swipe reached a tab that needs a login: it is asked for as after a tap, and the tab is selected if it succeeds. [CN] 滑动到达需要登录的 Tab：像点击后一样请求登录，成功后选中该 Tab。
      */
     internal fun cyl_loginAfterSwipe(index: Int, page: Fragment) {
-        // [EN] The login may have changed the order: the page is selected where it is now. [CN] 登录可能改变了顺序：按页面现在的位置选中。
-        val select = { cyl_selectIndexFromSwipe(viewControllers.indexOf(page).takeIf { it >= 0 } ?: index) }
+        // [EN] The login may have changed the order or removed the page: it is selected where it is now, or not at all.
+        // [CN] 登录可能改变了顺序或移除了页面：按页面现在的位置选中，页面已移除时不选中。
+        val select = { cyl_selectIndexFromSwipe(viewControllers.indexOf(page)) }
         if (!cyl_interceptLoginIfNeededForViewController(page) { loggedIn -> if (loggedIn) select() }) select()
     }
 
@@ -1624,8 +1628,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] A cancelled swipe takes away a plus page it added. [CN] 取消的滑动移除它添加的 PlusButton 页面。
      */
     internal fun cyl_removePageAfterSwipe(page: Fragment) {
-        if (fragmentManager.isDestroyed || fragmentManager.isStateSaved) return
-        fragmentManager.beginTransaction().remove(page).commitNowAllowingStateLoss()
+        cyl_commitAfterSwipe { remove(page) }
+    }
+
+    // [EN] After the state is saved nothing may run at once: the change is queued, not dropped. [CN] 状态保存后不能立即执行事务：改为排队，而不是丢弃。
+    private fun cyl_commitAfterSwipe(change: androidx.fragment.app.FragmentTransaction.() -> Unit) {
+        if (fragmentManager.isDestroyed) return
+        val transaction = fragmentManager.beginTransaction().apply(change)
+        if (fragmentManager.isStateSaved) transaction.commitAllowingStateLoss() else transaction.commitNowAllowingStateLoss()
     }
 
     /**
@@ -1651,8 +1661,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     internal fun cyl_hidePageAfterSwipe(page: Fragment) {
-        if (fragmentManager.isDestroyed || fragmentManager.isStateSaved) return
-        fragmentManager.beginTransaction().hide(page).commitNowAllowingStateLoss()
+        cyl_commitAfterSwipe { hide(page) }
     }
 
     /**
@@ -2822,8 +2831,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             }
             is CYLSwipeTarget.Login -> {
                 cyl_interceptLoginIfNeededForViewController(target.page) { loggedIn ->
-                    val at = viewControllers.indexOf(target.page).takeIf { it >= 0 } ?: target.index
-                    if (loggedIn) tabBar.cyl_tabBarButtonWithTabIndex(at)?.let { selectIndexFromTap(at, it, target.page) }
+                    // [EN] A page the login removed is not selected, nor the tab now in its place. [CN] 登录过程中被移除的页面不再选中，也不选中现在位于其位置的 Tab。
+                    val at = viewControllers.indexOf(target.page)
+                    if (loggedIn && at >= 0) tabBar.cyl_tabBarButtonWithTabIndex(at)?.let { selectIndexFromTap(at, it, target.page) }
                 }
                 false
             }

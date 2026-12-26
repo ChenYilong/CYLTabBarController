@@ -13,12 +13,16 @@ import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.widget.ViewPager2
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+// [EN] A page that draws nothing. [CN] 不绘制任何内容的页面。
+class CYLTestHeadlessPage : Fragment()
 
 // [EN] A page whose content scrolls sideways. [CN] 内容可横向滚动的页面。
 class CYLTestRowPage : Fragment() {
@@ -60,6 +64,7 @@ class CYLTabBarSwipeTest : CYLRobolectricTestCase() {
         var login: Set<Int> = emptySet()
         var custom: Set<Int> = emptySet()
         var succeeds = true
+        var onLogin: (CYLTabBarController) -> Unit = {}
         override fun tabBarController_shouldSelectViewController(tabBarController: CYLTabBarController, viewController: Fragment): Boolean {
             asked++
             return tabBarController.viewControllers.indexOf(viewController) !in refused
@@ -68,6 +73,7 @@ class CYLTabBarSwipeTest : CYLRobolectricTestCase() {
             tabBarController.viewControllers.indexOf(viewController) in login
         override fun tabBarController_presentLoginForViewController(tabBarController: CYLTabBarController, viewController: Fragment, completion: (Boolean) -> Unit) {
             loginAsked++
+            onLogin(tabBarController)
             completion(succeeds)
         }
         override fun tabBarController_shouldPerformCustomActionForViewController(tabBarController: CYLTabBarController, viewController: Fragment) =
@@ -270,6 +276,89 @@ class CYLTabBarSwipeTest : CYLRobolectricTestCase() {
         heard.succeeds = true
         assertFalse("the step itself selected nothing", controller.cyl_switchToAdjacentTabWithStep(1, false))
         assertEquals("the login did", 3, controller.selectedIndex)
+    }
+
+    private fun withPlusPage(activity: FragmentActivity, page: Fragment, block: (CYLTabBarController) -> Unit) {
+        val context = "swipe-plus"
+        CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, page, false))
+        try {
+            val controller = CYLTabBarController(activity, listOf(CYLTestPage(), CYLTestPage()), attributes("A", "B"),
+                CYLEnums.CYLTabBarStyleType.Default, context)
+            activity.setContentView(controller.view)
+            idle()
+            controller.cyl_swipeToSwitchTabEnabled = true
+            block(controller)
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext(context)
+        }
+    }
+
+    @Test
+    fun aPlusPageWithoutAViewDoesNotStayAdded() = withActivity { activity ->
+        val page = CYLTestHeadlessPage()
+        withPlusPage(activity, page) { controller ->
+            next(controller)
+            assertFalse(page.isAdded)
+            assertEquals(0, controller.selectedIndex)
+        }
+    }
+
+    @Test
+    fun aPageTakenBackAfterTheStateIsSavedStillLeaves() = withActivity { activity ->
+        val page = CYLTestPage()
+        withPlusPage(activity, page) { controller ->
+            controller.cyl_showPageForSwipe(page)
+            assertTrue(page.isAdded)
+            android.app.Instrumentation().callActivityOnSaveInstanceState(activity, Bundle())
+            assertTrue(activity.supportFragmentManager.isStateSaved)
+            controller.cyl_hidePageAfterSwipe(page)
+            idle()
+            assertTrue(page.isHidden)
+            controller.cyl_removePageAfterSwipe(page)
+            idle()
+            assertFalse(page.isAdded)
+        }
+    }
+
+    @Test
+    fun aCancelledSwipeFromThePlusPageLeavesNoIndicatorOnATab() = withActivity { activity ->
+        withPlusPage(activity, CYLTestPage()) { controller ->
+            controller.tabBar.cyl_indicator = CYLTabBarIndicator()
+            settle()
+            next(controller)
+            assertTrue(controller.tabBar.plusButtonActive)
+            drag(controller, 0.9f, 0.7f, end = MotionEvent.ACTION_CANCEL)
+            drag(controller, 0.9f, 0.7f)
+            assertTrue(controller.tabBar.plusButtonActive)
+            assertNull(controller.tabBar.cyl_indicator!!.cyl_bounds)
+        }
+    }
+
+    @Test
+    fun aPageTheLoginRemovedIsNotSelectedAfterAStepOrASwipe() {
+        for (step in listOf(true, false)) withActivity { activity ->
+            val (controller, heard) = swiping(activity, "A", "B", "C")
+            controller.cyl_loggedIn = false
+            heard.login = setOf(1)
+            heard.onLogin = { it.setViewControllers(listOf(it.viewControllers[0], it.viewControllers[2]), attributes("A", "C")) }
+            if (step) controller.cyl_switchToAdjacentTabWithStep(1, false) else next(controller)
+            settle()
+            assertEquals(1, heard.loginAsked)
+            assertEquals("step=$step", 0, controller.selectedIndex)
+        }
+    }
+
+    @Test
+    fun aShowDuringAnAnimatedHideShowsTheBar() {
+        for (animated in listOf(true, false)) withActivity { activity ->
+            val controller = controllerWith(activity, "A", "B")
+            controller.setTabBarHidden(true, true)
+            assertEquals("still animating", View.VISIBLE, controller.tabBar.visibility)
+            controller.setTabBarHidden(false, animated)
+            settle()
+            assertEquals("animated=$animated", View.VISIBLE, controller.tabBar.visibility)
+            assertEquals(0f, controller.tabBar.translationY)
+        }
     }
 
     @Test
