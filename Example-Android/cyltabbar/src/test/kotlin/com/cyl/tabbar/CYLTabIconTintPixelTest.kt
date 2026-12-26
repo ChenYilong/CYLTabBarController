@@ -291,6 +291,53 @@ class CYLTabIconTintPixelTest {
         assertNull(controller.tabBar.tabBarButtonArray[0].iconView.colorFilter)
     }
 
+    /**
+     * [EN] Item 100, rule 1: a template tab without a selected image draws the same outline in both states and changes only the color; with
+     *      only the icon color set, the selected state takes the bar tint. [CN] 第 100 项规则 1：没有选中图片的模板 Tab 两种状态绘制同一轮廓，
+     *      只改变颜色；只设置了图标颜色时，选中状态取 TabBar 着色。
+     */
+    @Test
+    fun aTemplateTabWithoutASelectedImageChangesOnlyItsColor() = withActivity { activity ->
+        val outline = drawable(activity, "F1", 1)
+        val tabs = listOf("A", "B").map {
+            mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to outline,
+                CYLConstants.CYLTabBarItemIconRenderingMode to "template", CYLConstants.CYLTabBarItemIconColor to Color.RED)
+        }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
+        activity.setContentView(controller.view)
+        controller.tabBar.selectedTintColor = Color.BLUE
+        idle()
+        val failures = mutableListOf<String>()
+        controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
+            val drawn = render(button.iconView, 48)
+            points.keys.forEachIndexed { i, point ->
+                val (x, y) = points.getValue(point)
+                val expected = template(originals.getValue("F1")[i], if (index == 0) Color.BLUE else Color.RED)
+                if (!matches(expected, drawn.getPixel(x, y))) failures += "button $index $point: expected ${rgba(expected)}, got ${rgba(drawn.getPixel(x, y))}"
+            }
+        }
+        assertNoFailures(failures)
+    }
+
+    /** [EN] Item 100, rule 2: the plus button's image is never tinted. [CN] 第 100 项规则 2：PlusButton 的图片从不着色。 */
+    @Test
+    fun thePlusButtonImageIsNeverTinted() = withActivity { activity ->
+        val art = drawable(activity, "F6", 1)
+        CYLPlusButton.registerPlusButton(object : CYLPlusButtonSubclassing {
+            override fun plusButton(context: android.content.Context) = CYLPlusButton(context).apply { setImageDrawable(art) }
+            override fun indexOfPlusButtonInTabBar() = 1
+            override fun tabBarContext() = "tint-table"
+        })
+        val tabs = listOf("A", "B").map {
+            mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIconRenderingMode to "template",
+                CYLConstants.CYLTabBarItemIconColor to Color.RED)
+        }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, "tint-table")
+        activity.setContentView(controller.view)
+        idle()
+        assertNull(controller.tabBar.plusButton!!.imageView.colorFilter)
+    }
+
     /** [EN] Compares both buttons' icons with the table; `tint` null means original. [CN] 对照表检查两个按钮的图标；`tint` 为 null 表示原图。 */
     private fun checkIcons(failures: MutableList<String>, controller: CYLTabBarController, size: Int, scale: Int, name: String, codes: String,
                       tint: Int?, label: String) {
