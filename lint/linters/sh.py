@@ -1,6 +1,6 @@
 # [EN] ShellCheck, pinned, on every shell script (the iOS workflow's `shellcheck scripts/*.sh` stays as it is).
 # [CN] 用固定版本的 ShellCheck 检查全部 shell 脚本（iOS 工作流里的 `shellcheck scripts/*.sh` 保持原样）。
-"""ShellCheck adapter of scripts/lint.py."""
+"""[EN] ShellCheck adapter of scripts/lint.py. [CN] scripts/lint.py 的 ShellCheck 适配器。"""
 
 from cyl_lint import Finding
 

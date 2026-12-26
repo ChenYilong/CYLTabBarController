@@ -1,6 +1,6 @@
 # [EN] actionlint on the GitHub workflows, with the pinned ShellCheck for their `run:` scripts. Other YAML is not linted.
 # [CN] 用 actionlint 检查 GitHub 工作流，`run:` 脚本交给固定版本的 ShellCheck。其他 YAML 不检查。
-"""actionlint adapter of scripts/lint.py."""
+"""[EN] actionlint adapter of scripts/lint.py. [CN] scripts/lint.py 的 actionlint 适配器。"""
 
 import re
 

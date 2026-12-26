@@ -1,7 +1,7 @@
 # [EN] PSScriptAnalyzer on the PowerShell scripts. PowerShell and the analyzer module are pinned downloads; `pwsh` from
 #      PATH is used only on a platform that has no pin.
 # [CN] 对 PowerShell 脚本运行 PSScriptAnalyzer。PowerShell 与分析模块都用固定版本下载；仅当当前平台没有固定版本时才用 PATH 中的 `pwsh`。
-"""PSScriptAnalyzer adapter of scripts/lint.py."""
+"""[EN] PSScriptAnalyzer adapter of scripts/lint.py. [CN] scripts/lint.py 的 PSScriptAnalyzer 适配器。"""
 
 import shutil
 

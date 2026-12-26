@@ -3,7 +3,7 @@
 #      Needs Node.js 22 or newer.
 # [CN] ESLint 与 typescript-eslint。工具链由 lint/eslint/package-lock.json 固定（每个包带 SHA-512），每次运行安装到临时目录而不是仓库中，
 #      npm 按锁文件校验每个包。
-"""ESLint adapter of scripts/lint.py."""
+"""[EN] ESLint adapter of scripts/lint.py. [CN] scripts/lint.py 的 ESLint 适配器。"""
 
 import shutil
 

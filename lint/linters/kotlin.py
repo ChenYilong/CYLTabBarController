@@ -1,6 +1,6 @@
 # [EN] detekt on the Kotlin sources. The jar is the one Maven Central publishes (with its checksum). Needs Java 17 or newer.
 # [CN] 对 Kotlin 源码运行 detekt；jar 取自 Maven Central（带其公布的校验和）。需要 Java 17 或更新版本。
-"""detekt adapter of scripts/lint.py."""
+"""[EN] detekt adapter of scripts/lint.py. [CN] scripts/lint.py 的 detekt 适配器。"""
 
 import os
 import shutil

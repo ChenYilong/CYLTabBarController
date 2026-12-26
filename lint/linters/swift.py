@@ -1,6 +1,6 @@
 # [EN] SwiftLint on the Swift sources, with SourceKit off: the same answer on macOS and Linux (the static binary).
 # [CN] 对 Swift 源码运行 SwiftLint（关闭 SourceKit），macOS 与 Linux（静态二进制）结果一致。
-"""SwiftLint adapter of scripts/lint.py."""
+"""[EN] SwiftLint adapter of scripts/lint.py. [CN] scripts/lint.py 的 SwiftLint 适配器。"""
 
 from cyl_lint import Finding
 

@@ -6,7 +6,9 @@
 # [CN] 本仓库的 lint 门禁（docs/Lint.md）。本地与 CI 都通过 `scripts/lint.sh` 运行。每个 linter 在 `lint/linters/` 有一个适配器。
 #      每条结果归一为（规则、文件、源码行），与 `lint/baseline/<名称>.txt` 比较：新结果失败，基线中已找不到的行也失败。
 #      退出码 0：干净；1：有新结果、多余的基线行或规则样例失败；2：工具无法运行，或什么都没有检查。
-"""Lint gate: new findings and unused baseline rows fail, baseline findings do not."""
+"""[EN] Lint gate: new findings and unused baseline rows fail, baseline findings do not.
+[CN] lint 门禁：新结果与多余的基线行使其失败，基线内的结果不会。
+"""
 
 import argparse
 import collections
@@ -650,7 +652,8 @@ def main():
             say(f"FAIL {name}: {error}")
             new += 1
             ran += 1
-        except Exception as error:  # noqa: BLE001 - whatever an adapter raises, it is never "new findings"
+        # [EN] Whatever an adapter raises, it is never "new findings". [CN] 适配器抛出的任何异常都不算"新结果"。
+        except Exception as error:
             # [EN] Exit 2 for everything else, with the traceback when it is not an expected tool failure.
             # [CN] 其余一律退出码 2；非预期的工具错误同时打印调用栈。
             if not isinstance(error, (ToolError, OSError)):
@@ -668,6 +671,7 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except Exception:  # noqa: BLE001 - a crash of this script must not look like "new findings" (exit 1)
+    # [EN] A crash of this script must not look like "new findings" (exit 1). [CN] 本脚本崩溃不能被当作"新结果"（退出码 1）。
+    except Exception:
         say(traceback.format_exc().rstrip())
         sys.exit(2)

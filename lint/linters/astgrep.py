@@ -1,7 +1,7 @@
 # [EN] ast-grep with this repository's own rules (lint/rules), each written from a bug it had. The samples of every rule are
 #      tested first: the bad one must be reported, the good one must not.
 # [CN] 用 ast-grep 运行本仓库自己的规则（lint/rules，每条来自一个真实 bug）；先测样例：坏样例必须报告，好样例不得报告。
-"""ast-grep adapter of scripts/lint.py."""
+"""[EN] ast-grep adapter of scripts/lint.py. [CN] scripts/lint.py 的 ast-grep 适配器。"""
 
 import shutil
 

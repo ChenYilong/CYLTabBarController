@@ -5,7 +5,7 @@
 # [CN] 按各包的 analysis_options.yaml 运行 `dart analyze`（flutter_lints 加严格设置）。优先用 PATH 中的 flutter；只有 Linux 固定了
 #      下载版本（CI 用它），macOS 需要 PATH 中有 Flutter。本机 Flutter 版本不做检查，仓库也没有提交 pubspec.lock，依赖在运行时解析：
 #      不同机器、不同日期的结果可能不同。
-"""Dart analyzer adapter of scripts/lint.py."""
+"""[EN] Dart analyzer adapter of scripts/lint.py. [CN] scripts/lint.py 的 Dart 分析器 适配器。"""
 
 import re
 import shutil

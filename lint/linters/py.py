@@ -1,6 +1,6 @@
 # [EN] ruff on the Python scripts.
 # [CN] 用 ruff 检查 Python 脚本。
-"""ruff adapter of scripts/lint.py."""
+"""[EN] ruff adapter of scripts/lint.py. [CN] scripts/lint.py 的 ruff 适配器。"""
 
 from cyl_lint import Finding
 
