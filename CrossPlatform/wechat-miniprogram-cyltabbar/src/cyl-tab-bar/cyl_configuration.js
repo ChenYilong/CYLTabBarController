@@ -676,12 +676,14 @@ function cylItem(attributes, environment, theme, defaults) {
 
 /**
  * [EN] The icon colors of a tab (#787): with "template" the image is tinted with the state's color, with "original"
- *      it keeps its colors, with "automatic" (or nothing) a "system:" image (a template image on iOS) is tinted when a
- *      color is given. Colors: the tab's
+ *      it keeps its colors, with "automatic" (or nothing) only a "system:" image (a template image on iOS) is a
+ *      template. An image from a URL is never tinted. A template without a color takes the bar tint (`templateIcon`,
+ *      applied by the tab bar). Colors: the tab's
  *      CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor, then CYLTabBarControllerIconColor /
  *      CYLTabBarControllerSelectedIconColor, then the skin's values.
  * [CN] Tab 的图标颜色（#787）："template" 用当前状态的颜色给图片着色，"original" 保持原色，"automatic"（或未设置）
- *      在提供了颜色时给 "system:" 图片（iOS 上的模板图片）着色。颜色依次取 Tab 的 CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor，
+ *      只把 "system:" 图片（iOS 上的模板图片）当作模板。网络图片从不着色。没有颜色的模板图标取 TabBar 着色（`templateIcon`，
+ *      由 TabBar 处理）。颜色依次取 Tab 的 CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor，
  *      CYLTabBarControllerIconColor / CYLTabBarControllerSelectedIconColor，以及皮肤中的值。
  */
 function cylIconTint(attributes, theme, defaults) {
@@ -689,14 +691,17 @@ function cylIconTint(attributes, theme, defaults) {
   const iconColor = cylColor(attributes.CYLTabBarItemIconColor) || defaults.iconColor || cylColor(theme.CYLTabBarItemIconColor);
   const selectedIconColor = cylColor(attributes.CYLTabBarItemSelectedIconColor) || defaults.selectedIconColor
     || cylColor(theme.CYLTabBarItemSelectedIconColor);
-  // [EN] "automatic" tints only what iOS draws as a template: SF Symbols ("system:" images).
-  // [CN] "automatic" 只给 iOS 按模板绘制的图片着色：SF Symbol（"system:" 图片）。
-  const isTemplateImage = String(attributes.CYLTabBarItemImage || '').trim().startsWith('system:');
-  if (mode === 'original' || (mode === 'automatic' && !isTemplateImage)) {
-    return { iconRenderingMode: mode, iconTint: '', selectedIconTint: '' };
+  // [EN] "automatic" tints only what iOS draws as a template: SF Symbols ("system:" images). iOS keeps a URL icon original.
+  // [CN] "automatic" 只给 iOS 按模板绘制的图片着色：SF Symbol（"system:" 图片）。iOS 的网络图标保持原图。
+  const image = String(attributes.CYLTabBarItemImage || '').trim();
+  const isURL = /^[a-z][a-z0-9+.-]*:\/\//i.test(image);
+  const templateIcon = !isURL && (mode === 'template' || (mode === 'automatic' && image.startsWith('system:')));
+  if (!templateIcon) {
+    return { iconRenderingMode: mode, templateIcon, iconTint: '', selectedIconTint: '' };
   }
   return {
     iconRenderingMode: mode,
+    templateIcon,
     iconTint: iconColor,
     selectedIconTint: selectedIconColor || iconColor,
   };
