@@ -123,7 +123,7 @@ class CYLTabBarHostViewTest {
     @Test
     fun theAnswerToTheNewestTapAndTheAppsOwnChoiceAreApplied() = withActivity { activity ->
         val (host, controller) = hostAfterLoggingInToB(activity)
-        // [EN] The app declines the newest tap. [CN] App 拒绝最新的点击。
+        // [EN] The app answers the newest tap with another tab; the answer is applied. [CN] App 用另一个 Tab 应答最新的点击；该应答生效。
         tap(controller, 0)
         answer(host, 1, host.tapNumber)
         assertEquals(1, controller.selectedIndex)
@@ -132,7 +132,7 @@ class CYLTabBarHostViewTest {
         tap(controller, 1)
         host.selectedIndex = 0
         assertEquals(0, controller.selectedIndex)
-        // [EN] A number from an earlier instance of the view is not older. [CN] 来自视图上一个实例的编号不算旧。
+        // [EN] A number above the current count is applied (this view has not counted it yet). [CN] 高于当前计数的编号会被应用（本视图尚未计数到它）。
         answer(host, 1, host.tapNumber + 5)
         assertEquals(1, controller.selectedIndex)
     }
