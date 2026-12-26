@@ -335,7 +335,11 @@ class CYLTabIconTintPixelTest {
         val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, "tint-table")
         activity.setContentView(controller.view)
         idle()
-        assertNull(controller.tabBar.plusButton!!.imageView.colorFilter)
+        try {
+            assertNull(controller.tabBar.plusButton!!.imageView.colorFilter)
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext("tint-table")
+        }
     }
 
     /** [EN] Compares both buttons' icons with the table; `tint` null means original. [CN] 对照表检查两个按钮的图标；`tint` 为 null 表示原图。 */

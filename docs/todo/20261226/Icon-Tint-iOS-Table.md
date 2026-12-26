@@ -2,21 +2,21 @@
 
 [EN] Item 100, 2026-12-27. Source: the Mac handoff, iOS 27.2, default settings, Lottie on. Android rows are JVM
 (Robolectric) tests in `CYLTabIconTintPixelTest`; they need no device but do need a Gradle build, which waits for the C:
-gate and the heavy lock, so **none has run**. Mini Program rows are node tests of render data
+gate and the heavy lock, so **none has been compiled or run**. Mini Program rows are node tests of render data
 (`test/cyl_icon_tint_table.test.js`), not pixels.
 
 [CN] 第 100 项，2026-12-27。来源：Mac 交接，iOS 27.2，默认设置，开启 Lottie。Android 行是 `CYLTabIconTintPixelTest` 中的 JVM
-（Robolectric）测试，不需要设备但需要 Gradle 构建，须等 C: 空间与 heavy lock，因此**均未运行**。小程序行是读取渲染数据的 node 测试
+（Robolectric）测试，不需要设备但需要 Gradle 构建，须等 C: 空间与 heavy lock，因此**均未编译、未运行**。小程序行是读取渲染数据的 node 测试
 （`test/cyl_icon_tint_table.test.js`），不是像素测试。
 
 | Row · 行 | iOS expected · iOS 预期 | Android | Mini Program · 小程序 |
 |:---|:---|:---|:---|
-| 1a template, no selected image · 模板、无选中图 | same outline, only the color changes · 同一轮廓，只变颜色 | not run (`aTemplateTabWithoutASelectedImageChangesOnlyItsColor`) | pass · 通过 |
-| 1b only the icon color set · 只设图标颜色 | selected takes the bar tint · 选中取 TabBar 着色 | not run (same test · 同上) | pass (failed before `c5336b706`) · 通过（修复前失败） |
-| 1c tint through alpha only · 仅按 alpha 着色 | transparent stays transparent · 透明仍透明 | not run (`aTemplateIconIsTheTintThroughTheIconsAlpha`) | not run: node draws no pixels · 未运行 |
-| 2a original tab (Fishpond) · 原图 Tab | never changes · 从不改变 | not run (`anOriginalIconKeepsItsColors`) | pass · 通过 |
-| 2b Post plus button · PlusButton | never changes · 从不改变 | not run (`thePlusButtonImageIsNeverTinted`) | pass · 通过 |
-| 3 name, no mode · 图片名、无模式 | original · 原图 | not run (`automaticModeFollowsWhereTheImageCameFrom`) | pass · 通过 |
+| 1a template, no selected image · 模板、无选中图 | same outline, only the color changes · 同一轮廓，只变颜色 | not compiled, not run (`aTemplateTabWithoutASelectedImageChangesOnlyItsColor`) | pass · 通过 |
+| 1b only the icon color set · 只设图标颜色 | selected takes the bar tint · 选中取 TabBar 着色 | not compiled, not run (same test · 同上) | pass (failed before `c5336b706`) · 通过（修复前失败） |
+| 1c tint through alpha only · 仅按 alpha 着色 | transparent stays transparent · 透明仍透明 | not compiled, not run (`aTemplateIconIsTheTintThroughTheIconsAlpha`) | not run: node draws no pixels · 未运行 |
+| 2a original tab (Fishpond) · 原图 Tab | never changes · 从不改变 | not compiled, not run (`anOriginalIconKeepsItsColors`) | pass · 通过 |
+| 2b Post plus button · PlusButton | never changes · 从不改变 | not compiled, not run (`thePlusButtonImageIsNeverTinted`) | pass · 通过 |
+| 3 name, no mode · 图片名、无模式 | original · 原图 | not compiled, not run (`automaticModeFollowsWhereTheImageCameFrom`) | pass · 通过 |
 
 ## Not measured · 未测量
 
