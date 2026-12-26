@@ -442,7 +442,7 @@ extension CYLTabBarController {
         // [EN] Tabs that replace earlier ones, follow nil or an empty list, or arrive on a controller already shown, are
         //      replaced by UIKit, whatever their number.
         // [CN] 替换已有 Tab、在 nil 或空数组之后赋的 Tab，或在已显示的控制器上到达的 Tab，无论数量都由 UIKit 完成替换。
-        let uiKitReplaces = !oldTabs.isEmpty || cylTabsWereEmptied || cylHasBeenOnScreen
+        let uiKitReplaces = !oldTabs.isEmpty || cylTabsWereEmptied
         cylTabsWereEmptied = newTabs.isEmpty && uiKitReplaces
         guard !newTabs.isEmpty else {
             for tab in oldTabs {
