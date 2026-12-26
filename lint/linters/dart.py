@@ -49,7 +49,7 @@ def flutter(ctx):
         return Path(found).resolve()
     if ctx.platform() not in PINS:
         raise Unavailable("Flutter is not installed")
-    return ctx.fetch("flutter", VERSION, PINS) / "flutter" / "bin" / "flutter"
+    return ctx.fetch("flutter", VERSION, PINS, keep=True) / "flutter" / "bin" / "flutter"
 
 
 def run(ctx):

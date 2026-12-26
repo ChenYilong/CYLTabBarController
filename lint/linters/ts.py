@@ -1,9 +1,10 @@
 # [EN] ESLint with typescript-eslint. The toolchain is lint/eslint/package-lock.json (every package pinned with its SHA-512),
-#      installed into the download cache, never into the repository. Needs Node.js 22 or newer.
-# [CN] ESLint 与 typescript-eslint。工具链由 lint/eslint/package-lock.json 固定（每个包带 SHA-512），安装到下载缓存而不是仓库中。
+#      installed anew in each run's temporary folder, never into the repository; npm checks every package against the lock.
+#      Needs Node.js 22 or newer.
+# [CN] ESLint 与 typescript-eslint。工具链由 lint/eslint/package-lock.json 固定（每个包带 SHA-512），每次运行安装到临时目录而不是仓库中，
+#      npm 按锁文件校验每个包。
 """ESLint adapter of scripts/lint.py."""
 
-import hashlib
 import shutil
 
 from cyl_lint import Finding, Unavailable
@@ -18,20 +19,16 @@ def match(path):
 
 
 def install(ctx):
-    """[EN] `npm ci` of the locked packages, once per lock file. [CN] 按锁文件安装一次。"""
+    """[EN] `npm ci` of the locked packages into this run's folder; the downloads are cached. [CN] 按锁文件安装到本次运行目录。"""
     if not shutil.which("npm"):
         raise Unavailable("Node.js (npm) is not installed")
     source = ctx.lint / "eslint"
-    lock = hashlib.sha256((source / "package-lock.json").read_bytes()).hexdigest()[:16]
-    folder = ctx.cache() / f"eslint-{lock}"
-    if not (folder / ".complete").is_file():
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-        for name in ("package.json", "package-lock.json"):
-            shutil.copy(source / name, folder / name)
-        ctx.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], ok=(0,), cwd=folder)
-        (folder / ".complete").write_text("", encoding="utf-8")
-    shutil.copy(source / "eslint.config.mjs", folder / "eslint.config.mjs")
+    folder = ctx.temp / "eslint"
+    folder.mkdir()
+    for name in ("package.json", "package-lock.json", "eslint.config.mjs"):
+        shutil.copy(source / name, folder / name)
+    ctx.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--prefer-offline",
+             "--cache", str(ctx.cache() / "npm")], ok=(0,), cwd=folder)
     return folder
 
 

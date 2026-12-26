@@ -68,7 +68,8 @@ def platform_key():
 
 def cache_dir():
     """[EN] Where downloads are kept (`CYL_LINT_CACHE`). [CN] 下载缓存目录。"""
-    return Path(os.environ.get("CYL_LINT_CACHE") or Path.home() / ".cache" / "cyl-lint")
+    # [EN] Absolute: the tools run in another folder. [CN] 转为绝对路径：工具在别的目录中运行。
+    return Path(os.environ.get("CYL_LINT_CACHE") or Path.home() / ".cache" / "cyl-lint").expanduser().resolve()
 
 
 class Context:
@@ -144,10 +145,12 @@ class Context:
         real = os.path.realpath(path if os.path.isabs(path) else os.path.join(self.work, path))
         return os.path.relpath(real, os.path.realpath(self.work)).replace(os.sep, "/")
 
-    def fetch(self, name, version, pins):
-        """[EN] A pinned download, checked against its SHA-256 on every run, unpacked into the cache.
+    def fetch(self, name, version, pins, keep=False):
+        """[EN] A pinned download, checked against its SHA-256 on every run and unpacked anew into this run's folder, so a
+        changed file in the cache is never used. `keep` unpacks once into the cache (only for the large Flutter SDK).
         `pins`: platform -> (url, sha256); the key `any` is for platform-independent files. Returns the folder.
-        [CN] 固定版本的下载，每次运行校验 SHA-256，解压到缓存目录；返回该目录。
+        [CN] 固定版本的下载，每次运行校验 SHA-256 并重新解压到本次运行的目录，缓存中被改动的文件不会被使用。`keep` 只解压一次到缓存
+        （仅用于体积很大的 Flutter SDK）。返回该目录。
         """
         pin = pins.get(platform_key()) or pins.get("any")
         if not pin:
@@ -168,11 +171,13 @@ class Context:
                 raise ToolError(f"{url} has SHA-256 {got}, expected {expected}")
             partial.replace(archive)
             shutil.rmtree(folder / "out", ignore_errors=True)
-        out = folder / "out"
+        if archive.name.endswith(".jar"):
+            return folder  # [EN] The checked file itself. [CN] 即校验过的文件本身。
+        out = folder / "out" if keep else self.temp / f"{name}-{version}"
         if not (out / ".complete").is_file():
             shutil.rmtree(out, ignore_errors=True)
             out.mkdir()
-            if zipfile.is_zipfile(archive) and not archive.name.endswith(".jar"):
+            if zipfile.is_zipfile(archive):
                 self.run(["unzip", "-q", str(archive), "-d", str(out)], ok=(0,))
             elif ".tar." in archive.name:
                 self.run(["tar", "-xf", str(archive), "-C", str(out)], ok=(0,))
