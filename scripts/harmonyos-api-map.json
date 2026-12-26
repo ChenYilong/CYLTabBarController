@@ -437,6 +437,8 @@
   "CYLTabBarController tabBarItemsAttributes": "`CYLTabBarController.tabBarItemsAttributes` (built; emulator check pending / 已编译，模拟器验证待做)",
   "CYLTabBarController(CYLOpaqueTabBarSafeArea) cyl_fixesOpaqueTabBarSafeAreaInsets": "N/A on HarmonyOS: works around a UIKit safe area bug of opaque tab bars; ArkUI lays the bar out with `expandSafeArea` / 不适用：修正 UIKit 不透明 TabBar 的安全区问题；ArkUI 用 `expandSafeArea` 布局",
   "CYLTabBarHostView selectedIndex": "`CYLTabBarController.selectedIndex` (@Link) (built; emulator check pending / 已编译，模拟器验证待做)",
+  "CYLTabBarHostView tapNumber": "TODO: taps are not numbered on HarmonyOS / 待做：HarmonyOS 未给点击编号",
+  "CYLTabBarHostView answeredTapNumber": "TODO: taps are not numbered on HarmonyOS / 待做：HarmonyOS 未给点击编号",
   "CYLTabBarItemAccessibilityLabel": "TODO: no per-tab accessibility label; the component builds it from the title, badge and position (`accessibilityText` / `accessibilityDescription`) / 待做：没有每个 Tab 的无障碍标签；组件根据标题、角标与位置自动生成",
   "CYLTabBarItemUpdateRow": "the rows of `Index.tabItemUpdateRows(page)` (title, network icon, local icon, ...), each toggling one thing on the tab (entry example) (built; emulator check pending / 已编译，模拟器验证待做)",
   "CYLTabBarSVGAFilePath": "`CYLTabBarItemAttributes.svgaFilePath` (rawfile path; configuration key CYLTabBarSVGAFilePath) (verified on emulator: Mate 70 Pro HarmonyOS 6.0.1 API 21, 2026-11-16 / 已在模拟器验证)",

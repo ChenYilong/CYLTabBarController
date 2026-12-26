@@ -5829,6 +5829,22 @@
    "header": "CYLTabBarController/CYLTabBarHostView.h",
    "kind": "property",
    "owner": "CYLTabBarHostView",
+   "name": "tapNumber",
+   "key": "CYLTabBarHostView tapNumber",
+   "comment": "The number of the latest tab tap: 1 for the first, one more for each later report, 0 before any."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarHostView.h",
+   "kind": "property",
+   "owner": "CYLTabBarHostView",
+   "name": "answeredTapNumber",
+   "key": "CYLTabBarHostView answeredTapNumber",
+   "comment": "The tapNumber that the next selectedIndex answers; 0 for the app's own choice. An answer to an older tap is not applied."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarHostView.h",
+   "kind": "property",
+   "owner": "CYLTabBarHostView",
    "name": "badgeValues",
    "key": "CYLTabBarHostView badgeValues",
    "comment": "A badge per tab: @\"\" none, @\"dot\" a red dot, anything else a text."

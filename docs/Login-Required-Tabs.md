@@ -40,7 +40,6 @@ flowchart LR
 | [关系图](#关系图--relationship-map) | [Relationship map](#关系图--relationship-map) |
 | [配置文件、Android 与跨平台](#配置文件android-与跨平台--configuration-file-android-and-cross-platform) | [Configuration file, Android and cross-platform](#配置文件android-与跨平台--configuration-file-android-and-cross-platform) |
 | [Demo](#demo) | [Demo](#demo) |
-| [TODO](#todo) | [TODO](#todo) |
 | [截图](#截图--screenshots) | [Screenshots](#截图--screenshots) |
 
 <!-- navigation:end -->
@@ -115,6 +114,7 @@ tabBarController.cyl_loggedIn = false // 退出登录 / log out
 | 被拦截的点击不会切换 Tab、不会播放 Lottie 或选中动画，也不会回调 `tabBarController:didSelectControl:`（修复 #19 评论中“拦截了但动画仍然执行”的问题）。 | An intercepted tap does not switch tabs, play Lottie or selection animations, or call `tabBarController:didSelectControl:` (fixes "intercepted, but the animation still runs" from the #19 comments). |
 | 一次点击只发起一次登录。`completion` 只有第一次调用有效，可以在任意线程调用。 | One tap starts one login. Only the first call of `completion` counts; it can be called on any thread. |
 | 结果可以稍后返回（例如网络登录）。期间用户点击了其他 Tab、发起了另一次登录，或选中已改变时，只缓存登录状态，不切换 Tab。 | The answer may come later (a network login). If the user tapped another tab, started another login or the selection changed meanwhile, only the login state is cached and the selection stays. |
+| React Native 与 Flutter 中，App 根据 `onTabSelect` 设置 `selectedIndex` 时把该次点击的编号作为 `answeredTapNumber` 传回：对较早点击的迟到应答不应用，选中不会跳回（见 [跨平台组件](Cross-Platform-Components.md)）。 | In React Native and Flutter, when the app sets `selectedIndex` from `onTabSelect`, pass the number of that tap back as `answeredTapNumber`: a late answer to an older tap is not applied, so the selection does not move back (see [Cross-Platform Components](Cross-Platform-Components.md)). |
 
 ## 关系图 / Relationship map
 
@@ -240,12 +240,6 @@ sequenceDiagram
 |:---|:---|
 | 列表顶部设置分组新增「登录状态」行，右侧是一个开关：打开表示已登录，关闭表示未登录，切换后缓存到本地（点击该行同样会拨动开关）。通过登录弹窗登录后，开关会自动打开。说明文字会列出需要登录的 Tab：未登录时点击这些 Tab 会弹出登录弹窗，点「登录」后自动切换到该 Tab，点「取消」则停留在当前 Tab；已登录时直接切换。 | The settings section at the top of the lists has a new "Login state" row with a switch: on means logged in, off means logged out, and the state is cached locally (tapping the row flips the switch too). After logging in from the login alert, the switch turns on by itself. Its text names the tabs that need login: while logged out, tapping them shows a login alert; "Log in" then switches to that tab, "Cancel" stays on the current one. While logged in they switch right away. |
 | 液态玻璃 / 经典样式（`MainTabBarController`）用 block 方式：「消息」「我的」需要登录。扁平样式（`CYLFlatDesignMainTabBarController`）用代理方式：最后两个 Tab 需要登录。 | Liquid Glass / classic (`MainTabBarController`) uses the block API: "Messages" and "Me" need login. FlatDesign (`CYLFlatDesignMainTabBarController`) uses the delegate API: the last two tabs need login. |
-
-## TODO
-
-| 中文 | English |
-|:---|:---|
-| TODO：React Native 与 Flutter 中，App 根据 `onTabSelect` 设置 `selectedIndex`。在 App 回应第一次点击之前又点击了另一个 Tab 时，迟到的第一个回应会让选中短暂回到上一个 Tab，随后的回应再改回来。区分迟到的回应需要给点击编号（新的公开接口）。 | TODO: in React Native and Flutter the app sets `selectedIndex` from `onTabSelect`. When another tab is tapped before the app answered the first tap, that late answer moves the selection back for a moment until the next answer arrives. Telling late answers apart needs a number per tap (new public API). |
 
 ## 截图 / Screenshots
 
