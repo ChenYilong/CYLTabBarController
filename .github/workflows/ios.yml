@@ -229,6 +229,8 @@ jobs:
           scripts/unit-tests.sh "$CYL_SIMULATOR_ID"
           -only-testing:CYLTabBarControllerTests/CYLTabBarHostViewTests
           -only-testing:CYLTabBarControllerTests/CYLTabBarHostViewTapTests
+          -only-testing:CYLTabBarControllerTests/CYLTabBarSwipeTests
+          -only-testing:CYLTabBarControllerTests/CYLTabBarScrollTests
       # [EN] The system the tests saw and any crash, also when the step above failed or ran out of time. [CN] 测试看到的系统版本以及崩溃信息；上一步失败或超时时同样打印。
       - name: System, results and crashes
         if: always() && needs.changes.outputs.code == 'true'
