@@ -514,6 +514,13 @@ def unguarded_baselines():
     return wrong
 
 
+def exit_code(unusable, failed):
+    """[EN] 2: a tool could not run; 1: something failed; 0: clean. [CN] 2：工具无法运行；1：有失败项；0：干净。"""
+    if unusable:
+        return 2
+    return 1 if failed else 0
+
+
 def self_test(linters, names):
     """[EN] For each linter: the clean sample passes, the invented violation fails, the baseline accepts it, and one more
     violation fails again. Runs this script as CI does and checks the exit codes.
@@ -653,7 +660,7 @@ def self_test(linters, names):
     if not tested:
         print("ERROR nothing was tested: every selected linter was skipped", file=sys.stderr)
         return 2
-    return 2 if unrunnable else (1 if failed else 0)
+    return exit_code(unrunnable, failed)
 
 
 def main():
@@ -727,7 +734,7 @@ def main():
     if not ran and not broken:
         print("ERROR nothing was checked: every selected linter was skipped", file=sys.stderr)
         return 2
-    return 2 if broken else (1 if new else 0)
+    return exit_code(broken, new)
 
 
 if __name__ == "__main__":
