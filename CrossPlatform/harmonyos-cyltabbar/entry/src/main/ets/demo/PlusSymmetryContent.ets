@@ -236,7 +236,7 @@ export struct PlusSymmetryContent {
           this.style = (this.style + 1) % SYMMETRY_STYLES.length;
           this.rebuild();
         })
-        Button(`${CYLLocalizedString('滚动时缩小 / 隐藏 TabBar（issue #13）')}: ${CYLLocalizedString(this.minimizes ? CYLLocalizedString('on') : CYLLocalizedString('off'))}`).fontSize(13).height(32).id('symmetry-minimize').onClick(() => {
+        Button(`${CYLLocalizedString('滚动时缩小 / 隐藏 TabBar（issue #13）')}: ${this.minimizes ? CYLLocalizedString('on') : CYLLocalizedString('off')}`).fontSize(13).height(32).id('symmetry-minimize').onClick(() => {
           this.minimizes = !this.minimizes;
           this.rebuild();
         })
