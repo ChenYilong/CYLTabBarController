@@ -531,10 +531,6 @@
   "status": "done",
   "android": "CYLTabBar.hasPlusChildViewController()"
  },
- "CYLFlatDesignTabBar 0": {
-  "status": "n/a",
-  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
- },
  "CYLFlatDesignTabBar backgroundImage": {
   "status": "done",
   "android": "CYLTabBar.backgroundImage"
@@ -667,10 +663,6 @@
   "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem -titleTextAttributesForState:": {
-  "status": "n/a",
-  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
- },
- "CYLFlatDesignTabBarItem 0": {
   "status": "n/a",
   "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
@@ -3505,10 +3497,6 @@
  "CYLThemeManager -updateThemeForTraitCollection:": {
   "status": "done",
   "android": "CYLThemeManager.updateThemeForTraitCollection(configuration)"
- },
- "CYLThemeManager 0": {
-  "status": "n/a",
-  "note": "a parsing artifact of a block property"
  },
  "CYLThemeManager currentTheme": {
   "status": "done",

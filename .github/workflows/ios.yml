@@ -66,6 +66,8 @@ jobs:
       # [EN] This job is named shellcheck but it also runs offline tests; this one preprocesses Objective-C and needs `clang` (present on ubuntu-latest; do not move the job to a minimal image). [CN] 这个 job 叫 shellcheck，但也运行离线测试；这一项预处理 Objective-C，需要 `clang`（ubuntu-latest 自带；不要把 job 换到精简镜像）。
       - name: CYL_LOTTIE_AVAILABLE ignores the unsupported lottie-ios 2.x (needs clang)
         run: sh scripts/test-lottie-availability.sh
+      - name: Public API names check fails on a missing name (offline)
+        run: sh scripts/test-check-ios-public-api.sh
       - name: ClassifyMenu fetch rebuilds a broken cache (offline)
         run: sh scripts/test-fetch-classifymenu.sh
       - name: Android publish needs JDK 17 (fake java)
@@ -122,6 +124,11 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/DerivedData/framework \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/framework.log
+      # [EN] Never remove a public API: every name of scripts/ios-public-api.json must still be declared by the frameworks built above.
+      # [CN] 不删除公开 API：scripts/ios-public-api.json 中的每个名称都必须仍由上面构建出的 framework 声明。
+      - name: Public API names (scripts/ios-public-api.json)
+        if: needs.changes.outputs.code == 'true'
+        run: sh scripts/check-ios-public-api.sh --derived-data build/DerivedData/framework
       - name: Analyze CYLTabBarController-Framework
         if: needs.changes.outputs.code == 'true'
         run: |

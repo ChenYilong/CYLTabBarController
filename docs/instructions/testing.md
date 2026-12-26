@@ -36,6 +36,14 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   the work it belongs to.
 - Say in the report where a check ran: GitHub CI (which runner) or locally (macOS and Xcode version).
 
+## Public API names (added 2026-12-26)
+
+The job `Framework build and analyze` runs `scripts/check-ios-public-api.sh` after its build: every name of
+`scripts/ios-public-api.json` must still be declared by the built frameworks (names only, not signatures). A name that
+cannot be found on purpose has a line with its reason in `scripts/ios-public-api-allowlist.txt`; never add one for a removed
+API. Category names and the Lottie, PAG and Rive adapters (not built by the Xcode project) are not checked. Its tests,
+`scripts/test-check-ios-public-api.sh`, run offline in the job `shellcheck`.
+
 ## Commands
 
 ```sh
@@ -72,9 +80,9 @@ it.
 
 | CI job (`ios.yml`) | Local command |
 |:---|:---|
-| shellcheck | `shellcheck scripts/*.sh` |
+| shellcheck | `shellcheck scripts/*.sh`, then the `scripts/test-*.sh` steps of the job (all offline) |
 | SwiftPM lint | `scripts/spm-lint.sh` |
-| Framework build and analyze | its two `xcodebuild` commands, then the two counts of its `Fail on warnings` step (`.m` / `.h`, and Swift under `CYLTabBarController/`), which must be 0 |
+| Framework build and analyze | its two `xcodebuild` commands, `sh scripts/check-ios-public-api.sh` after the build one, then the two counts of its `Fail on warnings` step (`.m` / `.h`, and Swift under `CYLTabBarController/`), which must be 0 |
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
 | Carthage | `scripts/release.sh xcframework`, then the job's `unzip` and JSON checks |
 | Demo jobs | `scripts/ci-build-example.sh <demo>` for each demo (the SwiftPM demos may fail, as on CI) |
