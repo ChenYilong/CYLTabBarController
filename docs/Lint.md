@@ -165,7 +165,26 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 
 | 中文 | English |
 |:---|:---|
-| **ArkTS（`.ets`）没有门禁。** 命令行版 codelinter 在 macOS 上无界面启动后报错并写出空报告，也没有找到免华为账号登录即可下载的 Linux 版本。请在 DevEco Studio 中对 `CrossPlatform/harmonyos-cyltabbar` 运行 Code Linter（读取其中的 `code-linter.json5`）。`--only ets` 以 2 退出。 | **ArkTS (`.ets`) has no gate.** The command-line codelinter started headless on macOS, failed and wrote an empty report, and no Linux download without a Huawei sign-in was found. Run Code Linter in DevEco Studio on `CrossPlatform/harmonyos-cyltabbar` (it reads the `code-linter.json5` there). `--only ets` exits 2. |
+| **ArkTS（`.ets`）在 CI 中没有门禁。** DevEco Studio 自带的 codelinter 可以在命令行运行，不必打开 IDE，但只在装有 DevEco 的 Windows 上可用（它带的是 Windows 二进制，并需要 DevEco 的文件）。Linux 未验证，所以它不是 GitHub runner 的 job，`lint.yml` 中没有 ArkTS 门禁。macOS 上的一次尝试失败，写出空报告。`--only ets` 以 2 退出。 | **ArkTS (`.ets`) has no gate in CI.** The codelinter bundled with DevEco Studio runs from a command line without the IDE being open, on Windows only, where DevEco is installed (it ships Windows binaries and needs DevEco files). Linux is not verified, so it is not a job for a GitHub runner and `lint.yml` has no ArkTS gate. A try on macOS failed and wrote an empty report. `--only ets` exits 2. |
+
+```sh
+# Windows, Git Bash. At the repository root / 在仓库根目录
+bash scripts/fetch-classifymenu.sh harmony
+cd CrossPlatform/harmonyos-cyltabbar
+"C:/Program Files/Huawei/DevEco Studio/tools/node/node.exe" "C:/Program Files/Huawei/DevEco Studio/plugins/codelinter/run/index.js" -c ./code-linter.json5 -f json -o <report.json> .
+```
+
+| 中文 | English |
+|:---|:---|
+| 配置是该目录的 `code-linter.json5`：规则集 `@performance/recommended` 与 `@typescript-eslint/recommended`，文件 `**/*.ets`。DevEco Studio 中的 Code Linter 读取同一配置。 | The config is `code-linter.json5` of that folder: the rule sets `@performance/recommended` and `@typescript-eslint/recommended`, files `**/*.ets`. Code Linter in DevEco Studio reads the same config. |
+| 报告是 JSON 数组，每个有结果的文件一项：`filePath` 与 `messages[]`（`line`、`column`、`severity`（`warn` 或 `suggestion`）、`message`、`rule`）。 | The report is a JSON array with one entry per file that has findings: `filePath` and `messages[]` (`line`, `column`, `severity`, which is `warn` or `suggestion`, `message`, `rule`). |
+| 没有先拉取模块时，工具以 0 退出、报告为空，并打印 `Some error occurred during linting`：要按这段文字判断失败，不能只看退出码。 | Without the fetched module the tool exits 0 with an empty report and prints `Some error occurred during linting`: gate on that text, not on the exit code alone. |
+| 不加 `-e` 时有结果也以 0 退出。`-e` 含 `suggestion` 时总以 3 退出（`start-window-icon-check` 是工程级规则，每个 target 都报）：不要按它判断；应按报告中的结果数判断，或在测过 error 级结果后使用 `-e error`。 | Without `-e` it exits 0 even with findings. With `suggestion` in `-e` it always exits 3 (`start-window-icon-check` is project-level and fires on every target): do not gate on that; gate on the finding count in the report, or use `-e error` once error-level findings have been measured. |
+| 路径中有空格时，performance 扫描器什么都找不到，也不报错（退出码 0）。查看日志行 `performanceAgent detailCount is N`：无空格时为 8，有空格时为 0。请在不含空格的路径下运行。 | In a path with a space the performance scanner silently finds nothing (exit 0, no error text). Check the log line `performanceAgent detailCount is N`: 8 without a space, 0 with one. Run it from a path without spaces. |
+| `@typescript-eslint` 部分在探针文件上没有任何结果，且每次运行日志都是 `eslintAgent detailCount is 0`，原因未查明：不要依赖它。 | The `@typescript-eslint` half gave no finding on a probe file, and every run logged `eslintAgent detailCount is 0`, cause not found: do not rely on it. |
+| 日志写在 `~/.codelinter/codelinter.log`；环境变量 `logPath` 可改位置。 | The log goes to `~/.codelinter/codelinter.log`; the `logPath` environment variable redirects it. |
+| 在 `master` 上、不含空格的路径中测得 19 条结果（18 条 `warn`、1 条 `suggestion`），用时 64 秒。 | Measured on `master` from a path without spaces: 19 findings (18 `warn`, 1 `suggestion`) in 64 s. |
+| 尚未做：没有脚本，也没有基线。仅限 Windows 的本地门禁需要一个适配器和这 19 行的基线，留待以后。 | Not done: there is no script and no baseline. A local gate for Windows only would need an adapter and a baseline of those 19 rows, a later step. |
 
 ## [CN]由 bug 增加规则
 ## [EN]Adding a rule from a bug
