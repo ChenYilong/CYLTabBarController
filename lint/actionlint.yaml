@@ -1,0 +1,5 @@
+# [EN] actionlint settings: the labels of the self-hosted runner (docs/Lint.md).
+# [CN] actionlint 设置：自托管 runner 的标签。
+self-hosted-runner:
+  labels:
+    - wechat-devtools

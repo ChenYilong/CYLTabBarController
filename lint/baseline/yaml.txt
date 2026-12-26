@@ -1,0 +1,18 @@
+# [EN] Accepted findings of `scripts/lint.sh --only yaml` (docs/Lint.md): rule, file, source line.
+#      Written by `scripts/lint.sh --update-baseline yaml`; every added line is a finding accepted in review.
+# [CN] `scripts/lint.sh --only yaml` 已接受的结果：规则、文件、源码行。新增的每一行都是评审中接受的结果。
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-carthage-{1}', github.ref, matrix.demo) || format('io #d4adaafb72bc
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-carthage-{1}', github.ref, matrix.demo) || format('io #d4adaafb72bc
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-framework-{1}', github.ref, matrix.demo) || format('i #bf65b1cd69ac
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-framework-{1}', github.ref, matrix.demo) || format('i #bf65b1cd69ac
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint-{1}', github.ref, matrix.demo) || format('ios-sk #1c8f4680cae3
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint-{1}', github.ref, matrix.demo) || format('ios-sk #1c8f4680cae3
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-shellcheck-{1}', github.ref, matrix.demo) || format(' #4d0ce31f77e1
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-shellcheck-{1}', github.ref, matrix.demo) || format(' #4d0ce31f77e1
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-{1}', github.ref, matrix.demo) || format(' #dced73a2e3ca
+expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-{1}', github.ref, matrix.demo) || format(' #dced73a2e3ca
+shellcheck	.github/workflows/ios.yml	run: |
+shellcheck	.github/workflows/ios.yml	run: |
+shellcheck	.github/workflows/ios.yml	run: |
+shellcheck	.github/workflows/ios.yml	run: |
+shellcheck	.github/workflows/scroll-hide-self-test.yml	run: |
