@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a tab with a very short title and no icon shows its badge / 修复：iOS 没有图标且标题很短的 Tab 显示角标
+
+- **[EN]** A tab without an icon whose title is narrower than 10 pt (for example "A") showed neither a badge nor a red dot. Both show now.
+- **[CN]** 没有图标且标题窄于 10 pt（例如 "A"）的 Tab 既不显示角标也不显示红点。现在都能显示。
+
 ### Fixed: iOS Objective-C lost thirteen public names in the Swift migration / 修复：iOS 的 Swift 迁移使 Objective-C 丢失了十三个公开名称
 
 - **[EN]** Objective-C has these names again, spelled as before: `-reloadBadgesWithBlock:`, `-setViewDidLayoutSubViewsBlock:`, `lottieURLs`, `lottieSizes` and `tabBarItemAnimationViewAdded` of `CYLTabBarController`; `CYLTabBarHostBadgeValue`, `…Color`, `…Animation`, `…Radius` and `…CenterOffset`; `CYLTabBarItemImagePlaceholderWidth` and `…Height`, which again can be written; and the type `CYLTabBarManifestCompletion`. Swift code compiles as before, and Swift sees `isTabBarItemAnimationViewAdded` again, read only, as it did before the migration (the getter of the old Objective-C property). Two differences from the old declarations: the two block parameters also accept `nil`, and `lottieURLs` is an `NSMutableArray` without the `NSURL *` type argument.

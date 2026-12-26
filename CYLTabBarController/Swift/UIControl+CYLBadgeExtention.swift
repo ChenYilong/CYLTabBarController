@@ -60,6 +60,13 @@ final class CYLBadgeAnchorView: UIView {
     weak var leadingConstraint: NSLayoutConstraint?
     weak var topConstraint: NSLayoutConstraint?
 
+    // FIX: a tab with no icon and a title narrower than 10 pt ("A") showed no badge.
+    // [EN] The anchor is as wide as its title or icon: laid out is enough. Other views still need more than 10 pt.
+    // [CN] 锚点与标题或图标同宽：已布局即可。其他视图仍需宽于 10 pt。
+    override func cyl_isReady() -> Bool {
+        !bounds.isEmpty
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         // [EN] The padding before the visible part follows the target's current size.

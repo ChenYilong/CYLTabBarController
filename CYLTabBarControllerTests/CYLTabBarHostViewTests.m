@@ -580,6 +580,18 @@ static NSString *CYLHostTestsBadgeText(CYLTabBarHostView *hostView, NSUInteger i
     XCTAssertNil(CYLHostTestsBadgeText(hostView, 0), @"a tab the host badged is cleared by the host");
 }
 
+/// [EN] A tab with no icon and a title narrower than 10 pt ("A" is about 7 pt) shows its badge and its dot.
+/// [CN] 没有图标且标题窄于 10 pt（"A" 约 7 pt）的 Tab 也显示角标与红点。
+- (void)testABadgeShowsOnATitleNarrowerThanTenPoints {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    hostView.badgeValues = @[ @"7", @"dot" ];
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"I" } ] };
+    [self waitForTabBarControllerOf:hostView];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 0), @"7");
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 1), @"");
+}
+
 /// [EN] Every style key reaches a tab's badge through the host view, not only color, radius and offset.
 /// [CN] 通过宿主视图，所有样式键都能作用到 Tab 的角标，而不只是颜色、半径与偏移。
 - (void)testHostBadgeAttributesReachTheTabButton {
