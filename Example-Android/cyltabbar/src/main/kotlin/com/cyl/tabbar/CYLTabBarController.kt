@@ -1562,7 +1562,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val manager = page.parentFragmentManager
         if (manager.isDestroyed) return
         for (other in cyl_liveTabBarControllers()) {
-            if (other !== this && other.tabBar.plusButtonActive && tag == "${other.fragmentTag}-plus") other.selectedIndex = other.selectedIndex
+            if (other !== this && other.tabBar.plusButtonActive && tag == "${other.fragmentTag}-plus") other.selectedIndex.let { other.selectedIndex = it }
         }
         manager.beginTransaction().remove(page).commitNowAllowingStateLoss()
     }
