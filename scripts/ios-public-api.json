@@ -5831,7 +5831,7 @@
    "owner": "CYLTabBarHostView",
    "name": "tapNumber",
    "key": "CYLTabBarHostView tapNumber",
-   "comment": "The number of the latest tab tap: 1 for the first, one more for each later report, 0 before any."
+   "comment": "The number of the latest tab tap, read it inside `didSelectTab`: 1 for the first, one more for each later report, 0 before any. A selection the app or the library makes is not reported and not numbered, except a logout that moves the selection off a tab that needs login: `didSelectTab` reports it with a number. Setting `configuration` to nil starts the numbering again."
   },
   {
    "header": "CYLTabBarController/CYLTabBarHostView.h",
@@ -5839,7 +5839,7 @@
    "owner": "CYLTabBarHostView",
    "name": "answeredTapNumber",
    "key": "CYLTabBarHostView answeredTapNumber",
-   "comment": "The tapNumber that the next selectedIndex answers; 0 for the app's own choice. An answer to an older tap is not applied."
+   "comment": "The `tapNumber` that the next `selectedIndex` answers, set it just before; 0 (the default) for the app's own choice, which is always applied. It is used once. An answer to a tap older than the latest one is not applied, so a late answer does not move the selection back."
   },
   {
    "header": "CYLTabBarController/CYLTabBarHostView.h",

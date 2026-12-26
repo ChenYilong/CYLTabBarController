@@ -360,8 +360,11 @@ open class CYLTabBarHostView: UIView {
 
     /**
      * [EN] The number of the latest tab tap, read it inside `didSelectTab`: 1 for the first, one more for each later report, 0
-     *      before any. A selection the app or the library makes is not reported and not numbered.
-     * [CN] 最近一次点击 Tab 的编号，在 `didSelectTab` 中读取：第一次为 1，之后每次报告加 1，尚无点击时为 0。App 或本库做出的选中不上报、不编号。
+     *      before any. A selection the app or the library makes is not reported and not numbered, except a logout that moves
+     *      the selection off a tab that needs login: `didSelectTab` reports it with a number. Setting `configuration` to nil
+     *      starts the numbering again.
+     * [CN] 最近一次点击 Tab 的编号，在 `didSelectTab` 中读取：第一次为 1，之后每次报告加 1，尚无点击时为 0。App 或本库做出的选中不上报、
+     *      不编号；但退出登录使选中离开需要登录的 Tab 时，`didSelectTab` 会带编号上报。把 `configuration` 设为 nil 后重新编号。
      */
     @objc open private(set) var tapNumber = 0
 
