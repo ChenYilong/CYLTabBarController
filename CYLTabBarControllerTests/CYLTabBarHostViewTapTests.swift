@@ -155,4 +155,38 @@ final class CYLTabBarHostViewTapTests: XCTestCase {
             XCTAssertNotNil(page.cyl_tabButton?.window, "each page has a button in the bar")
         }
     }
+
+    /// [EN] A freed host leaves no plus button registered under its context, so no later host can take it over.
+    /// [CN] 宿主释放后，其 context 下不再留有 PlusButton 登记，之后的宿主不会接管它。
+    func testAFreedHostLeavesNoPlusButtonBehind() throws {
+        var context: String?
+        weak var weakHost: CYLTabBarHostView?
+        try autoreleasepool {
+            let (host, controller) = try hostView(configuration(flat: false))
+            context = try XCTUnwrap(controller.context)
+            weakHost = host
+            XCTAssertNotNil(CYLPlusButton(forTabBarContext: context), "the plus button is registered while the host lives")
+            host.removeFromSuperview()
+            window?.isHidden = true
+            window = nil
+        }
+        XCTAssertNil(weakHost, "the host is freed")
+        XCTAssertNil(CYLPlusButton(forTabBarContext: context), "its plus button is not left registered")
+    }
+
+    /// [EN] Hosts that come and go get a context of their own each time, never a reused address.
+    /// [CN] 反复创建与释放的宿主每次都得到自己的 context，而不是被复用的地址。
+    func testEveryHostGetsItsOwnTabBarContext() throws {
+        var contexts = Set<String>()
+        for _ in 0..<10 {
+            try autoreleasepool {
+                let (host, controller) = try hostView(configuration(flat: false))
+                contexts.insert(try XCTUnwrap(controller.context))
+                host.removeFromSuperview()
+                window?.isHidden = true
+                window = nil
+            }
+        }
+        XCTAssertEqual(contexts.count, 10, "ten hosts, ten contexts: \(contexts)")
+    }
 }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
+
+- **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and taps selected the wrong tab (an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`). Now each such host gets a unique context, and its plus button is removed when it is freed.
+- **[CN]** 没有 `CYLTabBarControllerContext` 的 `CYLTabBarHostView` 以自己的地址作为 context，且从不把 PlusButton 从全局登记中移除。视图释放后，同一地址的新宿主会取到这个 PlusButton：它的 TabBar 多出一个占位 Tab，点击选中错误的 Tab（`testATapAsUIKitRunsItReportsTheTappedTab` 间歇失败的原因）。现在这类宿主各自得到唯一的 context，释放时移除其 PlusButton。
+
 ### Fixed: iOS before 26, tabs with very short titles and no icon got no badge / 修复：iOS 26 之前，没有图标且标题很短的 Tab 不显示角标
 
 - **[EN]** On the classic tab bar, when no tab had an icon and every title was narrower than 10 pt ("A", "B"), the tab buttons never counted as ready: the badges of the configuration and of `CYLTabBarHostView` (React Native, Flutter `badgeValues` and `badgeAttributes`) never appeared, the host view's tab cover images were not applied, and `performWhenTabBarItemsReady:` blocks never ran. One tab with an icon or a longer title was enough to avoid it.
