@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The numbered tap between the Android host and Dart. Android 宿主与 Dart 之间的点击编号。
+/// The numbered tap between the native host (Android, iOS) and Dart. 原生宿主（Android、iOS）与 Dart 之间的点击编号。
 void main() {
   testWidgets('a tap reports its number and the answer carries it back', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
@@ -44,7 +44,7 @@ void main() {
     // The same index with a newer number is sent again (an app declining a tap). 下标相同、编号更新时再次发送（App 拒绝点击）。
     await tester.pumpWidget(bar(1, 4));
     expect(selections().last, {'index': 1, 'answeredTapNumber': 4});
-    // The app's own choice is the plain index, as iOS reads it. App 自己的选择为纯下标，与 iOS 读取一致。
+    // The app's own choice is the plain index. App 自己的选择为纯下标。
     await tester.pumpWidget(bar(0, 0));
     expect(selections().last, 0);
     debugDefaultTargetPlatformOverride = null;

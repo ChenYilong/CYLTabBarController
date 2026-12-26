@@ -470,7 +470,8 @@ class _CYLTabBarState extends State<CYLTabBar> {
     }
     if (widget.selectedIndex != oldWidget.selectedIndex || widget.answeredTapNumber != oldWidget.answeredTapNumber) {
       final index = widget.selectedIndex ?? -1;
-      // A number is only ever reported by Android; the plain index is what the other platforms read.
+      // [EN] With a number: {index, answeredTapNumber}, which the Android and iOS hosts read. Without one: the plain index.
+      // [CN] 带编号时为 {index, answeredTapNumber}，Android 与 iOS 宿主读取；不带编号时为纯下标。
       channel?.invokeMethod<void>(
           'setSelectedIndex',
           widget.answeredTapNumber > 0 ? {'index': index, 'answeredTapNumber': widget.answeredTapNumber} : index);
