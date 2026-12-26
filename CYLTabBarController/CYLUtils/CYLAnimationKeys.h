@@ -141,9 +141,11 @@ FOUNDATION_EXTERN NSURL * _Nullable CYLTabBarAnimationURLWithOptions(NSURL * _Nu
 // [EN] FIX: plain `NSDictionary *`, the exact type of the Swift `@_cdecl` definition (CYLAnimationURLOptions.swift): with
 //      `NSDictionary<NSString *, NSString *> *` the two declarations differ, and a file that sees both (SwiftPM:
 //      CYLTabBarItemAnimationEngine.m) fails with "call to 'CYLTabBarAnimationOptionsFromURL' is ambiguous". Keys and values are strings.
+//      The definition of this name is now the forwarder in CYLAnimationKeys.m (Swift 6.2 crash), with the same type.
 // [CN] FIX：使用普通的 `NSDictionary *`，与 Swift `@_cdecl` 定义（CYLAnimationURLOptions.swift）的类型完全一致：若写成
 //      `NSDictionary<NSString *, NSString *> *`，两处声明不同，同时看到两者的文件（SwiftPM：CYLTabBarItemAnimationEngine.m）会报
 //      "call to 'CYLTabBarAnimationOptionsFromURL' is ambiguous"。键与值都是字符串。
+//      该名称的定义现在是 CYLAnimationKeys.m 中的转发函数（Swift 6.2 崩溃），类型相同。
 FOUNDATION_EXTERN NSDictionary * _Nonnull CYLTabBarAnimationOptionsFromURL(NSURL * _Nullable URL) CYL_NOEXCEPT;
 
 /*!

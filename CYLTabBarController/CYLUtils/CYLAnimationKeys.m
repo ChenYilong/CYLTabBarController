@@ -9,9 +9,24 @@
 //      (`CYL_PAG_REQUIRED` …, an AGENTS.md rule; Swift cannot attach a warning that depends on which engine pod is in the build),
 //      and `CYLAnimationTypeIsAvailable()` / `CYLAnimationWarnMissingEngine()` read the `__has_include` engine switches of
 //      CYLAnimatedItemMacros.h. The lookup is Swift (CYLUtils/Swift/CYLAnimationKeyLookup.swift, step 122).
+//      Also `CYLTabBarAnimationOptionsFromURL()`: a Swift `@_cdecl` definition of it crashes Swift 6.2 (see its comment below).
 // [CN] 剩余部分需要 Objective-C：key 常量带有各引擎的编译警告（AGENTS.md 规则；Swift 无法附加取决于引擎子库是否存在的警告），
 //      `CYLAnimationTypeIsAvailable()` / `CYLAnimationWarnMissingEngine()` 读取 CYLAnimatedItemMacros.h 的 `__has_include` 引擎开关。查找逻辑为 Swift。
 #import "CYLAnimationKeys.h"
+
+// [EN] `cylTabBarAnimationOptionsFromURLEntryPoint` (CYLUtils/Swift/CYLAnimationURLOptions.swift). Declared here only, never in a header
+//      Swift can import. [CN] 即 `cylTabBarAnimationOptionsFromURLEntryPoint`。只在此声明，绝不放入 Swift 能导入的头文件。
+FOUNDATION_EXTERN NSDictionary * _Nonnull _CYLTabBarAnimationOptionsFromURLSwift(NSURL * _Nullable URL);
+
+// [EN] FIX: the C name is an Objective-C forwarder. The Clang importer gives it an `Optional<NSDictionary>` SIL result (even with
+//      `_Nonnull`); when a Swift `@_cdecl` definition of the same name returned a non-optional one, Xcode 26.2 and 26.3 crashed
+//      with "DESERIALIZATION FAILURE" while compiling any other Swift module that called it (this library's and an app's).
+// [CN] FIX：该 C 名称是一个 Objective-C 转发函数。Clang 导入器让它在 SIL 中返回 `Optional<NSDictionary>`（即使标了 `_Nonnull`）；
+//      同名的 Swift `@_cdecl` 定义返回非可选类型时，Xcode 26.2、26.3 编译任何调用它的其他 Swift 模块（本库或应用）都会以
+//      "DESERIALIZATION FAILURE" 崩溃。
+NSDictionary * _Nonnull CYLTabBarAnimationOptionsFromURL(NSURL * _Nullable URL) {
+    return _CYLTabBarAnimationOptionsFromURLSwift(URL);
+}
 
 // [EN] Moved from CYLTabBarController.m (same names and values). [CN] 从 CYLTabBarController.m 移来（名称与值不变）。
 NSString *const CYLTabBarLottieFilePath = @"CYLTabBarLottieFilePath";
