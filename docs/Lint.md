@@ -30,7 +30,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [ArkTS](#cnarkts) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [ArkTS](#enarkts) |
 | [由 bug 增加规则](#cn由-bug-增加规则) | [Adding a rule from a bug](#enadding-a-rule-from-a-bug) |
 | [忽略单条结果](#cn忽略单条结果) | [Silencing one finding](#ensilencing-one-finding) |
-| [后续事项](#cn后续事项) | [Follow-ups](#enfollow-ups) |
+| [TODO：后续事项](#cntodo后续事项) | [TODO: follow-ups](#entodo-follow-ups) |
 
 <!-- navigation:end -->
 
@@ -54,7 +54,7 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | 退出码 / Exit code | 中文 | English |
 |:---|:---|:---|
 | 0 | 没有新结果，基线没有多余的行 | No new finding and no unused baseline row |
-| 1 | 有新结果或多余的基线行 | New findings or unused baseline rows |
+| 1 | 有新结果、多余的基线行，或规则样例失败 | New findings, unused baseline rows, or a failed rule sample |
 | 2 | 工具无法运行（下载、校验和、运行环境、报告缺失、脚本异常），或什么都没有检查 | A tool could not run (download, checksum, runtime, missing report, an exception in the script), or nothing was checked |
 
 | 中文 | English |
@@ -123,11 +123,11 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 
 | 规则 / Rule | 中文 | English |
 |:---|:---|:---|
-| ESLint 中指向 bug 的规则（如 `no-fallthrough`、`no-unreachable`、`no-unsafe-optional-chaining`） | 逻辑错误 | Logic errors |
+| ESLint bug rules (`no-fallthrough`, `no-unreachable`, `no-unsafe-optional-chaining`, …) | ESLint 中指向 bug 的规则：逻辑错误 | ESLint rules that point at bugs: logic errors |
 | `eqeqeq` (`smart`) | 隐式类型转换 | Implicit type conversion |
 | `react-hooks/rules-of-hooks`, `react-hooks/exhaustive-deps` | React Native 的 hook 错误 | Hook mistakes in React Native |
 | `no-undef`, `no-unused-vars` (JavaScript) | 拼错或遗漏的名字 | A misspelled or forgotten name |
-| `@typescript-eslint/no-non-null-assertion`, `no-unused-vars` (TypeScript) | 空值崩溃、遗留代码 | A null crash, leftover code |
+| `@typescript-eslint/no-non-null-assertion`, `@typescript-eslint/no-unused-vars` (TypeScript) | 空值崩溃、遗留代码 | A null crash, leftover code |
 
 | 中文 | English |
 |:---|:---|
@@ -196,8 +196,8 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | PSScriptAnalyzer | `[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'reason')]` |
 | ast-grep | `// ast-grep-ignore: swift-unsafe-downcast` |
 
-## [CN]后续事项
-## [EN]Follow-ups
+## [CN]TODO：后续事项
+## [EN]TODO: follow-ups
 
 | 中文 | English |
 |:---|:---|
