@@ -47,11 +47,11 @@ a "system:" tab loaded from a configuration file is given `iconRenderingMode = '
 `iconRenderingMode` set in code does not override it. `cylStaticIconTintColor` is exported: its fourth parameter now
 means "template image" (a behavior change for outside callers; nothing removed).
 
-[EN] Still open: the Mini Program never tints a URL string given as the tab image; HarmonyOS skips `imageURL` only, so
-`image: "https://…"` with "template" is tinted there.
+[EN] An `http(s)` string given as the tab image is not tinted either, as in the Mini Program (static test
+`test/cyl_icon_tint.static.test.js`, run with `node --test`).
 
-[CN] 未解决：小程序对作为 Tab 图片给出的 URL 字符串从不着色；鸿蒙只跳过 `imageURL`，因此 "template" 下的 `image: "https://…"`
-仍会着色。
+[CN] 作为 Tab 图片给出的 `http(s)` 字符串同样不着色，与小程序一致（静态测试 `test/cyl_icon_tint.static.test.js`，用 `node --test`
+运行）。
 
 [CN] 鸿蒙的 Tab 图片是 `ResourceStr`（名称、路径、URL、`$r`），没有 drawable 对象，因此采用小程序的规则："automatic" 只给
 "system:" 图片着色，网络图标从不着色，取消 D2。测试 `6957579e7`（未运行）。一个限制：从配置文件加载的 "system:" Tab 会被设为

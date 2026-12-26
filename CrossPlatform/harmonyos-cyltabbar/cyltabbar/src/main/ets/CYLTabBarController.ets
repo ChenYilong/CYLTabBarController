@@ -1770,8 +1770,10 @@ export struct CYLTabBarController {
   /** [EN] The tint of a static tab icon for its state ('' none). [CN] 静态 Tab 图标在其状态下的着色（'' 为无）。 */
   private cylStaticTintOf(index: number): ResourceColor {
     const item = this.tabBarItemsAttributes[index];
-    // [EN] A URL icon is never tinted, in any mode (iOS draws it `alwaysOriginal`). [CN] 网络图标在任何模式下都不着色（iOS 按 `alwaysOriginal` 绘制）。
-    if (item.imageURL !== undefined) {
+    // [EN] A URL icon (imageURL, or an http(s) image) is never tinted, in any mode (iOS draws it `alwaysOriginal`).
+    // [CN] 网络图标（imageURL，或 http(s) 图片）在任何模式下都不着色（iOS 按 `alwaysOriginal` 绘制）。
+    const shown = this.cylIcon(index);
+    if (item.imageURL !== undefined || (typeof shown === 'string' && /^https?:\/\//i.test(shown))) {
       return '';
     }
     const selected = this.selectedIndex === index;

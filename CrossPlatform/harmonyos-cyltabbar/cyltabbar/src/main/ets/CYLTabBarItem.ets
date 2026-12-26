@@ -91,9 +91,9 @@ export interface CYLTabBarItemAttributes {
    * [EN] CYLTabBarItemIconRenderingMode: how this tab's static icon is drawn (docs/Tab-Item-Colors.md, #787, as iOS and Android): 'template'
    *      tints it (unselected: iconColor, else the title color; selected: selectedIconColor, else the selected title color), 'original'
    *      never tints it, 'automatic' (default, also unset) is a template for a "system:" image only and keeps any other image original, as on iOS.
-   *      A URL icon (imageURL) is never tinted. Case-insensitive; other values act as 'automatic'.
+   *      A URL icon (imageURL, or an http(s) image) is never tinted. Case-insensitive; other values act as 'automatic'.
    * [CN] 此 Tab 静态图标的渲染方式（与 iOS、Android 一致）：'template' 着色（未选中：iconColor，否则标题色；选中：selectedIconColor，否则选中标题色），
-   *      'original' 从不着色，'automatic'（默认，未设置时同）只把 "system:" 图片当作模板，其他图片保持原图，与 iOS 一致。网络图标（imageURL）从不着色。
+   *      'original' 从不着色，'automatic'（默认，未设置时同）只把 "system:" 图片当作模板，其他图片保持原图，与 iOS 一致。网络图标（imageURL，或 http(s) 图片）从不着色。
    *      不区分大小写；其他值按 'automatic' 处理。
    */
   iconRenderingMode?: string;
