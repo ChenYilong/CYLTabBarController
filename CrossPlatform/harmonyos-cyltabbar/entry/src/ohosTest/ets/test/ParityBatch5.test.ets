@@ -305,7 +305,7 @@ export default function parityBatch5Test() {
       done();
     });
 
-    // [EN] The cases from here on were added on 2026-12-24 and are not run on an emulator yet. [CN] 以下用例于 2026-12-24 添加，尚未在模拟器上运行。
+    // [EN] The cases from here on were added on 2026-12-24 and passed in `ohosTest` on `7dab8bf71`. [CN] 以下用例于 2026-12-24 添加，已随 `7dab8bf71` 的 `ohosTest` 运行。
     it('stopAnimation() posts didStop once while playing and not again', 0, async (done: Function) => {
       const driver = await cylShowProbe('post');
       await cylClick(driver, 'cyl-p5-post-restart');

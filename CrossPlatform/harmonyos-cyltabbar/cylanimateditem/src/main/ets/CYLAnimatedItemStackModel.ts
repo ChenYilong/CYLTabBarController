@@ -95,8 +95,8 @@ export class CYLAnimatedItemStackItem {
   alpha: number = 1;
   /**
    * [EN] A `CYLAnimatedItemController` for this item's view (stop, last frame, restart, pause of this item alone); none by default.
-   *      Set it before the stack draws the item. Not run on an emulator yet.
-   * [CN] 本条目视图的 `CYLAnimatedItemController`（只对本条目停止、显示最后一帧、重播、暂停）；默认没有。请在堆叠绘制条目之前设置。尚未在模拟器上运行。
+   *      Set it before the stack draws the item. Ran in `ohosTest` on `7dab8bf71`.
+   * [CN] 本条目视图的 `CYLAnimatedItemController`（只对本条目停止、显示最后一帧、重播、暂停）；默认没有。请在堆叠绘制条目之前设置。已随 `7dab8bf71` 的 `ohosTest` 运行。
    */
   get controller(): CYLAnimatedItemControllerTarget | undefined {
     return this.cylController;
@@ -572,9 +572,9 @@ export class CYLAnimatedItemStackModel {
   /**
    * [EN] Whether the stack runs item actions itself (iOS `dispatchesItemTaps`, true by default). false: no item action runs; an item
    *      with an action keeps its own tap (override `tapItem`), and a tap elsewhere still runs the background action, or reaches the host
-   *      row without one. Not run on an emulator yet.
+   *      row without one. Ran in `ohosTest` on `7dab8bf71`.
    * [CN] 堆叠是否自己执行条目动作（iOS `dispatchesItemTaps`，默认 true）。false：不执行任何条目动作；带动作的条目保留自己的点击（重写 `tapItem`），
-   *      点击其他位置仍执行背景动作，没有背景动作时由宿主行接收。尚未在模拟器上运行。
+   *      点击其他位置仍执行背景动作，没有背景动作时由宿主行接收。已随 `7dab8bf71` 的 `ohosTest` 运行。
    */
   get dispatchesItemTaps(): boolean {
     return this.taps;

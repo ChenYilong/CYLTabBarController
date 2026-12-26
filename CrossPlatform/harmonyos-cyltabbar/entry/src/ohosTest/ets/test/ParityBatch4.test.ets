@@ -131,9 +131,9 @@ async function cylSwipeRight(driver: Driver, bounds: Rect, dx: number, distance:
  * [EN] `CYLAnimatedItemView.shouldBeginDrag` (veto) and `onItemDragEndWithCancel`. The page, the fixture page `testability/pages/ParityBatch4` of the ohosTest module (it shows the entry app's demo content in the test ability's window),
  *      counts what each item reports; this suite drags every item with the UI driver and reads the counts.
  *      The three cases with 'vertical swipe' in their title assert what iOS does with a parent scroll view; the item's pan is judged before it is
- *      recognised, so a swipe of an item whose drag is off or vetoed is expected to scroll the page (not run on an emulator yet). The system-cancelled path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
+ *      recognised, so a swipe of an item whose drag is off or vetoed is expected to scroll the page (ran in `ohosTest` on `7dab8bf71`). The system-cancelled path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
  * [CN] `CYLAnimatedItemView.shouldBeginDrag`（否决）与 `onItemDragEndWithCancel`。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch4`（在测试 ability 的窗口中显示 entry 应用的演示内容），
- *      统计每个条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。标题含 'vertical swipe' 的三个用例按 iOS 在父滚动视图中的行为断言；条目的平移在识别之前先经过判定，因此拖动未启用或被否决的条目上的滑动预期会滚动页面（尚未在模拟器上运行）。系统取消手势的路径不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
+ *      统计每个条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。标题含 'vertical swipe' 的三个用例按 iOS 在父滚动视图中的行为断言；条目的平移在识别之前先经过判定，因此拖动未启用或被否决的条目上的滑动预期会滚动页面（已随 `7dab8bf71` 的 `ohosTest` 运行）。系统取消手势的路径不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
 export default function parityBatch4Test() {
   describe('ParityBatch4', () => {

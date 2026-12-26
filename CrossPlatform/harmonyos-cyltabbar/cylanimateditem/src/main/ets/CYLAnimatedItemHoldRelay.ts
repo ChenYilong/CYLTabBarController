@@ -1,8 +1,8 @@
 // [EN] What an app's own `animationBuilder` is told through `setHoldHandler`: the progress of a stop or last frame, and the
 //      resting progress while the item is at rest. Kept by the item, so a request made before the handler exists is not lost.
-//      Plain TypeScript, unit-tested on Node (`test/CYLAnimatedItemHoldRelay.test.mjs`). Not run on an emulator yet.
+//      Plain TypeScript, unit-tested on Node (`test/CYLAnimatedItemHoldRelay.test.mjs`). Ran in `ohosTest` on `7dab8bf71`.
 // [CN] 通过 `setHoldHandler` 告知 App 自定义 `animationBuilder` 的内容：停住或最后一帧的进度，以及条目静止时的静止进度。由条目持有，
-//      因此在处理器注册之前发出的请求不会丢失。纯 TypeScript，在 Node 上做单元测试。尚未在模拟器上运行。
+//      因此在处理器注册之前发出的请求不会丢失。纯 TypeScript，在 Node 上做单元测试。已随 `7dab8bf71` 的 `ohosTest` 运行。
 
 export class CYLAnimatedItemHoldRelay {
   private handler?: (progress: number) => void;

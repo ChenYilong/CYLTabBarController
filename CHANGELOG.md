@@ -4,7 +4,7 @@
 
 ### Changed: HarmonyOS animated items, the item stack and tab icons behave as iOS — what an app on 1.101.2 sees / 变更：鸿蒙动画条目、条目堆叠与 Tab 图标和 iOS 一致——使用 1.101.2 的应用会看到什么
 
-The owner allowed these changes of released behaviour on 2026-12-24. Not run on an emulator yet. Items keep a height of at least 44 vp. / 所有者于 2026-12-24 允许这些对已发布行为的改动。尚未在模拟器上运行。条目高度仍至少为 44 vp。
+The owner allowed these changes of released behaviour on 2026-12-24. The `ohosTest` set passed on `7dab8bf71`; a change that no case covers was not checked on an emulator. Items keep a height of at least 44 vp. / 所有者于 2026-12-24 允许这些对已发布行为的改动。`ohosTest` 已在 `7dab8bf71` 上通过；没有用例覆盖的改动未在模拟器上检查。条目高度仍至少为 44 vp。
 
 **[EN]** Each line: what changes, then how to keep the old behaviour.
 
@@ -76,18 +76,18 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 
 ### Added: Traditional Chinese texts for every localization key of the HarmonyOS port / 新增：鸿蒙端每个本地化 key 的繁体中文文字
 
-- **[EN]** Every localization key of the HarmonyOS port (567) now has a Traditional Chinese text (before, 169 showed English). Demo texts that do not go through `CYLLocalizedString` stay English, for example on parity batch 1, the Remote Config skin page and the configuration failures. Not run on an emulator yet.
-- **[CN]** 鸿蒙端的每个本地化 key（共 567 个）现在都有繁体中文文字（此前有 169 个显示英文）。未经过 `CYLLocalizedString` 的演示文字仍显示英文，例如对齐第 1 批、Remote Config 皮肤页与配置失败列表中的文字。尚未在模拟器上运行。
+- **[EN]** Every localization key of the HarmonyOS port (567) now has a Traditional Chinese text (before, 169 showed English). Demo texts that do not go through `CYLLocalizedString` stay English, for example on parity batch 1, the Remote Config skin page and the configuration failures. No emulator case checks this.
+- **[CN]** 鸿蒙端的每个本地化 key（共 567 个）现在都有繁体中文文字（此前有 169 个显示英文）。未经过 `CYLLocalizedString` 的演示文字仍显示英文，例如对齐第 1 批、Remote Config 皮肤页与配置失败列表中的文字。没有模拟器用例检查此项。
 
 ### Fixed: HarmonyOS example, gallery texts, right-to-left headers and the dark skin page / 修复：鸿蒙示例的画廊文字、从右到左页眉与深色皮肤页
 
-- **[EN]** The section titles, scene titles and subtitles of the tab bar gallery show in the app language: all 84 texts in Simplified Chinese, Traditional Chinese and Arabic; in the other languages the 46 texts that the iOS demo also has, the other 38 read English; the tab label Reading has a text in every language; the two gallery headers follow right-to-left; in dark mode the Remote Config skin page draws a dark gradient with a skin that has no bar color (Default, Grapefruit, Grass, Pink Rose); the badge 1 of the scene "Liquid Glass with badges" is blue, as on iOS. Example app only. Node tests `DemoGallery.test.mjs`, `CYLRemoteConfigSkinLogic.test.mjs`; not run on an emulator yet.
-- **[CN]** TabBar 画廊的分组标题、场景标题与副标题按应用语言显示：简体中文、繁体中文与阿拉伯语有全部 84 条；其他语言有 iOS 示例也有的 46 条，其余 38 条显示英文；Tab 文字 Reading 在每种语言中都有文字；两个画廊页眉随从右到左布局；深色模式下 Remote Config 皮肤页在没有 TabBar 颜色的皮肤（Default、Grapefruit、Grass、Pink Rose）时绘制深色渐变；“带标记的液态玻璃”场景的标记 1 为蓝色，与 iOS 一致。仅示例应用。Node 测试 `DemoGallery.test.mjs`、`CYLRemoteConfigSkinLogic.test.mjs`；尚未在模拟器上运行。
+- **[EN]** The section titles, scene titles and subtitles of the tab bar gallery show in the app language: all 84 texts in Simplified Chinese, Traditional Chinese and Arabic; in the other languages the 46 texts that the iOS demo also has, the other 38 read English; the tab label Reading has a text in every language; the two gallery headers follow right-to-left; in dark mode the Remote Config skin page draws a dark gradient with a skin that has no bar color (Default, Grapefruit, Grass, Pink Rose); the badge 1 of the scene "Liquid Glass with badges" is blue, as on iOS. Example app only. Node tests `DemoGallery.test.mjs`, `CYLRemoteConfigSkinLogic.test.mjs`; no emulator case checks this.
+- **[CN]** TabBar 画廊的分组标题、场景标题与副标题按应用语言显示：简体中文、繁体中文与阿拉伯语有全部 84 条；其他语言有 iOS 示例也有的 46 条，其余 38 条显示英文；Tab 文字 Reading 在每种语言中都有文字；两个画廊页眉随从右到左布局；深色模式下 Remote Config 皮肤页在没有 TabBar 颜色的皮肤（Default、Grapefruit、Grass、Pink Rose）时绘制深色渐变；“带标记的液态玻璃”场景的标记 1 为蓝色，与 iOS 一致。仅示例应用。Node 测试 `DemoGallery.test.mjs`、`CYLRemoteConfigSkinLogic.test.mjs`；没有模拟器用例检查此项。
 
 ### Fixed: HarmonyOS `CYLAnimatedItemStackView` in right-to-left, and changes while it is on screen / 修复：鸿蒙 `CYLAnimatedItemStackView` 的从右到左布局与屏幕上的运行时修改
 
-- **[EN]** **The right-to-left look of a horizontal stack changes, in a component that is released since 1.100.0:** the space before an item was a left margin, so from right to left it stood on the wrong side of each item (read from the code). It is now on the item's leading side, as iOS. Left to right looks the same. A change of `axis`, `dispatchesItemTaps`, `contentMargin` or `hugsContent` while the stack is on screen now reaches the view. No API changes. The pinned tag list (CollectionViewClassifyMenu 3d09f5c7) draws the two editing icons of a tag (rename, delete) with a horizontal stack, so their right-to-left spacing changes too (read from the code, not run). Tests: `CYLAnimatedItemStackModel.test.mjs` (Node, reads the source text) and `CYLAnimatedItemStackTaps.test` (ohosTest) for `axis` and `dispatchesItemTaps`; no test changes `contentMargin` or `hugsContent` on screen (read from the code). Not run on an emulator yet.
-- **[CN]** **已在 1.100.0 起发布的组件，水平堆叠在从右到左时的外观会改变：**条目之前的间距原来是左边距，因此从右到左时落在每个条目错误的一侧（读自代码）。现在它位于条目前侧，与 iOS 一致。从左到右时外观不变。堆叠在屏幕上时改变 `axis`、`dispatchesItemTaps`、`contentMargin` 或 `hugsContent` 现在会作用到视图。API 不变。固定版本的 TagList（CollectionViewClassifyMenu 3d09f5c7）用水平堆叠绘制 Tag 的两个编辑图标（重命名、删除），因此它们从右到左时的间距也会改变（读自代码，未运行）。测试：`CYLAnimatedItemStackModel.test.mjs`（Node，读取源码文本）与 `CYLAnimatedItemStackTaps.test`（ohosTest）覆盖 `axis` 与 `dispatchesItemTaps`；没有测试在屏幕上改变 `contentMargin` 或 `hugsContent`（读自代码）。尚未在模拟器上运行。
+- **[EN]** **The right-to-left look of a horizontal stack changes, in a component that is released since 1.100.0:** the space before an item was a left margin, so from right to left it stood on the wrong side of each item (read from the code). It is now on the item's leading side, as iOS. Left to right looks the same. A change of `axis`, `dispatchesItemTaps`, `contentMargin` or `hugsContent` while the stack is on screen now reaches the view. No API changes. The pinned tag list (CollectionViewClassifyMenu 3d09f5c7) draws the two editing icons of a tag (rename, delete) with a horizontal stack, so their right-to-left spacing changes too (read from the code, not run). Tests: `CYLAnimatedItemStackModel.test.mjs` (Node, reads the source text) and `CYLAnimatedItemStackTaps.test` (ohosTest) for `axis` and `dispatchesItemTaps`; no test changes `contentMargin` or `hugsContent` on screen (read from the code). The `ohosTest` set passed on `7dab8bf71`; a change that no case covers was not checked on an emulator.
+- **[CN]** **已在 1.100.0 起发布的组件，水平堆叠在从右到左时的外观会改变：**条目之前的间距原来是左边距，因此从右到左时落在每个条目错误的一侧（读自代码）。现在它位于条目前侧，与 iOS 一致。从左到右时外观不变。堆叠在屏幕上时改变 `axis`、`dispatchesItemTaps`、`contentMargin` 或 `hugsContent` 现在会作用到视图。API 不变。固定版本的 TagList（CollectionViewClassifyMenu 3d09f5c7）用水平堆叠绘制 Tag 的两个编辑图标（重命名、删除），因此它们从右到左时的间距也会改变（读自代码，未运行）。测试：`CYLAnimatedItemStackModel.test.mjs`（Node，读取源码文本）与 `CYLAnimatedItemStackTaps.test`（ohosTest）覆盖 `axis` 与 `dispatchesItemTaps`；没有测试在屏幕上改变 `contentMargin` 或 `hugsContent`（读自代码）。相关 `ohosTest` 用例已随 `7dab8bf71` 运行；`contentMargin` 与 `hugsContent` 未在模拟器上检查。
 
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
@@ -145,8 +145,8 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - This is not marked as breaking: it changes only calls made after the item was torn down and before another item took the controller; of the seven members, hold, pause and resume (`stopAnimation()`, `showAnimationLastFrame()`, `pauseAnimation()`, `resumeAnimation()`) are not in the tag at 1.101.2.
   - Not in 1.101.2, so no change for released users (among others): `alignment`, `iconHidden`, `shouldBeginDrag`, `onItemDragEndWithCancel`, `stopAnimation`, `accessoryWidth`, `cylReadout`, `showAnimationLastFrame`, `dragMovesView`, `contentInsetTop` / `contentInsetBottom` / `contentInsetLeft` / `contentInsetRight`, `accessoryHeight`, the controller getters `animationReady`, `animationRestartCount`, `countdownState` and `countdownRemainingSeconds`, and `CYLAnimatedItemDragState.end()` (module-internal, not exported by the package `Index.ets`).
   - Evidence:
-    - for (1) the width rule and the iOS lines, read from the code (row B39 of docs/Animated-Item.md); the Windows own run, not independent, covers only a vertical item with a host width (`ParityBatch3.test`, 260 vp, Center and Leading); the `ParityBatch3.test` case whose title begins 'vertical items in a row' covers three vertical items in a Row without a size, with `layoutWeight` and with `sizesToContent`, and an `isBare` vertical item with a title; it is not run on an emulator yet, and no frame shows them;
-    - for (2) the diff against the tag 1.101.2 and the Node test `CYLAnimatedItemDragState.test.mjs`, see row B40 of docs/Animated-Item.md; the `ParityBatch4.test` case that switches `isDragEnabled` off during a drag is not run on an emulator yet;
+    - for (1) the width rule and the iOS lines, read from the code (row B39 of docs/Animated-Item.md); the Windows own run, not independent, covers only a vertical item with a host width (`ParityBatch3.test`, 260 vp, Center and Leading); the `ParityBatch3.test` case whose title begins 'vertical items in a row' covers three vertical items in a Row without a size, with `layoutWeight` and with `sizesToContent`, and an `isBare` vertical item with a title; it passed in `ohosTest` on `7dab8bf71`, and no frame shows them;
+    - for (2) the diff against the tag 1.101.2 and the Node test `CYLAnimatedItemDragState.test.mjs`, see row B40 of docs/Animated-Item.md; the `ParityBatch4.test` case that switches `isDragEnabled` off during a drag passed in `ohosTest` on `7dab8bf71`;
     - for (3) the diff against the tag 1.101.2 and the Node test `CYLAnimatedItemPlayer.test.mjs`, no emulator run;
     - for (4) the diff against the tag 1.101.2 and the Node test `CYLAnimatedItemControllerLink.test.mjs`, which tests the link of an item with a stub controller, not the real controller or view (`a late teardown of the first item does not detach a second item that attached the same controller`, `the controller the closures were installed on is detached, not the one the item holds at teardown`, `only the members another item replaced are kept, and the readout stays with the owner of the restart closure`), and `CYLAnimatedItemReadout.test.mjs`, which reads the source text of `CYLAnimatedItemView.ets` for the call sites of the link and the order of the detach (`the item installs its closures through the link and detaches through it after the didStop event (the behaviour is in CYLAnimatedItemControllerLink.test.mjs)`); no emulator case asserts it.
   - `shouldBeginDrag` and `onItemDragEndWithCancel` are new, so in (2) only the `isDragEnabled` rule changes for released users.
@@ -160,20 +160,20 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - 这不算破坏性变更：它只改变条目被拆除之后、另一个条目接管控制器之前的调用；这七个成员中，停住、暂停与恢复（`stopAnimation()`、`showAnimationLastFrame()`、`pauseAnimation()`、`resumeAnimation()`）不在 1.101.2 的标签中。
   - 1.101.2 中不存在、因此对已发布用户没有变化的（不限于）有：`alignment`、`iconHidden`、`shouldBeginDrag`、`onItemDragEndWithCancel`、`stopAnimation`、`accessoryWidth`、`cylReadout`、`showAnimationLastFrame`、`dragMovesView`、`contentInsetTop` / `contentInsetBottom` / `contentInsetLeft` / `contentInsetRight`、`accessoryHeight`、控制器的 `animationReady`、`animationRestartCount`、`countdownState` 与 `countdownRemainingSeconds`，以及 `CYLAnimatedItemDragState.end()`（模块内部，包的 `Index.ets` 未导出）。
   - 证据：
-    - （1）宽度规则与 iOS 的对应行，读自代码（docs/Animated-Item.md 的 B39 行）；Windows 自己的运行（非独立）只覆盖由宿主设置宽度的垂直条目（`ParityBatch3.test`，260 vp，Center 与 Leading）；`ParityBatch3.test` 中标题以 'vertical items in a row' 开头的用例覆盖 Row 中不设尺寸、按 `layoutWeight` 与按 `sizesToContent` 的三个垂直条目，以及带标题的 `isBare` 垂直条目；该用例尚未在模拟器上运行，也没有画面显示它们；
-    - （2）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemDragState.test.mjs`，见 docs/Animated-Item.md 的 B40 行；在拖动中关闭 `isDragEnabled` 的 `ParityBatch4.test` 用例尚未在模拟器上运行；
+    - （1）宽度规则与 iOS 的对应行，读自代码（docs/Animated-Item.md 的 B39 行）；Windows 自己的运行（非独立）只覆盖由宿主设置宽度的垂直条目（`ParityBatch3.test`，260 vp，Center 与 Leading）；`ParityBatch3.test` 中标题以 'vertical items in a row' 开头的用例覆盖 Row 中不设尺寸、按 `layoutWeight` 与按 `sizesToContent` 的三个垂直条目，以及带标题的 `isBare` 垂直条目；该用例已随 `7dab8bf71` 的 `ohosTest` 运行，也没有画面显示它们；
+    - （2）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemDragState.test.mjs`，见 docs/Animated-Item.md 的 B40 行；在拖动中关闭 `isDragEnabled` 的 `ParityBatch4.test` 用例已随 `7dab8bf71` 的 `ohosTest` 运行；
     - （3）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemPlayer.test.mjs`，没有模拟器运行；
     - （4）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemControllerLink.test.mjs`（它用桩控制器测试条目的 link，而不是真实的控制器或视图：`a late teardown of the first item does not detach a second item that attached the same controller`、`the controller the closures were installed on is detached, not the one the item holds at teardown`、`only the members another item replaced are kept, and the readout stays with the owner of the restart closure`）与 `CYLAnimatedItemReadout.test.mjs`（它读取 `CYLAnimatedItemView.ets` 的源码文本，检查 link 的调用位置与 detach 的顺序：`the item installs its closures through the link and detaches through it after the didStop event (the behaviour is in CYLAnimatedItemControllerLink.test.mjs)`），没有模拟器用例断言它。
   - `shouldBeginDrag` 与 `onItemDragEndWithCancel` 是新增的，所以（2）中对已发布用户只有 `isDragEnabled` 的规则变化。
 
 ### Changed: HarmonyOS `countdownRemainingSeconds` is read from the clock, as iOS / 变更：鸿蒙 `countdownRemainingSeconds` 与 iOS 一样按时钟读取
 
-- **[EN]** `CYLAnimatedItemController.countdownRemainingSeconds` is computed on each read; before, it was the value stored at the last change, which could be late by a timer tick. The getter is not in the tag 1.101.2. Not run on an emulator yet.
-- **[CN]** `CYLAnimatedItemController.countdownRemainingSeconds` 在每次读取时计算；此前是上一次变化时保存的值，最多滞后一个定时器周期。该 getter 不在标签 1.101.2 中。尚未在模拟器上运行。
+- **[EN]** `CYLAnimatedItemController.countdownRemainingSeconds` is computed on each read; before, it was the value stored at the last change, which could be late by a timer tick. The getter is not in the tag 1.101.2. Ran in `ohosTest` on `7dab8bf71`.
+- **[CN]** `CYLAnimatedItemController.countdownRemainingSeconds` 在每次读取时计算；此前是上一次变化时保存的值，最多滞后一个定时器周期。该 getter 不在标签 1.101.2 中。已随 `7dab8bf71` 的 `ohosTest` 运行。
 
 ### Changed: HarmonyOS `CYLAnimatedItemView` content insets, accessory size and the badge of a hidden icon, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的内容内边距、附件尺寸与隐藏图标的角标和 iOS 一致
 
-None of these members is in the tag 1.101.2, so released items look as before. Not run on an emulator yet. / 这些成员都不在标签 1.101.2 中，因此已发布的条目外观不变。尚未在模拟器上运行。
+None of these members is in the tag 1.101.2, so released items look as before. Ran in `ohosTest` on `7dab8bf71`. / 这些成员都不在标签 1.101.2 中，因此已发布的条目外观不变。已随 `7dab8bf71` 的 `ohosTest` 运行。
 
 - **[EN]** `contentInsetTop` / `Bottom` / `Left` / `Right` are not set by default. With any one set (0 included) the four of them are the whole margin, as iOS `contentInsets`: the fixed padding (4; countdown 8 and 12) and the minimum height of 44 vp no longer apply. Before, the insets were added to the fixed padding and the item was at least 44 vp high. To keep the old margins set all four sides, each to its old value (0 where none was set) plus 4 (countdown: plus 8 top and bottom, plus 12 left and right; `isBare`: plus 0). An item that rested on the 44 vp minimum is lower now: raise its top and bottom insets to get 44 again.
 - **[CN]** `contentInsetTop` / `Bottom` / `Left` / `Right` 默认不设置。设置任一个（包括 0）后，这四个内边距就是全部边距，与 iOS 的 `contentInsets` 一致：固定内边距（4；倒计时 8 与 12）和 44 vp 的最小高度不再生效。此前内边距叠加在固定内边距上，并且条目高度至少为 44 vp。要保持原来的边距，请把四边都设置为原值（未设置的按 0）加 4（倒计时上下加 8、左右加 12；`isBare` 加 0）。原先停在 44 vp 最小高度的条目现在会变低：需要 44 vp 时请再加大上下内边距。
@@ -186,13 +186,13 @@ None of these members is in the tag 1.101.2, so released items look as before. N
 
 ### Changed: HarmonyOS `CYLAnimatedItemView` drag and the other gestures, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的拖动与其他手势和 iOS 一致
 
-- **[EN]** Only for items with `isDragEnabled` true (false by default); not run on an emulator yet. `onItemTap`, `onAccessoryTap` and `onItemLongPress` are in the tag 1.101.2.
+- **[EN]** Only for items with `isDragEnabled` true (false by default); ran in `ohosTest` on `7dab8bf71`. `onItemTap`, `onAccessoryTap` and `onItemLongPress` are in the tag 1.101.2.
   - A touch whose drag began no longer reports `onItemTap`, nor `onAccessoryTap` when it started on the accessory.
   - No long press is reported for a touch whose drag began, and after `onItemLongPress` was called the same touch begins no drag.
   - A mouse wheel or touchpad scroll over the item begins no drag.
   - A drag that begins ends the pressed look (`itemHighlightedBackgroundColor`).
   - `dragMovesView` (not in 1.101.2): the item springs back in 200 ms with ease-in-out (was 250 ms ease-out), and the property is read on every move and at the end, so switching it during a drag takes effect.
-- **[CN]** 只影响 `isDragEnabled` 为 true 的条目（默认 false）；尚未在模拟器上运行。`onItemTap`、`onAccessoryTap` 与 `onItemLongPress` 在 1.101.2 的标签中已存在。
+- **[CN]** 只影响 `isDragEnabled` 为 true 的条目（默认 false）；已随 `7dab8bf71` 的 `ohosTest` 运行。`onItemTap`、`onAccessoryTap` 与 `onItemLongPress` 在 1.101.2 的标签中已存在。
   - 已开始拖动的触摸不再上报 `onItemTap`；从附件开始的拖动也不再上报 `onAccessoryTap`。
   - 已开始拖动的触摸不上报长按；调用过 `onItemLongPress` 之后，同一次触摸不开始拖动。
   - 在条目上滚动鼠标滚轮或触控板不开始拖动。
@@ -201,13 +201,13 @@ None of these members is in the tag 1.101.2, so released items look as before. N
 
 ### Changed: HarmonyOS `CYLAnimatedItemView` stop, last frame and `animationReady`, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的停止、最后一帧与 `animationReady` 和 iOS 一致
 
-- **[EN]** `stopAnimation()`, `showAnimationLastFrame()` and the controller's `animationReady` are not in the tag 1.101.2; not run on an emulator yet.
+- **[EN]** `stopAnimation()`, `showAnimationLastFrame()` and the controller's `animationReady` are not in the tag 1.101.2; ran in `ohosTest` on `7dab8bf71`.
   - The two calls also move a host-driven player (`drivesAnimationPlayback: false`): stop on the first frame, last frame on the last.
   - A call made before the controller's first item is on screen, or before the item's player is ready, is kept and applied; a call after the item was torn down is not kept. A restart or a new selection ends it.
   - Turning `animationLoops` on, or `showsLastFrameWhenSelected` off, no longer starts a stopped item again.
   - `stopAnimation()` posts `cyl.animation.didStop` once when the item was playing.
   - `animationReady` is true as soon as an engine view can be made for the file, also while it loads; false for a missing rawfile and after a failure.
-- **[CN]** `stopAnimation()`、`showAnimationLastFrame()` 与控制器的 `animationReady` 不在 1.101.2 标签中；尚未在模拟器上运行。
+- **[CN]** `stopAnimation()`、`showAnimationLastFrame()` 与控制器的 `animationReady` 不在 1.101.2 标签中；已随 `7dab8bf71` 的 `ohosTest` 运行。
   - 这两个调用现在也移动宿主驱动的播放器（`drivesAnimationPlayback: false`）：停止停在第一帧，最后一帧停在末帧。
   - 控制器的第一个条目上屏之前，或条目的播放器就绪之前的调用会被保留并应用；条目被拆除之后的调用不保留。重播或新的选中状态使其结束。
   - 开启 `animationLoops` 或关闭 `showsLastFrameWhenSelected` 不再让已停住的条目重新开始。

@@ -148,8 +148,8 @@ export struct CYLRiveIcon {
   registerReplay: (replay: () => void) => void = (_replay: () => void) => {};
   /**
    * [EN] Hands the host this view's hold, called with the progress of a stop or last frame: Rive has no progress, so the icon rests
-   *      (iOS). Not run on an emulator yet.
-   * [CN] 把本视图的停住交给宿主，以停住或最后一帧的进度调用：Rive 没有进度，因此图标回到静止状态（iOS）。尚未在模拟器上运行。
+   *      (iOS). No emulator case checks this.
+   * [CN] 把本视图的停住交给宿主，以停住或最后一帧的进度调用：Rive 没有进度，因此图标回到静止状态（iOS）。没有模拟器用例检查此项。
    */
   registerHold: (hold: (progress: number) => void) => void = (_hold: (progress: number) => void) => {};
   /** [EN] The file is drawn. [CN] 文件已绘制。 */

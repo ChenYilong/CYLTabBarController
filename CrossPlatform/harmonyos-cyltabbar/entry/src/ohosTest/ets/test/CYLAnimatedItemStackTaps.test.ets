@@ -50,9 +50,9 @@ async function cylTapEmpty(driver: Driver): Promise<void> {
 
 /**
  * [EN] The taps of `CYLAnimatedItemStackView`, as iOS: `dispatchesItemTaps` false stops item actions only, and a stack without a background
- *      action leaves the other taps to the host row. The cases changed on 2026-12-24 are not run on an emulator yet.
+ *      action leaves the other taps to the host row. The cases changed on 2026-12-24 passed in `ohosTest` on `7dab8bf71`.
  * [CN] `CYLAnimatedItemStackView` 的点击，与 iOS 一致：`dispatchesItemTaps` 为 false 只停止条目动作，没有背景动作的堆叠把其他点击交给宿主行。
- *      2026-12-24 修改的用例尚未在模拟器上运行。
+ *      2026-12-24 修改的用例已随 `7dab8bf71` 的 `ohosTest` 运行。
  */
 export default function cylAnimatedItemStackTapsTest() {
   describe('CYLAnimatedItemStackTaps', () => {

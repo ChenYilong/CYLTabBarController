@@ -459,8 +459,8 @@ export struct CYLTabBarController {
   @State private replayTokens: number[] = [];
   /**
    * [EN] The tab selected at launch shows the last frame of its animation instead of playing it (iOS #389); -1 after the first
-   *      selection change. A re-tap still plays. Not in FlatDesign, where iOS plays the launch tab. Not run on an emulator yet.
-   * [CN] 启动时选中的 Tab 显示动画最后一帧而不播放（iOS #389）；第一次切换选中后为 -1。再次点击仍会播放。扁平样式除外：iOS 会播放启动时选中的 Tab。尚未在模拟器上运行。
+   *      selection change. A re-tap still plays. Not in FlatDesign, where iOS plays the launch tab. No emulator case checks this.
+   * [CN] 启动时选中的 Tab 显示动画最后一帧而不播放（iOS #389）；第一次切换选中后为 -1。再次点击仍会播放。扁平样式除外：iOS 会播放启动时选中的 Tab。没有模拟器用例检查此项。
    */
   @State private cylLaunchIndex: number = -1;
   imageSize: number = 26;

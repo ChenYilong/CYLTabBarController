@@ -14,10 +14,10 @@ const CYL_SOLID_SQUARE: string =
  * [EN] Items for the accessory placement cases of `ParityBatch3.test`, shown at the end of the batch 3 page: `part` 'place' (an inline
  *      accessory on both axes, an icon alone in a Stack, a long title, a title of several lines, a button that adds an accessory),
  *      'corner' (a TopTrailing accessory) or 'titlebadge' (titles without an icon, with a badge under or without a solid accessory, two countdown buttons like that with buttons that start them and toggle their badges, and a vertical title under the default accessory). The items take only an `itemId`, so the test reads the layout rectangle of the item itself.
- *      Titles and labels are machine-readable English. Not run on an emulator yet.
+ *      Titles and labels are machine-readable English. Ran in `ohosTest` on `7dab8bf71`.
  * [CN] `ParityBatch3.test` 附件位置用例使用的条目，显示在批次 3 页面末尾：`part` 为 'place'（两个轴向上的行内附件、Stack 中的单独图标、长标题、
  *      多行标题、添加附件的按钮）、'corner'（TopTrailing 附件）或 'titlebadge'（没有图标、带角标的标题，有或没有纯色附件；两个同样的倒计时按钮，带启动倒计时和开关角标的按钮；一个默认附件下的竖排标题）。条目只设置 `itemId`，使测试读到条目本身的布局矩形。标题与标签是可由机器解析的英文。
- *      尚未在模拟器上运行。
+ *      已随 `7dab8bf71` 的 `ohosTest` 运行。
  */
 @Component
 export struct ParityPlacementContent {
