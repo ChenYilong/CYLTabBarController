@@ -241,3 +241,36 @@ assertions in `aTranslucentIconWithAnExplicitIconColorKeepsItsAlpha` and
 drawable（`CYLTabBarHostView.kt:554-562`），需要同样处理。该建议会推翻 D2，并修改
 `aTranslucentIconWithAnExplicitIconColorKeepsItsAlpha` 与 `flatUnsetModeTintsOnlyTheUnselectedIconWithoutAColor` 中的扁平
 样式断言。已提交修复的副作用：平台 `ic_menu_*` 图标（最大 alpha 153）现在以 60% 着色，按 iOS 规则撤销了 `e33edaa8a`。
+
+## Mini Program against the measured iOS rule, 2026-12-27 · 小程序按实测 iOS 规则复核
+
+[EN] Static only; no code changed. Compositing already matches iOS: the still image uses
+`drop-shadow(<tint> 200px 0)` (`cyl-animated-item/index.wxml:26, 30, 36, 42`) and the resting GIF uses `source-in`
+(`cyl-animated-item/index.js:800-806`). Both keep the source alpha and nothing divides by the asset's maximum alpha, so
+F1 to F6 as templates have no square and F5 stays at 50 %. This is read from the CSS and canvas rules: nothing was
+rendered, and node has no renderer, so there is no pixel test. An icon box wider than 200 px would show the offset
+original (edge case). Tint choice, run against `cylReadConfiguration` (the 383 existing node tests pass):
+
+[CN] 仅静态分析，未改代码。合成方式已与 iOS 一致：静态图片用 `drop-shadow(<着色> 200px 0)`
+（`cyl-animated-item/index.wxml:26, 30, 36, 42`），静止 GIF 用 `source-in`（`cyl-animated-item/index.js:800-806`）。两者都
+保留源图 alpha，也不按最大 alpha 归一，所以 F1 到 F6 作为模板不会变方块，F5 保持 50%。这是按 CSS 与 canvas 规则推断的：
+没有实际渲染，node 没有渲染器，因此没有像素测试。宽于 200 px 的图标框会露出被平移的原图（边界情况）。着色选择用
+`cylReadConfiguration` 实跑过（现有 383 个 node 测试通过）：
+
+| Case · 情况 | Mini Program · 小程序 | iOS rule · iOS 规则 |
+|:---|:---|:---|
+| name, automatic, colors · 图片名、automatic、有颜色 | original · 原图 | original · 原图 |
+| `system:`, automatic, colors | tinted · 着色 | tinted · 着色 |
+| name, template, colors · 图片名、template、有颜色 | tinted · 着色 | tinted · 着色 |
+| name, template, no colors · template、无颜色 | **original · 原图** | tinted with the bar tint · 用 TabBar 着色 |
+| name, original, colors · original、有颜色 | original · 原图 | original · 原图 |
+| `cyl-tab-bar-item` / `cyl-animated-item` with `iconTint` and "original" · 设了 `iconTint` 且 "original" | **tinted · 着色** | original · 原图 |
+| FlatDesign, unselected, no color (D2, `cyl-tab-bar/index.js:250-253`) · 扁平、未选中、无颜色 | **tinted · 着色** | original · 原图 |
+| image URL with "template" (read from the code) · URL 图片加 "template"（读代码） | **tinted · 着色** | original · 原图 |
+
+[EN] The bold rows differ from iOS. Each changes behavior, so none is implemented; they wait for the same owner
+decision as Android. The demo's filled highlight icons come from its own "template" setting (see above): that is
+correct template behavior, and matching the iOS example would mean changing the demo, not the component.
+
+[CN] 加粗行与 iOS 不同。每一项都会改变行为，因此都未实现，与 Android 一起等负责人决定。Demo 中实心的高亮图标来自它自己
+的 "template" 设置（见上文）：这是正确的模板行为，要与 iOS 示例一致应改 Demo，而不是组件。
