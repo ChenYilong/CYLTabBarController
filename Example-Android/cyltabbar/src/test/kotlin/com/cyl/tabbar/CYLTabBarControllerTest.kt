@@ -347,7 +347,7 @@ class CYLTabBarControllerTest {
         assertNotNull("template: tinted with the bar's tint", buttons[0].iconView.colorFilter)
         assertNull("original: never tinted", buttons[1].iconView.colorFilter)
         assertNotNull("automatic with an icon color: tinted", buttons[2].iconView.colorFilter)
-        assertNull("automatic without one: as it is", buttons[3].iconView.colorFilter)
+        assertNotNull("automatic without one: a drawable object is a template on Default, with the bar's tint", buttons[3].iconView.colorFilter)
         // [EN] In place: a new mode alone changes the tint. [CN] 原地更新：只更新渲染方式即改变着色。
         controller.updateTabBarItemAtIndex(1, mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "template"))
         idle()

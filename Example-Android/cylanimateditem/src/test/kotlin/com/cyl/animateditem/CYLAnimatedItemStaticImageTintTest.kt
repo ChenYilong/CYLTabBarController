@@ -113,6 +113,19 @@ class CYLAnimatedItemStaticImageTintTest {
     }
 
     @Test
+    fun alwaysOriginalIsNotTintedByAnExplicitColour() {
+        val tag = Tag(app)
+        tag.image = image(grey)
+        tag.iconColor = Color.WHITE
+        tag.animationRenderingMode = CYLAnimationRenderingMode.AlwaysOriginal
+        assertNull(tag.iconView.colorFilter, "set after the colour")
+        tag.iconColor = Color.RED
+        assertNull(tag.iconView.colorFilter, "set before the colour")
+        tag.animationRenderingMode = CYLAnimationRenderingMode.Automatic
+        assertNotNull(tag.iconView.colorFilter, "the explicit colour is back")
+    }
+
+    @Test
     fun aSubclassThatTintsItsOwnIconOptsOut() {
         val tab = TabLike(app)
         tab.image = image(grey)

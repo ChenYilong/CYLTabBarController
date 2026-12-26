@@ -12,6 +12,8 @@ import android.view.View
 import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 import java.time.Duration
 import kotlin.math.abs
 
@@ -93,10 +96,10 @@ class CYLTabIconTintPixelTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
 
-    private fun controller(activity: FragmentActivity, style: CYLEnums.CYLTabBarStyleType, mode: String, tint: Int): CYLTabBarController {
+    private fun controller(activity: FragmentActivity, style: CYLEnums.CYLTabBarStyleType, mode: String, tint: Int?): CYLTabBarController {
         val tabs = listOf("A", "B").map {
-            mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIconRenderingMode to mode,
-                CYLConstants.CYLTabBarItemIconColor to tint, CYLConstants.CYLTabBarItemSelectedIconColor to tint)
+            mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIconRenderingMode to mode) +
+                (if (tint == null) emptyMap() else mapOf(CYLConstants.CYLTabBarItemIconColor to tint, CYLConstants.CYLTabBarItemSelectedIconColor to tint))
         }
         val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
         activity.setContentView(controller.view)
@@ -135,23 +138,142 @@ class CYLTabIconTintPixelTest {
                         button.item.selectedImage = icon
                     }
                     controller.tabBar.refreshSelection()
-                    controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
-                        val drawn = render(button.iconView, size)
-                        points.keys.forEachIndexed { i, point ->
-                            if ((point == "left" || point == "right") && name == "F4") return@forEachIndexed
-                            val (x, y) = points.getValue(point)
-                            val expected = if (mode == CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE) template(codes[i], tint) else original(codes[i])
-                            val actual = drawn.getPixel(x * scale, y * scale)
-                            if (!matches(expected, actual)) {
-                                failures += "$name $mode $style $night tint=${rgba(tint)} ${size}px ${if (index == 0) "selected" else "unselected"} " +
-                                    "$point: expected ${rgba(expected)}, got ${rgba(actual)}"
-                            }
-                        }
-                    }
+                    checkIcons(failures, controller, size, scale, name, codes, tint.takeIf { mode == CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE },
+                        "$mode $style $night tint=${rgba(tint)}")
                 }
             }
         }
         return failures
+    }
+
+    private fun withTestResolver(activity: FragmentActivity, block: () -> Unit) {
+        val previous = CYLTabBarConfiguration.imageResolver
+        CYLTabBarConfiguration.imageResolver = CYLTabBarConfiguration.CYLTabBarImageResolver { context, name ->
+            // [EN] "fixture_F2_1" and "system:F2_1" name a fixture and a scale. [CN] 名称中给出测试图与倍数。
+            val match = Regex("(?:fixture_|system:)(F\\d)_(\\d)").matchEntire(name)
+            if (match == null) previous.drawable(context, name)
+            else drawable(activity, match.groupValues[1], match.groupValues[2].toInt())
+        }
+        try { block() } finally { CYLTabBarConfiguration.imageResolver = previous }
+    }
+
+    private fun drawable(activity: FragmentActivity, name: String, scale: Int) =
+        BitmapDrawable(activity.resources, fixture(name, scale).apply { density = activity.resources.displayMetrics.densityDpi })
+
+    private fun file(activity: FragmentActivity, name: String, scale: Int): File =
+        File(activity.cacheDir, "cyl_tint_${name}_$scale.png").apply {
+            outputStream().use { fixture(name, scale).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+
+    /**
+     * [EN] The "automatic" mode: an image named by a name or a file path stays original; a "system:" name (iOS SF Symbol) is a template; a
+     *      drawable object is a template on the Default and Liquid Glass styles (iOS `UIImage` on the system bar) and original in FlatDesign. A
+     *      template takes the tab's icon color, else the bar's tint.
+     * [CN] "automatic" 模式：按名称或文件路径给出的图片保持原图；"system:" 名称（iOS 的 SF Symbol）为模板；drawable 对象在 Default 与液态玻璃样式
+     *      为模板（iOS 系统 TabBar 上的 `UIImage`），在扁平样式为原图。模板取 Tab 的图标颜色，否则取 TabBar 的着色。
+     */
+    @Test
+    fun automaticModeFollowsWhereTheImageCameFrom() {
+        val failures = mutableListOf<String>()
+        val styles = listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.FlatDesign, CYLEnums.CYLTabBarStyleType.LiquidGlass)
+        for (night in listOf("notnight", "night")) for (style in styles) for (tint in listOf(Color.RED, Color.BLUE)) for (colored in listOf(true, false)) {
+            withActivity("+$night") { activity ->
+                withTestResolver(activity) {
+                    val controller = controller(activity, style, "automatic", if (colored) tint else null)
+                    controller.tabBar.selectedTintColor = tint
+                    controller.tabBar.unselectedTintColor = tint
+                    idle()
+                    for (source in listOf("name", "path", "system", "object")) for ((name, codes) in originals) for (scale in listOf(1, 3)) {
+                        val size = 48 * scale
+                        controller.tabBar.tabBarButtonArray.forEach { button ->
+                            val icon = when (source) {
+                                "name" -> CYLTabBarConfiguration.drawable(activity, "fixture_${name}_$scale")!!
+                                "path" -> CYLTabBarConfiguration.drawable(activity, file(activity, name, scale).absolutePath)!!
+                                "system" -> CYLTabBarConfiguration.drawable(activity, "system:${name}_$scale")!!
+                                else -> drawable(activity, name, scale)
+                            }
+                            button.item.image = icon
+                            button.item.selectedImage = icon
+                        }
+                        controller.tabBar.refreshSelection()
+                        val tinted = source == "system" || (source == "object" && style != CYLEnums.CYLTabBarStyleType.FlatDesign)
+                        checkIcons(failures, controller, size, scale, name, codes, if (tinted) tint else null,
+                            "$source colored=$colored $style $night")
+                    }
+                }
+            }
+        }
+        assertNoFailures(failures)
+    }
+
+    /** [EN] The same rule through the tab attributes, with a URL icon. [CN] 同一规则经由 Tab 属性，含网络图标。 */
+    @Test
+    fun automaticModeThroughTheTabAttributes() = withActivity { activity ->
+        withTestResolver(activity) {
+            fun tinted(style: CYLEnums.CYLTabBarStyleType, image: Any): Boolean {
+                val tabs = listOf("A", "B").map {
+                    mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to image,
+                        CYLConstants.CYLTabBarItemIconColor to Color.RED, CYLConstants.CYLTabBarItemSelectedIconColor to Color.RED)
+                }
+                val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
+                activity.setContentView(controller.view)
+                idle()
+                return controller.tabBar.tabBarButtonArray.any { it.iconView.colorFilter != null }
+            }
+            val path = file(activity, "F2", 1).absolutePath
+            assertFalse("a name", tinted(CYLEnums.CYLTabBarStyleType.Default, "fixture_F2_1"))
+            assertFalse("a path", tinted(CYLEnums.CYLTabBarStyleType.Default, path))
+            assertTrue("a system: name", tinted(CYLEnums.CYLTabBarStyleType.FlatDesign, "system:F2_1"))
+            assertTrue("an object on Default", tinted(CYLEnums.CYLTabBarStyleType.Default, drawable(activity, "F2", 1)))
+            assertTrue("an object on Liquid Glass", tinted(CYLEnums.CYLTabBarStyleType.LiquidGlass, drawable(activity, "F2", 1)))
+            assertFalse("an object in FlatDesign", tinted(CYLEnums.CYLTabBarStyleType.FlatDesign, drawable(activity, "F2", 1)))
+
+            val tabs = listOf("A", "B").map {
+                mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImageURL to path,
+                    CYLConstants.CYLTabBarItemIconColor to Color.RED, CYLConstants.CYLTabBarItemSelectedIconColor to Color.RED)
+            }
+            val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
+            activity.setContentView(controller.view)
+            var waited = 0
+            while (controller.tabBar.tabBarButtonArray.any { it.item.image == null } && waited++ < 100) {
+                Thread.sleep(50)
+                idle()
+            }
+            controller.tabBar.tabBarButtonArray.forEach {
+                assertTrue("the URL icon arrived", it.iconView.drawable is BitmapDrawable)
+                assertNull("a URL icon", it.iconView.colorFilter)
+            }
+        }
+    }
+
+    /** [EN] A theme hands out copies of its drawables; the copy of a named image is still a named one. [CN] 主题返回 drawable 的副本，按名称得到的图片的副本仍视为按名称给出。 */
+    @Test
+    fun aThemeCopyOfANamedImageStaysOriginal() = withActivity { activity ->
+        withTestResolver(activity) {
+            val named = CYLTabBarConfiguration.drawable(activity, "fixture_F2_1")!!
+            val copy = CYLThemeValue("icon", named, activity, activity.theme).drawable!!
+            val controller = controller(activity, CYLEnums.CYLTabBarStyleType.Default, "automatic", Color.RED)
+            controller.tabBar.tabBarButtonArray.forEach { it.item.image = copy; it.item.selectedImage = copy }
+            controller.tabBar.refreshSelection()
+            controller.tabBar.tabBarButtonArray.forEach { assertNull(it.iconView.colorFilter) }
+        }
+    }
+
+    /** [EN] Compares both buttons' icons with the table; `tint` null means original. [CN] 对照表检查两个按钮的图标；`tint` 为 null 表示原图。 */
+    private fun checkIcons(failures: MutableList<String>, controller: CYLTabBarController, size: Int, scale: Int, name: String, codes: String,
+                      tint: Int?, label: String) {
+        controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
+            val drawn = render(button.iconView, size)
+            points.keys.forEachIndexed { i, point ->
+                if ((point == "left" || point == "right") && name == "F4") return@forEachIndexed
+                val (x, y) = points.getValue(point)
+                val expected = if (tint != null) template(codes[i], tint) else original(codes[i])
+                val actual = drawn.getPixel(x * scale, y * scale)
+                if (!matches(expected, actual)) {
+                    failures += "$name $label ${size}px ${if (index == 0) "selected" else "unselected"} $point: expected ${rgba(expected)}, got ${rgba(actual)}"
+                }
+            }
+        }
     }
 
     private fun assertNoFailures(failures: List<String>) {
