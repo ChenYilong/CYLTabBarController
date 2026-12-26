@@ -56,7 +56,7 @@ jobs:
     # [EN] Per job, a skipped one in a group of its own run (docs/instructions/ci-cd.md rule 10). Never cancel.
     # [CN] 并发按 job 设置，被跳过的 job 用自己运行的组（docs/instructions/ci-cd.md 规则 10）；不取消。
     concurrency:
-      group: ${{ needs.changes.outputs.code == 'true' && format('lint-{0}-{1}', github.ref, matrix.language) || format('lint-skip-{0}-{1}', github.run_id, matrix.language) }}
+      group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-lint-{1}', github.ref, matrix.language) || format('lint-skip-{0}-lint-{1}', github.run_id, matrix.language) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
