@@ -586,12 +586,11 @@ def self_test(linters, names):
             if rows_file.is_file():
                 rows = [r for r in rows_file.read_text(encoding="utf-8").split("\n") if r and not r.startswith("#")]
                 rows_file.write_text("".join(f"{r}\n" for r in rows * 3), encoding="utf-8")
-                checks.append(("fixed findings fail until the baseline shrinks", 1,
-                               code("--only", name, "--root", str(steps[0]))))
-                checks.append(("an unused row hides no new line", 1, code("--only", name, "--root", str(steps[1]))))
-                checks.append(("an update removes the unused rows", 0,
-                               code("--update-baseline", name, "--root", str(steps[1]))))
-                checks.append(("the shrunk baseline passes", 0, code("--only", name, "--root", str(steps[1]))))
+                checks.extend([
+                    ("fixed findings fail until the baseline shrinks", 1, code("--only", name, "--root", str(steps[0]))),
+                    ("an unused row hides no new line", 1, code("--only", name, "--root", str(steps[1]))),
+                    ("an update removes the unused rows", 0, code("--update-baseline", name, "--root", str(steps[1]))),
+                    ("the shrunk baseline passes", 0, code("--only", name, "--root", str(steps[1])))])
             checks.append(("an update under GitHub Actions is refused", 2,
                            code("--update-baseline", name, "--root", str(steps[1]), GITHUB_ACTIONS="true")))
             no_rows = str(temp / "no-baseline")
