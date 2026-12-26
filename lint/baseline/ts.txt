@@ -1,0 +1,151 @@
+# [EN] Accepted findings of `scripts/lint.sh --only ts` (docs/Lint.md): rule, file, source line.
+#      Written by `scripts/lint.sh --update-baseline ts`; every added line is a finding accepted in review.
+# [CN] `scripts/lint.sh --only ts` 已接受的结果：规则、文件、源码行。新增的每一行都是评审中接受的结果。
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-pag/src/App.tsx	<Pressable style={styles.navigationButton} onPress={() => push(top.right!.page)}>
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-pag/src/App.tsx	const page = selected === 'plus' ? menuPage : pages[selected]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-pag/src/App.tsx	const top = stack[stack.length - 1]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image key={avatar} source={IMAGES[avatar]!} style={[styles.avatar, { marginLeft: index === 0 ? 0 : -20 }]} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image source={IMAGES.email!} style={styles.fieldIcon} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image source={IMAGES.lock!} style={styles.fieldIcon} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image source={IMAGES.logoApple!} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image source={IMAGES.logoEmail!} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image source={IMAGES.logoGoogle!} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image source={IMAGES.spline!} style={styles.spline} blurRadius={50} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image source={IMAGES[course.image]!} style={styles.vCardImage} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	<Image source={IMAGES[section.image]!} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx	const source = ICON_SOURCES[iconSource]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	badge={<CYLNavigationBadge color={navigationBadgeColors[0]!} animation="breathe" />}
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	badge={<CYLNavigationBadge color={navigationBadgeColors[1]!} animation="shake" />}
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const [image, selectedImage] = skin.network.tabs[index % skin.network.tabs.length]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const firstIcon = skin.icons ? THEME_ICONS[skin.icons[0]!]!.image : undefined;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const firstIcon = skin.icons ? THEME_ICONS[skin.icons[0]!]!.image : undefined;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const icon = THEME_ICONS[skin.icons.at(-1)!]!.image;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const icon = THEME_ICONS[skin.icons.at(-1)!]!.image;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const icon = THEME_ICONS[skin.icons[index % skin.icons.length]!]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const icon = THEME_ICONS[skin.icons[index % skin.icons.length]!]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const selectedTitle = selectedIndex === 0 ? 'Refresh' : (ITEMS[selectedIndex]!.title as string);
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const skin = SKINS.find((candidate) => candidate.name === effectiveName) ?? SKINS[0]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	const title = plusPageSelected ? 'PlusChildViewController' : ITEMS[selectedIndex]!.title;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	return TITLE_VERTICAL_OFFSETS[index < 0 ? 0 : (index + 1) % TITLE_VERTICAL_OFFSETS.length]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	return t(ITEMS[selectedIndex]!.title as string);
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/App.tsx	return { ...kept, ...rive(RIVE_ARTBOARDS[index % RIVE_ARTBOARDS.length]!) };
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLBadgeView.tsx	const centerX = hostSize + 2 + offset[0]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLBadgeView.tsx	const centerY = offset[1]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLDemoList.tsx	...sections[0]!.data,
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLDemoList.tsx	<Image source={DEMO_ICONS[row.icon.slice(1)]!} style={styles.bundleIcon} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLDemoList.tsx	<Image source={THEME_ICONS[skin.icons[0]!]!.image as ImageSourcePropType} style={styles.icon} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLDemoList.tsx	<Image source={THEME_ICONS[skin.icons[0]!]!.image as ImageSourcePropType} style={styles.icon} />
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLDemoList.tsx	return <Image source={DEMO_ICONS.chevron_right!} style={[styles.chevron, { tintColor: colors.secondaryLabel }]} />;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLDemoList.tsx	return <Image source={DEMO_ICONS[login]!} style={[styles.icon, { tintColor: tint }]} />;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLDemoList.tsx	sections[0]!.data = [
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLLocalization.ts	const language = { iw: 'he', in: 'id', no: 'nb' }[parts[0]!] ?? parts[0]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLLocalization.ts	const language = { iw: 'he', in: 'id', no: 'nb' }[parts[0]!] ?? parts[0]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLLocalization.ts	return RIGHT_TO_LEFT.has(language.split('-')[0]!);
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigDemo.tsx	const text = values[key]!.trim();
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const hex = match[1]!.length === 3 ? [...match[1]!].map((digit) => digit + digit).join('') : match[1]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const hex = match[1]!.length === 3 ? [...match[1]!].map((digit) => digit + digit).join('') : match[1]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const hex = match[1]!.length === 3 ? [...match[1]!].map((digit) => digit + digit).join('') : match[1]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const icon = THEME_ICONS[icons[index % icons.length]!];
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const urls = skin.network.tabs[index % skin.network.tabs.length]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.6;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.6;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.6;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	return SKINS.find((skin) => skinId(skin) === id) ?? remoteSkin(id, remoteThemes) ?? SKINS[0]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/__tests__/RemoteConfigFirebase.test.ts	const stop = iosFirebaseSourceIfConfigured(native, emitter)!.listen(() => { updates += 1; });
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/src/CYLAnimationView.native.tsx	const base = file.split('#')[0]!;
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/src/__tests__/animationView.test.tsx	const url = animationURLWithOptions(c.file!, c.options);
+@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/src/__tests__/animationView.test.tsx	read[decodeURIComponent(name!)] = decodeURIComponent(value.join('='));
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	animationSpeed: _animationSpeed,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	configuration: _configuration,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	iconColor: _iconColor,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	iconRenderingMode: _iconRenderingMode,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	items: _items,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	plusButton: _plusButton,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	selectedIconColor: _selectedIconColor,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	styleType: _styleType,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	swipeToSwitchTab: _swipeToSwitchTab,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	tapAnimation: _tapAnimation,
+@typescript-eslint/no-unused-vars	CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx	userInterfaceStyle: _userInterfaceStyle,
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+eqeqeq	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+no-undef	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+no-undef	CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js	!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define. #2a287613bed7
+no-unused-vars	CrossPlatform/lottie-miniprogram/src/index.js	const {window, document, navigator} = g
+no-unused-vars	CrossPlatform/lottie-miniprogram/src/index.js	const {window, document, navigator} = g
+no-unused-vars	CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/home/index.js	const CYL_BADGE_ANIMATIONS = ['scale', 'shake', 'bounce', 'breathe', 'rotation'];
+no-unused-vars	CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_demo_configuration.js	function cylDemoPlatforms(items) {
+no-unused-vars	CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_bar_badge_box.test.js	const BOX = /height: 20px; line-height: 16px; min-width: 30px; border-radius: 10px; padding: 2px 4px 2px 10px;$/

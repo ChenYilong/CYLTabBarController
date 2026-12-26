@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+# [EN] The lint gate of this repository (docs/Lint.md). Run it through `scripts/lint.sh`, locally and in CI.
+#      One adapter per linter lives in `lint/linters/`. Every finding is turned into (rule, file, source line) and compared with
+#      `lint/baseline/<name>.txt`: only findings that are not in the baseline fail. Exit 0: clean; 1: new findings or a failed
+#      rule sample; 2: a tool could not run.
+# [CN] 本仓库的 lint 门禁（docs/Lint.md）。本地与 CI 都通过 `scripts/lint.sh` 运行。每个 linter 在 `lint/linters/` 有一个适配器。
+#      每条结果归一为（规则、文件、源码行），与 `lint/baseline/<名称>.txt` 比较：只有基线里没有的结果才失败。
+#      退出码 0：干净；1：有新结果或规则样例失败；2：工具无法运行。
+"""Lint gate: new findings fail, baseline findings do not."""
+
+import argparse
+import collections
+import hashlib
+import importlib.util
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+import zipfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+LINT = REPO / "lint"
+# [EN] A change to one of these paths runs every linter in CI. [CN] 这些路径有改动时 CI 运行全部 linter。
+SHARED = ("lint/", "scripts/lint.py", "scripts/lint.sh", ".sonarcloud.properties", ".github/workflows/lint.yml")
+LINE_LIMIT = 160
+
+Finding = collections.namedtuple("Finding", "rule path line message")
+
+
+class ToolError(Exception):
+    """[EN] A tool could not run (exit 2). [CN] 工具无法运行（退出码 2）。"""
+
+
+class Unavailable(ToolError):
+    """[EN] A runtime the linter needs is not installed. [CN] 缺少 linter 需要的运行环境。"""
+
+
+class SampleError(Exception):
+    """[EN] A rule sample failed (exit 1). [CN] 规则样例失败（退出码 1）。"""
+
+
+def sha256(path):
+    """[EN] SHA-256 of a file. [CN] 文件的 SHA-256。"""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def platform_key():
+    """[EN] `darwin-arm64` or `linux-x86_64`. [CN] 当前平台。"""
+    machine = {"aarch64": "arm64", "AMD64": "x86_64"}.get(platform.machine(), platform.machine())
+    return f"{platform.system().lower()}-{machine}"
+
+
+def cache_dir():
+    """[EN] Where downloads are kept (`CYL_LINT_CACHE`). [CN] 下载缓存目录。"""
+    return Path(os.environ.get("CYL_LINT_CACHE") or Path.home() / ".cache" / "cyl-lint")
+
+
+class Context:
+    """[EN] What an adapter gets: a clean copy of the files and helpers. [CN] 适配器拿到的内容：干净的文件副本与辅助方法。"""
+
+    def __init__(self, linters, work, temp, files):
+        self.linters = linters
+        self.work = work
+        self.temp = temp
+        self.files = files
+        self.lint = LINT
+
+    def run(self, command, ok=(0, 1), cwd=None, env=None):
+        """[EN] Runs a tool; any other exit code is a tool error. [CN] 运行工具；其他退出码视为工具错误。"""
+        try:
+            done = subprocess.run(command, cwd=cwd or self.work, env=dict(os.environ, **(env or {})),
+                                  capture_output=True, text=True, errors="replace", check=False)
+        except OSError as error:
+            raise ToolError(f"{command[0]}: {error}") from error
+        if done.returncode not in ok:
+            tail = (done.stderr or done.stdout).strip()[-1500:]
+            raise ToolError(f"{Path(command[0]).name} exited {done.returncode}: {tail}")
+        return done
+
+    def linter(self, name):
+        """[EN] Another adapter, to share its pinned tool. [CN] 另一个适配器，用于共享其固定版本工具。"""
+        return self.linters[name]
+
+    def platform(self):
+        """[EN] The pin key of this machine. [CN] 当前平台的固定版本键。"""
+        return platform_key()
+
+    def cache(self):
+        """[EN] The download cache folder. [CN] 下载缓存目录。"""
+        return cache_dir()
+
+    def report(self, path):
+        """[EN] A tool's report file; a missing report is never "no findings". [CN] 读取报告；缺少报告绝不当作"没有结果"。"""
+        if not Path(path).is_file():
+            raise ToolError(f"no report was written: {Path(path).name}")
+        return Path(path).read_text(encoding="utf-8-sig", errors="replace")
+
+    def json(self, text):
+        """[EN] Parses a JSON report. [CN] 解析 JSON 报告。"""
+        try:
+            return json.loads(text)
+        except ValueError as error:
+            raise ToolError(f"unreadable report: {error}: {text[:300]!r}") from error
+
+    def relative(self, path):
+        """[EN] A tool's path, repository-relative. [CN] 把工具给出的路径转成仓库相对路径。"""
+        real = os.path.realpath(path if os.path.isabs(path) else os.path.join(self.work, path))
+        return os.path.relpath(real, os.path.realpath(self.work)).replace(os.sep, "/")
+
+    def fetch(self, name, version, pins):
+        """[EN] A pinned download, checked against its SHA-256 on every run, unpacked into the cache.
+        `pins`: platform -> (url, sha256); the key `any` is for platform-independent files. Returns the folder.
+        [CN] 固定版本的下载，每次运行校验 SHA-256，解压到缓存目录；返回该目录。
+        """
+        pin = pins.get(platform_key()) or pins.get("any")
+        if not pin:
+            raise Unavailable(f"no pinned {name} for {platform_key()}")
+        url, expected = pin
+        folder = cache_dir() / f"{name}-{version}-{platform_key()}"
+        archive = folder / url.rsplit("/", 1)[-1]
+        folder.mkdir(parents=True, exist_ok=True)
+        if not archive.is_file() or sha256(archive) != expected:
+            partial = folder / "download.part"
+            # [EN] HTTPS only, redirects included (Sonar shell:S6506). [CN] 只允许 HTTPS，重定向同样。
+            self.run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "4",
+                      "--connect-timeout", "20", "-o", str(partial), url], ok=(0,))
+            got = sha256(partial)
+            if got != expected:
+                partial.unlink()
+                raise ToolError(f"{url} has SHA-256 {got}, expected {expected}")
+            partial.replace(archive)
+            shutil.rmtree(folder / "out", ignore_errors=True)
+        out = folder / "out"
+        if not (out / ".complete").is_file():
+            shutil.rmtree(out, ignore_errors=True)
+            out.mkdir()
+            if zipfile.is_zipfile(archive) and not archive.name.endswith(".jar"):
+                self.run(["unzip", "-q", str(archive), "-d", str(out)], ok=(0,))
+            elif ".tar." in archive.name:
+                self.run(["tar", "-xf", str(archive), "-C", str(out)], ok=(0,))
+            else:
+                shutil.copy(archive, out / archive.name)
+            (out / ".complete").write_text("", encoding="utf-8")
+        return out
+
+    def binary(self, path):
+        """[EN] Makes an unpacked file executable (zip files lose the bit). [CN] 给解压出的文件加可执行权限。"""
+        if not Path(path).is_file():
+            raise ToolError(f"missing after unpacking: {Path(path).name}")
+        os.chmod(path, 0o755)
+        return str(path)
+
+
+def load_linters():
+    """[EN] The adapters in `lint/linters/`, by name. They `from cyl_lint import ...` what this script shares.
+    [CN] `lint/linters/` 中的适配器；它们用 `from cyl_lint import ...` 取得本脚本共享的类型。
+    """
+    shared = types.ModuleType("cyl_lint")
+    shared.Finding, shared.ToolError = Finding, ToolError
+    shared.Unavailable, shared.SampleError = Unavailable, SampleError
+    sys.modules[shared.__name__] = shared
+    linters = {}
+    for path in sorted((LINT / "linters").glob("[a-z]*.py")):
+        spec = importlib.util.spec_from_file_location(f"cyl_lint_{path.stem}", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        linters[module.NAME] = module
+    return linters
+
+
+def exclusion_patterns():
+    """[EN] `sonar.exclusions`: one list of excluded paths for SonarCloud and lint. [CN] SonarCloud 与 lint 共用一份排除列表。"""
+    patterns = []
+    for line in (REPO / ".sonarcloud.properties").read_text(encoding="utf-8").splitlines():
+        if line.startswith("sonar.exclusions="):
+            for glob in filter(None, line.split("=", 1)[1].strip().split(",")):
+                regex, i = "", 0
+                while i < len(glob):
+                    if glob.startswith("**/", i):
+                        regex, i = regex + "(?:.*/)?", i + 3
+                    elif glob.startswith("**", i):
+                        regex, i = regex + ".*", i + 2
+                    else:
+                        regex += {"*": "[^/]*", "?": "[^/]"}.get(glob[i], re.escape(glob[i]))
+                        i += 1
+                patterns.append(re.compile(regex + r"\Z"))
+    return patterns
+
+
+def source_files(root):
+    """[EN] The files git knows (tracked or new, not ignored), or every file of another `--root`.
+    [CN] git 已知的文件（已跟踪或新增且未忽略）；`--root` 指向别处时为该目录下全部文件。
+    """
+    if root == REPO:
+        done = subprocess.run(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"],
+                              capture_output=True, check=False)
+        if done.returncode != 0 or not done.stdout:
+            raise ToolError("git lists no file")
+        names = done.stdout.decode("utf-8", "surrogateescape").split("\0")
+    else:
+        names = [str(p.relative_to(root)) for p in root.rglob("*")]
+    return sorted(n for n in names if n and not n.rsplit("/", 1)[-1].startswith("._") and (root / n).is_file())
+
+
+def copy_files(source, work, names):
+    """[EN] Copies the files into the work folder. [CN] 把文件复制到工作目录。"""
+    for name in names:
+        target = work / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / name, target)
+
+
+def findings_of(linters, name, root):
+    """[EN] Runs one linter on a clean copy of its files. Returns (finding, key) pairs. [CN] 在干净副本上运行一个 linter。"""
+    linter = linters[name]
+    every = source_files(root)
+    excluded = exclusion_patterns()
+    files = [n for n in every if linter.match(n) and not any(p.match(n) for p in excluded)]
+    if not files:
+        return []
+    with tempfile.TemporaryDirectory(prefix="cyl-lint-") as temp:
+        temp = Path(os.path.realpath(temp))
+        work = temp / "work"
+        work.mkdir()
+        copy_files(root, work, files)
+        extra = getattr(linter, "extra", None)
+        if extra:
+            copy_files(root, work, [n for n in extra(every) if n not in files])
+        findings = linter.run(Context(linters, work, temp, files))
+        lines = {}
+        keyed = []
+        for finding in findings:
+            if finding.path not in lines:
+                path = work / finding.path
+                lines[finding.path] = (path.read_text(encoding="utf-8", errors="replace").split("\n")
+                                       if path.is_file() else [])
+            content = lines[finding.path]
+            text = content[finding.line - 1] if 0 < finding.line <= len(content) else ""
+            text = " ".join(text.split())
+            if len(text) > LINE_LIMIT:
+                text = f"{text[:120]} #{hashlib.sha256(text.encode()).hexdigest()[:12]}"
+            keyed.append((finding, f"{finding.rule}\t{finding.path}\t{text}"))
+    return keyed
+
+
+def baseline_path(name):
+    """[EN] The baseline file of a linter (`CYL_LINT_BASELINE_DIR` for tests). [CN] linter 的基线文件。"""
+    return Path(os.environ.get("CYL_LINT_BASELINE_DIR") or LINT / "baseline") / f"{name}.txt"
+
+
+def read_baseline(name):
+    """[EN] The accepted findings, counted. [CN] 已接受的结果（带计数）。"""
+    path = baseline_path(name)
+    if not path.is_file():
+        return collections.Counter()
+    return collections.Counter(line for line in path.read_text(encoding="utf-8").split("\n")
+                               if line and not line.startswith("#"))
+
+
+def write_baseline(name, keys):
+    """[EN] One sorted line per finding, so a review sees what was accepted. [CN] 每条结果一行并排序，评审时可见。"""
+    path = baseline_path(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    header = (f"# [EN] Accepted findings of `scripts/lint.sh --only {name}` (docs/Lint.md): rule, file, source line.\n"
+              f"#      Written by `scripts/lint.sh --update-baseline {name}`; every added line is a finding accepted in review.\n"
+              f"# [CN] `scripts/lint.sh --only {name}` 已接受的结果：规则、文件、源码行。新增的每一行都是评审中接受的结果。\n")
+    path.write_text(header + "".join(f"{key}\n" for key in sorted(keys)), encoding="utf-8")
+
+
+def annotate(value):
+    """[EN] Escapes a workflow command value. [CN] 转义 GitHub 工作流命令的值。"""
+    return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def gate(linters, name, root):
+    """[EN] Prints the new findings of one linter; returns how many. [CN] 打印新结果并返回数量。"""
+    keyed = findings_of(linters, name, root)
+    baseline = read_baseline(name)
+    seen = collections.Counter()
+    new = []
+    for finding, key in sorted(keyed, key=lambda item: (item[0].path, item[0].line, item[0].rule)):
+        seen[key] += 1
+        if seen[key] > baseline[key]:
+            new.append(finding)
+    for finding in new:
+        print(f"{finding.path}:{finding.line}: {finding.rule}: {finding.message}")
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::error file={finding.path},line={max(finding.line, 1)},title=lint {name}::"
+                  f"{annotate(finding.rule + ': ' + finding.message)}")
+    gone = sum((baseline - seen).values())
+    note = f", {gone} in the baseline no longer found (--update-baseline {name} drops them)" if gone and root == REPO else ""
+    print(f"{name}: {len(new)} new, {len(keyed) - len(new)} in the baseline{note}")
+    return len(new)
+
+
+def changed_languages(linters, base, head):
+    """[EN] The linters a pull request needs, as a matrix list; every one when the change is unknown.
+    [CN] 拉取请求需要运行的 linter 列表；改动未知时返回全部。
+    """
+    runnable = [n for n, m in linters.items() if not getattr(m, "MANUAL", None)]
+    done = subprocess.run(["git", "-C", str(REPO), "diff", "--no-renames", "--name-only", f"{base}...{head}"],
+                          capture_output=True, text=True, check=False) if base and head else None
+    if done is None or done.returncode != 0:
+        return runnable
+    names = done.stdout.splitlines()
+    if any(n.startswith(SHARED) for n in names):
+        return runnable
+    return [n for n in runnable if any(linters[n].match(f) or getattr(linters[n], "triggers", lambda _: False)(f) for f in names)]
+
+
+def self_test(linters, names):
+    """[EN] For each linter: the clean sample passes, the invented violation fails, the baseline accepts it, and one more
+    violation fails again. Runs this script as CI does and checks the exit codes.
+    [CN] 每个 linter：干净样例通过、虚构违规失败、写入基线后通过、再多一条违规重新失败；按 CI 的方式运行并检查退出码。
+    """
+    failed = 0
+    for name in names:
+        linter = linters[name]
+        if getattr(linter, "MANUAL", None):
+            print(f"SKIP {name}: {linter.MANUAL}")
+            continue
+        with tempfile.TemporaryDirectory(prefix="cyl-lint-test-") as temp:
+            temp = Path(temp)
+            steps = []
+            for label, files in (("good", linter.GOOD), ("bad", linter.BAD), ("worse", linter.BAD)):
+                root = temp / label
+                for path, content in files.items():
+                    (root / path).parent.mkdir(parents=True, exist_ok=True)
+                    (root / path).write_text(content, encoding="utf-8")
+                if label == "worse":
+                    for path, content in linter.MORE.items():
+                        (root / path).write_text(content, encoding="utf-8")
+                steps.append(root)
+            env = dict(os.environ, CYL_LINT_BASELINE_DIR=str(temp / "baseline"))
+
+            def code(*arguments, env=env):
+                done = subprocess.run([sys.executable, "-I", __file__, *arguments], env=env,
+                                      capture_output=True, text=True, check=False)
+                return done.returncode, done.stdout + done.stderr
+
+            checks = [("clean sample passes", 0, code("--only", name, "--root", str(steps[0]))),
+                      ("invented violation fails", 1, code("--only", name, "--root", str(steps[1]))),
+                      ("baseline is written", 0, code("--update-baseline", name, "--root", str(steps[1]))),
+                      ("baseline finding passes", 0, code("--only", name, "--root", str(steps[1]))),
+                      ("one more violation fails", 1, code("--only", name, "--root", str(steps[2])))]
+            for what, expected, (got, output) in checks:
+                if got != expected:
+                    failed += 1
+                    print(f"FAIL {name}: {what}: exit {got}, expected {expected}\n{output}")
+                    break
+            else:
+                print(f"OK {name}: {', '.join(what for what, _, _ in checks)}")
+    return 1 if failed else 0
+
+
+def main():
+    """[EN] Command line. [CN] 命令行。"""
+    linters = load_linters()
+    parser = argparse.ArgumentParser(prog="scripts/lint.sh", description="Lint gate (docs/Lint.md)")
+    parser.add_argument("--list", action="store_true", help="the linters and whether they can run here")
+    parser.add_argument("--only", choices=sorted(linters), action="append", help="run one linter")
+    parser.add_argument("--update-baseline", choices=sorted(linters), metavar="LANGUAGE",
+                        help="accept the current findings of one linter")
+    parser.add_argument("--self-test", action="store_true", help="prove the gate with invented samples")
+    parser.add_argument("--changed", nargs=2, metavar=("BASE", "HEAD"), help="CI: the linters a change needs")
+    parser.add_argument("--root", type=Path, default=REPO, help="lint another folder (tests)")
+    args = parser.parse_args()
+    root = args.root.resolve()
+
+    if args.list:
+        for name, linter in linters.items():
+            state = getattr(linter, "MANUAL", None)
+            print(f"{name:10} {linter.TOOL:40} {'not run: ' + state if state else 'runs'}")
+        return 0
+    if args.changed:
+        print(f"languages={json.dumps(changed_languages(linters, *args.changed))}")
+        return 0
+    if args.self_test:
+        return self_test(linters, args.only or list(linters))
+
+    names = [args.update_baseline] if args.update_baseline else (args.only or list(linters))
+    new = broken = 0
+    for name in names:
+        linter = linters[name]
+        manual = getattr(linter, "MANUAL", None)
+        try:
+            if manual:
+                raise Unavailable(manual)
+            if args.update_baseline:
+                keys = [key for _, key in findings_of(linters, name, root)]
+                write_baseline(name, keys)
+                print(f"{name}: baseline written with {len(keys)} findings")
+            else:
+                new += gate(linters, name, root)
+        except Unavailable as error:
+            # [EN] Running all: a missing runtime is skipped and said so. Asked for by name: exit 2.
+            # [CN] 运行全部时缺少环境则跳过并说明；点名运行时退出码 2。
+            print(f"{'ERROR' if args.only or args.update_baseline else 'SKIP'} {name}: {error}", file=sys.stderr)
+            broken += bool(args.only or args.update_baseline)
+        except (ToolError, OSError, KeyError, TypeError, ValueError) as error:
+            # [EN] Also an unwritable cache or a report of another shape: never "new findings".
+            # [CN] 缓存不可写或报告格式不符同样算工具错误，不能当作"有新结果"。
+            print(f"ERROR {name}: {type(error).__name__}: {error}", file=sys.stderr)
+            broken += 1
+        except SampleError as error:
+            print(f"FAIL {name}: {error}", file=sys.stderr)
+            new += 1
+    return 2 if broken else (1 if new else 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

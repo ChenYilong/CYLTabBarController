@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "name": "cyl-lint-eslint",
+  "description": "Pinned ESLint toolchain of scripts/lint.sh (docs/Lint.md)",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}
