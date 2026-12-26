@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
+
+- **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and taps selected the wrong tab (an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`). Now each such host gets a unique context, and its plus button is removed when it is freed.
+- **[CN]** 没有 `CYLTabBarControllerContext` 的 `CYLTabBarHostView` 以自己的地址作为 context，且从不把 PlusButton 从全局登记中移除。视图释放后，同一地址的新宿主会取到这个 PlusButton：它的 TabBar 多出一个占位 Tab，点击选中错误的 Tab（`testATapAsUIKitRunsItReportsTheTappedTab` 间歇失败的原因）。现在这类宿主各自得到唯一的 context，释放时移除其 PlusButton。
+
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
 - **[EN]** With only lottie-ios 2.x installed, `CYL_LOTTIE_AVAILABLE` was 1 in every release from 1.100.0 to 1.101.2 (it looked for `<Lottie/Lottie.h>`), but the Lottie animator only builds a view with lottie-ios 4.x, so nothing animated and nothing warned. Now `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE` (lottie-ios 4.x, or the `LottieSwift` subspec): 2.x counts as absent. **Visible change for an app that still has lottie-ios 2.x:** the Lottie keys (`CYL_LOTTIE_REQUIRED`) now give a compile warning, the engine table (`CYLAnimationKeys.m`) reports Lottie as unavailable, and the tab shows its static image, as it already did at run time. Nothing changes for lottie-ios 4.x, CocoaPods or SwiftPM. Migration: `pod 'CYLTabBarController/LottieSwift'` (lottie-ios >= 4.5.1). Test: `scripts/test-lottie-availability.sh`.
