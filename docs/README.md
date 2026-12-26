@@ -414,7 +414,8 @@ docs/
 │   └── 20261226/
 │       ├── Icon-Tint-Android-MiniProgram.md
 │       ├── Icon-Tint-Follow-Up.md
-│       └── Icon-Tint-MiniProgram-Fix.md
+│       ├── Icon-Tint-MiniProgram-Fix.md
+│       └── Icon-Tint-iOS-Table.md
 └── wip-patches/
     └── 20261204/
         ├── cyl-mp.patch
