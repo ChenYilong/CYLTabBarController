@@ -343,14 +343,14 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 ### Exceptions
 
 This is the whole list of known departures. A new exception needs the owner. The owner accepted E3, E6 to E8, E10, E22
-and E23 on 25 Dec 2026; E9 is partly done.
+and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E9 is partly done.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
 | E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted by the owner, 25 Dec 2026 |
-| E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter; a wider title widens its button also when every title fits (measured 27 Dec 2026) | simulator measurement, then the owner |
+| E4 | iOS Liquid Glass with titles of different widths, long ones included | UIKit's glass bar widens a tab button with a wider title even when all titles fit, and the library keeps the PlusButton on its slot. Measured with four tabs: 191.23 pt against the bar center 195.00 (3.77 pt) on the simulator, 190.47 pt in a host view 390 pt wide without a host app ([runs](#runs-of-2026-12-27-fixes-on-ios)) | accepted by the owner, 27 Dec 2026, Q3 |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included. Known from the code: with no room above the bar (a bar at the top) no card opens and the library "More" refuses the tap, so folded tabs cannot be reached | not measured |
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the pictures | accepted by the owner, 25 Dec 2026, Q9 |
@@ -366,8 +366,8 @@ and E23 on 25 Dec 2026; E9 is partly done.
 With true, the center of the PlusButton equals the center of the tab bar.
 
 - **Committed**, within 1 px, with a geometry test on every platform: iOS classic, iOS FlatDesign, Android, HarmonyOS,
-  Mini Program and the host views. A host view that shows the iOS Liquid Glass bar has that bar's target.
-- **Target**: iOS Liquid Glass with long titles (E4).
+  Mini Program and the host views. A host view that shows the iOS Liquid Glass bar has that bar's exception.
+- **Accepted exception**: iOS Liquid Glass with titles of different widths, E4 (accepted by the owner, 27 Dec 2026).
 - Slots on both sides get mirrored widths wherever slots are sized by title width or weight: mirror the inputs (needed
   width, floor or weight of slot `i` and slot `n - 1 - i`, using the larger) before the existing solver.
 - iOS classic: the PlusButton's x is first set to the bar center (`CYLTabBar+CYLImplementation.swift:1183`) and then to
@@ -380,7 +380,8 @@ With true, the center of the PlusButton equals the center of the tab bar.
 - iOS Liquid Glass: UIKit sizes the items on its platter, a long title widens its button, and the PlusButton follows its
   slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). Titles of one width give equal slots and a centred
   button; a title wider than the others widens its button even when every title fits, and the PlusButton follows its slot
-  off the center (measured 27 Dec 2026, [runs](#runs-of-2026-12-27-fixes-on-ios)). Both cases are open under E4.
+  off the center (measured 27 Dec 2026, [runs](#runs-of-2026-12-27-fixes-on-ios)). The PlusButton stays on its slot: E4, accepted by the owner,
+  27 Dec 2026.
 - Android: mirror `cyl_itemWidthWeights` (`CYLTabBar.kt:1372-1382`) and one-sided item insets inside the bar. The safe
   area padding that narrows the whole bar (`CYLTabBarController.kt:113`) moves the bar itself: the measure is against the
   bar, not the screen.
@@ -407,7 +408,7 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 
 | Layout | What the PlusButton does today | `C` and result with true |
 |:---|:---|:---|
-| iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covers the PlusButton on iPad iOS 26.1 | Liquid Glass on an iPadOS 27.2 simulator, 26 Dec 2026: `C` = 4, 2 and 2 items, the PlusButton centred, and the glass covers it ([run](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)). FlatDesign: not measured |
+| iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covered the PlusButton on iPad iOS 26.1 (fixed on 27 Dec 2026) | Liquid Glass on an iPadOS 27.2 simulator, 26 Dec 2026: `C` = 4, 2 and 2 items, the PlusButton centred, and the glass covered it ([run](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)); since 27 Dec 2026 it is drawn above the glass ([runs](#runs-of-2026-12-27-fixes-on-ios)). FlatDesign: not measured |
 | iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified | not measured |
 | iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | not measured |
 | Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measured |
@@ -417,8 +418,9 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 
 1. E5: these layouts may be unable to show a centered PlusButton. A run on each decides.
 2. E3, Android scroll mode: accepted by the owner, 25 Dec 2026.
-3. E4: can the 1 px criterion be met on iOS Liquid Glass? Today long titles move the PlusButton off the center with its
-   slot.
+3. E4: can the 1 px criterion be met on iOS Liquid Glass? Long titles move the PlusButton off the center with its slot.
+   Answer: no; the PlusButton stays on its slot and the measured offset is the exception E4; accepted by the owner,
+   27 Dec 2026.
 4. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there? Default: no
    change on glass.
 5. Not a separate merge blocker (the rubric cap already needs verified rows). iOS uses design (A) ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the
@@ -557,7 +559,7 @@ Read from the code, not run. Paths are under `CYLTabBarController/Swift/`.
 - Classic bar: equal left and right item insets (the larger one), and a folded bar shares its width between the buttons
   on it, not between all tabs. FlatDesign: equal insets.
 - Glass limit found: the library sets no item width or inset on Liquid Glass. UIKit sizes the buttons on the platter, so
-  the code only places the slot; a long title can still move the center (E4).
+  the code only places the slot; a wider title can still move the center (E4, accepted by the owner, 27 Dec 2026).
 - UIKit's "More" needs more than five view controllers, so three tabs need a library "More": design (A) below.
 - Condition on that mechanism, in classic without a PlusButton page: the placeholder and the library "More" are created
   only when the layout function folds. A bar that does not fold adds neither and takes only its PlusButton index from the
@@ -985,6 +987,9 @@ contradicts `testLongTitlesNextToThePlusButtonKeepItOnItsSlot` unless it is boun
 [CN] 待所有者决定（E4）：（A）保留 slot 规则并接受偏移；（B）slot 只略偏时按钮居中于 platter。（B）会使按钮与系统放大镜所用的
 slot 相差几个 pt，若不设上限会与上述测试矛盾，并改变「长标题」规则。
 
+[EN] Answer: the owner chose (A) on 27 Dec 2026 (E4, question 3).
+[CN] 所有者于 2026-12-27 选择（A）（E4，问题 3）。
+
 #### iPad Liquid Glass PlusButton cover check / iPad 液态玻璃按钮遮挡检查
 
 [EN] The same app and commands as on 26 Dec, rebuilt: build 02:42:59 (load 498.83, 537.00, 656.80; 4 other `xcodebuild`),
@@ -1087,7 +1092,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | What | Where | Under the default |
 |:---|:---|:---|
 | Off-center index, must pass false or change | `CYLTabBarControllerTests.m:980-992` (four tabs, index 1); `cyl_configuration.test.js:65-83` (three tabs, asserts index 1 and a custom 3) | changes |
-| Liquid Glass long titles | `CYLTabBarControllerTests.m` `testLongTitlesNextToThePlusButtonKeepItOnItsSlot` and `testOnlyTitlesOverflowingThePlatterAreCut`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
+| Liquid Glass long titles | `CYLTabBarControllerTests.m` `testLongTitlesNextToThePlusButtonKeepItOnItsSlot` and `testOnlyTitlesOverflowingThePlatterAreCut`: they assert that the PlusButton is on its slot | stay: E4, accepted by the owner, 27 Dec 2026 |
 | Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests` `testPlusButtonLayoutKeys`, `testPlusButtonPageAndAppearanceKeys` (two tabs, index 1 is `N / 2`) | pass |
 | UIKit's "More" | `CYLTabBarControllerTests` `testPlusButtonPageCountsTowardsTheMoreTab` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | changes: the test now sets `CYLPlusButtonKeepsItemsSymmetric` false |
 | Index 1 with `N` | the other entries of `previousReleaseOracle` | iOS: the 7 `previousReleaseOracle` tests passed with the default temporarily changed to false (code of `d4589e204`, iOS 26.5 simulator, 23 Dec 2026). That change was not committed, and no command or log was found in the repository or the pull request record; the case file lists 8 iOS entries, and which one was left out is not recorded. The slot rule under false is also compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4). The two long-title layout tests also run permanently with the key set to false (`testLongTitlesNextToThePlusButtonKeepItOnItsSlotWithSymmetryOff`, `testOnlyTitlesOverflowingThePlatterAreCutWithSymmetryOff`; passed on an iOS 26.4 simulator, 25 Dec 2026); the other platforms' entries are theirs to run |
@@ -1101,7 +1106,7 @@ This list is the only one; [Tab-Card](Tab-Card.md#open-questions-for-the-owner) 
 
 - [More sheet](More-Sheet.md#exceptions): its exceptions that are neither decided by the owner nor measured: today E19, and
   E21, which is documented only.
-- Every exception above that is neither decided by the owner nor measured and recorded: today E2, E4, E5 and E9.
+- Every exception above that is neither decided by the owner nor measured and recorded: today E2, E5 and E9.
 
 ### Score
 
