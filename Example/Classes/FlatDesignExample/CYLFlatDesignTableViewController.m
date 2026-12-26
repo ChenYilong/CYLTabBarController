@@ -191,6 +191,7 @@ typedef NS_ENUM(NSInteger, CYLTabBarDemoRow) {
     CYLTabBarDemoRowPushSystemStyle,
     CYLTabBarDemoRowPushFlatDesign,
     CYLTabBarDemoRowPopPushDemo,
+    CYLTabBarDemoRowScrollTabs,
     CYLTabBarDemoRowCount,
 };
 
@@ -278,6 +279,11 @@ static char CYLTabBarDemoItemTitleKey;
             symbolName = @"square.stack.3d.up";
             pushes = YES;
             break;
+        case CYLTabBarDemoRowScrollTabs:
+            title = CYLDemoLocalizedString(@"可横向滚动的 Tab 与滑动切换");
+            symbolName = @"arrow.left.and.right";
+            pushes = YES;
+            break;
         default:
             title = CYLDemoLocalizedString(@"cyl_pop / cyl_push 系列方法演示");
             symbolName = @"arrow.uturn.left";
@@ -360,6 +366,9 @@ static char CYLTabBarDemoItemTitleKey;
             [self.navigationController pushViewController:flatDesignTabBarController animated:YES];
             break;
         }
+        case CYLTabBarDemoRowScrollTabs:
+            [self.navigationController pushViewController:[CYLDemoScrollTabsController makeTabBarController] animated:YES];
+            break;
         default: {
             // [EN] Every `cyl_pop…` / `cyl_push…` method, from a page pushed onto this tab's navigation stack.
             // [CN] 从 push 到当前 Tab 导航栈中的页面调用每一个 `cyl_pop…` / `cyl_push…` 方法。
@@ -551,7 +560,8 @@ static const void *const CYLScrollHideSimulationListExpandedKey = &CYLScrollHide
                            @"rows" : @[ [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowCompareSystemTabBar],
                                         [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowPushSystemStyle],
                                         [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowPushFlatDesign],
-                                        [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowPopPushDemo] ] }];
+                                        [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowPopPushDemo],
+                                        [CYLDemoRow tabBarDemoRow:CYLTabBarDemoRowScrollTabs] ] }];
     return sections;
 }
 

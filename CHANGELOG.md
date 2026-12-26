@@ -4,8 +4,8 @@
 
 ### Added: iOS FlatDesign tabs that scroll sideways / 新增：iOS 扁平样式可横向滚动的 Tab
 
-- **[EN]** `CYLTabBarController.cyl_scrollMode` (`fixed`, the default, or `scrollable`) and `cyl_itemSpaceInScrollMode` (default 24), configuration keys `CYLTabBarControllerScrollMode` and `CYLTabBarControllerItemSpaceInScrollMode`. Tabs keep their own width and the row scrolls when it does not fit; the plus button moves with them, and no "More" tab is made. Only the FlatDesign bar scrolls; in the styles that use UIKit's `UITabBar` the mode does nothing and is logged. Rules: [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md).
-- **[CN]** 新增 `CYLTabBarController.cyl_scrollMode`（默认 `fixed`，或 `scrollable`）与 `cyl_itemSpaceInScrollMode`（默认 24），配置键 `CYLTabBarControllerScrollMode`、`CYLTabBarControllerItemSpaceInScrollMode`。Tab 保持自身宽度，放不下时整行滚动；PlusButton 随之移动，不再生成「更多」Tab。只有扁平样式的栏可滚动；使用 UIKit `UITabBar` 的样式中该模式不起作用并记录日志。规则见 [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md)。
+- **[EN]** `CYLTabBarController.cyl_scrollMode` (`fixed`, the default, or `scrollable`) and `cyl_itemSpaceInScrollMode` (default 24), configuration keys `CYLTabBarControllerScrollMode` and `CYLTabBarControllerItemSpaceInScrollMode`. Tabs keep their own width and the row scrolls when it does not fit; the plus button moves with them, and no "More" tab is made. Only the FlatDesign bar scrolls; in the styles that use UIKit's `UITabBar` the mode does nothing and is logged. Rules: [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md). The demo row "Scrolling tabs and page swipes" in `Example/` shows it.
+- **[CN]** 新增 `CYLTabBarController.cyl_scrollMode`（默认 `fixed`，或 `scrollable`）与 `cyl_itemSpaceInScrollMode`（默认 24），配置键 `CYLTabBarControllerScrollMode`、`CYLTabBarControllerItemSpaceInScrollMode`。Tab 保持自身宽度，放不下时整行滚动；PlusButton 随之移动，不再生成「更多」Tab。只有扁平样式的栏可滚动；使用 UIKit `UITabBar` 的样式中该模式不起作用并记录日志。规则见 [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md)。`Example/` 中的示例行“可横向滚动的 Tab 与滑动切换”演示它。
 
 ### Fixed: iOS FlatDesign tabs set again kept the old items / 修复：iOS 扁平样式重新设置 Tab 后仍使用旧的 item
 
