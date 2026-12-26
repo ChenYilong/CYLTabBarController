@@ -79,6 +79,66 @@ class CYLTabBarHostViewTest {
     private fun cacheLoggedIn(activity: FragmentActivity, value: Boolean) =
         activity.getSharedPreferences("CYLTabBarController", android.content.Context.MODE_PRIVATE).edit().putBoolean("CYLTabBarControllerLoggedIn", value).commit()
 
+    /** [EN] A logged out host on A; B needs login, is requested, and the app logs in and selects it, as the examples do. [CN] 未登录、位于 A 的宿主；B 需要登录，App 按示例的方式登录后选中它。 */
+    private fun hostAfterLoggingInToB(activity: FragmentActivity): Pair<CYLTabBarHostView, CYLTabBarController> {
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        var requested = -1
+        host.didRequestLogin = { index, _, _ -> requested = index }
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = loginConfiguration()
+        val controller = waitForController(host)
+        tap(controller, 1)
+        assertEquals(1, requested)
+        assertEquals(0, controller.selectedIndex)
+        host.loggedIn = true
+        host.selectedIndex = 1
+        assertEquals(1, controller.selectedIndex)
+        return host to controller
+    }
+
+    private fun tap(controller: CYLTabBarController, index: Int) = controller.cyl_tabButtonTapped(controller.tabBar.tabBarButtonArray[index])
+
+    @Test
+    fun aLateEchoOfAnEarlierTapDoesNotMoveTheSelectionBack() = withActivity { activity ->
+        val (host, controller) = hostAfterLoggingInToB(activity)
+        // [EN] A then B before the app answered; React Native and Flutter then set both, late and in order. [CN] App 应答前先点 A 再点 B；React Native 与 Flutter 之后按顺序迟到地设置两者。
+        tap(controller, 0)
+        tap(controller, 1)
+        host.selectedIndex = 0
+        assertEquals(1, controller.selectedIndex)
+        host.selectedIndex = 1
+        assertEquals(1, controller.selectedIndex)
+    }
+
+    @Test
+    fun anAppThatSkipsTheMiddleAnswerKeepsTheLatestTapAfterARebuild() = withActivity { activity ->
+        val (host, controller) = hostAfterLoggingInToB(activity)
+        tap(controller, 0)
+        tap(controller, 1)
+        tap(controller, 0)
+        // [EN] Only the last state arrives: it matches the first tap too. [CN] 只到达最后的状态：它也与第一次点击相同。
+        host.selectedIndex = 0
+        assertEquals(0, controller.selectedIndex)
+        assertEquals(0, host.selectedIndex)
+    }
+
+    @Test
+    fun theAppsOwnSelectionStillWins() = withActivity { activity ->
+        val (host, controller) = hostAfterLoggingInToB(activity)
+        // [EN] A tap the app answers with another tab. [CN] App 用另一个 Tab 应答点击。
+        tap(controller, 0)
+        host.selectedIndex = 1
+        assertEquals(1, controller.selectedIndex)
+        // [EN] An app that never answered its taps selects an old one later. [CN] 从不应答点击的 App 稍后选中旧的 Tab。
+        tap(controller, 0)
+        tap(controller, 1)
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(3))
+        host.selectedIndex = 0
+        assertEquals(0, controller.selectedIndex)
+    }
+
     @Test
     fun withoutTheAppsLoginStateTheCachedOneIsUsedAndReported() = withActivity { activity ->
         cacheLoggedIn(activity, true)
