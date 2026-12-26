@@ -1,0 +1,36 @@
+# [EN] ShellCheck, pinned, on every shell script (the iOS workflow's `shellcheck scripts/*.sh` stays as it is).
+# [CN] 用固定版本的 ShellCheck 检查全部 shell 脚本（iOS 工作流里的 `shellcheck scripts/*.sh` 保持原样）。
+"""ShellCheck adapter of scripts/lint.py."""
+
+from cyl_lint import Finding
+
+NAME = "sh"
+VERSION = "0.12.0"
+TOOL = f"ShellCheck {VERSION}"
+_RELEASE = f"https://github.com/koalaman/shellcheck/releases/download/v{VERSION}/shellcheck-v{VERSION}"
+PINS = {"darwin-arm64": (f"{_RELEASE}.darwin.aarch64.tar.gz",
+                         "c014f7e5f766d68c9ce6f2cd322f8c2b7e531dc7ad7f008b30ec76b6d606a307"),
+        "linux-x86_64": (f"{_RELEASE}.linux.x86_64.tar.gz",
+                         "11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e")}
+
+
+def match(path):
+    """[EN] The files of this linter. [CN] 本 linter 的文件。"""
+    return path.endswith(".sh") or path.startswith(".githooks/")
+
+
+def binary(ctx):
+    """[EN] The pinned ShellCheck (also used by actionlint). [CN] 固定版本的 ShellCheck（actionlint 也使用）。"""
+    return ctx.binary(ctx.fetch("shellcheck", VERSION, PINS) / f"shellcheck-v{VERSION}" / "shellcheck")
+
+
+def run(ctx):
+    """[EN] One ShellCheck run over every script. [CN] 对全部脚本运行一次。"""
+    done = ctx.run([binary(ctx), "-f", "json1", *ctx.files])
+    return [Finding(f"SC{item['code']}", item["file"], item["line"], item["message"])
+            for item in ctx.json(done.stdout)["comments"]]
+
+
+GOOD = {"tool.sh": "#!/usr/bin/env bash\necho \"$1\"\n"}
+BAD = {"tool.sh": "#!/usr/bin/env bash\necho $1\n"}
+MORE = {"tool.sh": "#!/usr/bin/env bash\necho $1\necho $2\n"}
