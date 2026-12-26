@@ -1,6 +1,7 @@
 import {
   CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLTabBarStyleType, CYLTabCardItem, CYLTabCardItemKind,
-  cyl_resetTabOrder, CYLLocalizedString, cyl_localizationKey, CYLBadge
+  cyl_resetTabOrder, CYLLocalizedString, cyl_localizationKey, CYLBadge, CYLTabBarMinimizeBehavior, cyl_reportScroll,
+  cyl_reportScrollStarted, cyl_reportScrollStopped
 } from 'cyl-tab-bar-controller';
 import { LengthMetrics } from '@kit.ArkUI';
 
@@ -12,16 +13,18 @@ const SYMMETRY_SELECTED: Resource[] = [$r('app.media.home_highlight'), $r('app.m
   $r('app.media.fishpond_highlight'), $r('app.media.account_highlight')];
 const SYMMETRY_INDEXES: string[] = [cyl_localizationKey('None'), cyl_localizationKey('First'), cyl_localizationKey('Middle'),
   cyl_localizationKey('Last')];
+// [EN] System comes last, so the first three styles keep their steps (the ohosTest clicks them); on HarmonyOS System draws as Classic.
+// [CN] System 放在最后，前三种样式的步数不变（ohosTest 按步数点击）；在鸿蒙上 System 与 Classic 外观相同。
 const SYMMETRY_STYLES: string[] = [cyl_localizationKey('Classic'), cyl_localizationKey('Flat Design'),
-  cyl_localizationKey('Liquid Glass')];
+  cyl_localizationKey('Liquid Glass'), cyl_localizationKey('System')];
 
 /**
  * [EN] The symmetric PlusButton, the long-press card and the More sheet (docs/PlusButton-Symmetry.md, Tab-Card.md,
  *      More-Sheet.md), as the Android page "keepsTabBarItemsSymmetric": choose the tab count, the requested PlusButton index, the
- *      switch, the PlusButton's page and the bar style. A long press opens the card; a tap on "More" opens the sheet.
+ *      switch, the PlusButton's page, the bar style and whether the bar minimizes on scroll. A long press opens the card; a tap on "More" opens the sheet.
  *      Shown by pages/PlusSymmetry and by the ohosTest fixture page. The event line is a raw readout (callback name and identifiers) for the tests.
  * [CN] 对称 PlusButton、长按卡片与「更多」面板，对应 Android 的 "keepsTabBarItemsSymmetric" 页面：选择 Tab 个数、请求的 PlusButton
- *      下标、开关、PlusButton 页面与样式。长按打开卡片，点击「更多」打开面板。由 pages/PlusSymmetry 与 ohosTest 的夹具页面显示。事件行是供测试读取的原始记录（回调名与标识）。
+ *      下标、开关、PlusButton 页面、样式与滚动时是否缩小。长按打开卡片，点击「更多」打开面板。由 pages/PlusSymmetry 与 ohosTest 的夹具页面显示。事件行是供测试读取的原始记录（回调名与标识）。
  */
 @Component
 export struct PlusSymmetryContent {
@@ -42,6 +45,8 @@ export struct PlusSymmetryContent {
   /** [EN] sym-2 and sym-4 need a login, which drops sym-1 and completes in the same task (the tests). [CN] sym-2 与 sym-4 需要登录；登录移除 sym-1 并在同一任务中完成（测试用）。 */
   login: boolean = false;
   @State private signedIn: boolean = false;
+  /** [EN] Whether the bar minimizes when the page scrolls down (E5: the Liquid Glass capsule folds into a ball); the pages scroll only then. [CN] 页面向下滚动时 TabBar 是否缩小（E5：液态玻璃胶囊收成球）；只有此时页面才可滚动。 */
+  @State private minimizes: boolean = false;
   @State private chosenAt: string = '-';
   /** [EN] The tabs' badges; the controller adds the missing ones (the tests). [CN] 各 Tab 的角标；缺少的由控制器补齐（测试用）。 */
   badges: CYLBadge[] = [];
@@ -148,18 +153,46 @@ export struct PlusSymmetryContent {
     this.generation += 1;
   }
 
+  /** [EN] The rows of the scrolling page: digits only, so no text needs a translation. [CN] 可滚动页面的行：只有数字，因此没有需要翻译的文字。 */
+  private scrollRows(): number[] {
+    const rows: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      rows.push(i);
+    }
+    return rows;
+  }
+
   @Builder
   page(index: number, identifier: string) {
-    Column() {
-      Text(identifier).fontSize(16).fontColor($r('app.color.cyl_label')).id(`symmetry-page-${identifier}`)
-      // [EN] For the device cases: something in the page that can hold the keyboard focus. [CN] 供设备用例使用：页面内可持有键盘焦点的控件。
-      if (this.probe) {
-        Button('F').height(24).id('symmetry-focus')
+    if (this.minimizes) {
+      // [EN] Minimizing needs a scroll: the list reports it as Index.ets does (cyl_reportScroll, then the scroll start and stop). [CN] 缩小需要滚动：列表像 Index.ets 那样报告滚动（cyl_reportScroll，然后是滚动开始与停止）。
+      List() {
+        ListItem() {
+          Text(identifier).fontSize(16).fontColor($r('app.color.cyl_label')).id(`symmetry-page-${identifier}`)
+        }
+        ForEach(this.scrollRows(), (row: number) => {
+          ListItem() {
+            Text(`${row + 1}`).fontSize(13).fontColor($r('app.color.cyl_label'))
+          }
+        }, (row: number) => `${row}`)
       }
+      .width('100%')
+      .height('100%')
+      .onDidScroll((offset: number) => cyl_reportScroll(offset))
+      .onScrollStart(() => cyl_reportScrollStarted())
+      .onScrollStop(() => cyl_reportScrollStopped())
+    } else {
+      Column() {
+        Text(identifier).fontSize(16).fontColor($r('app.color.cyl_label')).id(`symmetry-page-${identifier}`)
+        // [EN] For the device cases: something in the page that can hold the keyboard focus. [CN] 供设备用例使用：页面内可持有键盘焦点的控件。
+        if (this.probe) {
+          Button('F').height(24).id('symmetry-focus')
+        }
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
     }
-    .width('100%')
-    .height('100%')
-    .justifyContent(FlexAlign.Center)
   }
 
   @Builder
@@ -203,6 +236,10 @@ export struct PlusSymmetryContent {
           this.style = (this.style + 1) % SYMMETRY_STYLES.length;
           this.rebuild();
         })
+        Button(`${CYLLocalizedString('滚动时缩小 / 隐藏 TabBar（issue #13）')}: ${CYLLocalizedString(this.minimizes ? CYLLocalizedString('on') : CYLLocalizedString('off'))}`).fontSize(13).height(32).id('symmetry-minimize').onClick(() => {
+          this.minimizes = !this.minimizes;
+          this.rebuild();
+        })
         this.control(CYLLocalizedString('还原顺序'), 'symmetry-restore', CYLLocalizedString('还原顺序'), () => cyl_resetTabOrder(this.storageKey))
         this.control(CYLLocalizedString('Start over'), 'symmetry-reset', CYLLocalizedString('Start over'), () => {
           this.tabs = 5;
@@ -210,6 +247,7 @@ export struct PlusSymmetryContent {
           this.symmetric = true;
           this.plusPage = true;
           this.style = 0;
+          this.minimizes = false;
           this.rebuild();
         })
       }
@@ -228,7 +266,7 @@ export struct PlusSymmetryContent {
         // [EN] A new controller for every setting, as the Android page. [CN] 每次设置变化都新建控制器，与 Android 页面相同。
         ForEach([this.generation], () => {
           CYLTabBarController({
-            tabBarStyleType: [CYLTabBarStyleType.Default, CYLTabBarStyleType.FlatDesign, CYLTabBarStyleType.LiquidGlass][this.style],
+            tabBarStyleType: [CYLTabBarStyleType.Default, CYLTabBarStyleType.FlatDesign, CYLTabBarStyleType.LiquidGlass, CYLTabBarStyleType.System][this.style],
             tabBarItemsAttributes: this.items(),
             plusButton: this.plus(),
             selectedIndex: $selectedIndex,
@@ -236,6 +274,7 @@ export struct PlusSymmetryContent {
             moreSheetReorderingEnabled: this.reordering,
             swipeToSwitchTabEnabled: this.swipes,
             hidesTabBarOnScroll: this.hides,
+            tabBarMinimizeBehavior: this.minimizes ? CYLTabBarMinimizeBehavior.OnScrollDown : CYLTabBarMinimizeBehavior.Never,
             badges: this.badges,
             loginRequiredTabBarItemIdentifiers: this.login ? ['sym-2', 'sym-4'] : [],
             loggedIn: !this.login || this.signedIn,

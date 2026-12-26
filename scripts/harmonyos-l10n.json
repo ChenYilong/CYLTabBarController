@@ -298,7 +298,8 @@
     "Row %@": "Row %@",
     "New item": "New item",
     "Move up": "Move up",
-    "Move down": "Move down"
+    "Move down": "Move down",
+    "System": "System"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",

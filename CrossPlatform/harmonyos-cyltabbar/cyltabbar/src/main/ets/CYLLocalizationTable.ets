@@ -221,6 +221,7 @@ export const CYL_LOCALIZATION_KEYS: Map<string, string> = new Map<string, string
   ["Style: %@", "cyl_l10n_d060f83aa5e1"],
   ["Symmetric PlusButton", "cyl_l10n_5a6feb53e44a"],
   ["Symmetric: %@", "cyl_l10n_7a3c36fd84c6"],
+  ["System", "cyl_l10n_a45da96d0bf6"],
   ["Tab bar controller released", "cyl_l10n_28cbf33cd2d5"],
   ["Tab 交互", "cyl_l10n_fee4a478923f"],
   ["Tab 图标动画循环播放：关", "cyl_l10n_5ea7bf3d8e63"],

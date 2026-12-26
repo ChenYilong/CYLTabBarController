@@ -28,13 +28,13 @@ import com.cyl.tabbar.demokit.R
  *      `indexOfPlusButtonInTabBar` (none, first, middle, last), the symmetry switched on or off, and the PlusButton's own page on or off.
  *      With the symmetry on (the default) the PlusButton is always the middle of the visible items, the requested index is not read, and
  *      the tabs that do not fit fold into "More", and the two sides of the bar keep the same number of items; off, the earlier behavior
- *      comes back. The style (classic, Flat Design, Liquid Glass) is the action bar switch of the other demos. Every control has a view
+ *      comes back. The style (classic, Flat Design, Liquid Glass) is the action bar switch of the other demos. The overflow menu's "Show all tabs" (off by default) sets `cyl_showsAllTabs`, which lifts the tab limit: with an even number of tabs every tab stays in the bar and "More" is not shown; with an odd number two tabs still fold into "More", so the two sides keep the same count (at five tabs the bar looks the same either way). Every control has a view
  *      tag (`symmetry-tabs-minus`, `symmetry-tabs-plus`, `symmetry-index`, `symmetry-switch`, `symmetry-page`, `symmetry-summary`) for
  *      UI tests; the two tab count buttons also have a spoken label ("Remove a tab", "Add a tab"), the other controls are spoken by
  *      their text.
  * [CN] `keepsTabBarItemsSymmetric`（docs/PlusButton-Symmetry.md）：带 PlusButton 的 TabBar，可选 Tab 个数、`indexOfPlusButtonInTabBar`
  *      （无、第一个、中间、最后）、开关对称、PlusButton 自己的页面。对称开启（默认）时 PlusButton 始终是可见项的中间，不读取请求的下标，放不下的
- *      Tab 折叠进“更多”，TabBar 两侧的项数保持相同；关闭则恢复之前的行为。样式（经典、扁平、液态玻璃）使用其他演示的 ActionBar 开关。每个控件都有 view tag
+ *      Tab 折叠进“更多”，TabBar 两侧的项数保持相同；关闭则恢复之前的行为。样式（经典、扁平、液态玻璃）使用其他演示的 ActionBar 开关。溢出菜单中的 “Show all tabs”（默认关闭）设置 `cyl_showsAllTabs`，取消 Tab 数的限制：偶数个 Tab 时所有 Tab 都留在 TabBar 中，不显示「更多」；奇数个时仍有两个 Tab 折叠进「更多」，两侧项数相同（5 个 Tab 时两种设置显示相同）。每个控件都有 view tag
  *      （`symmetry-tabs-minus`、`symmetry-tabs-plus`、`symmetry-index`、`symmetry-switch`、`symmetry-page`、`symmetry-summary`），供 UI 测试使用；
  *      两个 Tab 数按钮另有朗读标签（“Remove a tab”“Add a tab”），其他控件由其文字朗读。
  */
@@ -58,6 +58,7 @@ class DemoPlusSymmetryActivity : AppCompatActivity() {
     private var requested = Requested.None
     private var symmetric = true
     private var plusPage = true
+    private var showsAllTabs = false
     private var controller: CYLTabBarController? = null
     private lateinit var barHost: LinearLayout
     private lateinit var summary: TextView
@@ -148,6 +149,8 @@ class DemoPlusSymmetryActivity : AppCompatActivity() {
         controller = made
         // [EN] A tap on "More" opens the sheet to reorder the tabs; this page keeps its own stored order. [CN] 点击“更多”弹出排序 Tab 的面板；本页面单独保存顺序。
         made.cyl_tabOrderStorageKey = "cyl.tabOrder.symmetryDemo"
+        // [EN] Android only: true lifts the tab limit (the overflow menu's "Show all tabs"): an even count shows every tab with no "More", an odd count still folds two tabs into "More". The default false is the earlier behavior. [CN] 仅 Android：为 true 时取消 Tab 数限制（溢出菜单的 "Show all tabs"）：偶数个 Tab 时显示所有 Tab 且没有「更多」，奇数个时仍有两个 Tab 折叠进「更多」。默认的 false 为之前的行为。
+        made.cyl_showsAllTabs = showsAllTabs
         // [EN] A long press opens the tab card (docs/Tab-Card.md) with the shared demo rows: tab 1 `row1`; tab 2 `row1` (with an unread dot) and `row2`;
         //      tab 3 `row1`, `row2` (no icon), `row3` (with a dot), `row4` and `create` ("New item", kind create); the plus button `row1` and `create`.
         //      A chosen row shows in the summary.
@@ -176,11 +179,23 @@ class DemoPlusSymmetryActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         DemoTabBarStyle.addMenuItem(this, menu)
+        // [EN] A checkable item, so a screen reader says whether it is on. [CN] 可勾选的项，读屏器会朗读是否开启。
+        menu.add(Menu.NONE, MENU_SHOWS_ALL_TABS, Menu.NONE, getString(R.string.symmetry_show_all_tabs)).apply {
+            isCheckable = true
+            isChecked = showsAllTabs
+        }
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean =
-        DemoTabBarStyle.onMenuItemSelected(this, item) { invalidateOptionsMenu(); rebuild() } || super.onOptionsItemSelected(item)
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == MENU_SHOWS_ALL_TABS) {
+            showsAllTabs = !showsAllTabs
+            invalidateOptionsMenu()
+            rebuild()
+            return true
+        }
+        return DemoTabBarStyle.onMenuItemSelected(this, item) { invalidateOptionsMenu(); rebuild() } || super.onOptionsItemSelected(item)
+    }
 
     override fun onDestroy() {
         CYLPlusButton.removePlusButtonForTabBarContext(CONTEXT)
@@ -202,5 +217,7 @@ class DemoPlusSymmetryActivity : AppCompatActivity() {
     private companion object {
         const val CONTEXT = "CYLPlusSymmetryDemo"
         const val MAX_TABS = 8
+        // [EN] The overflow menu item "Show all tabs" (the style items use 0x5716 and 0x5717). [CN] 溢出菜单的 "Show all tabs" 项（样式项使用 0x5716 与 0x5717）。
+        const val MENU_SHOWS_ALL_TABS = 0x5718
     }
 }
