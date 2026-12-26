@@ -46,6 +46,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [M7 compared with `master`](#m7-compared-with-master) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [M7 compared with `master`](#m7-compared-with-master) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Android device steps](#android-device-steps) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Android device steps](#android-device-steps) |
 
 <!-- navigation:end -->
 
@@ -656,3 +657,39 @@ explained. The unit test pins what its bundle receives, not the order in an app;
 单元测试在两处修复前的库上失败（iOS 26.5 与 27.2）。测试包没有宿主 App，收不到 `didAppear`。库的「更多」中的选中页面顺序还有
 别的差异：单元测试收到 `willDisappear`、`didDisappear`、`willAppear`，App 中为 `willDisappear`、`willAppear`、
 `didDisappear`、`didAppear`。差异原因未查明。单元测试固定的是测试包收到的回调，不是 App 中的顺序；后者以上述 App 运行为准。
+
+### Android device steps
+
+[EN] Device steps on Android, labelled A1 to A12. None has run on a device, so each result reads NOT RUN until a device run records one. E21 is in [Exceptions](#exceptions); A12 checks it and does not change it.
+
+[CN] Android 设备步骤，编号 A1 至 A12。尚未在设备上运行，因此在设备运行记录结果之前，每项结果都是 NOT RUN。E21 见 [Exceptions](#exceptions)；A12 检查它，但不改动它。
+
+| Step | Check | Result |
+|:---|:---|:---|
+| A1 | Tap "More": the sheet at half height, nothing selected, no delegate report; a drag of the header up gives the large height, a drag down from the large height gives half height, and a drag down from half height closes it; OK closes it | NOT RUN: device step, not run yet |
+| A2 | Drag the grip of a bar row down past the divider: the row moves into the folded rows, Restore order appears, and the new order is saved and reported at once; a drop above the locked row puts the tab right under it; with the finger held at the bottom edge the list scrolls by itself and the drop lands where the rows show | NOT RUN: device step, not run yet |
+| A3 | Drag a row, close the sheet, swipe the app away from the recent apps and start it again: the bar shows the saved order in the first frame, and each tab keeps its title, icon and badge | NOT RUN: device step, not run yet |
+| A4 | Choose a folded row: the sheet closes, the order is applied, then the chosen tab is selected, with one `didSelect` and no `didSelectControl`; a tap on the current tab's row only closes the sheet (S13) | NOT RUN: device step, not run yet |
+| A5 | Long press on "More": the card of the folded tabs opens, nothing is selected and no sheet opens; the lift at the end of the press does not open the sheet while the card shows | NOT RUN: device step, not run yet |
+| A6 | With the sheet open the app sets its tabs again: the sheet closes at once, the bar shows the stored order for the new tabs, and the selected tab stays selected | NOT RUN: device step, not run yet |
+| A7 | Rotate from portrait to landscape with the sheet open: the sheet is gone, since a rotation ends it (iOS keeps it, M10); a moved order stays saved, and the rotation selects no tab | NOT RUN: device step, not run yet |
+| A8 | Right to left (the library's language `CYLLocalization.language` set to a right-to-left language, else the system's): the sheet mirrors with the bar, the grips and icons change sides, Restore order and OK swap sides, and a drag or a tap acts on the row under the finger; an app whose manifest lacks `android:supportsRtl` keeps an unmirrored sheet | NOT RUN: device step, not run yet |
+| A9 | Dark mode on, then open the sheet: the surface and the titles take the dark colours, and the grips and badge dots stay visible; a switch of dark mode while the sheet is open closes it and keeps a moved order | NOT RUN: device step, not run yet |
+| A10 | Largest font size set in the system before the sheet opens: the titles and rows grow, a drag still lands on the row under the finger, and the last row ends above the navigation bar; a font size change while the sheet is open closes it and keeps a moved order | NOT RUN: device step, not run yet |
+| A11 | Disabled tab (`isEnabled` false): its row is dimmed, and a tap on it selects nothing and runs no login, custom action or `shouldSelect`; its row in the card is dimmed and refuses a tap too; the row can still be moved with its grip; a tab disabled while the sheet is open is refused at once and looks disabled when the sheet opens again | NOT RUN: device step, not run yet |
+| A12 | After a reorder by the user, the app reads its tabs in the displayed order and sets them again: the bar keeps the user's order, that order becomes the app's own, so the sheet shows no Restore order and Restore cannot bring back the earlier app order (E21, [Exceptions](#exceptions)) | NOT RUN: device step, not run yet |
+
+[CN] 设备步骤（编号与上表相同）：
+
+- A1 点按「更多」：面板为半高，无选中，不回调 delegate；向上拖动标题为大高度，从大高度向下拖动为半高，从半高向下拖动则关闭；OK 关闭面板。
+- A2 把一行向下拖过分隔线：该行移入折叠的行，出现「还原顺序」，新顺序立即保存并回调；放在锁定行上方时，该 Tab 紧接在其下；手指停在底边时列表自行滚动，放手的位置与行的显示一致。
+- A3 拖动一行，关闭面板，从最近任务中划掉应用后重新启动：TabBar 在第一帧就显示保存的顺序，每个 Tab 保留其标题、图标与角标。
+- A4 选择一个折叠的行：面板关闭，顺序应用，然后选中该 Tab，只有一次 `didSelect`，没有 `didSelectControl`；点按当前 Tab 的行只关闭面板（S13）。
+- A5 长按「更多」：打开折叠 Tab 的卡片，无选中，不打开面板；卡片显示期间，按压结束时的抬起不打开面板。
+- A6 面板打开时应用重新设置 Tab：面板立即关闭，TabBar 为新的 Tab 显示保存的顺序，选中的 Tab 保持选中。
+- A7 面板打开时从竖屏转为横屏：面板消失（旋转会结束它；iOS 保留它，M10）；已移动的顺序仍保存，旋转不选中任何 Tab。
+- A8 从右到左（库的语言 `CYLLocalization.language` 设为从右到左的语言，否则用系统语言）：面板与 TabBar 一起镜像，拖动柄与图标换边，「还原顺序」与 OK 互换位置，拖动或点按作用于手指下的行；清单（manifest）中缺少 `android:supportsRtl` 的应用，面板保持不镜像。
+- A9 开启深色模式后打开面板：背景与标题取深色，拖动柄与角标圆点保持可见；面板打开时切换深色模式会关闭它并保留已移动的顺序。
+- A10 打开面板前在系统中设置最大字号：标题与行变大，拖动仍落在手指下的行上，最后一行在导航栏之上结束；面板打开时改变字号会关闭它并保留已移动的顺序。
+- A11 禁用的 Tab（`isEnabled` 为 false）：其行变暗，点按它不选中，也不运行登录、自定义动作或 `shouldSelect`；卡片中的行同样变暗并拒绝点按；仍可用拖动柄移动该行；面板打开时被禁用的 Tab 立即被拒绝，再次打开面板时显示为禁用。
+- A12 用户重新排序后，应用按显示的顺序读取 Tab 并重新设置：TabBar 保持用户的顺序，该顺序成为应用自己的顺序，因此面板不显示「还原顺序」，「还原」也无法恢复之前的应用顺序（E21，[Exceptions](#exceptions)）。
