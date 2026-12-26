@@ -153,6 +153,39 @@ class Context:
         """[EN] Whether the gate skips this path (both exclusion lists). [CN] 门禁是否跳过该路径（两个排除列表）。"""
         return any(pattern.match(path) for pattern in exclusion_patterns())
 
+    def download(self, url, expected, archive):
+        """[EN] Downloads `url` to `archive`; it is kept only with the expected SHA-256.
+        [CN] 把 `url` 下载到 `archive`；只有 SHA-256 相符才保留。
+        """
+        partial = archive.parent / "download.part"
+        if partial.is_file():
+            partial.unlink()
+        # [EN] HTTPS only, redirects included (Sonar shell:S6506). [CN] 只允许 HTTPS，重定向同样。
+        done = self.run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "4",
+                         "--connect-timeout", "20", "--max-time", str(max(1, int(self.timeout() * 0.9))),
+                         "-o", str(partial), url], ok=(0,))
+        # [EN] curl can exit 0 with `--retry` after it failed to connect; then there is no file.
+        # [CN] 带 `--retry` 时连接失败后 curl 可能仍以 0 退出，此时没有文件。
+        if not partial.is_file():
+            raise ToolError(f"download failed: {url}: {done.stderr.strip()[-300:]}")
+        got = sha256(partial)
+        if got != expected:
+            partial.unlink()
+            raise ToolError(f"{url} has SHA-256 {got}, expected {expected}")
+        partial.replace(archive)
+
+    def unpack(self, archive, out):
+        """[EN] Unpacks `archive` anew into `out`. [CN] 把 `archive` 重新解压到 `out`。"""
+        shutil.rmtree(out, ignore_errors=True)
+        out.mkdir()
+        if zipfile.is_zipfile(archive):
+            self.run(["unzip", "-q", str(archive), "-d", str(out)], ok=(0,))
+        elif ".tar." in archive.name:
+            self.run(["tar", "-xf", str(archive), "-C", str(out)], ok=(0,))
+        else:
+            shutil.copy(archive, out / archive.name)
+        (out / ".complete").write_text("", encoding="utf-8")
+
     def fetch(self, name, version, pins, keep=False):
         """[EN] A pinned download, checked against its SHA-256 on every run and unpacked anew into this run's folder, so a
         changed file in the cache is never used. `keep` unpacks once into the cache (only for the large Flutter SDK).
@@ -168,36 +201,13 @@ class Context:
         archive = folder / url.rsplit("/", 1)[-1]
         folder.mkdir(parents=True, exist_ok=True)
         if not archive.is_file() or sha256(archive) != expected:
-            partial = folder / "download.part"
-            if partial.is_file():
-                partial.unlink()
-            # [EN] HTTPS only, redirects included (Sonar shell:S6506). [CN] 只允许 HTTPS，重定向同样。
-            done = self.run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "4",
-                             "--connect-timeout", "20", "--max-time", str(max(1, int(self.timeout() * 0.9))),
-                             "-o", str(partial), url], ok=(0,))
-            # [EN] curl can exit 0 with `--retry` after it failed to connect; then there is no file.
-            # [CN] 带 `--retry` 时连接失败后 curl 可能仍以 0 退出，此时没有文件。
-            if not partial.is_file():
-                raise ToolError(f"download failed: {url}: {done.stderr.strip()[-300:]}")
-            got = sha256(partial)
-            if got != expected:
-                partial.unlink()
-                raise ToolError(f"{url} has SHA-256 {got}, expected {expected}")
-            partial.replace(archive)
+            self.download(url, expected, archive)
             shutil.rmtree(folder / "out", ignore_errors=True)
         if archive.name.endswith(".jar"):
             return folder  # [EN] The checked file itself. [CN] 即校验过的文件本身。
         out = folder / "out" if keep else self.temp / f"{name}-{version}"
         if not (out / ".complete").is_file():
-            shutil.rmtree(out, ignore_errors=True)
-            out.mkdir()
-            if zipfile.is_zipfile(archive):
-                self.run(["unzip", "-q", str(archive), "-d", str(out)], ok=(0,))
-            elif ".tar." in archive.name:
-                self.run(["tar", "-xf", str(archive), "-C", str(out)], ok=(0,))
-            else:
-                shutil.copy(archive, out / archive.name)
-            (out / ".complete").write_text("", encoding="utf-8")
+            self.unpack(archive, out)
         return out
 
     def binary(self, path):
@@ -521,150 +531,220 @@ def exit_code(unusable, failed):
     return 1 if failed else 0
 
 
+def write_files(root, files):
+    """[EN] Writes the sample files under `root`; returns it. [CN] 把样例文件写到 `root` 下并返回该目录。"""
+    for path, content in files.items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(content, encoding="utf-8")
+    return str(root)
+
+
+class Case:
+    """[EN] One linter's self-test: its folder, its baseline and how the gate is run there.
+    [CN] 单个 linter 的自测：目录、基线，以及在其中运行门禁的方式。
+    """
+
+    def __init__(self, name, temp):
+        self.name = name
+        self.temp = temp
+        # [EN] The samples are not CI's findings: no annotations, and updating the sample baseline is allowed.
+        # [CN] 样例不是 CI 的结果：不发标注，且允许更新样例基线。
+        self.env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
+        self.env["CYL_LINT_BASELINE_DIR"] = str(temp / "baseline")
+        self.no_rows = str(temp / "no-baseline")
+
+    def code(self, *arguments, **extra):
+        """[EN] Runs this script: (exit code, output). [CN] 运行本脚本：（退出码，输出）。"""
+        done = subprocess.run([sys.executable, "-I", __file__, *arguments], env=dict(self.env, **extra),
+                              capture_output=True, text=True, check=False)
+        return done.returncode, done.stdout + done.stderr
+
+    def sample(self, label, files):
+        """[EN] A folder of this case holding `files`. [CN] 本用例中放有 `files` 的目录。"""
+        return write_files(self.temp / label, files)
+
+    def only(self, label, files, **extra):
+        """[EN] Lints a sample with an empty baseline, unless `extra` names one. [CN] 默认用空基线检查一个样例。"""
+        env = dict({"CYL_LINT_BASELINE_DIR": self.no_rows}, **extra)
+        return self.code("--only", self.name, "--root", self.sample(label, files), **env)
+
+
+def fail(subject, text):
+    """[EN] Reports one failed check of the self-test or of a linter. [CN] 报告自测或 linter 的一项失败。"""
+    say(f"FAIL {subject}: {text}")
+
+
+def baseline_checks(case, linter):
+    """[EN] The clean, the bad and the worse sample against a baseline. [CN] 干净、违规与更多违规的样例对照基线。"""
+    name, code = case.name, case.code
+    good = case.sample("good", linter.GOOD)
+    bad = case.sample("bad", linter.BAD)
+    case.sample("worse", linter.BAD)
+    worse = case.sample("worse", linter.MORE)
+    checks = [("clean sample passes", 0, code("--only", name, "--root", good)),
+              ("invented violation fails", 1, code("--only", name, "--root", bad)),
+              ("an update alone adds nothing", 1, code("--update-baseline", name, "--root", bad)),
+              ("baseline is written", 0, code("--update-baseline", name, "--allow-grow", "--root", bad)),
+              ("baseline finding passes", 0, code("--only", name, "--root", bad)),
+              ("one more violation fails", 1, code("--only", name, "--root", worse))]
+    rows_file = case.temp / "baseline" / f"{name}.txt"
+    if rows_file.is_file():
+        rows = [r for r in rows_file.read_text(encoding="utf-8").split("\n") if r and not r.startswith("#")]
+        rows_file.write_text("".join(f"{r}\n" for r in rows * 3), encoding="utf-8")
+        checks.extend([
+            ("fixed findings fail until the baseline shrinks", 1, code("--only", name, "--root", good)),
+            ("an unused row hides no new line", 1, code("--only", name, "--root", bad)),
+            ("an update removes the unused rows", 0, code("--update-baseline", name, "--root", bad)),
+            ("the shrunk baseline passes", 0, code("--only", name, "--root", bad))])
+    checks.append(("an update under GitHub Actions is refused", 2,
+                   code("--update-baseline", name, "--root", bad, GITHUB_ACTIONS="true")))
+    return checks
+
+
+def dash_checks(case, linter):
+    """[EN] `DASH`: names like options are linted. [CN] `DASH`：像命令行选项的文件名被检查。"""
+    dash = getattr(linter, "DASH", None)
+    if not dash:
+        return []
+    got, output = case.only("dash", dash)
+    missed = [p for p in dash if p.startswith("-") and not any(line.startswith(f"{p}:") for line in output.splitlines())]
+    return [("names like options are linted", 1, (judged(got, missed and f"not {missed}"), output))]
+
+
+def odd_checks(case, linter):
+    """[EN] `ODD`: files with unusual paths are linted. [CN] `ODD`：路径特殊的文件被检查。"""
+    odd = getattr(linter, "ODD", None)
+    if not odd:
+        return []
+    files, reported = odd
+    got, output = case.only("odd", files)
+    lines = output.splitlines()
+    wrong = [p for p in files if (p in reported) != any(line.startswith(f"{p}:") for line in lines)]
+    return [("files with unusual paths are linted", 1, (judged(got, wrong and f"wrong for {wrong}"), output))]
+
+
+def excluded_checks(case, linter):
+    """[EN] `EXCLUDED`: a finding in an excluded path is not gated. [CN] `EXCLUDED`：排除路径中的结果不做门禁。"""
+    excluded = getattr(linter, "EXCLUDED", None)
+    if not excluded:
+        return []
+    return [("a finding in an excluded path is not gated", 0, case.only("excluded", excluded))]
+
+
+def broken_checks(case, linter):
+    """[EN] `BROKEN`: a file that does not parse fails. [CN] `BROKEN`：无法解析的文件失败。"""
+    broken = getattr(linter, "BROKEN", None)
+    if not broken:
+        return []
+    return [("a file that does not parse fails", 1, case.only("broken", broken))]
+
+
+def personal_checks(case, linter):
+    """[EN] `PERSONAL`: a developer's config changes nothing. [CN] `PERSONAL`：个人配置不改变结果。"""
+    personal = getattr(linter, "PERSONAL", None)
+    if not personal:
+        return []
+    config, files = personal
+    home = case.sample("home", config)
+    return [("a personal config changes nothing", 1,
+             case.only("personal", files, HOME=home, CYL_LINT_CACHE=str(cache_dir())))]
+
+
+def swap_checks(case, linter):
+    """[EN] `SWAP`: one finding swapped for another fails. [CN] `SWAP`：换成另一条结果时失败。"""
+    swap = getattr(linter, "SWAP", None)
+    if not swap:
+        return []
+    first, second, rule = swap
+    other = str(case.temp / "swap-baseline")
+    wrote, _ = case.code("--update-baseline", case.name, "--allow-grow", "--root", case.sample("swap-first", first),
+                         CYL_LINT_BASELINE_DIR=other)
+    got, output = case.only("swap-second", second, CYL_LINT_BASELINE_DIR=other)
+    got = 2 if wrote == 2 else judged(got, f" {rule}: " not in output and f"without {rule}")
+    return [("one finding swapped for another fails", 1, (got, output))]
+
+
+def inject_checks(case, linter):
+    """[EN] `INJECT`: a file name starts no workflow command. [CN] `INJECT`：文件名不会引出工作流命令。"""
+    inject = getattr(linter, "INJECT", None)
+    if not inject:
+        return []
+    got, output = case.only("inject", inject, GITHUB_ACTIONS="true")
+    commands = [line for line in output.splitlines() if line.lstrip().startswith("::notice")]
+    return [("a file name starts no workflow command", 1, (f"{got}, {commands}" if commands else got, output))]
+
+
+def unicode_checks(case, linter):
+    """[EN] `UNICODE`: a non-ASCII file selects the linter. [CN] `UNICODE`：非 ASCII 文件名能选中 linter。"""
+    unicode_name = getattr(linter, "UNICODE", None)
+    if not unicode_name:
+        return []
+    got, output = changed_in_new_repository(unicode_name, case.temp)
+    got = judged(got, f'"{case.name}"' not in output and f"without {case.name}")
+    return [("a non-ASCII file selects the linter", 0, (got, output))]
+
+
+# [EN] In the order they run; an adapter without the sample adds no check. [CN] 按运行顺序；适配器没有对应样例时不增加检查。
+CHECKS = (baseline_checks, dash_checks, odd_checks, excluded_checks, broken_checks, personal_checks, swap_checks,
+          inject_checks, unicode_checks)
+
+
+def run_case(name, linter):
+    """[EN] Every check of one linter. Prints the outcome; returns the exit code that was not expected, else None.
+    [CN] 运行单个 linter 的全部检查并打印结果；返回不符合预期的退出码，全部符合时返回 None。
+    """
+    with tempfile.TemporaryDirectory(prefix="cyl-lint-test-") as temp:
+        case = Case(name, Path(temp))
+        checks = [check for group in CHECKS for check in group(case, linter)]
+    for what, expected, (got, output) in checks:
+        if got != expected:
+            fail(name, f"{what}: exit {got}, expected {expected}\n{output}")
+            return got
+    print(f"OK {name}: {', '.join(what for what, _, _ in checks)}")
+    return None
+
+
+def repository_checks():
+    """[EN] The checks that need no linter; returns how many failed. [CN] 不依赖 linter 的检查；返回失败的数量。"""
+    checks = (("exclusions", missing_in_sonar(),
+               "in lint/exclusions.txt, not in sonar.exclusions of .sonarcloud.properties: ",
+               "every path of lint/exclusions.txt is in sonar.exclusions"),
+              ("baseline paths", unguarded_baselines(), "",
+               "a name or a file that leads outside the baseline folder is refused"))
+    for what, problems, wrong, right in checks:
+        if problems:
+            fail(what, wrong + ", ".join(problems))
+        else:
+            print(f"OK {what}: {right}")
+    return sum(bool(problems) for _, problems, _, _ in checks)
+
+
 def self_test(linters, names):
     """[EN] For each linter: the clean sample passes, the invented violation fails, the baseline accepts it, and one more
     violation fails again. Runs this script as CI does and checks the exit codes.
     [CN] 每个 linter：干净样例通过、虚构违规失败、写入基线后通过、再多一条违规重新失败；按 CI 的方式运行并检查退出码。
     """
-    failed = tested = unrunnable = 0
-    drifted = missing_in_sonar()
-    if drifted:
-        failed += 1
-        say(f"FAIL exclusions: in lint/exclusions.txt, not in sonar.exclusions of .sonarcloud.properties: {', '.join(drifted)}")
-    else:
-        print("OK exclusions: every path of lint/exclusions.txt is in sonar.exclusions")
-    unguarded = unguarded_baselines()
-    if unguarded:
-        failed += 1
-        say(f"FAIL baseline paths: {', '.join(unguarded)}")
-    else:
-        print("OK baseline paths: a name or a file that leads outside the baseline folder is refused")
+    failed = repository_checks()
+    tested = unrunnable = 0
     for name in names:
-        linter = linters[name]
-        if getattr(linter, "MANUAL", None):
-            print(f"SKIP {name}: {linter.MANUAL}")
+        manual = getattr(linters[name], "MANUAL", None)
+        if manual:
+            print(f"SKIP {name}: {manual}")
             continue
         tested += 1
-        with tempfile.TemporaryDirectory(prefix="cyl-lint-test-") as temp:
-            temp = Path(temp)
-            steps = []
-            for label, files in (("good", linter.GOOD), ("bad", linter.BAD), ("worse", linter.BAD)):
-                root = temp / label
-                for path, content in files.items():
-                    (root / path).parent.mkdir(parents=True, exist_ok=True)
-                    (root / path).write_text(content, encoding="utf-8")
-                if label == "worse":
-                    for path, content in linter.MORE.items():
-                        (root / path).write_text(content, encoding="utf-8")
-                steps.append(root)
-            # [EN] The samples are not CI's findings: no annotations, and updating the sample baseline is allowed.
-            # [CN] 样例不是 CI 的结果：不发标注，且允许更新样例基线。
-            env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
-            env["CYL_LINT_BASELINE_DIR"] = str(temp / "baseline")
-
-            def code(*arguments, env=env, **extra):
-                env = dict(env, **extra)
-                done = subprocess.run([sys.executable, "-I", __file__, *arguments], env=env,
-                                      capture_output=True, text=True, check=False)
-                return done.returncode, done.stdout + done.stderr
-
-            def sample(label, files, temp=temp):
-                root = temp / label
-                for path, content in files.items():
-                    (root / path).parent.mkdir(parents=True, exist_ok=True)
-                    (root / path).write_text(content, encoding="utf-8")
-                return str(root)
-
-            checks = [("clean sample passes", 0, code("--only", name, "--root", str(steps[0]))),
-                      ("invented violation fails", 1, code("--only", name, "--root", str(steps[1]))),
-                      ("an update alone adds nothing", 1, code("--update-baseline", name, "--root", str(steps[1]))),
-                      ("baseline is written", 0,
-                       code("--update-baseline", name, "--allow-grow", "--root", str(steps[1]))),
-                      ("baseline finding passes", 0, code("--only", name, "--root", str(steps[1]))),
-                      ("one more violation fails", 1, code("--only", name, "--root", str(steps[2])))]
-            rows_file = temp / "baseline" / f"{name}.txt"
-            if rows_file.is_file():
-                rows = [r for r in rows_file.read_text(encoding="utf-8").split("\n") if r and not r.startswith("#")]
-                rows_file.write_text("".join(f"{r}\n" for r in rows * 3), encoding="utf-8")
-                checks.extend([
-                    ("fixed findings fail until the baseline shrinks", 1, code("--only", name, "--root", str(steps[0]))),
-                    ("an unused row hides no new line", 1, code("--only", name, "--root", str(steps[1]))),
-                    ("an update removes the unused rows", 0, code("--update-baseline", name, "--root", str(steps[1]))),
-                    ("the shrunk baseline passes", 0, code("--only", name, "--root", str(steps[1])))])
-            checks.append(("an update under GitHub Actions is refused", 2,
-                           code("--update-baseline", name, "--root", str(steps[1]), GITHUB_ACTIONS="true")))
-            no_rows = str(temp / "no-baseline")
-            dash = getattr(linter, "DASH", None)
-            if dash:
-                got, output = code("--only", name, "--root", sample("dash", dash), CYL_LINT_BASELINE_DIR=no_rows)
-                missed = [p for p in dash if p.startswith("-")
-                          and not any(line.startswith(f"{p}:") for line in output.splitlines())]
-                checks.append(("names like options are linted", 1, (judged(got, missed and f"not {missed}"), output)))
-            odd = getattr(linter, "ODD", None)
-            if odd:
-                files, reported = odd
-                got, output = code("--only", name, "--root", sample("odd", files), CYL_LINT_BASELINE_DIR=no_rows)
-                lines = output.splitlines()
-                wrong = [p for p in files if (p in reported) != any(line.startswith(f"{p}:") for line in lines)]
-                checks.append(("files with unusual paths are linted", 1,
-                               (judged(got, wrong and f"wrong for {wrong}"), output)))
-            excluded = getattr(linter, "EXCLUDED", None)
-            if excluded:
-                checks.append(("a finding in an excluded path is not gated", 0,
-                               code("--only", name, "--root", sample("excluded", excluded), CYL_LINT_BASELINE_DIR=no_rows)))
-            broken_sample = getattr(linter, "BROKEN", None)
-            if broken_sample:
-                checks.append(("a file that does not parse fails", 1,
-                               code("--only", name, "--root", sample("broken", broken_sample), CYL_LINT_BASELINE_DIR=no_rows)))
-            personal = getattr(linter, "PERSONAL", None)
-            if personal:
-                config, files = personal
-                home = sample("home", config)
-                got, output = code("--only", name, "--root", sample("personal", files), CYL_LINT_BASELINE_DIR=no_rows,
-                                   HOME=home, CYL_LINT_CACHE=str(cache_dir()))
-                checks.append(("a personal config changes nothing", 1, (got, output)))
-            swap = getattr(linter, "SWAP", None)
-            if swap:
-                first, second, rule = swap
-                other = str(temp / "swap-baseline")
-                wrote, _ = code("--update-baseline", name, "--allow-grow", "--root", sample("swap-first", first),
-                                CYL_LINT_BASELINE_DIR=other)
-                got, output = code("--only", name, "--root", sample("swap-second", second), CYL_LINT_BASELINE_DIR=other)
-                checks.append(("one finding swapped for another fails", 1,
-                               (2 if wrote == 2 else judged(got, f" {rule}: " not in output and f"without {rule}"), output)))
-            inject = getattr(linter, "INJECT", None)
-            if inject:
-                got, output = code("--only", name, "--root", sample("inject", inject), GITHUB_ACTIONS="true",
-                                   CYL_LINT_BASELINE_DIR=no_rows)
-                commands = [line for line in output.splitlines() if line.lstrip().startswith("::notice")]
-                checks.append(("a file name starts no workflow command", 1,
-                               (f"{got}, {commands}" if commands else got, output)))
-            unicode_name = getattr(linter, "UNICODE", None)
-            if unicode_name:
-                got, output = changed_in_new_repository(unicode_name, temp)
-                checks.append(("a non-ASCII file selects the linter", 0,
-                               (judged(got, f'"{name}"' not in output and f"without {name}"), output)))
-            for what, expected, (got, output) in checks:
-                if got != expected:
-                    # [EN] 2 where another code was expected: the tool did not run, so nothing was proven about a sample.
-                    # [CN] 期望其他退出码却得到 2：工具没有运行，样例什么都没有证明。
-                    if got == 2:
-                        unrunnable += 1
-                    else:
-                        failed += 1
-                    say(f"FAIL {name}: {what}: exit {got}, expected {expected}\n{output}")
-                    break
-            else:
-                print(f"OK {name}: {', '.join(what for what, _, _ in checks)}")
+        got = run_case(name, linters[name])
+        # [EN] 2 where another code was expected: the tool did not run, so nothing was proven about a sample.
+        # [CN] 期望其他退出码却得到 2：工具没有运行，样例什么都没有证明。
+        unrunnable += got == 2
+        failed += got not in (None, 2)
     if not tested:
         print("ERROR nothing was tested: every selected linter was skipped", file=sys.stderr)
         return 2
     return exit_code(unrunnable, failed)
 
 
-def main():
-    """[EN] Command line. [CN] 命令行。"""
-    linters = load_linters()
+def parse_arguments(linters):
+    """[EN] The command line, checked. [CN] 解析并校验命令行。"""
     parser = argparse.ArgumentParser(prog="scripts/lint.sh", description="Lint gate (docs/Lint.md)")
     parser.add_argument("--list", action="store_true", help="the linters and whether they can run here")
     parser.add_argument("--only", choices=sorted(linters), action="append", help="run one linter")
@@ -678,62 +758,81 @@ def main():
     args = parser.parse_args()
     if args.allow_grow and not args.update_baseline:
         parser.error("--allow-grow goes with --update-baseline")
-    root = args.root.resolve()
+    return args
 
-    if args.list:
-        for name, linter in linters.items():
-            state = getattr(linter, "MANUAL", None)
-            print(f"{name:10} {linter.TOOL:40} {'not run: ' + state if state else 'runs'}")
-        return 0
-    if args.changed:
-        print(f"languages={json.dumps(changed_languages(linters, root, *args.changed))}")
-        return 0
-    if args.self_test:
-        return self_test(linters, args.only or list(linters))
 
+def list_linters(linters):
+    """[EN] `--list`. [CN] 列出各 linter。"""
+    for name, linter in linters.items():
+        state = getattr(linter, "MANUAL", None)
+        print(f"{name:10} {linter.TOOL:40} {'not run: ' + state if state else 'runs'}")
+    return 0
+
+
+# [EN] One linter's run: what it found, whether it ran, whether it broke. Neither of the two: skipped.
+# [CN] 单个 linter 的运行结果：发现数、是否运行、是否出错；后两者都为否表示被跳过。
+Outcome = collections.namedtuple("Outcome", "problems ran broken")
+
+
+def check_linter(linters, name, root, args):
+    """[EN] Gates one linter, or updates its baseline; never raises for a tool. [CN] 对单个 linter 做门禁或更新基线。"""
+    asked = bool(args.only or args.update_baseline)
+    try:
+        manual = getattr(linters[name], "MANUAL", None)
+        if manual:
+            raise Unavailable(manual)
+        if args.update_baseline:
+            return Outcome(update_baseline(linters, name, root, args.allow_grow), 1, 0)
+        return Outcome(gate(linters, name, root), 1, 0)
+    except Unavailable as error:
+        # [EN] Running all: a missing runtime is skipped and said so. Asked for by name: exit 2.
+        # [CN] 运行全部时缺少环境则跳过并说明；点名运行时退出码 2。
+        say(f"{'ERROR' if asked else 'SKIP'} {name}: {error}")
+        return Outcome(0, 0, int(asked))
+    except SampleError as error:
+        fail(name, error)
+        return Outcome(1, 1, 0)
+    # [EN] Whatever an adapter raises, it is never "new findings". [CN] 适配器抛出的任何异常都不算"新结果"。
+    except Exception as error:
+        # [EN] Exit 2 for everything else, with the traceback when it is not an expected tool failure.
+        # [CN] 其余一律退出码 2；非预期的工具错误同时打印调用栈。
+        if not isinstance(error, (ToolError, OSError)):
+            say(traceback.format_exc().rstrip())
+        say(f"ERROR {name}: {type(error).__name__}: {error}")
+        return Outcome(0, 0, 1)
+
+
+def run_linters(linters, root, args):
+    """[EN] The gate, or the baseline update, over the selected linters. [CN] 对选中的 linter 运行门禁或更新基线。"""
     if args.update_baseline and os.environ.get("GITHUB_ACTIONS"):
         # [EN] CI only checks a baseline; it is changed by a commit someone made. [CN] CI 只检查基线；基线只能由人提交修改。
         say("ERROR --update-baseline is refused under GitHub Actions: change the baseline on your machine and commit it")
         return 2
     names = [args.update_baseline] if args.update_baseline else (args.only or list(linters))
-    new = broken = ran = 0
-    skipped = []
-    for name in names:
-        linter = linters[name]
-        manual = getattr(linter, "MANUAL", None)
-        try:
-            if manual:
-                raise Unavailable(manual)
-            if args.update_baseline:
-                new += update_baseline(linters, name, root, args.allow_grow)
-            else:
-                new += gate(linters, name, root)
-            ran += 1
-        except Unavailable as error:
-            # [EN] Running all: a missing runtime is skipped and said so. Asked for by name: exit 2.
-            # [CN] 运行全部时缺少环境则跳过并说明；点名运行时退出码 2。
-            say(f"{'ERROR' if args.only or args.update_baseline else 'SKIP'} {name}: {error}")
-            broken += bool(args.only or args.update_baseline)
-            if not (args.only or args.update_baseline):
-                skipped.append(name)
-        except SampleError as error:
-            say(f"FAIL {name}: {error}")
-            new += 1
-            ran += 1
-        # [EN] Whatever an adapter raises, it is never "new findings". [CN] 适配器抛出的任何异常都不算"新结果"。
-        except Exception as error:
-            # [EN] Exit 2 for everything else, with the traceback when it is not an expected tool failure.
-            # [CN] 其余一律退出码 2；非预期的工具错误同时打印调用栈。
-            if not isinstance(error, (ToolError, OSError)):
-                say(traceback.format_exc().rstrip())
-            say(f"ERROR {name}: {type(error).__name__}: {error}")
-            broken += 1
+    outcomes = [(name, check_linter(linters, name, root, args)) for name in names]
+    skipped = [name for name, outcome in outcomes if not outcome.ran and not outcome.broken]
     if skipped:
         print(f"not checked (skipped): {', '.join(skipped)}", file=sys.stderr)
-    if not ran and not broken:
+    broken = sum(outcome.broken for _, outcome in outcomes)
+    if not broken and not any(outcome.ran for _, outcome in outcomes):
         print("ERROR nothing was checked: every selected linter was skipped", file=sys.stderr)
         return 2
-    return exit_code(broken, new)
+    return exit_code(broken, sum(outcome.problems for _, outcome in outcomes))
+
+
+def main():
+    """[EN] Command line. [CN] 命令行。"""
+    linters = load_linters()
+    args = parse_arguments(linters)
+    root = args.root.resolve()
+    if args.list:
+        return list_linters(linters)
+    if args.changed:
+        print(f"languages={json.dumps(changed_languages(linters, root, *args.changed))}")
+        return 0
+    if args.self_test:
+        return self_test(linters, args.only or list(linters))
+    return run_linters(linters, root, args)
 
 
 if __name__ == "__main__":
