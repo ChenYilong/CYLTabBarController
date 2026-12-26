@@ -1,0 +1,4 @@
+# [EN] The Python profile (docs/Lint.md): syntax errors, pyflakes and bugbear.
+# [CN] Python 规则集（docs/Lint.md）：语法错误、pyflakes 与 bugbear。
+[lint]
+select = ["E9", "F", "B"]
