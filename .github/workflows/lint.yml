@@ -45,7 +45,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: bash scripts/lint.sh --changed "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
-  lint:
+  language:
     name: lint ${{ matrix.language }}
     needs: changes
     if: needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]'
@@ -56,7 +56,7 @@ jobs:
     # [EN] Per job, a skipped one in a group of its own run (docs/instructions/ci-cd.md rule 10). Never cancel.
     # [CN] 并发按 job 设置，被跳过的 job 用自己运行的组（docs/instructions/ci-cd.md 规则 10）；不取消。
     concurrency:
-      group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-lint-{1}', github.ref, matrix.language) || format('lint-skip-{0}-lint-{1}', github.run_id, matrix.language) }}
+      group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-language-{1}', github.ref, matrix.language) || format('lint-skip-{0}-language-{1}', github.run_id, matrix.language) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -79,3 +79,27 @@ jobs:
         run: bash scripts/lint.sh --self-test --only "$CYL_LINT_LANGUAGE"
       - name: New findings
         run: bash scripts/lint.sh --only "$CYL_LINT_LANGUAGE"
+
+  # [EN] One check with a fixed name, for branch protection: it passes when every language job passed, or when there was none to run
+  #      (no lintable file, or documents only). scripts/ci-changes.sh does not count it as a job that tested something.
+  # [CN] 名称固定的单一检查，供分支保护使用：全部语言 job 通过，或没有需要运行的 job（没有可检查的文件，或只改文档）时通过。
+  #      scripts/ci-changes.sh 不把它算作测试过内容的 job。
+  lint:
+    name: lint
+    needs: [ changes, language ]
+    if: always()
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-lint', github.ref) || format('lint-skip-{0}-lint', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every language passed, or there was nothing to lint
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          LANGUAGES: ${{ needs.changes.outputs.languages }}
+          MATRIX: ${{ needs.language.result }}
+        run: |
+          echo "changes: $CHANGES, code: $CODE, languages: $LANGUAGES, language jobs: $MATRIX"
+          [[ "$MATRIX" == success ]] || [[ "$MATRIX" == skipped && "$CHANGES" == success && ( "$CODE" == false || "$LANGUAGES" == '[]' ) ]]
