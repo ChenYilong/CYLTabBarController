@@ -871,6 +871,34 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertEqual(selectedIndex, -1);
 }
 
+/// [EN] The app's answer to an earlier tap (`selectedIndex` of tab A) arrives after the user tapped tab B: B stays selected.
+/// [CN] App 对较早一次点击的回应（Tab A 的 `selectedIndex`）在用户点击 Tab B 之后才到达：B 保持选中。
+- (void)testALateSelectedIndexDoesNotUndoALaterTap {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    __block NSInteger reportedIndex = -1;
+    hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
+        reportedIndex = index;
+    };
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a" },
+                                                                               @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b" } ] };
+    hostView.selectedIndex = 0;
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertEqual(tabBarController.selectedIndex, 0u);
+    [tabBarController.tabBar layoutIfNeeded];
+    UIViewController *second = tabBarController.viewControllers[1];
+    UIControl *button = second.cyl_tabButton;
+    XCTAssertNotNil(button);
+    // [EN] The tap on B: UIKit selects the page, then the tap is reported. [CN] 点击 B：UIKit 选中页面，随后上报点击。
+    tabBarController.selectedViewController = second;
+    [(id<CYLTabBarControllerDelegate>)hostView tabBarController:tabBarController didSelectControl:button];
+    XCTAssertEqual(tabBarController.selectedIndex, 1u);
+    XCTAssertEqual(reportedIndex, 1);
+    // [EN] The late answer for A: the same value again, as React Native sends an unchanged prop. [CN] 迟到的 A 回应：再次发送相同的值，与 React Native 发送未变化的 prop 相同。
+    hostView.selectedIndex = 0;
+    XCTAssertEqual(tabBarController.selectedIndex, 1u, @"a late selectedIndex must not undo the later tap");
+}
+
 - (void)testTheControllerKeepsItsOwnDelegateBehavior {
     CYLTabBarHostView *hostView = [self hostViewInWindow];
     hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ] };
