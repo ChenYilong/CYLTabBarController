@@ -339,4 +339,106 @@ final class CYLTabSelectionSequenceTests: XCTestCase {
         assertShown(controller, 2, "after the login state changed")
     }
 
+
+    /// [EN] A tap on a FlatDesign tab button: the actions it registered for `.touchUpInside` (`sendActions` can do nothing in tests).
+    /// [CN] 点击扁平样式的 Tab 按钮：执行其为 `.touchUpInside` 注册的动作（测试中 `sendActions` 可能什么也不做）。
+    private func press(_ button: UIControl) {
+        for target in button.allTargets {
+            for action in button.actions(forTarget: target, forControlEvent: .touchUpInside) ?? [] {
+                _ = (target as AnyObject).perform(Selector(action), with: button)
+            }
+        }
+        spin(0.1)
+    }
+
+    /// [EN] The FlatDesign tab buttons, leading first. [CN] 扁平样式的 Tab 按钮，从前到后。
+    private func flatDesignButtons(in view: UIView) throws -> [UIControl] {
+        let buttonClass: AnyClass = try XCTUnwrap(NSClassFromString("CYLFlatDesignTabBarButton"))
+        func find(_ view: UIView) -> [UIControl] {
+            if view.isKind(of: buttonClass), let button = view as? UIControl { return [button] }
+            return view.subviews.flatMap(find)
+        }
+        return find(view).sorted { $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX }
+    }
+
+    /// [EN] A new tab bar controller of the host view, once it is built. [CN] 宿主视图新建的 TabBarController（创建完成后）。
+    private func rebuilt(_ view: CYLTabBarHostView, after old: CYLTabBarController) throws -> CYLTabBarController {
+        for _ in 0..<300 where view.tabBarController == nil || view.tabBarController === old {
+            view.layoutIfNeeded()
+            spin(0.1)
+        }
+        let controller = try XCTUnwrap(view.tabBarController)
+        XCTAssertFalse(controller === old)
+        controller.view.layoutIfNeeded()
+        spin(0.3)
+        return controller
+    }
+
+    /// [EN] FlatDesign reports a tap before the selection changes: the report and the kept index are the tapped tab's.
+    /// [CN] 扁平样式在选中变化之前上报点击：上报与保存的下标都是被点击的 Tab。
+    func testAFlatDesignTapReportsTheTappedTab() throws {
+        for glass in [false, true] {
+            CYLUtils.liquidGlassActiveOverride = glass
+            let view = try hostView(styleType: "flatDesign")
+            let controller = try XCTUnwrap(view.tabBarController)
+            var reported: [[Int]] = []
+            view.didSelectTab = { [weak view] index, _ in reported.append([index, view?.tapNumber ?? -1]) }
+            let buttons = try flatDesignButtons(in: controller.view)
+            XCTAssertEqual(buttons.count, 3, "glass \(glass)")
+            press(buttons[1])
+            XCTAssertEqual(reported, [[1, 1]], "glass \(glass)")
+            XCTAssertEqual(view.selectedIndex, 1, "the host keeps the tapped tab, glass \(glass)")
+            XCTAssertEqual(controller.selectedIndex, 1, "glass \(glass)")
+            view.loggedIn = false
+            view.loggedIn = true
+            spin(0.05)
+            XCTAssertEqual(controller.selectedIndex, 1, "after the login state changed, glass \(glass)")
+            let same = view.configuration
+            view.configuration = same
+            let next = try rebuilt(view, after: controller)
+            XCTAssertEqual(next.selectedIndex, 1, "after a rebuild, glass \(glass)")
+            window?.isHidden = true
+        }
+    }
+
+    /// [EN] As React Native recycles the view: without a configuration the host starts a new life, so the number an app kept from
+    ///      before does not drop its first `selectedIndex`.
+    /// [CN] 如同 React Native 回收视图：没有配置后宿主开始新的生命周期，App 之前保留的编号不会使第一次 `selectedIndex` 被丢弃。
+    func testRemovingTheConfigurationStartsTheNumberingAgain() throws {
+        let (view, controller, reports) = try reportingHost()
+        tap(controller, 1)
+        tap(controller, 2)
+        let configuration = view.configuration
+        view.configuration = nil
+        XCTAssertEqual(view.tapNumber, 0, "a new life")
+        view.selectedIndex = -1
+        view.configuration = configuration
+        answer(view, 1, tap: 1)
+        XCTAssertEqual(view.selectedIndex, 1, "the kept state of the app")
+        let next = try rebuilt(view, after: controller)
+        assertShown(next, 1, "after the remount")
+        tap(next, 2)
+        XCTAssertEqual(reports(), [[1, 1], [2, 2], [2, 1]])
+    }
+
+    /// [EN] A tap on a tab that needs login gets no number; the host does not select it by itself after the login, and keeps a
+    ///      newer tap; what the app selects then is applied. [CN] 点击需要登录的 Tab 不编号；登录后宿主不会自行选中它，保留更新的点击；
+    ///      此时 App 选择的 Tab 生效。
+    func testAfterALoginTheHostKeepsANewerTapAndAppliesTheAppsChoice() throws {
+        let (view, controller, _) = try reportingHost()
+        view.loggedIn = false
+        controller.cyl_loginRequiredTabBarItemIdentifiers = ["message"]
+        var asked: [Int] = []
+        view.didRequestLogin = { index, _, _ in asked.append(index) }
+        view.selectedIndex = 2
+        tap(controller, 2)
+        XCTAssertEqual(asked, [2])
+        XCTAssertEqual(view.tapNumber, 0, "no number for a tap that only asks for a login")
+        tap(controller, 1)
+        view.loggedIn = true
+        spin(0.05)
+        assertShown(controller, 1, "the newer tap stays after the login")
+        answer(view, 2, tap: 0)
+        assertShown(controller, 2, "the app's own choice after the login")
+    }
 }
