@@ -1,6 +1,8 @@
 # [EN] Accepted findings of `scripts/lint.sh --only kotlin` (docs/Lint.md): rule, file, source line.
-#      Written by `scripts/lint.sh --update-baseline kotlin`; every added line is an accepted finding.
-# [CN] `scripts/lint.sh --only kotlin` 已接受的结果：规则、文件、源码行。新增的每一行都是一条被接受的结果。
+#      `scripts/lint.sh --update-baseline kotlin` only removes rows; rows are added only with `--allow-grow`.
+#      Every row is an accepted finding.
+# [CN] `scripts/lint.sh --only kotlin` 已接受的结果：规则、文件、源码行。`--update-baseline` 只删除行，加 `--allow-grow`
+#      才会新增。每一行都是一条被接受的结果。
 SwallowedException	CrossPlatform/flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterStillImage.kt	} catch (error: java.io.IOException) { null } catch (error: java.net.URISyntaxException) { null }
 SwallowedException	CrossPlatform/flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterStillImage.kt	} catch (error: java.io.IOException) { null } catch (error: java.net.URISyntaxException) { null }
 SwallowedException	CrossPlatform/react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarStillImage.kt	} catch (error: java.io.IOException) { null } catch (error: java.net.URISyntaxException) { null }

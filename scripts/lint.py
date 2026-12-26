@@ -321,8 +321,10 @@ def write_baseline(name, keys):
     path = baseline_path(name)
     path.parent.mkdir(parents=True, exist_ok=True)
     header = (f"# [EN] Accepted findings of `scripts/lint.sh --only {name}` (docs/Lint.md): rule, file, source line.\n"
-              f"#      Written by `scripts/lint.sh --update-baseline {name}`; every added line is an accepted finding.\n"
-              f"# [CN] `scripts/lint.sh --only {name}` 已接受的结果：规则、文件、源码行。新增的每一行都是一条被接受的结果。\n")
+              f"#      `scripts/lint.sh --update-baseline {name}` only removes rows; rows are added only with `--allow-grow`.\n"
+              f"#      Every row is an accepted finding.\n"
+              f"# [CN] `scripts/lint.sh --only {name}` 已接受的结果：规则、文件、源码行。`--update-baseline` 只删除行，加 `--allow-grow`\n"
+              f"#      才会新增。每一行都是一条被接受的结果。\n")
     path.write_text(header + "".join(f"{key}\n" for key in sorted(keys)), encoding="utf-8")
 
 
