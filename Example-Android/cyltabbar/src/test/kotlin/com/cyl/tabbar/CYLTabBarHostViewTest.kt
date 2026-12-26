@@ -113,7 +113,7 @@ class CYLTabBarHostViewTest {
     }
 
     @Test
-    fun anAppThatSkipsTheMiddleAnswerKeepsTheLatestTapAfterARebuild() = withActivity { activity ->
+    fun anAppThatAnswersOnlyTheLastStateKeepsTheLatestTap() = withActivity { activity ->
         val (host, controller) = hostAfterLoggingInToB(activity)
         tap(controller, 0)
         tap(controller, 1)
