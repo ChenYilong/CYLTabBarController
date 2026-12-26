@@ -160,3 +160,49 @@ that would need the owner's word to change.
 
 [CN] 尚未实现。若表格证实上述判断："automatic" 只给 iOS 视为模板的图标（`system:`）着色，"template" 仍是显式蒙版着色的方式。
 不需要新增公开选项（"template" 即可得到旧外观）；但会改变现有 Android 应用的观感，且 D2 是负责人决定，修改需负责人同意。
+
+## Checked against the measured iOS rule, 2026-12-27 · 按实测 iOS 规则复核
+
+[EN] Task, in the owner's words as relayed: "Icon tint to match iOS: Android first, then Mini Program". The rule: a
+template icon is the tint through the image's alpha (source-in); an original icon keeps its RGBA; names and file paths
+are original; no normalisation by the asset's maximum alpha. Test: `CYLTabIconTintPixelTest` (fixtures F1 to F6, 48 and
+144 px, red and blue, light and dark, three styles). Commits: test `740ca280a`, then the fix. **Neither has been run**
+(Gradle waits for 15 GB free on C: and the heavy lock), so the table below is read from the code, not measured.
+
+[CN] 任务（转达的负责人原话）："Icon tint to match iOS: Android first, then Mini Program"。规则：模板图标是按图片 alpha
+合成的着色（source-in）；原图图标保持 RGBA；图片名与文件路径按原图；不按资源最大 alpha 归一。测试：
+`CYLTabIconTintPixelTest`（F1 到 F6，48 与 144 px，红与蓝，浅色与深色，三种样式）。提交：测试 `740ca280a`，然后是修复。
+**两者都尚未运行**（Gradle 需等 C 盘有 15 GB 空闲并拿到 heavy lock），下表来自代码推断，不是实测。
+
+| Fixture · 测试图 | Template, before · 模板（修复前） | Template, after · 模板（修复后） | Original · 原图 |
+|:---|:---|:---|:---|
+| F1, F2, F3, F4, F6 | [EN] pass [CN] 通过 | [EN] pass [CN] 通过 | [EN] pass [CN] 通过 |
+| F5 | [EN] fail: alpha 255, expected 128 [CN] 失败：alpha 255，应为 128 | [EN] pass [CN] 通过 | [EN] pass [CN] 通过 |
+
+[EN] No fixture becomes a square on Android: the filter was already `SRC_IN`, which keeps the alpha. The filled icons
+come from **which** images are tinted, not from how. Still different from iOS, left unchanged because each changes a
+default or an owner decision:
+
+1. "automatic" mode tints any image when an icon color exists (`CYLTabBar.kt`, `iconColor`), including images given by
+   name, file path or URL, which are original on iOS. A `Drawable` object matches iOS's `UIImage` (template on the
+   system bar, original in FlatDesign) only on the Default and Liquid Glass styles with a color set.
+2. FlatDesign, decision D2: an unselected icon without a color takes `unselectedTintColor`; iOS keeps it original.
+3. `CYLAnimatedItemView`: an explicit `iconColor` tints the static image even with `alwaysOriginal`
+   (`CYLAnimatedItemView.kt:1213-1218`).
+
+[CN] Android 上没有任何测试图变成方块：滤镜本来就是 `SRC_IN`，保留 alpha。实心图标问题出在**给哪些**图片着色，而不是着色
+方式。以下仍与 iOS 不同，因为都会改变默认行为或负责人决定，暂未修改：
+
+1. "automatic" 模式只要有图标颜色就给任何图片着色（`CYLTabBar.kt` 的 `iconColor`），包括按名称、文件路径或 URL 给出的图片，
+   而它们在 iOS 上是原图。`Drawable` 对象只有在 Default 与液态玻璃样式且设置了颜色时才与 iOS 的 `UIImage` 一致（系统
+   TabBar 上是模板，扁平样式是原图）。
+2. 扁平样式决定 D2：没有颜色的未选中图标取 `unselectedTintColor`；iOS 保持原图。
+3. `CYLAnimatedItemView`：即使 `alwaysOriginal`，显式 `iconColor` 仍给静态图片着色（`CYLAnimatedItemView.kt:1213-1218`）。
+
+**TODO** · 待办
+
+[EN] Score 50/100 (100: the pixel test red before and green after, automatic mode settled, Mini Program done; 60: the
+test run red and green). Missing: run the test on both commits; owner decision on items 1 to 3; Mini Program.
+
+[CN] 得分 50/100（100：像素测试修复前红、修复后绿，automatic 模式定案，小程序完成；60：测试实际跑出红和绿）。缺：在两个
+提交上运行测试；第 1 到 3 项的负责人决定；小程序。
