@@ -67,6 +67,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
@@ -699,9 +700,9 @@ its rows; the components' rows property and event are not written yet.
 | Row id / `styleType` | Platform | Layout | "More" | Card |
 |:---|:---|:---|:---|:---|
 | `ios-flatDesign/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-liquidGlass/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-liquidGlass/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `ios-liquidGlass/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-liquidGlass/default` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
+| `ios-liquidGlass/system` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
+| `ios-liquidGlass/liquidGlass` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
 | `ios-classic-page/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | `ios-classic-page/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | `ios-classic-page/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
@@ -1040,6 +1041,49 @@ recorded for each try. Cause unknown; nothing was changed.
 [EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript or Dart, a
 device. Screenshots were not added to the image repository (nothing is pushed here).
 [CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、JavaScript 或 Dart 收到的 `onTabSelect`、真机。截图未加入图片仓库。
+
+### Runs of 2026-12-27: iOS status rows with a throwaway app
+
+[EN] NZDT, macOS 27.4 (26D5036l), Xcode 27.2 (27B52). The unit test scheme did not run on a new iOS 26.5 simulator that
+day (two times "The test runner timed out while preparing to run tests", load 524 to 921), so these rows were measured
+with a throwaway app and `simctl` only, without `xcodebuild`. The app is not in the repository. To repeat it:
+
+1. Compile one Swift file with `swiftc` for the simulator against the frameworks of the `CYLTabBarController-Framework`
+   test build (optimized). Here: the build of `e6db38041`; the later commits change documents only.
+2. Embed the frameworks in the app bundle, sign it ad hoc and give its `Info.plist` a scene manifest.
+3. At launch it builds one `CYLTabBarController` from a configuration: tabs `t0`, `t1`, … with titles `T0`, `T1`, … and
+   the images `N.circle`; a PlusButton "Post" (`plus.circle.fill`) with `cylPlusButtonKeepsItemsSymmetric` true; the style
+   from a launch argument; a card rows block that returns one row "Row 1". It writes the view frames, in window points, to a
+   file every second.
+4. Per row: launch and read the frames; tap "More" with `axe tap --tap-style physical` and read them; launch again, hold
+   `T1` with `axe touch --down --up --delay 1.5` and read them. A screenshot was looked at where noted; none is committed.
+
+[CN] NZDT，macOS 27.4（26D5036l），Xcode 27.2（27B52）。当天单元测试 scheme 未能在新建的 iOS 26.5 模拟器上运行（两次
+"The test runner timed out while preparing to run tests"，负载 524 至 921），因此这些行用一次性 App 与 `simctl` 测量，
+未用 `xcodebuild`。该 App 不入库。复现方法：
+
+1. 用 `swiftc` 把一个 Swift 文件编译为模拟器程序，链接 `CYLTabBarController-Framework` 测试构建出的 framework
+   （开启优化）。本次为 `e6db38041` 的构建；之后的提交只改文档。
+2. 把 framework 嵌入 App 包，做 ad hoc 签名，`Info.plist` 声明 scene。
+3. 启动时按配置创建一个 `CYLTabBarController`：Tab `t0`、`t1`…，标题 `T0`、`T1`…，图标 `N.circle`；PlusButton "Post"
+   （`plus.circle.fill`），`cylPlusButtonKeepsItemsSymmetric` 为 true；样式由启动参数给出；卡片行 block 返回一行 "Row 1"。
+   每秒把各视图在窗口坐标中的 frame 写入文件。
+4. 每一行：启动并读取 frame；用 `axe tap --tap-style physical` 点击「更多」后读取；重新启动，用
+   `axe touch --down --up --delay 1.5` 按住 `T1` 后读取。注明处看过截图；截图不入库。
+
+#### Liquid Glass / 液态玻璃
+
+[EN] iPhone 16e on iOS 27.2 (24B8117), portrait, 390 x 844 pt, 6 tabs, no PlusButton page, symmetric.
+[CN] iPhone 16e，iOS 27.2（24B8117），竖屏，390 x 844 pt，6 个 Tab，无 PlusButton 页面，对称。
+
+| `styleType` | Start; load (1, 5, 15 min); other `xcodebuild` | Layout / 布局 | "More" / 「更多」 | Card / 卡片 |
+|:---|:---|:---|:---|:---|
+| `default` | 04:42:20; 785, 778, 660; 3 | `T0`, `T1`, Post, `T2`, More; PlusButton 195.00, bar 195.00 / 偏差 0 | sheet at y 393.6, height 442.4; `selectedIndex` stays 0 / 面板弹出，选中不变 | card with "Row 1", `selectedIndex` 0 / 卡片显示，选中不变 |
+| `system` | 04:43:22; 702, 755, 659; 3 | same / 相同 | same / 相同 | same / 相同 |
+| `liquidGlass` | 04:44:30; 671, 737, 660; 3 | same / 相同 | same / 相同 | same / 相同 |
+
+[EN] Under this load the sheet needed more than 6 s to appear after the tap.
+[CN] 在该负载下，点击后面板出现超过 6 秒。
 
 ## Test plan
 
