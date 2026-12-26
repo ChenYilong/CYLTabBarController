@@ -168,8 +168,8 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     override fun updateIcon() { /* [EN] See apply. [CN] 见 apply。 */ }
 
     /**
-     * [EN] The tab tints its own icon (`apply`, D2), so the component's static rendering mode stays off.
-     * [CN] Tab 自行为图标着色（`apply`，D2），所以组件的静态渲染方式关闭。
+     * [EN] The tab tints its own icon (`apply`), so the component's static rendering mode stays off.
+     * [CN] Tab 自行为图标着色（`apply`），所以组件的静态渲染方式关闭。
      */
     override val tintsStaticImageAutomatically: Boolean get() = false
 
@@ -452,19 +452,26 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     }
 
     /**
-     * [EN] The icon's tint, or null to draw it as it is. FIX: issue #787 — "original" never tints; "template" always tints,
-     *      with the bar's tint colors when no icon color is set. FlatDesign (owner decision D2, 2026-11-27): with no mode set, an UNSELECTED icon without an
-     *      icon color takes `unselectedTintColor` (as iOS flat); the selected one keeps its own colors.
-     * [CN] 图标的着色；null 表示按原图绘制。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的着色。
-     *      扁平样式（负责人决定 D2，2026-11-27）：未设置模式时，没有图标颜色的未选中图标取 `unselectedTintColor`（与 iOS 扁平样式相同）；选中图标保持自身颜色。
+     * [EN] The icon's tint, or null to draw it as it is, by the iOS rule. FIX: issue #787 — "original" never tints; "template" always tints, with
+     *      the bar's tint colors when no icon color is set. "automatic" depends on where the image came from (`CYLIconSource`): an image named by a
+     *      name, path or URL stays original, even with an icon color; a "system:" name is a template; a drawable the app passed as an object is a
+     *      template on the Default and Liquid Glass styles and original in FlatDesign. The placeholder of an unplayable animation is a template.
+     * [CN] 按 iOS 规则返回图标的着色；null 表示按原图绘制。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的
+     *      着色。"automatic" 取决于图片来源（`CYLIconSource`）：按名称、路径或 URL 给出的图片保持原图，即使设置了图标颜色；"system:" 名称为模板；
+     *      App 以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式为原图。无法播放的动画的占位图为模板。
      */
     private fun iconColor(selected: Boolean, tabBar: CYLTabBar): Int? {
         val controller = tabBar.tabBarController
         val color = if (selected) item.cyl_selectedIconColor ?: controller?.cyl_tabBarItemSelectedImageColor else item.cyl_iconColor ?: controller?.cyl_tabBarItemImageColor
+        val templateColor = color ?: if (selected) tabBar.selectedTintColor else tabBar.unselectedTintColor
         return when (item.cyl_iconRenderingMode) {
             CYLTabBarConfiguration.ICON_RENDERING_ORIGINAL -> null
-            CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> color ?: if (selected) tabBar.selectedTintColor else tabBar.unselectedTintColor
-            else -> color ?: if (!selected && tabBar.styleRenderer is CYLFlatDesignTabBarStyle) tabBar.unselectedTintColor else null
+            CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> templateColor
+            else -> {
+                val image = if (selected) item.selectedImage ?: item.image else item.image
+                val template = image == null || (CYLIconSource.isSymbol(image) ?: (tabBar.styleRenderer !is CYLFlatDesignTabBarStyle))
+                if (template) templateColor else null
+            }
         }
     }
 

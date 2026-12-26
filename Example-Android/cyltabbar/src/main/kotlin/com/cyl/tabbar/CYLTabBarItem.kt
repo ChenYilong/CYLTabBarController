@@ -54,8 +54,10 @@ class CYLTabBarItem(attributes: Map<String, Any?> = emptyMap()) {
      */
     var cyl_selectedTitle: String? = attributes[CYLConstants.CYLTabBarItemSelectedTitle] as? String
     /**
-     * [EN] `CYLTabBarItemIconRenderingMode` (#787): "template", "original" or "automatic" (null: automatic).
-     * [CN] `CYLTabBarItemIconRenderingMode`（#787）："template"、"original" 或 "automatic"（null 即 automatic）。
+     * [EN] `CYLTabBarItemIconRenderingMode` (#787): "template", "original" or "automatic" (null: automatic). Automatic keeps an image given by
+     *      name, path or URL original; a "system:" name is a template; a drawable object is a template except in FlatDesign.
+     * [CN] `CYLTabBarItemIconRenderingMode`（#787）："template"、"original" 或 "automatic"（null 即 automatic）。automatic 下按名称、路径、URL 给出的图片
+     *      保持原图；"system:" 名称为模板；drawable 对象除扁平样式外为模板。
      */
     var cyl_iconRenderingMode: String? = CYLTabBarConfiguration.iconRenderingModeValue(attributes[CYLConstants.CYLTabBarItemIconRenderingMode])
     /**

@@ -74,6 +74,12 @@ object CYLTabBarConfiguration {
      */
     @JvmStatic
     fun drawable(context: Context, name: String): Drawable? {
+        val drawable = namedDrawable(context, name)
+        CYLIconSource.mark(drawable, name)
+        return drawable
+    }
+
+    private fun namedDrawable(context: Context, name: String): Drawable? {
         if (name.startsWith(CYLResourceRoute.ASSET_PREFIX)) {
             assetDrawable(context, name.removePrefix(CYLResourceRoute.ASSET_PREFIX))?.let { return it }
         } else if ('/' in name && !name.contains("://") && !File(name).exists()) {

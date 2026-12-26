@@ -228,7 +228,7 @@ object CYLImages {
     private fun drawableNamed(context: Context, name: String): Drawable? {
         val id = context.resources.getIdentifier(name, "drawable", context.packageName).takeIf { it != 0 }
             ?: context.resources.getIdentifier(name, "mipmap", context.packageName).takeIf { it != 0 } ?: return null
-        return androidx.core.content.res.ResourcesCompat.getDrawable(context.resources, id, context.theme)
+        return androidx.core.content.res.ResourcesCompat.getDrawable(context.resources, id, context.theme).also { CYLIconSource.mark(it, name) }
     }
 }
 

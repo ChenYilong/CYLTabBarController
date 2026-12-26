@@ -874,12 +874,13 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      *      CYLAnimatedItemView, did not follow the tint rule). With no explicit icon colour, `animationRenderingMode` (else the stack's, else `Automatic`)
      *      decides: `Automatic` tints an image detected as one colour (`CYLAnimationColorCount.drawableKind`, the GIF counter) with `resolvedIconColor`
      *      (built-ins included) through the contrast rule; `AlwaysTemplate` tints any image; `AlwaysOriginal` never. A multi-colour image keeps its colours.
-     *      A colour filter the host set on `iconView` itself is never replaced by this path. An explicit `iconColor` tints the image whole, as before.
+     *      A colour filter the host set on `iconView` itself is never replaced by this path. An explicit `iconColor` tints the image whole, except under
+     *      `AlwaysOriginal`, which never tints.
      *      True by default; a subclass that tints its own icon (the tab bar's button) returns false.
      * [CN] 静态图片是否像动画一样遵循渲染方式（2026-11-28；所有者询问同为 CYLAnimatedItemView 的 ClassifyMenu 标签为何没有遵循着色规则）。没有显式图标颜色时由
      *      `animationRenderingMode`（其次堆叠的，最后 `Automatic`）决定：`Automatic` 对检测为单色的图片（`CYLAnimationColorCount.drawableKind`，与 GIF 相同的计数）按
      *      `resolvedIconColor`（含内置值）着色并经过对比度规则；`AlwaysTemplate` 对任何图片着色；`AlwaysOriginal` 从不着色。多色图片保持原色。宿主自己在 `iconView`
-     *      上设置的颜色滤镜不会被此路径替换。显式 `iconColor` 仍整体着色。默认为 true；自行为图标着色的子类（TabBar 的按钮）返回 false。
+     *      上设置的颜色滤镜不会被此路径替换。显式 `iconColor` 整体着色，但 `AlwaysOriginal` 从不着色。默认为 true；自行为图标着色的子类（TabBar 的按钮）返回 false。
      */
     protected open val tintsStaticImageAutomatically: Boolean get() = true
 
@@ -928,7 +929,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     internal var stackAnimationDarkTint: String? = null
         set(value) { if (field != value) { field = value; refreshAnimationTint() } }
     internal var stackAnimationRenderingMode: CYLAnimationRenderingMode? = null
-        set(value) { if (field != value) { field = value; refreshAnimationTint() } }
+        set(value) { if (field != value) { field = value; applyIconColor() } }
     internal var stackDividerColor: Int? = null
         set(value) { if (field != value) { field = value; invalidate() } }
     private var defaultTitleColor: Int? = null
@@ -1207,11 +1208,13 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     }
 
         private fun applyIconColor(configuration: Configuration = cyl_styleConfiguration()) {
-        // [EN] Explicit colour first (tints any image whole); else the rendering mode, unless the host put its own filter on the icon.
-        // [CN] 先用显式颜色（整体着色任何图片）；否则按渲染方式，除非宿主在图标上设置了自己的滤镜。
+        // [EN] Explicit colour first (tints any image whole); else the rendering mode, unless the host put its own filter on the icon. `AlwaysOriginal`
+        //      never tints, not even with an explicit colour.
+        // [CN] 先用显式颜色（整体着色任何图片）；否则按渲染方式，除非宿主在图标上设置了自己的滤镜。`AlwaysOriginal` 从不着色，即使设置了显式颜色。
         val foreignFilter = iconView.colorFilter != null && iconView.colorFilter !== appliedIconFilter
-        val color = effectiveIconColor?.let { adaptedIconColor(it, configuration) }
-            ?: if (foreignFilter) null else staticImageRenderingColor(configuration)
+        val color = if ((animationRenderingMode ?: stackAnimationRenderingMode) == CYLAnimationRenderingMode.AlwaysOriginal) null
+            else effectiveIconColor?.let { adaptedIconColor(it, configuration) }
+                ?: if (foreignFilter) null else staticImageRenderingColor(configuration)
         if (color != null) {
             val filter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
             iconView.colorFilter = filter
@@ -1403,7 +1406,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      *      优先级：本属性，其次堆叠的，再次 URL 选项 `renderingMode=`，最后 `Automatic`：仅当文件被检测为单色（`CYLAnimationColorCount`）时以 `resolvedIconColor` 着色。null（默认）：继承。
      */
     var animationRenderingMode: CYLAnimationRenderingMode? = null
-        set(value) { if (field != value) { field = value; refreshAnimationTint() } }
+        set(value) { if (field != value) { field = value; applyIconColor() } }
 
     /**
      * [EN] The title colors of a host that draws this item's title (the tab bar), used as the icon colors of the tint table when
