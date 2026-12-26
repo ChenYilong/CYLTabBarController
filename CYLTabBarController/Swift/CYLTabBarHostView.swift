@@ -371,9 +371,11 @@ open class CYLTabBarHostView: UIView {
     /**
      * [EN] The `tapNumber` that the next `selectedIndex` answers, set it just before; 0 (the default) for the app's own choice,
      *      which is always applied. It is used once. An answer to a tap older than the latest one is not applied, so a late
-     *      answer does not move the selection back.
+     *      answer does not move the selection back. Known limit: with FlatDesign, setting `selectedIndex` back inside
+     *      `didSelectTab` does not decline the tap (docs/Login-Required-Tabs.md).
      * [CN] 下一次设置的 `selectedIndex` 所应答的 `tapNumber`，在其之前设置；0（默认）表示 App 自己的选择，总是生效。只使用一次。对较早点击的
-     *      应答不生效，迟到的应答不会把选中移回去。
+     *      应答不生效，迟到的应答不会把选中移回去。已知限制：扁平样式下在 `didSelectTab` 中把 `selectedIndex` 设回不能拒绝该次点击
+     *      （见 docs/Login-Required-Tabs.md）。
      */
     @objc open var answeredTapNumber = 0
 
