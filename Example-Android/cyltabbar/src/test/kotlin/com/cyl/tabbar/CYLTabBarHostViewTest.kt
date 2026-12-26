@@ -9,6 +9,7 @@ import androidx.fragment.app.FragmentActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -135,6 +136,53 @@ class CYLTabBarHostViewTest {
         // [EN] A number above the current count is applied (this view has not counted it yet). [CN] 高于当前计数的编号会被应用（本视图尚未计数到它）。
         answer(host, 1, host.tapNumber + 5)
         assertEquals(1, controller.selectedIndex)
+    }
+
+    /** [EN] Tabs A (0), B (1, needs login) and C (2). [CN] Tab A（0）、B（1，需要登录）与 C（2）。 */
+    private fun threeTabsWithBLoginRequired() = mapOf(
+        CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("A", "B", "C"),
+        CYLConstants.CYLTabBarControllerLoginRequiredTabBarItemIdentifiers to listOf("b"),
+    )
+
+    /**
+     * [EN] A logged out host on A (0). B (1) needs login and is requested; then the user taps C (2), and the app has not
+     *      answered that tap.
+     * [CN] 未登录、位于 A（0）的宿主。B（1）需要登录并被请求；随后用户点击 C（2），App 尚未应答该点击。
+     */
+    private fun hostAfterTappingLoginTabThenC(activity: FragmentActivity, requested: MutableList<Int>): Pair<CYLTabBarHostView, CYLTabBarController> {
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        host.didRequestLogin = { index, _, _ -> requested += index }
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = threeTabsWithBLoginRequired()
+        val controller = waitForController(host)
+        tap(controller, 1)
+        tap(controller, 2)
+        assertEquals(listOf(1), requested)
+        assertEquals(2, controller.selectedIndex)
+        return host to controller
+    }
+
+    @Test
+    fun aTapTheAppHasNotAnsweredIsKeptAcrossLoginCompletion() = withActivity { activity ->
+        val requested = mutableListOf<Int>()
+        val (host, controller) = hostAfterTappingLoginTabThenC(activity, requested)
+        // [EN] Only the login completion: the app has not answered the tap on C. [CN] 只有登录完成：App 尚未应答对 C 的点击。
+        host.loggedIn = true
+        assertEquals(2, controller.selectedIndex)
+    }
+
+    @Test
+    fun aTapTheAppHasNotAnsweredIsKeptAcrossARebuild() = withActivity { activity ->
+        val (host, controller) = hostAfterTappingLoginTabThenC(activity, mutableListOf())
+        host.configuration = threeTabsWithBLoginRequired()
+        // [EN] The old controller stays until the new one is built, so wait for a different one.
+        // [CN] 新控制器建好之前旧控制器仍在，因此等待另一个控制器。
+        waitUntil { host.tabBarController.let { it != null && it !== controller } }
+        val rebuilt = checkNotNull(host.tabBarController) { "the tab bar was not rebuilt" }
+        assertNotSame(controller, rebuilt)
+        assertEquals(2, rebuilt.selectedIndex)
     }
 
     @Test
