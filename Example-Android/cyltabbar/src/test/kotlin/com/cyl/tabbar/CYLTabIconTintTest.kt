@@ -60,7 +60,6 @@ class CYLTabIconTintTest {
         val controller = controller(activity, 153, mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "template", CYLConstants.CYLTabBarItemSelectedIconColor to "#FF3B30"))
         assertEquals(tint(0xFFFF3B30.toInt()), controller.tabBar.tabBarButtonArray[0].iconView.colorFilter)
         val unset = controller(activity, 153, mapOf(CYLConstants.CYLTabBarItemSelectedIconColor to "#FF3B30"))
-        assertEquals(tint(0xFFFF3B30.toInt()), unset.tabBar.tabBarButtonArray[0].iconView.colorFilter)
         // [EN] Item 58 (2026-12-27): a drawable object is original in FlatDesign in the unset mode (this reverses D2). [CN] 第 58 项：扁平样式下未设置模式时 drawable 对象保持原图（推翻 D2）。
         unset.tabBar.tabBarButtonArray.forEach { assertNull(it.iconView.colorFilter) }
     }

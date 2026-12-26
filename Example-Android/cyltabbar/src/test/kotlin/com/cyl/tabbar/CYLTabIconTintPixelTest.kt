@@ -298,9 +298,8 @@ class CYLTabIconTintPixelTest {
      */
     @Test
     fun aTemplateTabWithoutASelectedImageChangesOnlyItsColor() = withActivity { activity ->
-        val outline = drawable(activity, "F1", 1)
         val tabs = listOf("A", "B").map {
-            mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to outline,
+            mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to drawable(activity, "F1", 1),
                 CYLConstants.CYLTabBarItemIconRenderingMode to "template", CYLConstants.CYLTabBarItemIconColor to Color.RED)
         }
         val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
