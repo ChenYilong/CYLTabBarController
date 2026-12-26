@@ -464,10 +464,14 @@ final class CYLMoreSheetTests: XCTestCase {
     private enum ShownBy { case bar, libraryMore, uiKitMore }
 
     /// [EN] Sets the same tabs again with `tabs[index]` selected: the selection, the bar and the page on screen stay, and only
-    ///      that page is told (`told`). Without a host app the appearance never completes, so no `didAppear` arrives here
-    ///      (the run in an app has it: docs/More-Sheet.md).
-    /// [CN] 选中 `tabs[index]` 后重新设置同样的 Tab：选中项、栏与屏幕上的页面保持不变，只有该页面收到回调（`told`；没有宿主 App 时
-    ///      出现过渡不会完成，这里收不到 `didAppear`（在 App 中的实测见 docs/More-Sheet.md）。
+    ///      that page is told (`told`). `told` is what this bundle, which has no host app, receives, not the order in an app:
+    ///      no `didAppear` arrives here. For a page under the library "More" the two orders differ beyond that: here
+    ///      `willDisappear, didDisappear, willAppear`, in an app `willDisappear, willAppear, didDisappear, didAppear`
+    ///      (docs/More-Sheet.md). The difference is not explained.
+    /// [CN] 选中 `tabs[index]` 后重新设置同样的 Tab：选中项、栏与屏幕上的页面保持不变，只有该页面收到回调（`told`）。`told` 是这个
+    ///      没有宿主 App 的测试包收到的回调，不是 App 中的顺序：这里收不到 `didAppear`。库的「更多」中的页面两种顺序还有别的差异：
+    ///      这里是 `willDisappear, didDisappear, willAppear`，App 中是 `willDisappear, willAppear, didDisappear, didAppear`
+    ///      （见 docs/More-Sheet.md）。差异原因未查明。
     private func assertSettingTheTabsAgain(tabCount: Int, plusButton: Bool, selected index: Int, shownBy: ShownBy,
                                            told: [String], file: StaticString = #filePath, line: UInt = #line) throws {
         let message = "\(tabCount) tabs, plus button \(plusButton), tab \(index)"
@@ -477,6 +481,9 @@ final class CYLMoreSheetTests: XCTestCase {
         let page = pages[index]
 
         // [EN] The case is the one it names, and the page is on screen. [CN] 前提：场景与名称一致，且页面在屏幕上。
+        XCTAssertEqual(controller.hasPlusButton(), plusButton, "PlusButton registered, \(message)", file: file, line: line)
+        XCTAssertEqual(controller.cylPrivate.cylContextPlusButton()?.cylKeepsTabBarItemsSymmetric() == true, plusButton,
+                       "symmetric PlusButton, \(message)", file: file, line: line)
         XCTAssertEqual(controller.cylLibraryMore?.folds(page) == true, shownBy == .libraryMore, message, file: file, line: line)
         XCTAssertEqual(page.navigationController === controller.moreNavigationController, shownBy == .uiKitMore, message,
                        file: file, line: line)
@@ -1213,8 +1220,10 @@ final class CYLMoreSheetTests: XCTestCase {
         controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in /* [EN] stores nothing [CN] 不存储 */ })
         screen = FakeScreen()
         controller.cylMoreSheetState.screen = screen.replacement
-        // [EN] Selected before the window shows: without a host app iOS 26 places the view of no page selected later.
-        // [CN] 在窗口显示前选中：没有宿主 App 时，iOS 26 不会放置之后才选中的页面的视图。
+        // [EN] Selected before the window shows, so that the page's view is placed. A reset shows a page on the bar again
+        //      only when its view was placed: without one the test would not run that path (it asserts `view.window` first).
+        // [CN] 在窗口显示前选中，使该页面的视图被放置。重置时只有视图已放置的栏上页面才会重新显示：否则测试不会走到这条路径
+        //      （测试会先断言 `view.window`）。
         if let selected {
             controller.selectedViewController = controller.cylViewControllersIgnoringPlusButton()[selected]
         }
