@@ -5,6 +5,7 @@ import android.os.Looper
 import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.FragmentManager
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -135,5 +136,36 @@ class CYLPlusButtonSharedTest {
         tapPlus(first)
         assertShows(first, provider.page)
         assertFalse(second.tabBar.plusButtonActive)
+    }
+
+    // [EN] While an activity is torn down its page is still added to a destroyed manager: the bar it belongs to is left as it is.
+    // [CN] Activity 销毁过程中，页面仍添加在已销毁的 manager 上：它所属的 TabBar 保持原状。
+    @Test
+    fun aPageOfAScreenBeingTornDownLeavesItsBarAlone() {
+        CYLPlusButton.registerPlusButton(provider)
+        fun show() = Robolectric.buildActivity(FragmentActivity::class.java).setup().visible().let { host ->
+            val controller = bar(host.get())
+            host.get().setContentView(controller.view)
+            idle()
+            host to controller
+        }
+        val (firstHost, first) = show()
+        tapPlus(first)
+        assertShows(first, provider.page)
+        val second = show().second
+        val take = CYLTabBarController::class.java.getDeclaredMethod("cyl_takePlusPage", Fragment::class.java).apply { isAccessible = true }
+        var reached = false
+        var stillOnThePlusPage = false
+        firstHost.get().supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewDestroyed(fm: FragmentManager, f: Fragment) {
+                if (f !== provider.page || !f.isAdded || !fm.isDestroyed || !first.tabBar.plusButtonActive) return
+                reached = true
+                take.invoke(second, f)
+                stillOnThePlusPage = first.tabBar.plusButtonActive
+            }
+        }, false)
+        firstHost.pause().stop().destroy()
+        assertTrue("the page was taken during the teardown", reached)
+        assertTrue("the bar being torn down is not switched to a tab", stillOnThePlusPage)
     }
 }
