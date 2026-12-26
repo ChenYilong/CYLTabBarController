@@ -1,0 +1,105 @@
+# [EN] The lint gate (docs/Lint.md): one job per language that a change touches, the same command as on a developer machine
+#      (`bash scripts/lint.sh --only <language>`). Only findings that are not in lint/baseline/ fail. Documents-only changes skip
+#      the jobs (scripts/ci-changes.sh, docs/instructions/ci-cd.md rule 10). All on Linux: SwiftLint runs without SourceKit.
+# [CN] lint 门禁（docs/Lint.md）：改动涉及的每种语言一个 job，命令与开发机相同；只有基线之外的结果失败。只改文档时跳过。全部在
+#      Linux 上运行：SwiftLint 不使用 SourceKit。
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: changes (documents only?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+      languages: ${{ steps.paths.outputs.languages }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh lint.yml >> "$GITHUB_OUTPUT"
+      # [EN] A pull request runs the linters of every file it changes; a push to master or a manual run runs them all.
+      # [CN] PR 按其全部改动决定运行哪些 linter；推送到 master 或手动运行时全部运行。
+      - id: paths
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/lint.sh --changed "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
+  language:
+    name: lint ${{ matrix.language }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(needs.changes.outputs.languages) }}
+    # [EN] Per job, a skipped one in a group of its own run (docs/instructions/ci-cd.md rule 10). Never cancel.
+    # [CN] 并发按 job 设置，被跳过的 job 用自己运行的组（docs/instructions/ci-cd.md 规则 10）；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-language-{1}', github.ref, matrix.language) || format('lint-skip-{0}-language-{1}', github.run_id, matrix.language) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYL_LINT_LANGUAGE: ${{ matrix.language }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - if: matrix.language == 'ts'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - if: matrix.language == 'kotlin'
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: The gate catches an invented violation
+        run: bash scripts/lint.sh --self-test --only "$CYL_LINT_LANGUAGE"
+      - name: New findings
+        run: bash scripts/lint.sh --only "$CYL_LINT_LANGUAGE"
+
+  # [EN] One check with a fixed name, for branch protection: it passes when every language job passed, or when there was none to run
+  #      (no lintable file, or documents only). scripts/ci-changes.sh does not count it as a job that tested something.
+  # [CN] 名称固定的单一检查，供分支保护使用：全部语言 job 通过，或没有需要运行的 job（没有可检查的文件，或只改文档）时通过。
+  #      scripts/ci-changes.sh 不把它算作测试过内容的 job。
+  lint-summary:
+    name: lint summary
+    needs: [ changes, language ]
+    if: always()
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-lint-summary', github.ref) || format('lint-skip-{0}-lint-summary', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every language passed, or there was nothing to lint
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          LANGUAGES: ${{ needs.changes.outputs.languages }}
+          MATRIX: ${{ needs.language.result }}
+        run: |
+          echo "changes: $CHANGES, code: $CODE, languages: $LANGUAGES, language jobs: $MATRIX"
+          [[ "$MATRIX" == success ]] || [[ "$MATRIX" == skipped && "$CHANGES" == success && ( "$CODE" == false || "$LANGUAGES" == '[]' ) ]]

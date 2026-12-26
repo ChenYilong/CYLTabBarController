@@ -1,0 +1,6 @@
+# [EN] ast-grep: this repository's own rules, one file each in rules/, their samples in tests/ (docs/Lint.md).
+# [CN] ast-grep：本仓库自己的规则（rules/ 每条一个文件，样例在 tests/，见 docs/Lint.md）。
+ruleDirs:
+  - rules
+testConfigs:
+  - testDir: tests

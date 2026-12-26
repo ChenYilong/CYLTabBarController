@@ -1,0 +1,12 @@
+# [EN] Accepted findings of `scripts/lint.sh --only sh` (docs/Lint.md): rule, file, source line.
+#      `scripts/lint.sh --update-baseline sh` only removes rows; rows are added only with `--allow-grow`.
+#      Every row is an accepted finding.
+# [CN] `scripts/lint.sh --only sh` 已接受的结果：规则、文件、源码行。`--update-baseline` 只删除行，加 `--allow-grow`
+#      才会新增。每一行都是一条被接受的结果。
+SC2337	scripts/harmonyos-build.sh	echo "$RESULT" | grep -Eq "Failure: 0, Error: 0" || exit 1
+SC2337	scripts/harmonyos-build.sh	echo "$out" | grep -q "install bundle successfully" || exit 1
+SC2337	scripts/publish-platforms.sh	if curl -fsS "https://pub.dev/api/packages/$name" 2> /dev/null | grep -q "\"version\":\"$VERSION\""; then
+SC2337	scripts/publish-platforms.sh	printf '%s' "$VERSION" | grep -E -q '^[0-9]+\.[0-9]+\.[0-9]+$' || usage
+SC2337	scripts/publish-platforms.sh	printf '%s' "$out" | grep -q -E 'NOTFOUND' || { echo "error: cannot ask the registry about ${line%% *}: $out" >&2; exit 1; }
+SC2337	scripts/remote-config-example-check-flutter-ios.sh	if ! xcrun simctl list devices booted | grep -q Booted; then xcrun simctl boot "$SIM_NAME"; fi
+SC2337	scripts/remote-config-example-check-react-native-ios.sh	if ! xcrun simctl list devices booted | grep -q Booted; then xcrun simctl boot "$SIM_NAME"; fi

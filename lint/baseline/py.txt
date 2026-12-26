@@ -1,0 +1,17 @@
+# [EN] Accepted findings of `scripts/lint.sh --only py` (docs/Lint.md): rule, file, source line.
+#      `scripts/lint.sh --update-baseline py` only removes rows; rows are added only with `--allow-grow`.
+#      Every row is an accepted finding.
+# [CN] `scripts/lint.sh --only py` 已接受的结果：规则、文件、源码行。`--update-baseline` 只删除行，加 `--allow-grow`
+#      才会新增。每一行都是一条被接受的结果。
+B007	scripts/swift-migration-deps.py	for d,fs,ns in os.walk(root):
+B904	scripts/write-firebase-settings.py	raise ValueError('%s is not a property list (%s)' % (name, error))
+B904	scripts/write-firebase-settings.py	raise ValueError('%s is not base64 (%s). Make it with: base64 -w0 <file>' % (name, error))
+B904	scripts/write-firebase-settings.py	raise ValueError('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 is not JSON (%s). The console shows a JavaScript object: quote every key, then base64 it' % error)
+B904	scripts/write-firebase-settings.py	raise ValueError('CYL_GOOGLE_SERVICES_JSON_BASE64 is not a JSON file (%s)' % error)
+B905	CrossPlatform/harmonyos-cyltabbar/cylanimateditem/tools/cyl_hap_x86_64.py	for flag, value in zip(args[1::2], args[2::2]):
+B905	scripts/export-tabbar-configurations.py	for argument, label in zip(arguments, labels):
+B905	scripts/export-tabbar-configurations.py	for item, layer in zip(items, layers):
+B905	scripts/export-tabbar-configurations.py	for item, name in zip(items, classes):
+B905	scripts/export-tabbar-configurations.py	for item, name in zip(items, names):
+F401	scripts/configuration-tests/make-fixtures.py	import tempfile
+F401	scripts/write-firebase-settings.py	import binascii
