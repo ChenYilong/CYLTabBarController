@@ -55,14 +55,18 @@ the code and docs; the measured iOS table (`docs/Icon-Tint.md`, written on the M
 | `CYLTheme.kt:270`, `CYLThemeValue.kt:442` | [EN] Theme `tintColor` on an `ImageView` tints it whole. [CN] 主题 `tintColor` 整体着色 `ImageView`。 | [EN] iOS: templates only. [CN] iOS 仅模板图片。 |
 | `CYLTabBarItemAnimationTint.kt` `apply`, `CYLTabBarItemAnimation.kt:1396` (Rive) | [EN] `SRC_IN` on the whole animation view. [CN] 对整个动画视图做 `SRC_IN`。 | [EN] iOS Lottie recolors `**.Color` only (gradients and images keep theirs); iOS views without a color API are covered by a `sourceAtop` layer. [CN] iOS 的 Lottie 只改 `**.Color`（渐变与图片保持原色）；没有颜色接口的视图用 `sourceAtop` 图层。 |
 
-[EN] Example triggers (demokit): `DemoCatalog.kt:209-211` (`applyAppearance`) and `DemoThemes.kt:109-110` set the bar's
-icon colors, and `DemoCatalog.kt:357-358` passes the `_normal` / `_highlight` pictures as drawables, so the selected
-`_highlight` icon is flattened. The white `setColorFilter` calls (`DemoCatalog.kt:303` and others) tint plus button
-glyphs and are not part of this problem.
+[EN] Example triggers (demokit): the icons are flattened only where an icon color is set, namely themes 1 to 3 of
+`applyAppearance` (`DemoCatalog.kt:209-211`; its `else` branch, the default, sets none) and the color skins
+(`DemoThemes.kt:109-110`). `DemoCatalog.kt:357-358` passes the `_normal` / `_highlight` pictures as drawables, so the
+selected `_highlight` icon becomes solid. `message_normal@3x` has a maximum alpha of 230, so `CYLTabIconTint` also
+rescales it. The white `setColorFilter` calls (`DemoCatalog.kt:303` and others) tint plus button glyphs and are not part
+of this problem.
 
-[CN] 示例中的触发点（demokit）：`DemoCatalog.kt:209-211`（`applyAppearance`）与 `DemoThemes.kt:109-110` 设置 TabBar 的图标
-颜色，`DemoCatalog.kt:357-358` 把 `_normal` / `_highlight` 图片作为 drawable 传入，所以选中的 `_highlight` 图标被压成单色。
-白色的 `setColorFilter`（`DemoCatalog.kt:303` 等）是给 PlusButton 的图形着色，与本问题无关。
+[CN] 示例中的触发点（demokit）：只有设置了图标颜色时图标才被压成单色，即 `applyAppearance` 的主题 1 到 3
+（`DemoCatalog.kt:209-211`；默认的 `else` 分支不设置）与彩色皮肤（`DemoThemes.kt:109-110`）。`DemoCatalog.kt:357-358` 把
+`_normal` / `_highlight` 图片作为 drawable 传入，选中的 `_highlight` 图标因此变实心。`message_normal@3x` 的最大 alpha 是
+230，所以 `CYLTabIconTint` 还会放大它。白色的 `setColorFilter`（`DemoCatalog.kt:303` 等）是给 PlusButton 的图形着色，与本
+问题无关。
 
 [EN] One difference goes the other way: on iOS a `UIImage` with the `Automatic` mode and an SF Symbol are tinted by the
 tab bar even without an icon color; Android draws a drawable or `system:` icon without a color as it is
@@ -88,11 +92,20 @@ These paths do not check the rendering mode:
 | `cyl-tab-bar-item/cyl_tab_bar_item_model.js:147-150, 193` | [EN] `iconTint` and `standardAppearance.iconColor` tint any image. [CN] `iconTint` 与 `standardAppearance.iconColor` 着色任何图片。 |
 | `cyl-animated-item-stack/cyl_animated_item_stack_model.js:86-87` | [EN] Item and stack `iconColor` tint any image. [CN] 条目与堆叠的 `iconColor` 着色任何图片。 |
 
-[EN] Example triggers: "template" mode in `example/miniprogram/utils/cyl_demo_configuration.js:53, 304` (the same on iOS
-would also flatten the icon) and `standardAppearance` in `pages/item/index.js:23`.
+[EN] **The demo's own cause:** its Objective-C parity tabs force "template" on the `_normal` / `_highlight` pictures
+(`example/miniprogram/utils/cyl_demo_configuration.js:50-57`, colors at `:122-127` and `:388-390`), so the highlight
+icon is masked into a solid shape. Its comment (`:43`) says "as templates ... as on iOS", but the iOS example passes
+these images by name (`Example/MainTabBarController.swift:157-191`) and no `TabBarIcon` asset sets a template rendering
+intent, so iOS draws both states as original and its `selected.iconColor = .cyl_systemGreen` (`:213`) has nothing to
+tint. Other triggers: "template" at `cyl_demo_configuration.js:304` (letter icons) and `standardAppearance` in
+`pages/item/index.js:23`.
 
-[CN] 示例触发点：`cyl_demo_configuration.js:53, 304` 的 "template" 模式（iOS 上同样会压成单色）与
-`pages/item/index.js:23` 的 `standardAppearance`。
+[CN] **Demo 自身的原因：** 与 Objective-C 对齐的 Tab 给 `_normal` / `_highlight` 图片强制使用 "template"
+（`example/miniprogram/utils/cyl_demo_configuration.js:50-57`，颜色在 `:122-127` 与 `:388-390`），高亮图标因此被蒙版成实心
+形状。注释（`:43`）写着“与 iOS 一样按模板绘制”，但 iOS 示例按图片名传入（`Example/MainTabBarController.swift:157-191`），
+`TabBarIcon` 资源也没有设置模板渲染意图，所以 iOS 两种状态都按原图绘制，`selected.iconColor = .cyl_systemGreen`（`:213`）
+没有可着色的对象。其他触发点：`cyl_demo_configuration.js:304` 的 "template"（字母图标）与 `pages/item/index.js:23` 的
+`standardAppearance`。
 
 ## Other platforms (not audited in depth) · 其他平台（未深入审查）
 
@@ -114,7 +127,8 @@ animation view `tintColor` sets `item.iconColor`, which masks the whole icon. Ha
 3. Is translucent alpha kept, or scaled up as on Android?
 4. FlatDesign, unselected, no icon color: does a named image change color?
 5. Standalone `CYLAnimatedItemView` with `iconColor` on an original image, and a one-color image with no color: changed?
-6. Which icons, loading path and style did the owner's report use, and what did "only the outline" look like?
+6. Per state: is the normal and the selected image each drawn as a template or as original?
+7. Which icons, loading path and style did the owner's report use, and what did "only the outline" look like?
 
 [CN] 对七个测试图标，在经典、液态玻璃、扁平三种样式、选中与未选中、浅色与深色下：
 
@@ -123,7 +137,19 @@ animation view `tintColor` sets `item.iconColor`, which masks the whole icon. Ha
 3. 半透明 alpha 是保留，还是像 Android 那样放大？
 4. 扁平样式、未选中、无图标颜色：按名称的图片是否变色？
 5. 独立的 `CYLAnimatedItemView`：原图设置 `iconColor`、以及无颜色的单色图片，是否变化？
-6. 负责人反馈用的是哪些图标、加载方式与样式？“只改变轮廓”看起来是什么样？
+6. 按状态：普通图片与选中图片分别按模板还是原图绘制？
+7. 负责人反馈用的是哪些图标、加载方式与样式？“只改变轮廓”看起来是什么样？
+
+## Not tested · 未测试
+
+[EN] No Gradle or Robolectric (C: had 8.4 GB free, under the 15 GB limit), no emulator, no WeChat DevTools and no iOS
+run. Pixels were measured only on the Objective-C demo's four icons, not on the Mac's seven test icons. The report of
+"only the outline changes on iOS" is not explained by the iOS code read here. HarmonyOS, React Native and Flutter were
+not audited in depth.
+
+[CN] 没有运行 Gradle 或 Robolectric（C 盘剩余 8.4 GB，低于 15 GB 限制），没有模拟器、微信开发者工具和 iOS 运行。像素只测量了
+Objective-C 示例的四个图标，不是 Mac 的七个测试图标。这里读到的 iOS 代码解释不了“iOS 只改变轮廓”的反馈。鸿蒙、React
+Native 与 Flutter 未深入审查。
 
 ## A likely fix, after the table · 表格确认后的可能修法
 
