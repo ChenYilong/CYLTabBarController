@@ -1056,10 +1056,20 @@ extension CYLTabBarHostView {
      */
     @objc(tabBarController:didSelectControl:)
     func cyl_tabBarController(_: UITabBarController, didSelectControl control: UIControl) {
-        guard !isApplyingSelectedIndex, let controller = self.tabBarController, control.cylIsTabButton(), !control.cylIsPlusControl() else {
+        // [EN] A FlatDesign tab button is the library's own control: before iOS 26 `cyl_isTabButton` does not count it.
+        // [CN] 扁平样式的 Tab 按钮是本库自己的控件：iOS 26 以前 `cyl_isTabButton` 不认它。
+        let isFlatDesignButton = CYLControlTabBarSupport.flatDesignTabBarButtonClass.map { control.isKind(of: $0) } ?? false
+        guard !isApplyingSelectedIndex, let controller = self.tabBarController, isFlatDesignButton || control.cylIsTabButton(),
+              !control.cylIsPlusControl() else {
             return
         }
-        if let selected = controller.selectedViewController, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {
+        // [EN] FlatDesign reports a tap before the selection changes, so the tapped button names the page; the other styles have
+        //      changed the selection by now.
+        // [CN] 扁平样式在选中变化之前上报点击，因此由被点击的按钮指出页面；其他样式此时选中已经改变。
+        let tapped = isFlatDesignButton
+            ? control.value(forKeyPath: "tabBarItem.childViewController") as? UIViewController
+            : controller.selectedViewController
+        if let selected = tapped, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {
             // [EN] The tapped tab is what a rebuild or a login state change applies again, not the app's older value.
             // [CN] 重建或登录状态变化时再次应用的是点击的 Tab，而不是 App 之前的旧值。
             currentSelectedIndex = index
