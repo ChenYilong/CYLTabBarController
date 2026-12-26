@@ -64,6 +64,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
@@ -731,10 +732,10 @@ its rows; the components' rows property and event are not written yet.
 | `miniprogram/system` | Mini Program | implemented, same code path as default; not selected in the simulator, unverified on a device | slot, dot and look: implemented, same code path as default; not selected in the simulator, unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, same code path as default; not selected in the simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, same code path as default; not selected in the simulator, unverified on a device; the card of the folded tabs on a long press of "More": implemented, unverified on a device |
 | `miniprogram/flatDesign` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card of the folded tabs on a long press of "More": implemented, unverified on a device |
 | `miniprogram/liquidGlass` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card of the folded tabs on a long press of "More": implemented, unverified on a device |
-| `reactnative-ios/default` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
-| `reactnative-ios/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
-| `reactnative-ios/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
-| `reactnative-ios/liquidGlass` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
+| `reactnative-ios/default` | React Native | implemented, run on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | implemented, run on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | card of the folded tabs on a long press of "More": run on the iOS 27.2 simulator; item supplier: not there yet, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
+| `reactnative-ios/system` | React Native | implemented, run on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | implemented, run on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | card of the folded tabs on a long press of "More": run on the iOS 27.2 simulator; item supplier: not there yet, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
+| `reactnative-ios/flatDesign` | React Native | implemented, run on the iOS 27.2 simulator (3 and 4 tabs), [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | implemented, run on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | card of the folded tabs on a long press of "More": run on the iOS 27.2 simulator; item supplier: not there yet, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
+| `reactnative-ios/liquidGlass` | React Native | implemented, run on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | implemented, run on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | card of the folded tabs on a long press of "More": run on the iOS 27.2 simulator; item supplier: not there yet, [record](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
 | `reactnative-android/default` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-android/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-android/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
@@ -832,6 +833,45 @@ image repository (nothing is pushed here). Not run: split view, landscape, the t
 device.
 [CN] 结果：此 iPad 上液态玻璃盖住 PlusButton。未做任何修改。截图未加入图片仓库（本次不推送）。未运行：分屏、横屏、顶部栏或侧边栏、
 iPad 上的扁平样式、真机。
+
+### Runs of 2026-12-26: React Native on an iOS simulator
+
+[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), a new iPhone 16e simulator
+(`iPhone17,5`), iOS 27.2 (24B8117), 390 x 844 pt at 3x, light mode. App: `CrossPlatform/react-native-cyltabbar/example`, built
+against this checkout's library (SwiftPM reports the local package overriding the mirror; the mirror was not downloaded).
+Two constants in the example's `App.tsx` set the number of tabs and the first `styleType`; that edit is not committed.
+Build started 22:42:02 (load average 369.73, 544.78, 611.11; 2 other `xcodebuild` processes), succeeded 22:44:37. Run started
+22:46:43 (load average 118.86, 308.02, 485.62; 1 other).
+
+[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4，Xcode 27.2，新建的 iPhone 16e 模拟器，iOS 27.2（24B8117），390 x 844 pt
+@3x，浅色。App 为 React Native 示例，使用本检出的库（本地包覆盖镜像，未下载镜像）。仅用示例 `App.tsx` 中两个常量设置 Tab 数量与初始
+`styleType`，该修改未提交。构建 22:42:02 开始（负载 369.73；另有 2 个 `xcodebuild`），22:44:37 成功；运行 22:46:43 开始（负载
+118.86；另有 1 个）。
+
+```sh
+cd CrossPlatform/react-native-cyltabbar/example
+RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update
+xcodebuild build -project ios/CyltabbarExample.xcodeproj -scheme CyltabbarExample -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
+npx react-native start --port 8088
+xcrun simctl spawn <iPhone> defaults write cyltabbar.example RCT_jsLocation localhost:8088
+xcrun simctl launch <iPhone> cyltabbar.example
+axe describe-ui --udid <iPhone>; axe tap -x <x> -y <y> --udid <iPhone>
+axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press / 长按
+```
+
+| `styleType` | Tabs | Measured, `x` centres in pt / 实测中心 `x`（pt） |
+|:---|:---|:---|
+| `default`, `system`, `liquidGlass` (the same numbers and the same glass look / 数值与外观相同) | 4 | slots 66.27, 128.80, PlusButton 191.33, 257.53, 323.73; PlusButton 55 x 80, centre 191.23; bar centre 195.00, so **3.77 pt off**, more than `1 / scale` (1/3 pt). The `Messages` slot is 89.87 wide, the others 82.53 / 偏离栏中心 3.77 pt |
+| the same / 同上 | 3 | `Refresh` 109.00, PlusButton slot 195.00, "More" 281.00; PlusButton centre 195.17 (0.17 pt off) |
+| `flatDesign` | 4 | items 39, 117, PlusButton 195.00, 273, 351: centred. Its title "Post" is drawn white on the light bar and cannot be read / 标题为白色，看不清 |
+| `flatDesign` | 3 | 65, PlusButton 195.00, "More" 325: centred |
+| all four / 四种 | 3 | a tap on "More" presents a plain list, `Nearby` and `Messages` with red dots and a done button, no drag handles; choosing `Nearby` leaves "More" selected with its dot / 点击「更多」弹出纯列表；选择后「更多」保持选中 |
+| all four / 四种 | 3 | a 1.2 s long press on "More" opens the card: `Nearby` with a check mark, `Messages` with a dot / 长按打开卡片 |
+
+[EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript, a device.
+Screenshots were not added to the image repository (nothing is pushed here).
+[CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、JavaScript 收到的 `onTabSelect`、真机。截图未加入图片仓库。
 
 ## Test plan
 
