@@ -1755,10 +1755,9 @@ export struct CYLTabBarController {
 
   /**
    * [EN] The color filter of tab `index`'s icon Image: a GIF's `tint` option (`cylGifColorFilter`); for a static icon the
-   *      tab's icon color for its state (the item's `iconColor` / `selectedIconColor`, then the controller's), as Android
-   *      tints an icon only when an icon color is set ("automatic", #787); none set: the image keeps its own colors.
-   * [CN] Tab `index` 图标 Image 的颜色滤镜：GIF 用其 `tint` 选项（`cylGifColorFilter`）；静态图标用 Tab 当前状态的图标颜色（先 Tab 的
-   *      `iconColor` / `selectedIconColor`，再控制器的），与 Android 一致，只有设置了图标颜色才着色（"automatic"，#787）；都未设置时保持原图颜色。
+   *      tint of `cylStaticIconTintColor`; none: the image keeps its own colors.
+   * [CN] Tab `index` 图标 Image 的颜色滤镜：GIF 用其 `tint` 选项（`cylGifColorFilter`）；静态图标用 `cylStaticIconTintColor` 的着色；
+   *      没有时保持原图颜色。
    */
   cylIconColorFilter(index: number): ColorFilter {
     const item = this.tabBarItemsAttributes[index];
@@ -1771,13 +1770,16 @@ export struct CYLTabBarController {
   /** [EN] The tint of a static tab icon for its state ('' none). [CN] 静态 Tab 图标在其状态下的着色（'' 为无）。 */
   private cylStaticTintOf(index: number): ResourceColor {
     const item = this.tabBarItemsAttributes[index];
+    // [EN] A URL icon is never tinted, in any mode (iOS draws it `alwaysOriginal`). [CN] 网络图标在任何模式下都不着色（iOS 按 `alwaysOriginal` 绘制）。
+    if (item.imageURL !== undefined) {
+      return '';
+    }
     const selected = this.selectedIndex === index;
     const explicit = selected ? (item.selectedIconColor ?? this.selectedIconColor) : (item.iconColor ?? this.iconColor);
     const fallback = selected ? this.cylTabSelectedIconColor(index) : this.cylTabNormalIconColor(index);
-    // [EN] FlatDesign (owner decision D2, 2026-11-27): an unselected icon without an icon color takes the unselected tint, as iOS flat and Android.
-    // [CN] 扁平样式（负责人决定 D2，2026-11-27）：没有图标颜色的未选中图标取未选中着色，与 iOS 扁平样式、Android 一致。
-    const flatUnselected: boolean = !selected && this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
-    return cylStaticIconTintColor(item.iconRenderingMode ?? this.iconRenderingMode, explicit, fallback, flatUnselected);
+    const image = selected ? (item.selectedImage ?? item.image) : item.image;
+    const isTemplateImage: boolean = typeof image === 'string' && image.startsWith('system:');
+    return cylStaticIconTintColor(item.iconRenderingMode ?? this.iconRenderingMode, explicit, fallback, isTemplateImage);
   }
 
   /**
@@ -2438,11 +2440,11 @@ export function cylIconRenderingMode(mode: string | undefined): string {
 }
 
 /**
- * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's
- *      selected / unselected title color), 'automatic' the explicit icon color only ('' without one: the image keeps its colors), except with
- *      `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
- * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中标题色），
- *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色）。
+ * [EN] The tint of a static tab icon for its state, as on iOS: 'original' none (''); 'template' the explicit icon color, else `fallback` (the
+ *      bar's selected / unselected title color); 'automatic' the same for a template image (`isTemplateImage`, a "system:" name), and none
+ *      for any other image (a name, path or resource), even with an icon color.
+ * [CN] 静态 Tab 图标在其状态下的着色，与 iOS 一致：'original' 无（''）；'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中
+ *      标题色）；'automatic' 对模板图片（`isTemplateImage`，"system:" 名称）同上，其他图片（名称、路径、资源）即使有图标颜色也不着色。
  */
 /**
  * [EN] The classic bar's background: `color` when set (not ''), else '#F8F8F8' light / '#1C1C1E' dark (owner decision D3, 2026-11-27, as Android).
@@ -2456,12 +2458,12 @@ export function cylTabBarBackgroundColor(color: ResourceColor, dark: boolean): R
 }
 
 export function cylStaticIconTintColor(mode: string | undefined, explicit: ResourceColor | undefined, fallback: ResourceColor,
-  fallsBackWhenUnset: boolean = false): ResourceColor {
+  isTemplateImage: boolean = false): ResourceColor {
   const resolved = cylIconRenderingMode(mode);
-  if (resolved === 'original') {
+  if (resolved === 'original' || (resolved === 'automatic' && !isTemplateImage)) {
     return '';
   }
-  return explicit ?? (resolved === 'template' || fallsBackWhenUnset ? fallback : '');
+  return explicit ?? fallback;
 }
 
 /**

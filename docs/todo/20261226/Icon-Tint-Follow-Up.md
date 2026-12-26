@@ -1,0 +1,51 @@
+# Icon tint: follow-up on item 58 · 图标着色：第 58 项后续
+
+[EN] 2026-12-27. **Nothing on Android or HarmonyOS was compiled or run.** Item 58 stays open until Android is built and
+tested under the C: gate and the heavy lock.
+
+[CN] 2026-12-27。**Android 与鸿蒙均未编译或运行。** 在 C: 空间与 heavy lock 条件下编译、测试 Android 之前，第 58 项保持未关闭。
+
+## 1. "system:" names · "system:" 名称
+
+[EN] Template is kept in every style. iOS creates `UIImage(systemName:)` with no rendering mode
+(`Swift/CYLTabBarController+CYLConfiguration.swift:276`); it forces `alwaysOriginal` only on image **names**
+(`Swift/UIImage+CYLTabBarControllerExtention.swift:662`), and FlatDesign sets the icon view's `tintColor`
+(`CYLAnimatedItem/Swift/CYLAnimatedItemView.swift:2234`). Nothing forces original on FlatDesign. That a symbol image
+takes the `tintColor` there is UIKit's behavior, not a line of this repository, and was not rendered here.
+
+[CN] 所有样式保持模板。iOS 以 `UIImage(systemName:)` 创建，不设置渲染模式（上述第 276 行）；只对图片**名称**强制
+`alwaysOriginal`（第 662 行），扁平样式设置图标视图的 `tintColor`（第 2234 行）。扁平样式没有强制原图。符号图片在那里按
+`tintColor` 显示是 UIKit 的行为，并非本仓库中的某一行，本次也未渲染验证。
+
+## 2. URL icon with "template" · "template" 下的网络图标
+
+[EN] iOS draws every `setTabBarItemIcon` icon, URL icons included, `alwaysOriginal`
+(`Swift/CYLTabBarController+CYLTabBarItemIconViews.swift:378-379`). So Android was wrong (it tinted them) and the Mini
+Program right. Fixed on Android for URL icons and for icons passed to `setTabBarItemIcon` (red tests `d19062b10`,
+`71f518f86`; fixes `151e87663`, `dda76bed7`).
+
+[CN] iOS 对 `setTabBarItemIcon` 的所有图标（含网络图标）按 `alwaysOriginal` 绘制（上述第 378-379 行）。因此 Android 错（会
+着色），小程序对。Android 已修复网络图标与传给 `setTabBarItemIcon` 的图标（红色测试 `d19062b10`、`71f518f86`；修复
+`151e87663`、`dda76bed7`）。
+
+## 3. Android demo · Android 演示
+
+[EN] The demo now passes image names, as the iOS demo does (`ic_menu_*` as `android:drawable/…`), so they stay
+original; their own alpha (about 60 %) is then correct. No max-alpha rescale. The holiday skin icons stay objects with
+"original" (iOS draws them `alwaysOriginal`). `DemoPages` still maps `system:` names to `ic_menu_*`, which are
+templates.
+
+[CN] 演示现在与 iOS 演示一样传图片名称（`ic_menu_*` 写作 `android:drawable/…`），因此保持原图，其自身约 60% 的 alpha 即正确
+效果。没有恢复按最大 alpha 归一。节日皮肤图标仍传对象并设为 "original"（iOS 按 `alwaysOriginal` 绘制）。`DemoPages` 仍把
+`system:` 名称映射到 `ic_menu_*`，它们是模板。
+
+## 4. HarmonyOS · 鸿蒙
+
+[EN] Tab images there are `ResourceStr` (name, path, URL, `$r`), with no drawable objects, so the Mini Program rule
+applies: "automatic" tints "system:" images only, URL icons never, D2 removed. Tests `6957579e7` (not run). One limit:
+a "system:" tab loaded from a configuration file is given `iconRenderingMode = 'template'`, so a controller-level
+`iconRenderingMode` set in code does not override it.
+
+[CN] 鸿蒙的 Tab 图片是 `ResourceStr`（名称、路径、URL、`$r`），没有 drawable 对象，因此采用小程序的规则："automatic" 只给
+"system:" 图片着色，网络图标从不着色，取消 D2。测试 `6957579e7`（未运行）。一个限制：从配置文件加载的 "system:" Tab 会被设为
+`iconRenderingMode = 'template'`，代码中控制器级的 `iconRenderingMode` 不会覆盖它。
