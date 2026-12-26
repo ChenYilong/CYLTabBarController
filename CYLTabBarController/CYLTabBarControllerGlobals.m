@@ -20,6 +20,14 @@ NSUInteger CYLTabbarItemsCount = 0;
 NSUInteger CYLPlusButtonIndex = 0;
 CGFloat CYLTabBarItemWidth = 0.0f;
 CGFloat CYLTabBarHeight = 49.0f;
+CGFloat CYLTabBarItemImagePlaceholderWidth = 22.0f;
+CGFloat CYLTabBarItemImagePlaceholderHeight = 22.0f;
+
+NSString *const CYLTabBarHostBadgeValue = @"value";
+NSString *const CYLTabBarHostBadgeColor = @"color";
+NSString *const CYLTabBarHostBadgeAnimation = @"animation";
+NSString *const CYLTabBarHostBadgeRadius = @"radius";
+NSString *const CYLTabBarHostBadgeCenterOffset = @"centerOffset";
 
 NSString *const CYLTabBarItemLottieAnimationPlayingNotification = @"CYLTabBarItemLottieAnimationPlayingNotification";
 NSString *const CYLTabBarItemLottieAnimationViewDidAddNotification = @"CYLTabBarItemLottieAnimationViewDidAddNotification";

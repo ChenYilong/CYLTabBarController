@@ -21,4 +21,19 @@ NS_ASSUME_NONNULL_BEGIN
  *      `CYLTabBarController`），请转换类型。
  */
 
+#ifndef __swift__
+// [EN] Forward declarations: SwiftPM builds this header without the Swift interface. Swift has its own type alias.
+// [CN] 前置声明：SwiftPM 构建本头文件时没有 Swift 接口。Swift 使用自己的类型别名。
+@class CYLTabBarManifest;
+typedef enum CYLTabBarManifestSource : NSInteger CYLTabBarManifestSource;
+
+/*!
+ * [EN] The result of a load.
+ * [CN] 加载结果。
+ */
+typedef void (^CYLTabBarManifestCompletion)(CYLTabBarManifest *_Nullable manifest,
+                                            CYLTabBarManifestSource source,
+                                            NSError *_Nullable error);
+#endif
+
 NS_ASSUME_NONNULL_END

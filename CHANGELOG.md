@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS Objective-C lost thirteen public names in the Swift migration / 修复：iOS 的 Swift 迁移使 Objective-C 丢失了十三个公开名称
+
+- **[EN]** Objective-C has these names again, spelled as before: `-reloadBadgesWithBlock:`, `-setViewDidLayoutSubViewsBlock:`, `lottieURLs`, `lottieSizes` and `tabBarItemAnimationViewAdded` of `CYLTabBarController`; `CYLTabBarHostBadgeValue`, `…Color`, `…Animation`, `…Radius` and `…CenterOffset`; `CYLTabBarItemImagePlaceholderWidth` and `…Height`, which again can be written; and the type `CYLTabBarManifestCompletion`. Swift code compiles as before, and Swift sees `isTabBarItemAnimationViewAdded` again, read only, as it did before the migration (the getter of the old Objective-C property). Two differences from the old declarations: the two block parameters also accept `nil`, and `lottieURLs` is an `NSMutableArray` without the `NSURL *` type argument.
+- **[CN]** Objective-C 重新拥有以下名称，拼写与原来相同：`CYLTabBarController` 的 `-reloadBadgesWithBlock:`、`-setViewDidLayoutSubViewsBlock:`、`lottieURLs`、`lottieSizes` 与 `tabBarItemAnimationViewAdded`；`CYLTabBarHostBadgeValue`、`…Color`、`…Animation`、`…Radius`、`…CenterOffset`；可再次写入的 `CYLTabBarItemImagePlaceholderWidth` 与 `…Height`；以及类型 `CYLTabBarManifestCompletion`。Swift 代码照常编译，并且 Swift 重新可见只读的 `isTabBarItemAnimationViewAdded`，与迁移前一致（它是原 Objective-C 属性的 getter）。与原声明的两点区别：两个 block 参数现在也接受 `nil`，`lottieURLs` 是不带 `NSURL *` 类型参数的 `NSMutableArray`。
+
 ### Fixed: iOS CocoaPods, a build without an animation subspec did not compile / 修复：iOS CocoaPods 不引入任何动画子库时编译失败
 
 - **[EN]** With `pod 'CYLTabBarController'` or `pod 'CYLAnimatedItem'` and no animation subspec, the build stopped at `CYLAnimatedItemView.swift`: `value of type 'CYLAnimatedItemView' has no member 'isOnScreenForDeferredBuild'`. Swift Package Manager and Carthage always build the engine and were not affected, and release 1.101.2 does not have the code. Found by `pod lib lint`.

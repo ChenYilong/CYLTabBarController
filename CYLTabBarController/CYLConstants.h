@@ -97,6 +97,19 @@
 
 #import "CYLTabBarControllerSwiftInterface.h"
 
+/*!
+ * [EN] The width of a tab's image when it has none (an animation without a size or an image). Swift name:
+ *      `cylTabBarItemImagePlaceholderWidth`.
+ * [CN] Tab 没有图片时（没有尺寸与图片的动画）图片的宽度。Swift 名称：`cylTabBarItemImagePlaceholderWidth`。
+ */
+FOUNDATION_EXTERN NS_SWIFT_NAME(cylTabBarItemImagePlaceholderWidth) CGFloat CYLTabBarItemImagePlaceholderWidth;
+
+/*!
+ * [EN] The height of a tab's image when it has none. Swift name: `cylTabBarItemImagePlaceholderHeight`.
+ * [CN] Tab 没有图片时图片的高度。Swift 名称：`cylTabBarItemImagePlaceholderHeight`。
+ */
+FOUNDATION_EXTERN NS_SWIFT_NAME(cylTabBarItemImagePlaceholderHeight) CGFloat CYLTabBarItemImagePlaceholderHeight;
+
 #endif /* CYLConstants_h */
 
 
