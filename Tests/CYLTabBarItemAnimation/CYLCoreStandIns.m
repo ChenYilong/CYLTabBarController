@@ -71,7 +71,7 @@ NSURL *CYLTabBarAnimationURLWithOptions(NSURL *fileURL, NSDictionary<CYLTabBarAn
 /// [CN] `cylTabBarAnimationOptionsFromURLEntryPoint`（CYLUtils/Swift/CYLAnimationURLOptions.swift 及其私有的
 ///      `cylAnimationOptions(inText:)`）：fragment 先按 `&` 分开，再按不跟在 `=` 后面的 `#` 或 `?` 分开；键值对必须有名称；名称与值能解码时
 ///      百分号解码（否则保持原样）；空值被省略。
-NSDictionary *CYLTabBarAnimationOptionsFromURL(NSURL *URL) {
+NSDictionary *_CYLTabBarAnimationOptionsFromURLSwift(NSURL *URL) {
     NSString *fragment = URL ? [NSURLComponents componentsWithURL:URL resolvingAgainstBaseURL:YES].percentEncodedFragment : nil;
     if (fragment == nil) {
         return @{};
