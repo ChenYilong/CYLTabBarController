@@ -17,6 +17,7 @@ import os
 import platform
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,10 @@ LINT = REPO / "lint"
 # [EN] A change to one of these paths runs every linter in CI. [CN] 这些路径有改动时 CI 运行全部 linter。
 SHARED = ("lint/", "scripts/lint.py", "scripts/lint.sh", ".sonarcloud.properties", ".github/workflows/lint.yml")
 LINE_LIMIT = 160
+# [EN] Seconds one tool call may take (download, install, analysis); longer is a tool error (exit 2). `CYL_LINT_TIMEOUT` overrides.
+# [CN] 单次工具调用（下载、安装、分析）允许的秒数，超时视为工具错误（退出码 2）；`CYL_LINT_TIMEOUT` 可覆盖。
+TIMEOUT = 900
+TIMEOUTS = {"dart": 1800}
 
 Finding = collections.namedtuple("Finding", "rule path line message")
 
@@ -69,20 +74,41 @@ def cache_dir():
 class Context:
     """[EN] What an adapter gets: a clean copy of the files and helpers. [CN] 适配器拿到的内容：干净的文件副本与辅助方法。"""
 
-    def __init__(self, linters, work, temp, files):
+    def __init__(self, linters, work, temp, files, name):
+        self.name = name
         self.linters = linters
         self.work = work
         self.temp = temp
         self.files = files
         self.lint = LINT
 
+    def timeout(self):
+        """[EN] Seconds one tool call of this linter may take. [CN] 本 linter 单次工具调用的时限。"""
+        return float(os.environ.get("CYL_LINT_TIMEOUT") or TIMEOUTS.get(self.name, TIMEOUT))
+
     def run(self, command, ok=(0, 1), cwd=None, env=None):
         """[EN] Runs a tool; any other exit code is a tool error. [CN] 运行工具；其他退出码视为工具错误。"""
+        limit = self.timeout()
         try:
-            done = subprocess.run(command, cwd=cwd or self.work, env=dict(os.environ, **(env or {})),
-                                  capture_output=True, text=True, errors="replace", check=False)
+            # [EN] Its own process group: a timeout also stops what the tool started (npm, flutter, dart).
+            # [CN] 单独的进程组：超时时连同工具启动的子进程一起结束（npm、flutter、dart）。
+            process = subprocess.Popen(command, cwd=cwd or self.work, env=dict(os.environ, **(env or {})),
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                                       start_new_session=True)
         except OSError as error:
             raise ToolError(f"{command[0]}: {error}") from error
+        try:
+            stdout, stderr = process.communicate(timeout=limit)
+        except BaseException as error:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except OSError:
+                pass
+            process.wait()
+            if isinstance(error, subprocess.TimeoutExpired):
+                raise ToolError(f"{Path(command[0]).name} did not finish within {limit:g} s") from error
+            raise
+        done = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
         if done.returncode not in ok:
             tail = (done.stderr or done.stdout).strip()[-1500:]
             raise ToolError(f"{Path(command[0]).name} exited {done.returncode}: {tail}")
@@ -134,7 +160,8 @@ class Context:
             partial = folder / "download.part"
             # [EN] HTTPS only, redirects included (Sonar shell:S6506). [CN] 只允许 HTTPS，重定向同样。
             self.run(["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "4",
-                      "--connect-timeout", "20", "-o", str(partial), url], ok=(0,))
+                      "--connect-timeout", "20", "--max-time", str(max(1, int(self.timeout() * 0.9))),
+                      "-o", str(partial), url], ok=(0,))
             got = sha256(partial)
             if got != expected:
                 partial.unlink()
@@ -237,7 +264,7 @@ def findings_of(linters, name, root):
         extra = getattr(linter, "extra", None)
         if extra:
             copy_files(root, work, [n for n in extra(every) if n not in files])
-        findings = linter.run(Context(linters, work, temp, files))
+        findings = linter.run(Context(linters, work, temp, files, name))
         lines = {}
         keyed = []
         for finding in findings:
