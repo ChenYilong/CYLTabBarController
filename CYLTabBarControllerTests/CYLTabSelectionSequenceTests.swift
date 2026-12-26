@@ -282,6 +282,14 @@ final class CYLTabSelectionSequenceTests: XCTestCase {
         view.loggedIn = true
         spin(0.05)
         XCTAssertEqual(view.tapNumber, 2)
+        // [EN] A logout that leaves a tab needing login is reported once, with a number. [CN] 退出登录离开需要登录的 Tab：带编号上报一次。
+        controller.cyl_loginRequiredTabBarItemIdentifiers = ["city"]
+        view.selectedIndex = 1
+        spin(0.05)
+        view.loggedIn = false
+        spin(0.05)
+        XCTAssertEqual(reports(), [[1, 1], [2, 2], [0, 3]])
+        assertShown(controller, 0, "after the logout")
     }
 
     func testAnAnswerForAnOlderTapIsNotApplied() throws {
@@ -290,6 +298,7 @@ final class CYLTabSelectionSequenceTests: XCTestCase {
         tap(controller, 2)
         answer(view, 1, tap: 1)
         assertShown(controller, 2, "the late answer for tap 1")
+        XCTAssertEqual(view.answeredTapNumber, 0, "used once")
         answer(view, 2, tap: 2)
         assertShown(controller, 2, "the answer for tap 2")
         // [EN] Out of order: the newer answer first. [CN] 乱序：较新的回应先到。

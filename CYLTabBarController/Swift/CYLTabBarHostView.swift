@@ -351,25 +351,30 @@ open class CYLTabBarHostView: UIView {
     @objc open var imageResolver: ((Any) -> UIImage?)?
 
     /**
-     * [EN] The number of the last tab tap `didSelectTab` reported: 1 for the first, one more for each; 0 before any. Read it
-     *      inside `didSelectTab` and give it back as `answeredTapNumber` with the `selectedIndex` that answers the tap.
-     * [CN] `didSelectTab` 上报的最近一次 Tab 点击的序号：第一次为 1，之后每次加一；尚无点击时为 0。在 `didSelectTab` 中读取，并在用
-     *      `selectedIndex` 回应该次点击时作为 `answeredTapNumber` 传回。
+     * [EN] The number of the latest tab tap, read it inside `didSelectTab`: 1 for the first, one more for each later report, 0
+     *      before any. A selection the app or the library makes is not reported and not numbered.
+     * [CN] 最近一次点击 Tab 的编号，在 `didSelectTab` 中读取：第一次为 1，之后每次报告加 1，尚无点击时为 0。App 或本库做出的选中不上报、不编号。
      */
     @objc open private(set) var tapNumber = 0
 
     /**
-     * [EN] The `tapNumber` the app's next `selectedIndex` answers: set it first. A write that answers an older tap than
-     *      `tapNumber` is dropped, so a late answer does not move the selection back. 0 (the default): the app's own choice,
-     *      always applied.
-     * [CN] App 随后设置的 `selectedIndex` 所回应的 `tapNumber`：请先设置本值。回应比 `tapNumber` 更早点击的写入会被丢弃，迟到的回应不会把
-     *      选中移回去。0（默认值）：App 自己的选择，总是生效。
+     * [EN] The `tapNumber` that the next `selectedIndex` answers, set it just before; 0 (the default) for the app's own choice,
+     *      which is always applied. It is used once. An answer to a tap older than the latest one is not applied, so a late
+     *      answer does not move the selection back.
+     * [CN] 下一次设置的 `selectedIndex` 所应答的 `tapNumber`，在其之前设置；0（默认）表示 App 自己的选择，总是生效。只使用一次。对较早点击的
+     *      应答不生效，迟到的应答不会把选中移回去。
      */
     @objc open var answeredTapNumber = 0
 
     @objc open var selectedIndex: Int {
         get { currentSelectedIndex }
         set {
+            let answered = answeredTapNumber
+            answeredTapNumber = 0
+            // [EN] An answer to an older tap: a newer one is still to be answered. [CN] 对较早点击的应答：更新的点击尚未应答。
+            if answered > 0 && answered < tapNumber {
+                return
+            }
             currentSelectedIndex = newValue
             applySelectedIndex()
         }
@@ -478,7 +483,10 @@ open class CYLTabBarHostView: UIView {
             guard let controller = tabBarController, controller.cyl_loggedIn != newValue else { return }
             let pages = CYLTabBarHostSupport.pages(of: controller)
             let before = controller.selectedViewController
+            // [EN] A logout may move the selection: it is reported once, below. [CN] 退出登录可能移动选中：在下面只上报一次。
+            isApplyingSelectedIndex = true
             controller.cyl_loggedIn = newValue
+            isApplyingSelectedIndex = false
             if newValue {
                 // [EN] A selection the app set while logged out (it may come before the login state) is applied now.
                 // [CN] App 在未登录时设置的选中（可能先于登录状态到达）现在生效。
@@ -490,6 +498,8 @@ open class CYLTabBarHostView: UIView {
             let after = controller.selectedViewController
             if after !== before, let after, let index = pages.firstIndex(of: after) {
                 currentSelectedIndex = index
+                // [EN] Newer than any tap still to be answered. [CN] 新于任何尚未应答的点击。
+                tapNumber += 1
                 didSelectTab?(index, after.cyl_tabBarItemIdentifier ?? "")
             }
         }
@@ -604,7 +614,7 @@ open class CYLTabBarHostView: UIView {
     private var coverGeneration = 0
     /// [EN] The app set `loggedIn`. [CN] App 设置过 `loggedIn`。
     private var loggedInSet = false
-    /// [EN] `selectedIndex` is being applied: not a tap. [CN] 正在应用 `selectedIndex`：不是点击。
+    /// [EN] The host is selecting a tab itself: not a tap. [CN] 宿主正在自行选中 Tab：不是点击。
     fileprivate var isApplyingSelectedIndex = false
     private var currentLoggedIn = false
     private var currentSelectedIndex = -1
@@ -1050,6 +1060,10 @@ extension CYLTabBarHostView {
             return
         }
         if let selected = controller.selectedViewController, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {
+            // [EN] The tapped tab is what a rebuild or a login state change applies again, not the app's older value.
+            // [CN] 重建或登录状态变化时再次应用的是点击的 Tab，而不是 App 之前的旧值。
+            currentSelectedIndex = index
+            tapNumber += 1
             didSelectTab?(index, selected.cyl_tabBarItemIdentifier ?? "")
         }
     }
@@ -1068,6 +1082,8 @@ extension CYLTabBarHostView {
         // [EN] The configured identifier (or page ID) first: without one the plus button's identifier is its run-time class name.
         // [CN] 先用配置的标识（或页面 ID）：没有时 PlusButton 的标识是其运行时类名。
         let identifier = plusButtonIdentifier.isEmpty ? CYLPlusButton(forTabBarContext: controller.context)?.cyl_tabBarItemIdentifier : plusButtonIdentifier
+        currentSelectedIndex = -1
+        tapNumber += 1
         didSelectTab?(-1, identifier ?? "")
     }
 }
