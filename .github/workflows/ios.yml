@@ -204,6 +204,39 @@ jobs:
   #      that the binary spec is valid JSON.
   # [CN] Carthage：发布时附在 Release 上、供 Carthage 二进制规格使用的 XCFramework（docs/Carthage.md），构建方式与 Release workflow
   #      相同（`scripts/release.sh xcframework`，从去掉 CrossPlatform/ 的副本构建），随后检查二进制规格是合法的 JSON。
+  # [EN] The classic tab bar of the system: the runners' newest runtimes draw Liquid Glass, where the tests that need the
+  #      classic bar skip.
+  # [CN] 系统的经典 TabBar：runner 上最新的运行时绘制液态玻璃，需要经典 TabBar 的测试在那里会跳过。
+  classic-bar:
+    name: Unit tests, classic bar (iOS 18.6)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-classic-bar', github.ref) || format('ios-skip-{0}-classic-bar', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator with iOS 18.6
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          xcodebuild -downloadPlatform iOS -buildVersion 18.6
+          xcrun simctl create cyl-classic "iPhone 16" com.apple.CoreSimulator.SimRuntime.iOS-18-6
+      - name: xcodebuild test
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          scripts/unit-tests.sh cyl-classic \
+            -only-testing:CYLTabBarControllerTests/CYLTitleOnlyTabBadgeTests \
+            -only-testing:CYLTabBarControllerTests/CYLReplacedTabsTests
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always() && needs.changes.outputs.code == 'true'
+        with:
+          name: unit-tests-classic-log
+          path: build/unit-tests.log
+          if-no-files-found: ignore
+
   carthage:
     name: Carthage
     needs: changes

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: scripts/unit-tests.sh [simulator name]     e.g. scripts/unit-tests.sh "iPhone 17"
+# Usage: scripts/unit-tests.sh [simulator name [xcodebuild test options]]     e.g. scripts/unit-tests.sh "iPhone 17"
 #
 # [EN] Runs the unit tests (CYLTabBarControllerTests: CYLThemeTests, CYLTabBarToolkitTests...) of the
 #      CYLTabBarController-Framework scheme on an iOS simulator, on a Mac with Xcode. Without a name, the first available
@@ -10,6 +10,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 DEVICE_NAME="${1:-}"
+[ $# -gt 0 ] && shift
 mkdir -p build
 
 DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
@@ -42,7 +43,7 @@ xcodebuild test \
   -scheme CYLTabBarController-Framework \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath "$DERIVED_DATA" \
-  CODE_SIGNING_ALLOWED=NO > build/unit-tests.log 2>&1
+  CODE_SIGNING_ALLOWED=NO "$@" > build/unit-tests.log 2>&1
 STATUS=$?
 set -e
 # [EN] The result of every test case, then the failures with their reasons. [CN] 每个测试用例的结果，然后是失败原因。
