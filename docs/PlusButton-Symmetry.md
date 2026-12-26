@@ -71,6 +71,9 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS unit test scheme, last run](#runs-of-2026-12-27-ios-unit-test-scheme-last-run) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS unit test scheme, last run](#runs-of-2026-12-27-ios-unit-test-scheme-last-run) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
+| [What counts as verified](#what-counts-as-verified) | [What counts as verified](#what-counts-as-verified) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which steps fill a status cell](#which-steps-fill-a-status-cell) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which steps fill a status cell](#which-steps-fill-a-status-cell) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which checks prove each criterion](#which-checks-prove-each-criterion) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which checks prove each criterion](#which-checks-prove-each-criterion) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Score](#score) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Score](#score) |
@@ -358,7 +361,7 @@ and E23 on 25 Dec 2026, and E4 and E24 on 27 Dec 2026; E9 is partly done.
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the pictures | accepted by the owner, 25 Dec 2026, Q9 |
 | E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | accepted by the owner, 25 Dec 2026, Q10 |
-| E9 | iOS card input and accessibility | written: "expanded" while the card is open (iOS 18), focus returns after a close, arrow keys, Return, Space, Escape, hover fill and a focus ring (keys not while a text input is editing) | written; VoiceOver, a hardware keyboard and a pointer not tried |
+| E9 | iOS card input and accessibility | written: "expanded" while the card is open (iOS 18), focus returns after a close, arrow keys, Return, Space, Escape, hover fill and a focus ring (keys not while a text input is editing) | written; VoiceOver: an accepted limit, 27 Dec 2026 ([Tab card](Tab-Card.md#accepted-limits)); a hardware keyboard and a pointer not tried |
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | accepted by the owner, 25 Dec 2026 |
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted by the owner, 25 Dec 2026 |
 | E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted by the owner, 25 Dec 2026 |
@@ -703,7 +706,8 @@ One row per matrix row and `styleType`. "implemented, unverified" means the code
 has shown it; unit tests do not change that. "implemented, run on the API … emulator" means that emulator showed it, no
 device did. A Mini Program row says "implemented, unverified on a device; run in the
 WeChat DevTools simulator": the simulator showed it, no device did. "verified" means its acceptance steps passed on a
-simulator or device and the OS version is recorded; no row is. The React Native and Flutter iOS rows are the host view
+simulator, an emulator, the WeChat DevTools simulator or a device, and the OS or API version and the commit are recorded
+([What counts as verified](#what-counts-as-verified)); no row is yet. "not applicable" rows do not have to be verified. The React Native and Flutter iOS rows are the host view
 and the prop; their "Card" is for a long press, which has no supplier there yet. On Android the host view has the card and
 its rows; the components' rows property and event are not written yet.
 
@@ -719,12 +723,12 @@ its rows; the components' rows property and event are not written yet.
 | `ios-classic-noPage/default` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
 | `ios-classic-noPage/system` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
 | `ios-classic-noPage/liquidGlass` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
-| `ios-systemTabBar-page/default` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-systemTabBar-page/system` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-systemTabBar-page/liquidGlass` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-systemTabBar-noPage/default` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-systemTabBar-noPage/system` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: no public-API host ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-systemTabBar-page/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
+| `ios-systemTabBar-page/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
+| `ios-systemTabBar-page/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
+| `ios-systemTabBar-noPage/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
+| `ios-systemTabBar-noPage/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
+| `ios-systemTabBar-noPage/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
 | `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `android-page/default` | Android | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator |
@@ -1158,6 +1162,10 @@ PlusButton center 195.00, `CYLFlatDesignTabBar` center 195.00. "More": the sheet
 
 #### Rows without a public-API host / 公开 API 无法构造宿主的行
 
+[EN] Since 27 Dec 2026 the six `ios-systemTabBar-*` rows are not applicable for this pull request
+([What counts as verified](#what-counts-as-verified)). The two `ios-flatDesignWithoutItsBar-*` rows stay.
+[CN] 自 2026-12-27 起，六个 `ios-systemTabBar-*` 行在本 PR 中标记为不适用；两个 `ios-flatDesignWithoutItsBar-*` 行保留。
+
 [EN] `ios-systemTabBar-*` (6 rows): the library installs `CYLTabBar` for every style but FlatDesign. The nearest public call,
 `cyl_setTabBar(_:)` with a plain `UITabBar` after the view loaded, changes the stored reference only: UIKit still draws the
 `CYLTabBar`, and `setViewControllers` then returns without setting up the tab items; it only runs
@@ -1368,6 +1376,71 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | Index 1 with `N` | the other entries of `previousReleaseOracle` | iOS: the 7 `previousReleaseOracle` tests passed with the default temporarily changed to false (code of `d4589e204`, iOS 26.5 simulator, 23 Dec 2026). That change was not committed, and no command or log was found in the repository or the pull request record; the case file lists 8 iOS entries, and which one was left out is not recorded. The slot rule under false is also compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4). The two long-title layout tests also run permanently with the key set to false (`testLongTitlesNextToThePlusButtonKeepItOnItsSlotWithSymmetryOff`, `testOnlyTitlesOverflowingThePlatterAreCutWithSymmetryOff`; passed on an iOS 26.4 simulator, 25 Dec 2026); the other platforms' entries are theirs to run |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 
+## What counts as verified
+
+[EN] The owner set this on 27 Dec 2026, for this pull request only.
+
+1. A platform row is verified when its steps ran on a simulator, an emulator or the WeChat DevTools simulator, passed,
+   and the record names the OS or API version and the commit.
+2. A step that needs a physical phone, VoiceOver or TalkBack is an accepted limit, listed by step:
+   [card steps](Tab-Card.md#accepted-limits), [sheet steps](More-Sheet.md#accepted-limits).
+3. The six `ios-systemTabBar-*` rows are not applicable: no public API reaches a plain tab bar.
+
+A failed step is still a failure. None of the three covers E2, E21, the vertical-bar question of E5 (`C` stays 4) or a
+second finger on Android.
+
+[CN] 所有者于 2026-12-27 作出此规定，仅适用于本 PR：（1）某平台行的步骤在模拟器、仿真器或微信开发者工具模拟器上运行并通过，
+且记录写明系统或 API 版本与提交号，即为已验证；（2）必须使用实体手机、VoiceOver 或 TalkBack 的步骤作为已接受的限制，按步骤编号
+列出；（3）六个 `ios-systemTabBar-*` 行不适用：没有公开 API 能构造纯系统 Tab 栏。步骤失败仍算失败；以上不涵盖 E2、E21、E5 的
+垂直栏问题（`C` 仍为 4）与 Android 第二根手指。
+
+### Which steps fill a status cell
+
+[EN] One line per group of rows of [Platform status](#platform-status). "Layout checks": on that row, a run records the
+items on each side of the PlusButton, its center against the bar center, the tab count and whether the PlusButton has a
+page (no numbered step exists). "More checks": the library "More" line of the [Test plan](#test-plan) (one item, every
+folded tab reachable, selected state, badge dot of a folded tab, right to left, a PlusButton tap). The numbered sheet
+steps fill the rows of the [More sheet table](More-Sheet.md#platform-status) once per platform, not once per row here. A
+unit test never makes a cell verified.
+
+| Rows | Layout | "More" | Card |
+|:---|:---|:---|:---|
+| iOS FlatDesign and Liquid Glass | layout checks | More checks | D1 to D4, D8 to D10, D12, D13, D15 to D17; D18 on Liquid Glass |
+| iOS classic, on an iOS 17 or 18 simulator | layout checks | More checks | D1 to D4, D8 to D10, D12, D13, D15 to D17 |
+| iOS FlatDesign without its bar, a build without that part | layout checks | More checks | D1 to D4, D8 to D10, D12, D13, D15 to D17 |
+| iOS system tab bar | not applicable | not applicable | not applicable |
+| Android, HarmonyOS | layout checks | More checks; the sheet has no numbered steps yet | D1 to D4, D8 to D10, D12, D13, D15 to D17 |
+| Mini Program | layout checks | More checks | D1 to D4, D8 to D10, D12, D13, D15 to D17 |
+| React Native and Flutter on iOS | layout checks | More checks and M11 | the card steps above, the supplier's rows reported to JavaScript or Dart included |
+| React Native and Flutter on Android | layout checks | More checks and M11 | the card steps above, the supplier's rows reported to JavaScript or Dart included |
+
+[CN] 上表为状态表每组行对应的步骤。「Layout checks」：在该行上运行一次，记录 PlusButton 两侧的项数、其中心与栏中心的位置、
+Tab 数量以及 PlusButton 是否有页面（无编号步骤）。「More checks」：测试计划中关于库的「更多」的一条。面板的编号步骤按平台在
+More 面板的状态表中计一次，不在本表每行重复。单元测试不能使任何单元格成为已验证。
+
+### Which checks prove each criterion
+
+[EN] One line per point of [Acceptance criteria](#acceptance-criteria), in order. A unit test counts where the
+[Test plan](#test-plan) names one.
+
+| Criterion | Unit tests and scripts | Run on a row |
+|:---|:---|:---|
+| Equal counts on both sides | case table, invariants | layout checks |
+| PlusButton center within 1 px | geometry tests (the gaps are listed in the Test plan) | layout checks |
+| iOS Liquid Glass with long titles | none (E4) | layout checks on the Liquid Glass rows |
+| No custom index acts | case table, ignored index | none |
+| Not implemented or invalid gives true | default tests | none |
+| False equals the previous release | `previousReleaseOracle` | M13 for UIKit's "More" |
+| Every folded tab reachable, app index | case table | More checks |
+| The library "More" | unit tests of the sheet | More checks |
+| The card and the sheet | their own tables: [card](Tab-Card.md#acceptance-criteria), [sheet](More-Sheet.md#acceptance-criteria) | D, M and MP steps |
+| The invariant | invariant table test | none |
+| Same interface, API maps | API map checks | none |
+| English documents and pull request | none | read |
+| No public API removed, no new warnings | build | read |
+
+[CN] 上表按顺序对应每条验收标准：单元测试仅在测试计划写明处计入；「read」表示靠阅读核对。
+
 ## Scoring rubric
 
 ### Merge blockers
@@ -1378,12 +1451,16 @@ This list is the only one; [Tab-Card](Tab-Card.md#open-questions-for-the-owner) 
   E21, which is documented only.
 - Every exception above that is neither decided by the owner nor measured and recorded: today E2, E5 and E9.
 
+The accepted limits of [What counts as verified](#what-counts-as-verified) do not remove E9 or E19 from this list: E9's
+hardware keyboard and pointer are not tried, and step MP5 of the More sheet fails for a `canvas` with `type="2d"`.
+
 ### Score
 
 100 points. 60 passes. Ready and merge at an independent score of 90 (scored by a session that wrote none of the code),
 with the merge rule met and no [merge blocker](#merge-blockers) left. The total is capped at 89, below
 the merge score, while any acceptance criterion fails or any row of either platform status table (this one and
-[Tab-Card](Tab-Card.md#platform-status), its item supplier column included) is not verified, not started included. The
+[Tab-Card](Tab-Card.md#platform-status), its item supplier column included) is not verified, not started included. "Verified" is defined under
+[What counts as verified](#what-counts-as-verified); a row marked not applicable there does not count. The
 "60 percent" column is the least work that earns 60 percent of that item's points.
 
 | Item | Points | Full points | 60 percent |

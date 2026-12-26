@@ -59,6 +59,7 @@ rounding. A pixel is the smallest tolerance any check can use.
 | [Limits of the iOS code](#limits-of-the-ios-code) | [Limits of the iOS code](#limits-of-the-ios-code) |
 | [Limits of the Mini Program code](#limits-of-the-mini-program-code) | [Limits of the Mini Program code](#limits-of-the-mini-program-code) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Accepted limits](#accepted-limits) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Accepted limits](#accepted-limits) |
 | [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 
@@ -550,6 +551,30 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
 decision. The device steps D1 to D18 and VoiceOver are not run.
+
+### Accepted limits
+
+[EN] For this pull request a row is verified as written under
+[What counts as verified](PlusButton-Symmetry.md#what-counts-as-verified). The Card column needs D1 to D4, D8 to D10, D12,
+D13 and D15 to D17 (D18 on Liquid Glass); the Item supplier column needs D2, D3 and D4 and its unit tests do not replace
+them. The parts below need hardware or a screen reader and are accepted limits.
+
+| Step | Why a simulator cannot run it | Accepted |
+|:---|:---|:---|
+| D3, the haptic | no haptic engine | by the owner, 27 Dec 2026 |
+| D12, VoiceOver on iOS | the iOS simulator has no VoiceOver | by the owner, 27 Dec 2026 |
+| D12, TalkBack on Android | needs TalkBack | by the owner, 27 Dec 2026 |
+| E9, the VoiceOver part ("expanded", focus return with a screen reader) | the iOS simulator has no VoiceOver | by the owner, 27 Dec 2026 |
+| D19 | needs a phone: DevTools does not apply `catchtouchmove` to page scroll | by the owner, 27 Dec 2026 |
+| D20 | needs a screen reader on a phone | by the owner, 27 Dec 2026 |
+
+These run on a simulator and are not limits: D12 Reduce Motion and Accessibility XXXL text, D15 with a hardware keyboard,
+the pointer hover of E9 (an iPad simulator takes the Mac's pointer) and D17 (screen recording). None of them is recorded
+yet.
+
+[CN] 本 PR 中行的验证标准见 PlusButton-Symmetry 的相应小节。Card 列需要 D1–D4、D8–D10、D12、D13、D15–D17（液态玻璃另加 D18）；
+Item supplier 列需要 D2、D3、D4，单元测试不能代替。上表部分需要硬件或读屏，作为已接受的限制。D12 的「减弱动态效果」与超大字号、
+D15 的硬件键盘、E9 的指针悬停与 D17 录屏都可在模拟器上运行，不属于限制，目前尚无记录。
 
 Before this change no platform had a long-press popup in the library; long press was a callback, and demos showed their
 own popups.

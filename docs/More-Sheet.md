@@ -40,6 +40,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Exceptions](#exceptions) | [Exceptions](#exceptions) |
 | [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Accepted limits](#accepted-limits) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Accepted limits](#accepted-limits) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
@@ -386,7 +387,7 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E16 | Another controller presented | No sheet | accepted by the owner, 25 Dec 2026; unverified |
 | E18 | React Native and Flutter | Plain list only in the first version | accepted by the owner, 25 Dec 2026 |
-| E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; a phone is not checked, so this stays open |
+| E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; the check on a phone is an accepted limit (27 Dec 2026); the `canvas` failure stays, so this stays open |
 | E20 | Android | No new dependency, so the drag is hand-written | accepted by the owner, 25 Dec 2026, S16 |
 | E21 | An app that sets the displayed order back | The user's order becomes the app's own | documented |
 
@@ -438,6 +439,36 @@ explicit identifier. Also decided by the owner, as names: the HarmonyOS callback
 | Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5); not run on a device, unverified there |
 
 Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
+
+### Accepted limits
+
+[EN] For this pull request a row is verified as written under
+[What counts as verified](PlusButton-Symmetry.md#what-counts-as-verified). The iOS row needs M1 to M15, the React Native and
+Flutter rows M11, the Mini Program row MP1 to MP19; Android and HarmonyOS have no numbered steps yet. The parts below need
+a phone or a screen reader and are accepted limits.
+
+| Step | Why a simulator cannot run it | Accepted |
+|:---|:---|:---|
+| M5 | the iOS simulator has no VoiceOver | by the owner, 27 Dec 2026 |
+| MP4, the spoken result | DevTools has no screen reader | by the owner, 27 Dec 2026 |
+| MP5, the check on a phone (E19) | needs a phone | by the owner, 27 Dec 2026 |
+| MP6, the iOS largest text size and the check on a phone | DevTools reports the standard size | by the owner, 27 Dec 2026 |
+| MP11, the step buttons | 1 x 1 px boxes that only a screen reader reaches | by the owner, 27 Dec 2026 |
+| MP12 | DevTools sends one real touch point | by the owner, 27 Dec 2026 |
+| MP14 | DevTools does not apply `catchtouchmove` to page scroll | by the owner, 27 Dec 2026 |
+| MP17, MP18, MP19 | need a screen reader on a phone | by the owner, 27 Dec 2026 |
+| Android, the screen reader move actions | needs TalkBack | by the owner, 27 Dec 2026 |
+
+MP5 still **fails** in the simulator for a `canvas` with `type="2d"`; the accepted limit covers the phone check only.
+
+These run on a simulator and are not limits: M2 (needs a hook in the app under test that delays the touch), M6 the visible
+flash (a longer capture), M9 split view (an iPad simulator), M13 another controller presented (select "More" from code) and
+MP11 Restore order at 340 to 499 ms (a timing that was not reached).
+
+[CN] 本 PR 中行的验证标准见 PlusButton-Symmetry 的相应小节。iOS 行需要 M1–M15，React Native 与 Flutter 行需要 M11，小程序行需要
+MP1–MP19；Android 与 HarmonyOS 尚无编号步骤。上表部分需要手机或读屏，作为已接受的限制。MP5 中 `type="2d"` 的 `canvas` 在模拟器上
+仍然**失败**，已接受的限制只涵盖手机上的检查。M2、M6、M9、M13（另一个控制器已弹出）与 MP11 的 340–499 ms 按住都可在模拟器上
+运行，不属于限制。
 
 ### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
 
@@ -516,6 +547,22 @@ source.
 7. Without explicit identifiers, or with reordering off, the sheet is the plain list and storage is not touched.
 8. A row chosen closes the sheet, then selects the tab.
 9. Documents are in English, no public API is removed, nothing from the private source is in the repository.
+
+Which numbered steps prove each criterion on a device, a simulator or DevTools:
+
+| Criterion | iOS steps | Mini Program steps |
+|:---|:---|:---|
+| 1 | M1, M2, M3 | MP1, MP11 |
+| 2 | M13 | none numbered |
+| 3 | M3, card step D13 | MP1 |
+| 4 | none: the case file in unit tests | none: the case script |
+| 5 | M4 | MP3, MP10 |
+| 6 | M6, M12, M15 | MP3, MP8, MP15 |
+| 7 | none numbered for the plain list; M11 on the hosts | MP9 |
+| 8 | none numbered | MP7 |
+| 9 | read, and the API map checks | read |
+
+[CN] 上表为各条验收标准对应的编号步骤；「none numbered」表示还没有编号步骤。
 
 What CI tests of each criterion. CI runs unit tests on an iOS simulator without a host app; no device step is run.
 
