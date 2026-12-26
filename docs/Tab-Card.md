@@ -22,6 +22,7 @@ card of the folded tabs on "More" (run on iOS simulators,
 [record](PlusButton-Symmetry.md#runs-of-2026-12-28-flutter-on-ios-simulators)) and have no card supplier for other tabs
 yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
 the long press card is implemented, unverified on a device, run in the simulator on `fb1ab1681` (record `320a708b4`): the static rows, D2, D4, D10, D13 (the card of "More"; the 340 to 499 ms hold on "More" not run), D15 (a disabled row; keyboard not run) and closing by outside tap, tab, PlusButton, row and reload passed; D1 geometry measured only; D3 callback order not checked; D9 dark card shown, colors not sampled; D8 (rotation, background, escape), D12, D16, D17 and D18 not run; D19 and D20 need a phone and a screen reader;
+Rows: the iOS native code reads `CYLTabBarItemLongPressItems`, the host view shows the static rows and sends `onTabLongPressItemSelect` on React Native and Flutter; compile checks only, not run in an app.
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
 PlusButton); a long press on "More" opens the card of the folded tabs (built, D13 as above). What ran in the
@@ -548,8 +549,8 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 
 | Platform | Card | Item supplier |
 |:---|:---|:---|
-| iOS | implemented, run in part on simulators; D steps not run | implemented, run in part on simulators (one row from a rows block); D steps not run |
-| React Native and Flutter on iOS | implemented, the card of "More" run on simulators | later pull request, not verified: not started (host view hook and static rows) |
+| iOS | implemented, unverified | implemented, unverified |
+| React Native and Flutter on iOS | implemented, unverified | `CYLTabBarHostView`: static rows and `didSelectLongPressItem`, unit tests only; no `itemsForLongPressTab`. The React Native and Flutter native code forwards `onTabLongPressItemSelect` (not run); the components' `longPressItems` property and JavaScript and Dart handlers are not written |
 | Android | implemented, run on the API 37 emulator, parts again on API 34 | implemented, run on the API 37 emulator, parts again on API 34 (PlusButton long press included; the host view is unverified); `image` of a static row is not read |
 | HarmonyOS | implemented, run on the API 21 emulator only | implemented, run on the API 21 emulator only |
 | Mini Program | long press card: implemented, unverified on a device; run in the simulator on `fb1ab1681` (record `320a708b4`, folder [`pr895-mp-steps-fb1ab1681`](https://github.com/ChenYilong/ChenYilong/tree/320a708b4/CYLTabBarController/docs/assets/pr895-mp-steps-fb1ab1681)): D4, D10, D13 (the card of "More"; the 340 to 499 ms hold on "More" not run), D15 (a disabled row; keyboard not run) and closing by outside tap, tab, PlusButton, row and reload passed; D1 geometry measured only; D3 callback order not checked; D9 dark card shown, colors not sampled; not run: D8 (rotation, background, escape), D12, D16, D17, D18; D19 and D20 need a phone and a screen reader; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, passed in the simulator on `fb1ab1681`, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, passed in the simulator on `fb1ab1681` (long press with static rows, and D2, a tab without rows), unverified on a device |
@@ -558,25 +559,11 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
 decision. The device steps D1 to D18 and VoiceOver are not run.
 
-### Accepted limits
-
-For this pull request a row is verified as written under
-[What counts as verified](PlusButton-Symmetry.md#what-counts-as-verified). The Card column needs D1 to D4, D8 to D10, D12,
-D13 and D15 to D17 (D18 on Liquid Glass); the Item supplier column needs D2, D3 and D4 and its unit tests do not replace
-them (except the entries marked later pull request). The parts below need hardware or a screen reader and are accepted limits.
-
-| Step | Why a simulator cannot run it | Accepted |
-|:---|:---|:---|
-| D3, the haptic | no haptic engine | 27 Dec 2026 |
-| D12, VoiceOver on iOS | the iOS simulator has no VoiceOver | 27 Dec 2026 |
-| D12, TalkBack on Android | needs TalkBack | 27 Dec 2026 |
-| E9, the VoiceOver part ("expanded", focus return with a screen reader) | the iOS simulator has no VoiceOver | 27 Dec 2026 |
-| D19 | needs a phone: the simulator does not apply `catchtouchmove` to page scroll | 27 Dec 2026 |
-| D20 | needs a screen reader on a phone | 27 Dec 2026 |
-
-These run on a simulator and are not limits: D12 Reduce Motion and Accessibility XXXL text, D15 with a hardware keyboard,
-the pointer hover of E9 (an iPad simulator takes the Mac's pointer) and D17 (screen recording). None of them is recorded
-yet.
+**TODO (React Native and Flutter on iOS):** build and run both example apps; write the components' `longPressItems`
+property and their `onTabLongPressItemSelect` handlers; release a `CYLTabBarController-Swift` version with the host
+view's card, and raise the minimum in both wrappers' `Package.swift` and podspec (until then an app built against a
+released version has no rows and sends no event); run the card on a simulator or device, the lift after a long press
+included (with static rows anywhere in the bar, lifting after a long press selects no tab).
 
 Before this change no platform had a long-press popup in the library; long press was a callback, and demos showed their
 own popups.
