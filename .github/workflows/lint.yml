@@ -84,12 +84,12 @@ jobs:
   #      (no lintable file, or documents only). scripts/ci-changes.sh does not count it as a job that tested something.
   # [CN] 名称固定的单一检查，供分支保护使用：全部语言 job 通过，或没有需要运行的 job（没有可检查的文件，或只改文档）时通过。
   #      scripts/ci-changes.sh 不把它算作测试过内容的 job。
-  lint:
-    name: lint
+  lint-summary:
+    name: lint summary
     needs: [ changes, language ]
     if: always()
     concurrency:
-      group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-lint', github.ref) || format('lint-skip-{0}-lint', github.run_id) }}
+      group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-lint-summary', github.ref) || format('lint-skip-{0}-lint-summary', github.run_id) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5

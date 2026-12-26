@@ -17,7 +17,9 @@ case "$2" in
   */jobs*) c="${2#*actions/runs/}"; c="${c%%/*}"
     if grep -qx "$c" <<<"${SUMMARY_SHAS:-}${LINTED_SHAS:-}"; then
       language=skipped; grep -qx "$c" <<<"${LINTED_SHAS:-}" && language=success
-      printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"lint swift","conclusion":"%s"},{"name":"lint","conclusion":"success"}]}' "$language" | jq "$4"
+      printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"lint swift","conclusion":"%s"},{"name":"lint summary","conclusion":"success"}]}' "$language" | jq "$4"
+    elif grep -qx "$c" <<<"${NAMED_SHAS:-}"; then
+      printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"%s","conclusion":"success"}]}' "$NAMED_JOB" | jq "$4"
     elif grep -qx "$c" <<<"${SKIPPED_SHAS:-}"; then echo 0; else echo 1; fi ;;
 esac
 exit 0
@@ -59,10 +61,15 @@ git checkout -q -b docs-on-red; echo s >> README.md; SK="$(commit skipped-docs)"
 git checkout -q red; git merge -q --no-ff -m merge-skipped docs-on-red; MSK="$(git rev-parse HEAD)"
 decide "a skip-only run is not a reference (merge of a docs PR onto untested code)" true HEAD_SHA="$MSK" BEFORE="$RED" GREEN_SHAS="$SK
 $TB" SKIPPED_SHAS="$SK"
-# [EN] The summary job `lint` of lint.yml also succeeds when every language job was skipped; it tests nothing. These two cases run the
-#      script's own jq filter. [CN] lint.yml 的汇总 job `lint` 在语言 job 全部跳过时同样成功，但什么都没测。这两个用例执行脚本本身的 jq 过滤。
+# [EN] The summary job `lint summary` of lint.yml also succeeds when every language job was skipped; it tests nothing. These two cases run the
+#      script's own jq filter. [CN] lint.yml 的汇总 job `lint summary` 在语言 job 全部跳过时同样成功，但什么都没测。这两个用例执行脚本本身的 jq 过滤。
 decide "a run where only the lint summary job succeeded is not a reference" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" SUMMARY_SHAS="$TB"
 decide "a run with a language job beside the summary job is a reference" false HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" LINTED_SHAS="$TB"
+# [EN] Only that exact name is left out: a job named `lint`, or `SwiftPM lint` (the job `lint` of ios.yml), counts as any other.
+# [CN] 只排除这个确切名称：名为 `lint` 或 `SwiftPM lint`（ios.yml 的 `lint` job）的 job 与其他 job 一样计入。
+for job in "lint" "SwiftPM lint"; do
+    decide "a run whose only success is the job '$job' is a reference" false HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" NAMED_SHAS="$TB" NAMED_JOB="$job"
+done
 # [EN] Each alone: stop at the first green commit, and an identical tree. [CN] 单独覆盖：停在第一个绿色提交；文件树相同。
 git checkout -q -b rv "$TB"; echo x >> Sources/A.swift; X="$(commit x)"; git revert --no-edit "$X" > /dev/null; echo z >> README.md; Z="$(commit docs-after-revert)"
 decide "an older green commit with the same code behind a newer green one with other code" false HEAD_SHA="$Z" GREEN_SHAS="$X

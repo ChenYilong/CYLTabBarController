@@ -37,11 +37,11 @@ green() {
     ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?head_sha=$1&status=success&per_page=5" --jq '.workflow_runs[].id' 2> /dev/null)" || { FAILED=$((FAILED + 1)); return 1; }
     # [EN] A run whose jobs were all skipped also ends in success but tested nothing: one job besides `changes` must have succeeded.
     # [CN] 任务全部跳过的运行同样以成功结束，但什么都没测：除 `changes` 外必须至少有一个任务成功。
-    # [EN] Nor does the summary job `lint` (lint.yml) count: it succeeds when every language job was skipped.
-    # [CN] 汇总 job `lint`（lint.yml）也不计：语言 job 全部跳过时它同样成功。
+    # [EN] Nor does the summary job `lint summary` (lint.yml) count: it succeeds when every language job was skipped.
+    # [CN] 汇总 job `lint summary`（lint.yml）也不计：语言 job 全部跳过时它同样成功。
     for id in $ids; do
         [[ "$id" =~ ^[0-9a-f]+$ ]] || continue
-        n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "success" and (.name | startswith("changes") | not) and .name != "lint")] | length' 2> /dev/null)" || { FAILED=$((FAILED + 1)); continue; }
+        n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "success" and (.name | startswith("changes") | not) and .name != "lint summary")] | length' 2> /dev/null)" || { FAILED=$((FAILED + 1)); continue; }
         [[ "$n" =~ ^[0-9]+$ ]] && [[ "$n" -gt 0 ]] && return 0
     done
     return 1
