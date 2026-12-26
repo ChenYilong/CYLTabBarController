@@ -985,7 +985,6 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         let places = badgePlaces(controller, title)
         let found = places.isEmpty ? " " + everyBadge(controller) : ""
         XCTAssertFalse(places.isEmpty, "\(message): no visible badge on \(title)\(found)", line: line)
-        print("CYLPLACE \(name) \(message) \(places)")
         for place in places {
             XCTAssertEqual(place.x, badgeFromTitleCorner.x, accuracy: 1, message, line: line)
             XCTAssertEqual(place.y, badgeFromTitleCorner.y, accuracy: 1, message, line: line)

@@ -789,7 +789,6 @@ final class CYLReplacedTabsTests: XCTestCase {
                     continue
                 }
                 let plain = plainReleasesItsPage(emptied: true)
-                print("CYLPLAIN releases its page after nil: \(plain), library: \(old == nil), \(style)")
                 if plain {
                     XCTAssertNil(old, "\(style), \(change)")
                 }
@@ -1050,27 +1049,44 @@ final class CYLReplacedTabsTests: XCTestCase {
         XCTAssertEqual(tabs.map { $0.tabBarItem.image?.size.width ?? 0 }, widths, name)
     }
 
-    /// [EN] Classic style: UIKit may keep a tab's button and rebuild the views in it. The badge comes back after new tabs
-    ///      (simulated: the badge view is taken off the button).
-    /// [CN] 经典样式：UIKit 可能保留 Tab 按钮但重建其中的视图。新 Tab 之后角标回到按钮上（模拟：把角标视图从按钮上移除）。
-    func testABadgeReturnsWhenItsViewLeftTheKeptButton() throws {
+    /// [EN] Classic bar of the system: UIKit may keep a tab's button and rebuild the views in it when the tabs change. Nothing
+    ///      is simulated: the badge on the kept tab's button stays the item's badge, with a template and an original icon.
+    /// [CN] 系统的经典 TabBar：Tab 改变时 UIKit 可能保留按钮但重建其中的视图。这里不做任何模拟：保留下来的 Tab 按钮上的角标仍是
+    ///      item 的角标，模板图标与原色图标都一样。
+    func testTheBadgeOfAKeptClassicTabStaysTheItemsBadge() throws {
         CYLUtils.liquidGlassActiveOverride = false
         let star = try XCTUnwrap(UIImage(systemName: "star"))
-        let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: (0..<3).map {
-            [CYLTabBarItemTitle: "T\($0)", CYLTabBarItemImage: star]
-        })
-        show(controller)
-        let tabs = controller.viewControllers ?? []
-        let page = try XCTUnwrap(tabs.dropFirst().first)
-        page.cyl_showBadgeValue("5", animationType: .none)
-        spin(controller)
-        let badge = try XCTUnwrap(page.cyl_badge)
-        controller.viewControllers = tabs
-        badge.removeFromSuperview()
-        spin(controller)
-        XCTAssertEqual(page.cyl_badge?.text, "5")
-        XCTAssertNotNil(page.cyl_badge?.superview, "the badge is not on the bar")
+        let changes: [(String, (CYLTabBarController) -> Void)] = [
+            ("the same tabs", { $0.viewControllers = $0.viewControllers }),
+            ("another third tab", { $0.viewControllers = Array(($0.viewControllers ?? []).prefix(2)) + self.pages(1) }),
+            ("replaceViewController", { _ = $0.replaceViewController(at: 2, with: UIViewController()) }),
+        ]
+        for (icon, image) in [("template", star.withRenderingMode(.alwaysTemplate)), ("original", star.withRenderingMode(.alwaysOriginal))] {
+            for (change, apply) in changes {
+                let name = "\(icon) icon, \(change)"
+                let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: (0..<3).map {
+                    [CYLTabBarItemTitle: "T\($0)", CYLTabBarItemImage: image]
+                })
+                show(controller)
+                try XCTSkipUnless(views(controller.tabBar).contains { NSStringFromClass(type(of: $0)) == "UITabBarButton" },
+                                  "the bar of this system is not the classic one")
+                let page = try XCTUnwrap(controller.viewControllers?[1])
+                page.cyl_showBadgeValue("5", animationType: .none)
+                spin(controller)
+                let before = try XCTUnwrap(page.tabBarItem.cyl_badge, name)
+                apply(controller)
+                spin(controller)
+                let shown = views(controller.tabBar).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "5" && !$0.isHidden }
+                let button = try XCTUnwrap(page.tabBarItem.cyl_tabButton, name)
+                print("CYLID \(name): same badge view \(page.tabBarItem.cyl_badge === before), shown \(shown.count)")
+                XCTAssertEqual(shown.count, 1, "\(name): badges on the bar")
+                XCTAssertTrue(shown.first === page.tabBarItem.cyl_badge, "\(name): the badge on the bar is not the item's badge")
+                XCTAssertTrue(shown.first?.isDescendant(of: button) == true, "\(name): the badge is not on the tab's button")
+            }
+        }
     }
+
+    private func views(_ root: UIView) -> [UIView] { [root] + root.subviews.flatMap { views($0) } }
 
     /// [EN] A controller shown empty gets its first tabs later: they are on the bar and the first page is on screen.
     /// [CN] 显示时为空的控制器稍后才获得第一批 Tab：TabBar 上有这些 Tab，第一个页面显示在屏幕上。
