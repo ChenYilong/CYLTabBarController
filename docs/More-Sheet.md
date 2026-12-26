@@ -41,6 +41,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26 (Windows 11 Pro 10.0.22631): host runs](#runs-of-2026-12-26-windows-11-pro-10022631-host-runs) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26 (Windows 11 Pro 10.0.22631): host runs](#runs-of-2026-12-26-windows-11-pro-10022631-host-runs) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
@@ -482,6 +483,8 @@ in 10 of 10 after them
 
 [CN] Flutter，`liquidGlass`，3 个 Tab，2026-12-27：26 日有一次首次点击「更多」未弹出面板。未能复现：修复前后各 10 次全新安装并启动，
 首次点击全部弹出面板（见上述链接）。原因未知；未做修改。
+
+### Runs of 2026-12-26 (Windows 11 Pro 10.0.22631): host runs
 
 [EN] Run records (commit `0c3c47bec`). These are host runs without a screen: they do not change the state of a row above.
 [CN] 运行记录（提交 `0c3c47bec`）。以下是没有屏幕的主机运行，不改变上表各行的状态。
