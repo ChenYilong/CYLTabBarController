@@ -44,6 +44,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [M7 compared with `master`](#m7-compared-with-master) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [M7 compared with `master`](#m7-compared-with-master) |
 
 <!-- navigation:end -->
 
@@ -553,7 +554,7 @@ simulator at a time. A physical iPhone or iPad was not used.
 | M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row | PASS. A grip drag of `T1` under the divider saved and reported the new order; a drop on the locked row put the tab right under it; a release above the list left the order. With 14 tabs, `T1` held at the bottom edge scrolled the list to its end and dropped last. |
 | M5 | VoiceOver: the reorder actions | NOT POSSIBLE HERE: the simulator has no VoiceOver. |
 | M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). A badged tab (value "3") folded into "More" gave the dot on "More"; moved back, it showed "3" again and the dot left. Visible flash: NOT MEASURABLE HERE; two screen recordings (`simctl io recordVideo`) both ended with the sheet still at the bottom edge, before the bar was redrawn. |
-| M7 | Reload of the tabs while open | OPEN. With a row moved and the sheet open, the app set `viewControllers` again: the sheet closed and the bar showed the saved order, as [the rule](#saving-and-applying) says. But the page at bar index 1, which had never appeared, got `viewWillDisappear` and `viewDidDisappear`. The same happened with no sheet and no saved order, and with four tabs where nothing folds; a plain `UITabBarController` whose list was cleared and set again gave no callbacks. Not compared with `master`; nothing was changed. |
+| M7 | Reload of the tabs while open | PASS after a fix. With the sheet open, the app set `viewControllers` again: the sheet closed and the bar kept its items. Before the fix the page at bar index 1, which had never appeared, got `viewWillAppear`, `viewWillDisappear` and `viewDidDisappear`, from selecting it for a moment to show the selected page again. A regression of this change: `master` (`ab62e07fb`) sends no callbacks, but after the same reset it also shows no bar items and no page, which this change had repaired. Now only the selected page is told (`viewWillDisappear`, `viewWillAppear`, `viewDidAppear`). [Run](#m7-compared-with-master). |
 | M8 | Largest text, right to left, dark mode | PASS. Dark mode, the largest accessibility text size and a forced right-to-left layout together: the sheet mirrored (grips and "Done" on the left), rows grew, and the badge dot showed (screenshot looked at, not committed). |
 | M9 | iPad regular width, split view | PASS for iPad width: on an iPad Air 11-inch simulator (iPadOS 27.2) a tap gave the sheet (804 wide in portrait), a drag moved `T2` under the divider and "Done" applied it; the sheet stayed open through a rotation to landscape. Split view: NOT RUN, opening a second app beside this one was not automated here. |
 | M10 | Rotation while open | PASS. 390 by 844 to 844 by 390 with the sheet open: the sheet stayed, filled the screen with the same rows, and "Done" closed it. |
@@ -562,6 +563,26 @@ simulator at a time. A physical iPhone or iPad was not used.
 | M13 | Another controller presented; false or no PlusButton | No PlusButton, and `plusButtonKeepsItemsSymmetric` false: UIKit's own "More" list and no sheet; in the second case the list also had a "Post" row and the PlusButton's image covered "More" (not compared with `master`). Another controller presented: NOT REACHABLE by touch, the presented controller covers the bar. |
 | M14 | Background while open | PASS. With a row moved, Settings was opened and the app brought back after 20 s: the sheet was still open with the moved row, and the bar kept the old order until it closes. |
 | M15 | A badge on a movable row: the dot and the system grip both show | PASS: the row of `T1` shows the dot and the grip (screenshot looked at, not committed). |
+
+### M7 compared with `master`
+
+[EN] 27 Dec 2026, iPhone 16e simulator on iOS 27.2, a throwaway app that uses only what `master` also has: a controller from
+a configuration, the same pages set again 3 s after the launch, and the appearance callbacks of every page printed. Built
+once against the framework of `master` (`ab62e07fb`) and once against this change.
+
+| Case | `master` | Before the fix | After the fix |
+|:---|:---|:---|:---|
+| 4 tabs, with and without a PlusButton, first tab selected | no callbacks; 0 bar items, no page on screen | second page: `willAppear`, `willDisappear`, `didDisappear` | only the first page |
+| 8 tabs, a selected page under "More" without a PlusButton | not measured | the first page is told too | only the selected page, "More" highlighted |
+| 8 tabs, a PlusButton with a symmetric bar, a selected page under "More" | not measured | the first page: `willAppear`, `willDisappear`, `didDisappear` | the same: **open** |
+
+[EN] The last row: the first page, which had been on screen before, still gets a cancelled appearance while the library's
+"More" is installed again. It was not changed. Unit tests: `testSettingTheTabsAgainTellsNoOtherPage` (failed before the fix)
+and `testSettingTheTabsAgainKeepsMoreHighlightedForAFoldedPage`.
+
+[CN] 与 `master` 对比：`master` 在重新设置 Tab 后不发任何回调，但 Tab 栏也变空、页面消失（本改动已修复该问题）。修复上述空栏时
+引入了第二个页面的出现/消失回调（本改动的回归），现已修复：只有选中页面收到回调。尚未解决：带 PlusButton 的对称栏中选中页面位于
+「更多」时，第一个页面仍收到一次被取消的出现回调。
 
 Mini Program device steps. They ran in the simulator, not on a device (WeChat DevTools Stable 2.02.0 (base library 3.18.1, simulated WeChat 8.0.5, simulator iPhone 12/13 Pro, 390 x 844); text size 16 and light unless the step says otherwise). A phone was not used. E19 stays open for a phone.
 
