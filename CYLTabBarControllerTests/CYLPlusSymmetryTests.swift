@@ -445,6 +445,20 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] `tabBar` is typed `CYLTabBar` without a check, and in FlatDesign it is another class: the Liquid Glass paths must
+    ///      see that in an optimized build too, where `as? CYLTabBar` on it always succeeds (the first touch crashed).
+    /// [CN] `tabBar` 未经检查就标注为 `CYLTabBar`，扁平样式下它是另一个类：液态玻璃的代码路径在开启优化的构建中也必须能识别，
+    ///      否则对它做 `as? CYLTabBar` 总是成功（首次触摸即崩溃）。
+    func testAFlatDesignTabBarIsNotTreatedAsACYLTabBarUnderLiquidGlass() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        let controller = makeController(tabCount: 8, requestedIndex: nil, symmetric: true, style: "flatDesign")
+        controller.loadViewIfNeeded()
+        XCTAssertFalse((controller.tabBar as UIView).isKind(of: CYLTabBar.self))
+        XCTAssertFalse(controller.cylLiquidGlassReceivesTabTouches())
+        XCTAssertFalse(controller.tabBarController(controller, shouldShowPlatterLiquidLensViewFor: UIControl()))
+        controller.cylTabBarController(controller, beginShowPlatterLiquidLensViewFor: UIControl())
+    }
+
     /// [EN] The Liquid Glass platter is a subview of the tab bar, and what is below it is seen through the glass (blurred on
     ///      iPad): the raised PlusButton is above the platter, and a point anywhere on it hits it.
     /// [CN] 液态玻璃 platter 是 TabBar 的子视图，位于其下方的内容要透过玻璃才能看到（iPad 上是模糊的）：凸起的 PlusButton 位于 platter

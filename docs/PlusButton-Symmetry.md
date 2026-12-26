@@ -1085,6 +1085,32 @@ with a throwaway app and `simctl` only, without `xcodebuild`. The app is not in 
 [EN] Under this load the sheet needed more than 6 s to appear after the tap.
 [CN] 在该负载下，点击后面板出现超过 6 秒。
 
+#### FlatDesign: a crash on the first touch / 扁平样式：首次触摸崩溃
+
+[EN] Failing, found 27 Dec 2026 with the same app and build, iPhone 16e on iOS 27.2 (Liquid Glass active), `flatDesign`.
+The process ends (`SIGBUS`, `EXC_BAD_ACCESS`) on the first touch of a tab that is not the PlusButton:
+
+| Tabs; card rows supplier | Touch | Result |
+|:---|:---|:---|
+| 6; yes | tap "More" | the process ends |
+| 4; yes | tap `T1` | the process ends |
+| 6; no (the library "More" exists) | tap `T1` | the process ends |
+| 4; no | tap `T1` | `T1` selected, no crash |
+
+[EN] Debugger: `cylLiquidGlassReceivesTabTouches()` (`CYLTabBarController+CYLInteraction.swift:712`), called from the long
+press recognizer's `shouldReceive`. Cause: `CYLTabBarController.tabBar` is typed `CYLTabBar` without a check
+(`unsafeBitCast`), so the optimized build drops the `as? CYLTabBar` that follows (the disassembly has no dynamic cast
+before the property call), and FlatDesign's bar is read as a `CYLTabBar`. The same lines are on `master` (`c55c475e6`). A
+build without optimization was not tried. Test: `testAFlatDesignTabBarIsNotTreatedAsACYLTabBarUnderLiquidGlass`.
+
+[CN] 未通过，2026-12-27 用同一 App 与构建发现，iPhone 16e，iOS 27.2（液态玻璃生效），`flatDesign`。首次触摸 PlusButton 以外的
+Tab 时进程结束（`SIGBUS`、`EXC_BAD_ACCESS`）：有卡片行提供者（6 个 Tab 点「更多」、4 个 Tab 点 `T1`），或存在库的「更多」时
+均崩溃；4 个 Tab 且无提供者时选中 `T1`，不崩溃。调试器定位在 `cylLiquidGlassReceivesTabTouches()`
+（`CYLTabBarController+CYLInteraction.swift:712`），由长按识别器的 `shouldReceive` 调用。原因：
+`CYLTabBarController.tabBar` 未经检查就标注为 `CYLTabBar`（`unsafeBitCast`），开启优化的构建因此去掉了随后的
+`as? CYLTabBar`（反汇编中属性调用前没有动态类型转换），扁平样式的栏被当作 `CYLTabBar` 读取。`master`（`c55c475e6`）上
+代码相同。未试过不开优化的构建。测试：`testAFlatDesignTabBarIsNotTreatedAsACYLTabBarUnderLiquidGlass`。
+
 ## Test plan
 
 - One shared table of cases, [PlusButton-Symmetry-Cases.json](PlusButton-Symmetry-Cases.json) (`N` = 0 to 8 with each
