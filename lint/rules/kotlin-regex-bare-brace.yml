@@ -1,0 +1,20 @@
+# [EN] From the Android launch crash fixed in aed3c8cda and 13dab9139.
+# [CN] 来自 aed3c8cda 与 13dab9139 修复的 Android 启动崩溃。
+id: kotlin-regex-bare-brace
+language: kotlin
+severity: error
+message: Android rejects a bare "}" in a regular expression (PatternSyntaxException); the desktop JVM of unit tests accepts it.
+files: ["**/*.kt"]
+rule:
+  kind: string_literal
+  inside:
+    stopBy: { kind: call_expression }
+    kind: call_expression
+    has:
+      kind: simple_identifier
+      regex: "^Regex$"
+  any:
+    # raw string
+    - regex: '^"""(?:\\[pPxN]\{[^{}]*\}|\\.|\[(?:\\.|[^\]\\])*\]|\{[0-9]+(?:,[0-9]*)?\}|\$\{[^{}]*\}|[^\\{}\[])*\}'
+    # ordinary string: a regex escape is written with two backslashes
+    - regex: '^"(?:\\\\[pPxN]\{[^{}]*\}|\\\\.|\\[^\\]|\[(?:\\.|[^\]\\])*\]|\{[0-9]+(?:,[0-9]*)?\}|\$\{[^{}]*\}|[^"\\{}\[])*\}'

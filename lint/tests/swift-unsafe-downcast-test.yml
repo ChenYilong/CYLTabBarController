@@ -1,0 +1,11 @@
+# [EN] Invalid: the line before daa35e86d.
+# [CN] invalid：daa35e86d 修复前的代码。
+id: swift-unsafe-downcast
+valid:
+  - |
+    var cylTabBar: CYLTabBar { unsafeBitCast(super.tabBar, to: CYLTabBar.self) }
+  - |
+    var cylTabBar: CYLTabBar? { super.tabBar as? CYLTabBar }
+invalid:
+  - |
+    var cylTabBar: CYLTabBar { unsafeDowncast(super.tabBar, to: CYLTabBar.self) }

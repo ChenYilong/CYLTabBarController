@@ -1,0 +1,9 @@
+# [EN] From the launch trap fixed in daa35e86d and 38261270d.
+# [CN] 来自 daa35e86d 与 38261270d 修复的启动崩溃。
+id: swift-unsafe-downcast
+language: swift
+severity: error
+message: unsafeDowncast traps in a Debug build when the object is not yet the expected class.
+files: ["CYLTabBarController/**/*.swift"]
+rule:
+  pattern: unsafeDowncast($$$)

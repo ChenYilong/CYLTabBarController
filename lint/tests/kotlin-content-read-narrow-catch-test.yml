@@ -1,0 +1,13 @@
+# [EN] Invalid: the line before f1fff619f.
+# [CN] invalid：f1fff619f 修复前的代码。
+id: kotlin-content-read-narrow-catch
+valid:
+  - |
+    val bytes = try { CYLTabBarItemAnimationFiles.readBytes(context, file) } catch (error: Exception) { null }
+  - |
+    val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: SecurityException) { null }
+  - |
+    val text = try { parse(value) } catch (e: IOException) { null }
+invalid:
+  - |
+    val bytes = try { CYLTabBarItemAnimationFiles.readBytes(context, file) } catch (error: java.io.IOException) { null }
