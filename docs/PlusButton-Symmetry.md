@@ -15,7 +15,7 @@ The Mini Program changes of this branch (the layout, "More", the tab card and th
 
 - Layout: iOS implemented, run in part on simulators on 27 Dec 2026. Android: implemented, run on the API 37 emulator only. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program: implemented, unverified on a
   device; run in the WeChat DevTools simulator.
-- Library "More": iOS implemented, run in part on simulators on 27 Dec 2026 (a failure on iPhone Duo, see wide screens), with the React Native and Flutter iOS host views. Mini Program: the slot,
+- Library "More": iOS implemented, run in part on simulators on 27 Dec 2026 (one failure on iPhone Duo fixed, see wide screens), with the React Native and Flutter iOS host views. Mini Program: the slot,
   its dot and its look are implemented, unverified on a device; run in the WeChat DevTools simulator. A tap
   on "More" opens the [More sheet](More-Sheet.md), wired into the bar, run in the WeChat DevTools simulator, unverified on a device
   (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or
@@ -412,7 +412,7 @@ PlusButton center; what was measured on iOS is in the last column (E5), the othe
 |:---|:---|:---|
 | iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covered the PlusButton on iPad iOS 26.1 (fixed on 27 Dec 2026) | Liquid Glass on an iPadOS 27.2 simulator: `C` = 4, the PlusButton centred in portrait and landscape ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)); on 26 Dec 2026 the glass covered it ([run](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)), since 27 Dec 2026 it is drawn above the glass ([runs](#runs-of-2026-12-27-fixes-on-ios)). FlatDesign: every tab, no "More", PlusButton centred |
 | iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified | iPadOS 27.2 simulator: the bar stayed at the bottom, also with `mode = .tabSidebar`; no top bar and no sidebar was shown ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
-| iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | iPhone Duo simulator, iOS 27.1: the PlusButton centred on its slot; FAIL, UIKit's own "More" is shown instead of the library's ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
+| iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | iPhone Duo simulator, iOS 27.1: the library's "More" after a fix of 27 Dec 2026, the PlusButton centred on its slot ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
 | Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measurable here: the simulator minimized neither this bar nor a plain `UITabBarController` ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
 | HarmonyOS collapsed glass capsule | not read | not measured |
 
@@ -1204,11 +1204,13 @@ no page. It also has a scrolling page and switches for `cyl_tabBarMinimizeBehavi
 | The same, `flatDesign` | All eight tabs and the PlusButton, no "More"; PlusButton midX 410.00. |
 | The same, the app sets `mode = .tabSidebar` | No visible change: the bar stayed at the bottom. |
 | iPhone 16e, iOS 27.2, `.onScrollDown`, a 60-row page scrolled to its end | The bar did not minimize, and neither did the control: not measurable here. |
-| iPhone Duo, iOS 27.1 (the device type was refused on 27.2), 466 by 678 | The bar is vertical, with `allowsVerticalBar` on or off. PlusButton midX 418.00, on its slot. FAIL: the bar lists `T0`, `T1`, PlusButton, `T2` to `T5` and UIKit's own "More", with `UIMoreNavigationController` among the children, instead of the library's "More". |
+| iPhone Duo, iOS 27.1 (the device type was refused on 27.2), 466 by 678 | The bar is vertical, with `allowsVerticalBar` on or off. PlusButton midX 418.00, on its slot. FAIL before a fix: the bar listed `T0`, `T1`, PlusButton, `T2` to `T5` and UIKit's own "More", with `UIMoreNavigationController` among the children. PASS after it: `T0`, `T1`, PlusButton, `T2`, "More" with the library's controller among the children. |
 
 The Duo failure: when the traits change, `-[UITabBarController _updateLayoutForTraitCollection:]` sets the tabs again with
-what the public `viewControllers` getter answers, which is the app's full list and not the short list of the library's
-"More".
+what the public `viewControllers` getter answers. That was the app's full list and not the short list of the library's
+"More"; while UIKit handles a trait change the getter now answers UIKit's own list. The evidence is the simulator run: a
+unit test without a host app did not reproduce it, because the trait that changes there is not public. A tap, the hinge
+and a rotation could not be driven on the Duo here (`axe` could not read its screens).
 
 ## Test plan
 
