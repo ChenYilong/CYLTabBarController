@@ -1,7 +1,9 @@
 # [EN] Paths only the lint gate skips, one glob per line (the syntax of sonar.exclusions). Only code this repository does not
-#      write: third-party or generated files. `.sonarcloud.properties` does not list them; SonarCloud still reads them.
+#      write: third-party or generated files. Each is also in `sonar.exclusions` of `.sonarcloud.properties`, so SonarCloud
+#      skips it too; `bash scripts/lint.sh --self-test` fails when one is not.
 # [CN] 只有 lint 门禁跳过的路径，每行一个 glob（语法同 sonar.exclusions）。只列本仓库不编写的代码：第三方或生成的文件。
-#      `.sonarcloud.properties` 没有列出它们，SonarCloud 仍会分析。
+#      每一项同时列在 `.sonarcloud.properties` 的 `sonar.exclusions` 中，SonarCloud 同样跳过；缺少时
+#      `bash scripts/lint.sh --self-test` 失败。
 
 # [EN] ImageHelper 3.2.2 by Melvin Rivera, copied into one example.
 # [CN] Melvin Rivera 的 ImageHelper 3.2.2，拷入一个示例工程。

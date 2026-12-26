@@ -231,17 +231,33 @@ def glob_pattern(glob):
     return re.compile(regex + r"\Z")
 
 
-def exclusion_patterns():
-    """[EN] `sonar.exclusions`, one list for SonarCloud and lint, plus `lint/exclusions.txt` for lint alone.
-    [CN] SonarCloud 与 lint 共用的 `sonar.exclusions`，加上仅用于 lint 的 `lint/exclusions.txt`。
+def exclusion_globs():
+    """[EN] Two lists: `sonar.exclusions`, shared by SonarCloud and lint, and the lint list `lint/exclusions.txt`.
+    [CN] 两个列表：SonarCloud 与 lint 共用的 `sonar.exclusions`，以及 lint 的列表 `lint/exclusions.txt`。
     """
-    globs = []
+    sonar = []
     for line in (REPO / ".sonarcloud.properties").read_text(encoding="utf-8").splitlines():
         if line.startswith("sonar.exclusions="):
-            globs += line.split("=", 1)[1].strip().split(",")
-    own = (LINT / "exclusions.txt").read_text(encoding="utf-8").splitlines()
-    globs += [line.strip() for line in own if not line.startswith("#")]
-    return [glob_pattern(glob) for glob in globs if glob]
+            sonar += line.split("=", 1)[1].strip().split(",")
+    own = [line.strip() for line in (LINT / "exclusions.txt").read_text(encoding="utf-8").splitlines()]
+    return [glob for glob in sonar if glob], [glob for glob in own if glob and not glob.startswith("#")]
+
+
+def exclusion_patterns():
+    """[EN] What the gate skips: both lists. [CN] 门禁跳过的路径：两个列表。"""
+    sonar, own = exclusion_globs()
+    return [glob_pattern(glob) for glob in sonar + own]
+
+
+def missing_in_sonar():
+    """[EN] Entries of `lint/exclusions.txt` that `sonar.exclusions` does not cover, so SonarCloud would still read them.
+    A plain path may be covered by a glob; a glob must be listed as it is.
+    [CN] `lint/exclusions.txt` 中未被 `sonar.exclusions` 覆盖、SonarCloud 仍会分析的条目。普通路径可由 glob 覆盖；glob 条目须原样列出。
+    """
+    sonar, own = exclusion_globs()
+    patterns = [glob_pattern(glob) for glob in sonar]
+    return [glob for glob in own
+            if glob not in sonar and ("*" in glob or "?" in glob or not any(p.match(glob) for p in patterns))]
 
 
 def source_files(root):
@@ -450,6 +466,12 @@ def self_test(linters, names):
     [CN] 每个 linter：干净样例通过、虚构违规失败、写入基线后通过、再多一条违规重新失败；按 CI 的方式运行并检查退出码。
     """
     failed = tested = unrunnable = 0
+    drifted = missing_in_sonar()
+    if drifted:
+        failed += 1
+        say(f"FAIL exclusions: in lint/exclusions.txt, not in sonar.exclusions of .sonarcloud.properties: {', '.join(drifted)}")
+    else:
+        print("OK exclusions: every path of lint/exclusions.txt is in sonar.exclusions")
     for name in names:
         linter = linters[name]
         if getattr(linter, "MANUAL", None):
