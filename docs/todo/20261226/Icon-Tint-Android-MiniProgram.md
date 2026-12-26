@@ -199,48 +199,52 @@ default or an owner decision:
 2. 扁平样式决定 D2：没有颜色的未选中图标取 `unselectedTintColor`；iOS 保持原图。
 3. `CYLAnimatedItemView`：即使 `alwaysOriginal`，显式 `iconColor` 仍给静态图片着色（`CYLAnimatedItemView.kt:1213-1218`）。
 
-**TODO** · 待办
+### Automatic mode by image source, 2026-12-27 · 按图片来源决定 automatic
 
-[EN] Score 50/100 (100: the pixel test red before and green after, automatic mode settled, Mini Program done; 60: the
-test run red and green). Missing: run the test on both commits; owner decision on items 1 to 3; Mini Program.
+[EN] Item 58 is decided: names, paths and URLs stay original; drawable objects are template on Default and Liquid Glass
+and original in FlatDesign (reverses D2). "system:" names are read as iOS SF Symbols, so they are templates. Commits:
+tests `13396042c`, fix `991b6da29`. **Nothing was compiled or run**: C: had 10 GB free and `r99-pages` held the lock.
+Cause at `08b3ac1b5`: `CYLTabBar.kt`, `iconColor`, its `else` branch (tinted any image that had a color, and applied
+D2); `CYLAnimatedItemView.kt:1213-1218` (explicit color under `alwaysOriginal`). The table is read from the code.
 
-[CN] 得分 50/100（100：像素测试修复前红、修复后绿，automatic 模式定案，小程序完成；60：测试实际跑出红和绿）。缺：在两个
-提交上运行测试；第 1 到 3 项的负责人决定；小程序。
+[CN] 第 58 项已定：名称、路径、URL 保持原图；drawable 对象在 Default 与液态玻璃样式为模板、在扁平样式为原图（推翻 D2）。
+"system:" 名称视为 iOS 的 SF Symbol，即模板。提交：测试 `13396042c`，修复 `991b6da29`。**没有编译或运行**：C: 剩 10 GB，
+锁在 `r99-pages` 手上。`08b3ac1b5` 上的原因：`CYLTabBar.kt` 中 `iconColor` 的 `else` 分支（任何有颜色的图片都着色，并执行
+D2）；`CYLAnimatedItemView.kt:1213-1218`（`alwaysOriginal` 下仍用显式颜色）。下表按代码读出。
+
+| Case in "automatic" · automatic 下的情况 | Before · 修复前 | After · 修复后 |
+|:---|:---|:---|
+| name, path, URL, with color · 名称、路径、URL，有颜色 | tinted · 着色 | original · 原图 |
+| `system:`, no color, selected or not on Default / Liquid Glass · 无颜色 | original · 原图 | bar tint · TabBar 着色 |
+| object, Default / Liquid Glass, no color · 对象，无颜色 | original · 原图 | bar tint · TabBar 着色 |
+| object, Default / Liquid Glass, color · 对象，有颜色 | tinted · 着色 | tinted · 着色 |
+| object, FlatDesign, color · 对象，扁平，有颜色 | tinted · 着色 | original · 原图 |
+| object, FlatDesign, no color, unselected · 对象，扁平，无颜色，未选中 | bar tint · TabBar 着色 | original · 原图 |
+| `CYLAnimatedItemView`, `alwaysOriginal` + `iconColor` | tinted · 着色 | original · 原图 |
+
+[EN] **Demo, left unchanged:** the 60 % look of `ic_menu_*` is **not** gone. The demo passes them as drawable objects
+(`DemoCatalog.kt:347-358`, `DemoGallery.kt:101-105`), which are templates on Default and Liquid Glass, and maps
+`system:` names to them. `DemoCatalog.kt:357-358` also passes `*_normal` / `*_highlight` as objects, so those tabs now
+show solid highlight shapes even without a color; the iOS example passes names. Passing names in the demo would fix it.
+Also still different from iOS: in "template" mode a URL icon is tinted on Android.
+
+[CN] **Demo 未改：** `ic_menu_*` 的 60% 观感**没有**消失。Demo 把它们作为 drawable 对象传入（`DemoCatalog.kt:347-358`、
+`DemoGallery.kt:101-105`），在 Default 与液态玻璃样式是模板，`system:` 名称也映射到它们。`DemoCatalog.kt:357-358` 还把
+`*_normal` / `*_highlight` 作为对象传入，这些 Tab 现在即使没有颜色也显示实心高亮形状；iOS 示例传的是名称。Demo 改传名称即可
+解决。另一处仍与 iOS 不同："template" 模式下 Android 仍会给网络图标着色。
 
 ### Running the red and green test · 运行红绿测试
 
-[EN] Predicted red result on the old code, not measured: the template test has exactly 240 wrong pixels, all F5 (5 points
-× 2 buttons × 2 sizes × 2 tints × 3 styles × light and dark), each alpha 255 where 128 is expected; the original test
-passes. Any other failure means the test harness is wrong (padding, density, Liquid Glass drawing): fix it first.
-With the heavy lock held: `git restore --source=740ca280a --worktree --` on `CYLTabBar.kt` and `CYLTabIconTint.kt`;
-run `:cyltabbar:testDebugUnitTest --tests com.cyl.tabbar.CYLTabIconTintPixelTest`; then
-`git restore --source=HEAD --worktree -- .../CYLTabBar.kt`, delete `CYLTabIconTint.kt`, check `git status` is clean and
-run it again.
+[EN] With 15 GB free and the heavy lock held: `git switch --detach 13396042c`, run
+`:cyltabbar:testDebugUnitTest :cylanimateditem:testDebugUnitTest`, `git switch -`, run again. Predicted red (not
+measured): the three automatic-mode tests of `CYLTabIconTintPixelTest`, two FlatDesign tests of `CYLTabIconTintTest`,
+one assertion of `CYLTabBarControllerTest` and `alwaysOriginalIsNotTintedByAnExplicitColour`; the template and original
+pixel tests pass.
 
-[CN] 旧代码上的预期红色结果（未实测）：模板测试恰好 240 个错误像素，全部在 F5（5 个取样点 × 2 个按钮 × 2 种尺寸 × 2 种
-着色 × 3 种样式 × 浅色与深色），每个应为 alpha 128、实为 255；原图测试通过。出现其他失败说明测试本身有问题（内边距、
-密度、液态玻璃绘制），先修测试。持有 heavy lock 时：对 `CYLTabBar.kt` 与 `CYLTabIconTint.kt` 执行
-`git restore --source=740ca280a --worktree --`；运行
-`:cyltabbar:testDebugUnitTest --tests com.cyl.tabbar.CYLTabIconTintPixelTest`；再对 `CYLTabBar.kt` 执行
-`git restore --source=HEAD --worktree --`，删除 `CYLTabIconTint.kt`，确认 `git status` 干净后再跑一次。
-
-### Open decision · 待定决策
-
-[EN] "Do not tint originals" and "no default change" conflict. Proposal, with no new option: in "automatic" mode an image
-given as a name, path or URL is never tinted; a `Drawable` object is a template on the Default and Liquid Glass styles
-and original in FlatDesign. `item.attributes[CYLTabBarItemImage]` still holds the `String` or `Drawable`
-(`CYLTabBarController.kt:865-868`), so the two can be told apart; the React Native and Flutter host view turns URLs into
-drawables first (`CYLTabBarHostView.kt:554-562`) and would need the same care. It reverses D2 and changes the FlatDesign
-assertions in `aTranslucentIconWithAnExplicitIconColorKeepsItsAlpha` and
-`flatUnsetModeTintsOnlyTheUnselectedIconWithoutAColor`. Side effect of the committed fix: the platform `ic_menu_*` icons
-(maximum alpha 153) are now tinted at 60 %, reverting `e33edaa8a` as the iOS rule asks.
-
-[CN] “不给原图着色”与“不改默认行为”互相冲突。建议（不新增选项）："automatic" 模式下按名称、路径或 URL 给出的图片从不
-着色；`Drawable` 对象在 Default 与液态玻璃样式按模板、在扁平样式按原图。`item.attributes[CYLTabBarItemImage]` 仍保存
-`String` 或 `Drawable`（`CYLTabBarController.kt:865-868`），可以区分；React Native 与 Flutter 的 host view 会先把 URL 转成
-drawable（`CYLTabBarHostView.kt:554-562`），需要同样处理。该建议会推翻 D2，并修改
-`aTranslucentIconWithAnExplicitIconColorKeepsItsAlpha` 与 `flatUnsetModeTintsOnlyTheUnselectedIconWithoutAColor` 中的扁平
-样式断言。已提交修复的副作用：平台 `ic_menu_*` 图标（最大 alpha 153）现在以 60% 着色，按 iOS 规则撤销了 `e33edaa8a`。
+[CN] 在有 15 GB 空间并持有 heavy lock 时：`git switch --detach 13396042c`，运行
+`:cyltabbar:testDebugUnitTest :cylanimateditem:testDebugUnitTest`，`git switch -` 后再跑一次。预期红色（未实测）：
+`CYLTabIconTintPixelTest` 的三个 automatic 测试、`CYLTabIconTintTest` 的两个扁平样式测试、`CYLTabBarControllerTest` 的一处
+断言与 `alwaysOriginalIsNotTintedByAnExplicitColour`；模板与原图像素测试通过。
 
 ## Mini Program against the measured iOS rule, 2026-12-27 · 小程序按实测 iOS 规则复核
 
