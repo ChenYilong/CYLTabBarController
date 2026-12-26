@@ -493,6 +493,13 @@ def self_test(linters, names):
             if broken_sample:
                 checks.append(("a file that does not parse fails", 1,
                                code("--only", name, "--root", sample("broken", broken_sample), CYL_LINT_BASELINE_DIR=no_rows)))
+            personal = getattr(linter, "PERSONAL", None)
+            if personal:
+                config, files = personal
+                home = sample("home", config)
+                got, output = code("--only", name, "--root", sample("personal", files), CYL_LINT_BASELINE_DIR=no_rows,
+                                   HOME=home, CYL_LINT_CACHE=str(cache_dir()))
+                checks.append(("a personal config changes nothing", 1, (got, output)))
             swap = getattr(linter, "SWAP", None)
             if swap:
                 first, second, rule = swap
