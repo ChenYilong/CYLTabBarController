@@ -353,9 +353,11 @@ object DemoTabs {
 
     fun attributes(context: Context, count: Int = 4): List<Map<String, Any?>> = (0 until count).map { index ->
         val name = objcImages[index % 4]
+        // [EN] Names, as the iOS example passes them: the "automatic" mode keeps a named image original. [CN] 与 iOS 示例一样传名称："automatic" 下按名称给出的图片保持原图。
+        val normal = "${name}_normal".takeIf { DemoAssets.drawable(context, it) != null } ?: context.resources.getResourceName(icons[index % 4])
         mapOf(CYLConstants.CYLTabBarItemTitle to titles[index % 4] + (if (index >= 4) " ${index + 1}" else ""),
-              CYLConstants.CYLTabBarItemImage to (DemoAssets.drawable(context, "${name}_normal") ?: androidx.core.content.ContextCompat.getDrawable(context, icons[index % 4])),
-              CYLConstants.CYLTabBarItemSelectedImage to DemoAssets.drawable(context, "${name}_highlight"),
+              CYLConstants.CYLTabBarItemImage to normal,
+              CYLConstants.CYLTabBarItemSelectedImage to "${name}_highlight".takeIf { DemoAssets.drawable(context, it) != null },
               CYLConstants.CYLTabBarItemIdentifier to pages[index % 4] + (if (index >= 4) "${index + 1}" else ""))
     }
 

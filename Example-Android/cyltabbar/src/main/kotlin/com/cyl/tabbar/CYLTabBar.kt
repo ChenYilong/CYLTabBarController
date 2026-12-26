@@ -452,11 +452,11 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     }
 
     /**
-     * [EN] The icon's tint, or null to draw it as it is, by the iOS rule. An icon loaded from a URL is never tinted. FIX: issue #787 — "original" never tints; "template" always tints, with
+     * [EN] The icon's tint, or null to draw it as it is, by the iOS rule. An icon set with `setTabBarItemIcon` (also a URL icon) is never tinted. FIX: issue #787 — "original" never tints; "template" always tints, with
      *      the bar's tint colors when no icon color is set. "automatic" depends on where the image came from (`CYLIconSource`): an image named by a
      *      name, path or URL stays original, even with an icon color; a "system:" name is a template; a drawable the app passed as an object is a
      *      template on the Default and Liquid Glass styles and original in FlatDesign. The placeholder of an unplayable animation is a template.
-     * [CN] 按 iOS 规则返回图标的着色；null 表示按原图绘制。从 URL 加载的图标从不着色。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的
+     * [CN] 按 iOS 规则返回图标的着色；null 表示按原图绘制。由 `setTabBarItemIcon` 设置的图标（含网络图标）从不着色。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的
      *      着色。"automatic" 取决于图片来源（`CYLIconSource`）：按名称、路径或 URL 给出的图片保持原图，即使设置了图标颜色；"system:" 名称为模板；
      *      App 以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式为原图。无法播放的动画的占位图为模板。
      */
@@ -466,7 +466,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         val templateColor = color ?: if (selected) tabBar.selectedTintColor else tabBar.unselectedTintColor
         val image = if (selected) item.selectedImage ?: item.image else item.image
         val kind = image?.let { CYLIconSource.kindOf(it) }
-        if (kind == CYLIconSource.Kind.URL) return null
+        if (kind == CYLIconSource.Kind.SET_IN_PLACE) return null
         return when (item.cyl_iconRenderingMode) {
             CYLTabBarConfiguration.ICON_RENDERING_ORIGINAL -> null
             CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> templateColor
