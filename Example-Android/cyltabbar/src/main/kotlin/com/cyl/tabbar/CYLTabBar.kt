@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
@@ -388,6 +389,21 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         com.cyl.animateditem.CYLAnimationEngines.warnMissingEngine(context, item.attributes, url)
     }
 
+    private val tintCopies = java.util.WeakHashMap<Drawable, Drawable>()
+
+    /**
+     * [EN] This button's own copy of an image it tints. A color filter belongs to the `Drawable` object, so two tabs given one object
+     *      would both show the last color (an iOS `UIImage` is tinted per image view). The copy is kept, so a state change reuses it.
+     *      An image that cannot be copied (no constant state) or that plays (`Animatable`) is used as it is.
+     * [CN] 本按钮要着色的图片的独立副本。颜色滤镜属于 `Drawable` 对象，两个 Tab 使用同一个对象时会都显示最后一次的颜色（iOS 的 `UIImage`
+     *      按图片视图分别着色）。副本会保留，状态切换时复用。无法复制（没有 constant state）或会播放（`Animatable`）的图片直接使用。
+     */
+    private fun tintCopy(source: Drawable): Drawable = if (source is android.graphics.drawable.Animatable) source.mutate()
+        else tintCopies.getOrPut(source) {
+            if (source is CYLDynamicDrawable) CYLDynamicDrawable(context, tintCopy(source.light), tintCopy(source.dark))
+            else source.constantState?.newDrawable(resources)?.mutate() ?: source
+        }
+
     /**
      * [EN] Hands the tab's normal and selected title colors to the component (`hostIconColor` / `hostSelectedIconColor`), which resolves
      *      `tint` "title" and a fixed `tint` from them (`CYLTabBarItemAnimationTint.resolve`). Without a tab bar yet, the label's current
@@ -411,7 +427,9 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         isSelected = selected
         if (selectionChanged && cyl_iconViewProvider != null) cyl_applyIconViewProvider()
         titleLabel.text = if (selected) item.cyl_selectedTitle ?: item.title ?: "" else item.title ?: ""
-        iconView.setImageDrawable((if (selected) item.selectedImage ?: item.image else item.image)?.mutate() ?: cyl_animationPlaceholder())
+        val iconColor = iconColor(selected, tabBar)
+        val icon = (if (selected) item.selectedImage ?: item.image else item.image)?.let { if (iconColor != null) tintCopy(it) else it.mutate() }
+        iconView.setImageDrawable(icon ?: cyl_animationPlaceholder())
         cyl_warnMissingAnimationEngine()
         val controller = tabBar.tabBarController
         titleLabel.setTextColor(titleColor(selected, tabBar))
@@ -423,7 +441,6 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
             titleLabel.textSize = font.size
             titleLabel.typeface = font.typeface ?: if (font.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
-        val iconColor = iconColor(selected, tabBar)
         // [EN] As an iOS template image: the tint through the icon's own alpha (source-in). [CN] 与 iOS 模板图片相同：按图标自身 alpha 合成着色（source-in）。
         if (iconColor != null) iconView.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN) else iconView.clearColorFilter()
         val background = if (selected) item.cyl_selectedBackgroundColor else item.cyl_backgroundColor

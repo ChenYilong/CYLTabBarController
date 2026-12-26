@@ -318,6 +318,36 @@ class CYLTabIconTintPixelTest {
         assertNoFailures(failures)
     }
 
+    /**
+     * [EN] Two tabs given one `Drawable` object each draw their own color, also after the selection moves; the object itself gets
+     *      no color. [CN] 两个 Tab 使用同一个 `Drawable` 对象时各自绘制自己的颜色，切换选中后也是如此；该对象本身不被着色。
+     */
+    @Test
+    fun twoTabsSharingOneDrawableEachDrawTheirOwnColor() = withActivity { activity ->
+        val shared = drawable(activity, "F1", 1)
+        val tabs = listOf("A" to Color.RED, "B" to Color.GREEN).map { (title, color) ->
+            mapOf(CYLConstants.CYLTabBarItemTitle to title, CYLConstants.CYLTabBarItemImage to shared,
+                CYLConstants.CYLTabBarItemIconRenderingMode to "template", CYLConstants.CYLTabBarItemIconColor to color,
+                CYLConstants.CYLTabBarItemSelectedIconColor to color)
+        }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
+        activity.setContentView(controller.view)
+        idle()
+        val failures = mutableListOf<String>()
+        fun check(label: String) = controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
+            val expected = if (index == 0) Color.RED else Color.GREEN
+            val (x, y) = points.getValue("ring")
+            val drawn = render(button.iconView, 48).getPixel(x, y)
+            if (!matches(expected, drawn)) failures += "$label button $index: expected ${rgba(expected)}, got ${rgba(drawn)}"
+        }
+        check("first")
+        controller.tabBar.tabBarButtonArray[1].performClick()
+        idle()
+        check("after selecting B")
+        assertNull("the shared object is not tinted", shared.colorFilter)
+        assertNoFailures(failures)
+    }
+
     /** [EN] Item 100, rule 2: the plus button's image is never tinted. [CN] 第 100 项规则 2：PlusButton 的图片从不着色。 */
     @Test
     fun thePlusButtonImageIsNeverTinted() = withActivity { activity ->
