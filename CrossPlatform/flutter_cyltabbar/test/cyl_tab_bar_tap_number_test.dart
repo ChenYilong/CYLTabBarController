@@ -49,4 +49,29 @@ void main() {
     expect(selections().last, 0);
     debugDefaultTargetPlatformOverride = null;
   });
+
+  testWidgets('a tap without a number (an older core) reports the tap only', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    addTearDown(() => CYLTabBar.platformViewBuilder = null);
+    final taps = <String>[];
+    String? name;
+    CYLTabBar.platformViewBuilder = (viewType, creationParams, onPlatformViewCreated) {
+      if (name == null) {
+        name = '$viewType/8';
+        onPlatformViewCreated(8);
+      }
+      return const SizedBox(height: 10);
+    };
+    await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: CYLTabBar(
+            onTapNumber: (number) => taps.add('number $number'),
+            onTabSelect: (index, identifier) => taps.add('select $index'))));
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(name!,
+        const StandardMethodCodec().encodeMethodCall(const MethodCall('onTabSelect', {'index': 1, 'identifier': 'b'})), (_) {});
+    // No number: onTapNumber is not called (0 would not be a tap number). 没有编号：不调用 onTapNumber（0 不是点击编号）。
+    expect(taps, ['select 1']);
+    debugDefaultTargetPlatformOverride = null;
+  });
 }
