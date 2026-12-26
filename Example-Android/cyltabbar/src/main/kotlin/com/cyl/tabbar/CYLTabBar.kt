@@ -1189,7 +1189,6 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             field = value
             scrollTo(0, 0)
             cyl_updateMoreButton()
-            if (cyl_moreButton == null) tabBarController?.cyl_discardUnfoldedSheet()
             requestLayout()
             tabBarController?.cyl_refreshTabOrder()
         }

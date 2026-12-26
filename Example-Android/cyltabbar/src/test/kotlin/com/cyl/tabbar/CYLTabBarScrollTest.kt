@@ -463,7 +463,7 @@ class CYLTabBarScrollTest : CYLRobolectricTestCase() {
 
     // [EN] Eight tabs and a raised plus button in the middle, scrolling. [CN] 8 个 Tab 与居中的凸起 PlusButton，可滚动。
     private fun scrollingPlus(activity: FragmentActivity, style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default, block: (CYLTabBarController) -> Unit) {
-        val built = CYLPlusSymmetrySupport.build(activity, 8, plusPage = false, unlimited = true, symmetric = false, scroll = true, style = style)
+        val built = CYLPlusSymmetrySupport.build(activity, 8, plusPage = false, unlimited = true, symmetric = false, options = CYLPlusSymmetrySupport.Options(style = style, scroll = true))
         try {
             built.controller.tabBar.cyl_itemSpaceInScrollMode = 100f
             settle()

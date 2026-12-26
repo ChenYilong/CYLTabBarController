@@ -1754,9 +1754,6 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     private var cyl_moreSheetInstance: CYLMoreSheet? = null
 
-    // [EN] A sheet of folded tabs has nothing to list once no tab is folded. [CN] 没有折叠的 Tab 后，折叠 Tab 的面板没有可列出的内容。
-    internal fun cyl_discardUnfoldedSheet() { cyl_moreSheetInstance?.discard() }
-
     /**
      * [EN] The sheet, for tests. [CN] 面板，供测试使用。
      */

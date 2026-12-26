@@ -32,7 +32,7 @@ class CYLTabBarScrollFoldTest : CYLRobolectricTestCase() {
 
     private fun withBar(n: Int, symmetric: Boolean, plusPage: Boolean = false, requested: Int = CYLPlusButton.INDEX_NOT_SET,
                         block: (CYLPlusSymmetrySupport.Built) -> Unit) = withActivity { activity ->
-        val built = support.build(activity, n, plusPage, unlimited = false, symmetric = symmetric, requested = requested)
+        val built = support.build(activity, n, plusPage, unlimited = false, symmetric = symmetric, options = CYLPlusSymmetrySupport.Options(requested = requested))
         try {
             block(built)
         } finally {
