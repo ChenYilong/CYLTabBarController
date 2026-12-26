@@ -272,6 +272,7 @@
 		B7C0DE5A11A2233D4001FB02 /* CYLAnimatedItemCountdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0DE5A11A2233D4001FB01 /* CYLAnimatedItemCountdownTests.swift */; };
 		B7C0DE5A11A2233D4001FC02 /* CYLFlatDesignDelegateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0DE5A11A2233D4001FC01 /* CYLFlatDesignDelegateTests.swift */; };
 		B7C0DE5A11A2233D4001FC04 /* CYLDefaultTabBarHeightTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0DE5A11A2233D4001FC03 /* CYLDefaultTabBarHeightTests.swift */; };
+		B7C0DE5A11A2233D5001FC02 /* CYLTabSelectionSequenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0DE5A11A2233D5001FC01 /* CYLTabSelectionSequenceTests.swift */; };
 		B7C0DE5A11A2233D4001FD02 /* CYLFlatDesignTintTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0DE5A11A2233D4001FD01 /* CYLFlatDesignTintTests.swift */; };
 		B7D28B9E040BCE7B84F36FE2 /* CYLConstants+Keys+CYLDeprecatedNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539AAD46B3B7C9B03480071E /* CYLConstants+Keys+CYLDeprecatedNames.swift */; };
 		B86D6F4FFDDE546C196DF203 /* CYLFlatDesignTabBar+CYLImplementation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77788D00EDE2FD031C00EF4 /* CYLFlatDesignTabBar+CYLImplementation.swift */; };
@@ -676,6 +677,7 @@
 		B7C0DE5A11A2233D4001FB01 /* CYLAnimatedItemCountdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLAnimatedItemCountdownTests.swift; sourceTree = "<group>"; };
 		B7C0DE5A11A2233D4001FC01 /* CYLFlatDesignDelegateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLFlatDesignDelegateTests.swift; sourceTree = "<group>"; };
 		B7C0DE5A11A2233D4001FC03 /* CYLDefaultTabBarHeightTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLDefaultTabBarHeightTests.swift; sourceTree = "<group>"; };
+		B7C0DE5A11A2233D5001FC01 /* CYLTabSelectionSequenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLTabSelectionSequenceTests.swift; sourceTree = "<group>"; };
 		B7C0DE5A11A2233D4001FD01 /* CYLFlatDesignTintTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLFlatDesignTintTests.swift; sourceTree = "<group>"; };
 		B887D29E195F991B3BDC0011 /* CYLTabBarBadgeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLTabBarBadgeView.swift; sourceTree = "<group>"; };
 		B8E729FE6A6EC5674DC48A41 /* CYLAnimatedItem.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = CYLAnimatedItem.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1216,6 +1218,7 @@
 				9AC0FFEE2C3064BD00000201 /* CYLAnimationEventBridgeTests.swift */,
 				9AC0FFEE2C3064BD00000301 /* CYLAnimationEventBridgeLazyInstallTests.swift */,
 				B7C0DE5A11A2233D4001FC03 /* CYLDefaultTabBarHeightTests.swift */,
+				B7C0DE5A11A2233D5001FC01 /* CYLTabSelectionSequenceTests.swift */,
 				C0DE0B5E11A2233D4001AB01 /* CYLAnimationEngineSwiftTests.swift */,
 				C0DE0B5E11A2233D4001AC01 /* CYLSelectorDumpTests.m */,
 				BEE6420896408BF196FDE8B1 /* CYLAnimatedItemTintStateTests.swift */,
@@ -2026,6 +2029,7 @@
 				9AC0FFEE2C3064BD00000202 /* CYLAnimationEventBridgeTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000302 /* CYLAnimationEventBridgeLazyInstallTests.swift in Sources */,
 				B7C0DE5A11A2233D4001FC04 /* CYLDefaultTabBarHeightTests.swift in Sources */,
+				B7C0DE5A11A2233D5001FC02 /* CYLTabSelectionSequenceTests.swift in Sources */,
 				C0DE0B5E11A2233D4001AB02 /* CYLAnimationEngineSwiftTests.swift in Sources */,
 				C0DE0B5E11A2233D4001AC02 /* CYLSelectorDumpTests.m in Sources */,
 				F53850E7A7B858FE08DA6371 /* CYLAnimatedItemTintStateTests.swift in Sources */,

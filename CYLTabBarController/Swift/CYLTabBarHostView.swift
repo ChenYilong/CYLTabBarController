@@ -587,6 +587,8 @@ open class CYLTabBarHostView: UIView {
     private var coverGeneration = 0
     /// [EN] The app set `loggedIn`. [CN] App 设置过 `loggedIn`。
     private var loggedInSet = false
+    /// [EN] `selectedIndex` is being applied: not a tap. [CN] 正在应用 `selectedIndex`：不是点击。
+    fileprivate var isApplyingSelectedIndex = false
     private var currentLoggedIn = false
     private var currentSelectedIndex = -1
     /** [EN] The plus button's identifier for `didSelectTab` (-1). [CN] `didSelectTab`（-1）中 PlusButton 的标识。 */
@@ -851,7 +853,13 @@ open class CYLTabBarHostView: UIView {
             return
         }
         if tabBarController.selectedViewController !== page {
+            // [EN] Liquid Glass reports a tab selected in code as `didSelectControl` too; `didSelectTab` is for taps, and an app
+            //      that answered it by setting `selectedIndex` would otherwise switch back and forth between two tabs.
+            // [CN] 液态玻璃下代码选中的 Tab 同样经 `didSelectControl` 上报；`didSelectTab` 只用于点击，否则据此设置 `selectedIndex` 的 App
+            //      会在两个 Tab 之间来回切换。
+            isApplyingSelectedIndex = true
             tabBarController.selectedViewController = page
+            isApplyingSelectedIndex = false
         }
     }
 
@@ -1021,7 +1029,9 @@ extension CYLTabBarHostView {
      */
     @objc(tabBarController:didSelectControl:)
     func cyl_tabBarController(_: UITabBarController, didSelectControl control: UIControl) {
-        guard let controller = self.tabBarController, control.cylIsTabButton(), !control.cylIsPlusControl() else { return }
+        guard !isApplyingSelectedIndex, let controller = self.tabBarController, control.cylIsTabButton(), !control.cylIsPlusControl() else {
+            return
+        }
         if let selected = controller.selectedViewController, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {
             didSelectTab?(index, selected.cyl_tabBarItemIdentifier ?? "")
         }

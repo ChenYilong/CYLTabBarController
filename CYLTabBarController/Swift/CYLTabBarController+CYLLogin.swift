@@ -26,6 +26,11 @@ final class CYLLoginSettings: NSObject {
     var handler: (@convention(block) (CYLTabBarController, UIViewController, @escaping CYLTabBarLoginCompletion) -> Void)?
     /// [EN] The page whose login started in the current run loop turn. [CN] 在当前 runloop 中已发起登录的页面。
     weak var interceptedViewController: UIViewController?
+    /// [EN] The page the user is still waiting for: the latest tap that asked for login, nil after a tap elsewhere.
+    /// [CN] 用户仍在等待的页面：最近一次要求登录的点击；点击其他位置后为 nil。
+    weak var requestedViewController: UIViewController?
+    /// [EN] What was selected at that tap. [CN] 该次点击时选中的页面。
+    weak var selectedViewControllerAtRequest: UIViewController?
 }
 
 enum CYLLoginKeys {
@@ -140,8 +145,13 @@ extension CYLTabBarController {
      */
     @objc(cyl_interceptLoginIfNeededForViewController:)
     open func cyl_interceptLoginIfNeeded(for viewController: UIViewController) -> Bool {
-        guard cyl_isLoginRequired(for: viewController), !cylLoggedIn() else { return false }
         let settings = cyl_loginSettings
+        guard cyl_isLoginRequired(for: viewController), !cylLoggedIn() else {
+            settings.requestedViewController = nil
+            return false
+        }
+        settings.requestedViewController = viewController
+        settings.selectedViewControllerAtRequest = selectedViewController
         if settings.interceptedViewController === viewController {
             return true
         }
@@ -163,8 +173,14 @@ extension CYLTabBarController {
                 }
                 completed = true
                 guard let self, loggedIn else { return }
+                // [EN] A late answer must not replace a newer tap, a newer login or a selection made meanwhile (read before the
+                //      state changes, so observers of the change do not count).
+                // [CN] 迟到的结果不能覆盖较新的点击、较新的登录请求或期间发生的选中（在状态改变前读取，状态变化的观察者不计入）。
+                let settings = self.cyl_loginSettings
+                let stillWanted = settings.requestedViewController === viewController
+                    && settings.selectedViewControllerAtRequest === self.selectedViewController
                 self.cylSetLoggedIn(true)
-                if let viewController, let index = self.viewControllers?.firstIndex(of: viewController) {
+                if stillWanted, let viewController, let index = self.viewControllers?.firstIndex(of: viewController) {
                     self.selectedIndex = index
                 }
             }
