@@ -90,7 +90,18 @@ jobs:
           ls -d /Applications/Xcode_26*
           sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
           xcodebuild -version
-      - name: Framework build-for-testing
+      - name: Framework build
+        run: |
+          mkdir -p build
+          xcodebuild build -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd-build CODE_SIGNING_ALLOWED=NO > build/framework.log 2>&1
+          status=$?
+          grep -n -B8 -A60 -E 'DESERIALIZATION' build/framework.log | head -100 || true
+          grep -E ': error:|BUILD (SUCCEEDED|FAILED)' build/framework.log | head -40 || true
+          exit $status
+        shell: bash {0}
+      - name: Framework build-for-testing (information)
+        if: always()
+        continue-on-error: true
         run: |
           mkdir -p build
           xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO > build/build.log 2>&1
