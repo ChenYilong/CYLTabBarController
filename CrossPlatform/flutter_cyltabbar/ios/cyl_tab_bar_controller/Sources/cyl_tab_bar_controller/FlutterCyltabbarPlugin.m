@@ -87,8 +87,10 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
             return nil;
         };
         __weak FlutterMethodChannel *weakChannel = channel;
+        __weak CYLTabBarHostView *weakHostView = _hostView;
         _hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
-            [weakChannel invokeMethod:@"onTabSelect" arguments:@{ @"index" : @(index), @"identifier" : identifier }];
+            [weakChannel invokeMethod:@"onTabSelect"
+                            arguments:@{ @"index" : @(index), @"identifier" : identifier, @"tapNumber" : @(weakHostView.tapNumber) }];
         };
         _hostView.didTapPlusButton = ^{
             [weakChannel invokeMethod:@"onPlusButtonPress" arguments:nil];
@@ -132,8 +134,7 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
         _hostView.animationSpeed = [arguments[@"playbackSpeed"] isKindOfClass:[NSNumber class]] ? [arguments[@"playbackSpeed"] doubleValue] : 0;
         _hostView.animationLoops = [arguments[@"playbackLoops"] isKindOfClass:[NSNumber class]] && [arguments[@"playbackLoops"] boolValue];
         [self applyTitlePositionAdjustment:arguments[@"titlePositionAdjustment"]];
-        id selectedIndex = arguments[@"selectedIndex"];
-        _hostView.selectedIndex = [selectedIndex isKindOfClass:[NSNumber class]] ? [selectedIndex integerValue] : -1;
+        [self applySelectedIndex:arguments[@"selectedIndex"] answeredTapNumber:arguments[@"answeredTapNumber"]];
         id badgeValues = arguments[@"badgeValues"];
         _hostView.badgeValues = [badgeValues isKindOfClass:[NSArray class]] ? badgeValues : @[];
         id plusButtonBadgeValue = arguments[@"plusButtonBadgeValue"];
@@ -180,6 +181,13 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
         : nil;
 }
 
+/// [EN] A selection and the number of the tap it answers (null: the app's own choice). The number first, the selection write uses it.
+/// [CN] 选中及其应答的点击编号（null：App 自己的选择）。先设置编号，选中写入会使用它。
+- (void)applySelectedIndex:(id)index answeredTapNumber:(id)number {
+    _hostView.answeredTapNumber = [number isKindOfClass:[NSNumber class]] ? [number integerValue] : 0;
+    _hostView.selectedIndex = [index isKindOfClass:[NSNumber class]] ? [index integerValue] : -1;
+}
+
 /// [EN] A language code, or null for the device language. [CN] 语言代码；null 表示设备语言。
 - (void)applyLanguage:(id)value {
     _hostView.language = [value isKindOfClass:[NSString class]] && [value length] > 0 ? value : nil;
@@ -207,7 +215,9 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
     if ([call.method isEqualToString:@"setConfiguration"]) {
         [_hostView setConfigurationJSON:[arguments isKindOfClass:[NSString class]] ? arguments : nil];
     } else if ([call.method isEqualToString:@"setSelectedIndex"]) {
-        _hostView.selectedIndex = [arguments isKindOfClass:[NSNumber class]] ? [arguments integerValue] : -1;
+        // [EN] A plain index, or `{index, answeredTapNumber}` when it answers a tap. [CN] 纯下标；应答点击时为 `{index, answeredTapNumber}`。
+        NSDictionary *answer = [arguments isKindOfClass:[NSDictionary class]] ? arguments : nil;
+        [self applySelectedIndex:answer ? answer[@"index"] : arguments answeredTapNumber:answer[@"answeredTapNumber"]];
     } else if ([call.method isEqualToString:@"setBadgeValues"]) {
         _hostView.badgeValues = [arguments isKindOfClass:[NSArray class]] ? arguments : @[];
     } else if ([call.method isEqualToString:@"setPlusButtonBadgeValue"]) {

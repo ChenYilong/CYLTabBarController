@@ -8,7 +8,7 @@ import {
 type TabSelectEvent = Readonly<{
   index: CodegenTypes.Int32;
   identifier: string;
-  /** The number of this tap (Android; 0 where the host does not number taps). */
+  /** The number of this tap (Android and iOS; 0 where the host does not number taps). */
   tapNumber: CodegenTypes.Int32;
 }>;
 

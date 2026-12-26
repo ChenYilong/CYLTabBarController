@@ -31,6 +31,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)setConfigurationJSON:(nullable NSString *)json;
 @property (nonatomic, copy, nullable) NSString *manifestURL;
 @property (nonatomic) NSInteger selectedIndex;
+/// [EN] The number of the latest tap, and the number of the tap the next `selectedIndex` answers. [CN] 最近一次点击的编号，以及下一次
+///      `selectedIndex` 所应答点击的编号。
+@property (nonatomic, readonly) NSInteger tapNumber;
+@property (nonatomic) NSInteger answeredTapNumber;
 @property (nonatomic) BOOL tabBarHidden;
 @property (nonatomic, strong, nullable) NSValue *titlePositionAdjustment;
 - (NSString *)simulateMemoryWarning;

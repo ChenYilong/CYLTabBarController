@@ -193,7 +193,7 @@ export type CYLTabBarProps = ViewProps & {
   /**
    * The `tapNumber` of `onTabSelect` that `selectedIndex` answers, set in the same update. An answer to a tap older than
    * the newest one is not applied, so quick taps do not move the selection back. Leave it out (0) when your app chooses
-   * the tab by itself. Android only; iOS ignores it.
+   * the tab by itself. Android and iOS.
    */
   answeredTapNumber?: number;
   badgeValues?: string[];
