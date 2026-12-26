@@ -117,8 +117,9 @@ class CYLTabBarHostViewTest {
         assertEquals(listOf(1, 2), numbers)
         answer(host, 0, 1)
         assertEquals(1, controller.selectedIndex)
-        answer(host, 1, 2)
-        assertEquals(1, controller.selectedIndex)
+        // [EN] The newest answer names another tab: a host that drops it keeps tab 1. [CN] 最新的应答指向另一个 Tab：丢弃它的宿主会停留在 Tab 1。
+        answer(host, 0, 2)
+        assertEquals(0, controller.selectedIndex)
     }
 
     @Test
