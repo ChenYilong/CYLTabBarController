@@ -13,7 +13,7 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
-**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; run on the API 37 emulator, parts again on API 34 (debug build; a second finger, TalkBack and the React Native and Flutter hosts were not run); unverified on a device. HarmonyOS: implemented, run on the API 21 emulator only (see [HarmonyOS sheet](#harmonyos-sheet)).
+**Status:** iOS: built, with unit tests; the simulator steps run in part on 27 Dec 2026 ([Test plan](#test-plan)). Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, MP16, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, MP17 to MP19, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; run on the API 37 emulator, parts again on API 34 (debug build; a second finger, TalkBack and the React Native and Flutter hosts were not run); unverified on a device. HarmonyOS: implemented, run on the API 21 emulator only (see [HarmonyOS sheet](#harmonyos-sheet)).
 
 ## 目录 / Contents
 
@@ -66,7 +66,7 @@ Branch: `feat/plusbutton-keeps-symmetric`.
   FlatDesign apply of an order.
 - [ ] Unverified, no test: a real relaunch, a second sheet after
   a dismissal when the app's own delegate is set (the guard is only "no sheet shown"), iPad and split view.
-- [ ] Device steps M1 to M15 (none run).
+- [ ] Device steps M1 to M15: run in part in the iOS simulator, none on a phone or an iPad (see the test plan).
 - [x] Long press on "More" opens the card (owner). The touch cancellation of the earlier rule is gone with it, and with it
   the Liquid Glass gesture toggle that #781 reports; what lifting does there is unverified (Tab-Card D18).
 - [ ] Unverified until VoiceOver is used: the system reorder control's own accessibility actions.
@@ -429,7 +429,7 @@ explicit identifier. Also decided by the owner, as names: the HarmonyOS callback
 
 | Platform | Sheet |
 |:---|:---|
-| iOS | built, unverified until the simulator steps run; unit tests run on iPad and iPhone simulators on 26 Dec 2026 ([runs](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators)) |
+| iOS | built; the device steps run in part in the simulator on 27 Dec 2026 (test plan), none on a device; unit tests run on iPad and iPhone simulators on 26 Dec 2026 ([runs](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators)) |
 | React Native and Flutter on iOS | plain list, reordering off. Flutter: open for the committed example, which resolves the released mirror, not this checkout; an uncommitted copy pointed at this checkout ran on an iOS 27.2 simulator on 26 Dec 2026. React Native: run on that simulator with this checkout. Run: tap "More", choose a row, long press; `onTabSelect` not observed, no device ([React Native](PlusButton-Symmetry.md#runs-of-2026-12-26-react-native-on-an-ios-simulator), [Flutter](PlusButton-Symmetry.md#runs-of-2026-12-26-flutter-on-an-ios-simulator)) |
 | Android | order, sheet and long-press card run on the API 37 emulator, parts again on API 34; the screen reader move actions have unit tests only; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
@@ -555,7 +555,7 @@ simulator at a time. A physical iPhone or iPad was not used.
 | M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). A badged tab (value "3") folded into "More" gave the dot on "More"; moved back, it showed "3" again and the dot left. Visible flash: NOT MEASURABLE HERE; two screen recordings (`simctl io recordVideo`) both ended with the sheet still at the bottom edge, before the bar was redrawn. |
 | M7 | Reload of the tabs while open | PASS. With a row moved and the sheet open, the app set `viewControllers` again: the sheet closed and the bar showed the saved order, as [the rule](#saving-and-applying) says. A page that had never appeared got `viewWillDisappear` and `viewDidDisappear` during that reload. |
 | M8 | Largest text, right to left, dark mode | PASS. Dark mode, the largest accessibility text size and a forced right-to-left layout together: the sheet mirrored (grips and "Done" on the left), rows grew, and the badge dot showed (screenshot looked at, not committed). |
-| M9 | iPad regular width, split view | not run yet |
+| M9 | iPad regular width, split view | PASS for iPad width: on an iPad Air 11-inch simulator (iPadOS 27.2) a tap gave the sheet (804 wide in portrait), a drag moved `T2` under the divider and "Done" applied it; the sheet stayed open through a rotation to landscape. Split view: NOT RUN, opening a second app beside this one was not automated here. |
 | M10 | Rotation while open | PASS. 390 by 844 to 844 by 390 with the sheet open: the sheet stayed, filled the screen with the same rows, and "Done" closed it. |
 | M11 | React Native and Flutter hosts | the plain list was run on 26 Dec 2026, see the platform status; reordering is off there |
 | M12 | Relaunch, unknown and new identifiers | PASS. A new process showed the saved order `t0,t1,t3,t4,t2,…` (read 5 s after launch; the first frame was not checked). A saved `["t0","zz","t5","t1"]` showed `t0,t5,t1,t2,t3,t4,t6,t7`: the unknown `zz` dropped, the others in app order. |

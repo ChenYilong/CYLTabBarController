@@ -13,9 +13,9 @@
 Status, by area. Nothing here is in any release, and nobody has run the numbered device steps of the card or of the sheet; scripts of their own ran parts of the layout, the order, the sheet and the card on Android and HarmonyOS emulators; unit tests run on CI simulators.
 The Mini Program changes of this branch (the layout, "More", the tab card and the More sheet) have been run in the WeChat DevTools simulator only (the sheet's steps and results are in [More sheet](More-Sheet.md)); none has run on a device.
 
-- Layout: iOS implemented, unverified. Android: implemented, run on the API 37 emulator only. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program: implemented, unverified on a
+- Layout: iOS implemented, run in part on simulators on 27 Dec 2026. Android: implemented, run on the API 37 emulator only. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program: implemented, unverified on a
   device; run in the WeChat DevTools simulator.
-- Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Mini Program: the slot,
+- Library "More": iOS implemented, run in part on simulators on 27 Dec 2026 (a failure on iPhone Duo, see wide screens), with the React Native and Flutter iOS host views. Mini Program: the slot,
   its dot and its look are implemented, unverified on a device; run in the WeChat DevTools simulator. A tap
   on "More" opens the [More sheet](More-Sheet.md), wired into the bar, run in the WeChat DevTools simulator, unverified on a device
   (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or
@@ -24,7 +24,7 @@ The Mini Program changes of this branch (the layout, "More", the tab card and th
 - [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. Mini Program: implemented, unverified on a
   device; run in the WeChat DevTools simulator. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view unverified. Other
   platforms, and the iOS host views' long-press supplier: not started (HarmonyOS: implemented, run on the API 21 emulator only).
-- [More sheet](More-Sheet.md), for a tap on "More": iOS built, unverified until the simulator steps run, the host views
+- [More sheet](More-Sheet.md), for a tap on "More": iOS built, its simulator steps run in part, the host views
   with a plain list. Mini Program: wired into the bar, run in the WeChat DevTools simulator, unverified on a device; the card of the folded tabs stays for a long press.
   Android: built, with unit tests, run on the API 37 emulator, parts again on API 34; its React Native and Flutter host views show a plain list, unverified. HarmonyOS:
   implemented, run on the API 21 emulator only. All other platforms: not started.
@@ -68,6 +68,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
@@ -352,7 +353,7 @@ and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E9 is partly done.
 | E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted by the owner, 25 Dec 2026 |
 | E4 | iOS Liquid Glass with titles of different widths, long ones included | UIKit's glass bar widens a tab button with a wider title even when all titles fit, and the library keeps the PlusButton on its slot. Measured with four tabs: 191.23 pt against the bar center 195.00 (3.77 pt) on the simulator, 190.47 pt in a host view 390 pt wide without a host app ([runs](#runs-of-2026-12-27-fixes-on-ios)) | accepted by the owner, 27 Dec 2026, Q3 |
-| E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included. Known from the code: with no room above the bar (a bar at the top) no card opens and the library "More" refuses the tap, so folded tabs cannot be reached | not measured |
+| E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | measured in part on 27 Dec 2026, see [Wide screens and vertical bars](#wide-screens-and-vertical-bars); whether a vertical bar should take more than `C` = 4 items is not decided | not measured |
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the pictures | accepted by the owner, 25 Dec 2026, Q9 |
 | E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | accepted by the owner, 25 Dec 2026, Q10 |
@@ -404,15 +405,15 @@ Mirrored insets override an app's one-sided insets.
 
 ## Wide screens and vertical bars
 
-The rules apply to every bar with a PlusButton, with that layout's `C`. None of these layouts is measured (E5). Each gets
-a row in the test run: its `C`, the two counts and the PlusButton center. Read from the code, not run:
+The rules apply to every bar with a PlusButton, with that layout's `C`. Each row has its `C`, the two counts and the
+PlusButton center; what was measured on iOS is in the last column (E5), the other columns were read from the code:
 
 | Layout | What the PlusButton does today | `C` and result with true |
 |:---|:---|:---|
-| iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covered the PlusButton on iPad iOS 26.1 (fixed on 27 Dec 2026) | Liquid Glass on an iPadOS 27.2 simulator, 26 Dec 2026: `C` = 4, 2 and 2 items, the PlusButton centred, and the glass covered it ([run](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)); since 27 Dec 2026 it is drawn above the glass ([runs](#runs-of-2026-12-27-fixes-on-ios)). FlatDesign: not measured |
-| iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified | not measured |
-| iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | not measured |
-| Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measured |
+| iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covered the PlusButton on iPad iOS 26.1 (fixed on 27 Dec 2026) | Liquid Glass on an iPadOS 27.2 simulator: `C` = 4, the PlusButton centred in portrait and landscape ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)); on 26 Dec 2026 the glass covered it ([run](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)), since 27 Dec 2026 it is drawn above the glass ([runs](#runs-of-2026-12-27-fixes-on-ios)). FlatDesign: every tab, no "More", PlusButton centred |
+| iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified | iPadOS 27.2 simulator: the bar stayed at the bottom, also with `mode = .tabSidebar`; no top bar and no sidebar was shown ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
+| iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | iPhone Duo simulator, iOS 27.1: the PlusButton centred on its slot; FAIL, UIKit's own "More" is shown instead of the library's ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
+| Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measurable here: the simulator minimized neither this bar nor a plain `UITabBarController` ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
 | HarmonyOS collapsed glass capsule | not read | not measured |
 
 ## Open questions for the owner
@@ -459,7 +460,7 @@ Release note wording. The method returns true by default, so an app with a PlusB
 - **Odd tab counts of three or more, on every platform:** tabs fold into "More". iOS styles with a slot already lay out
   five tabs this way when no custom index moves the slot.
 - **Three tabs:** the bar shows one tab, the PlusButton and a "More" provided by the library.
-- **iOS with a slot (`C` = 4), six or more tabs:** the bar shows three tabs and "More". iPad is not measured.
+- **iOS with a slot (`C` = 4), six or more tabs:** the bar shows three tabs and "More". On an iPad see [Wide screens and vertical bars](#wide-screens-and-vertical-bars).
 - **iOS classic without a PlusButton page, five or more tabs:** the bar shows three tabs and "More".
 - **Android with a PlusButton page:** five or more tabs already show three tabs and "More"; the PlusButton index changes.
 - **Android without a PlusButton page:** six or more tabs show three tabs and "More" (today four and "More"); five tabs
@@ -1187,6 +1188,27 @@ Card: holding `T1` shows "Row 1", `selectedIndex` 0.
 [CN] 六次结果相同。布局：`T0` 45.54、`T1` 136.62、PlusButton 195.00、`T2` 253.37、「更多」344.46；栏中心 195.00。「更多」：面板
 弹出（y 388.3，高 455.7），"Not in the bar" 之下为 `T3`、`T4`，`selectedIndex` 为 0。卡片：按住 `T1` 显示 "Row 1"，
 `selectedIndex` 0。
+
+### Runs of 2026-12-27: iOS wide screens with a throwaway app
+
+The throwaway app of the [status row runs](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app), built against the
+framework of this branch with the two fixes of 27 Dec 2026, `liquidGlass` unless named, eight tabs and a PlusButton with
+no page. It also has a scrolling page and switches for `cyl_tabBarMinimizeBehavior`, `allowsVerticalBar`,
+`mode = .tabSidebar` and a plain `UITabBarController` as a control. Frames were read from the app, gestures sent with
+`axe`, one simulator at a time, load average 640 to 990. No physical device was used.
+
+| Device and layout | Result |
+|:---|:---|
+| iPad Air 11-inch, iPadOS 27.2, 820 by 1180 | Bottom bar with `T0`, `T1`, PlusButton, `T2`, "More"; PlusButton midX 410.00, the bar's centre. |
+| The same, 1180 by 820 | The same five items, PlusButton midX 590.00. A rotation asked for in code is refused in windowed mode (`UISceneErrorDomain` 101); it ran after `UIRequiresFullScreen` was added to the app's plist. |
+| The same, `flatDesign` | All eight tabs and the PlusButton, no "More"; PlusButton midX 410.00. |
+| The same, the app sets `mode = .tabSidebar` | No visible change: the bar stayed at the bottom. |
+| iPhone 16e, iOS 27.2, `.onScrollDown`, a 60-row page scrolled to its end | The bar did not minimize, and neither did the control: not measurable here. |
+| iPhone Duo, iOS 27.1 (the device type was refused on 27.2), 466 by 678 | The bar is vertical, with `allowsVerticalBar` on or off. PlusButton midX 418.00, on its slot. FAIL: the bar lists `T0`, `T1`, PlusButton, `T2` to `T5` and UIKit's own "More", with `UIMoreNavigationController` among the children, instead of the library's "More". |
+
+The Duo failure: when the traits change, `-[UITabBarController _updateLayoutForTraitCollection:]` sets the tabs again with
+what the public `viewControllers` getter answers, which is the app's full list and not the short list of the library's
+"More".
 
 ## Test plan
 
