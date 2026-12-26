@@ -543,7 +543,8 @@ CI: presenting, dismissing and the swipe stay unverified until the device steps.
 Device steps on iOS. They ran in the simulator, not on a device: iPhone 16e on iOS 27.2 (24B8117), `liquidGlass`, 8 tabs,
 the throwaway app of [PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)
 with the framework of 27 Dec 2026 (the FlatDesign crash fix included), 05:51 to 06:50, load average 440 to 890. The M6
-fix is in the framework from 06:27 on; M7 was run again with it at 07:28. Frames were read from the app, gestures sent with `axe`, one
+fix is in the framework from 06:27 on; M7 was run again with it at 07:28 and failed, and passed after its two fixes
+([runs of 10:05 to 10:10](#m7-compared-with-master)). Frames were read from the app, gestures sent with `axe`, one
 simulator at a time. A physical iPhone or iPad was not used.
 
 | Step | Check | Simulator |
@@ -554,7 +555,7 @@ simulator at a time. A physical iPhone or iPad was not used.
 | M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row | PASS. A grip drag of `T1` under the divider saved and reported the new order; a drop on the locked row put the tab right under it; a release above the list left the order. With 14 tabs, `T1` held at the bottom edge scrolled the list to its end and dropped last. |
 | M5 | VoiceOver: the reorder actions | NOT POSSIBLE HERE: the simulator has no VoiceOver. |
 | M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). A badged tab (value "3") folded into "More" gave the dot on "More"; moved back, it showed "3" again and the dot left. Visible flash: NOT MEASURABLE HERE; two screen recordings (`simctl io recordVideo`) both ended with the sheet still at the bottom edge, before the bar was redrawn. |
-| M7 | Reload of the tabs while open | PASS after two fixes. With the sheet open, the app set `viewControllers` again: the sheet closed, the bar kept its items and only the selected page was told. Before the fixes a page that was not on screen got appearance callbacks, both times a regression of this change. [Compared with `master`](#m7-compared-with-master). |
+| M7 | Reload of the tabs while open | PASS after two fixes. With the sheet open, the app set `viewControllers` again: the sheet closed, the bar kept its items and only the selected page was told (run again after both fixes, 10:09 to 10:10). Before the fixes a page that was not on screen got appearance callbacks, both times a regression of this change. [Compared with `master`](#m7-compared-with-master). |
 | M8 | Largest text, right to left, dark mode | PASS. Dark mode, the largest accessibility text size and a forced right-to-left layout together: the sheet mirrored (grips and "Done" on the left), rows grew, and the badge dot showed (screenshot looked at, not committed). |
 | M9 | iPad regular width, split view | PASS for iPad width: on an iPad Air 11-inch simulator (iPadOS 27.2) a tap gave the sheet (804 wide in portrait), a drag moved `T2` under the divider and "Done" applied it; the sheet stayed open through a rotation to landscape. Split view: NOT RUN, opening a second app beside this one was not automated here. |
 | M10 | Rotation while open | PASS. 390 by 844 to 844 by 390 with the sheet open: the sheet stayed, filled the screen with the same rows, and "Done" closed it. |
@@ -590,23 +591,36 @@ Mini Program device steps. They ran in the simulator, not on a device (WeChat De
 
 ### M7 compared with `master`
 
-[EN] 27 Dec 2026, iPhone 16e simulator on iOS 27.2, a throwaway app that uses only what `master` also has: a controller from
-a configuration, the same pages set again 3 s after the launch, and the appearance callbacks of every page printed. Built
-once against the framework of `master` (`ab62e07fb`) and once against this change.
+[EN] 27 Dec 2026, 10:05 to 10:08 NZDT, iPhone 16e simulator on iOS 27.2 (24B8117), load average 280 to 360. A throwaway
+app that uses only public API that `master` also has: a controller from a configuration, a tab selected, the same pages set
+again, and the appearance callbacks of every page printed. Three builds: `master` (`ab62e07fb`), this change before its two
+fixes, and this change with both. The symmetric PlusButton and the library "More" exist on this change only: the same
+PlusButton setting gives a plain PlusButton with UIKit's "More" on `master`. The 4 tab cases were run with and without a
+PlusButton, with the same results.
 
 | Case | `master` (`ab62e07fb`) | Before the fixes | After the fixes |
 |:---|:---|:---|:---|
-| 4 tabs, with and without a PlusButton, first tab selected | no callbacks; 0 bar items, no page on screen | second page: `willAppear`, `willDisappear`, `didDisappear`; first page shown again | first page only: `willDisappear`, `willAppear`, `didAppear` |
-| 8 tabs, a selected page under "More", no PlusButton | the selection falls back to the first page: `willAppear`, `didAppear` | first page: `willAppear`, `willDisappear`, `didDisappear` | selected page only: `willAppear`, `didAppear`; "More" highlighted |
-| 8 tabs, a symmetric PlusButton, a selected page under "More" | the selection falls back to the first page: `willAppear`, `didAppear` | first page: `willAppear`, `willDisappear`, `didDisappear` | selected page only: `willDisappear`, `willAppear`, `didDisappear`, `didAppear`; "More" highlighted |
+| 4 tabs, first tab selected | no callbacks; 0 bar items, no page on screen | second page: `willAppear`, `willDisappear`, `didDisappear`; first page shown again | first page only: `willDisappear`, `willAppear`, `didAppear` |
+| 4 tabs, third tab selected | no callbacks; 0 bar items, no page on screen | first page: `willAppear`, `willDisappear`, `didDisappear`; third page shown again | third page only: `willDisappear`, `willAppear`, `didAppear` |
+| 8 tabs, no PlusButton, a selected page under "More" | the selection falls back to the first page: `willAppear`, `didAppear` | first page: `willAppear`, `willDisappear`, `didDisappear` | selected page only: `willAppear`, `didAppear`; "More" highlighted |
+| 8 tabs, a PlusButton, a selected page under "More" | a symmetric PlusButton: not applicable, `master` has none. With a plain PlusButton and UIKit's "More": the selection falls back to the first page: `willAppear`, `didAppear` | symmetric PlusButton: first page: `willAppear`, `willDisappear`, `didDisappear` | symmetric PlusButton: selected page only: `willDisappear`, `willAppear`, `didDisappear`, `didAppear`; "More" highlighted |
 
-[EN] The first case came from selecting another tab for a moment to show the selected page again; the last from UIKit
-selecting the first tab before the library moved the selection back to "More". `master` sends no callbacks in the 4 tab
-case only because it shows no bar items and no page after the reset, which this change had repaired. Unit tests, each
-failing before its fix: `testSettingTheTabsAgainTellsNoOtherPage` and
-`testSettingTheTabsAgainKeepsMoreHighlightedForAFoldedPage`. The sheet open case was checked with the status row app
-(`-hTabs 8 -hReloadAfter 40`, a tap on "More" first).
+[EN] In the first three cases the extra callbacks came from selecting another tab for a moment to show the selected page
+again; in the last from UIKit selecting the first tab before the library moved the selection back to "More". `master` sends
+no callbacks in the 4 tab cases only because it shows no bar items and no page after the reset, which this change had
+repaired. With the More sheet open, the status row app (`-hStyle liquidGlass -hTabs 8 -hReloadAfter 40`, a tap on "More"
+first) was run after both fixes, 10:09 to 10:10: the sheet closed, the bar kept its five items and only the selected first
+page was told (`willDisappear`, `willAppear`, `didAppear`). The "After the fixes" column was run once more on an iOS
+26.5 simulator (10:11 to 10:21) with the same results.
 
-[CN] 与 `master` 对比：重置 Tab 后，本改动曾让不在屏幕上的页面收到出现/消失回调，两处均为本改动的回归，现已修复：只有选中页面收到
-回调。`master` 在 4 个 Tab 时不发回调，是因为重置后 Tab 栏为空、页面消失；选中「更多」中页面时 `master` 回到第一个页面。
+[EN] Unit tests, failing against the library before the two fixes, on iOS 26.5 and 27.2:
+`testSettingTheTabsAgainTellsNoOtherPage`, `testSettingTheTabsAgainKeepsAFoldedPageShownByMore` and
+`testSettingTheTabsAgainKeepsAPageShownByUIKitsMore`. Their bundle has no app, so no `didAppear` arrives in them; the
+complete callback order rests on the app runs above.
 
+[CN] 与 `master` 对比（2026-12-27 10:05 至 10:08 NZDT，iOS 27.2 模拟器，三个构建）：重置 Tab 后，本改动曾让不在屏幕上的页面收到
+出现/消失回调，两处均为本改动的回归，现已修复：只有选中页面收到回调。`master` 没有对称 PlusButton 与库的「更多」，这一项在 `master`
+上不适用，实际运行的是普通 PlusButton 加 UIKit 的「更多」。`master` 在 4 个 Tab 时不发回调，是因为重置后 Tab 栏为空、页面消失；选中
+「更多」中页面时 `master` 回到第一个页面。面板打开时的场景在两处修复后重新运行过（10:09 至 10:10）；修复后一列在
+iOS 26.5 模拟器上结果相同。单元测试在两处修复前的库上失败
+（iOS 26.5 与 27.2）；测试包没有宿主 App，收不到 `didAppear`，完整的回调顺序以上述 App 运行为准。
