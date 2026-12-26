@@ -193,6 +193,12 @@ extension CYLTabBarController {
         if let swipeToSwitchTab = normalized[cylTabBarControllerSwipeToSwitchTab] as? NSNumber {
             cyl_swipeToSwitchTabEnabled = swipeToSwitchTab.boolValue
         }
+        if let space = normalized[cylTabBarControllerItemSpaceInScrollMode] as? NSNumber, !cylScrollSettings.itemSpaceSetInCode {
+            cylApplyItemSpaceInScrollMode(CGFloat(space.doubleValue))
+        }
+        if let scrollMode = normalized[cylTabBarControllerScrollMode] as? NSNumber, !cylScrollSettings.modeSetInCode {
+            cylApplyScrollMode(CYLTabBarScrollMode(rawValue: scrollMode.intValue) ?? .fixed)
+        }
         if let loginRequired = normalized[cylTabBarControllerLoginRequiredTabBarItemIdentifiers] as? [String] {
             cyl_loginRequiredTabBarItemIdentifiers = loginRequired
         }

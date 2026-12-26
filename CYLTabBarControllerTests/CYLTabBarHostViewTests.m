@@ -431,6 +431,67 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     XCTAssertTrue(tabBarController.cyl_swipeToSwitchTabEnabled);
 }
 
+/// [EN] A swipe agrees with a tap: a tab whose item is disabled is passed over for the next enabled one in the same
+///      direction, and with none the selection stays. The system bar's item is `tabBarItem`; a FlatDesign button follows
+///      `cyl_tabBarItem`.
+/// [CN] 滑动与点击一致：item 被禁用的 Tab 会被越过，选中同一方向上下一个可用的 Tab；没有时保持原选中。系统 TabBar 的 item 是
+///      `tabBarItem`；扁平样式按钮以 `cyl_tabBarItem` 为准。
+- (void)testASwipeSkipsADisabledTab {
+    NSLog(@"swipe test: Liquid Glass active %d", [CYLUtils isLiquidGlassActive]);
+    for (NSNumber *style in @[ @(CYLTabBarStyleTypeDefault), @(CYLTabBarStyleTypeFlatDesign) ]) {
+        BOOL flat = style.integerValue == CYLTabBarStyleTypeFlatDesign;
+        CYLTabBarController *tabBarController = [[CYLTabBarController alloc]
+            initWithViewControllers:@[ [UIViewController new], [UIViewController new], [UIViewController new] ]
+              tabBarItemsAttributes:@[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" }, @{ CYLTabBarItemTitle : @"C" } ]
+                          styleType:style.integerValue
+                            context:[NSUUID UUID].UUIDString];
+        if (flat && tabBarController.tabBarStyleType != CYLTabBarStyleTypeFlatDesign) {
+            continue;
+        }
+        NSLog(@"swipe test: ran style %@ flat %d", style, flat);
+        self.window.hidden = YES;
+        self.window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+        self.window.rootViewController = tabBarController;
+        self.window.hidden = NO;
+        [self.window layoutIfNeeded];
+        XCTAssertEqual(tabBarController.viewControllers.count, 3u, @"style %@", style);
+        UIViewController *middle = tabBarController.viewControllers[1];
+        UIViewController *last = tabBarController.viewControllers[2];
+        if (flat) {
+            middle.cyl_tabBarItem.enabled = NO;
+            XCTAssertNotNil(middle.cyl_tabButton);
+            XCTAssertFalse(middle.cyl_tabButton.enabled, @"the flat button, which a tap checks, follows its item");
+        } else {
+            middle.tabBarItem.enabled = NO;
+        }
+
+        // [EN] Let a switch finish before the next one. [CN] 等一次切换结束后再做下一次。
+        void (^settle)(void) = ^{
+            NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:2];
+            while (tabBarController.transitionCoordinator && deadline.timeIntervalSinceNow > 0) {
+                [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+            }
+        };
+
+        XCTAssertTrue([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        settle();
+        XCTAssertEqual(tabBarController.selectedIndex, 2u, @"style %@: forward passes over the disabled tab", style);
+        XCTAssertFalse([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        XCTAssertEqual(tabBarController.selectedIndex, 2u, @"style %@: the last tab stays", style);
+        XCTAssertTrue([tabBarController cyl_switchToAdjacentTabWithStep:-1 animated:NO], @"style %@", style);
+        settle();
+        XCTAssertEqual(tabBarController.selectedIndex, 0u, @"style %@: back passes over the disabled tab", style);
+
+        if (flat) {
+            last.cyl_tabBarItem.enabled = NO;
+        } else {
+            last.tabBarItem.enabled = NO;
+        }
+        XCTAssertFalse([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        XCTAssertEqual(tabBarController.selectedIndex, 0u, @"style %@: no enabled tab ahead, so it stays", style);
+    }
+}
+
 - (void)testInvalidAppearanceValuesAreIgnored {
     CYLTabBarController *tabBarController = [CYLTabBarController tabBarControllerWithConfiguration:@{
         CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
@@ -1171,10 +1232,11 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertNotNil(ancestor, @"the badge sits on a visible flat button, not on the hidden system tab button");
 }
 
-/// [EN] A tap as UIKit runs it (the delegate's should-select, then the selection, then didSelectViewController): the callback
-///      reports the tapped tab, not the one selected before (CYLSearchViewController's React Native report, 2026-11-19).
-/// [CN] 按 UIKit 的顺序模拟点击（代理的 should-select、修改选中、didSelectViewController）：回调上报被点击的 Tab，而不是之前选中的 Tab
-///      （CYLSearchViewController 的 React Native 报告，2026-11-19）。
+/// [EN] A tap as it runs (the delegate's should-select, then the selection, then didSelectViewController, then the tab button's
+///      own action): the callback reports the tapped tab, not the one selected before (CYLSearchViewController's React Native
+///      report, 2026-11-19). On Liquid Glass the selection reports it; the classic bar reports it from the button's action.
+/// [CN] 按实际顺序模拟点击（代理的 should-select、修改选中、didSelectViewController、Tab 按钮自己的事件）：回调上报被点击的 Tab，而不是之前选中的
+///      Tab（CYLSearchViewController 的 React Native 报告，2026-11-19）。液态玻璃下由修改选中上报；经典 TabBar 由按钮事件上报。
 - (void)testATapAsUIKitRunsItReportsTheTappedTab {
     CYLTabBarHostView *hostView = [self hostViewInWindow];
     NSMutableArray<NSNumber *> *reported = [NSMutableArray array];
@@ -1195,6 +1257,16 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
         tabBarController.selectedViewController = second;
         if ([delegate respondsToSelector:@selector(tabBarController:didSelectViewController:)]) {
             [delegate tabBarController:tabBarController didSelectViewController:second];
+        }
+        // [EN] The controller's actions on the button (none on Liquid Glass), run here after the selection: they assume UIKit
+        //      selected the tab first and report nothing otherwise (issue #232). Called directly, as
+        //      `sendActionsForControlEvents:` delivers nothing without a `UIApplication`.
+        // [CN] 按钮上由 controller 添加的事件（液态玻璃下没有），这里在选中之后执行：它们假定 UIKit 已先选中该 Tab，否则什么也不上报
+        //      （issue #232）。直接调用，因为没有 `UIApplication` 时 `sendActionsForControlEvents:` 什么也不派发。
+        UIControl *button = second.cyl_tabButton;
+        for (NSString *action in [button actionsForTarget:tabBarController forControlEvent:UIControlEventTouchUpInside]) {
+            SEL selector = NSSelectorFromString(action);
+            ((void (*)(id, SEL, id))[tabBarController methodForSelector:selector])(tabBarController, selector, button);
         }
     }
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];

@@ -378,6 +378,28 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         setNeedsLayout()
     }
 
+    /// [EN] W1: the wider of the title (normal or selected font) and the icon, plus the item's own left and right insets.
+    /// [CN] W1：标题（普通与选中字体中较宽者）与图标中较宽者，加上 item 自身的左右边距。
+    func cylScrollContentWidth() -> CGFloat {
+        let item = tabBarItemStorage
+        var titleWidth: CGFloat = 0
+        if let title = titleLabel.text, !title.isEmpty {
+            let states: [UIControl.State] = [.normal, .selected]
+            for state in states {
+                let font = (itemAppearance.map { Self.stateAppearance($0, for: state) }?.titleTextAttributes[.font]
+                    ?? item?.titleTextAttributes(for: state)?[.font] ?? item?.titleTextAttributes(for: .normal)?[.font]) as? UIFont
+                    ?? UIFont.systemFont(ofSize: 10, weight: .medium)
+                titleWidth = max(titleWidth, ceil((title as NSString).size(withAttributes: [.font: font]).width))
+            }
+        }
+        var iconWidth = max(item?.image?.size.width ?? 0, item?.selectedImage?.size.width ?? 0)
+        if tabBarAnimationURL != nil {
+            iconWidth = max(iconWidth, item?.lottieSizeValue?.cgSizeValue.width ?? 0)
+        }
+        let insets = item?.imageInsets ?? .zero
+        return max(titleWidth, iconWidth) + max(insets.left + insets.right, 0)
+    }
+
     private func updateLayout() {
         guard !bounds.isEmpty else { return }
         selectionIndicatorView?.frame = bounds

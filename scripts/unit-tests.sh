@@ -1,15 +1,19 @@
 #!/bin/sh
 # Usage: scripts/unit-tests.sh [simulator name]     e.g. scripts/unit-tests.sh "iPhone 17"
+#        A UDID works as the name; arguments after it go to xcodebuild, e.g.
+#        scripts/unit-tests.sh <UDID> -only-testing:CYLTabBarControllerTests/CYLTabBarHostViewTests
 #
 # [EN] Runs the unit tests (CYLTabBarControllerTests: CYLThemeTests, CYLTabBarToolkitTests...) of the
 #      CYLTabBarController-Framework scheme on an iOS simulator, on a Mac with Xcode. Without a name, the first available
-#      iPhone of the newest runtime. Exits with xcodebuild's status; the log is build/unit-tests.log.
+#      iPhone of the newest runtime. Arguments after it go to
+#      xcodebuild. Exits with xcodebuild's status; the log is build/unit-tests.log.
 # [CN] 在 iOS 模拟器上运行 CYLTabBarController-Framework scheme 的单元测试（CYLTabBarControllerTests：CYLThemeTests、
-#      CYLTabBarToolkitTests 等），需要装有 Xcode 的 Mac。不传名字时使用最新运行时中第一个可用的 iPhone。退出码为 xcodebuild 的结果；
+#      CYLTabBarToolkitTests 等），需要装有 Xcode 的 Mac。不传名字时使用最新运行时中第一个可用的 iPhone；其后的参数原样传给 xcodebuild。退出码为 xcodebuild 的结果；
 #      日志为 build/unit-tests.log。
 set -eu
 cd "$(dirname "$0")/.."
 DEVICE_NAME="${1:-}"
+[ "$#" -gt 0 ] && shift
 mkdir -p build
 
 DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
@@ -20,7 +24,8 @@ for runtime in sorted(devices, reverse=True):
     if "iOS" not in runtime:
         continue
     for device in devices[runtime]:
-        if (name and device["name"] == name) or (not name and device["name"].startswith("iPhone")):
+        if (name and name in (device["name"], device["udid"])) or (not name and device["name"].startswith("iPhone")):
+            print("Runtime:", runtime, device["name"], file=sys.stderr)
             print(device["udid"]); sys.exit(0)
 sys.exit(1)' "$DEVICE_NAME") || { echo "No iPhone simulator${DEVICE_NAME:+ named $DEVICE_NAME}"; xcrun simctl list devices available; exit 1; }
 echo "Simulator: $DEVICE_ID"
@@ -42,7 +47,7 @@ xcodebuild test \
   -scheme CYLTabBarController-Framework \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath "$DERIVED_DATA" \
-  CODE_SIGNING_ALLOWED=NO > build/unit-tests.log 2>&1
+  CODE_SIGNING_ALLOWED=NO "$@" > build/unit-tests.log 2>&1
 STATUS=$?
 set -e
 # [EN] The result of every test case, then the failures with their reasons. [CN] 每个测试用例的结果，然后是失败原因。

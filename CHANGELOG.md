@@ -2,6 +2,66 @@
 
 ## Unreleased
 
+### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
+
+- **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and taps selected the wrong tab (an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`). Now each such host gets a unique context, and its plus button is removed when it is freed.
+- **[CN]** 没有 `CYLTabBarControllerContext` 的 `CYLTabBarHostView` 以自己的地址作为 context，且从不把 PlusButton 从全局登记中移除。视图释放后，同一地址的新宿主会取到这个 PlusButton：它的 TabBar 多出一个占位 Tab，点击选中错误的 Tab（`testATapAsUIKitRunsItReportsTheTappedTab` 间歇失败的原因）。现在这类宿主各自得到唯一的 context，释放时移除其 PlusButton。
+
+### Fixed: iOS before 26, tabs with very short titles and no icon got no badge / 修复：iOS 26 之前，没有图标且标题很短的 Tab 不显示角标
+
+- **[EN]** On the classic tab bar, when no tab had an icon and every title was narrower than 10 pt ("A", "B"), the tab buttons never counted as ready: the badges of the configuration and of `CYLTabBarHostView` (React Native, Flutter `badgeValues` and `badgeAttributes`) never appeared, the host view's tab cover images were not applied, and `performWhenTabBarItemsReady:` blocks never ran. One tab with an icon or a longer title was enough to avoid it.
+- **[CN]** 经典 TabBar 上，当所有 Tab 都没有图标且标题都窄于 10 pt（如 "A"、"B"）时，Tab 按钮一直不算就绪：配置与 `CYLTabBarHostView`（React Native、Flutter 的 `badgeValues`、`badgeAttributes`）的角标不出现，宿主视图的 Tab 覆盖图片不生效，`performWhenTabBarItemsReady:` 的 block 永远不执行。只要有一个 Tab 带图标或标题较长就不会出现。
+
+### Fixed: iOS a resolver or plus button action written in Swift was dropped / 修复：iOS 用 Swift 编写的页面解析器与 PlusButton 回调被丢弃
+
+- **[EN]** `CYLTabBarHostView` (used by the React Native and Flutter components) added no tab bar on iOS 17.5: its page resolver was dropped from the configuration, so every tab was skipped. An app's own plain Swift closure for `CYLTabBarControllerPageResolver` (also one typed `CYLTabBarPageProvider`) or `CYLTabBarControllerPlusButtonAction` was dropped the same way on every iOS version. Both are now turned into Objective-C blocks. The iOS 17.5 case was reported from a run of 1.101.2.
+- **[CN]** `CYLTabBarHostView`（React Native 与 Flutter 组件使用）在 iOS 17.5 上不添加任何 TabBar：页面解析器从配置中被丢弃，所有 Tab 都被跳过。App 自己用普通 Swift 闭包（包括标注为 `CYLTabBarPageProvider` 的）提供的 `CYLTabBarControllerPageResolver` 或 `CYLTabBarControllerPlusButtonAction`，在任何 iOS 版本上都同样被丢弃。现在两者都会转为 Objective-C block。iOS 17.5 的现象来自对 1.101.2 的一次运行报告。
+
+### Added: iOS FlatDesign tabs that scroll sideways / 新增：iOS 扁平样式可横向滚动的 Tab
+
+- **[EN]** `CYLTabBarController.cyl_scrollMode` (`fixed`, the default, or `scrollable`) and `cyl_itemSpaceInScrollMode` (default 24), configuration keys `CYLTabBarControllerScrollMode` and `CYLTabBarControllerItemSpaceInScrollMode`. Tabs keep their own width and the row scrolls when it does not fit; the plus button moves with them, and no "More" tab is made. Only the FlatDesign bar scrolls; in the styles that use UIKit's `UITabBar` the mode does nothing and is logged. Rules: [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md). The demo row "Scrolling tabs and page swipes" in `Example/` shows it.
+- **[CN]** 新增 `CYLTabBarController.cyl_scrollMode`（默认 `fixed`，或 `scrollable`）与 `cyl_itemSpaceInScrollMode`（默认 24），配置键 `CYLTabBarControllerScrollMode`、`CYLTabBarControllerItemSpaceInScrollMode`。Tab 保持自身宽度，放不下时整行滚动；PlusButton 随之移动，不再生成「更多」Tab。只有扁平样式的栏可滚动；使用 UIKit `UITabBar` 的样式中该模式不起作用并记录日志。规则见 [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md)。`Example/` 中的示例行“可横向滚动的 Tab 与滑动切换”演示它。
+
+### Fixed: iOS FlatDesign tabs set again kept the old items / 修复：iOS 扁平样式重新设置 Tab 后仍使用旧的 item
+
+- **[EN]** After a change of the scroll mode, setting the tabs again could leave the tab bar showing the old items, when the new ones compared equal to them: changes to a page's item (enabled, title) did not reach the bar, and `cyl_tabButton` named a button that was no longer in it. Found by the scroll tests.
+- **[CN]** 滚动模式改变后重新设置 Tab 时，若新旧 item “相等”，TabBar 会继续使用旧 item：对页面 item 的修改（启用状态、标题）到不了 TabBar，`cyl_tabButton` 指向已不在栏中的按钮。由滚动测试发现。
+
+### Fixed: iOS FlatDesign, the slot under a disabled plus button still selected its page / 修复：iOS 扁平样式下被禁用的 PlusButton 下方占位按钮仍会选中它的页面
+
+- **[EN]** With a plus child view controller, a tap beside a disabled plus button, on the FlatDesign slot under it, still selected the plus page and reported the button through `tabBarController:didSelectControl:`: the check looked at the slot's item, which holds no view controller. It now does neither. Found by the unit test on iOS 26.5.
+- **[CN]** 有 PlusButton 子控制器时，点被禁用的 PlusButton 旁边（扁平样式中它下方的占位按钮）仍会选中 PlusButton 页面，并通过 `tabBarController:didSelectControl:` 上报该按钮：原检查看的是占位的 item，而它不持有任何控制器。现在两者都不会发生。由 iOS 26.5 上的单元测试发现。
+
+### Fixed: iOS a disabled plus button blocks its page / 修复：iOS 被禁用的 PlusButton 挡住它的页面
+
+- **[EN]** A disabled plus button with a plus child view controller did not keep the user off that page: a swipe, a tap on the tab under the button (FlatDesign and the system tab bar) and VoiceOver on that tab could select it. All of them now leave it alone; on the system bar the item of the tab under the button is disabled with the button. `selectedIndex` in code still selects the page. Found by reading the code.
+- **[CN]** 带子控制器的 PlusButton 被禁用后，用户仍可能进入其页面：滑动、点按钮下方的 Tab（扁平样式与系统 TabBar）以及对该 Tab 使用 VoiceOver 都可能选中它。现在这些操作都不再选中它；系统 TabBar 上按钮下方 Tab 的 item 随按钮一起禁用。代码中的 `selectedIndex` 仍可选中该页面。通过阅读代码发现。
+
+### Fixed: iOS a swipe began on a page pushed under More / 修复：iOS 在「More」下 push 出的页面上仍能开始滑动切换
+
+- **[EN]** A swipe must not begin on a pushed page, but on a tab folded under More the pushed page lives in the More navigation controller, which the check did not look at. It now does. Found by reading the code.
+- **[CN]** push 出的页面上不应开始滑动，但对收在「More」下的 Tab，push 出的页面位于 More 导航控制器中，原检查没有查看它。现在会查看。通过阅读代码发现。
+
+### Fixed: iOS swipe to switch tabs is mirrored in right-to-left / 修复：iOS 从右到左布局下左右滑动切换镜像
+
+- **[EN]** In a right-to-left layout a left swipe still went to the next tab and the page slid in from the right. A right swipe now goes to the next tab and the page slides in from the left, as the mirrored tab bar reads. Left-to-right is unchanged, and `cyl_switchToAdjacentTab(withStep:animated:)` still counts by index.
+- **[CN]** 从右到左布局下，左滑仍是下一个 Tab，页面从右侧滑入。现在右滑是下一个 Tab，页面从左侧滑入，与镜像后的 TabBar 一致。从左到右不变，`cyl_switchToAdjacentTab(withStep:animated:)` 仍按下标计数。
+
+### Fixed: iOS a swipe reports the tab like a tap / 修复：iOS 左右滑动与点击一样上报 Tab
+
+- **[EN]** In FlatDesign a swipe (and `cyl_switchToAdjacentTab(withStep:animated:)`) switched the page without `tabBarController:didSelectControl:`, so no delegate call, tap animation, sound or haptic, and the plus button did not follow. Every style now sends `didSelectControl` and `tabBarController:didSelectViewController:` once per switch, also the second one, which no style sent before. A swipe that the login check stops or the delegate refuses sends nothing.
+- **[CN]** 扁平样式下，滑动（以及 `cyl_switchToAdjacentTab(withStep:animated:)`）切换页面时不发 `tabBarController:didSelectControl:`，因此没有代理回调、点击动画、声音与触感反馈，PlusButton 状态也不跟随。现在所有样式每次切换各发一次 `didSelectControl` 与 `tabBarController:didSelectViewController:`，后者此前任何样式都没有发送。被登录检查拦下或被代理拒绝的滑动不发任何回调。
+
+### Fixed: iOS swipe to switch tabs passes over a disabled tab / 修复：iOS 左右滑动切换跳过被禁用的 Tab
+
+- **[EN]** With `cyl_swipeToSwitchTabEnabled`, a swipe (and `cyl_switchToAdjacentTab(withStep:animated:)`) could select a tab whose item is disabled. It now goes to the next enabled tab in the same direction, or stays when there is none, as a tap on a disabled item does nothing.
+- **[CN]** 开启 `cyl_swipeToSwitchTabEnabled` 后，滑动（以及 `cyl_switchToAdjacentTab(withStep:animated:)`）可能选中 item 被禁用的 Tab。现在会选中同一方向上下一个可用的 Tab，没有时保持不动，与点击被禁用的 item 无反应一致。
+
+### Added: iOS CI runs the host view tests on iOS 17.5 / 新增：iOS CI 在 iOS 17.5 上运行宿主视图测试
+
+- **[EN]** The new job `Unit tests (iOS 17.5)` downloads that runtime and runs the `CYLTabBarHostView` and configuration closure tests on an iPhone 15: the runner image has iOS 26 runtimes only, where a fault in how a Swift closure is stored does not show (docs/Mac-CI-CD.md).
+- **[CN]** 新增的 `Unit tests (iOS 17.5)` job 下载该运行时，在 iPhone 15 上运行 `CYLTabBarHostView` 与配置闭包测试：runner 镜像只有 iOS 26 运行时，Swift 闭包存储方式的问题在那里表现不出来（docs/Mac-CI-CD.md）。
+
 ### Fixed: Android shows a selected PlusButton's selected image on Liquid Glass too / Android 液态玻璃下选中的 PlusButton 也显示选中图片
 
 - **[EN]** All platforms except iOS Liquid Glass show the selected image of a selected PlusButton. **Visible change on Android, also with `keepsTabBarItemsSymmetric` false:** on Liquid Glass a plus button with a page now changes to its selected image; a selected title without a color of its own takes the selected tab title color or the tint (a configured normal title color no longer stays, except on a background image); an aligned title keeps its own selected color; removing the selected image of a selected button shows the normal one again. No API change.

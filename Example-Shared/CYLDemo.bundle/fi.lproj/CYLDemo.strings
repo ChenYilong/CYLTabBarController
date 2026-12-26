@@ -486,3 +486,6 @@
 "Flat: itemContentHorizontalInset unset" = "Tasainen: itemContentHorizontalInset ei asetettu";
 "Normal" = "Normaali";
 "Liquid Glass: itemContentHorizontalInset unset" = "Liquid Glass: itemContentHorizontalInset ei asetettu";
+"可横向滚动的 Tab 与滑动切换" = "Vieritettävät välilehdet ja sivujen pyyhkäisy";
+"页面 %ld" = "Sivu %ld";
+"发布" = "Julkaise";
