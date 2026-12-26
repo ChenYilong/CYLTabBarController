@@ -597,6 +597,7 @@ enum CYLConfigurationValues {
         cylTabBarControllerThemes, cylTabBarControllerThemeIdentifier, cylTabBarControllerDarkThemeIdentifier,
         cylTabBarControllerThemeManagerName, cylTabBarControllerPlusButton, cylTabBarControllerPlusButtonAction,
         cylTabBarControllerUserInterfaceStyle, cylTabBarControllerTabButtonTapAnimation, cylTabBarControllerSwipeToSwitchTab,
+        cylTabBarControllerScrollMode, cylTabBarControllerItemSpaceInScrollMode,
         cylTabBarControllerLoginRequiredTabBarItemIdentifiers, cylTabBarControllerUnloadsUnselectedViewsOnMemoryWarning,
         cylTabBarControllerKeepsLoadedTabBarItemIdentifiers, cylTabBarControllerLocalization,
         cylTabBarControllerConfigurationRoute, cylTabBarControllerManifestRoute, cylTabBarControllerIconRenderingMode,
@@ -773,6 +774,30 @@ enum CYLConfigurationValues {
     }
 
     /** [EN] A BOOL: NSNumber, or "true" / "false", "yes" / "no", "1" / "0". [CN] BOOL：NSNumber，或 "true" / "false"、"yes" / "no"、"1" / "0"。 */
+    /** [EN] "fixed" or "scrollable" (any case, with or without `CYLTabBarScrollMode`), or 0 or 1.
+     *  [CN] "fixed" 或 "scrollable"（大小写不限，可带 `CYLTabBarScrollMode` 前缀），或 0、1。 */
+    static func scrollModeValue(_ value: Any) -> NSNumber? {
+        if let number = value as? NSNumber {
+            return [0, 1].contains(number.doubleValue) ? number : nil
+        }
+        guard let string = value as? String else { return nil }
+        let text = trimmed(string).lowercased().replacingOccurrences(of: "cyltabbarscrollmode", with: "")
+        if ["fixed", "0"].contains(text) { return NSNumber(value: 0) }
+        if ["scrollable", "1"].contains(text) { return NSNumber(value: 1) }
+        return nil
+    }
+
+    /** [EN] A finite number of 0 or more, also as text. [CN] 不小于 0 的有限数值，也可为文本。 */
+    static func itemSpaceValue(_ value: Any) -> NSNumber? {
+        var number = value as? NSNumber
+        if let string = value as? String {
+            let text = trimmed(string)
+            number = text.isEmpty ? nil : scanDouble(text).map { NSNumber(value: $0) }
+        }
+        guard let number, number.doubleValue.isFinite, number.doubleValue >= 0 else { return nil }
+        return number
+    }
+
     static func boolValue(_ value: Any) -> NSNumber? {
         if let number = value as? NSNumber {
             return NSNumber(value: number.boolValue)
@@ -1322,6 +1347,8 @@ extension CYLTabBarController {
             (cylTabBarControllerUserInterfaceStyle, Values.userInterfaceStyleValue),
             (cylTabBarControllerTabButtonTapAnimation, Values.tapAnimationValue),
             (cylTabBarControllerSwipeToSwitchTab, Values.boolValue),
+            (cylTabBarControllerScrollMode, Values.scrollModeValue),
+            (cylTabBarControllerItemSpaceInScrollMode, Values.itemSpaceValue),
             (cylTabBarControllerUnloadsUnselectedViewsOnMemoryWarning, Values.boolValue),
             (cylTabBarControllerAutomaticPageRegistration, Values.boolValue),
         ]

@@ -265,4 +265,13 @@ FOUNDATION_EXTERN NSString *const CYLTabBarItemLottieAnimationViewDidAddNotifica
  */
 FOUNDATION_EXTERN NSString *const CYLTabBarStyleTypeDidChangeNotification;
 
+/**
+ * [EN] Whether the tabs that do not fit scroll sideways (`cyl_scrollMode`, docs/Tab-Bar-Scroll.md).
+ * [CN] 放不下的 Tab 是否横向滚动（`cyl_scrollMode`，docs/Tab-Bar-Scroll.md）。
+ */
+typedef NS_ENUM(NSInteger, CYLTabBarScrollMode) {
+    CYLTabBarScrollModeFixed = 0,
+    CYLTabBarScrollModeScrollable = 1,
+};
+
 NS_ASSUME_NONNULL_END

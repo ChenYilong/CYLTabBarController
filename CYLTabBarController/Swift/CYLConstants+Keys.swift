@@ -457,6 +457,8 @@ public let cylPlusButtonImageSize = "CYLPlusButtonImageSize"
  *      - `CYLTabBarControllerTabButtonTapAnimation`: "none", "scale", "zoomIn", "bounce", "bounceWithFireworks", "rotation",
  *        "flip" or "fume" (`cyl_tabButtonTapAnimationType`).
  *      - `CYLTabBarControllerSwipeToSwitchTab`: BOOL, swiping the page switches to the next or previous tab (`cyl_swipeToSwitchTabEnabled`).
+ *      - `CYLTabBarControllerScrollMode`: "fixed" (default) or "scrollable", or 0 or 1 (`cyl_scrollMode`, FlatDesign only).
+ *      - `CYLTabBarControllerItemSpaceInScrollMode`: a number of 0 or more, default 24 (`cyl_itemSpaceInScrollMode`).
  *      - `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers`: the identifiers (`CYLTabBarItemIdentifier`) of the tabs
  *        that need login (`cyl_loginRequiredTabBarItemIdentifiers`, issue #19), e.g. ["message", "mine"]; an array of
  *        strings or a comma-separated string.
@@ -471,6 +473,8 @@ public let cylPlusButtonImageSize = "CYLPlusButtonImageSize"
  *      - `CYLTabBarControllerTabButtonTapAnimation`："none"、"scale"、"zoomIn"、"bounce"、"bounceWithFireworks"、"rotation"、"flip" 或
  *        "fume"（`cyl_tabButtonTapAnimationType`）。
  *      - `CYLTabBarControllerSwipeToSwitchTab`：BOOL，在页面上左右滑动切换到相邻 Tab（`cyl_swipeToSwitchTabEnabled`）。
+ *      - `CYLTabBarControllerScrollMode`："fixed"（默认）或 "scrollable"，或 0、1（`cyl_scrollMode`，仅扁平样式）。
+ *      - `CYLTabBarControllerItemSpaceInScrollMode`：不小于 0 的数值，默认 24（`cyl_itemSpaceInScrollMode`）。
  *      - `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers`：需要登录的 Tab 的标识（`CYLTabBarItemIdentifier`）
  *        （`cyl_loginRequiredTabBarItemIdentifiers`，issue #19），例如 ["message", "mine"]；字符串数组或逗号分隔的字符串。
  *      - `CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning`：BOOL，收到内存警告时卸载未选中 Tab 的视图
@@ -491,6 +495,8 @@ public let cylTabBarControllerTabButtonTapAnimation = "CYLTabBarControllerTabBut
  * [CN] 见 Objective-C 头文件。
  */
 public let cylTabBarControllerSwipeToSwitchTab = "CYLTabBarControllerSwipeToSwitchTab"
+public let cylTabBarControllerScrollMode = "CYLTabBarControllerScrollMode"
+public let cylTabBarControllerItemSpaceInScrollMode = "CYLTabBarControllerItemSpaceInScrollMode"
 
 /**
  * [EN] See the Objective-C header.
