@@ -64,6 +64,13 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
 }
 
 /// The platform view: a `CYLTabBarHostView` with a method channel. 平台视图：带 method channel 的 `CYLTabBarHostView`。
+// [EN] Tap numbers came with a later CYLTabBarController: both properties are reached at run time, so the plugin compiles and runs
+//      against an older one, only without numbers (a late answer applies, as before).
+// [CN] 点击编号来自更新版本的 CYLTabBarController：两个属性都在运行时访问，插件对旧版也能编译运行，只是没有编号（迟到的应答照旧生效）。
+static NSNumber *CYLFlutterTapNumber(CYLTabBarHostView *hostView) {
+    return [hostView respondsToSelector:NSSelectorFromString(@"tapNumber")] ? [hostView valueForKey:@"tapNumber"] : @0;
+}
+
 @interface CYLFlutterTabBarView : NSObject <FlutterPlatformView>
 @end
 
@@ -90,7 +97,7 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
         __weak CYLTabBarHostView *weakHostView = _hostView;
         _hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
             [weakChannel invokeMethod:@"onTabSelect"
-                            arguments:@{ @"index" : @(index), @"identifier" : identifier, @"tapNumber" : @(weakHostView.tapNumber) }];
+                            arguments:@{ @"index" : @(index), @"identifier" : identifier, @"tapNumber" : CYLFlutterTapNumber(weakHostView) }];
         };
         _hostView.didTapPlusButton = ^{
             [weakChannel invokeMethod:@"onPlusButtonPress" arguments:nil];
@@ -184,7 +191,9 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
 /// [EN] A selection and the number of the tap it answers (null: the app's own choice). The number first, the selection write uses it.
 /// [CN] 选中及其应答的点击编号（null：App 自己的选择）。先设置编号，选中写入会使用它。
 - (void)applySelectedIndex:(id)index answeredTapNumber:(id)number {
-    _hostView.answeredTapNumber = [number isKindOfClass:[NSNumber class]] ? [number integerValue] : 0;
+    if ([_hostView respondsToSelector:NSSelectorFromString(@"setAnsweredTapNumber:")]) {
+        [_hostView setValue:[number isKindOfClass:[NSNumber class]] ? number : @0 forKey:@"answeredTapNumber"];
+    }
     _hostView.selectedIndex = [index isKindOfClass:[NSNumber class]] ? [index integerValue] : -1;
 }
 
