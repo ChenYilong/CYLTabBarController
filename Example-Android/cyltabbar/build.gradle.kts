@@ -14,6 +14,8 @@ android {
     defaultConfig {
         minSdk = 23
         consumerProguardFiles("consumer-rules.pro")
+        // [EN] The tab icon pixel check on a device or emulator, run with `adb shell am instrument`. [CN] 设备或模拟器上的 Tab 图标像素检查，用 `adb shell am instrument` 运行。
+        testInstrumentationRunner = "com.cyl.tabbar.CYLTintDeviceRunner"
     }
 
     compileOptions {
