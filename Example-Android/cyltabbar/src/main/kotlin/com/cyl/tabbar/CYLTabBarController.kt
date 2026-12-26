@@ -281,7 +281,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private fun commitPagesToHost(host: CYLPagesHost) {
         val transaction = fragmentManager.beginTransaction()
         for (page in viewControllers) if (page.isAdded && page.isHidden) transaction.show(page)
-        fragmentManager.findFragmentByTag("$fragmentTag-plus")?.takeIf { it.isAdded && !it.isHidden && !tabBar.plusButtonActive }?.let { transaction.hide(it) }
+        if (!tabBar.plusButtonActive) for (plus in cyl_plusPages()) if (!plus.isHidden) transaction.hide(plus)
         cyl_applyMoreList(transaction)
         transaction.commitNowAllowingStateLoss()
         host.cyl_showPage(selectedIndex)
@@ -310,8 +310,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         //      so left shown it would cover the selected tab's page. On iOS it is one of the view controllers and is replaced.
         // [CN] 选中 Tab 时 PlusButton 的页面（`plusChildViewController`）离开屏幕；它最后添加，若仍显示会盖住选中 Tab 的页面。iOS 上它是 viewControllers
         //      之一，会被替换。
-        val plusChild = fragmentManager.findFragmentByTag("$fragmentTag-plus")
-        if (plusChild != null && plusChild.isAdded && !plusChild.isHidden && !tabBar.plusButtonActive) transaction.hide(plusChild)
+        if (!tabBar.plusButtonActive) for (plus in cyl_plusPages()) if (!plus.isHidden) transaction.hide(plus)
         transaction.commitNowAllowingStateLoss()
     }
 
@@ -533,7 +532,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             tabBar.refreshSelection()
             cyl_applyNavigationTitleOfSelectedPage()
             // [EN] Another tab: a bar hidden by scrolling comes back (issue #13, as on iOS). [CN] 切换到其他 Tab：滚动隐藏的 TabBar 恢复显示（issue #13，与 iOS 一致）。
-            if (previous != value) cyl_restoreTabBarHiddenByScroll()
+            if (previous != value || fromPlusPage) cyl_restoreTabBarHiddenByScroll()
             if (previous != value || fromPlusPage) cyl_playSelectedTabBarItemAnimation(defaultSelected = false)
             if (previous != value && !revertingTransition) runTransition(previous, value)
         }
@@ -587,10 +586,17 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         applyTabBarHidden(hidden, animated)
     }
 
+    // [EN] The bar is hidden or on its way out; during the animation it is still VISIBLE. [CN] TabBar 已隐藏或正在隐藏；动画期间仍为 VISIBLE。
+    internal var cyl_isHidingTabBar = false
+        private set
+
     private fun applyTabBarHidden(hidden: Boolean, animated: Boolean) {
         val wasHidden = tabBar.visibility != View.VISIBLE
         if (wasHidden == hidden) return
         cyl_tabCard?.dismiss(animated = false)
+        cyl_isHidingTabBar = hidden
+        // [EN] S5 of docs/Tab-Bar-Scroll.md: the row of a hidden bar does not move. [CN] docs/Tab-Bar-Scroll.md 的 S5：隐藏的 TabBar 不移动整行。
+        if (hidden) tabBar.cyl_stopScrolling() else tabBar.cyl_resumeScrolling()
         if (animated) {
             tabBar.animate().translationY(if (hidden) tabBar.height.toFloat() else 0f).setDuration(250).withEndAction {
                 tabBar.visibility = if (hidden) View.GONE else View.VISIBLE
@@ -645,6 +651,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
         // [EN] Android only: every tab in the bar, no "More". [CN] 仅 Android：所有 Tab 都显示在 TabBar 中，没有「更多」。
         CYLTabBarConfiguration.boolValue(normalized[CYLConstants.CYLTabBarControllerShowsAllTabs])?.let { cyl_showsAllTabs = it }
+        // [EN] Before the tabs too: the scrollable mode keeps every tab in the bar. A property set in code afterwards wins.
+        // [CN] 同样在设置 Tab 之前：滚动模式下所有 Tab 都留在 TabBar 中。之后在代码中设置的属性优先。
+        readScrollValue(normalized, CYLConstants.CYLTabBarControllerScrollMode, CYLTabBarScrollLayout::scrollModeValue)?.let { tabBar.cyl_scrollMode = it }
+        readScrollValue(normalized, CYLConstants.CYLTabBarControllerItemSpaceInScrollMode, CYLTabBarScrollLayout::itemSpaceValue)?.let { tabBar.cyl_itemSpaceInScrollMode = it }
         (normalized[CYLConstants.CYLTabBarControllerTabBarItemAnimationSpeed]?.toString()?.toFloatOrNull())?.takeIf { it > 0 && it.isFinite() }?.let { tabBarItemAnimationSpeed = it }
         // [EN] Interactions of the configuration; `CYLTabBarControllerUserInterfaceStyle` is iOS only (Android follows the system).
         // [CN] 配置中的交互；`CYLTabBarControllerUserInterfaceStyle` 仅用于 iOS（Android 跟随系统）。
@@ -938,8 +948,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private fun cyl_foldsTabs(count: Int): Boolean {
         val provider = CYLPlusButton.providerForTabBarContext(context) ?: return false
         if (!provider.keepsTabBarItemsSymmetric()) return false
-        val unlimited = cyl_showsAllTabs || tabBar.cyl_scrollMode != CYLTabBarScrollMode.Fixed
-        return CYLPlusButtonLayout.layout(count, true, provider.plusChildViewController() != null, unlimited, true, CYLPlusButton.INDEX_NOT_SET).visibleTabs < count
+        val rule = tabBar.cyl_foldRule(true)
+        return CYLPlusButtonLayout.layout(count, true, provider.plusChildViewController() != null, rule.liftsTheFold, rule.symmetric, CYLPlusButton.INDEX_NOT_SET).visibleTabs < count
     }
 
     /**
@@ -1491,7 +1501,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val gesture = if (toLeft) CYLEnums.CYLTabBarItemGesture.SwipeLeft else CYLEnums.CYLTabBarItemGesture.SwipeRight
         cyl_tabBarItemGestureHandler?.invoke(this, gesture, button, viewControllers.getOrNull(button.index))
         delegate?.tabBarController_didRecognizeTabBarItemGesture(this, gesture, button, viewControllers.getOrNull(button.index))
-        if (cyl_swipeToSwitchTabEnabled) cyl_switchToAdjacentTabWithStep(if (toLeft) 1 else -1, true)
+        // [EN] Reported only: a swipe on the bar never switches the tab (docs/Tab-Bar-Scroll.md, P0). [CN] 仅上报：在 TabBar 上滑动从不切换 Tab（docs/Tab-Bar-Scroll.md 的 P0）。
     }
 
     // MARK: - Swiping between pages (Android only) 滑动翻页（仅 Android）
@@ -1500,17 +1510,15 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] Android only (no iOS counterpart; adapted from QMUITabSegment with ViewPager): a horizontal drag on the pages moves
      *      to the neighbor tab, with the pages, the indicator (`CYLTabBar.cyl_indicator`) and the titles following the finger.
      *      Default false. Selecting this way tells the delegate as a tap does (`didSelectViewController`, `didSelectControl`),
-     *      without the tap animation. See docs/Android-Library.md.
+     *      without the tap animation. `cyl_swipeToSwitchTabEnabled` turns the same swipe on; either switch is enough. Which page
+     *      a swipe reaches follows docs/Tab-Bar-Scroll.md, Part 2: a tab that cannot be selected is passed over, and a tab that
+     *      needs a login asks for it when the finger lifts after a real swipe, while the page stays. See docs/Android-Library.md.
      * [CN] 仅 Android（iOS 无对应 API；改编自 QMUITabSegment 配合 ViewPager）：在页面上横向拖动切换到相邻 Tab，页面、指示条（`CYLTabBar.cyl_indicator`）
      *      与标题跟随手指。默认 false。以此方式选中时与点击一样通知代理（`didSelectViewController`、`didSelectControl`），但没有点击动画。
-     *      见 docs/Android-Library.md。
+     *      `cyl_swipeToSwitchTabEnabled` 开启的是同一个滑动，任一开关即可。滑动到达哪个页面按 docs/Tab-Bar-Scroll.md 第 2 部分：不能选中的 Tab 被跳过；
+     *      需要登录的 Tab 在真正滑动后抬起手指时请求登录，页面保持不动。见 docs/Android-Library.md。
      */
     var cyl_swipesBetweenPages: Boolean = false
-
-    /**
-     * [EN] The page at `index` when a tap would select it now (no custom action, no login, `shouldSelect`), else null. [CN] 点击能立即选中时返回第 `index` 个页面（无自定义动作、无需登录、`shouldSelect`），否则为 null。
-     */
-    internal fun cyl_swipeTargetPage(index: Int): Fragment? = cyl_gestureSelectablePage(index)?.takeIf { it.isAdded }
 
     /**
      * [EN] The page at `index` when a gesture may select it (as a tap would), added or not. [CN] 手势可以选中（与点击一样）时返回第 `index` 个页面，无论是否已添加。
@@ -1525,13 +1533,119 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         return page
     }
 
+    // MARK: - The stops of a swipe (docs/Tab-Bar-Scroll.md, Part 2) 滑动的停靠点
+
+    /**
+     * [EN] What is selected now: a tab's index, or the plus button while its page shows. [CN] 当前选中项：Tab 下标，PlusButton 页面显示时为 PlusButton。
+     */
+    internal val cyl_currentStop: Int get() = if (tabBar.plusButtonActive && tabBar.plusButton != null) CYLTabBarScrollLayout.PLUS_STOP else selectedIndex
+
+    /**
+     * [EN] Where a swipe or a step goes: a tab, a tab that needs a login first, or the plus button's page. [CN] 滑动或步进的目标：Tab、需要先登录的 Tab，或 PlusButton 页面。
+     */
+    internal sealed class CYLSwipeTarget {
+        data class Tab(val index: Int, val page: Fragment) : CYLSwipeTarget()
+        data class Login(val index: Int, val page: Fragment) : CYLSwipeTarget()
+        object Plus : CYLSwipeTarget()
+    }
+
+    /**
+     * [EN] The target `step` places from `from` in the bar's order (docs/Tab-Bar-Scroll.md, P1 to P6). Passed over, by stepping
+     *      again: a disabled tab or plus button, a plus button without a page, a placeholder, a tab with a custom action and a tab
+     *      that `shouldSelect` refuses. A tab that needs a login ends the search. Null at the ends.
+     *      `answers` keeps what was answered for a tab, so one swipe asks the app once; null in it: passed over.
+     * [CN] 按 TabBar 顺序从 `from` 起走 `step` 个位置的目标（docs/Tab-Bar-Scroll.md 的 P1 至 P6）。以下项被跳过（再走一步）：禁用的 Tab 或 PlusButton、
+     *      没有页面的 PlusButton、占位页、有自定义动作的 Tab、`shouldSelect` 拒绝的 Tab。需要登录的 Tab 结束查找。到头时为 null。
+     *      `answers` 保存对每个 Tab 的回答，使一次滑动只询问 App 一次；其中的 null 表示跳过。
+     */
+    internal fun cyl_swipeTarget(
+        step: Int,
+        from: Int = cyl_currentStop,
+        answers: MutableMap<Fragment, CYLSwipeTarget?> = HashMap(),
+        plusHasPage: () -> Boolean = ::cyl_plusButtonHasSelectablePage,
+    ): CYLSwipeTarget? {
+        if (step == 0) return null
+        val order = tabBar.cyl_swipeOrder(viewControllers.size).filter {
+            it != CYLTabBarScrollLayout.PLUS_STOP || it == from || (tabBar.plusButton?.isEnabled == true && plusHasPage())
+        }
+        var at = order.indexOf(from).takeIf { it >= 0 } ?: return null
+        while (true) {
+            at += step
+            val stop = order.getOrNull(at) ?: return null
+            if (stop == CYLTabBarScrollLayout.PLUS_STOP) return CYLSwipeTarget.Plus
+            val page = viewControllers.getOrNull(stop) ?: continue
+            if (tabBarItems.getOrNull(stop)?.isEnabled == false) continue
+            if (!answers.containsKey(page)) answers[page] = cyl_swipeAnswer(stop, page)
+            answers[page]?.let { return it }
+        }
+    }
+
+    private fun cyl_swipeAnswer(index: Int, page: Fragment): CYLSwipeTarget? {
+        if (page is CYLTabBarPagePlaceholder || page.cyl_isPendingPage) return null
+        val delegate = delegate
+        if (delegate?.tabBarController_shouldPerformCustomActionForViewController(this, page) ?: cyl_isCustomActionTabViewController(page)) return null
+        if (!cyl_loggedIn && (delegate?.tabBarController_requiresLoginToSelectViewController(this, page) ?: cyl_isLoginRequiredForViewController(page))) {
+            return CYLSwipeTarget.Login(index, page)
+        }
+        if (delegate?.tabBarController_shouldSelectViewController(this, page) == false) return null
+        return CYLSwipeTarget.Tab(index, page)
+    }
+
+    /**
+     * [EN] A swipe reached a tab that needs a login: it is asked for as after a tap, and the tab is selected if it succeeds. [CN] 滑动到达需要登录的 Tab：像点击后一样请求登录，成功后选中该 Tab。
+     */
+    internal fun cyl_loginAfterSwipe(index: Int, page: Fragment) {
+        // [EN] The login may have changed the order: the page is selected where it is now. [CN] 登录可能改变了顺序：按页面现在的位置选中。
+        val select = { cyl_selectIndexFromSwipe(viewControllers.indexOf(page).takeIf { it >= 0 } ?: index) }
+        if (!cyl_interceptLoginIfNeededForViewController(page) { loggedIn -> if (loggedIn) select() }) select()
+    }
+
+    internal fun cyl_plusButtonHasSelectablePage(): Boolean {
+        val provider = tabBar.plusButton?.provider ?: CYLPlusButton.providerForTabBarContext(context) ?: return false
+        return provider.shouldSelectPlusChildViewController() && provider.plusChildViewController() != null
+    }
+
+    private fun cyl_plusPages(): List<Fragment> = fragmentManager.fragments.filter { it.tag == "$fragmentTag-plus" }
+
+    /**
+     * [EN] The page on screen: the plus button's or the selected tab's. [CN] 屏幕上的页面：PlusButton 的或选中 Tab 的。
+     */
+    internal fun cyl_shownPage(): Fragment? = if (tabBar.plusButtonActive) cyl_plusPages().lastOrNull { !it.isHidden } else selectedViewController
+
+    /**
+     * [EN] The page the plus button's provider gives now, as a tap takes it, or null. [CN] PlusButton 提供者当前给出的页面（与点击取用的相同），没有时为 null。
+     */
+    internal fun cyl_swipePlusPage(): Fragment? {
+        val provider = tabBar.plusButton?.provider ?: CYLPlusButton.providerForTabBarContext(context) ?: return null
+        return if (provider.shouldSelectPlusChildViewController()) provider.plusChildViewController() else null
+    }
+
+    /**
+     * [EN] A cancelled swipe takes away a plus page it added. [CN] 取消的滑动移除它添加的 PlusButton 页面。
+     */
+    internal fun cyl_removePageAfterSwipe(page: Fragment) {
+        if (fragmentManager.isDestroyed || fragmentManager.isStateSaved) return
+        fragmentManager.beginTransaction().remove(page).commitNowAllowingStateLoss()
+    }
+
+    /**
+     * [EN] A swipe ended on the plus button's page: selected as by a tap, without the tap animation. [CN] 滑动停在 PlusButton 页面：与点击一样选中，但没有点击动画。
+     */
+    internal fun cyl_selectPlusPageFromSwipe(page: Fragment) {
+        val plusButton = tabBar.plusButton ?: return
+        cyl_selectPlusPage(plusButton, page)
+        if (plusButton.reportsTapsToDelegate) delegate?.tabBarController_didSelectControl(this, plusButton)
+    }
+
     /**
      * [EN] Shows a page that has no view yet (a detached tab) under the selected one, for a swipe. [CN] 为滑动显示一个还没有视图的页面（被分离的 Tab）。
      */
     internal fun cyl_showPageForSwipe(page: Fragment): View? {
         if (!pagesContainer.isAttachedToWindow || fragmentManager.isDestroyed || fragmentManager.isStateSaved) return null
         val transaction = fragmentManager.beginTransaction()
+        // [EN] A tab unloaded by a memory warning is detached; the only page never added is the plus button's. [CN] 内存警告卸载的 Tab 处于分离状态；从未添加过的页面只会是 PlusButton 的页面。
         if (page.isDetached) transaction.attach(page)
+        else if (!page.isAdded) transaction.add(pagesContainer.id, page, "$fragmentTag-plus")
         transaction.show(page).commitNowAllowingStateLoss()
         return page.view
     }
@@ -1563,15 +1677,15 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      *      still holds with no plus button and with `keepsTabBarItemsSymmetric()` false. With a plus button that keeps the bar
      *      symmetric (the default) and no plus page, six or more tabs show three tabs and "More"; five tabs fold too; the two sides of
      *      the bar always show the same number of items, whether the count of tabs is odd or even. The scrollable mode
-     *      (`CYLTabBar.cyl_scrollMode`) lifts the limit too, but this setting does not opt out of symmetry: only
+     *      (`CYLTabBar.cyl_scrollMode`) shows every tab without the symmetric layout; in the fixed mode this setting does not opt out of it: only
      *      `keepsTabBarItemsSymmetric()` false does. Configuration key: `CYLTabBarControllerShowsAllTabs`. See docs/Android-Library.md
      *      and docs/PlusButton-Symmetry.md, "What changes for existing apps".
      * [CN] 仅 Android（iOS 无对应 API；iOS 上 UIKit 总会加入「更多」）：true 时取消 TabBar 显示 Tab 数的限制，放不下时不再出现「更多」。默认 false，
      *      与 iOS 一致：超过 5 个 Tab（有自己页面的 PlusButton 算一个，因为它是 UIKit 的一个视图控制器）时，TabBar 显示前四个（有这种 PlusButton 时为三个）
      *      与「更多」，其页面（`cyl_moreViewController`）列出其余 Tab。这是上一个版本的规则，没有 PlusButton 或 `keepsTabBarItemsSymmetric()`
      *      返回 false 时仍然如此。有保持 TabBar 对称的 PlusButton（默认）且没有 PlusButton 页面时，6 个及以上的 Tab 显示三个 Tab 与「更多」，
-     *      5 个 Tab 同样折叠；无论 Tab 数为奇数还是偶数，TabBar 两侧显示的项数总是相同。滚动模式（`CYLTabBar.cyl_scrollMode`）同样取消限制，
-     *      但此设置不会关闭对称，只有 `keepsTabBarItemsSymmetric()` 返回 false 才会。配置键：`CYLTabBarControllerShowsAllTabs`。见 docs/Android-Library.md 与
+     *      5 个 Tab 同样折叠；无论 Tab 数为奇数还是偶数，TabBar 两侧显示的项数总是相同。滚动模式（`CYLTabBar.cyl_scrollMode`）显示全部 Tab 且不使用对称布局；
+     *      固定模式下此设置不会关闭对称，只有 `keepsTabBarItemsSymmetric()` 返回 false 才会。配置键：`CYLTabBarControllerShowsAllTabs`。见 docs/Android-Library.md 与
      *      docs/PlusButton-Symmetry.md 的「What changes for existing apps」。
      */
     var cyl_showsAllTabs: Boolean = false
@@ -1713,7 +1827,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private fun cyl_overlayDidChange() {
         val up = cyl_tabCard?.isShowing == true || cyl_moreSheetInstance?.isShowing == true
         if (up) (pagesContainer as? CYLTabBarPagesContainer)?.cylCancelSwipe()
+        if (up) tabBar.cyl_stopScrolling() else tabBar.cyl_resumeScrolling()
         (cyl_pagesHost as? CYLViewPager2Host)?.cyl_setOverlayShowing(up)
+    }
+
+    // [EN] A wrong value is logged and the default stays. [CN] 错误的值记录日志并保持默认值。
+    private fun <T> readScrollValue(configuration: Map<*, *>, key: String, read: (Any?) -> T?): T? {
+        val value = configuration[key] ?: return null
+        return read(value) ?: null.also { android.util.Log.w("CYLTabBarController", "$key: \"$value\" is not a valid value; the default is used.") }
     }
 
     internal val cyl_isOverlayShowing: Boolean get() = cyl_tabCard?.isShowing == true || cyl_moreSheetInstance?.isShowing == true
@@ -1843,30 +1964,35 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     internal fun cyl_plusButtonTapped(plusButton: CYLPlusButton) {
         val provider = plusButton.provider ?: CYLPlusButton.providerForTabBarContext(context) ?: return
         val child = provider.plusChildViewController()
-        if (child != null && provider.shouldSelectPlusChildViewController() && pagesContainer.isAttachedToWindow) {
-            val transaction = fragmentManager.beginTransaction()
-            if (!child.isAdded) transaction.add(pagesContainer.id, child, "$fragmentTag-plus")
-            for (page in viewControllers) if (page.isAdded) transaction.hide(page)
-            cyl_isMoreSelected = false
-            cyl_applyMoreList(transaction)
-            transaction.show(child).commitNowAllowingStateLoss()
-            plusButton.cyl_plusViewControllerEverAdded = true
-            tabBar.plusButtonActive = true
-            tabBar.refreshSelection()
-            cyl_applyNavigationTitleOfSelectedPage()
-            // [EN] The tab selected before goes back to its unselected look, its animation too, as on iOS, where the system
-            //      deselects the tab when the plus button's page is selected. Before, its animation kept the selected frame
-            //      until another tab was selected.
-            // [CN] 之前选中的 Tab 恢复未选中外观（包括其动画），与 iOS 相同：选中 PlusButton 的页面时系统会取消该 Tab 的选中。此前其动画一直停在选中帧，
-            //      直到选中另一个 Tab。
-            cyl_playSelectedTabBarItemAnimation(defaultSelected = false)
-            delegate?.tabBarController_didSelectViewController(this, child)
-        }
+        if (child != null && provider.shouldSelectPlusChildViewController() && pagesContainer.isAttachedToWindow) cyl_selectPlusPage(plusButton, child)
         cyl_playTabButtonAnimationForControl(plusButton)
         cyl_playTabButtonTapFeedback()
         // [EN] `reportsTapsToDelegate` false keeps the plus button out of `didSelectControl`, as on iOS.
         // [CN] `reportsTapsToDelegate` 为 false 时 PlusButton 不进入 `didSelectControl`，与 iOS 相同。
         if (plusButton.reportsTapsToDelegate) delegate?.tabBarController_didSelectControl(this, plusButton)
+    }
+
+    private fun cyl_selectPlusPage(plusButton: CYLPlusButton, child: Fragment) {
+        val transaction = fragmentManager.beginTransaction()
+        if (!child.isAdded) transaction.add(pagesContainer.id, child, "$fragmentTag-plus")
+        for (page in viewControllers) if (page.isAdded) transaction.hide(page)
+        // [EN] A provider may give another page than before: the earlier one leaves the screen. [CN] 提供者给出的页面可能与之前不同：之前的页面离开屏幕。
+        for (other in cyl_plusPages()) if (other !== child && !other.isHidden) transaction.hide(other)
+        cyl_isMoreSelected = false
+        cyl_applyMoreList(transaction)
+        transaction.show(child).commitNowAllowingStateLoss()
+        plusButton.cyl_plusViewControllerEverAdded = true
+        tabBar.plusButtonActive = true
+        tabBar.refreshSelection()
+        cyl_applyNavigationTitleOfSelectedPage()
+        // [EN] The tab selected before goes back to its unselected look, its animation too, as on iOS, where the system
+        //      deselects the tab when the plus button's page is selected. Before, its animation kept the selected frame
+        //      until another tab was selected.
+        // [CN] 之前选中的 Tab 恢复未选中外观（包括其动画），与 iOS 相同：选中 PlusButton 的页面时系统会取消该 Tab 的选中。此前其动画一直停在选中帧，
+        //      直到选中另一个 Tab。
+        cyl_playSelectedTabBarItemAnimation(defaultSelected = false)
+        cyl_restoreTabBarHiddenByScroll()
+        delegate?.tabBarController_didSelectViewController(this, child)
     }
 
     // MARK: - hasPlusButton...
@@ -2533,7 +2659,17 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     var cyl_tabButtonLongPressMinimumDuration: Double
         get() = cyl_tabBarItemLongPressDuration
         set(value) { cyl_tabBarItemLongPressDuration = value }
+    /**
+     * [EN] `cyl_swipeToSwitchTabEnabled` (configuration key `CYLTabBarControllerSwipeToSwitchTab`): as on iOS, a swipe on the
+     *      pages switches the tab (docs/Tab-Bar-Scroll.md, Part 2). It is the swipe of `cyl_swipesBetweenPages`; either switch
+     *      turns it on. A swipe on the tab bar never switches the tab. Default false.
+     * [CN] `cyl_swipeToSwitchTabEnabled`（配置键 `CYLTabBarControllerSwipeToSwitchTab`）：与 iOS 一致，在页面上滑动切换 Tab（docs/Tab-Bar-Scroll.md 第
+     *      2 部分）。即 `cyl_swipesBetweenPages` 的滑动，任一开关即可开启。在 TabBar 上滑动从不切换 Tab。默认 false。
+     */
     var cyl_swipeToSwitchTabEnabled: Boolean = false
+
+    // [EN] True inside `CYLTabBarHostView`, whose pages are empty: a swipe has nothing to move. [CN] 在页面为空的 `CYLTabBarHostView` 中为 true：滑动没有可移动的内容。
+    internal var cyl_hasNoPages: Boolean = false
 
     private fun iconViewOf(control: View): View = when (control) {
         is CYLTabBarItemButton -> control.iconView
@@ -2665,16 +2801,38 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     /**
-     * [EN] `-cyl_switchToAdjacentTabWithStep:animated:`: true when a tab was selected. [CN] 切换到相邻 Tab；选中了则返回 true。
+     * [EN] `-cyl_switchToAdjacentTabWithStep:animated:`: true when a tab was selected. The target follows the rules of a swipe
+     *      (docs/Tab-Bar-Scroll.md, P1 to P6): a tab that cannot be selected is passed over by stepping again, and a tab that
+     *      needs a login asks for it and returns false. Step 0 taps the selected tab again.
+     * [CN] 切换到相邻 Tab；选中了则返回 true。目标遵循滑动的规则（docs/Tab-Bar-Scroll.md 的 P1 至 P6）：不能选中的 Tab 被跳过（再走一步），需要登录的
+     *      Tab 会请求登录并返回 false。step 为 0 时再次点击选中 Tab。
      */
     fun cyl_switchToAdjacentTabWithStep(step: Int, animated: Boolean): Boolean {
-        // [EN] A disabled tab is passed over, as iOS goes to the next tab that can be selected. [CN] 跳过禁用的 Tab，与 iOS 切换到下一个可选中的 Tab 一致。
-        var target = selectedIndex + step
-        while (step != 0 && tabBarItems.getOrNull(target)?.isEnabled == false) target += step
-        if (target !in viewControllers.indices) return false
-        val button = tabBar.cyl_tabBarButtonWithTabIndex(target) ?: return false
-        cyl_tabButtonTapped(button)
-        return true
+        if (step == 0) {
+            val button = tabBar.cyl_tabBarButtonWithTabIndex(selectedIndex) ?: return false
+            cyl_tabButtonTapped(button)
+            return true
+        }
+        return when (val target = cyl_swipeTarget(step)) {
+            null -> false
+            CYLSwipeTarget.Plus -> {
+                // [EN] The button's own action, as a tap; a call from code does not close an open card or sheet. [CN] 执行按钮自身的动作（与点击相同）；代码调用不关闭打开的卡片或面板。
+                tabBar.plusButton?.plusChildViewControllerButtonClicked()
+                tabBar.plusButtonActive
+            }
+            is CYLSwipeTarget.Login -> {
+                cyl_interceptLoginIfNeededForViewController(target.page) { loggedIn ->
+                    val at = viewControllers.indexOf(target.page).takeIf { it >= 0 } ?: target.index
+                    if (loggedIn) tabBar.cyl_tabBarButtonWithTabIndex(at)?.let { selectIndexFromTap(at, it, target.page) }
+                }
+                false
+            }
+            is CYLSwipeTarget.Tab -> {
+                val button = tabBar.cyl_tabBarButtonWithTabIndex(target.index) ?: return false
+                selectIndexFromTap(target.index, button, target.page)
+                true
+            }
+        }
     }
 
     // MARK: - CYLTabBarMinimize (#13) 滚动隐藏

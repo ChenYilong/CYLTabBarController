@@ -2011,8 +2011,10 @@
 
 | Android API | 说明 / Note |
 |:---|:---|
-| `CYLTabBarController.cyl_showsAllTabs` | Shows every tab instead of "More" past five view controllers (a symmetric bar still folds an odd number) / 超过五个时显示全部 Tab，不显示「更多」（对称栏的奇数个仍会折叠） |
+| `CYLTabBarController.cyl_showsAllTabs` | Shows every tab instead of "More" past five view controllers (in the fixed mode a symmetric bar still folds an odd number) / 超过五个时显示全部 Tab，不显示「更多」（固定模式下对称栏的奇数个仍会折叠） |
 | `CYLConstants.CYLTabBarControllerShowsAllTabs` | Configuration key of `cyl_showsAllTabs` / `cyl_showsAllTabs` 的配置文件键 |
+| `CYLConstants.CYLTabBarControllerScrollMode` | Configuration key of `cyl_scrollMode` / `cyl_scrollMode` 的配置文件键 |
+| `CYLConstants.CYLTabBarControllerItemSpaceInScrollMode` | Configuration key of `cyl_itemSpaceInScrollMode` / `cyl_itemSpaceInScrollMode` 的配置文件键 |
 | `CYLTabBarController.cyl_isMoreSelected` | Whether the "More" list is shown / 是否正在显示「更多」列表 |
 | `CYLTabBarController.cyl_moreViewController` | The "More" list page (UIKit's `moreNavigationController` on iOS) / 「更多」列表页（iOS 由 UIKit 的 `moreNavigationController` 提供） |
 | `CYLTabBar.cyl_moreButton` | The "More" tab button, or null / 「更多」Tab 按钮，没有时为 null |
@@ -2023,7 +2025,7 @@
 | `CYLTabBarHostView.itemsForLongPressTab` | The host view's rows of a long press card / 宿主视图的长按卡片行 |
 | `CYLTabBarHostView.didSelectLongPressItem` | A chosen row of the host view's card / 宿主视图卡片中选中的行 |
 | `CYLConstants.CYLTabBarItemLongPressItems` | Configuration key of the static card rows / 静态卡片行的配置键 |
-| `CYLTabBar.cyl_scrollMode` | QMUI scrollable mode, shows every tab (a symmetric bar still folds an odd number) / QMUI 可滚动模式，显示全部 Tab（对称栏的奇数个仍会折叠） |
+| `CYLTabBar.cyl_scrollMode` | QMUI scrollable mode, every tab is in the row, nothing folds / QMUI 可滚动模式，所有 Tab 都在整行中，不折叠 |
 | `CYLTabBar.cyl_updateIndicatorPosition` | Indicator for an app's own pager / 供 App 自己的翻页控件使用 |
 | `CYLTabBar.cyl_itemWidthWeights` | Tab widths by weight / 按权重分配宽度 |
 | `CYLTabBarController.cyl_swipesBetweenPages` | Swipe between pages / 滑动翻页 |

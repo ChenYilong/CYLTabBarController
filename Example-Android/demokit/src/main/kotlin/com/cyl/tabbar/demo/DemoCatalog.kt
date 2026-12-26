@@ -95,7 +95,13 @@ object DemoCatalog {
                 }))
                 sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(15, cylBadgeStyleCount())))
             }
-            else -> sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(30, cylBadgeStyleCount())))
+            else -> {
+                // [EN] Not on the first tab; the last tab's turn. [CN] 不放在第一个 Tab；轮到最后一个 Tab。
+                sections += DemoSection("Scrollable tab bar", listOf(DemoRow("cyl_scrollMode", { "Eight tabs that scroll sideways, and swiping onto the PlusButton" }) {
+                    startActivity(android.content.Intent(requireContext(), DemoScrollableActivity::class.java))
+                }))
+                sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(30, cylBadgeStyleCount())))
+            }
         }
         return sections
     }

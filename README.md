@@ -208,6 +208,7 @@ Preview of the latest version on iOS 27+
 | [Tab 的无障碍与 UI 测试](docs/Tab-Accessibility.md) | [Tab Accessibility and UI Tests](docs/Tab-Accessibility.md) |
 | [TabBar 图库](docs/Tab-Bar-Gallery.md) | [Tab Bar Gallery](docs/Tab-Bar-Gallery.md) |
 | [Tab 图标动画共用子库：CYLTabBarItemAnimation（面向协议，可扩展任意动画库）](docs/Tab-Bar-Item-Animation.md) | [The shared tab icon animation subspec: CYLTabBarItemAnimation (protocol-oriented, open to any library)](docs/Tab-Bar-Item-Animation.md) |
+| [Tab bar: tabs that scroll sideways, and swiping to another tab](docs/Tab-Bar-Scroll.md) | [Tab bar: tabs that scroll sideways, and swiping to another tab](docs/Tab-Bar-Scroll.md) |
 | [Tab card: the long-press popup](docs/Tab-Card.md) | [Tab card: the long-press popup](docs/Tab-Card.md) |
 | [自定义 Tab 点击操作](docs/Tab-Custom-Action.md) | [Custom Tab Actions](docs/Tab-Custom-Action.md) |
 | [Tab 动画接入指南：Lottie、PAG、Rive](docs/Tab-Icon-Animation-Quick-Start.md) | [Tab icon animation quick start: Lottie, PAG and Rive](docs/Tab-Icon-Animation-Quick-Start.md) |

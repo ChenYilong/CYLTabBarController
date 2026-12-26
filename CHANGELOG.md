@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Changed: Android, the scrollable mode has no "More" / 变更：Android 滚动模式没有「更多」
+
+- **[EN]** With `cyl_scrollMode = Scrollable` every tab is in the row, with a PlusButton that keeps the bar symmetric too: no "More", and the symmetric layout is not used. **Visible change for apps that use the scrollable mode:** an odd number of tabs no longer folds, and the PlusButton is at its own index (the one the app gave, else the middle) instead of the symmetric place. The fixed mode and `cyl_showsAllTabs` in it do not change. A change of the mode applies at once.
+- **[CN]** `cyl_scrollMode = Scrollable` 时所有 Tab 都在整行中，有保持 TabBar 对称的 PlusButton 时也是如此：没有「更多」，也不使用对称布局。**使用滚动模式的 App 可见的变化：**奇数个 Tab 不再折叠，PlusButton 位于自身下标（App 给出的下标，否则居中）而不是对称位置。固定模式与固定模式下的 `cyl_showsAllTabs` 不变。切换模式立即生效。
+
+### Changed: Android, only a swipe on the pages switches the tab / 变更：Android 只有页面上的滑动切换 Tab
+
+- **[EN]** **A released switch behaves differently.** `cyl_swipeToSwitchTabEnabled` and the key `CYLTabBarControllerSwipeToSwitchTab` now mean a swipe on the pages, as on iOS. A flick on the tab bar no longer switches the tab, in no style; the gesture is still reported (`SwipeLeft`, `SwipeRight`). Dragging the Liquid Glass lens stays. **React Native and Flutter:** their bar has no pages yet, so with the switch on nothing happens there, although the flick used to switch the tab. A swipe (and `cyl_switchToAdjacentTabWithStep`) now passes over a tab that `shouldSelect` refuses, a placeholder and a tab with a custom action, and at a tab that needs a login asks for the login while the page stays. This also holds with `cyl_swipesBetweenPages`, where a refused or login tab used to block the drag. `shouldSelect` is asked once per swipe and tab. `cyl_setupWithViewPager2` turns both switches off. See [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md), part 2.
+- **[CN]** **已发布开关的行为改变。** `cyl_swipeToSwitchTabEnabled` 与配置键 `CYLTabBarControllerSwipeToSwitchTab` 现在表示页面上的滑动，与 iOS 一致。在 TabBar 上快速滑动不再切换 Tab，任何样式都是如此；手势仍会上报（`SwipeLeft`、`SwipeRight`）。拖动液态玻璃透镜保持不变。**React Native 与 Flutter：**其 TabBar 目前没有页面，因此开启该开关后不会发生任何事，而此前快速滑动可以切换 Tab。滑动（以及 `cyl_switchToAdjacentTabWithStep`）现在会越过 `shouldSelect` 拒绝的 Tab、占位页和有自定义动作的 Tab，遇到需要登录的 Tab 时请求登录且页面保持不动。`cyl_swipesBetweenPages` 同样如此（此前被拒绝或需要登录的 Tab 会挡住拖动）。每次滑动对每个 Tab 只询问一次 `shouldSelect`。`cyl_setupWithViewPager2` 关闭两个开关。见 [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md) 第 2 部分。
+
+### Android: the scrollable tab mode, and swiping onto the PlusButton / Android：滚动 Tab 模式与滑动到 PlusButton
+
+- **[EN]** New configuration keys `CYLTabBarControllerScrollMode` and `CYLTabBarControllerItemSpaceInScrollMode`. Fixed: the background scrolled away with the tabs, right to left the row did not start on the right, a badge or theme change scrolled the row, the lens drag kept the row from scrolling, and a PlusButton with a page was passed over by every swipe. **Visible changes for apps that already use the scrollable mode:** slots get wider where an icon, a custom view or insets need more than the title, and one long title is no longer cut when the row fits; the row takes the whole bar, so centred item positioning is not used. Right to left, a swipe on the pages is now mirrored. See [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md).
+- **[CN]** 新增配置键 `CYLTabBarControllerScrollMode` 与 `CYLTabBarControllerItemSpaceInScrollMode`。修复：背景随 Tab 一起滚走；从右到左时整行不从右侧开始；角标或主题变化会滚动整行；透镜拖动使整行无法滚动；所有滑动手势都越过带页面的 PlusButton。**已使用滚动模式的 App 可见的变化：**图标、自定义视图或边距比标题需要更多空间时 slot 变宽；整行放得下时长标题不再被截断；整行占满 TabBar，不使用居中的项布局。从右到左时，页面滑动现已镜像。见 [Tab-Bar-Scroll](docs/Tab-Bar-Scroll.md)。
+
 ### Fixed: Android shows a selected PlusButton's selected image on Liquid Glass too / Android 液态玻璃下选中的 PlusButton 也显示选中图片
 
 - **[EN]** All platforms except iOS Liquid Glass show the selected image of a selected PlusButton. **Visible change on Android, also with `keepsTabBarItemsSymmetric` false:** on Liquid Glass a plus button with a page now changes to its selected image; a selected title without a color of its own takes the selected tab title color or the tint (a configured normal title color no longer stays, except on a background image); an aligned title keeps its own selected color; removing the selected image of a selected button shows the normal one again. No API change.
