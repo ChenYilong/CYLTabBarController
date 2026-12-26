@@ -37,6 +37,8 @@ LINE_LIMIT = 160
 # [CN] 单次工具调用（下载、安装、分析）允许的秒数，超时视为工具错误（退出码 2）；`CYL_LINT_TIMEOUT` 可覆盖。
 TIMEOUT = 900
 TIMEOUTS = {"dart": 1200}
+# [EN] What a linter name looks like; nothing else may become part of a path. [CN] linter 名称的格式；其他内容不得进入路径。
+LINTER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 Finding = collections.namedtuple("Finding", "rule path line message")
 
@@ -326,9 +328,21 @@ def findings_of(linters, name, root):
     return keyed
 
 
-def baseline_path(name):
-    """[EN] The baseline file of a linter (`CYL_LINT_BASELINE_DIR` for tests). [CN] linter 的基线文件。"""
-    return Path(os.environ.get("CYL_LINT_BASELINE_DIR") or LINT / "baseline") / f"{name}.txt"
+def baseline_path(name, folder=None):
+    """[EN] The baseline file of a linter in `folder` (`lint/baseline`; `CYL_LINT_BASELINE_DIR` for tests). A name that is
+    not a linter name, or a file that resolves outside the folder, is a tool error (exit 2).
+    [CN] linter 在 `folder`（`lint/baseline`；测试用 `CYL_LINT_BASELINE_DIR`）中的基线文件。名称不是 linter 名称，或文件解析后位于
+    该目录之外，视为工具错误（退出码 2）。
+    """
+    if not LINTER_NAME.fullmatch(name):
+        raise ToolError(f"not a linter name: {name!r}")
+    # [EN] Both resolved, then compared: no name or link leads out (Sonar pythonsecurity:S8707).
+    # [CN] 两者都解析后再比较：名称与链接都无法指向目录之外。
+    folder = os.path.realpath(folder or os.environ.get("CYL_LINT_BASELINE_DIR") or LINT / "baseline")
+    path = os.path.realpath(os.path.join(folder, f"{name}.txt"))
+    if not path.startswith(folder + os.sep):
+        raise ToolError(f"the baseline of {name} is outside {folder}: {path}")
+    return Path(path)
 
 
 def read_baseline(name):
@@ -476,6 +490,30 @@ def judged(got, problem):
     return f"{got}, {problem}" if problem and got != 2 else got
 
 
+def refuses_baseline(name, folder):
+    """[EN] Whether `baseline_path` refuses this name in this folder. [CN] `baseline_path` 是否拒绝该名称。"""
+    try:
+        baseline_path(name, folder)
+    except ToolError:
+        return True
+    return False
+
+
+def unguarded_baselines():
+    """[EN] What the guard of `baseline_path` gets wrong: it must accept a linter name, and refuse a name that climbs out,
+    an absolute path and a baseline file that links out of its folder.
+    [CN] `baseline_path` 防护的错误之处：应接受 linter 名称，拒绝向上跳出的名称、绝对路径，以及链接到目录之外的基线文件。
+    """
+    with tempfile.TemporaryDirectory(prefix="cyl-lint-test-") as temp:
+        folder = Path(temp) / "baseline"
+        folder.mkdir()
+        (folder / "py.txt").symlink_to(Path(temp) / "outside.txt")
+        wrong = ["refused sh"] if refuses_baseline("sh", folder) else []
+        wrong += [f"accepted {name!r}" for name in ("../../x", str(Path(temp) / "x"), "py")
+                  if not refuses_baseline(name, folder)]
+    return wrong
+
+
 def self_test(linters, names):
     """[EN] For each linter: the clean sample passes, the invented violation fails, the baseline accepts it, and one more
     violation fails again. Runs this script as CI does and checks the exit codes.
@@ -488,6 +526,12 @@ def self_test(linters, names):
         say(f"FAIL exclusions: in lint/exclusions.txt, not in sonar.exclusions of .sonarcloud.properties: {', '.join(drifted)}")
     else:
         print("OK exclusions: every path of lint/exclusions.txt is in sonar.exclusions")
+    unguarded = unguarded_baselines()
+    if unguarded:
+        failed += 1
+        say(f"FAIL baseline paths: {', '.join(unguarded)}")
+    else:
+        print("OK baseline paths: a name or a file that leads outside the baseline folder is refused")
     for name in names:
         linter = linters[name]
         if getattr(linter, "MANUAL", None):
