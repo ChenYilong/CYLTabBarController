@@ -541,25 +541,26 @@ CI: presenting, dismissing and the swipe stay unverified until the device steps.
 
 Device steps on iOS. They ran in the simulator, not on a device: iPhone 16e on iOS 27.2 (24B8117), `liquidGlass`, 8 tabs,
 the throwaway app of [PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)
-with the framework of 27 Dec 2026 (the FlatDesign crash fix included), 05:51 to 05:58, load average 650 to 760. Frames
-were read from the app, gestures sent with `axe`. A physical iPhone or iPad was not used.
+with the framework of 27 Dec 2026 (the FlatDesign crash fix included), 05:51 to 06:50, load average 440 to 890. The M6
+fix is in the framework from 06:27 on; M7 ran before it. Frames were read from the app, gestures sent with `axe`, one
+simulator at a time. A physical iPhone or iPad was not used.
 
 | Step | Check | Simulator |
 |:---|:---|:---|
 | M1 | Tap "More": the sheet, no selection change, both detents | PASS. Half height at y 393.6, height 442.4; a drag of the grabber gave y 47, height 797; `selectedIndex` stayed 0. |
 | M2 | A late-delivered tap (Flutter view): one sheet | NOT RUN: a touch cannot be delayed from outside the app; a unit test covers the late touch. |
-| M3 | The app's own delegate object (E15): tap, long press and lift, rotation: one sheet each time | not run yet |
-| M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row | PASS except scrolling (not run yet). A grip drag of `T1` under the divider saved and reported the new order; a drop on the locked row put the tab right under it; a release above the list left the order. |
+| M3 | The app's own delegate object (E15): tap, long press and lift, rotation: one sheet each time | PASS. A tap on "More" gave one sheet. A long press on it gave the card of folded tabs and no sheet, also when the lift selected "More" from another tab. A rotation to landscape with the sheet open kept one sheet, and "Done" left none. |
+| M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row | PASS. A grip drag of `T1` under the divider saved and reported the new order; a drop on the locked row put the tab right under it; a release above the list left the order. With 14 tabs, `T1` held at the bottom edge scrolled the list to its end and dropped last. |
 | M5 | VoiceOver: the reorder actions | NOT POSSIBLE HERE: the simulator has no VoiceOver. |
-| M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). Visible flash and a badged tab folded: not run yet. |
-| M7 | Reload of the tabs while open | not run yet |
-| M8 | Largest text, right to left, dark mode | not run yet |
+| M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). A badged tab (value "3") folded into "More" gave the dot on "More"; moved back, it showed "3" again and the dot left. Visible flash: NOT MEASURABLE HERE; two screen recordings (`simctl io recordVideo`) both ended with the sheet still at the bottom edge, before the bar was redrawn. |
+| M7 | Reload of the tabs while open | PASS. With a row moved and the sheet open, the app set `viewControllers` again: the sheet closed and the bar showed the saved order, as [the rule](#saving-and-applying) says. A page that had never appeared got `viewWillDisappear` and `viewDidDisappear` during that reload. |
+| M8 | Largest text, right to left, dark mode | PASS. Dark mode, the largest accessibility text size and a forced right-to-left layout together: the sheet mirrored (grips and "Done" on the left), rows grew, and the badge dot showed (screenshot looked at, not committed). |
 | M9 | iPad regular width, split view | not run yet |
-| M10 | Rotation while open | not run yet |
+| M10 | Rotation while open | PASS. 390 by 844 to 844 by 390 with the sheet open: the sheet stayed, filled the screen with the same rows, and "Done" closed it. |
 | M11 | React Native and Flutter hosts | the plain list was run on 26 Dec 2026, see the platform status; reordering is off there |
-| M12 | Relaunch, unknown and new identifiers | PASS for relaunch: a new process showed the saved order `t0,t1,t3,t4,t2,…` (read 5 s after launch; the first frame was not checked). Unknown and new identifiers: not run yet. |
-| M13 | Another controller presented; false or no PlusButton | not run yet |
-| M14 | Background while open | not run yet |
+| M12 | Relaunch, unknown and new identifiers | PASS. A new process showed the saved order `t0,t1,t3,t4,t2,…` (read 5 s after launch; the first frame was not checked). A saved `["t0","zz","t5","t1"]` showed `t0,t5,t1,t2,t3,t4,t6,t7`: the unknown `zz` dropped, the others in app order. |
+| M13 | Another controller presented; false or no PlusButton | No PlusButton, and `plusButtonKeepsItemsSymmetric` false: UIKit's own "More" list and no sheet; in the second case the list also had a "Post" row and the PlusButton's image covered "More" (not compared with `master`). Another controller presented: NOT REACHABLE by touch, the presented controller covers the bar. |
+| M14 | Background while open | PASS. With a row moved, Settings was opened and the app brought back after 20 s: the sheet was still open with the moved row, and the bar kept the old order until it closes. |
 | M15 | A badge on a movable row: the dot and the system grip both show | PASS: the row of `T1` shows the dot and the grip (screenshot looked at, not committed). |
 
 Mini Program device steps. They ran in the simulator, not on a device (WeChat DevTools Stable 2.02.0 (base library 3.18.1, simulated WeChat 8.0.5, simulator iPhone 12/13 Pro, 390 x 844); text size 16 and light unless the step says otherwise). A phone was not used. E19 stays open for a phone.
