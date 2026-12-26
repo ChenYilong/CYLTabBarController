@@ -443,12 +443,15 @@ final class CYLMoreSheetTests: XCTestCase {
         let controller = shownController(tabCount: 8)
         let tabs = controller.cylViewControllersIgnoringPlusButton()
         let page = tabs[6]
+        let first = try XCTUnwrap(tabs[0] as? CountingViewController)
         controller.selectedViewController = page
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        first.events = []
         controller.viewControllers = tabs
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
         XCTAssertTrue(controller.selectedViewController === page)
         XCTAssertTrue(controller.tabBar.selectedItem === controller.tabBar.items?.last)
+        XCTAssertEqual(first.events, [], "the first page is not on screen")
     }
 
     func testSettingTheTabsAgainTellsNoOtherPage() throws {
