@@ -325,14 +325,14 @@ on the state at press time.
 | Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
 | Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` |
 
-Who reads the key: the host views and the wrappers. The native configuration parsers do not use it until a later
-change adds it to their key lists (iOS `CYLTabBarController+CYLConfiguration.swift`, Android, HarmonyOS
-`CYLTabBarConfiguration.ets`; the Mini Program's `cyl_configuration.js` is the only reader there, so the card change
-itself adds the key to it, and it reads it now, with the alias `longPressItems`; the new key wins when both are set).
-Until then iOS keeps the unknown key and logs a warning in DEBUG. A row without an identifier or a title is dropped, an
-unknown `kind` is `normal`, and an image of the wrong type is no image. Built in the Mini Program; Android: built,
-unverified on a device, and `image` of a static row is not read;
-not written elsewhere.
+Who reads the key: the host views and the wrappers. The iOS configuration parser reads it
+(`CYLTabBarController+CYLConfiguration.swift`, `cylTabBarItemLongPressItems`): a tab and the PlusButton keep an array, any
+other value is dropped. The Android and HarmonyOS (`CYLTabBarConfiguration.ets`) parsers do not list it yet; the Mini
+Program's `cyl_configuration.js` is the only reader there, so the card change itself adds the key to it, and it reads it
+now, with the alias `longPressItems`; the new key wins when both are set. A row without an identifier or a title is
+dropped, an unknown `kind` is `normal`, and an image of the wrong type is no image. Built in the Mini Program; Android:
+built, unverified on a device; iOS: read and sent by the host view, unit tests and a compile check only, not run in an app.
+Not written elsewhere.
 
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
 `onTabSelect`; the PlusButton is index -1. The card has no appearance keys.

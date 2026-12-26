@@ -737,6 +737,13 @@ NS_ASSUME_NONNULL_BEGIN
 #define CYLTabBarItemBadgePositionAdjustment @"CYLTabBarItemBadgePositionAdjustment"
 #endif
 /*!
+ * [EN] The static rows of the long press tab card: see the Swift constant `cylTabBarItemLongPressItems`, and docs/Tab-Card.md.
+ * [CN] 长按 Tab 卡片的静态行：见 Swift 常量 `cylTabBarItemLongPressItems` 与 docs/Tab-Card.md。
+ */
+#ifndef __swift__
+#define CYLTabBarItemLongPressItems @"CYLTabBarItemLongPressItems"
+#endif
+/*!
  * [EN] The strings table, without ".strings" (default "Localizable"). [CN] 字符串表名，不含 ".strings"（默认 "Localizable"）。
  */
 #ifndef __swift__

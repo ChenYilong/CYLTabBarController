@@ -556,6 +556,14 @@ enum CYLConfigurationValues {
                 attributes[key] = string
             }
         }
+        // [EN] The long press card's static rows. [CN] 长按卡片的静态行。
+        if let rows = value[cylTabBarItemLongPressItems] {
+            if rows is [Any] {
+                attributes[cylTabBarItemLongPressItems] = rows
+            } else {
+                logInvalid(cylTabBarItemLongPressItems, rows)
+            }
+        }
         // [EN] The plus button's badge, as a tab's (PR #813, step 4). [CN] PlusButton 的角标，与 Tab 相同（PR #813 第 4 步）。
         for key in CYLConfigurationBadges.itemKeys {
             attributes[key] = value[key]
@@ -624,6 +632,8 @@ enum CYLConfigurationValues {
         svgaURL, svgaFilePath, svgaSize, svgaDarkURL, svgaDarkFilePath,
         // [EN] Badges (PR #813, step 4). [CN] 角标（PR #813 第 4 步）。
         cylTabBarItemBadgeValue, cylTabBarItemBadgeAttributes,
+        // [EN] The long press card. [CN] 长按卡片。
+        cylTabBarItemLongPressItems,
     ]
 
     /** [EN] Case-insensitive edit distance (at most 64 characters); DEBUG hints only. [CN] 不区分大小写的编辑距离（最多 64 个字符），仅用于 DEBUG 提示。 */
@@ -953,6 +963,10 @@ enum CYLConfigurationValues {
         }
         if let value = item[cylTabBarItemPlatforms] {
             item[cylTabBarItemPlatforms] = platformsValue(value)
+        }
+        if let value = item[cylTabBarItemLongPressItems], !(value is [Any]) {
+            logInvalid(cylTabBarItemLongPressItems, value)
+            item[cylTabBarItemLongPressItems] = nil
         }
         // [EN] The badge: a value as text, a style as a dictionary (rules 2 and 7). [CN] 角标：值转为文字，样式为字典（规则 2 与 7）。
         CYLConfigurationBadges.normalize(&item)
