@@ -490,7 +490,9 @@ Run records (commit `0c3c47bec`). These are host runs without a screen: they do 
 |:---|:---|:---|:---|:---|
 | HarmonyOS | [EN] host, no emulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `node --test cyltabbar/test/*.test.mjs` (in `CrossPlatform/harmonyos-cyltabbar`) | [EN] 140 tests, 140 passed [CN] 140 项测试，全部通过 |
 | Mini Program | [EN] host, no simulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `node --test "test/*.test.js"` (in `CrossPlatform/wechat-miniprogram-cyltabbar`) | [EN] 1042 tests, 1042 passed [CN] 1042 项测试，全部通过 |
-| React Native on iOS and Android | [EN] host, no emulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `yarn jest` (in `CrossPlatform/react-native-cyltabbar`) | [EN] 46 tests, 46 passed; Flutter: not run [CN] 46 项测试，全部通过；Flutter：未运行 |
+| React Native on iOS and Android | [EN] host, no emulator (Windows 11 Pro 10.0.22631, Node 22.23.5) [CN] 主机，未用模拟器 | 2026-12-26 | `yarn jest` (in `CrossPlatform/react-native-cyltabbar`) | [EN] 46 tests, 46 passed [CN] 46 项测试，全部通过 |
+| Flutter on iOS and Android | [EN] host, no emulator (Windows 11 Pro 10.0.22631, Flutter 3.50.0, Dart 3.14.0) [CN] 主机，未用模拟器 | 2026-12-26 | `flutter test` (in `CrossPlatform/flutter_cyltabbar` and in its `example`) | [EN] 26 and 21 tests, all passed [CN] 26 项与 21 项测试，全部通过 |
+| Android | [EN] host, Robolectric, no emulator (Windows 11 Pro 10.0.22631, JDK 17, Gradle 8.14.3) [CN] 主机 Robolectric，未用模拟器 | 2026-12-26 | `gradle testDebugUnitTest :tabpages:test :app:assembleDebug --continue` (in `Example-Android`) | [EN] 1217 tests, 2 skipped, 0 failed; of them `CYLMoreSheetTest` 18, `CYLMoreSheetOrderTest` 4, `CYLSheetAndCardViewTest` 25 [CN] 1217 项测试，跳过 2 项，无失败 |
 
 ## Scoring rubric
 
