@@ -445,7 +445,10 @@ def self_test(linters, names):
                     for path, content in linter.MORE.items():
                         (root / path).write_text(content, encoding="utf-8")
                 steps.append(root)
-            env = dict(os.environ, CYL_LINT_BASELINE_DIR=str(temp / "baseline"))
+            # [EN] The samples are not CI's findings: no annotations, and updating the sample baseline is allowed.
+            # [CN] 样例不是 CI 的结果：不发标注，且允许更新样例基线。
+            env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
+            env["CYL_LINT_BASELINE_DIR"] = str(temp / "baseline")
 
             def code(*arguments, env=env, **extra):
                 env = dict(env, **extra)
@@ -477,6 +480,8 @@ def self_test(linters, names):
                 checks.append(("an update removes the unused rows", 0,
                                code("--update-baseline", name, "--root", str(steps[1]))))
                 checks.append(("the shrunk baseline passes", 0, code("--only", name, "--root", str(steps[1]))))
+            checks.append(("an update under GitHub Actions is refused", 2,
+                           code("--update-baseline", name, "--root", str(steps[1]), GITHUB_ACTIONS="true")))
             no_rows = str(temp / "no-baseline")
             dash = getattr(linter, "DASH", None)
             if dash:
@@ -538,6 +543,10 @@ def main():
     if args.self_test:
         return self_test(linters, args.only or list(linters))
 
+    if args.update_baseline and os.environ.get("GITHUB_ACTIONS"):
+        # [EN] CI only checks a baseline; it is changed by a commit someone made. [CN] CI 只检查基线；基线只能由人提交修改。
+        say("ERROR --update-baseline is refused under GitHub Actions: change the baseline on your machine and commit it")
+        return 2
     names = [args.update_baseline] if args.update_baseline else (args.only or list(linters))
     new = broken = ran = 0
     skipped = []
