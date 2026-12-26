@@ -25,7 +25,7 @@ def run(ctx):
     folder = ctx.fetch("ruff", VERSION, PINS)
     binary = ctx.binary(folder / TRIPLES[ctx.platform()] / "ruff")
     done = ctx.run([binary, "check", "--no-cache", "--config", str(ctx.lint / "ruff.toml"), "--output-format", "json",
-                    *ctx.files])
+                    "--", *ctx.files])
     return [Finding(item["code"] or "syntax", ctx.relative(item["filename"]), item["location"]["row"], item["message"])
             for item in ctx.json(done.stdout)]
 
@@ -33,3 +33,5 @@ def run(ctx):
 GOOD = {"tool.py": "def total(values):\n    return sum(values)\n"}
 BAD = {"tool.py": "def add(value, into=[]):\n    into.append(value)\n    return into\n"}
 MORE = {"tool.py": "def add(value, into=[]):\n    into.append(value)\n    return into\n\n\ndef put(value, into={}):\n    into[value] = 1\n    return into\n"}
+# [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
+DASH = {"--config=x.py": BAD["tool.py"], "-x.py": BAD["tool.py"]}

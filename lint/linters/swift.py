@@ -25,7 +25,7 @@ def run(ctx):
     folder = ctx.fetch("swiftlint", VERSION, PINS)
     binary = ctx.binary(folder / BINARIES[ctx.platform()])
     done = ctx.run([binary, "lint", "--no-cache", "--quiet", "--config", str(ctx.lint / "swiftlint.yml"),
-                    "--reporter", "json", *ctx.files], ok=(0, 2), env={"SWIFTLINT_DISABLE_SOURCEKIT": "1"})
+                    "--reporter", "json", "--", *ctx.files], ok=(0, 2), env={"SWIFTLINT_DISABLE_SOURCEKIT": "1"})
     return [Finding(item["rule_id"], ctx.relative(item["file"]), item.get("line") or 0, item["reason"])
             for item in ctx.json(done.stdout)]
 
@@ -33,3 +33,5 @@ def run(ctx):
 GOOD = {"Sources/Sample.swift": "func first(_ items: [Int]) -> Int {\n    items.first ?? 0\n}\n"}
 BAD = {"Sources/Sample.swift": "func first(_ items: [Int]) -> Int {\n    items.first!\n}\n"}
 MORE = {"Sources/Sample.swift": "func first(_ items: [Int]) -> Int {\n    items.first!\n}\nfunc last(_ items: [Int]) -> Int {\n    items.last!\n}\n"}
+# [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
+DASH = {"--config=x.swift": BAD["Sources/Sample.swift"], "-x.swift": BAD["Sources/Sample.swift"]}

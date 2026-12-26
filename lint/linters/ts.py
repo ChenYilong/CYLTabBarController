@@ -40,7 +40,7 @@ def run(ctx):
     folder = install(ctx)
     report = ctx.temp / "eslint.json"
     ctx.run([str(folder / "node_modules" / ".bin" / "eslint"), "-c", str(folder / "eslint.config.mjs"), "-f", "json",
-             "-o", str(report), "--no-warn-ignored", *ctx.files])
+             "-o", str(report), "--no-warn-ignored", "--", *ctx.files])
     return [Finding(message["ruleId"] or "parse-error", ctx.relative(result["filePath"]), message.get("line", 0),
                     message["message"])
             for result in ctx.json(ctx.report(report)) for message in result["messages"]]
@@ -51,3 +51,5 @@ GOOD = {"src/sample.ts": "export function first(items: string[]): string {\n  re
 BAD = {"src/sample.ts": "export function first(items: string[]): string {\n  return items[0]!;\n}\n",
        "src/sample.js": "export function same(a, b) {\n  return a == b;\n}\n"}
 MORE = {"src/sample.js": "export function same(a, b) {\n  return a == b;\n}\nexport const other = { key: 1, key: 2 };\n"}
+# [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
+DASH = {"--ignore-pattern=x.js": BAD["src/sample.js"], "-x.js": BAD["src/sample.js"]}

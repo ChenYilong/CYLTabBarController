@@ -23,7 +23,7 @@ def run(ctx):
     """[EN] One actionlint run over every workflow. [CN] 对全部工作流运行一次。"""
     binary = ctx.binary(ctx.fetch("actionlint", VERSION, PINS) / "actionlint")
     done = ctx.run([binary, f"-shellcheck={ctx.linter('sh').binary(ctx)}", "-pyflakes=", "-config-file",
-                    str(ctx.lint / "actionlint.yaml"), "-format", "{{json .}}", *ctx.files])
+                    str(ctx.lint / "actionlint.yaml"), "-format", "{{json .}}", "--", *ctx.files])
     return [Finding(item["kind"], ctx.relative(item["filepath"]), item["line"], item["message"])
             for item in ctx.json(done.stdout)]
 

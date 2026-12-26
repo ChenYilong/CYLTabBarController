@@ -377,11 +377,24 @@ def self_test(linters, names):
                                       capture_output=True, text=True, check=False)
                 return done.returncode, done.stdout + done.stderr
 
+            def sample(label, files, temp=temp):
+                root = temp / label
+                for path, content in files.items():
+                    (root / path).parent.mkdir(parents=True, exist_ok=True)
+                    (root / path).write_text(content, encoding="utf-8")
+                return str(root)
+
             checks = [("clean sample passes", 0, code("--only", name, "--root", str(steps[0]))),
                       ("invented violation fails", 1, code("--only", name, "--root", str(steps[1]))),
                       ("baseline is written", 0, code("--update-baseline", name, "--root", str(steps[1]))),
                       ("baseline finding passes", 0, code("--only", name, "--root", str(steps[1]))),
                       ("one more violation fails", 1, code("--only", name, "--root", str(steps[2])))]
+            dash = getattr(linter, "DASH", None)
+            if dash:
+                got, output = code("--only", name, "--root", sample("dash", dash))
+                missed = [p for p in dash if p.startswith("-")
+                          and not any(line.startswith(f"{p}:") for line in output.splitlines())]
+                checks.append(("names like options are linted", 1, (got if not missed else f"{got}, not {missed}", output)))
             for what, expected, (got, output) in checks:
                 if got != expected:
                     failed += 1

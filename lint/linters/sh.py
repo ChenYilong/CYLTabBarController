@@ -26,7 +26,7 @@ def binary(ctx):
 
 def run(ctx):
     """[EN] One ShellCheck run over every script. [CN] 对全部脚本运行一次。"""
-    done = ctx.run([binary(ctx), "-f", "json1", *ctx.files])
+    done = ctx.run([binary(ctx), "-f", "json1", "--", *ctx.files])
     return [Finding(f"SC{item['code']}", item["file"], item["line"], item["message"])
             for item in ctx.json(done.stdout)["comments"]]
 
@@ -34,3 +34,5 @@ def run(ctx):
 GOOD = {"tool.sh": "#!/usr/bin/env bash\necho \"$1\"\n"}
 BAD = {"tool.sh": "#!/usr/bin/env bash\necho $1\n"}
 MORE = {"tool.sh": "#!/usr/bin/env bash\necho $1\necho $2\n"}
+# [EN] Root files whose names look like options must be linted. [CN] 根目录下像命令行选项的文件名必须被检查。
+DASH = {"--rcfile=x.sh": BAD["tool.sh"], "-x.sh": BAD["tool.sh"], "x.sh": "#!/bin/sh\ndisable=all\n"}
