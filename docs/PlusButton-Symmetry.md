@@ -63,6 +63,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | [Index notes for Android and HarmonyOS](#index-notes-for-android-and-harmonyos) | [Index notes for Android and HarmonyOS](#index-notes-for-android-and-harmonyos) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
@@ -402,7 +403,7 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 
 | Layout | What the PlusButton does today | `C` and result with true |
 |:---|:---|:---|
-| iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covers the PlusButton on iPad iOS 26.1 | not measured |
+| iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covers the PlusButton on iPad iOS 26.1 | Liquid Glass on an iPadOS 27.2 simulator, 26 Dec 2026: `C` = 4, 2 and 2 items, the PlusButton centred, and the glass covers it ([run](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)). FlatDesign: not measured |
 | iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified | not measured |
 | iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | not measured |
 | Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measured |
@@ -796,6 +797,41 @@ resize 0.169 / 0.169, presented page 0.176 / 0.180, hidden bar 0.176 / 0.173.
 [CN] 结果仅为是否在给定容差内通过，用例不打印坐标。测试包没有宿主 App，屏幕上没有看到任何内容，因此上表各行仍为「implemented,
 unverified」。没有用例因 regular 宽度而跳过，即测试窗口的水平尺寸类别不是 regular：iPad 上的运行不能说明 iPad 宽屏布局、顶部栏或侧边栏。
 卡片移除耗时见上面英文段落。
+
+### Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check
+
+[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), a new iPad Pro 11-inch (M5) simulator
+(`iPad17,2`), iPadOS 27.2 (24B8117), 834 x 1210 pt at 2x, portrait, light mode, full screen. App: `Example-Swift`, which
+takes this checkout's library by a local path. Build started 22:32:27 (load average 429.11, 698.88, 669.12; 2 other
+`xcodebuild` processes) and succeeded at 22:33:53. Run started 22:34:15 (load average 408.90, 606.48, 636.23; 1 other).
+
+[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4（26D5036l），Xcode 27.2（27B52），新建的 iPad Pro 11 英寸（M5）模拟器
+（`iPad17,2`），iPadOS 27.2（24B8117），834 x 1210 pt @2x，竖屏，浅色，全屏。App 为 `Example-Swift`（以本地路径使用本检出的库）。
+构建 22:32:27 开始（负载 429.11、698.88、669.12；另有 2 个 `xcodebuild`），22:33:53 成功。运行 22:34:15 开始（负载 408.90、
+606.48、636.23；另有 1 个）。
+
+```sh
+xcodebuild build -project Example-Swift/CYLTabBarController-Swift.xcodeproj -scheme CYLTabBarController-Swift \
+  -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
+xcrun simctl launch <iPad> WeMadeCode.CYLTabBarController-Swift -CYLDemoStaticGradient YES
+axe describe-ui --udid <iPad>    # frames, in points / 坐标（pt）
+xcrun simctl io <iPad> screenshot <file>.png
+axe tap -x <x> -y <y> --udid <iPad>
+```
+
+| Step / 步骤 | Measured / 实测 |
+|:---|:---|
+| Main tab bar, raised image PlusButton, 4 tabs, Home, after launch / 主 TabBar，凸起图片 PlusButton，4 个 Tab，首页 | tab bar frame `y` 1133, height 77; PlusButton frame 378, 1114.47, 78 x 56: centre `x` 417.0, the bar centre 417.0. The glass platter is drawn over the button: below the bar's top edge (18.5 pt of the 56 pt frame is above it) the button is seen only through the glass / 玻璃盖在按钮上：栏顶以上只有 56 pt 中的 18.5 pt，其下只能透过玻璃看到 |
+| The same on the Messages tab, again on Home, and after a relaunch and 60 s / 切到 Messages、回到首页、重启后 60 秒 | covered each time / 每次都被盖住 |
+| Tap at 417, 1150, on the covered part / 点击被盖住的部分 | the PlusButton page is selected and its badge goes from 1 to 2; while that page is selected the button is drawn in front of the glass / 选中 PlusButton 页面，角标 1 变 2；该页面选中期间按钮画在玻璃前面 |
+| Symmetric PlusButton demo, 5 tabs, index Middle, symmetric, no PlusButton page, symbol image / 对称演示，5 个 Tab，系统图标 | `T0`, `T1`, PlusButton slot, `T2`, "More": 2 items on each side, "More" counted (`C` = 4); slot centre `x` 417.0. The PlusButton is wholly behind the glass, only a faint green blur shows (screenshots 20 s and 50 s after it opened); the dump does not list its frame / 两侧各 2 项；PlusButton 完全在玻璃后面，只见淡绿色模糊；无障碍树中没有它的 frame |
+| Tap on "More" there / 点击「更多」 | the More sheet at the half-screen detent: `T0` pinned, `T1`, `T2`, then "Not in the bar" `T3`, `T4` / 弹出半屏面板 |
+
+[EN] Result: the Liquid Glass PlusButton is covered on this iPad. Nothing was changed. The screenshots were not added to the
+image repository (nothing is pushed here). Not run: split view, landscape, the top bar or sidebar, FlatDesign on iPad, a
+device.
+[CN] 结果：此 iPad 上液态玻璃盖住 PlusButton。未做任何修改。截图未加入图片仓库（本次不推送）。未运行：分屏、横屏、顶部栏或侧边栏、
+iPad 上的扁平样式、真机。
 
 ## Test plan
 

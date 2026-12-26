@@ -465,6 +465,15 @@ was run by this; M9 (iPad regular width, split view) stays open.
 [CN] 两台设备上跳过的都是真实弹出的用例（`testARealPresentationFinishesOnce`），因此弹出、关闭与下滑手势没有得到验证。本次没有执行任何
 设备步骤（M1 至 M15）；M9（iPad 宽屏、分屏）仍未完成。
 
+[EN] The same day, in the app on the iPad simulator (build, load and command in
+[PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)): a tap on "More"
+presented the sheet at the half-screen detent with a grabber and a done button, `T0` locked, `T1` and `T2` above "Not in the
+bar", `T3` and `T4` below. This covers part of M1 and M9 only: the large detent, the selection after closing, a regular
+width and split view were not checked.
+
+[CN] 同日在 iPad 模拟器的 App 中（构建、负载与命令见上述链接）：点击「更多」以半屏高度弹出面板，带抓手与完成按钮，`T0` 锁定。这只
+覆盖 M1 与 M9 的一部分：未检查全屏高度、关闭后的选中状态、regular 宽度与分屏。
+
 ## Scoring rubric
 
 100 points. 60 passes. Ready and merge at an independent score of 90 (a session that wrote none of the code), with no
