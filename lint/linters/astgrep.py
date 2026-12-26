@@ -35,7 +35,8 @@ def run(ctx):
     test = ctx.run([binary, "test", "-c", ".cyl-lint/sgconfig.yml", "--skip-snapshot-tests"], ok=(0, 1, 4))
     if test.returncode:
         raise SampleError(f"a rule sample failed:\n{test.stdout.strip()[-1500:]}")
-    done = ctx.run([binary, "scan", "-c", ".cyl-lint/sgconfig.yml", "--json=compact", "."])
+    # [EN] ast-grep skips hidden folders unless told not to. [CN] ast-grep 默认跳过隐藏目录。
+    done = ctx.run([binary, "scan", "-c", ".cyl-lint/sgconfig.yml", "--json=compact", "--no-ignore", "hidden", "."])
     return [Finding(item["ruleId"], ctx.relative(item["file"]), item["range"]["start"]["line"] + 1, item["message"])
             for item in ctx.json(done.stdout)]
 
@@ -44,3 +45,6 @@ GOOD = {"CYLTabBarController/Sample.swift": "var bar: Bar { unsafeBitCast(source
 BAD = {"CYLTabBarController/Sample.swift": "var bar: Bar { unsafeDowncast(source, to: Bar.self) }\n"}
 MORE = {"CYLTabBarController/Sample.swift": "var bar: Bar { unsafeDowncast(source, to: Bar.self) }\n"
                                             "var tab: Tab { unsafeDowncast(source, to: Tab.self) }\n"}
+# [EN] A source in a folder whose name starts with a dot is scanned too. [CN] 名称以点开头的目录中的源码同样扫描。
+ODD = ({"CYLTabBarController/.hidden/Sample.swift": BAD["CYLTabBarController/Sample.swift"]},
+       ("CYLTabBarController/.hidden/Sample.swift",))
