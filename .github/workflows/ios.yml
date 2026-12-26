@@ -73,6 +73,50 @@ jobs:
       - name: "HarmonyOS release rewrites file: dependencies in HAR copies (offline)"
         run: sh scripts/test-harmonyos-release-hars.sh
 
+  # [EN] TEMPORARY probe (not for merge): old-Xcode build of the library.
+  # [CN] 临时探测（不合并）：用旧版 Xcode 构建本库。
+  oldxcode:
+    name: oldxcode ${{ matrix.xcode }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode: ['26.2', '26.3', '26.6']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          ls -d /Applications/Xcode_26*
+          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+          xcodebuild -version
+      - name: Framework build-for-testing
+        run: |
+          mkdir -p build
+          xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework -destination 'generic/platform=iOS Simulator' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO > build/build.log 2>&1
+          status=$?
+          grep -n -B8 -A60 -E 'Stack dump|DESERIALIZATION|Cross-reference' build/build.log | head -250 || true
+          grep -E ': error:|BUILD (SUCCEEDED|FAILED)' build/build.log | head -40 || true
+          exit $status
+        shell: bash {0}
+      - name: SwiftPM product build
+        if: always()
+        run: |
+          mkdir -p build
+          CYL_CHECK_DIR="$PWD/build/spm" scripts/spm-explicit-modules-check.sh CYLTabBarController 1
+          status=$?
+          cp build/spm/*/build.log build/spm.log
+          grep -n -B8 -A60 -E 'Stack dump|DESERIALIZATION|Cross-reference' build/spm.log | head -250 || true
+          grep -E ': error:' build/spm.log | head -40 || true
+          exit $status
+        shell: bash {0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: oldxcode-${{ matrix.xcode }}
+          path: build/*.log
+
   # [EN] Swift Package Manager lint (owner 2026-12-04): undeclared imports, then an explicit-module build.
   # [CN] Swift Package Manager 检查（owner 2026-12-04）：未声明的 import，以及显式模块构建。
   lint:
