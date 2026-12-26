@@ -489,6 +489,10 @@ def self_test(linters, names):
                 missed = [p for p in dash if p.startswith("-")
                           and not any(line.startswith(f"{p}:") for line in output.splitlines())]
                 checks.append(("names like options are linted", 1, (got if not missed else f"{got}, not {missed}", output)))
+            broken_sample = getattr(linter, "BROKEN", None)
+            if broken_sample:
+                checks.append(("a file that does not parse fails", 1,
+                               code("--only", name, "--root", sample("broken", broken_sample), CYL_LINT_BASELINE_DIR=no_rows)))
             inject = getattr(linter, "INJECT", None)
             if inject:
                 got, output = code("--only", name, "--root", sample("inject", inject), GITHUB_ACTIONS="true",

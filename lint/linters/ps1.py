@@ -55,3 +55,5 @@ def run(ctx):
 GOOD = {"tool.ps1": "function Get-CylName {\n    return 'cyl'\n}\nGet-CylName\n"}
 BAD = {"tool.ps1": "try {\n    Get-Item -Path 'x'\n} catch { }\n"}
 MORE = {"tool.ps1": "try {\n    Get-Item -Path 'x'\n} catch { }\ntry {\n    Get-Item -Path 'y'\n} catch { }\n"}
+# [EN] A script that does not parse (unclosed parenthesis) must be a finding. [CN] 无法解析的脚本（括号未闭合）必须报告。
+BROKEN = {"broken.ps1": "function Get-CylName {\n    param([string]$Name\n    Write-Output $Name\n"}
