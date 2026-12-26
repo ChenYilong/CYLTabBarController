@@ -1201,4 +1201,150 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertFalse([reported containsObject:@0], @"never the tab selected before: %@", reported);
 }
 
+/// [EN] The same tap after a host with a plus button was freed: the plus button stayed registered under that host's context, so a host
+///      that takes the context (as a reused address did) gets an extra placeholder tab and the tap on tab 1 is refused.
+/// [CN] 宿主带 PlusButton 被释放之后的同一次点击：该宿主的 context 下仍登记着 PlusButton，因此取得该 context 的宿主（如同被复用的地址）
+///      会多出一个占位 Tab，于是对 Tab 1 的点击被拒绝。
+- (void)testATapAsUIKitReportsTheTappedTabAfterAFreedHostLeftAPlusButton {
+    NSString *freedContext = nil;
+    __weak CYLTabBarHostView *weakFreed = nil;
+    @autoreleasepool {
+        CYLTabBarHostView *freed = [self hostViewInWindow];
+        freed.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+                                 CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() } };
+        [self waitForTabBarControllerOf:freed];
+        freedContext = freed.tabBarController.context;
+        weakFreed = freed;
+        [freed removeFromSuperview];
+        self.window.hidden = YES;
+        self.window = nil;
+    }
+    XCTAssertNil(weakFreed, @"the first host is freed");
+
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    NSMutableArray<NSNumber *> *reported = [NSMutableArray array];
+    hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
+        [reported addObject:@(index)];
+    };
+    hostView.configuration = @{ CYLTabBarControllerContext : freedContext,
+                                CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a" },
+                                                                              @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b" } ] };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertEqual(tabBarController.selectedIndex, 0u);
+    [tabBarController.tabBar layoutIfNeeded];
+    UIViewController *second = tabBarController.viewControllers[1];
+    id<UITabBarControllerDelegate> delegate = tabBarController.delegate;
+    XCTAssertNotNil(delegate);
+    [reported removeAllObjects];
+    if ([delegate tabBarController:tabBarController shouldSelectViewController:second]) {
+        tabBarController.selectedViewController = second;
+        if ([delegate respondsToSelector:@selector(tabBarController:didSelectViewController:)]) {
+            [delegate tabBarController:tabBarController didSelectViewController:second];
+        }
+    }
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    XCTAssertEqual(tabBarController.selectedIndex, 1u, @"view controllers: %@", tabBarController.viewControllers);
+    XCTAssertTrue(reported.count > 0, @"the tap is reported");
+    XCTAssertEqualObjects(reported.lastObject, @1, @"reported %@: the tapped tab, not the old one", reported);
+    XCTAssertFalse([reported containsObject:@0], @"never the tab selected before: %@", reported);
+    // [EN] The second host was given the freed host's context, which is not its own, so its deinit does not remove the plus button:
+    //      remove it here, or the tests that follow see a plus button of a host that no longer exists.
+    // [CN] 第二个宿主被赋予了已释放宿主的 context（该 context 并非它自己的），因此它的 deinit 不会移除 PlusButton：在此移除，否则之后的测试会看到
+    //      一个已不存在的宿主的 PlusButton。
+    [hostView removeFromSuperview];
+    [CYLPlusButton removePlusButtonForTabBarContext:freedContext];
+    self.window.hidden = YES;
+    self.window = nil;
+}
+
+/// [EN] Freeing a host created later leaves a host that is still alive with its plus button and its tabs working.
+/// [CN] 释放较晚创建的宿主后，仍然存活的宿主保留其 PlusButton，且其 Tab 照常工作。
+- (void)testAFreedHostLeavesALiveHostWorking {
+    UIWindow *liveWindow = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+    UIViewController *liveRoot = [[UIViewController alloc] init];
+    liveWindow.rootViewController = liveRoot;
+    [liveWindow makeKeyAndVisible];
+    CYLTabBarHostView *liveHost = [[CYLTabBarHostView alloc] initWithFrame:CGRectMake(0, 744, 390, 100)];
+    [liveRoot.view addSubview:liveHost];
+    liveHost.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+                                CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() } };
+    [self waitForTabBarControllerOf:liveHost];
+    NSString *liveContext = liveHost.tabBarController.context;
+    CYLTabBarController *tabBarController = liveHost.tabBarController;
+    NSUInteger tabCount = tabBarController.viewControllers.count;
+
+    @autoreleasepool {
+        CYLTabBarHostView *laterHost = [self hostViewInWindow];
+        laterHost.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+                                     CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() } };
+        [self waitForTabBarControllerOf:laterHost];
+        XCTAssertNotEqualObjects(laterHost.tabBarController.context, liveContext, @"each host has its own context");
+        [laterHost removeFromSuperview];
+        self.window.hidden = YES;
+        self.window = nil;
+    }
+
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:liveContext], @"the live host keeps its plus button");
+    XCTAssertEqual(tabBarController.viewControllers.count, tabCount, @"the live host keeps its tabs");
+    NSUInteger last = tabCount - 1;
+    UIViewController *lastTab = tabBarController.viewControllers[last];
+    id<UITabBarControllerDelegate> delegate = tabBarController.delegate;
+    XCTAssertNotNil(delegate);
+    if ([delegate tabBarController:tabBarController shouldSelectViewController:lastTab]) {
+        tabBarController.selectedViewController = lastTab;
+        if ([delegate respondsToSelector:@selector(tabBarController:didSelectViewController:)]) {
+            [delegate tabBarController:tabBarController didSelectViewController:lastTab];
+        }
+    }
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    XCTAssertEqual(tabBarController.selectedIndex, last, @"the live host takes its last tab: %@", tabBarController.viewControllers);
+    [liveHost removeFromSuperview];
+    liveWindow.hidden = YES;
+}
+
+/// [EN] A freed host leaves no plus button registered under its context.
+/// [CN] 宿主释放后，其 context 下不再留有 PlusButton 登记。
+- (void)testAFreedHostLeavesNoPlusButtonBehind {
+    NSString *context = nil;
+    __weak CYLTabBarHostView *weakHost = nil;
+    @autoreleasepool {
+        CYLTabBarHostView *hostView = [self hostViewInWindow];
+        hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+                                    CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() } };
+        [self waitForTabBarControllerOf:hostView];
+        context = hostView.tabBarController.context;
+        weakHost = hostView;
+        XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:context], @"the plus button is registered while the host lives");
+        [hostView removeFromSuperview];
+        self.window.hidden = YES;
+        self.window = nil;
+    }
+    XCTAssertNil(weakHost, @"the host is freed");
+    XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context], @"its plus button is not left registered");
+}
+
+/// [EN] Hosts that are created and freed one after another each get a context of their own.
+/// [CN] 逐个创建并释放的宿主，每个都得到自己的 context。
+- (void)testEveryHostGetsItsOwnTabBarContext {
+    NSMutableSet<NSString *> *contexts = [NSMutableSet set];
+    for (NSInteger i = 0; i < 10; i++) {
+        @autoreleasepool {
+            CYLTabBarHostView *hostView = [self hostViewInWindow];
+            hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ] };
+            [self waitForTabBarControllerOf:hostView];
+            NSString *context = hostView.tabBarController.context;
+            // [EN] Not the host's address, whether or not the allocator reuses it.
+            // [CN] 不是宿主的地址，与内存是否被复用无关。
+            NSString *address = [NSString stringWithFormat:@"%lx", (unsigned long)(uintptr_t)hostView];
+            XCTAssertFalse([context containsString:address], @"the context is not the address %@: %@", address, context);
+            [contexts addObject:context];
+            [hostView removeFromSuperview];
+            self.window.hidden = YES;
+            self.window = nil;
+        }
+    }
+    XCTAssertEqual(contexts.count, 10u, @"ten hosts, ten contexts: %@", contexts);
+}
+
 @end
