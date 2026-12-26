@@ -352,6 +352,7 @@ object DemoTabs {
     private val objcImages = listOf("home", "message", "fishpond", "account")
 
     fun attributes(context: Context, count: Int = 4): List<Map<String, Any?>> = (0 until count).map { index ->
+        DemoAssets.install()
         val name = objcImages[index % 4]
         // [EN] Names, as the iOS example passes them: the "automatic" mode keeps a named image original. [CN] 与 iOS 示例一样传名称："automatic" 下按名称给出的图片保持原图。
         val normal = "${name}_normal".takeIf { DemoAssets.drawable(context, it) != null } ?: context.resources.getResourceName(icons[index % 4])
