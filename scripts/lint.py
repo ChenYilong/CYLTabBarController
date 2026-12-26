@@ -445,7 +445,7 @@ def self_test(linters, names):
     violation fails again. Runs this script as CI does and checks the exit codes.
     [CN] 每个 linter：干净样例通过、虚构违规失败、写入基线后通过、再多一条违规重新失败；按 CI 的方式运行并检查退出码。
     """
-    failed = tested = 0
+    failed = tested = unrunnable = 0
     for name in names:
         linter = linters[name]
         if getattr(linter, "MANUAL", None):
@@ -542,7 +542,12 @@ def self_test(linters, names):
                                (got if f'"{name}"' in output else f"{got} without {name}", output)))
             for what, expected, (got, output) in checks:
                 if got != expected:
-                    failed += 1
+                    # [EN] 2 where another code was expected: the tool did not run, so nothing was proven about a sample.
+                    # [CN] 期望其他退出码却得到 2：工具没有运行，样例什么都没有证明。
+                    if got == 2:
+                        unrunnable += 1
+                    else:
+                        failed += 1
                     say(f"FAIL {name}: {what}: exit {got}, expected {expected}\n{output}")
                     break
             else:
@@ -550,7 +555,7 @@ def self_test(linters, names):
     if not tested:
         print("ERROR nothing was tested: every selected linter was skipped", file=sys.stderr)
         return 2
-    return 1 if failed else 0
+    return 2 if unrunnable else (1 if failed else 0)
 
 
 def main():
