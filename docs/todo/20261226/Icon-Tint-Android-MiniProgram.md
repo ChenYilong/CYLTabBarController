@@ -184,7 +184,8 @@ are original; no normalisation by the asset's maximum alpha. Test: `CYLTabIconTi
 | F1, F2, F3, F4, F6 | [EN] pass [CN] 通过 | [EN] pass [CN] 通过 | [EN] pass [CN] 通过 |
 | F5 | [EN] fail: alpha 255, expected 128 [CN] 失败：alpha 255，应为 128 | [EN] pass [CN] 通过 | [EN] pass [CN] 通过 |
 
-[EN] No fixture becomes a square on Android: the filter was already `SRC_IN`, which keeps the alpha. The filled icons
+[EN] Read from code, not measured: F4 (an opaque white canvas) becomes a solid square whenever it is
+tinted, as an iOS template does; F1, F2, F3, F5 and F6 keep their outline. The compositing was not the cause: the filter was already `SRC_IN`, which keeps the alpha. The filled icons
 come from **which** images are tinted, not from how. Still different from iOS, left unchanged because each changes a
 default or an owner decision:
 
@@ -195,7 +196,7 @@ default or an owner decision:
 3. `CYLAnimatedItemView`: an explicit `iconColor` tints the static image even with `alwaysOriginal`
    (`CYLAnimatedItemView.kt:1213-1218`).
 
-[CN] Android 上没有任何测试图变成方块：滤镜本来就是 `SRC_IN`，保留 alpha。实心图标问题出在**给哪些**图片着色，而不是着色
+[CN] 按代码读出、未实测：F4（不透明白底）只要被着色就是实心方块，与 iOS 模板图片相同；F1、F2、F3、F5、F6 保持轮廓。原因不在合成方式：滤镜本来就是 `SRC_IN`，保留 alpha。实心图标问题出在**给哪些**图片着色，而不是着色
 方式。以下仍与 iOS 不同，因为都会改变默认行为或负责人决定，暂未修改：
 
 1. "automatic" 模式只要有图标颜色就给任何图片着色（`CYLTabBar.kt` 的 `iconColor`），包括按名称、文件路径或 URL 给出的图片，
@@ -256,13 +257,13 @@ fails (fixed by `151e87663`); at `71f518f86`, `anIconSetInPlaceStaysOriginalUnde
 [EN] Static only; no code changed. Compositing already matches iOS: the still image uses
 `drop-shadow(<tint> 200px 0)` (`cyl-animated-item/index.wxml:26, 30, 36, 42`) and the resting GIF uses `source-in`
 (`cyl-animated-item/index.js:800-806`). Both keep the source alpha and nothing divides by the asset's maximum alpha, so
-F1 to F6 as templates have no square and F5 stays at 50 %. This is read from the CSS and canvas rules: nothing was
+F1, F2, F3, F5 and F6 as templates have no square (F4, an opaque canvas, is a solid square, as on iOS) and F5 stays at 50 %. This is read from the CSS and canvas rules: nothing was
 rendered, and node has no renderer, so there is no pixel test. An icon box wider than 200 px would show the offset
 original (edge case). Tint choice, run against `cylReadConfiguration` (the 383 existing node tests pass):
 
 [CN] 仅静态分析，未改代码。合成方式已与 iOS 一致：静态图片用 `drop-shadow(<着色> 200px 0)`
 （`cyl-animated-item/index.wxml:26, 30, 36, 42`），静止 GIF 用 `source-in`（`cyl-animated-item/index.js:800-806`）。两者都
-保留源图 alpha，也不按最大 alpha 归一，所以 F1 到 F6 作为模板不会变方块，F5 保持 50%。这是按 CSS 与 canvas 规则推断的：
+保留源图 alpha，也不按最大 alpha 归一，所以 F1、F2、F3、F5、F6 作为模板不会变方块（不透明的 F4 是实心方块，与 iOS 相同），F5 保持 50%。这是按 CSS 与 canvas 规则推断的：
 没有实际渲染，node 没有渲染器，因此没有像素测试。宽于 200 px 的图标框会露出被平移的原图（边界情况）。着色选择用
 `cylReadConfiguration` 实跑过（现有 383 个 node 测试通过）：
 
