@@ -9,11 +9,15 @@ tint values, not pixels.
 
 | Case · 情况 | Before · 修复前 | After · 修复后 | Where · 位置 |
 |:---|:---|:---|:---|
-| URL image, "template" · URL 图片 | tinted · 着色 | original · 原图 | `cyl_configuration.js` `cylIconTint` |
-| template or `system:`, no color · 无颜色 | original · 原图 | bar tint · TabBar 着色 | `cyl-tab-bar/index.js` `cylStateIconTint` |
-| FlatDesign, unselected name, no color (D2) · 扁平、未选中 | tinted · 着色 | original · 原图 | `cyl-tab-bar/index.js` |
-| `alwaysOriginal` + `iconTint` | tinted · 着色 | original · 原图 | `cyl_animated_item_model.js` `cylAnimatedItemStillLayers` |
+| URL image, "template" · URL 图片 | tinted · 着色 | original · 原图 | `cyl_configuration.js:687-702` `cylIconTint` |
+| template or `system:`, no color · 无颜色 | original · 原图 | bar tint · TabBar 着色 | `cyl_configuration.js:694-696` |
+| FlatDesign, unselected name, no color (D2) · 扁平、未选中 | tinted · 着色 | original · 原图 | `cyl-tab-bar/index.js:250-253` `cylFlatUnselectedIconTint` |
+| `alwaysOriginal` + `iconTint` | tinted · 着色 | original · 原图 | `cyl_animated_item_model.js:324-328` `cylAnimatedItemStillLayers` |
 | name, path, URL in "automatic" · automatic 下 | original · 原图 | original · 原图 | unchanged · 未变 |
+
+[EN] "Where" lines are those of `08b3ac1b5`. Commits: tests `68a829a9b`, fix `395cb1e31`.
+
+[CN] “位置”列的行号对应 `08b3ac1b5`。提交：测试 `68a829a9b`，修复 `395cb1e31`。
 
 [EN] The bar tint is the state's title color, else `#8E8E93` unselected and `#007AFF` (dark: `#0A84FF`) selected.
 `cyl-tab-bar-item` and `cyl-animated-item` have no `iconRenderingMode`; `animationRenderingMode="alwaysOriginal"` is

@@ -1,5 +1,10 @@
 # Icon tint: Android and WeChat Mini Program · 图标着色：Android 与微信小程序
 
+[EN] **Since 2026-12-27 the behavior is changed:** see "Automatic mode by image source" below and
+`Icon-Tint-MiniProgram-Fix.md`. The text from here to that section is the analysis before the change.
+
+[CN] **2026-12-27 起行为已修改：** 见下文“按图片来源决定 automatic”与 `Icon-Tint-MiniProgram-Fix.md`。此处到该节之间是修改前的分析。
+
 [EN] Static analysis, 2026-12-26. No behavior was changed, nothing was built or run. The iOS rule below is read from
 the code and docs; the measured iOS table (`docs/Icon-Tint.md`, written on the Mac) decides it.
 
@@ -204,12 +209,12 @@ default or an owner decision:
 [EN] Item 58 is decided: names, paths and URLs stay original; drawable objects are template on Default and Liquid Glass
 and original in FlatDesign (reverses D2). "system:" names are read as iOS SF Symbols, so they are templates. Commits:
 tests `13396042c`, fix `991b6da29`. **Nothing was compiled or run**: C: had 10 GB free and `r99-pages` held the lock.
-Cause at `08b3ac1b5`: `CYLTabBar.kt`, `iconColor`, its `else` branch (tinted any image that had a color, and applied
+Cause at `08b3ac1b5`: `CYLTabBar.kt:467`, `iconColor`, its `else` branch (tinted any image that had a color, and applied
 D2); `CYLAnimatedItemView.kt:1213-1218` (explicit color under `alwaysOriginal`). The table is read from the code.
 
 [CN] 第 58 项已定：名称、路径、URL 保持原图；drawable 对象在 Default 与液态玻璃样式为模板、在扁平样式为原图（推翻 D2）。
 "system:" 名称视为 iOS 的 SF Symbol，即模板。提交：测试 `13396042c`，修复 `991b6da29`。**没有编译或运行**：C: 剩 10 GB，
-锁在 `r99-pages` 手上。`08b3ac1b5` 上的原因：`CYLTabBar.kt` 中 `iconColor` 的 `else` 分支（任何有颜色的图片都着色，并执行
+锁在 `r99-pages` 手上。`08b3ac1b5` 上的原因：`CYLTabBar.kt:467` 中 `iconColor` 的 `else` 分支（任何有颜色的图片都着色，并执行
 D2）；`CYLAnimatedItemView.kt:1213-1218`（`alwaysOriginal` 下仍用显式颜色）。下表按代码读出。
 
 | Case in "automatic" · automatic 下的情况 | Before · 修复前 | After · 修复后 |

@@ -146,6 +146,12 @@ HarmonyOS 6.0.0.112, Mate 70 Pro emulator, Windows 11, hvigor (DevEco Studio), C
 
 ![Icon rendering mode on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-item-icon-rendering-android.png)
 
+[EN] This Android image and the #787 record below predate 2026-12-27: the demo passes drawable objects, so its "automatic" tab
+without an icon color is now a template on Default and Liquid Glass.
+
+[CN] 此 Android 截图与下方 #787 记录早于 2026-12-27：Demo 传入的是 drawable 对象，因此没有图标颜色的 "automatic" Tab 现在在 Default 与液态玻璃
+样式是模板。
+
 | 中文 | English |
 |:---|:---|
 | iOS 26.1（iPhone 17 Pro Max 模拟器，ObjC Demo 图库「8.5 Icon rendering mode (#787)」）。从上到下：选中 Home、选中 Video。Home 与 Video 为 "template"（Home 选中为自己的红色；Video 选中为 TabBar 的蓝色），Fishpond 为 "original"（设置了灰色图标颜色仍保持原色），Account 为 "automatic"（按原图绘制）。 | iOS 26.1 (iPhone 17 Pro Max simulator, ObjC demo gallery "8.5 Icon rendering mode (#787)"). Top to bottom: Home selected, Video selected. Home and Video are "template" (Home selected in its own red; Video selected in the bar's blue), Fishpond is "original" (keeps its colors although its icon color is gray), Account is "automatic" (drawn as it is). |
