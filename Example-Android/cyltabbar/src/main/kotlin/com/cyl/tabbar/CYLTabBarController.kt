@@ -1295,9 +1295,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] 来自 URL、路径、asset 名称或解析器名称的图标。GIF 在被播放前停在第一帧（`CYLGIFDrawable`），与 iOS 的 GIF 图片一致（#605）。
      */
     private fun loadDrawable(url: String): android.graphics.drawable.Drawable? {
-        iconCache.get(url)?.let { cached -> return cached.newDrawable(activity.resources).also { CYLIconSource.mark(it, url) } }
+        iconCache.get(url)?.let { cached -> return cached.newDrawable(activity.resources).also { CYLIconSource.markURL(it) } }
         val drawable = decodeDrawable(url) ?: return null
-        CYLIconSource.mark(drawable, url)
+        CYLIconSource.markURL(drawable)
         // [EN] A GIF is not shared (it keeps its own clock). [CN] GIF 不共用（它有自己的时钟）。
         if (drawable !is CYLGIFDrawable) drawable.constantState?.let { iconCache.put(url, it) }
         return drawable
