@@ -437,7 +437,6 @@ extension CYLTabBarController {
         // [EN] By selector: the method is internal to the badge module. [CN] 用 selector 调用：该方法是角标模块的内部方法。
         let rememberBadgeHost = NSSelectorFromString("cyl_rememberBadgeHostIfNeeded")
         for item in oldTabs.map({ $0.tabBarItem }) where item?.responds(to: rememberBadgeHost) == true {
-            _ = item?.perform(rememberBadgeHost)
         }
         // [EN] Tabs that replace earlier ones, follow nil or an empty list, or arrive on a controller already shown, are
         //      replaced by UIKit, whatever their number.
