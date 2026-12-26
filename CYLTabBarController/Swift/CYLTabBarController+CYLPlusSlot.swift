@@ -683,14 +683,14 @@ extension CYLTabBarController {
             tab.removeFromParent()
         }
         objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.libraryMore, more, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        // [EN] As the handover above five tabs: `viewControllers` answers UIKit's list meanwhile.
-        // [CN] 与超过五个 Tab 时的移交相同：期间 `viewControllers` 返回 UIKit 的列表。
         // [EN] A selected page that moves under "More": UIKit gets "More" alone first, else it selects the first tab for a
         //      moment and that page is told it appears. [CN] 选中页面位于「更多」中时先只交给 UIKit「更多」，否则它会先选中第一个
         //      Tab，使该页面收到出现回调。
         if let selected, more.folds(selected) {
             cylHandToUIKit([more])
         }
+        // [EN] As the handover above five tabs: `viewControllers` answers UIKit's list meanwhile.
+        // [CN] 与超过五个 Tab 时的移交相同：期间 `viewControllers` 返回 UIKit 的列表。
         cylHandToUIKit(shownByUIKit)
         cylTabSetupStorage.cylSetViewControllersStorage(all)
         // [EN] Without an app delegate UIKit asks nobody before selecting "More". [CN] 没有 App 代理时，UIKit 选中「更多」前不会询问任何对象。

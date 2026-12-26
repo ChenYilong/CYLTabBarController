@@ -536,6 +536,8 @@ extension CYLTabBarController {
      */
     private func cylShowAgain(_ page: UIViewController, in container: UIView) {
         guard (viewControllers ?? []).contains(page) else { return }
+        // [EN] By UIKit's own list: with the library "More" it is shorter, and a folded page is shown by "More".
+        // [CN] 按 UIKit 自己的列表：使用库的「更多」时它更短，被折叠的页面由「更多」显示。
         let shown = cylRouteSelectionThroughLibraryMore(page).shownByUIKit
         let uiKitTabs = super.viewControllers ?? []
         if uiKitTabs.contains(shown), shown !== cylLibraryMore, tabBar.items?.contains(where: { $0 === shown.tabBarItem }) == true {
