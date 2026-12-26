@@ -110,4 +110,6 @@
 
 @end
 #endif
+// [EN] Only for the check above, so no includer sees it. [CN] 只用于上面的判断，包含者不可见。
+#undef CYL_SWIFT_CLASSES_PENDING
 #endif
