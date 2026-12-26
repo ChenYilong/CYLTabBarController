@@ -513,7 +513,7 @@ extension CYLTabBarController {
             }
             idx += 1
         }
-        cylHandTabsToUIKitIfMoreThanFive(replacingTabs: !oldTabs.isEmpty)
+        cylHandTabsToUIKitIfMoreThanFive(replacingTabs: !oldTabs.isEmpty, keeping: oldTabs.isEmpty ? nil : shownPage)
         // [EN] A kept page that the library "More" folds lost the selection with the old "More": select it again.
         // [CN] 仍保留且被库「更多」折叠的页面随旧的「更多」丢失了选中状态：重新选中。
         if !oldTabs.isEmpty, let shownPage, cylLibraryMore?.folds(shownPage) == true, selectedViewController !== shownPage {
@@ -560,8 +560,8 @@ extension CYLTabBarController {
           again, so tabs that replace earlier ones are handed over for any count.
      [CN] `replacingTabs`：清空 UIKit 的列表（#608）后 TabBar 没有 item，而 `addChild` 不会重新生成，因此替换 Tab 时无论数量都交给 UIKit。
      */
-    func cylHandTabsToUIKitIfMoreThanFive(replacingTabs: Bool = false) {
-        cylInstallLibraryMoreIfNeeded()
+    func cylHandTabsToUIKitIfMoreThanFive(replacingTabs: Bool = false, keeping selected: UIViewController? = nil) {
+        cylInstallLibraryMoreIfNeeded(keeping: selected)
         let tabs = viewControllers ?? []
         // [EN] With the library "More" UIKit already has its short list. [CN] 使用库的「更多」时 UIKit 已拿到较短的列表。
         guard cylLibraryMore == nil, !tabs.isEmpty, replacingTabs || tabs.count > 5 else { return }
