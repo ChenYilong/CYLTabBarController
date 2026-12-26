@@ -6,4 +6,6 @@ severity: error
 message: unsafeDowncast traps in a Debug build when the object is not yet the expected class.
 files: ["CYLTabBarController/**/*.swift"]
 rule:
-  pattern: unsafeDowncast($$$)
+  any:
+    - pattern: unsafeDowncast($$$)
+    - pattern: Swift.unsafeDowncast($$$)

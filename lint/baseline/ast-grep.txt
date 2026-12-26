@@ -1,5 +1,6 @@
 # [EN] Accepted findings of `scripts/lint.sh --only ast-grep` (docs/Lint.md): rule, file, source line.
 #      Written by `scripts/lint.sh --update-baseline ast-grep`; every added line is an accepted finding.
 # [CN] `scripts/lint.sh --only ast-grep` 已接受的结果：规则、文件、源码行。新增的每一行都是一条被接受的结果。
+kotlin-content-read-narrow-catch	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	fun openLocal(context: Context, url: String): InputStream? = try {
 swift-unsafe-downcast	CYLTabBarController/Swift/CYLPlusButton.swift	let button = unsafeDowncast(cylPlusButtonNewInstance(of: self), to: CYLPlusButton.self)
 swift-unsafe-downcast	CYLTabBarController/Swift/CYLPlusButton.swift	let button = unsafeDowncast(cylPlusButtonNewInstance(of: self), to: self)

@@ -88,7 +88,7 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | Shell | ShellCheck 0.12.0 | — | 7 |
 | GitHub workflows | actionlint 1.7.12 + ShellCheck | `lint/actionlint.yaml` | 15 |
 | PowerShell | PSScriptAnalyzer 1.25.0 (PowerShell 7.7.1) | `lint/PSScriptAnalyzerSettings.psd1` | 7 |
-| 本仓库自己的规则 / Own rules | ast-grep 0.51.4 | `lint/sgconfig.yml`, `lint/rules/` | 2 |
+| 本仓库自己的规则 / Own rules | ast-grep 0.51.4 | `lint/sgconfig.yml`, `lint/rules/` | 3 |
 
 | 中文 | English |
 |:---|:---|
@@ -156,8 +156,8 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | 规则 / Rule | 中文 | English |
 |:---|:---|:---|
 | `swift-unsafe-downcast` | 对象尚不是目标类时，`unsafeDowncast` 在 Debug 构建中崩溃（启动崩溃，`daa35e86d`、`38261270d`） | `unsafeDowncast` traps in a Debug build when the object is not yet that class (a launch trap, `daa35e86d`, `38261270d`) |
-| `kotlin-regex-bare-brace` | Android 拒绝正则中单独的 `}`，单元测试用的桌面 JVM 接受（启动崩溃，`aed3c8cda`、`13dab9139`） | Android rejects a bare `}` in a regular expression, while the desktop JVM of unit tests accepts it (a launch crash, `aed3c8cda`, `13dab9139`) |
-| `kotlin-content-read-narrow-catch` | 读取 content URI 只捕获 `IOException` 不够（`f1fff619f`） | Catching only `IOException` around a content read is not enough (`f1fff619f`) |
+| `kotlin-regex-bare-brace` | Android 拒绝正则中单独的 `}`，单元测试用的桌面 JVM 接受（启动崩溃，`aed3c8cda`、`13dab9139`）。看 `Regex(…)`、`Pattern.compile(…)`、`.toRegex()` 的字面量；别处拼出的表达式看不到，`RegexOption.LITERAL` 不考虑 | Android rejects a bare `}` in a regular expression, while the desktop JVM of unit tests accepts it (a launch crash, `aed3c8cda`, `13dab9139`). Literals in `Regex(…)`, `Pattern.compile(…)` and before `.toRegex()` are seen; a pattern built elsewhere is not, and `RegexOption.LITERAL` is not looked at |
+| `kotlin-content-read-narrow-catch` | 读取 content URI 只捕获 `IOException`、`FileNotFoundException` 或再加 `SecurityException` 不够（`f1fff619f`）。只看直接写在 `try` 块中的所列读取调用 | Catching only `IOException`, `FileNotFoundException`, or `IOException` with `SecurityException` around a content read is not enough (`f1fff619f`). Only the listed read calls written in the `try` body are seen |
 
 ### [CN]ArkTS
 ### [EN]ArkTS
@@ -202,7 +202,7 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 |:---|:---|
 | 加入门禁时没有改动任何库、示例或测试源码；以下结果留在基线中，逐步处理。 | Adding the gate changed no library, example or test source; these stay in the baselines, to be worked off. |
 | Swift：125 处强制解包、9 处丢弃的观察者；`CYLPlusButton.swift` 中 2 处 `unsafeDowncast`。 | Swift: 125 force unwraps and 9 discarded observers; 2 `unsafeDowncast` in `CYLPlusButton.swift`. |
-| Kotlin：85 处吞掉的异常。 | Kotlin: 85 swallowed exceptions. |
+| Kotlin：85 处吞掉的异常；`CYLTabBarItemAnimation.kt` 中 1 处读取只捕获 `IOException` 与 `SecurityException`。 | Kotlin: 85 swallowed exceptions; 1 content read in `CYLTabBarItemAnimation.kt` catches only `IOException` and `SecurityException`. |
 | workflow：iOS workflow 中没有 matrix 的 job 在并发组里引用了 `matrix.demo`（10 条）。 | Workflows: jobs of the iOS workflow without a matrix use `matrix.demo` in their concurrency group (10 findings). |
 | `CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js` 是第三方代码，尚未列入 `sonar.exclusions`。 | `CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js` is third-party code and is not in `sonar.exclusions`. |
 | CI 尚未运行 TypeScript 类型检查（`tsc`）；ArkTS 与 WXML 没有覆盖。 | CI runs no TypeScript type check (`tsc`) yet; ArkTS and WXML are not covered. |

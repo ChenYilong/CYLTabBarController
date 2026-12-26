@@ -1,5 +1,9 @@
 # [EN] From the Android launch crash fixed in aed3c8cda and 13dab9139.
 # [CN] 来自 aed3c8cda 与 13dab9139 修复的 Android 启动崩溃。
+# [EN] Seen: a literal in `Regex(…)`, `kotlin.text.Regex(…)`, `Pattern.compile(…)` or before `.toRegex()`. Not seen: a pattern
+#      built elsewhere; `RegexOption.LITERAL` is not looked at.
+# [CN] 能发现：`Regex(…)`、`kotlin.text.Regex(…)`、`Pattern.compile(…)` 中或 `.toRegex()` 前的字面量；不能发现：在别处拼出的表达式；
+#      不考虑 `RegexOption.LITERAL`。
 id: kotlin-regex-bare-brace
 language: kotlin
 severity: error
@@ -7,14 +11,25 @@ message: Android rejects a bare "}" in a regular expression (PatternSyntaxExcept
 files: ["**/*.kt"]
 rule:
   kind: string_literal
-  inside:
-    stopBy: { kind: call_expression }
-    kind: call_expression
-    has:
-      kind: simple_identifier
-      regex: "^Regex$"
+  all:
+    - any:
+        - inside:
+            stopBy: { kind: call_expression }
+            kind: call_expression
+            has:
+              kind: simple_identifier
+              regex: "^Regex$"
+        - inside:
+            stopBy: { kind: call_expression }
+            kind: call_expression
+            has:
+              kind: navigation_expression
+              regex: "^(kotlin\\.text\\.Regex|(java\\.util\\.regex\\.)?Pattern\\.compile)$"
+        - inside:
+            kind: navigation_expression
+            regex: "\\.toRegex$"
   any:
-    # raw string
-    - regex: '^"""(?:\\[pPxN]\{[^{}]*\}|\\.|\[(?:\\.|[^\]\\])*\]|\{[0-9]+(?:,[0-9]*)?\}|\$\{[^{}]*\}|[^\\{}\[])*\}'
-    # ordinary string: a regex escape is written with two backslashes
-    - regex: '^"(?:\\\\[pPxN]\{[^{}]*\}|\\\\.|\\[^\\]|\[(?:\\.|[^\]\\])*\]|\{[0-9]+(?:,[0-9]*)?\}|\$\{[^{}]*\}|[^"\\{}\[])*\}'
+    # [EN] Raw string. [CN] 原始字符串。
+    - regex: '^"""(?:\\Q[\s\S]*?\\E|\\[pPxN]\{[^{}]*\}|\\[^Q]|\[(?:\\.|[^\]\\])*\]|\{[0-9]+(?:,[0-9]*)?\}|\$\{[^{}]*\}|[^\\{}\[])*\}'
+    # [EN] Ordinary string: a regex escape is written with two backslashes. [CN] 普通字符串：正则转义写成两个反斜杠。
+    - regex: '^"(?:\\\\Q[\s\S]*?\\\\E|\\\\[pPxN]\{[^{}]*\}|\\\\[^Q]|\\[^\\]|\[(?:\\\\.|\\[^\\]|[^\]\\])*\]|\{[0-9]+(?:,[0-9]*)?\}|\$\{[^{}]*\}|[^"\\{}\[])*\}'

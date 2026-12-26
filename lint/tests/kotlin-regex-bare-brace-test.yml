@@ -14,6 +14,12 @@ valid:
     val template = Regex("${prefix}-[0-9]+")
   - |
     val text = "a bare } that is no regular expression"
+  - |
+    val closer = Regex("[\\]}]")
+  - |
+    val quoted = Regex("""\Q}\E""")
+  - |
+    val quotedOrdinary = Regex("\\Q}\\E")
 invalid:
   - |
     val match = Regex("""^\{\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*}$""")
@@ -21,3 +27,9 @@ invalid:
     private val GEOMETRY = Regex("""^\{\s*-?[0-9.]+(\s*,\s*-?[0-9.]+)*\s*}$""")
   - |
     val ordinary = Regex("^\\{x}$")
+  - |
+    val converted = """^\{x}$""".toRegex()
+  - |
+    val compiled = Pattern.compile("^\\{x}$")
+  - |
+    val qualified = kotlin.text.Regex("""^\{x}$""")

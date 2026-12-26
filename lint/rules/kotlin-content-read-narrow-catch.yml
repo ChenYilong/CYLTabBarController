@@ -1,28 +1,29 @@
 # [EN] From f1fff619f: a content read that refused with another exception crashed.
 # [CN] 来自 f1fff619f：内容读取抛出其他异常时崩溃。
+# [EN] Seen: a listed read call written in the `try` body. Not seen: a read behind another function.
+# [CN] 能发现：直接写在 `try` 块中的所列读取调用；不能发现：藏在其他函数后面的读取。
 id: kotlin-content-read-narrow-catch
 language: kotlin
 severity: error
-message: A content provider read can throw more than IOException (SecurityException, IllegalStateException); catching only IOException crashes the app.
+message: A content provider read can throw more than IOException (SecurityException, IllegalStateException); catching only IOException, FileNotFoundException or IOException with SecurityException crashes the app.
 files: ["**/src/main/**/*.kt"]
 rule:
   kind: try_expression
   all:
     - has:
-        stopBy: end
-        kind: call_expression
-        regex: "^(CYLTabBarItemAnimationFiles\\.readBytes|[\\s\\S]*\\.(openInputStream|openAssetFileDescriptor))\\("
-        inside:
+        kind: statements
+        has:
           stopBy: end
-          kind: statements
+          kind: call_expression
+          regex: "^(CYLTabBarItemAnimationFiles\\.readBytes|[\\s\\S]*\\.(openInputStream|openAssetFileDescriptor))\\("
     - has:
         kind: catch_block
         has:
           kind: user_type
-          regex: "^(java\\.io\\.)?IOException$"
+          regex: "^(java\\.io\\.)?(IOException|FileNotFoundException)$"
     - not:
         has:
           kind: catch_block
           has:
             kind: user_type
-            regex: "^(Exception|RuntimeException|Throwable|SecurityException)$"
+            regex: "^(java\\.lang\\.)?(Exception|RuntimeException|Throwable)$"

@@ -5,9 +5,15 @@ valid:
   - |
     val bytes = try { CYLTabBarItemAnimationFiles.readBytes(context, file) } catch (error: Exception) { null }
   - |
-    val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: SecurityException) { null }
+    val bytes = try { resolver.openInputStream(uri) } catch (e: java.lang.Exception) { null }
+  - |
+    val bytes = try { cached() } catch (e: IOException) { resolver.openInputStream(fallback) }
   - |
     val text = try { parse(value) } catch (e: IOException) { null }
 invalid:
+  - |
+    val bytes = try { resolver.openInputStream(uri) } catch (e: IOException) { null } catch (e: SecurityException) { null }
+  - |
+    val bytes = try { resolver.openInputStream(uri) } catch (e: FileNotFoundException) { null }
   - |
     val bytes = try { CYLTabBarItemAnimationFiles.readBytes(context, file) } catch (error: java.io.IOException) { null }

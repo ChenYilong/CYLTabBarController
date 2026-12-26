@@ -8,4 +8,6 @@ valid:
     var cylTabBar: CYLTabBar? { super.tabBar as? CYLTabBar }
 invalid:
   - |
+    var cylTabBar: CYLTabBar { Swift.unsafeDowncast(super.tabBar, to: CYLTabBar.self) }
+  - |
     var cylTabBar: CYLTabBar { unsafeDowncast(super.tabBar, to: CYLTabBar.self) }
