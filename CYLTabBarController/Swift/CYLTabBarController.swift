@@ -460,7 +460,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         //      too). The parent is unretained: a page that outlives the controller would message freed memory.
         // [CN] FIX：原先收在「More」下、被丢弃的页面不是子控制器却仍以 `self` 为父控制器（原生 UIKit 同样如此）。父控制器不被持有：
         //      页面比控制器活得久时会访问已释放的内存。
-        for page in old where page.parent === self && !children.contains(page) && !(tabs ?? []).contains(page) && !cylIsPlusSlot(page) {
+        for page in old where false && page.parent === self && !children.contains(page) && !(tabs ?? []).contains(page) && !cylIsPlusSlot(page) {
             page.willMove(toParent: nil)
             page.removeFromParent()
         }
