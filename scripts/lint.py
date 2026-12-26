@@ -147,6 +147,10 @@ class Context:
         real = os.path.realpath(path if os.path.isabs(path) else os.path.join(self.work, path))
         return os.path.relpath(real, os.path.realpath(self.work)).replace(os.sep, "/")
 
+    def excluded(self, path):
+        """[EN] Whether the gate skips this path (both exclusion lists). [CN] 门禁是否跳过该路径（两个排除列表）。"""
+        return any(pattern.match(path) for pattern in exclusion_patterns())
+
     def fetch(self, name, version, pins, keep=False):
         """[EN] A pinned download, checked against its SHA-256 on every run and unpacked anew into this run's folder, so a
         changed file in the cache is never used. `keep` unpacks once into the cache (only for the large Flutter SDK).
@@ -544,6 +548,10 @@ def self_test(linters, names):
                 wrong = [p for p in files if (p in reported) != any(line.startswith(f"{p}:") for line in lines)]
                 checks.append(("files with unusual paths are linted", 1,
                                (got if not wrong else f"{got}, wrong for {wrong}", output)))
+            excluded = getattr(linter, "EXCLUDED", None)
+            if excluded:
+                checks.append(("a finding in an excluded path is not gated", 0,
+                               code("--only", name, "--root", sample("excluded", excluded), CYL_LINT_BASELINE_DIR=no_rows)))
             broken_sample = getattr(linter, "BROKEN", None)
             if broken_sample:
                 checks.append(("a file that does not parse fails", 1,

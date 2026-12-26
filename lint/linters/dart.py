@@ -68,14 +68,18 @@ def run(ctx):
     # [EN] The analyzer also reports on the two settings files of a package; a baseline can hold those rows too.
     # [CN] 分析器还会报告包的两个设置文件；这些结果同样可以写入基线。
     wanted = set(ctx.files) | {folder + name for folder in folders for name in ("analysis_options.yaml", "pubspec.yaml")}
-    findings = []
+    findings, skipped = [], 0
     for line in (done.stdout + done.stderr).splitlines():
         parts = re.split(r"(?<!\\)\|", line)
         if len(parts) == 8 and parts[0] in ("INFO", "WARNING", "ERROR"):
             path = ctx.relative(parts[3])
-            if path in wanted:
+            # [EN] An excluded path is not gated, but its finding still explains a non-zero exit code.
+            # [CN] 已排除的路径不做门禁，但其中的结果同样解释了非零退出码。
+            if ctx.excluded(path):
+                skipped += 1
+            elif path in wanted:
                 findings.append(Finding(parts[2].lower(), path, int(parts[4]), parts[7].replace("\\|", "|")))
-    if done.returncode != 0 and not findings:
+    if done.returncode != 0 and not findings and not skipped:
         raise ToolError(f"dart analyze exited {done.returncode}: {(done.stdout + done.stderr).strip()[-800:]}")
     return findings
 
@@ -90,3 +94,6 @@ MORE = {"pkg/lib/sample.dart": "void log() {\n  print('one');\n  print('two');\n
 ODD = (dict(GOOD, **{"pkg/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n"
                                                   "linter:\n  rules:\n    - no_such_lint_rule\n"}),
        ("pkg/analysis_options.yaml",))
+# [EN] `**/pubspec.yaml` is excluded: its finding (a missing asset) is not gated, and the analyzer's exit code is no error.
+# [CN] `**/pubspec.yaml` 已排除：其中的结果（资源文件缺失）不做门禁，分析器的非零退出码也不算错误。
+EXCLUDED = dict(GOOD, **{"pkg/pubspec.yaml": _PACKAGE["pkg/pubspec.yaml"] + "flutter:\n  assets:\n    - assets/missing.png\n"})
