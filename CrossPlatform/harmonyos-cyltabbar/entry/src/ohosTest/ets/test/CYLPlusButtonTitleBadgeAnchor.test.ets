@@ -1,6 +1,8 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver } from '@kit.TestKit';
 import { display } from '@kit.ArkUI';
+import { cylRedOnScreen } from './ParityBatch3.test';
+import { cylBounds } from './ParityTestSupport';
 
 /** [EN] A `$rect` of the component tree, in px. [CN] 组件树中的 `$rect`（px）。 */
 interface CYLPlusTestRect {
@@ -40,39 +42,21 @@ function cylPlusTree(uiContext: UIContext): Object {
 export default function cylPlusButtonTitleBadgeAnchorTest() {
   describe('CYLPlusButtonTitleBadgeAnchor', () => {
     it('a title-only plus button draws its badge on the title top right corner', 0, async (done: Function) => {
-      await Driver.create().delayMs(1500);
+      const driver = Driver.create();
+      await driver.delayMs(1500);
       const uiContext = AppStorage.get<UIContext>('cylTestUIContext')!;
       const tree = cylPlusTree(uiContext);
       const title = cylPlusTextRect(tree, 'Publish');
       expect(title !== undefined).assertTrue();
       const bar = uiContext.getComponentUtils().getRectangleById('cyl-test-plus-bar');
-      const snapshot = await uiContext.getComponentSnapshot().get('cyl-test-plus-bar');
-      const size = (await snapshot.getImageInfo()).size;
-      const buffer = new ArrayBuffer(snapshot.getPixelBytesNumber());
-      await snapshot.readPixelsToBuffer(buffer);
-      const bytes = new Uint8Array(buffer);
-      const rowBytes = bytes.length / size.height;
-      let left = size.width;
-      let right = -1;
-      let top = size.height;
-      let bottom = -1;
-      for (let y = 0; y < size.height; y++) {
-        for (let x = 0; x < size.width; x++) {
-          const at = y * rowBytes + x * 4;
-          // [EN] The badge's red, in either byte order (RGBA or BGRA). [CN] 角标红色，两种字节顺序均可。
-          if (bytes[at + 1] < 40 && Math.max(bytes[at], bytes[at + 2]) > 230 && Math.min(bytes[at], bytes[at + 2]) < 40) {
-            left = Math.min(left, x);
-            right = Math.max(right, x);
-            top = Math.min(top, y);
-            bottom = Math.max(bottom, y);
-          }
-        }
-      }
+      const box = await cylBounds(driver, 'cyl-test-plus-bar');
+      const red = await cylRedOnScreen(driver, box);
       const density = display.getDefaultDisplaySync().densityPixels;
-      const dx = bar.windowOffset.x + (left + right) / 2 - (title!.right + 2 * density);
-      const dy = bar.windowOffset.y + (top + bottom) / 2 - title!.top;
-      console.info(`[CYLAnimatedItemBadgeAnchor] plus red ${left}..${right} x ${top}..${bottom} title ${JSON.stringify(title)} bar ${JSON.stringify(bar.windowOffset)} dx ${dx} dy ${dy}`);
-      expect(right >= 0).assertTrue();
+      // [EN] The picture is in screen px, `$rect` in window px: the bar's two positions give the difference. [CN] 截图是屏幕坐标，`$rect` 是窗口坐标：用 TabBar 的两个位置换算。
+      const dx = bar.windowOffset.x - box.left + (red.left + red.right) / 2 - (title!.right + 2 * density);
+      const dy = bar.windowOffset.y - box.top + (red.top + red.bottom) / 2 - title!.top;
+      console.info(`[CYLAnimatedItemBadgeAnchor] plus red ${red.left}..${red.right} x ${red.top}..${red.bottom} title ${JSON.stringify(title)} bar ${JSON.stringify(bar.windowOffset)} dx ${dx} dy ${dy}`);
+      expect(red.right >= 0).assertTrue();
       expect(Math.abs(dx) <= 3 * density).assertTrue();
       expect(Math.abs(dy) <= 3 * density).assertTrue();
       done();

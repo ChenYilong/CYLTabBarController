@@ -176,7 +176,7 @@ export class CYLAnimatedItemAnimationContext {
    *      emulator yet.
    * [CN] 可选：自定义视图注册其停住方式。条目随后以 `stopAnimation()` 的进度（静止进度；宿主驱动时为 0）或 `showAnimationLastFrame()` 的 1
    *      调用处理器；自行播放且静止时还会传 `animationRestingProgress`（注册时、值变化时、取消选中时，以及开启 `drivesAnimationPlayback` 时；.riv 文件从不发送，Rive 没有进度）。视图停在该进度，相当于 iOS 视图的
-   *      `stopAnimation` / `showAnimationLastFrame`。注册之前请求的停住会立即送达。尚未在模拟器上运行。
+   *      `stopAnimation` / `showAnimationLastFrame`。注册之前请求的停住会立即送达。已随 `7dab8bf71` 的 `ohosTest` 运行。
    */
   setHoldHandler?: (handler: (progress: number) => void) => void;
 }
@@ -279,10 +279,10 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
    *      A call before the item is on screen or before its player is ready is kept (before any attach: for the first item that attaches).
    *      Posts `cyl.animation.didStop` when the item was playing. An own `animationBuilder` follows it through
    *      `setHoldHandler`. Rive has no progress: the icon rests (`ANIMATION` option set: the animation stops; else the state goes off). The driven Lottie case ran
-   *      on the x86_64 emulator (`ParityBatch5.test`); the host-driven, early and `didStop` behaviour is not run on an emulator yet.
+   *      on the x86_64 emulator (`ParityBatch5.test`); the host-driven, early and `didStop` behaviour passed in `ohosTest` on `7dab8bf71`.
    * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0，限制到 0...1；iOS 的 `stopAnimation()`）；宿主驱动的播放器（`drivesAnimationPlayback`
    *      为 false）停在第一帧，与 iOS 一致。之后的重播或选中会再次播放。条目上屏之前或播放器就绪之前的调用会保留（在任何关联之前：留给第一个关联的条目）。
-   *      条目正在播放时发出 `cyl.animation.didStop`。自定义 `animationBuilder` 通过 `setHoldHandler` 跟随。Rive 没有进度：图标回到静止状态（设置了 `ANIMATION` 选项时停止动画，否则关闭状态）。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；宿主驱动、提前调用与 `didStop` 的行为尚未在模拟器上运行。
+   *      条目正在播放时发出 `cyl.animation.didStop`。自定义 `animationBuilder` 通过 `setHoldHandler` 跟随。Rive 没有进度：图标回到静止状态（设置了 `ANIMATION` 选项时停止动画，否则关闭状态）。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；宿主驱动、提前调用与 `didStop` 的行为已随 `7dab8bf71` 的 `ohosTest` 运行。
    */
   stopAnimation(): void {
     this.cylReadout.noteHoldRequest(false);
@@ -292,9 +292,9 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
   /**
    * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`), also on a host-driven player. A call before the item is on
    *      screen or before its player is ready is kept (before any attach: for the first item that attaches). An own
-   *      `animationBuilder` follows it through `setHoldHandler`. The driven Lottie case ran on the x86_64 emulator (`ParityBatch5.test`); the rest is not run on an emulator yet.
+   *      `animationBuilder` follows it through `setHoldHandler`. The driven Lottie case ran on the x86_64 emulator (`ParityBatch5.test`); the rest passed in `ohosTest` on `7dab8bf71`.
    * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`），宿主驱动的播放器也一样。条目上屏之前或播放器就绪之前的调用会保留（在任何关联之前：
-   *      留给第一个关联的条目）。自定义 `animationBuilder` 通过 `setHoldHandler` 跟随。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；其余尚未在模拟器上运行。
+   *      留给第一个关联的条目）。自定义 `animationBuilder` 通过 `setHoldHandler` 跟随。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；其余已随 `7dab8bf71` 的 `ohosTest` 运行。
    */
   showAnimationLastFrame(): void {
     this.cylReadout.noteHoldRequest(true);
@@ -309,9 +309,9 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
   /**
    * [EN] Starts (or restarts) the countdown for `seconds`, e.g. the server's "retry after"; without a value for
    *      `countdownDuration`; 0 or less resets it. A plain item becomes a countdown button (iOS); passing the same `itemStyle`
-   *      value again does not switch it back. Not run on an emulator yet. [CN] 开始（或重新开始）`seconds` 秒的倒计时，例如服务器返回的
+   *      value again does not switch it back. Ran in `ohosTest` on `7dab8bf71`. [CN] 开始（或重新开始）`seconds` 秒的倒计时，例如服务器返回的
    *      「多少秒后重试」；不传值时使用 `countdownDuration`；0 或更小则重置。普通条目会变为倒计时按钮（与 iOS 一致）；再次传入相同的
-   *      `itemStyle` 值不会把它切回。尚未在模拟器上运行。
+   *      `itemStyle` 值不会把它切回。已随 `7dab8bf71` 的 `ohosTest` 运行。
    */
   startCountdown(seconds?: number): void {
     this.cylStartCountdown(seconds);
@@ -980,7 +980,7 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); an earlier version was built and checked
    *      on the x86_64 emulator by `ParityBatch3.test`, left-to-right only. The content inset, accessory size and `iconHidden` badge rules as
-   *      they are now, and the right-to-left case, are not run on an emulator yet. `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
+   *      they are now, and the right-to-left case, passed in `ohosTest` on `7dab8bf71`. `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
    *      when the item is wider than its content; Leading uses the start edge, `ItemAlign.Start` / `FlexAlign.Start`, which ArkUI resolves by the layout
    *      direction, while the content insets are physical left and right edges, as iOS; not run in a right-to-left layout). `contentInset…` (vp, not set by default):
    *      with none set an item that is not `isBare` has its fixed padding (4; countdown 8 top and bottom, 12 left and right) and a height of at least 44
@@ -989,26 +989,26 @@ export struct CYLAnimatedItemView {
    *      and bottom insets, while iOS fills the host's height (read from the ArkUI pages, not run); negative, NaN or infinite count as 0.
    *      On a bare icon they add to the icon's size. `accessoryWidth` / `accessoryHeight` (vp, default 18): 0 draws no picture and, for the width,
    *      drops `spacing`, a negative counts as 0, NaN or infinite as 18; the box of a picture, and so its tap area, is
-   *      that size, as iOS; a text accessory keeps at least 44 x 44 (not run on an emulator yet). `accessoryPlacement`: `Leading` and `Trailing`
+   *      that size, as iOS; a text accessory keeps at least 44 x 44 (ran in `ohosTest` on `7dab8bf71`). `accessoryPlacement`: `Leading` and `Trailing`
    *      sit at the left or right edge of the item on both axes (mirrored in right-to-left) and the icon and title are aligned in the rest;
    *      `TopTrailing` is centred on the icon's top trailing corner, adds no size, keeps its top inside the item, lies under the badge and stays
-   *      when the icon is hidden, as iOS, also on a title without an icon (not run on an emulator yet). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
+   *      when the icon is hidden, as iOS, also on a title without an icon (ran in `ohosTest` on `7dab8bf71`). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
    *      and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
    *      on every move and at the end, as iOS. With Reduce Motion iOS puts the item back without animation, while here the spring back stays animated:
    *      no public API reads the setting before API 23 (`accessibility.isAnimationReduceEnabledSync()`); the owner accepted this difference on
-   *      2026-12-24. The spring back and the switching during a drag are not run on an emulator yet.
-   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；较早的版本已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右。当前的内容内边距、附件尺寸与 `iconHidden` 角标规则以及从右到左的用例尚未在模拟器上运行。
+   *      2026-12-24. The spring back and the switching during a drag passed in `ohosTest` on `7dab8bf71`.
+   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；较早的版本已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右。当前的内容内边距、附件尺寸与 `iconHidden` 角标规则以及从右到左的用例已随 `7dab8bf71` 的 `ohosTest` 运行。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见；Leading 用起始边，即 `ItemAlign.Start` / `FlexAlign.Start`，ArkUI 按布局方向解析，
    *      而内容内边距是物理的左、右边，与 iOS 一致；未在从右到左的布局中运行）。`contentInset…`（vp，默认不设置）：一个都不设置时，非 `isBare` 条目使用固定内边距
    *      （4；倒计时上下 8、左右 12）且高度至少为 44（`isBare` 没有内边距，也没有最小高度）；设置任一个（包括 0）后，这四个内边距就是全部边距，未设置的为 0，也没有最小高度，与 iOS 一致；
    *      宿主用 `.height()` 设置的高度不会传到横排条目，条目高度是内容加上下内边距，而 iOS 会填满宿主高度（读自 ArkUI 文档，未运行）；
    *      负数、NaN 或无穷大按 0。纯图标条目上它们加到图标尺寸之外。`accessoryWidth` / `accessoryHeight`（vp，默认 18）：0 不绘制图片，宽度为 0 时还去掉
-   *      `spacing`，负数按 0，NaN 或无穷大按 18；图片附件的框（即点击区域）就是该尺寸，与 iOS 一致；文字附件至少 44 x 44（尚未在模拟器上运行）。`accessoryPlacement`：`Leading` 与 `Trailing` 在两个轴向上都位于条目的左或右边缘
-   *      （从右到左时镜像），图标与标题在剩余空间内对齐；`TopTrailing` 居中于图标的尾部上角，不占尺寸，顶部留在条目内，位于角标之下，图标隐藏时保留，与 iOS 一致，没有图标的标题也是如此（尚未在模拟器上运行）。`iconHidden` 隐藏图标与角标
+   *      `spacing`，负数按 0，NaN 或无穷大按 18；图片附件的框（即点击区域）就是该尺寸，与 iOS 一致；文字附件至少 44 x 44（已随 `7dab8bf71` 的 `ohosTest` 运行）。`accessoryPlacement`：`Leading` 与 `Trailing` 在两个轴向上都位于条目的左或右边缘
+   *      （从右到左时镜像），图标与标题在剩余空间内对齐；`TopTrailing` 居中于图标的尾部上角，不占尺寸，顶部留在条目内，位于角标之下，图标隐藏时保留，与 iOS 一致，没有图标的标题也是如此（已随 `7dab8bf71` 的 `ohosTest` 运行）。`iconHidden` 隐藏图标与角标
    *      （包括没有图标的条目标题上的角标），但保留它们的大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。开启「减弱动态效果」时 iOS 回位不做动画，这里回弹仍做动画：API 23 之前没有读取该设置的公开 API
-   *      （`accessibility.isAnimationReduceEnabledSync()`）；所有者于 2026-12-24 接受了这一差异。回弹与拖动中切换尚未在模拟器上运行。
+   *      （`accessibility.isAnimationReduceEnabledSync()`）；所有者于 2026-12-24 接受了这一差异。回弹与拖动中切换已随 `7dab8bf71` 的 `ohosTest` 运行。
    */
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
   @Prop contentInsetTop: number | undefined = undefined;
@@ -1126,17 +1126,17 @@ export struct CYLAnimatedItemView {
    *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both). `shouldBeginDrag` is asked by the gesture judge
    *      before the pan is recognised, as iOS asks `animatedItemViewShouldBeginDrag:` (`gestureRecognizerShouldBegin`), so with a drag that is
    *      off or vetoed the touch stays
-   *      with the parent. The `ParityBatch4.test` cases for a vertical swipe over a parent Scroll are not run on an emulator yet.
+   *      with the parent. The `ParityBatch4.test` cases for a vertical swipe over a parent Scroll passed in `ohosTest` on `7dab8bf71`.
    *      `isDragEnabled` turned false during a drag ends it at once as a cancelled drag, as iOS. A touch whose drag began reports no tap, on the
    *      item or on its accessory, and no long press; after a handled long press the same touch begins no drag; a mouse
-   *      wheel or touchpad scroll begins no drag (`cylJudgeGesture`; not run on an emulator yet).
+   *      wheel or touchpad scroll begins no drag (`cylJudgeGesture`; ran in `ohosTest` on `7dab8bf71`).
    * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（识别之前
    *      `isDragEnabled` 为 true 且 `shouldBeginDrag` 否决回调没有拒绝）。被取消的拖动不调用 `onItemDragEnd`，只调用
    *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。`shouldBeginDrag` 由手势判定在平移被识别之前询问，与 iOS 询问
    *      `animatedItemViewShouldBeginDrag:`（`gestureRecognizerShouldBegin`）一致，因此拖动未启用或被否决时触摸仍留在父视图。
-   *      父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例尚未在模拟器上运行。
+   *      父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例已随 `7dab8bf71` 的 `ohosTest` 运行。
    *      拖动中 `isDragEnabled` 变为 false 会立即按取消结束拖动，与 iOS 一致。已开始拖动的触摸不上报点击（条目与附件都是），也不上报长按；
-   *      处理过长按之后同一次触摸不开始拖动；鼠标滚轮或触控板滚动不开始拖动（`cylJudgeGesture`；尚未在模拟器上运行）。
+   *      处理过长按之后同一次触摸不开始拖动；鼠标滚轮或触控板滚动不开始拖动（`cylJudgeGesture`；已随 `7dab8bf71` 的 `ohosTest` 运行）。
    */
   onItemDragStart?: () => void;
   onItemDragMove?: (dx: number, dy: number) => void;
@@ -1144,8 +1144,8 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] Veto before a drag begins (iOS `animatedItemViewShouldBeginDrag:`); return false to stop it. Unset: a drag begins when
    *      `isDragEnabled`. The veto is asked by the gesture judge before the pan is recognised, so a refused pan stays with a parent
-   *      Scroll. Built, but not run on an emulator since it moved to the judge. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
-   *      未设置时，`isDragEnabled` 为 true 即开始。否决由手势判定在平移被识别之前询问，因此被拒绝的平移留给父 Scroll。已编译，移到手势判定之后尚未在模拟器上运行。
+   *      Scroll. Built, and ran in `ohosTest` on `7dab8bf71`. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
+   *      未设置时，`isDragEnabled` 为 true 即开始。否决由手势判定在平移被识别之前询问，因此被拒绝的平移留给父 Scroll。已编译，移到手势判定之后已随 `7dab8bf71` 的 `ohosTest` 运行。
    */
   shouldBeginDrag?: () => boolean;
   /**
@@ -2263,8 +2263,8 @@ export struct CYLAnimatedItemView {
     const icon: boolean = this.cylShowsIcon();
     // [EN] The gap and the title's height count only with a title (iOS); a removed title reports no new height. [CN] 只有有标题时才计间距与标题高度（iOS）；移除的标题不会上报新高度。
     const titled: boolean = this.cylTitleText().length > 0;
-    const shift: number = cylAnimatedItemCornerShift(this.axis === CYLAnimatedItemAxis.Vertical, this.cylItemHeight, padding.top,
-      padding.bottom, icon ? this.iconSize : 0, icon && titled ? this.spacing : 0, titled ? this.cylTitleHeight : 0, height);
+    const shift: number = cylAnimatedItemCornerShift(this.axis === CYLAnimatedItemAxis.Vertical, this.cylItemHeight, padding,
+      icon ? this.iconSize : 0, icon && titled ? this.spacing : 0, titled ? this.cylTitleHeight : 0, height);
     const corner: number = icon ? this.cylBadgeReserve() : 0.5;
     return { end: LengthMetrics.vp(corner - width / 2), top: LengthMetrics.vp(corner - height / 2 + shift) };
   }

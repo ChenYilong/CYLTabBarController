@@ -370,6 +370,43 @@ function cylIsBlank(screen: CYLP3Screen): boolean {
   return true;
 }
 
+/** [EN] The box of the red pixels, in screen px; `right` is -1 when there is none. [CN] 红色像素的包围框（屏幕 px）；没有时 `right` 为 -1。 */
+export interface CYLRedBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * [EN] The badge's red inside `box`, read from a picture of the whole screen (not `getComponentSnapshot()`, which can be blank while the screen is right);
+ *      a picture without any part of the page is taken again, at most twice.
+ * [CN] `box` 内的角标红色，从整个屏幕的截图读取（不用 `getComponentSnapshot()`，它可能是空白而屏幕正确）；没有页面任何部分的画面最多重拍两次。
+ */
+export async function cylRedOnScreen(driver: Driver, box: Rect): Promise<CYLRedBox> {
+  let screen = await cylCapture(driver);
+  for (let again = 0; again < 2 && cylIsBlank(screen); again++) {
+    console.warn('[ParityBatch3] no part of the page is in the picture: taking it again');
+    await driver.delayMs(200);
+    screen = await cylCapture(driver);
+  }
+  const red: CYLRedBox = { left: screen.width, top: screen.height, right: -1, bottom: -1 };
+  for (let y = Math.max(0, box.top); y < Math.min(screen.height, box.bottom); y++) {
+    for (let x = Math.max(0, box.left); x < Math.min(screen.width, box.right); x++) {
+      const at = (y * screen.width + x) * 4;
+      const bytes = screen.bytes;
+      // [EN] Either byte order (RGBA or BGRA). [CN] 两种字节顺序均可。
+      if (bytes[at + 1] < 40 && Math.max(bytes[at], bytes[at + 2]) > 230 && Math.min(bytes[at], bytes[at + 2]) < 40) {
+        red.left = Math.min(red.left, x);
+        red.right = Math.max(red.right, x);
+        red.top = Math.min(red.top, y);
+        red.bottom = Math.max(red.bottom, y);
+      }
+    }
+  }
+  return red;
+}
+
 /**
  * [EN] Reads the box of the component `id` from a picture of the whole screen; the log line has the first red pixel and a hash of the pixels, so two
  *      pictures can be told apart. The screen, not `getComponentSnapshot()`: on the Mate 70 Pro emulator (API 21) that one was blank in 22 of 40
