@@ -1,8 +1,10 @@
-# [EN] `dart analyze` with each package's analysis_options.yaml (flutter_lints plus the stricter settings). Uses the
-#      `flutter` on PATH; on Linux without one, the pinned SDK is downloaded. The findings can differ between Flutter
-#      versions: the baseline is written with the pinned version.
-# [CN] 按各包的 analysis_options.yaml 运行 `dart analyze`（flutter_lints 加严格设置）。优先用 PATH 中的 flutter；Linux 上没有时下载
-#      固定版本。不同 Flutter 版本结果可能不同：基线用固定版本生成。
+# [EN] `dart analyze` with each package's analysis_options.yaml (flutter_lints plus the stricter settings). A `flutter` on PATH
+#      is used; only Linux has a pinned download for when there is none, which is what CI does, so macOS needs a Flutter on
+#      PATH. Nothing checks that a local Flutter is the pinned version, and no pubspec.lock is committed, so the packages
+#      resolve at run time: findings can differ between machines and days.
+# [CN] 按各包的 analysis_options.yaml 运行 `dart analyze`（flutter_lints 加严格设置）。优先用 PATH 中的 flutter；只有 Linux 固定了
+#      下载版本（CI 用它），macOS 需要 PATH 中有 Flutter。本机 Flutter 版本不做检查，仓库也没有提交 pubspec.lock，依赖在运行时解析：
+#      不同机器、不同日期的结果可能不同。
 """Dart analyzer adapter of scripts/lint.py."""
 
 import re
