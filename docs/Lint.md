@@ -175,6 +175,7 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | 1. 先找工具是否已有规则：有就加进该语言的配置。 | 1. Look for a built-in rule first; when a tool has one, add it to that language's config. |
 | 2. 没有则在 `lint/rules/<id>.yml` 写 ast-grep 规则，注释写明来自哪个修复提交。 | 2. Otherwise write an ast-grep rule in `lint/rules/<id>.yml` and name the fix commit in its comment. |
 | 3. 在 `lint/tests/<id>-test.yml` 给出样例：修复前的代码放 `invalid`，修复后的放 `valid`。 | 3. Give samples in `lint/tests/<id>-test.yml`: the code before the fix under `invalid`, after it under `valid`. |
+| ast-grep 规则只能看到 Swift 与 Kotlin 文件（`.swift`、`.kt`、`.kts`）：其他语言的规则样例能通过，却永远碰不到文件。要支持它，先在 `lint/linters/astgrep.py` 的 `match` 中加入扩展名。 | ast-grep rules see only Swift and Kotlin files (`.swift`, `.kt`, `.kts`): a rule for another language passes its samples and never meets a file. To add one, first add its extension to `match` in `lint/linters/astgrep.py`. |
 | 4. 运行 `bash scripts/lint.sh --only ast-grep`（先测样例，再扫描）。现有命中要么修掉，要么用 `--update-baseline ast-grep --allow-grow` 记入基线。 | 4. Run `bash scripts/lint.sh --only ast-grep` (samples first, then the scan). Fix existing hits, or accept them with `--update-baseline ast-grep --allow-grow`. |
 
 ## [CN]忽略单条结果
