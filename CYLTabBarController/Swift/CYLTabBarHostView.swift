@@ -350,6 +350,23 @@ open class CYLTabBarHostView: UIView {
      */
     @objc open var imageResolver: ((Any) -> UIImage?)?
 
+    /**
+     * [EN] The number of the last tab tap `didSelectTab` reported: 1 for the first, one more for each; 0 before any. Read it
+     *      inside `didSelectTab` and give it back as `answeredTapNumber` with the `selectedIndex` that answers the tap.
+     * [CN] `didSelectTab` 上报的最近一次 Tab 点击的序号：第一次为 1，之后每次加一；尚无点击时为 0。在 `didSelectTab` 中读取，并在用
+     *      `selectedIndex` 回应该次点击时作为 `answeredTapNumber` 传回。
+     */
+    @objc open private(set) var tapNumber = 0
+
+    /**
+     * [EN] The `tapNumber` the app's next `selectedIndex` answers: set it first. A write that answers an older tap than
+     *      `tapNumber` is dropped, so a late answer does not move the selection back. 0 (the default): the app's own choice,
+     *      always applied.
+     * [CN] App 随后设置的 `selectedIndex` 所回应的 `tapNumber`：请先设置本值。回应比 `tapNumber` 更早点击的写入会被丢弃，迟到的回应不会把
+     *      选中移回去。0（默认值）：App 自己的选择，总是生效。
+     */
+    @objc open var answeredTapNumber = 0
+
     @objc open var selectedIndex: Int {
         get { currentSelectedIndex }
         set {

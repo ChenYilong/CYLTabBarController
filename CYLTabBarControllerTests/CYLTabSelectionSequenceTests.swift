@@ -243,4 +243,91 @@ final class CYLTabSelectionSequenceTests: XCTestCase {
         XCTAssertEqual(reported, [1, 2], "only the two taps")
         XCTAssertEqual(controller.selectedIndex, 2)
     }
+
+    /// [EN] A host view on Liquid Glass (the path that reports in unit tests) and the reports it sends, with their tap numbers.
+    /// [CN] 液态玻璃下的宿主视图（单元测试中会上报的路径）及其上报内容与点击序号。
+    private func reportingHost() throws -> (CYLTabBarHostView, CYLTabBarController, () -> [[Int]]) {
+        CYLUtils.liquidGlassActiveOverride = true
+        let view = try hostView(styleType: "liquidGlass")
+        let controller = try XCTUnwrap(view.tabBarController)
+        var reported: [[Int]] = []
+        view.didSelectTab = { [weak view] index, _ in reported.append([index, view?.tapNumber ?? -1]) }
+        return (view, controller, { reported })
+    }
+
+    /// [EN] The app's answer arriving: the tap number first, then the index, as the bridges set them.
+    /// [CN] App 的回应到达：与桥接层一样先设置点击序号，再设置下标。
+    private func answer(_ view: CYLTabBarHostView, _ index: Int, tap number: Int) {
+        view.answeredTapNumber = number
+        view.selectedIndex = index
+        spin(0.02)
+    }
+
+    private func assertShown(_ controller: CYLTabBarController, _ index: Int, _ message: String,
+                             file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(controller.selectedIndex, index, message, file: file, line: line)
+        XCTAssertEqual(highlighted(controller), [index], message, file: file, line: line)
+    }
+
+    func testTheHostViewNumbersEveryTapItReports() throws {
+        let (view, controller, reports) = try reportingHost()
+        XCTAssertEqual(view.tapNumber, 0, "no tap yet")
+        XCTAssertEqual(view.answeredTapNumber, 0)
+        tap(controller, 1)
+        tap(controller, 2)
+        XCTAssertEqual(reports(), [[1, 1], [2, 2]])
+        // [EN] What the app or the library selects is not a tap. [CN] App 或本库的选中不是点击。
+        view.selectedIndex = 0
+        view.loggedIn = false
+        view.loggedIn = true
+        spin(0.05)
+        XCTAssertEqual(view.tapNumber, 2)
+    }
+
+    func testAnAnswerForAnOlderTapIsNotApplied() throws {
+        let (view, controller, reports) = try reportingHost()
+        tap(controller, 1)
+        tap(controller, 2)
+        answer(view, 1, tap: 1)
+        assertShown(controller, 2, "the late answer for tap 1")
+        answer(view, 2, tap: 2)
+        assertShown(controller, 2, "the answer for tap 2")
+        // [EN] Out of order: the newer answer first. [CN] 乱序：较新的回应先到。
+        tap(controller, 1)
+        tap(controller, 0)
+        answer(view, 0, tap: 4)
+        assertShown(controller, 0, "the answer for tap 4")
+        answer(view, 1, tap: 3)
+        assertShown(controller, 0, "the late answer for tap 3")
+        XCTAssertEqual(reports(), [[1, 1], [2, 2], [1, 3], [0, 4]], "answers are not reported")
+    }
+
+    func testTheAppsOwnChoiceIsAlwaysApplied() throws {
+        let (view, controller, _) = try reportingHost()
+        tap(controller, 1)
+        tap(controller, 2)
+        answer(view, 0, tap: 0)
+        assertShown(controller, 0, "answeredTapNumber 0")
+        tap(controller, 1)
+        answer(view, 2, tap: 0)
+        assertShown(controller, 2, "answeredTapNumber 0 again")
+    }
+
+    /// [EN] A re-render between a tap and its answer sends the old index and the old number again.
+    /// [CN] 点击与其回应之间的重新渲染会再次发送旧下标与旧序号。
+    func testARerenderWithTheOldIndexDoesNotMoveTheSelectionBack() throws {
+        let (view, controller, _) = try reportingHost()
+        tap(controller, 1)
+        answer(view, 1, tap: 1)
+        tap(controller, 2)
+        answer(view, 1, tap: 1)
+        assertShown(controller, 2, "re-render before the answer")
+        XCTAssertEqual(view.selectedIndex, 2, "the host stays on the newest tap")
+        // [EN] A later login state change applies the newest tap, not the older answer. [CN] 之后的登录状态变化应用最新点击，而非旧回应。
+        view.loggedIn = false
+        view.loggedIn = true
+        spin(0.05)
+        assertShown(controller, 2, "after the login state changed")
+    }
+
 }
