@@ -122,7 +122,11 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         val view = screen.controller.view
         assertTrue("$message: the bar's top ${screen.controller.tabBar.top} is not below the view ${view.height}", screen.controller.tabBar.top >= view.height)
         // [EN] Below API 30 the pages of a floating bar reach under the keyboard by the inset they hold. [CN] API 30 以下浮动 TabBar 的页面按其持有的 inset 向键盘下方延伸。
-        val under = screen.controller.insetUnderKeyboard(view.height)
+        // [EN] Only where the view ends at the keyboard or below its top. [CN] 仅当视图结束于键盘顶部或其下方时。
+        val at = IntArray(2).also { view.getLocationInWindow(it) }
+        val reaches = at[1] + view.height >= view.rootView.height - screen.insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        val floating = Build.VERSION.SDK_INT < 30 && screen.controller.tabBar.styleRenderer.drawsPagesUnderTabBar && reaches
+        val under = if (floating) maxOf(0, screen.pagesBottomInset, screen.pagesKeyboardInset) else 0
         assertEquals("$message: the pages reach the keyboard", view.height + under, screen.controller.pagesContainer.bottom)
     }
 
@@ -1414,9 +1418,11 @@ class CYLTabBarKeyboardTest : CYLRobolectricTestCase() {
         val view = screen.controller.view
         val bar = screen.controller.tabBar.height
         val header = 200
+        // [EN] Laid out without moving the clock on: the half second of standing still must not be over at the check below.
+        // [CN] 布局时不推进时钟：下面检查时静止的半秒不能已经过去。
         fun place(viewHeight: Int) {
             view.layoutParams = FrameLayout.LayoutParams(width, viewHeight).apply { topMargin = header }
-            idle()
+            shadowOf(Looper.getMainLooper()).idle()
         }
         keyboardUp(screen, resized = true)
         place(height - keyboard - header)

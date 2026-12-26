@@ -2,8 +2,6 @@ package com.cyl.tabbar
 
 import android.os.Bundle
 import android.os.Looper
-import android.view.View
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -80,6 +78,8 @@ class CYLPlusButtonSharedTest {
         val host = Robolectric.buildActivity(PagerHost::class.java).setup().visible()
         idle()
         tapPlus(host.get().controller)
+        assertTrue("the plus page is up before the recreation", host.get().controller.tabBar.plusButtonActive &&
+            host.get().supportFragmentManager.fragments.any { it.tag?.endsWith("-plus") == true && !it.isHidden })
         host.recreate().visible()
         idle()
         val restored = host.get().supportFragmentManager.fragments.filter { it.tag?.endsWith("-plus") == true }
@@ -128,8 +128,11 @@ class CYLPlusButtonSharedTest {
         assertShows(second, provider.page)
         assertFalse(first.tabBar.plusButtonActive)
         // [EN] And back again. [CN] 再回到第一个。
-        first.cyl_plusButtonTapped(first.tabBar.plusButton!!)
+        // [EN] One button view per context, now on the second bar: a reload brings it to the first, which is then tapped.
+        // [CN] 每个 context 只有一个按钮视图，现在在第二个 TabBar 上：重新加载后回到第一个，再点击。
+        first.tabBar.cyl_reloadTabButtons()
         idle()
+        tapPlus(first)
         assertShows(first, provider.page)
         assertFalse(second.tabBar.plusButtonActive)
     }
