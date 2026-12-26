@@ -43,7 +43,7 @@ extension CYLTabBarController {
         // [EN] After the library "More" cleared UIKit's list, UIKit compares with the app's own list and ignores the same
         //      tabs: hand them over (UIKit reads its own list meanwhile).
         // [CN] 库「更多」清空 UIKit 列表后，UIKit 与 App 自己的列表比较并忽略相同的 Tab：改用移交方式（期间 UIKit 读取自己的列表）。
-        if (super.viewControllers ?? []).isEmpty, !tabs.isEmpty {
+        if cylScrollSettings.modeWasChanged, (super.viewControllers ?? []).isEmpty, !tabs.isEmpty {
             cylHandToUIKit(tabs)
         }
         if #available(iOS 27.1, *) {

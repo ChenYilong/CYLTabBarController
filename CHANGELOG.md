@@ -19,8 +19,8 @@
 
 ### Fixed: iOS FlatDesign tabs set again kept the old items / 修复：iOS 扁平样式重新设置 Tab 后仍使用旧的 item
 
-- **[EN]** Setting the tabs again could leave the tab bar showing the old items, when the new ones compared equal to them: changes to a page's item (enabled, title) did not reach the bar, and `cyl_tabButton` named a button that was no longer in it. Found by the scroll tests.
-- **[CN]** 重新设置 Tab 时，若新旧 item “相等”，TabBar 会继续使用旧 item：对页面 item 的修改（启用状态、标题）到不了 TabBar，`cyl_tabButton` 指向已不在栏中的按钮。由滚动测试发现。
+- **[EN]** After a change of the scroll mode, setting the tabs again could leave the tab bar showing the old items, when the new ones compared equal to them: changes to a page's item (enabled, title) did not reach the bar, and `cyl_tabButton` named a button that was no longer in it. Found by the scroll tests.
+- **[CN]** 滚动模式改变后重新设置 Tab 时，若新旧 item “相等”，TabBar 会继续使用旧 item：对页面 item 的修改（启用状态、标题）到不了 TabBar，`cyl_tabButton` 指向已不在栏中的按钮。由滚动测试发现。
 
 ### Fixed: iOS FlatDesign, the slot under a disabled plus button still selected its page / 修复：iOS 扁平样式下被禁用的 PlusButton 下方占位按钮仍会选中它的页面
 

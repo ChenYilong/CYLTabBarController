@@ -219,10 +219,12 @@ extension CYLFlatDesignTabBar {
     @objc(cyl_flatDesignSetItems:)
     func cylFlatDesignSetItems(_ items: [CYLFlatDesignTabBarItem]?) {
         let storage = cylFlatDesignStorage
-        // [EN] Only the same item objects are skipped (nil always reloads): tabs set again get new items that compare equal to the
-        //      old ones, and the pages' new items would never get a button.
-        // [CN] 只跳过完全相同的 item 对象（nil 总会重新加载）：重新设置 Tab 会生成与旧 item “相等”的新 item，跳过会使页面的新 item 永远没有按钮。
-        if let oldItems = storage.items, let items, oldItems.elementsEqual(items, by: ===) {
+        // [EN] As before: two equal arrays are skipped (nil always reloads). After a scroll mode change only the same item objects
+        //      are: the tabs set again get new items that compare equal to the old ones and would never get a button.
+        // [CN] 与以前相同：跳过两个相等的数组（nil 总会重新加载）。滚动模式改变过之后只跳过完全相同的对象：重新设置的 Tab 生成与旧 item “相等”的新
+        //      item，跳过会使它们永远没有按钮。
+        if let oldItems = storage.items, let items,
+           cylScrollModeWasChanged ? oldItems.elementsEqual(items, by: ===) : (oldItems as NSArray).isEqual(to: items) {
             return
         }
         if let selectedItem = cylFlatDesignSelectedItem(), !(items ?? []).contains(selectedItem) {
@@ -603,7 +605,9 @@ extension CYLFlatDesignTabBar {
             storage.buttons.append(button)
             // [EN] The page keeps its button: the one stored before this reload is no longer in the bar.
             // [CN] 页面保存着它的按钮：本次重新加载前保存的按钮已不在 TabBar 中。
-            item.childViewController?.cyl_tabButton = button
+            if cylScrollModeWasChanged {
+                item.childViewController?.cyl_tabButton = button
+            }
         }
         // [EN] A different item may be selected now. [CN] 现在选中的可能是另一个 item。
         cylUpdateAppearanceIfNeeded()

@@ -56,6 +56,12 @@ final class CYLTabBarScrollRow {
 
 extension CYLFlatDesignTabBar {
 
+    /// [EN] Whether the owning controller ever changed its scroll mode. [CN] 所属控制器是否改变过滚动模式。
+    var cylScrollModeWasChanged: Bool {
+        let owner = (cylOwningTabBarController() as? CYLTabBarController) ?? (cylFlatDesignStorage.delegate as? CYLTabBarController)
+        return owner?.cylScrollSettings.modeWasChanged == true
+    }
+
     /// [EN] Whether the controller of this bar asks for the scrollable mode. [CN] 本 TabBar 的控制器是否使用滚动模式。
     var cylScrolls: Bool {
         (cylOwningTabBarController() as? CYLTabBarController)?.cylIsScrollModeActive

@@ -62,6 +62,9 @@ final class CYLTabBarScrollSettings {
     var modeSetInCode = false
     var itemSpaceSetInCode = false
     var loggedUnsupportedStyle = false
+    /// [EN] The mode was changed at least once: with the default `.fixed` untouched, the bar behaves as before the scroll mode.
+    /// [CN] 模式至少改变过一次：默认的 `.fixed` 未被改动时，TabBar 的行为与没有滚动模式时相同。
+    var modeWasChanged = false
 }
 
 private var cylScrollSettingsKey: UInt8 = 0
@@ -117,6 +120,7 @@ extension CYLTabBarController {
     func cylApplyScrollMode(_ mode: CYLTabBarScrollMode) {
         guard cylScrollSettings.mode != mode else { return }
         cylScrollSettings.mode = mode
+        cylScrollSettings.modeWasChanged = true
         cylLogUnsupportedScrollModeIfNeeded()
         let tabs = cylViewControllersByRemovingPlusSlot(viewControllers)
         guard cylIsFlatDesignBar, !tabs.isEmpty else { return }
