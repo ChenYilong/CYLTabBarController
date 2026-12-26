@@ -390,8 +390,8 @@ final class CYLIconTintTests: XCTestCase {
     }
 
     private static let plainInputs: [Input] = [.name, .automatic, .template, .original]
-    /// [EN] With `CYLTabBarItemIconRenderingMode`: measured at scale 3, see `testTheRenderingModeKeyShrinksASmallerImage`.
-    /// [CN] 使用 `CYLTabBarItemIconRenderingMode`：以 3 倍图测量，见 `testTheRenderingModeKeyShrinksASmallerImage`。
+    /// [EN] With `CYLTabBarItemIconRenderingMode`; its image sizes are in `testTheRenderingModeKeyKeepsThePointSize`.
+    /// [CN] 使用 `CYLTabBarItemIconRenderingMode`；图片尺寸见 `testTheRenderingModeKeyKeepsThePointSize`。
     private static let keyInputs: [Input] = [.nameAsTemplate, .imageAsOriginal]
 
     func testSystemBarUsesTheAlphaOfATemplateIcon() throws {
@@ -410,20 +410,33 @@ final class CYLIconTintTests: XCTestCase {
         try measure(style: .flatDesign, fixtures: Fixture.allCases, inputs: Self.keyInputs, dark: false, scale: 3, outcome: flatOutcome)
     }
 
-    /// [EN] A library limit (docs/Icon-Tint.md): with `CYLTabBarItemIconRenderingMode`, an image below the screen scale comes out smaller.
-    /// [CN] 库的已知限制（docs/Icon-Tint.md）：设置 `CYLTabBarItemIconRenderingMode` 后，低于屏幕缩放倍数的图片会变小。
-    func testTheRenderingModeKeyShrinksASmallerImage() throws {
+    /// [EN] `CYLTabBarItemIconRenderingMode` keeps the icon's size in points, also for an image below the screen scale.
+    /// [CN] `CYLTabBarItemIconRenderingMode` 保持图标的 point 尺寸，低于屏幕缩放倍数的图片也一样。
+    func testTheRenderingModeKeyKeepsThePointSize() throws {
         try XCTSkipIf(UIScreen.main.scale < 2, "needs a screen scale above the image's")
         let image = Self.image(.disc, scale: 1)
-        let item = try attributes(image, .nameAsTemplate)
-        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
-                                             tabBarItemsAttributes: [item, item], styleType: .default, context: UUID().uuidString)
-        controller.loadViewIfNeeded()
-        settle(controller.view)
-        let size = try XCTUnwrap(controller.viewControllers?.first?.tabBarItem.image?.size)
-        print("ICONTINT | size with the template key, 48 x 48 at scale 1 | \(size)")
-        XCTExpectFailure("The rendering mode key registers the image again, at the screen scale.") {
-            XCTAssertEqual(size, image.size)
+        let cases: [(row: String, input: Input, mode: String, dark: Bool)] = [
+            ("name + template", .name, "template", false), ("name + original", .name, "original", false),
+            ("UIImage + template", .automatic, "template", false), ("UIImage + original", .automatic, "original", false),
+            ("name and dark name + template", .name, "template", true)
+        ]
+        for (row, input, mode, hasDarkImage) in cases {
+            var item = try attributes(image, input)
+            item[cylTabBarItemIconRenderingMode] = mode
+            if hasDarkImage {
+                item[cylTabBarItemDarkImage] = try pngPath(Self.image(.ring, scale: 1))
+                item[cylTabBarItemSelectedDarkImage] = item[cylTabBarItemDarkImage]
+            }
+            let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
+                                                 tabBarItemsAttributes: [item, item], styleType: .default, context: UUID().uuidString)
+            controller.loadViewIfNeeded()
+            settle(controller.view)
+            let tabBarItem = try XCTUnwrap(controller.viewControllers?.first?.tabBarItem)
+            let normal = try XCTUnwrap(tabBarItem.image, row)
+            let selected = try XCTUnwrap(tabBarItem.selectedImage, row)
+            print("ICONTINT | size with the key, 48 x 48 at scale 1 | \(row) | \(normal.size) | \(selected.size)")
+            XCTAssertEqual(normal.size, image.size, row)
+            XCTAssertEqual(selected.size, image.size, "\(row), selected")
         }
     }
 

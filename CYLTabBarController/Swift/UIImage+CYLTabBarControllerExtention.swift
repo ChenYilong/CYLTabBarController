@@ -737,6 +737,13 @@ extension UIImage {
         //      image knows only the appearance it was made in. The image itself is the variant then.
         // [CN] `image(with:)` 虽声明为非可选，仍可能返回 nil：资源目录图片的原图渲染副本只包含创建时的外观。此时图片本身即该变体。
         let found: UIImage? = imageAsset.image(with: traits)
+        // [EN] The asset of a `withRenderingMode` copy returns the same bitmap at the screen scale, so a 48 pt image at
+        //      scale 1 became 16 pt. The same bitmap is this image: keep it, with its own scale.
+        // [CN] `withRenderingMode` 副本的资源按屏幕缩放返回同一张位图，使缩放为 1 的 48 pt 图片变成 16 pt。同一张位图就是图片本身：
+        //      保留它及其缩放。
+        if let cgImage = image.cgImage, found?.cgImage === cgImage {
+            return image
+        }
         return found?.withRenderingMode(image.renderingMode) ?? image
     }
 

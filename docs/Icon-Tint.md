@@ -178,7 +178,6 @@
 | FlatDesign 不使用 `CYLTabBarItemIconColor` 与 `CYLTabBarItemSelectedIconColor`：它的单个 Tab 同步只写入标题颜色、字体与背景色。请用 TabBar appearance 的 `iconColor`。 | FlatDesign does not use `CYLTabBarItemIconColor` or `CYLTabBarItemSelectedIconColor`: its per-tab sync writes title colors, fonts and backgrounds only. Use the bar appearance's `iconColor`. |
 | iOS 26.5 的液态玻璃上，未选中的模板图标是标签颜色，上表列出的设置都改变不了它；单个 Tab 的图标颜色在选中时也不生效（iOS 17.5 上生效）。 | On the Liquid Glass bar of iOS 26.5 an unselected template icon takes the label color and none of the settings in the table above changes it; the per-tab icon colors have no effect when selected either (they work on iOS 17.5). |
 | More Tab 的图标与动画图标的着色未在本次测量。 | The More tab icon and animated icon tints were not measured here. |
-| 设置 `CYLTabBarItemIconRenderingMode` 后，缩放倍数低于屏幕的图片会变小：3 倍屏上 48 x 48 的 1 倍图变为 16 x 16（图片名加 `"template"`，或 `UIImage` 加任一取值；图片名加 `"original"` 不受影响）。请提供屏幕倍数的图片。 | With `CYLTabBarItemIconRenderingMode`, an image below the screen scale comes out smaller: on a 3x screen a 48 x 48 image at scale 1 becomes 16 x 16 (an image name with `"template"`, or a `UIImage` with either value; a name with `"original"` is not affected). Ship the image at the screen scale. |
 | `automatic` 的 `UIImage` 在系统 TabBar 上是模板，在 FlatDesign 上是原图。 | An `automatic` `UIImage` is a template on the system bar and an original in FlatDesign. |
 
 ## [CN]在你的平台上如何核对

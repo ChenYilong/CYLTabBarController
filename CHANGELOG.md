@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS the icon rendering mode key keeps the icon's size / 修复：iOS 设置图标渲染方式后图标尺寸不变
+
+- **[EN]** With `CYLTabBarItemIconRenderingMode`, an image below the screen scale came out smaller (on a 3x screen a 48 x 48 image at scale 1 became 16 x 16). The icon now keeps its size in points.
+- **[CN]** 设置 `CYLTabBarItemIconRenderingMode` 后，缩放倍数低于屏幕的图片会变小（3 倍屏上 48 x 48 的 1 倍图变为 16 x 16）。现在图标保持原来的 point 尺寸。
+
 ### Fixed: iOS a tab with a very short title and no icon shows its badge / 修复：iOS 没有图标且标题很短的 Tab 显示角标
 
 - **[EN]** A tab without an icon whose title is narrower than 10 pt (for example "A") showed neither a badge nor a red dot. Both show now.
