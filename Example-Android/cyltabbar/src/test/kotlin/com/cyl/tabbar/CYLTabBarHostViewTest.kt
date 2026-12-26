@@ -185,6 +185,45 @@ class CYLTabBarHostViewTest {
         assertEquals(2, rebuilt.selectedIndex)
     }
 
+    /**
+     * [EN] Sets the same configuration again and returns the controller it builds; the old controller stays until then.
+     * [CN] 再次设置同一配置并返回它创建的控制器；在此之前旧控制器仍在。
+     */
+    private fun rebuild(host: CYLTabBarHostView, old: CYLTabBarController): CYLTabBarController {
+        host.configuration = threeTabsWithBLoginRequired()
+        waitUntil { host.tabBarController.let { it != null && it !== old } }
+        val rebuilt = checkNotNull(host.tabBarController) { "the tab bar was not rebuilt" }
+        assertNotSame(old, rebuilt)
+        return rebuilt
+    }
+
+    @Test
+    fun aRefusedTapKeepsTheOldTabAcrossARebuild() = withActivity { activity ->
+        val (host, controller) = hostAfterTappingLoginTabThenC(activity, mutableListOf())
+        // [EN] The app refuses the tap on C: it answers with that tap's number and keeps A (0).
+        // [CN] App 拒绝对 C 的点击：以该点击的编号应答，并保持 A（0）。
+        answer(host, 0, host.tapNumber)
+        assertEquals(0, controller.selectedIndex)
+        assertEquals(0, rebuild(host, controller).selectedIndex)
+    }
+
+    @Test
+    fun aCancelledLoginDoesNotSelectTheLoginTabAfterARebuild() = withActivity { activity ->
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        var requested = -1
+        host.didRequestLogin = { index, _, _ -> requested = index }
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = threeTabsWithBLoginRequired()
+        val controller = waitForController(host)
+        tap(controller, 1)
+        assertEquals(1, requested)
+        // [EN] The user cancels the login: the app does nothing. [CN] 用户取消登录：App 不做任何操作。
+        assertEquals(0, controller.selectedIndex)
+        assertEquals(0, rebuild(host, controller).selectedIndex)
+    }
+
     @Test
     fun withoutTheAppsLoginStateTheCachedOneIsUsedAndReported() = withActivity { activity ->
         cacheLoggedIn(activity, true)
