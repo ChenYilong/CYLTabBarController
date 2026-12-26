@@ -445,6 +445,54 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] The Liquid Glass platter is a subview of the tab bar, and what is below it is seen through the glass (blurred on
+    ///      iPad): the raised PlusButton is above the platter, and a point anywhere on it hits it.
+    /// [CN] 液态玻璃 platter 是 TabBar 的子视图，位于其下方的内容要透过玻璃才能看到（iPad 上是模糊的）：凸起的 PlusButton 位于 platter
+    ///      之上，点击它任意位置都命中它。
+    func testThePlusButtonIsDrawnAboveTheLiquidGlassPlatter() throws {
+        try XCTSkipUnless(CYLConstants.isLiquidGlassActive(), "no platter without Liquid Glass")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+        root.view.addSubview(hostView)
+        let context = newContext("symmetry-above-platter")
+        hostView.configuration = [
+            cylTabBarControllerContext: context,
+            "CYLTabBarControllerStyleType": "liquidGlass",
+            cylTabBarControllerTabBarItemsAttributes: (0..<4).map {
+                [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)",
+                 cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+            },
+            cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                            cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()] as [String: Any],
+        ]
+        let built = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            hostView.layoutIfNeeded()
+            return hostView.tabBarController != nil
+        }, object: nil)
+        wait(for: [built], timeout: 30)
+        for _ in 0..<5 {
+            hostView.tabBarController?.tabBar.setNeedsLayout()
+            hostView.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        }
+        let tabBar = try XCTUnwrap(hostView.tabBarController?.tabBar)
+        let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+        let platter = try XCTUnwrap(tabBar.subviews.first { $0.cylIsPlatterView() })
+        XCTAssertGreaterThan(try XCTUnwrap(tabBar.subviews.firstIndex(of: plusButton)),
+                             try XCTUnwrap(tabBar.subviews.firstIndex(of: platter)), "the platter is drawn over the PlusButton")
+        let size = plusButton.bounds.size
+        for point in [CGPoint(x: size.width / 2, y: 2), CGPoint(x: size.width / 2, y: size.height / 2),
+                      CGPoint(x: size.width / 2, y: size.height - 2), CGPoint(x: 2, y: size.height / 2),
+                      CGPoint(x: size.width - 2, y: size.height / 2)] {
+            let hit = tabBar.hitTest(plusButton.convert(point, to: tabBar), with: nil)
+            XCTAssertTrue(hit?.isDescendant(of: plusButton) == true, "\(point) hits \(String(describing: hit))")
+        }
+    }
+
     private func rgb(_ color: UIColor?) -> String {
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
         _ = color?.getRed(&red, green: &green, blue: &blue, alpha: &alpha)

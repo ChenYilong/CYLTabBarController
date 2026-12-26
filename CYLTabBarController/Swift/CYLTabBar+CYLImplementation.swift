@@ -637,6 +637,7 @@ extension CYLTabBar {
             cylInvokeLayoutBlocks()
             return
         }
+        cylKeepPlusButtonAbovePlatter()
         let addedToTabBar = storage.plusButton?.superview == self
         if !addedToTabBar && cylTabBarHasPlusButton() {
             let layout = cylItemLayout(forTabCount: Int(cyl_tabbarItemsCount), plusWidth: 0)
@@ -712,6 +713,19 @@ extension CYLTabBar {
             cylChangeX(forChildView: childView, childViewX: childViewX, tabBarItemWidth: tabBarItemWidth, index: visibleTabIndex)
         }
         cylInvokeLayoutBlocks()
+    }
+
+    /**
+     * [EN] FIX: the Liquid Glass platter covered the raised plus button. What is below the platter is seen through the
+     *      glass: iPhone's glass shows the button almost unchanged, iPad's blurs it. The button goes above the platter.
+     * [CN] FIX：液态玻璃 platter 盖住凸起的加号按钮。platter 下方的内容要透过玻璃才能看到：iPhone 的玻璃几乎不改变按钮外观，
+     *      iPad 的玻璃会把它模糊。因此把按钮放到 platter 之上。
+     */
+    private func cylKeepPlusButtonAbovePlatter() {
+        guard CYLConstants.isLiquidGlassActive(), let plusButton = cylTabBarPlusButton(), let platterView = cylPlatterView(),
+              let buttonIndex = subviews.firstIndex(of: plusButton), let platterIndex = subviews.firstIndex(of: platterView),
+              buttonIndex < platterIndex else { return }
+        insertSubview(plusButton, aboveSubview: platterView)
     }
 
     /**
