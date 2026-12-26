@@ -44,8 +44,16 @@ templates.
 [EN] Tab images there are `ResourceStr` (name, path, URL, `$r`), with no drawable objects, so the Mini Program rule
 applies: "automatic" tints "system:" images only, URL icons never, D2 removed. Tests `6957579e7` (not run). One limit:
 a "system:" tab loaded from a configuration file is given `iconRenderingMode = 'template'`, so a controller-level
-`iconRenderingMode` set in code does not override it.
+`iconRenderingMode` set in code does not override it. `cylStaticIconTintColor` is exported: its fourth parameter now
+means "template image" (a behavior change for outside callers; nothing removed).
+
+[EN] Still open: the Mini Program never tints a URL string given as the tab image; HarmonyOS skips `imageURL` only, so
+`image: "https://…"` with "template" is tinted there.
+
+[CN] 未解决：小程序对作为 Tab 图片给出的 URL 字符串从不着色；鸿蒙只跳过 `imageURL`，因此 "template" 下的 `image: "https://…"`
+仍会着色。
 
 [CN] 鸿蒙的 Tab 图片是 `ResourceStr`（名称、路径、URL、`$r`），没有 drawable 对象，因此采用小程序的规则："automatic" 只给
 "system:" 图片着色，网络图标从不着色，取消 D2。测试 `6957579e7`（未运行）。一个限制：从配置文件加载的 "system:" Tab 会被设为
-`iconRenderingMode = 'template'`，代码中控制器级的 `iconRenderingMode` 不会覆盖它。
+`iconRenderingMode = 'template'`，代码中控制器级的 `iconRenderingMode` 不会覆盖它。`cylStaticIconTintColor` 是导出函数：第四个参数现在表示“模板图片”（对外部
+调用者是行为变化；没有删除接口）。

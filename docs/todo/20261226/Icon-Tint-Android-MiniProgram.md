@@ -227,16 +227,9 @@ D2）；`CYLAnimatedItemView.kt:1213-1218`（`alwaysOriginal` 下仍用显式颜
 | object, FlatDesign, no color, unselected · 对象，扁平，无颜色，未选中 | bar tint · TabBar 着色 | original · 原图 |
 | `CYLAnimatedItemView`, `alwaysOriginal` + `iconColor` | tinted · 着色 | original · 原图 |
 
-[EN] **Demo, left unchanged:** the 60 % look of `ic_menu_*` is **not** gone. The demo passes them as drawable objects
-(`DemoCatalog.kt:347-358`, `DemoGallery.kt:101-105`), which are templates on Default and Liquid Glass, and maps
-`system:` names to them. `DemoCatalog.kt:357-358` also passes `*_normal` / `*_highlight` as objects, so those tabs now
-show solid highlight shapes even without a color; the iOS example passes names. Passing names in the demo would fix it.
-Also still different from iOS: in "template" mode a URL icon is tinted on Android.
+[EN] The demo, URL icons and `setTabBarItemIcon` changed later the same day: see `Icon-Tint-Follow-Up.md`.
 
-[CN] **Demo 未改：** `ic_menu_*` 的 60% 观感**没有**消失。Demo 把它们作为 drawable 对象传入（`DemoCatalog.kt:347-358`、
-`DemoGallery.kt:101-105`），在 Default 与液态玻璃样式是模板，`system:` 名称也映射到它们。`DemoCatalog.kt:357-358` 还把
-`*_normal` / `*_highlight` 作为对象传入，这些 Tab 现在即使没有颜色也显示实心高亮形状；iOS 示例传的是名称。Demo 改传名称即可
-解决。另一处仍与 iOS 不同："template" 模式下 Android 仍会给网络图标着色。
+[CN] 演示、网络图标与 `setTabBarItemIcon` 在同日稍后又有改动：见 `Icon-Tint-Follow-Up.md`。
 
 ### Running the red and green test · 运行红绿测试
 
@@ -250,6 +243,13 @@ pixel tests pass.
 `:cyltabbar:testDebugUnitTest :cylanimateditem:testDebugUnitTest`，`git switch -` 后再跑一次。预期红色（未实测）：
 `CYLTabIconTintPixelTest` 的三个 automatic 测试、`CYLTabIconTintTest` 的两个扁平样式测试、`CYLTabBarControllerTest` 的一处
 断言与 `alwaysOriginalIsNotTintedByAnExplicitColour`；模板与原图像素测试通过。
+
+[EN] Later pairs, run the same way (predicted, not measured): at `d19062b10`, `aUrlIconStaysOriginalUnderTemplate`
+fails (fixed by `151e87663`); at `71f518f86`, `anIconSetInPlaceStaysOriginalUnderTemplate` fails (fixed by
+`dda76bed7`).
+
+[CN] 之后的两组按同样方式运行（预期，未实测）：在 `d19062b10` 上 `aUrlIconStaysOriginalUnderTemplate` 失败（由
+`151e87663` 修复）；在 `71f518f86` 上 `anIconSetInPlaceStaysOriginalUnderTemplate` 失败（由 `dda76bed7` 修复）。
 
 ## Mini Program against the measured iOS rule, 2026-12-27 · 小程序按实测 iOS 规则复核
 
