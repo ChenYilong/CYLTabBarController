@@ -308,7 +308,7 @@ identifier then cannot tell those rows apart.
 | iOS (implemented, unverified) | `(CYLTabBarController, UIControl) -> [CYLTabCardItem]` | `cyl_itemsForLongPressControlBlock`; `-tabBarController:itemsForLongPressControl:` (any tab button and the PlusButton) |
 | Android | `(CYLTabBarController, View) -> List<CYLTabCardItem>?`; null from the delegate method on the PlusButton means no long press, with the block null is the same as an empty list | `cyl_itemsForLongPressControlBlock`; `tabBarController_itemsForLongPressControl` |
 | HarmonyOS | `(index: number, identifier: string) => CYLTabCardItem[]`; the PlusButton is index -1 | `itemsForLongPress` |
-| Host views (iOS, Android) | `(index, identifier, title) -> items`, the PlusButton index -1 | `itemsForLongPressTab` (Android built; iOS not written); when it returns nothing the static rows below apply |
+| Host views (iOS, Android) | `(index, identifier, title) -> items`, the PlusButton index -1 | `itemsForLongPressTab` (Android built; iOS not written, so the iOS host view has the static rows only); when it returns nothing the static rows below apply |
 
 **Static rows** (Mini Program, React Native, Flutter, and configuration files read by the host views). They cannot depend
 on the state at press time.
@@ -317,8 +317,8 @@ on the state at press time.
 |:---|:---|
 | Configuration key, on each tab's dictionary and on `CYLTabBarControllerPlusButton` | `CYLTabBarItemLongPressItems`: an array of row dictionaries |
 | Row dictionary keys | `identifier`, `title`, `image`, `showsUnreadDot`, `enabled`, `kind` |
-| Component property (React Native, Flutter) | (not written) `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
-| Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (not written) |
+| Component property (React Native, Flutter) | (proposed, not written) `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
+| Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (implemented, unit tests only) |
 | Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (implemented, unverified) |
 | Event, React Native and Flutter | (not written) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
 | React Native codegen | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
