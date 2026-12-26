@@ -466,6 +466,14 @@ def changed_in_new_repository(file, temp):
     return done.returncode, done.stdout + done.stderr
 
 
+def judged(got, problem):
+    """[EN] What a self-test step with a condition of its own got: exit 2 stays 2, the tool did not run and the condition
+    says nothing; otherwise a problem is added to the code, so the step fails.
+    [CN] 带额外条件的自测步骤的结果：退出码 2 保持为 2（工具没有运行，条件无从判断）；否则把问题附到退出码上使该步骤失败。
+    """
+    return f"{got}, {problem}" if problem and got != 2 else got
+
+
 def self_test(linters, names):
     """[EN] For each linter: the clean sample passes, the invented violation fails, the baseline accepts it, and one more
     violation fails again. Runs this script as CI does and checks the exit codes.
@@ -539,7 +547,7 @@ def self_test(linters, names):
                 got, output = code("--only", name, "--root", sample("dash", dash), CYL_LINT_BASELINE_DIR=no_rows)
                 missed = [p for p in dash if p.startswith("-")
                           and not any(line.startswith(f"{p}:") for line in output.splitlines())]
-                checks.append(("names like options are linted", 1, (got if not missed else f"{got}, not {missed}", output)))
+                checks.append(("names like options are linted", 1, (judged(got, missed and f"not {missed}"), output)))
             odd = getattr(linter, "ODD", None)
             if odd:
                 files, reported = odd
@@ -547,7 +555,7 @@ def self_test(linters, names):
                 lines = output.splitlines()
                 wrong = [p for p in files if (p in reported) != any(line.startswith(f"{p}:") for line in lines)]
                 checks.append(("files with unusual paths are linted", 1,
-                               (got if not wrong else f"{got}, wrong for {wrong}", output)))
+                               (judged(got, wrong and f"wrong for {wrong}"), output)))
             excluded = getattr(linter, "EXCLUDED", None)
             if excluded:
                 checks.append(("a finding in an excluded path is not gated", 0,
@@ -567,11 +575,11 @@ def self_test(linters, names):
             if swap:
                 first, second, rule = swap
                 other = str(temp / "swap-baseline")
-                code("--update-baseline", name, "--allow-grow", "--root", sample("swap-first", first),
-                     CYL_LINT_BASELINE_DIR=other)
+                wrote, _ = code("--update-baseline", name, "--allow-grow", "--root", sample("swap-first", first),
+                                CYL_LINT_BASELINE_DIR=other)
                 got, output = code("--only", name, "--root", sample("swap-second", second), CYL_LINT_BASELINE_DIR=other)
                 checks.append(("one finding swapped for another fails", 1,
-                               (got if f" {rule}: " in output else f"{got} without {rule}", output)))
+                               (2 if wrote == 2 else judged(got, f" {rule}: " not in output and f"without {rule}"), output)))
             inject = getattr(linter, "INJECT", None)
             if inject:
                 got, output = code("--only", name, "--root", sample("inject", inject), GITHUB_ACTIONS="true",
@@ -583,7 +591,7 @@ def self_test(linters, names):
             if unicode_name:
                 got, output = changed_in_new_repository(unicode_name, temp)
                 checks.append(("a non-ASCII file selects the linter", 0,
-                               (got if f'"{name}"' in output else f"{got} without {name}", output)))
+                               (judged(got, f'"{name}"' not in output and f"without {name}"), output)))
             for what, expected, (got, output) in checks:
                 if got != expected:
                     # [EN] 2 where another code was expected: the tool did not run, so nothing was proven about a sample.
