@@ -487,6 +487,8 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
     private var badgeObservations: [NSKeyValueObservation] = []
     /// [EN] The sheet was already offered for this selection of "More". [CN] 本次选中「更多」已经弹出过面板。
     private var didOfferSheet = false
+    /// [EN] After `viewWillAppear`, until it ends or is left. [CN] `viewWillAppear` 之后，直到显示完成或开始离开。
+    private var isAppearing = false
 
     init(foldedTabs: [UIViewController], owner: CYLTabBarController) {
         tabs = foldedTabs
@@ -542,11 +544,13 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        isAppearing = true
         tableView.reloadData()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        isAppearing = false
         // [EN] An app's own delegate let UIKit select "More": present the sheet over the list, after this appearance.
         // [CN] App 自己的代理让 UIKit 选中了「更多」：在本次显示完成后于列表之上弹出面板。
         DispatchQueue.main.async { [weak self] in
@@ -555,6 +559,11 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
             self.didOfferSheet = true
             owner.cylPresentMoreSheet()
         }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        isAppearing = false
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -575,6 +584,9 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         shownTab = tab
         addChild(tab)
         if isViewLoaded { embed(tab) }
+        // [EN] A child added while "More" is appearing gets no `viewWillAppear` from UIKit, which still ends its transition.
+        // [CN] 「更多」正在显示时添加的子控制器收不到 UIKit 的 `viewWillAppear`，但 UIKit 仍会结束其过渡。
+        if isAppearing { tab.beginAppearanceTransition(true, animated: false) }
     }
 
     /// [EN] Removes the shown page. [CN] 移除正在显示的页面。

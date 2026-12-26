@@ -76,7 +76,7 @@ What the apply does (written before the code). It is one private step, not the r
 | Part | Effect |
 |:---|:---|
 | Library "More" item | The same controller is kept and its folded tabs are swapped. A new item would re-parent a folded page that stays folded, which the no re-parenting rule forbids. |
-| Shown page | Re-parented only when the selected tab changes side (bar to "More" or back), so only then can appearance callbacks run. Run on 27 Dec 2026: the page gets no `viewWillAppear` (M6). |
+| Shown page | Re-parented only when the selected tab changes side (bar to "More" or back), so only then can appearance callbacks run. A page moved into "More" is added while "More" is appearing, and UIKit sends such a child no `viewWillAppear`, so "More" starts that transition itself (M6). |
 | Badges | Read from the bar's tabs before, shown again after. A tab that leaves "More" may come back as a dot, without its value. |
 | Animated items | The tab items keep their own files; the position-indexed lists are reordered with the tabs, and the views are added to the buttons again. A visible flash is unverified (M6). |
 | PlusButton slot | The same object at the same index. |
@@ -551,7 +551,7 @@ were read from the app, gestures sent with `axe`. A physical iPhone or iPad was 
 | M3 | The app's own delegate object (E15): tap, long press and lift, rotation: one sheet each time | not run yet |
 | M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row | PASS except scrolling (not run yet). A grip drag of `T1` under the divider saved and reported the new order; a drop on the locked row put the tab right under it; a release above the list left the order. |
 | M5 | VoiceOver: the reorder actions | NOT POSSIBLE HERE: the simulator has no VoiceOver. |
-| M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | FAIL for appearance callbacks. The bar showed the new order, `T1` kept its badge, and the selected tab, dragged into "More", stayed selected and on screen. Its page got `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`; choosing a row in the sheet gives `viewWillAppear` and `viewDidAppear`. Visible flash and a badged tab folded: not run yet. |
+| M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). Visible flash and a badged tab folded: not run yet. |
 | M7 | Reload of the tabs while open | not run yet |
 | M8 | Largest text, right to left, dark mode | not run yet |
 | M9 | iPad regular width, split view | not run yet |

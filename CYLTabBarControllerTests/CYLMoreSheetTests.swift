@@ -415,6 +415,27 @@ final class CYLMoreSheetTests: XCTestCase {
         }
     }
 
+    func testASelectedPageThatMovesIntoMoreIsToldItWillAppear() throws {
+        // [EN] The selected tab moves from the bar into "More" and stays on screen: its page is told that it will appear.
+        // [CN] 选中的 Tab 从栏移入「更多」后仍在屏幕上：其页面收到即将出现的回调。
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let slots = 8 - (try XCTUnwrap(controller.cylLibraryMore).tabs.count)
+        let page = try XCTUnwrap(tabs[1] as? CountingViewController)
+        controller.selectedViewController = page
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        page.events = []
+        let sheet = try present(controller)
+        sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: 1, section: 0), to: IndexPath(row: slots + 1, section: 0))
+        sheet.doneTapped()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertTrue(try XCTUnwrap(controller.cylLibraryMore).tabs.contains { $0 === page })
+        XCTAssertTrue(controller.selectedViewController === page)
+        // [EN] Without a host app no transition completes, so only the "will" callbacks arrive here.
+        // [CN] 没有宿主 App 时过渡不会完成，这里只会收到「will」回调。
+        XCTAssertEqual(page.events.last, "willAppear", page.events.joined(separator: ", "))
+    }
+
     func testASizeClassChangeKeepsTheInstalledFoldCount() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("needs trait overrides") }
         let controller = shownController(tabCount: 7)
@@ -1144,11 +1165,28 @@ private final class CountingViewController: UIViewController {
     var appearances = 0
     var appearanceStack: [String] = []
     var page = ""
+    var events: [String] = []
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         appearances += 1
         appearanceStack = Array(Thread.callStackSymbols.prefix(25))
+        events.append("willAppear")
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        events.append("didAppear")
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        events.append("willDisappear")
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        events.append("didDisappear")
     }
 
     override func willMove(toParent parent: UIViewController?) {
