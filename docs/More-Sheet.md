@@ -474,6 +474,14 @@ width and split view were not checked.
 [CN] 同日在 iPad 模拟器的 App 中（构建、负载与命令见上述链接）：点击「更多」以半屏高度弹出面板，带抓手与完成按钮，`T0` 锁定。这只
 覆盖 M1 与 M9 的一部分：未检查全屏高度、关闭后的选中状态、regular 宽度与分屏。
 
+[EN] Flutter, `liquidGlass`, 3 tabs, 27 Dec 2026: one run on 26 Dec had a first tap on "More" that opened no sheet. It was
+not reproduced: the sheet opened on the first tap in 10 of 10 fresh installs and launches before the fixes of 27 Dec, and
+in 10 of 10 after them
+([PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-fixes-on-ios)). Cause unknown; nothing was changed.
+
+[CN] Flutter，`liquidGlass`，3 个 Tab，2026-12-27：26 日有一次首次点击「更多」未弹出面板。未能复现：修复前后各 10 次全新安装并启动，
+首次点击全部弹出面板（见上述链接）。原因未知；未做修改。
+
 ## Scoring rubric
 
 100 points. 60 passes. Ready and merge at an independent score of 90 (a session that wrote none of the code), with no

@@ -66,6 +66,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
@@ -349,7 +350,7 @@ and E23 on 25 Dec 2026; E9 is partly done.
 | E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
 | E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted by the owner, 25 Dec 2026 |
-| E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter | simulator measurement, then the owner |
+| E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter; a wider title widens its button also when every title fits (measured 27 Dec 2026) | simulator measurement, then the owner |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included. Known from the code: with no room above the bar (a bar at the top) no card opens and the library "More" refuses the tap, so folded tabs cannot be reached | not measured |
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the pictures | accepted by the owner, 25 Dec 2026, Q9 |
@@ -377,8 +378,9 @@ With true, the center of the PlusButton equals the center of the tab bar.
   `cylPlusButtonIndex()` with a vertical offset only, so matching counts center it. The horizontal insets
    can differ only when `respectsVerticalStatusBarSafeArea` keeps a one-sided safe area: mirror them.
 - iOS Liquid Glass: UIKit sizes the items on its platter, a long title widens its button, and the PlusButton follows its
-  slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). With titles that fit, equal slots are expected to center
-  it; unverified. The long title design is open (E4).
+  slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). Titles of one width give equal slots and a centred
+  button; a title wider than the others widens its button even when every title fits, and the PlusButton follows its slot
+  off the center (measured 27 Dec 2026, [runs](#runs-of-2026-12-27-fixes-on-ios)). Both cases are open under E4.
 - Android: mirror `cyl_itemWidthWeights` (`CYLTabBar.kt:1372-1382`) and one-sided item insets inside the bar. The safe
   area padding that narrows the whole bar (`CYLTabBarController.kt:113`) moves the bar itself: the measure is against the
   bar, not the screen.
@@ -834,8 +836,8 @@ axe tap -x <x> -y <y> --udid <iPad>
 
 [EN] Result: the Liquid Glass PlusButton is covered on this iPad. Nothing was changed. The screenshots were not added to the
 image repository (nothing is pushed here). Not run: split view, landscape, the top bar or sidebar, FlatDesign on iPad, a
-device.
-[CN] 结果：此 iPad 上液态玻璃盖住 PlusButton。未做任何修改。截图未加入图片仓库（本次不推送）。未运行：分屏、横屏、顶部栏或侧边栏、
+device. These values were real; the cover is fixed since 27 Dec 2026 ([runs](#runs-of-2026-12-27-fixes-on-ios)).
+[CN] 结果：此 iPad 上液态玻璃盖住 PlusButton（当时的实测值属实；2026-12-27 已修复，见上述链接）。未做任何修改。截图未加入图片仓库（本次不推送）。未运行：分屏、横屏、顶部栏或侧边栏、
 iPad 上的扁平样式、真机。
 
 ### Runs of 2026-12-26: React Native on an iOS simulator
@@ -920,9 +922,119 @@ axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press 
 [EN] In the first `liquidGlass` run with 3 tabs (23:09:25) the tap on "More" opened no sheet; the run at 23:39:09 opened it, and its values are the ones above.
 [CN] `liquidGlass` 3 个 Tab 的第一次运行（23:09:25）中，点击「更多」未弹出面板；23:39:09 的运行弹出了，上表为该次数值。
 
+[EN] Retried on 27 Dec 2026: the sheet opened in 10 of 10 fresh launches before the fixes and in 10 of 10 after them ([runs](#runs-of-2026-12-27-fixes-on-ios)).
+[CN] 2026-12-27 重试：修复前后各 10 次全新启动，面板全部弹出（见上述链接）。
+
 [EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to Dart, a device.
 Screenshots were not added to the image repository (nothing is pushed here).
 [CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、Dart 收到的 `onTabSelect`、真机。截图未加入图片仓库。
+
+### Runs of 2026-12-27: fixes on iOS
+
+[EN] The runs of 26 Dec 2026 above measured the failing values (the PlusButton 3.77 pt off the center, a white title, a
+covered button, one tap on "More" without a sheet); they were real. These runs, 27 Dec 2026 (NZDT), use code `e6db38041`,
+with the two core fixes `4745b3e41` (FlatDesign title color) and `e6db38041` (PlusButton above the glass platter). macOS
+27.4 (26D5036l), Xcode 27.2 (27B52), iPhone 16e (`iPhone17,5`) on iOS 27.2 (24B8117) and iPad Pro 11-inch (M5)
+(`iPad17,2`) on iPadOS 27.2 (24B8117) simulators, light mode.
+
+[CN] 上面 2026-12-26 的运行测到了未通过的数值（PlusButton 偏离栏中心 3.77 pt、白色标题、按钮被盖住、一次点击「更多」未弹出面板），
+这些数值属实。本次运行（2026-12-27，NZDT）使用代码 `e6db38041`，包含核心层的两个修复 `4745b3e41`（扁平样式标题颜色）与
+`e6db38041`（PlusButton 位于玻璃 platter 之上）。环境见上。
+
+#### Unit tests / 单元测试
+
+```sh
+xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+xcodebuild test-without-building -xctestrun <built .xctestrun> -destination 'id=<simulator>' \
+  -destination-timeout 900 -parallel-testing-enabled NO -only-testing:CYLTabBarControllerTests/<class>
+```
+
+| Test / 测试 | Before the fix / 修复前 | After / 修复后 |
+|:---|:---|:---|
+| `testFlatDesignPlusButtonTitleTakesTheTabTitleColorsNotTheBadgeTextColor` (theme: titles red, selected green / 主题：标题红色，选中绿色) | title color white with 4 tabs, the selected green with 3 / 4 个 Tab 时为白色，3 个时为选中的绿色 | red, selected green / 红色，选中绿色 |
+| `testThePlusButtonIsDrawnAboveTheLiquidGlassPlatter` | PlusButton at subview index 0, the platter at 1; the hit test already passed / 按钮下标 0，platter 下标 1；点击测试原本就通过 | above the platter / 位于 platter 之上 |
+
+| Device / 设备 | Start / 开始 | Load average (1, 5, 15 min); other `xcodebuild` processes | Result / 结果 |
+|:---|:---|:---|:---|
+| iPhone 16e | 02:39:09 | 541.01, 622.16, 716.77; 2 | 0 failed: `CYLPlusSymmetryTests` 45, `CYLTabBarControllerTests` 35 (1 skipped), `CYLTabBarHostViewTests` 44, `CYLMoreSheetTests` 50 (1 skipped), `CYLFlatDesignTintTests` 23 |
+| iPad Pro 11-inch (M5) | 02:55:51 | 236.01, 405.76, 557.33; 1 | 0 failed: `CYLPlusSymmetryTests` 45 |
+
+#### PlusButton center with four tabs: cause, not changed / 4 个 Tab 时 PlusButton 偏离中心：原因，未修改
+
+[EN] The cause is neither the host view nor the tab count nor the style. UIKit's Liquid Glass bar makes a tab button wider
+when its title is wider, also when every title fits, and the library puts the PlusButton on its slot
+(`CYLTabBar+CYLImplementation.swift`, the "Long titles" rule). Measured with a temporary unit test, not committed, that
+laid out the host view 390 pt wide on the iPhone 16e (code `e43ae711b`; 26 Dec 23:59:35, load 180.08, 865.85, 836.36,
+1 other `xcodebuild`; a second one 27 Dec 00:01:55, load 891.62, 930.78, 869.19, none):
+
+[CN] 原因与宿主视图、Tab 数量、样式都无关：UIKit 的液态玻璃栏会为较宽的标题加宽 Tab 按钮，即使所有标题都放得下；而库把 PlusButton
+放在它的 slot 上（「长标题」规则）。用一个未提交的临时单元测试在 iPhone 16e 上以 390 pt 宽布局宿主视图实测（负载见上）：
+
+| Titles / 标题 | Tab button widths / Tab 按钮宽度 | PlusButton center (bar 195.00) / 按钮中心 |
+|:---|:---|:---|
+| Home, Nearby, Messages, Me (4 or 5 tabs / 4 或 5 个) | 82.23; "Messages" 91.07 | 190.47 |
+| Short titles / 短标题 (4, 5) | 84.00 | 195.00 |
+| 3 tabs / 3 个 | 94.00 | 195.00 |
+| The long title on the mirrored slot too / 镜像 slot 也用长标题 | 80.6, 89.2, 80.6, 89.2, 80.6 | 195.05 |
+| `itemWidth`, centered positioning, stacked item width, fill, 8 pt title font / 宽度、定位与字体设置 | unchanged / 不变 | 190.47 |
+
+[EN] Open for the owner (E4): (A) keep the slot rule and accept the offset; (B) center the PlusButton on the platter when
+its slot is only slightly off the center. With (B) the button stands a few points off the slot UIKit's lens uses, it
+contradicts `testLongTitlesNextToThePlusButtonKeepItOnItsSlot` unless it is bounded, and it changes the "Long titles" rule.
+[CN] 待所有者决定（E4）：（A）保留 slot 规则并接受偏移；（B）slot 只略偏时按钮居中于 platter。（B）会使按钮与系统放大镜所用的
+slot 相差几个 pt，若不设上限会与上述测试矛盾，并改变「长标题」规则。
+
+#### iPad Liquid Glass PlusButton cover check / iPad 液态玻璃按钮遮挡检查
+
+[EN] The same app and commands as on 26 Dec, rebuilt: build 02:42:59 (load 498.83, 537.00, 656.80; 4 other `xcodebuild`),
+succeeded 02:44:28; checks 02:48 to 02:56, load average from 233.74 to 790.39 (other `xcodebuild` processes not recorded
+during the app checks). The lens drag is `axe swipe --start-x 261 --start-y 1164 --end-x 495 --end-y 1164 --duration 6`.
+
+[CN] 与 26 日相同的 App 与命令，重新构建：02:42:59 开始（负载 498.83；另有 4 个 `xcodebuild`），02:44:28 成功；检查在 02:48 至
+02:56，负载 233.74 到 790.39（应用检查期间未记录其他 `xcodebuild` 数量）。
+
+| Step / 步骤 | Measured / 实测 |
+|:---|:---|
+| Home after launch / 首页 | PlusButton frame 378, 1114.47, 78 x 56, center `x` 417.0 = the bar center; the whole button is drawn above the glass / 整个按钮画在玻璃之上 |
+| Messages, Home again, relaunch and 60 s / 消息页、回首页、重启后 60 秒 | above the glass each time / 每次都在玻璃之上 |
+| Tap at 417, 1150 / 点击原被盖部分 | the PlusButton page is selected, its badge goes from 1 to 2, one button is drawn / 选中其页面，角标 1 变 2，只画一个按钮 |
+| 5-tab symmetric demo, symbol image / 对称演示 | the PlusButton is drawn sharp above the glass (on 26 Dec only a faint blur showed) / 清晰画在玻璃之上 |
+| Drag the lens from Home to Messages / 拖动放大镜经过按钮 | while the finger is down, UIKit's lifted lens is drawn over the button as it passes the "Post" slot; not compared with the build before the fix. Not changed: a system effect / 手指按住时系统抬起的放大镜经过时画在按钮之上；未与修复前的构建对比。系统效果，未处理 |
+
+[EN] Not run: split view, landscape, the top bar or sidebar, FlatDesign on iPad, a device.
+[CN] 未运行：分屏、横屏、顶部栏或侧边栏、iPad 上的扁平样式、真机。
+
+#### React Native and Flutter rows / React Native 与 Flutter 各项
+
+[EN] The same apps and commands as on 26 Dec, rebuilt with this checkout; Flutter again with the uncommitted copy outside
+the repository pointed at this checkout, not the committed example. Builds: Flutter 02:59:49 (load 481.36, 376.90, 501.67;
+1 other `xcodebuild`) to 03:03:16; React Native 03:03:36 (load 286.35, 345.92, 461.01; none) to 03:06:49. React Native runs
+03:08:51 to 03:14 (load at the launches 238.56 to 406.30; no other `xcodebuild`); Flutter runs 03:17:14 to 03:23 (load
+188.30 to 450.83; up to 2 others). Both gave the same numbers:
+
+[CN] 与 26 日相同的应用与命令，用本检出重新构建；Flutter 仍使用仓库之外、指向本检出的未提交副本，而非仓库中的示例。负载与时间见上。
+两者数值相同：
+
+| `styleType` | Tabs | Measured, `x` centres in pt / 实测中心 `x`（pt） |
+|:---|:---|:---|
+| `default`, `system`, `liquidGlass` | 4 | PlusButton 191.23, bar 195.00 (3.77 pt off, unchanged, see the cause above); the button is drawn above the glass / 偏离未变（原因见上）；按钮画在玻璃之上 |
+| `default`, `system`, `liquidGlass` | 3 | PlusButton 195.17 (0.17 pt off); above the glass / 画在玻璃之上 |
+| `flatDesign` | 4 | PlusButton 195.00, items 39, 117, 273, 351; the title "Post" has the other titles' color (red in the example's theme) / 标题与其他 Tab 同色（示例主题为红色） |
+| `flatDesign` | 3 | PlusButton 195.00, 65 and 325; "Post" red as the other titles; selected, on Flutter, green as the theme's selected color / 「Post」与其他同色；Flutter 中选中后为主题的选中绿色 |
+| `default`, `system`, `liquidGlass`, `flatDesign`, Flutter only | 3 | a tap on "More" presents the list with `Nearby` and `Messages`, choosing `Nearby` leaves "More" selected, a 1.2 s long press opens the card (03:26:57 to 03:33; load at the launches 129.34 to 233.97; 1 other `xcodebuild`); React Native's "More" was not run again / 点击「更多」弹出列表，选择 `Nearby` 后「更多」保持选中，长按打开卡片；React Native 的「更多」未重跑 |
+
+[EN] Flutter, first tap on "More": the one tap that opened no sheet (26 Dec 23:09:25) was not reproduced. In fresh
+uninstall, install and launch cycles with `liquidGlass` and 3 tabs, one `axe tap --tap-style physical -x 281 -y 792` 30 s
+after the launch, the sheet opened 10 of 10 times on code `0c3c47bec` (27 Dec 00:09:32 to 00:31:24, load 321.64 to 906.56)
+and 10 of 10 times on code `e6db38041` (03:33:38 to 03:42:18, load 273.33 to 675.75). Other `xcodebuild` processes were not
+recorded for each try. Cause unknown; nothing was changed.
+[CN] Flutter 首次点击「更多」：26 日那次未弹出面板的情况未能复现。全新卸载、安装、启动后 30 秒点一次，修复前代码 10/10、修复后代码
+10/10 弹出面板（负载见上）。各次未记录其他 `xcodebuild` 进程数量。原因未知；未做修改。
+
+[EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript or Dart, a
+device. Screenshots were not added to the image repository (nothing is pushed here).
+[CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、JavaScript 或 Dart 收到的 `onTabSelect`、真机。截图未加入图片仓库。
 
 ## Test plan
 
