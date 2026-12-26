@@ -395,6 +395,62 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] FlatDesign: the PlusButton's title takes the tab titles' colors, not the white of the badge texts.
+    /// [CN] 扁平样式：PlusButton 的标题取 Tab 标题的颜色，而不是角标文字的白色。
+    func testFlatDesignPlusButtonTitleTakesTheTabTitleColorsNotTheBadgeTextColor() throws {
+        let normal = UIColor(red: 1, green: 0, blue: 0, alpha: 1)
+        let selected = UIColor(red: 0x34 / 255.0, green: 0xC7 / 255.0, blue: 0x59 / 255.0, alpha: 1)
+        for badges in [["", "8", "99+", "NEW"], ["", "8", "99+"]] {
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            let root = UIViewController()
+            window.rootViewController = root
+            window.makeKeyAndVisible()
+            defer { window.isHidden = true }
+            let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+            root.view.addSubview(hostView)
+            let context = newContext("symmetry-flat-title-\(badges.count)")
+            hostView.configuration = [
+                cylTabBarControllerContext: context,
+                "CYLTabBarControllerStyleType": "flatDesign",
+                // [EN] A theme manager of this test's own: the default one keeps a theme for later tests.
+                // [CN] 本测试独用的主题管理器：默认管理器会把主题保留到之后的测试。
+                "CYLTabBarControllerThemeManagerName": "CYLPlusSymmetryTests.flatTitle",
+                "CYLTabBarControllerThemes": ["Default": ["CYLTabBarItemTitleColor": "#FF0000",
+                                                          "CYLTabBarItemSelectedTitleColor": "#34C759"]],
+                cylTabBarControllerTabBarItemsAttributes: badges.indices.map {
+                    [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)",
+                     cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+                },
+                cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                                cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
+                                                "CYLTabBarItemSelectedTitleColor": "#34C759",
+                                                "CYLPlusButtonAlignsTitle": true] as [String: Any],
+            ]
+            hostView.badgeValues = badges
+            let built = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                hostView.layoutIfNeeded()
+                return hostView.tabBarController != nil
+            }, object: nil)
+            wait(for: [built], timeout: 30)
+            for _ in 0..<5 {
+                hostView.tabBarController?.tabBar.setNeedsLayout()
+                hostView.layoutIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            }
+            let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+            let title = try XCTUnwrap(plusButton.titleLabel)
+            XCTAssertEqual(title.text, "Post")
+            XCTAssertEqual(rgb(title.textColor), rgb(normal), "shown, \(badges.count) tabs")
+            XCTAssertEqual(rgb(plusButton.titleColor(for: .selected)), rgb(selected), "selected, \(badges.count) tabs")
+        }
+    }
+
+    private func rgb(_ color: UIColor?) -> String {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        _ = color?.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return String(format: "%.2f %.2f %.2f %.2f", red, green, blue, alpha)
+    }
+
     func testTabCardPlacementMatchesTheCaseTable() throws {
         let card = try XCTUnwrap(cases()["card"] as? [String: Any])
         let rows = try XCTUnwrap(card["cases"] as? [[String: Any]])

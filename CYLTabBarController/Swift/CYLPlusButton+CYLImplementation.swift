@@ -1452,9 +1452,15 @@ extension CYLPlusButton {
         var shownColors: [(label: UILabel, color: UIColor)] = []
         for label in labels {
             if let color = cylShownTextColor(of: label) {
-                colors.add(color)
                 shownColors.append((label, color))
             }
+        }
+        // [EN] The selected title has its own color: with two titles (a folded bar: one tab and "More") it would tie with the
+        //      normal one, so only the others are counted when there are any.
+        // [CN] 选中标题有自己的颜色：只有两个标题时（折叠后的栏：一个 Tab 与「更多」）会与未选中颜色打平，因此有其他标题时只统计它们。
+        let unselected = shownColors.filter { !(cylTabButton(ofTabBarItemTitleLabel: $0.label)?.isSelected ?? false) }
+        for (_, color) in unselected.isEmpty ? shownColors : unselected {
+            colors.add(color)
         }
         var mostCommonColor: UIColor?
         for case let color as UIColor in colors where mostCommonColor == nil || colors.count(for: color) > colors.count(for: mostCommonColor!) {
@@ -1533,6 +1539,12 @@ extension CYLPlusButton {
      */
     private func cylIsTabBarItemTitleLabel(_ label: UILabel, tabBar: UIView) -> Bool {
         guard let text = label.text, !text.isEmpty, let labelSuperview = label.superview else { return false }
+        // [EN] A badge's text is not a title, also on a control (a FlatDesign tab button): the badge label, or the label inside a
+        //      badge view.
+        // [CN] 角标文字不是标题，位于控件（扁平样式的 Tab 按钮）上时也一样：角标标签本身，或角标视图内的标签。
+        if labelSuperview is CYLBadgeTextDisplaying || NSStringFromClass(type(of: label)) == "CYLBadgeLabel" {
+            return false
+        }
         if !(labelSuperview is UIControl), label === labelSuperview.cyl_badge {
             return false
         }
