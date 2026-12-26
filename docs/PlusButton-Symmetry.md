@@ -1335,12 +1335,12 @@ and 6 s. In all four cases each tab button had one badge view with its text, at 
   a PlusButton tap. No dot or selected change on a bar without a PlusButton or with false.
 - [EN] A demo page per platform, not on the first tab: `N`, the requested PlusButton index (first, middle, last), symmetry
   on and off, PlusButton with and without a page. Android also has "Show all tabs" in the overflow menu (`cyl_showsAllTabs`):
-  an even count shows every tab with no "More", an odd count still folds two tabs into "More". HarmonyOS also has
+  with the symmetry on, an even count shows every tab with no "More" and an odd count still folds two tabs into "More". HarmonyOS also has
   `symmetry-minimize`, "Minimize / hide the TabBar on scroll" (off by default): on, the page scrolls and the bar takes
   `tabBarMinimizeBehavior` OnScrollDown; with Liquid Glass a scroll down folds the capsule into the ball of E5, the other
   styles hide the bar.
   [CN] 每个平台的演示页不在第一个 Tab：`N`、请求的 PlusButton 下标（第一个、中间、最后）、对称开与关、PlusButton 有无页面。
-  Android 溢出菜单的 "Show all tabs"（`cyl_showsAllTabs`）：偶数个 Tab 显示所有 Tab 且没有「更多」，奇数个时仍有两个 Tab 折叠进「更多」。
+  Android 溢出菜单的 "Show all tabs"（`cyl_showsAllTabs`）：对称开启时，偶数个 Tab 显示所有 Tab 且没有「更多」，奇数个时仍有两个 Tab 折叠进「更多」。
   鸿蒙还有 `symmetry-minimize`（「Minimize / hide the TabBar on scroll」，默认关闭）：开启后页面可滚动，TabBar 使用 OnScrollDown；
   液态玻璃下向下滚动把胶囊收成 E5 中的球，其他样式则隐藏 TabBar。
 - Screens for `N` = 0 to 8 in every style the platform has. Six and seven tabs first, then three.
