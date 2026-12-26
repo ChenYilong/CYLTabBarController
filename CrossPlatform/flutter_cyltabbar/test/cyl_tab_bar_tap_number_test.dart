@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('a tap reports its number and the answer carries it back', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     addTearDown(() => CYLTabBar.platformViewBuilder = null);
     final calls = <MethodCall>[];
     final taps = <String>[];
@@ -47,7 +48,6 @@ void main() {
     // The app's own choice is the plain index. App 自己的选择为纯下标。
     await tester.pumpWidget(bar(0, 0));
     expect(selections().last, 0);
-    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('a tap without a number (an older core) reports the tap only', (tester) async {
