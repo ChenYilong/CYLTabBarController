@@ -232,6 +232,12 @@ D2）；`CYLAnimatedItemView.kt:1213-1218`（`alwaysOriginal` 下仍用显式颜
 
 [CN] 演示、网络图标与 `setTabBarItemIcon` 在同日稍后又有改动：见 `Icon-Tint-Follow-Up.md`。
 
+[EN] **Run 2026-12-27:** compiled and run; the table above and the F4 and F5 statements are confirmed by the tests. Results:
+`Icon-Tint-iOS-Table.md`. The notes above that say nothing was run describe the state before that.
+
+[CN] **2026-12-27 已运行：** 已编译并运行，测试证实了上表以及 F4、F5 的结论。结果见 `Icon-Tint-iOS-Table.md`。上文“未运行”的说明是此前的状态。
+
+
 ### Running the red and green test · 运行红绿测试
 
 [EN] With 15 GB free and the heavy lock held: `git switch --detach 13396042c`, run
