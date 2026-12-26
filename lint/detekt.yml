@@ -1,0 +1,29 @@
+# [EN] The Kotlin profile (docs/Lint.md): bug rules that work without type resolution. A rule that is not listed is off.
+#      Android Lint stays as it is (android.yml, lintDebug).
+# [CN] Kotlin 规则集（docs/Lint.md）：不需要类型解析的 bug 规则；未列出的规则关闭。Android Lint 保持原样（android.yml 的 lintDebug）。
+potential-bugs:
+  active: true
+  DontDowncastCollectionTypes: { active: true }
+  DuplicateCaseInWhenExpression: { active: true }
+  EqualsAlwaysReturnsTrueOrFalse: { active: true }
+  EqualsWithHashCodeExist: { active: true }
+  ExitOutsideMain: { active: true }
+  ExplicitGarbageCollectionCall: { active: true }
+  InvalidRange: { active: true }
+  IteratorHasNextCallsNextMethod: { active: true }
+  IteratorNotThrowingNoSuchElementException: { active: true }
+  UnconditionalJumpStatementInLoop: { active: true }
+  UnreachableCode: { active: true }
+  WrongEqualsTypeParameter: { active: true }
+exceptions:
+  active: true
+  ExceptionRaisedInUnexpectedLocation: { active: true }
+  PrintStackTrace: { active: true }
+  SwallowedException: { active: true }
+  ThrowingExceptionFromFinally: { active: true }
+empty-blocks:
+  active: true
+  EmptyCatchBlock: { active: true }
+coroutines:
+  active: true
+  GlobalCoroutineUsage: { active: true }
