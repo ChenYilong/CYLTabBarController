@@ -17,7 +17,7 @@ import XCTest
       各值互不相同，因此两个 key 互换会失败。
  */
 final class CYLRiveOptionKeysTests: XCTestCase {
-    private let fileURL = URL(fileURLWithPath: "/tmp/tab.riv")
+    private let fileURL = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("tab.riv")
 
     func testEachOptionSetsItsOwnValue() {
         let configuration = CYLRiveTabBarItemAnimationConfiguration(fileURL: fileURL, options: [
