@@ -191,6 +191,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     var selectedIndex: Int = -1
         set(value) {
+            val answered = answeredTapNumber
+            answeredTapNumber = 0
+            // [EN] An answer to an older tap: a newer one is still to be answered. [CN] 对较早点击的应答：更新的点击尚未应答。
+            if (answered in 1 until tapNumber) return
             field = value
             applySelectedIndex()
         }

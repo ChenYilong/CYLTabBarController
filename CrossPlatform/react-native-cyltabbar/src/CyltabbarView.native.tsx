@@ -190,6 +190,12 @@ export type CYLTabBarProps = ViewProps & {
    */
   configuration?: Record<string, unknown>;
   selectedIndex?: number;
+  /**
+   * The `tapNumber` of `onTabSelect` that `selectedIndex` answers, set in the same update. An answer to a tap older than
+   * the newest one is not applied, so quick taps do not move the selection back. Leave it out (0) when your app chooses
+   * the tab by itself. Android only; iOS ignores it.
+   */
+  answeredTapNumber?: number;
   badgeValues?: string[];
   /**
    * The plus button's badge: "" none, "dot" a red dot, anything else a text.
@@ -216,7 +222,7 @@ export type CYLTabBarProps = ViewProps & {
   /**
    * A tab was tapped; the plus button's own page (`plusButton.pageIdentifier`) gives index -1.
    */
-  onTabSelect?: (index: number, identifier: string) => void;
+  onTabSelect?: (index: number, identifier: string, tapNumber: number) => void;
   onPlusButtonPress?: () => void;
   /**
    * A long press on a tab (its index) or the plus button (-1), with the title it shows.
@@ -454,6 +460,7 @@ export function CYLTabBar(props: CYLTabBarProps) {
     onLifecycleEvent,
     onManifestFail,
     selectedIndex,
+    answeredTapNumber,
     badgeValues,
     plusButtonBadgeValue,
     badgeAnimation,
@@ -483,6 +490,7 @@ export function CYLTabBar(props: CYLTabBarProps) {
       style={[{ height: height ?? 83 }, style]}
       configuration={configuration}
       selectedIndex={selectedIndex ?? -1}
+      answeredTapNumber={answeredTapNumber ?? 0}
       badgeValues={badgeValues ?? []}
       plusButtonBadgeValue={plusButtonBadgeValue ?? ''}
       badgeAnimation={Math.max(0, BADGE_ANIMATIONS.indexOf(badgeAnimation ?? 'none'))}
@@ -519,7 +527,7 @@ export function CYLTabBar(props: CYLTabBarProps) {
       onTabLongPress={(event) =>
         onTabLongPress?.(event.nativeEvent.index, event.nativeEvent.identifier, event.nativeEvent.title)
       }
-      onTabSelect={(event) => onTabSelect?.(event.nativeEvent.index, event.nativeEvent.identifier)}
+      onTabSelect={(event) => onTabSelect?.(event.nativeEvent.index, event.nativeEvent.identifier, event.nativeEvent.tapNumber ?? 0)}
       onPlusButtonPress={() => onPlusButtonPress?.()}
       onTabBarLayout={(event) => {
         const next = event.nativeEvent.height;

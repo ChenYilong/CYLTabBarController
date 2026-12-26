@@ -501,6 +501,8 @@ class CYLExamplePage extends StatefulWidget {
 
 class _ExamplePageState extends State<CYLExamplePage> {
   int _selectedIndex = 0;
+  int _tapNumber = 0;
+  int _answeredTapNumber = 0;
   // -[CYLFlatDesignTableViewController tableView:didSelectRowAtIndexPath:]: setTabBarHidden:!isTabBarHidden animated:YES,
   // in every style. 在所有样式下切换 TabBar 的显示与隐藏。
   bool _tabBarHidden = false;
@@ -1005,6 +1007,8 @@ class _ExamplePageState extends State<CYLExamplePage> {
         plusButton: _skinnedPlusButton(skin),
         configuration: _skinnedConfiguration(skin),
         selectedIndex: _plusPageSelected ? null : _selectedIndex,
+        answeredTapNumber: _answeredTapNumber,
+        onTapNumber: (tapNumber) => _tapNumber = tapNumber,
         badgeStyles: badges,
         plusButtonBadge: _decorated
             ? const CYLTabBarBadge(
@@ -1057,7 +1061,10 @@ class _ExamplePageState extends State<CYLExamplePage> {
                 onPressed: () {
                   Navigator.of(dialogContext).pop();
                   widget.onLoggedInChange(true);
-                  setState(() => _select(index));
+                  setState(() {
+                    _answeredTapNumber = 0;
+                    _select(index);
+                  });
                 },
                 child: Text(t('Log in')),
               ),
@@ -1065,6 +1072,7 @@ class _ExamplePageState extends State<CYLExamplePage> {
           ),
         ),
         onTabSelect: (index, identifier) => setState(() {
+          _answeredTapNumber = _tapNumber;
           final reselected = index == _selectedIndex && !_plusPageSelected;
           _plusPageSelected = index < 0;
           if (index < 0) return;

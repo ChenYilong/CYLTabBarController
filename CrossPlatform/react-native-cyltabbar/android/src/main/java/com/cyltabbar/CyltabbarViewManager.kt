@@ -39,7 +39,17 @@ class CyltabbarViewManager : SimpleViewManager<CyltabbarView>(),
 
   @ReactProp(name = "selectedIndex", defaultInt = -1)
   override fun setSelectedIndex(view: CyltabbarView?, value: Int) {
-    view?.selectedIndex = value
+    view?.pendingSelectedIndex = value
+  }
+
+  @ReactProp(name = "answeredTapNumber", defaultInt = 0)
+  override fun setAnsweredTapNumber(view: CyltabbarView?, value: Int) {
+    view?.pendingAnsweredTapNumber = value
+  }
+
+  override fun onAfterUpdateTransaction(view: CyltabbarView) {
+    super.onAfterUpdateTransaction(view)
+    view.applySelection()
   }
 
   @ReactProp(name = "badgeValues")
