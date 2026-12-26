@@ -493,6 +493,15 @@ def self_test(linters, names):
             if broken_sample:
                 checks.append(("a file that does not parse fails", 1,
                                code("--only", name, "--root", sample("broken", broken_sample), CYL_LINT_BASELINE_DIR=no_rows)))
+            swap = getattr(linter, "SWAP", None)
+            if swap:
+                first, second, rule = swap
+                other = str(temp / "swap-baseline")
+                code("--update-baseline", name, "--allow-grow", "--root", sample("swap-first", first),
+                     CYL_LINT_BASELINE_DIR=other)
+                got, output = code("--only", name, "--root", sample("swap-second", second), CYL_LINT_BASELINE_DIR=other)
+                checks.append(("one finding swapped for another fails", 1,
+                               (got if f" {rule}: " in output else f"{got} without {rule}", output)))
             inject = getattr(linter, "INJECT", None)
             if inject:
                 got, output = code("--only", name, "--root", sample("inject", inject), GITHUB_ACTIONS="true",

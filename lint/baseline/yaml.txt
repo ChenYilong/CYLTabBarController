@@ -11,8 +11,8 @@ expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 't
 expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-shellcheck-{1}', github.ref, matrix.demo) || format(' #4d0ce31f77e1
 expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-{1}', github.ref, matrix.demo) || format(' #dced73a2e3ca
 expression	.github/workflows/ios.yml	group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-{1}', github.ref, matrix.demo) || format(' #dced73a2e3ca
-shellcheck	.github/workflows/ios.yml	run: |
-shellcheck	.github/workflows/ios.yml	run: |
-shellcheck	.github/workflows/ios.yml	run: |
-shellcheck	.github/workflows/ios.yml	run: |
-shellcheck	.github/workflows/scroll-hide-self-test.yml	run: |
+shellcheck:SC2012	.github/workflows/scroll-hide-self-test.yml	run: |
+shellcheck:SC2337	.github/workflows/ios.yml	run: |
+shellcheck:SC2337	.github/workflows/ios.yml	run: |
+shellcheck:SC2337	.github/workflows/ios.yml	run: |
+shellcheck:SC2337	.github/workflows/ios.yml	run: |

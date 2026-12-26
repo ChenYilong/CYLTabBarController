@@ -147,7 +147,7 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 |:---|:---|:---|
 | Python | `E9`（语法错误）、`F`（pyflakes）、`B`（bugbear） | `E9` (syntax errors), `F` (pyflakes), `B` (bugbear) |
 | Shell | ShellCheck 默认规则，范围为全部 `.sh` 与 `.githooks/`。iOS workflow 中原有的 `shellcheck scripts/*.sh` 保留。 | The ShellCheck defaults on every `.sh` file and `.githooks/`. The existing `shellcheck scripts/*.sh` step of the iOS workflow stays. |
-| GitHub workflows | actionlint，`run:` 脚本同时交给 ShellCheck；`lint/actionlint.yaml` 登记自托管 runner 标签。 | actionlint, with `run:` scripts also checked by ShellCheck; `lint/actionlint.yaml` lists the self-hosted runner label. |
+| GitHub workflows | actionlint，`run:` 脚本同时交给 ShellCheck；`lint/actionlint.yaml` 登记自托管 runner 标签。ShellCheck 结果的规则名带 SC 编号（`shellcheck:SC2086`）；同一文件 `run:` 脚本中编号相同的结果仍无法区分。 | actionlint, with `run:` scripts also checked by ShellCheck; `lint/actionlint.yaml` lists the self-hosted runner label. A ShellCheck finding carries its SC code in the rule name (`shellcheck:SC2086`); two findings of one code in the `run:` scripts of one file still look alike. |
 | PowerShell | 分析器的 ParseError（脚本无法解析）、Error 与 Warning，去掉 `PSAvoidUsingWriteHost`、`PSUseSingularNouns` 两条风格规则。 | The analyzer's parse errors (a script that does not parse), errors and warnings, without the two style rules `PSAvoidUsingWriteHost` and `PSUseSingularNouns`. |
 
 ### [CN]本仓库自己的规则
