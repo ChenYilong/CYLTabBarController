@@ -76,7 +76,7 @@ What the apply does (written before the code). It is one private step, not the r
 | Part | Effect |
 |:---|:---|
 | Library "More" item | The same controller is kept and its folded tabs are swapped. A new item would re-parent a folded page that stays folded, which the no re-parenting rule forbids. |
-| Shown page | Re-parented only when the selected tab changes side (bar to "More" or back), so only then can appearance callbacks run. Unverified (M6). |
+| Shown page | Re-parented only when the selected tab changes side (bar to "More" or back), so only then can appearance callbacks run. Run on 27 Dec 2026: the page gets no `viewWillAppear` (M6). |
 | Badges | Read from the bar's tabs before, shown again after. A tab that leaves "More" may come back as a dot, without its value. |
 | Animated items | The tab items keep their own files; the position-indexed lists are reordered with the tabs, and the views are added to the buttons again. A visible flash is unverified (M6). |
 | PlusButton slot | The same object at the same index. |
@@ -539,25 +539,28 @@ presentation with a fake screen. One test presents for real and is skipped when 
 CI: presenting, dismissing and the swipe stay unverified until the device steps. The E15 test calls the "More" page's
 `viewDidAppear` itself.
 
-Device steps, none run:
+Device steps on iOS. They ran in the simulator, not on a device: iPhone 16e on iOS 27.2 (24B8117), `liquidGlass`, 8 tabs,
+the throwaway app of [PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)
+with the framework of 27 Dec 2026 (the FlatDesign crash fix included), 05:51 to 05:58, load average 650 to 760. Frames
+were read from the app, gestures sent with `axe`. A physical iPhone or iPad was not used.
 
-| Step | Check |
-|:---|:---|
-| M1 | Tap "More": the sheet, no selection change, both detents |
-| M2 | A late-delivered tap (Flutter view): one sheet |
-| M3 | The app's own delegate object (E15): tap, long press and lift, rotation: one sheet each time |
-| M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row |
-| M5 | VoiceOver: the reorder actions |
-| M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks |
-| M7 | Reload of the tabs while open |
-| M8 | Largest text, right to left, dark mode |
-| M9 | iPad regular width, split view |
-| M10 | Rotation while open |
-| M11 | React Native and Flutter hosts |
-| M12 | Relaunch, unknown and new identifiers |
-| M13 | Another controller presented; false or no PlusButton |
-| M14 | Background while open |
-| M15 | A badge on a movable row: the dot and the system grip both show |
+| Step | Check | Simulator |
+|:---|:---|:---|
+| M1 | Tap "More": the sheet, no selection change, both detents | PASS. Half height at y 393.6, height 442.4; a drag of the grabber gave y 47, height 797; `selectedIndex` stayed 0. |
+| M2 | A late-delivered tap (Flutter view): one sheet | NOT RUN: a touch cannot be delayed from outside the app; a unit test covers the late touch. |
+| M3 | The app's own delegate object (E15): tap, long press and lift, rotation: one sheet each time | not run yet |
+| M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row | PASS except scrolling (not run yet). A grip drag of `T1` under the divider saved and reported the new order; a drop on the locked row put the tab right under it; a release above the list left the order. |
+| M5 | VoiceOver: the reorder actions | NOT POSSIBLE HERE: the simulator has no VoiceOver. |
+| M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | FAIL for appearance callbacks. The bar showed the new order, `T1` kept its badge, and the selected tab, dragged into "More", stayed selected and on screen. Its page got `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`; choosing a row in the sheet gives `viewWillAppear` and `viewDidAppear`. Visible flash and a badged tab folded: not run yet. |
+| M7 | Reload of the tabs while open | not run yet |
+| M8 | Largest text, right to left, dark mode | not run yet |
+| M9 | iPad regular width, split view | not run yet |
+| M10 | Rotation while open | not run yet |
+| M11 | React Native and Flutter hosts | the plain list was run on 26 Dec 2026, see the platform status; reordering is off there |
+| M12 | Relaunch, unknown and new identifiers | PASS for relaunch: a new process showed the saved order `t0,t1,t3,t4,t2,…` (read 5 s after launch; the first frame was not checked). Unknown and new identifiers: not run yet. |
+| M13 | Another controller presented; false or no PlusButton | not run yet |
+| M14 | Background while open | not run yet |
+| M15 | A badge on a movable row: the dot and the system grip both show | PASS: the row of `T1` shows the dot and the grip (screenshot looked at, not committed). |
 
 Mini Program device steps. They ran in the simulator, not on a device (WeChat DevTools Stable 2.02.0 (base library 3.18.1, simulated WeChat 8.0.5, simulator iPhone 12/13 Pro, 390 x 844); text size 16 and light unless the step says otherwise). A phone was not used. E19 stays open for a phone.
 
