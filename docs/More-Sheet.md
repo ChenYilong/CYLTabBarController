@@ -483,8 +483,8 @@ in 10 of 10 after them
 [CN] Flutter，`liquidGlass`，3 个 Tab，2026-12-27：26 日有一次首次点击「更多」未弹出面板。未能复现：修复前后各 10 次全新安装并启动，
 首次点击全部弹出面板（见上述链接）。原因未知；未做修改。
 
-Run records (commit `0c3c47bec`). These are host runs without a screen: they do not change the state of a row above.
-运行记录（提交 `0c3c47bec`）。以下是没有屏幕的主机运行，不改变上表各行的状态。
+[EN] Run records (commit `0c3c47bec`). These are host runs without a screen: they do not change the state of a row above.
+[CN] 运行记录（提交 `0c3c47bec`）。以下是没有屏幕的主机运行，不改变上表各行的状态。
 
 | Rows / 行 | Device / 设备 | Date / 日期 | Command / 命令 | Measured / 实测 |
 |:---|:---|:---|:---|:---|
