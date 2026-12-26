@@ -96,6 +96,10 @@ fi
 #      TOOLCHAIN_DIR 指向一个未挂载的 Metal 工具链，Objective-C App 因此找不到 Swift 向后兼容库（swiftCompatibility56）。这里改为指向 Xcode 默认工具链。
 DEFAULT_TOOLCHAIN_DIR="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain"
 
+# [EN] Local runs on an external volume: macOS writes ._* files into CYLTabBarController/Package/*/include, and a local-path build
+#      fails until they are deleted: find . -name '._*' -not -path './.git/*' -delete (at the repository root).
+# [CN] 在外置卷上本地运行时：macOS 会在 CYLTabBarController/Package/*/include 中写入 ._* 文件，本地路径构建会一直失败，
+#      删除后才能通过：在仓库根目录执行 find . -name '._*' -not -path './.git/*' -delete。
 echo "Building $DEMO_DIR/$CONTAINER, scheme $SCHEME"
 set +e
 xcodebuild build \

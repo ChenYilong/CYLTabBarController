@@ -33,12 +33,24 @@ NS_ASSUME_NONNULL_BEGIN
 /*!
  * [EN] `CYLTabBarHostView` is implemented in Swift (`Swift/CYLTabBarHostView.swift`, every property and selector kept) and
  *      declared by the generated Swift interface (`CYLSwiftInterface.h`), imported at the end of this header
- *      (docs/Swift-Migration.md, step 36). The badge attribute keys above stay macros for Objective-C; Swift has them as
- *      constants in `CYLConstants+Keys.swift`.
+ *      (docs/Swift-Migration.md, step 36). The badge attribute keys are C constants for Objective-C (declared below);
+ *      Swift has its own constants in `CYLConstants+Keys.swift`.
  * [CN] `CYLTabBarHostView` 在 Swift 中实现（`Swift/CYLTabBarHostView.swift`，所有属性与 selector 不变），由本头文件末尾导入的 Swift 生成接口
- *      （`CYLSwiftInterface.h`）声明（docs/Swift-Migration.md，第 36 步）。上面的角标属性 key 对 Objective-C 仍是宏；Swift 使用
- *      `CYLConstants+Keys.swift` 中的常量。
+ *      （`CYLSwiftInterface.h`）声明（docs/Swift-Migration.md，第 36 步）。角标属性 key 对 Objective-C 是 C 常量（见下方声明）；
+ *      Swift 使用 `CYLConstants+Keys.swift` 中自己的常量。
  */
+
+#ifndef __swift__
+/*!
+ * [EN] Keys of `badgeAttributes` / `plusButtonBadgeAttributes`.
+ * [CN] `badgeAttributes` / `plusButtonBadgeAttributes` 的键。
+ */
+FOUNDATION_EXTERN NSString *const CYLTabBarHostBadgeValue;
+FOUNDATION_EXTERN NSString *const CYLTabBarHostBadgeColor;
+FOUNDATION_EXTERN NSString *const CYLTabBarHostBadgeAnimation;
+FOUNDATION_EXTERN NSString *const CYLTabBarHostBadgeRadius;
+FOUNDATION_EXTERN NSString *const CYLTabBarHostBadgeCenterOffset;
+#endif
 
 NS_ASSUME_NONNULL_END
 

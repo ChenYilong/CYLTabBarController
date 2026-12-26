@@ -1825,6 +1825,11 @@ extension CYLTabBar {
         if let plusButtonView = cylTabBarPlusButton(), let hitView, hitView !== plusButtonView, hitView.isDescendant(of: plusButtonView) {
             return false
         }
+        // [EN] A disabled plus button takes the touch and nothing happens: no selection of the tab under it and no tap report.
+        // [CN] 被禁用的 PlusButton 接收触摸但不做任何事：不选中其下方的 Tab，也不上报点击。
+        if let plusButton = hitView as? CYLPlusButton, !plusButton.isEnabled {
+            return false
+        }
         let tabBarController = cylTabBarOwningTabBarController()
         if let control = hitView as? UIControl, let tabBarController, control.cylIsTabButton() || control is CYLPlusButton {
             // [EN] A plus button with a child view controller counts as selected while its page is: on Liquid Glass its

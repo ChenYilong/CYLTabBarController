@@ -548,7 +548,7 @@ NS_ASSUME_NONNULL_BEGIN
  *        `overrideUserInterfaceStyle` (iOS 13+), e.g. dark glass for white icons.
  *      - `CYLTabBarControllerTabButtonTapAnimation`: "none", "scale", "zoomIn", "bounce", "bounceWithFireworks", "rotation",
  *        "flip" or "fume" (`cyl_tabButtonTapAnimationType`).
- *      - `CYLTabBarControllerSwipeToSwitchTab`: BOOL, swiping on the tab bar switches tabs (`cyl_swipeToSwitchTabEnabled`).
+ *      - `CYLTabBarControllerSwipeToSwitchTab`: BOOL, swiping the page switches to the next or previous tab (`cyl_swipeToSwitchTabEnabled`).
  *      - `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers`: the identifiers (`CYLTabBarItemIdentifier`) of the tabs
  *        that need login (`cyl_loginRequiredTabBarItemIdentifiers`, issue #19), e.g. ["message", "mine"]; an array of
  *        strings or a comma-separated string.
@@ -562,7 +562,7 @@ NS_ASSUME_NONNULL_BEGIN
  *        （iOS 13+），例如为白色图标使用深色玻璃。
  *      - `CYLTabBarControllerTabButtonTapAnimation`："none"、"scale"、"zoomIn"、"bounce"、"bounceWithFireworks"、"rotation"、"flip" 或
  *        "fume"（`cyl_tabButtonTapAnimationType`）。
- *      - `CYLTabBarControllerSwipeToSwitchTab`：BOOL，在 TabBar 上滑动切换 Tab（`cyl_swipeToSwitchTabEnabled`）。
+ *      - `CYLTabBarControllerSwipeToSwitchTab`：BOOL，在页面上左右滑动切换到相邻 Tab（`cyl_swipeToSwitchTabEnabled`）。
  *      - `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers`：需要登录的 Tab 的标识（`CYLTabBarItemIdentifier`）
  *        （`cyl_loginRequiredTabBarItemIdentifiers`，issue #19），例如 ["message", "mine"]；字符串数组或逗号分隔的字符串。
  *      - `CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning`：BOOL，收到内存警告时卸载未选中 Tab 的视图

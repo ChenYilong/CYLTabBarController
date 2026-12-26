@@ -81,21 +81,21 @@ export default function cylGlassHighlightTest() {
 
     it('with cyl_colorMode unset the system dark / light mode decides; an explicit key wins', 0, () => {
       const key: string | undefined = AppStorage.get<string>('cyl_colorMode');
-      const system: number | undefined = AppStorage.get<number>('colorMode');
+      const system: number | undefined = AppStorage.get<number>('cyl_systemColorMode');
       CYLLiquidGlass.trackSystemColorMode();
       AppStorage.delete('cyl_colorMode');
-      AppStorage.setOrCreate('colorMode', ColorMode.DARK);
+      AppStorage.setOrCreate('cyl_systemColorMode', ColorMode.DARK);
       expect(CYLLiquidGlass.isDark()).assertTrue();
       expect(CYLAnimatedItemBackgroundModifier.defaultGlassTint()).assertEqual('#0AFFFFFF');
-      AppStorage.setOrCreate('colorMode', ColorMode.LIGHT);
+      AppStorage.setOrCreate('cyl_systemColorMode', ColorMode.LIGHT);
       expect(CYLLiquidGlass.isDark()).assertFalse();
       expect(CYLAnimatedItemBackgroundModifier.defaultGlassTint()).assertEqual('#1AE1DEDC');
       AppStorage.setOrCreate('cyl_colorMode', 'light');
-      AppStorage.setOrCreate('colorMode', ColorMode.DARK);
+      AppStorage.setOrCreate('cyl_systemColorMode', ColorMode.DARK);
       expect(CYLLiquidGlass.isDark()).assertFalse();
       expect(CYLAnimatedItemBackgroundModifier.defaultGlassTint()).assertEqual('#1AE1DEDC');
       AppStorage.setOrCreate('cyl_colorMode', 'dark');
-      AppStorage.setOrCreate('colorMode', ColorMode.LIGHT);
+      AppStorage.setOrCreate('cyl_systemColorMode', ColorMode.LIGHT);
       expect(CYLLiquidGlass.isDark()).assertTrue();
       expect(CYLAnimatedItemBackgroundModifier.defaultGlassTint()).assertEqual('#0AFFFFFF');
       if (key === undefined) {
@@ -103,7 +103,7 @@ export default function cylGlassHighlightTest() {
       } else {
         AppStorage.setOrCreate('cyl_colorMode', key);
       }
-      AppStorage.setOrCreate('colorMode', system ?? ColorMode.LIGHT);
+      AppStorage.setOrCreate('cyl_systemColorMode', system ?? -1);
     });
 
     it('the background effect is the Android/web glass values and only a drawn Liquid Glass gets it', 0, () => {

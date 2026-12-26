@@ -181,6 +181,7 @@ extension CYLTabBarController {
     @objc(cyl_syncTabBarAppearances)
     func cylSyncTabBarAppearances() {
         cylSyncTabBarItemAccessibility()
+        cylSyncDisabledPlusButtonPage()
         guard tabBarStyleType == .flatDesign else {
             // FIX: issue #475
             cylSyncTitlePositionAdjustmentAppearances()

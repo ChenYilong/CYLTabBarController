@@ -29,7 +29,7 @@ final class CYLTabButtonLongPressGestureRecognizer: UILongPressGestureRecognizer
  * [EN] The pan of `cyl_swipeToSwitchTabEnabled`. [CN] `cyl_swipeToSwitchTabEnabled` 的拖动手势。
  */
 @objc(CYLTabBarSwipeGestureRecognizer)
-final class CYLTabBarSwipeGestureRecognizer: UIPanGestureRecognizer {
+class CYLTabBarSwipeGestureRecognizer: UIPanGestureRecognizer {
     // [EN] A class of its own so the pan can be found among a view's recognizers (`as?`); it adds no behavior.
     // [CN] 单独的类，使该拖动手势能在视图的手势识别器中被找到（`as?`）；不增加任何行为。
 }
@@ -101,6 +101,9 @@ final class CYLInteractionSettings: NSObject {
     var longPressMinimumDuration: TimeInterval = 0.5
     var swipeToSwitchTabEnabled = false
     var isSwitchingToAdjacentTab = false
+    /// [EN] A swipe is selecting a tab, and the control it has reported so far. [CN] 滑动正在选中 Tab，以及到目前为止已上报的控件。
+    var isSelectingBySwipe = false
+    weak var swipeReportedControl: UIControl?
     var interactionHandler: CYLTabBarInteractionHandler?
     var liquidGlassPress: CYLTabBarLiquidGlassPress?
     var liquidGlassSeen = false
@@ -781,9 +784,10 @@ extension CYLTabBarController {
     /**
      * [EN] Selects the tab under `windowPoint` as UIKit selects a tapped tab: the delegate (with the login check and the tap
      *      report) is asked first, then the tab is selected and the delegate told. The selected tab and the plus button are left
-     *      alone (their taps are reported when the gesture begins). See `-[CYLTabBar cyl_touchWindowLocationOfGestureRecognizer:]`.
+     *      alone (their taps are reported when the gesture begins), and so is a disabled tab, before the delegate is asked, as a
+     *      tap on it does nothing. See `-[CYLTabBar cyl_touchWindowLocationOfGestureRecognizer:]`.
      * [CN] 像系统选中被点击的 Tab 一样选中 `windowPoint` 处的 Tab：先询问代理（含登录检查与点击上报），再选中并通知代理。已选中的 Tab 与 PlusButton
-     *      不处理（它们的点击在手势开始时上报）。
+     *      不处理（它们的点击在手势开始时上报）；被禁用的 Tab 在询问代理之前就不处理，与点击它没有任何反应一致。
      */
     private func cylSelectTabAfterLostTouch(atWindowPoint windowPoint: CGPoint) {
         guard let control = cylLiquidGlassTabControl(atWindowPoint: windowPoint), !control.cylIsPlusButton(),
@@ -791,7 +795,7 @@ extension CYLTabBarController {
                   candidate.cyl_tabButton === control || cylTabButtons(of: candidate).contains { $0 === control }
               }) else { return }
         let viewController = viewControllers[index]
-        guard viewController !== selectedViewController else { return }
+        guard viewController !== selectedViewController, cylTabItemIsEnabled(viewController) else { return }
         guard delegate?.tabBarController?(self, shouldSelect: viewController) ?? true else { return }
         selectedViewController = viewController
         delegate?.tabBarController?(self, didSelect: viewController)
@@ -840,6 +844,19 @@ extension CYLTabBarController {
     }
 
     /**
+     * [EN] NO when a tap on the tab does nothing because its item is disabled. The system bar follows `UITabBarItem.isEnabled`;
+     *      a FlatDesign button follows its own item (`cyl_tabBarItem`), which its tap checks, not the `UITabBarItem`.
+     * [CN] 因 item 被禁用而点击无效时返回 NO。系统 TabBar 以 `UITabBarItem.isEnabled` 为准；扁平样式按钮以它自己的 item（`cyl_tabBarItem`）为准，
+     *      其点击检查的正是它，而不是 `UITabBarItem`。
+     */
+    private func cylTabItemIsEnabled(_ viewController: UIViewController) -> Bool {
+        if cylIsFlatDesignStyleTabBar() {
+            return viewController.cyl_tabButton?.isEnabled ?? true
+        }
+        return viewController.tabBarItem.isEnabled
+    }
+
+    /**
      * [EN] Asks the delegate, as a tap does: a swipe is a tap on the tab it selects. The tab bar controller's own
      *      `-tabBarController:shouldSelectViewController:` runs the login check itself.
      * [CN] 与点击一样询问代理：滑动等同于点击它所选中的 Tab。TabBarController 自身的 `-tabBarController:shouldSelectViewController:` 会自己做登录检查。
@@ -862,38 +879,45 @@ extension CYLTabBarController {
         let direction = step > 0 ? 1 : -1
         var index = selectedIndex + direction
         var toViewController: UIViewController?
-        // [EN] The next tab that can be selected. A tab the delegate refuses is skipped; a tab that needs login stops the swipe there and
+        var isToPlusPage = false
+        // [EN] The next tab that can be selected. A tab whose item is disabled is skipped, before the login check: a tap on it does
+        //      nothing (the plus child is selected by the plus button, not by its item, and is skipped while that button is
+        //      disabled). A tab the delegate refuses is skipped; a tab that needs login stops the swipe there and
         //      starts the login, as a tap does (FIX: issue #19 / #118). A plus button with a child view controller is a tab too: a swipe
         //      selects its page without asking the delegate, as a tap on the plus button does.
-        // [CN] 下一个可以选中的 Tab。代理拒绝的 Tab 会被跳过；需要登录的 Tab 与点击一样，停在该处并发起登录（FIX: issue #19 / #118）。带子控制器的
+        // [CN] 下一个可以选中的 Tab。item 被禁用的 Tab 在登录检查之前跳过：点击它没有任何反应（PlusButton 子控制器由 PlusButton 选中，与其
+        //      item 无关，该按钮被禁用时跳过）。代理拒绝的 Tab 会被跳过；需要登录的 Tab 与点击一样，停在该处并发起登录（FIX: issue #19 / #118）。带子控制器的
         //      PlusButton 也是一个 Tab：滑动选中其页面且不询问代理，与点击 PlusButton 相同。
         while index >= 0 && index < viewControllers.count {
             let candidate = viewControllers[index]
-            if cylCanSwipe(to: candidate) {
+            let plusChild = hasPlusChildViewController() ? cylPrivate.cylContextPlusChildViewController() : nil
+            let isPlusChildViewController = plusChild.map { candidate.cylIsEqual(to: $0) } ?? false
+            if cylCanSwipe(to: candidate)
+                && (isPlusChildViewController ? !cylIsPageOfDisabledPlusButton(candidate) : cylTabItemIsEnabled(candidate)) {
                 if cyl_interceptLoginIfNeeded(for: candidate) {
                     return false
                 }
-                let plusChild = hasPlusChildViewController() ? cylPrivate.cylContextPlusChildViewController() : nil
-                let isPlusChildViewController = plusChild.map { candidate.cylIsEqual(to: $0) } ?? false
                 if isPlusChildViewController || cylShouldSwipeSelect(candidate) {
                     toViewController = candidate
+                    isToPlusPage = isPlusChildViewController
                     break
                 }
             }
             index += direction
         }
-        guard toViewController != nil else { return false }
+        guard let toViewController else { return false }
         let fromView = selectedViewController?.view
         let snapshotView = (animated && fromView?.window != nil) ? fromView?.snapshotView(afterScreenUpdates: false) : nil
         let fromFrame = fromView.flatMap { $0.window != nil ? $0.convert($0.bounds, to: view) : nil } ?? .zero
-        self.selectedIndex = index
+        cylSelectBySwipe(toViewController, at: index, isPlusPage: isToPlusPage)
         guard let snapshotView, let toView = selectedViewController?.view else { return true }
         view.layoutIfNeeded()
         // [EN] Slide like `CYLTabBarSlideTransitionAnimator`: the old page (a snapshot) leaves, the new one comes in. The snapshot goes
         //      on this controller's view, below the tab bar, or below the subview of this view that holds it (Liquid Glass wraps it).
         // [CN] 与 `CYLTabBarSlideTransitionAnimator` 相同的滑动：旧页面（快照）滑出，新页面滑入。快照放在本控制器的 view 上、TabBar 下方，
         //      或包含 TabBar 的本 view 子视图下方（液态玻璃会包裹 TabBar）。
-        let width = view.bounds.width
+        // [EN] The next tab comes from the right, and from the left in a right-to-left layout. [CN] 下一个 Tab 从右侧进入；从右到左布局下从左侧进入。
+        let width = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -view.bounds.width : view.bounds.width
         snapshotView.frame = fromFrame
         var tabBarHost = cylTabBarView
         while let host = tabBarHost, host.superview !== view {
@@ -915,6 +939,33 @@ extension CYLTabBarController {
             self?.cylInteraction.isSwitchingToAdjacentTab = false
         })
         return true
+    }
+
+    /**
+     * [EN] Selects the tab a swipe goes to, with the callbacks of a tap on it, each once: `-tabBarController:didSelectControl:`
+     *      (tap animation, sound, haptic) and `-tabBarController:didSelectViewController:`. One selection can report its
+     *      control more than once (in Liquid Glass both `-setSelectedViewController:` and `-setSelectedIndex:` report it), and
+     *      a FlatDesign selection made in code reports nothing, so FlatDesign reports here and selects the plus button's state.
+     * [CN] 选中滑动要去的 Tab，回调与点击它相同且各一次：`-tabBarController:didSelectControl:`（点击动画、声音、触感反馈）与
+     *      `-tabBarController:didSelectViewController:`。一次选中可能多次上报控件（液态玻璃下 `-setSelectedViewController:` 与
+     *      `-setSelectedIndex:` 都会上报），而扁平样式下代码选中不上报任何内容，因此扁平样式在这里上报，并设置 PlusButton 的选中状态。
+     */
+    private func cylSelectBySwipe(_ viewController: UIViewController, at index: Int, isPlusPage: Bool) {
+        let settings = cylInteraction
+        settings.isSelectingBySwipe = true
+        settings.swipeReportedControl = nil
+        selectedIndex = index
+        if tabBarStyleType == .flatDesign {
+            let plusButton = cylPrivate.cylContextPlusButton()
+            if hasPlusChildViewController() {
+                plusButton?.isSelected = isPlusPage
+            }
+            if let control = isPlusPage ? plusButton : viewController.cyl_tabButton {
+                cylPrivate.cylFlatDesignReportDidSelectControl?(control)
+            }
+        }
+        settings.isSelectingBySwipe = false
+        delegate?.tabBarController?(self, didSelect: viewController)
     }
 
     // MARK: - Gestures
@@ -1049,6 +1100,14 @@ final class CYLTabBarInteractionHandler: NSObject, UIGestureRecognizerDelegate {
            navigationController.viewControllers.count > 1 {
             return false
         }
+        // [EN] A tab folded under More shows in the More navigation controller: its list, the tab, then what was pushed on the
+        //      tab. A pushed page is not a root there either.
+        // [CN] 收在「More」下的 Tab 显示在 More 导航控制器中：列表、该 Tab、然后是在其上 push 的页面。push 出的页面在这里同样不是根页面。
+        if let tabBarController, (tabBarController.viewControllers?.count ?? 0) > 5,
+           tabBarController.moreNavigationController.viewIfLoaded?.window != nil,
+           tabBarController.moreNavigationController.viewControllers.count > 2 {
+            return false
+        }
         let velocity = swipe.velocity(in: tabBarController?.view)
         return abs(velocity.x) > abs(velocity.y) * 1.5
     }
@@ -1068,8 +1127,10 @@ final class CYLTabBarInteractionHandler: NSObject, UIGestureRecognizerDelegate {
         // [EN] A short fast flick counts too. [CN] 快速的短距离轻扫同样有效。
         let isSwipe = abs(translation.x) > 60 || abs(velocity.x) > 500
         guard isSwipe, abs(translation.x) >= abs(translation.y) else { return }
-        // [EN] Finger to the left: the next tab. [CN] 手指向左：下一个 Tab。
-        _ = tabBarController.cyl_switchToAdjacentTab(withStep: translation.x < 0 ? 1 : -1, animated: true)
+        // [EN] Finger to the left: the next tab; in a right-to-left layout, the previous one.
+        // [CN] 手指向左：下一个 Tab；从右到左布局下为上一个。
+        let isRightToLeft = tabBarController.view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        _ = tabBarController.cyl_switchToAdjacentTab(withStep: (translation.x < 0) != isRightToLeft ? 1 : -1, animated: true)
     }
 }
 
@@ -1249,6 +1310,12 @@ extension CYLTabBarController {
      */
     @objc(cyl_sendDidSelectControl:)
     func cylSendDidSelectControl(_ control: UIControl) {
+        // [EN] A swipe is one tap (`-cylSelectBySwipe:`). [CN] 一次滑动算一次点击。
+        let settings = cylInteraction
+        if settings.isSelectingBySwipe {
+            guard settings.swipeReportedControl !== control else { return }
+            settings.swipeReportedControl = control
+        }
         cyl_playTabButtonAnimation(for: control)
         cyl_playTabButtonTapFeedback()
         if control.cylIsPlusControl(), let plusButton = CYLPlusButton.cylPlusButton(forTabBarContext: context) {

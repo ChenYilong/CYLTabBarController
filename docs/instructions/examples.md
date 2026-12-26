@@ -4,6 +4,7 @@
   screenshot an example, read every line of this file (the `examples` tag file), then do the example work. Not optional.
 - **Examples take this library by a local path (owner, 2026-12-24, for debugging; replaces the mirror for CYLTabBarController in
   the rule below; an example published inside a package, today the three Flutter ones, keeps the mirror).** How to wire it: [dependencies.md](dependencies.md), "Mirrors instead of library repositories", rule 4.
+  On an external volume macOS writes `._*` files into `CYLTabBarController/Package/*/include`, and a local-path build fails until they are deleted: `find . -name '._*' -not -path './.git/*' -delete`, in your own checkout.
 - **Examples and the core's sub-components depend on the `-Swift` mirrors, never on the library repositories (owner,
   2026-12-09; issue 826).** A mirror is named `<library>-Swift` (`CYLTabBarController-Swift`, `CYLDeallocBlockExecutor-Swift`,
   `CollectionViewClassifyMenu-Swift`, `CYLTableViewPlaceHolder-Swift`, `CYLSearchViewController-Swift`; list:
@@ -147,8 +148,7 @@ A demo that shows another setup on purpose (no plus button, a plus button withou
   - The mini program pins it the same way (`scripts/fetch-classifymenu.sh miniprogram`, run by `npm run setup`, fetches `cyl-tag-list-miniprogram` into the git-ignored
     `example/cylclassifymenu-miniprogram/`, installed as a `file:` dependency). A section becomes a tag list when every row is a plain row (no slider, switch, arrows or
     color swatch); the other sections keep their rows (`example/miniprogram/utils/cyl_demo_tags.js`). The expanded control reads "Less" there.
-  - iOS pins it in the `Example/` Podfile (root `Podfile`; pin `9f6f80737a646fa3166e60ccac4c1897a3ab0950`, branch `feat/tag-final-merge-plus` of ClassifyMenu: the callout closes on scroll, sits below the tag when above would cover the section header, tag badges (an empty `badgeText` draws an 8 pt dot, `nil` draws nothing, a multi-character text grows the round badge into a capsule since `141740e8`); the iOS API has `sectionBackgroundStyle`): `pod 'CollectionViewClassifyMenu', :git => '…/CollectionViewClassifyMenu.git', :commit => '<the classifymenu.pin SHA>'`
-    (it depends on `CYLAnimatedItem`, already a path pod there); no sources are copied. The helper is `Example-Shared/CYLDemoTagList.swift` (moved from `Example/Classes/Module/` on 2026-11-26 so that Example-Swift-04 compiles it too, by a `SOURCE_ROOT` file reference, no copy)
+  - iOS takes it through SwiftPM: `Example/` and `Example-Swift-04` each reference the package `CollectionViewClassifyMenu-Swift` (`from: 1.0.1`) in their Xcode project, and neither has a Podfile. Before CocoaPods was removed (2026-12-06), `Example/` pinned it in the root `Podfile` (pin `9f6f80737a646fa3166e60ccac4c1897a3ab0950`, branch `feat/tag-final-merge-plus` of ClassifyMenu: the callout closes on scroll, sits below the tag when above would cover the section header, tag badges (an empty `badgeText` draws an 8 pt dot, `nil` draws nothing, a multi-character text grows the round badge into a capsule since `141740e8`); the iOS API has `sectionBackgroundStyle`); no sources are copied. The helper is `Example-Shared/CYLDemoTagList.swift` (moved from `Example/Classes/Module/` on 2026-11-26 so that Example-Swift-04 compiles it too, by a `SOURCE_ROOT` file reference, no copy)
     (`CYLDemoTagList`, `@objc`, with `CYLDemoTagList.tagText(title:subtitle:)` as the iOS twin of `demoTagText` / `DemoTagList.tagText` / `cylTagText`): it reads the demo
     sections from a `CYLDemoTagSectionSource` (the Objective-C example: an adapter over `UIViewController (CYLDemoSections)` in `CYLDemoBadgeTableViewController.swift`; Example-Swift-04: the page itself; title, subtitle and icon of each row's cell), builds the tag list from the configuration dictionary
     (`titleMaxLines` 3, `defaultVisibleRows` 3, `foldControl` tail + icon, `backgroundStyle` `liquidGlass`, `sectionBackgroundStyle` `liquidGlass` with `sectionStyle` `insetGrouped`,
@@ -186,7 +186,7 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   traits, so `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive` use SwiftPM (a local `CYLTraits` package asks
   for the traits). **UNVERIFIED**; the owner can revert it. This replaces the 2026-12-04 line that kept them on CocoaPods.
 - **Superseded 2026-12-24 (the next point and "Also still CocoaPods" are history):** the root demo (`Example/`) and `Example-Swift-04`
-  use SwiftPM with the local package through the symlink ([dependencies.md](dependencies.md), rule 4), so SwiftPM accepts the pair. `Example-Swift-04` is still not in the CI demo matrix.
+  use SwiftPM with the local package through the symlink ([dependencies.md](dependencies.md), rule 4), so SwiftPM accepts the pair. `Example-Swift-04` is in the CI demo matrix since 2026-12-25 (`Demo Example-Swift-04`).
 - **History. Kept on CocoaPods (decision 2026-12-06, advisor; the owner can overrule):** the repository is used by a relative path (AGENTS.md, `dependencies`), and SwiftPM refuses it together with the
   `-Swift` mirror. The root demo and `Example-Swift-04` stay CocoaPods-only and out of the CI demo matrix and README. Do not
   add binary targets to `Package.swift`.
@@ -207,5 +207,9 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   Two trait sets on one path dependency (`[]` from ClassifyMenu, `["Lottie"]` from the wrapper) resolved and built with Xcode 27.2
   (Swift 6.4.2), unlike the "exhausted attempts" failure in Swift-Package-On-Demand-Engines.md; the CI runner `macos-26` (Xcode
   26.x) is not tested.
+- **Warning cleared (2026-12-26):** `Example`, `Example-Swift`, `Example-Swift-04` and the three React Native examples also
+  list the symlink folder in the project navigator, which makes the local package a root package: package resolution and
+  the build print no "Conflicting identity", and the same engines are built. `Example/CYLTraits` lists `pag-ios` and
+  `rive-ios` as well, because without that resolution stops ("exhausted attempts").
 - **Superseded the same day (owner, 2026-12-04):** "移除pod lib lint 完成spm版本同等效果的指令". `pod lib lint` left CI and the instructions;
   `scripts/spm-lint.sh` is the check. CI runs no CocoaPods command.

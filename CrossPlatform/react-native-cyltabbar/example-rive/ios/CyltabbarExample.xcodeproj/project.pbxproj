@@ -80,6 +80,7 @@
 		C273F8AE7236833CF0192CDF /* CyltabbarAnimationViewTests.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = CyltabbarAnimationViewTests.mm; sourceTree = "<group>"; };
 		C93E3AC9606624B280DD22D2 /* tab_profile.svga */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_profile.svga; path = "../../../../Example-SwiftUI-Rive/AnimatedApp/SVGAAssets/tab_profile.svga"; sourceTree = SOURCE_ROOT; };
 		D8C45E6EC22F31F5DE0302B8 /* tab_list.svga */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_list.svga; path = "../../../../Example-SwiftUI-Rive/AnimatedApp/SVGAAssets/tab_list.svga"; sourceTree = SOURCE_ROOT; };
+		9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = "CYLTabBarController-Swift"; path = "../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -148,6 +149,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */,
 				4CB1784706444803A5CCF29C /* Inter-SemiBold.ttf */,
 				6E9CF0354B5840858A0AE92F /* Inter-Regular.ttf */,
 				5611864B62B047AA94EDDA3E /* Poppins-Bold.ttf */,

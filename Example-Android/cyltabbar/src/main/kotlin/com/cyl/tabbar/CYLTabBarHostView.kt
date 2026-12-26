@@ -24,6 +24,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import com.chenyilong.cyldeallocblockexecutor.LifecycleCenter
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 /**
  * [EN] The page of every tab of a [CYLTabBarHostView]: the host draws the pages, so it is empty. [CN] [CYLTabBarHostView] 每个 Tab 的页面：页面由宿主绘制，因此为空。
@@ -128,7 +129,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
     }
 
-    private val lifecycleRelayKey = "cyl.hostview.relay.${System.identityHashCode(this)}."
+    // [EN] One number per host view, never given twice in a process: it names this view's default context and its lifecycle
+    //      subscriptions. The identity hash could repeat, and a plus button registration stayed after its host view was gone.
+    // [CN] 每个宿主视图一个编号，进程内不会重复：用于命名本视图的默认 context 与生命周期订阅。identity hash 可能重复，而 PlusButton
+    //      的注册在宿主视图释放后曾一直保留。
+    private val hostViewNumber = hostViewCount.incrementAndGet()
+    private val lifecycleRelayKey = "cyl.hostview.relay.$hostViewNumber."
     private val lifecycleRelayNames = listOf(
         "cyl.animation.didStart", "cyl.animation.didPause", "cyl.animation.didResume", "cyl.animation.didStop",
         "cyl.badge.didShow", "cyl.badge.didClear", "cyl.badge.didBecomeReady",
@@ -489,7 +495,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         // [EN] A hidden tab bar takes no touches: they go to the page under it. [CN] 隐藏的 TabBar 不接收触摸：交给其下方的页面。
-        if (event.actionMasked == MotionEvent.ACTION_DOWN && tabBarHidden) return false
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && (tabBarHidden || barCoveredByKeyboard)) return false
         if (event.actionMasked == MotionEvent.ACTION_DOWN && heightIncludesOverflow && touchableRectsInPixels.isNotEmpty() &&
             touchableRectsInPixels.none { it.contains(event.x.toInt(), event.y.toInt()) }) return false
         return super.dispatchTouchEvent(event)
@@ -621,7 +627,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         removeController()
         val configuration = source.toMutableMap()
         if (configuration[CYLConstants.CYLTabBarControllerContext] !is String) {
-            configuration[CYLConstants.CYLTabBarControllerContext] = "CYLTabBarHostView-${System.identityHashCode(this)}"
+            configuration[CYLConstants.CYLTabBarControllerContext] = "CYLTabBarHostView-$hostViewNumber"
         }
         configuration[CYLConstants.CYLTabBarControllerPageResolver] = { _: String, _: Map<String, Any?> -> CYLTabBarHostEmptyPage() }
         configuration[CYLConstants.CYLTabBarControllerPageLookupOrder] = listOf(CYLTabBarPageSource.RESOLVER.key)
@@ -629,7 +635,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             configuration[CYLConstants.CYLTabBarControllerPlusButtonAction] = plusButtonAction(plus)
         }
         val controller = CYLTabBarController.tabBarControllerWithConfiguration(activity, configuration)
-        if (controller.viewControllers.isEmpty()) return
+        // [EN] No tab: no bar is shown, so the plus button registered just now is taken back. [CN] 没有 Tab：不显示 TabBar，撤销刚注册的 PlusButton。
+        if (controller.viewControllers.isEmpty()) return removeController()
         // [EN] The shared theme manager keeps the skin chosen before, so a configuration that now names ANOTHER skin (Remote Config
         //      changed it) is applied here; the same skin as last time leaves the app's own choice alone.
         // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
@@ -694,6 +701,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             ?: (plus[CYLConstants.CYLTabBarItemPageIdentifier] as? String).orEmpty()
 
     private fun removeController() {
+        // [EN] With the controller, also on detach and before a rebuild, which registers it again: what this view registered under
+        //      its default context. The registration outlived the view and kept it, and its activity, alive. A context the
+        //      configuration or a manifest gives belongs to the app, as on iOS: other views may use it, so it stays.
+        // [CN] 随控制器一起撤销本视图在默认 context 下的注册（包括从窗口移除时与重建前，重建会重新注册）。否则注册比视图存活更久，使视图及其
+        //      Activity 无法回收。配置或清单给出的 context 属于 App（与 iOS 相同）：其他视图可能在用，因此保留。
+        CYLPlusButton.removeRegistration("CYLTabBarHostView-$hostViewNumber")
         val controller = tabBarController ?: return
         val activity = controller.activity
         if (!activity.isFinishing && !activity.supportFragmentManager.isStateSaved) {
@@ -880,14 +893,27 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         content.layoutParams = params
     }
 
+    private val barCoveredByKeyboard: Boolean get() = tabBarController?.isTabBarCoveredByKeyboard == true
+
     private fun updateTouchableRects() {
         val tabBar = tabBarController?.tabBar
+        // [EN] A hidden bar, on scroll or through the controller, takes no touches either. [CN] 被滚动或控制器隐藏的 TabBar 同样不接收触摸。
         val rects = mutableListOf<Rect>()
-        if (tabBar != null && tabBar.isLaidOut && !tabBarHidden) {
-            rects += rectInView(tabBar, Rect(0, 0, tabBar.width, tabBar.height))
+        // [EN] A bar under the keyboard takes no touches either; a press on the plus button ends now, its delegate goes away.
+        // [CN] 键盘下的 TabBar 同样不接收触摸；PlusButton 上的按压在此结束，它的代理即将移除。
+        if (barCoveredByKeyboard && touchDelegate != null) tabBar?.plusButton?.let { pressed ->
+            val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+            pressed.dispatchTouchEvent(cancel)
+            cancel.recycle()
+        }
+        if (tabBar != null && tabBar.isLaidOut && !tabBarHidden && !barCoveredByKeyboard && tabBar.visibility == VISIBLE) {
+            // [EN] Where the bar will be: a show animation still holds it shifted here, and no layout follows its end.
+            // [CN] 取 TabBar 的最终位置：此时显示动画仍使它偏移，而动画结束后不会再布局。
+            val shift = if (tabBarController?.isShowingWithAnimation == true) -tabBar.translationY.roundToInt() else 0
+            rects += rectInView(tabBar, Rect(0, 0, tabBar.width, tabBar.height)).apply { offset(0, shift) }
             val plusButton = tabBar.plusButton?.takeIf { it.isAttachedToWindow && it.visibility == VISIBLE }
             if (plusButton != null) {
-                val plusRect = rectInView(plusButton, plusButtonFrame(plusButton))
+                val plusRect = rectInView(plusButton, plusButtonFrame(plusButton)).apply { offset(0, shift) }
                 rects += plusRect
                 // [EN] The part of the plus button in the strip lies outside the content: this view hands its touches over.
                 // [CN] PlusButton 位于透明区域中的部分在内容之外：由本视图转交其触摸。
@@ -933,6 +959,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     }
 
     companion object {
+        private val hostViewCount = java.util.concurrent.atomic.AtomicLong()
+
         /**
          * [EN] Keys of [badgeAttributes] / [plusButtonBadgeAttributes], as on iOS. [CN] [badgeAttributes] / [plusButtonBadgeAttributes] 的键，与 iOS 相同。
          */

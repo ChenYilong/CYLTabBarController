@@ -185,7 +185,8 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     }
     @objc(cyl_controlReportedInCurrentRunLoop) weak var controlReportedInCurrentRunLoop: UIControl?
     private var storedTabBarItemAnimationViewAdded = false
-    @objc(isTabBarItemAnimationViewAdded) var isTabBarItemAnimationViewAdded: Bool {
+    /** [EN] YES once the tab icon animation views were added (any library). [CN] Tab 图标动画视图已添加时为 YES（任意动画库）。 */
+    @objc(tabBarItemAnimationViewAdded) public internal(set) var isTabBarItemAnimationViewAdded: Bool {
         @objc(isTabBarItemAnimationViewAdded) get { storedTabBarItemAnimationViewAdded }
         @objc(setTabBarItemAnimationViewAdded:) set { storedTabBarItemAnimationViewAdded = newValue }
     }

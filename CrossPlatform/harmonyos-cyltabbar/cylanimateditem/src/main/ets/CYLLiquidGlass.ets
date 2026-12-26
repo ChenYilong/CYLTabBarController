@@ -1,3 +1,5 @@
+import { AbilityConstant, Configuration, EnvironmentCallback, common } from '@kit.AbilityKit';
+
 /**
  * [EN] The Liquid Glass of `CYLAnimatedItemView` on HarmonyOS NEXT (`itemBackgroundStyle = liquidGlass`): the availability rule and
  *      the blur values of the glass imitation (API 12 to 21 have no system glass material, so the glass is a blur with a tint). The
@@ -34,13 +36,34 @@ export class CYLLiquidGlass {
    */
   static readonly RIM_WIDTH: number = 1;
   /**
-   * [EN] Registers ArkUI's system color mode in AppStorage under 'colorMode' (`Environment.envProp`); idempotent, safe to call often. Without it
-   *      the system mode is not tracked. [CN] 把系统颜色模式登记到 AppStorage 的 'colorMode'（`Environment.envProp`）；幂等，可反复调用。
+   * [EN] Makes the system color mode known to the library; idempotent, safe to call often. It registers ArkUI's own key 'colorMode' in AppStorage (`Environment.envProp`), once, when this module is loaded (the
+   *      last statement of the file, without an argument), before any component is built: `Environment.envProp` changes nothing when the key already exists, and a `@StorageProp('colorMode')` with a default
+   *      creates the key, so a registration that came later would leave the key at its default LIGHT in a dark system. Returns true on every call (the flag of this class, also with a `context`), whatever
+   *      `envProp` answered: it answers false when another module created the key first.
+   *      With a `context` (the host context of a component, `this.getUIContext().getHostContext()`, passed by a tab bar or an animated item in `aboutToAppear`) it also stores the color mode of the host
+   *      configuration (ConfigurationConstant.ColorMode: 0 dark, 1 light) as the ArkUI ColorMode under a key of the library, 'cyl_systemColorMode', and listens for configuration updates: measured on the
+   *      Windows x86_64 emulator (OpenHarmony API 21, not on a real device), a dark system at launch left the key `envProp` bound at LIGHT; a real device is not proven. 'colorMode' is app-wide and may hold a
+   *      value of the app: the library reads it only until its own key has a mode, and never writes a value into it. Without a `context` nothing is stored and no listener is registered. The mode is
+   *      stored also while the app sets a mode of its own (AppStorage 'cyl_colorMode' 'dark' / 'light', see `cyl_updateColorMode`): that one wins in `resolveDark`, and once it is unset the system
+   *      mode applies at once. The listener is registered once per process, however many components pass a context, and lives for the
+   *      whole app (it is never removed). A configuration mode other than 0 and 1 changes nothing.
+   * [CN] 使库得知系统颜色模式；幂等，可反复调用。模块加载时执行一次（文件的最后一条语句，不带参数），把 ArkUI 自己的键 'colorMode' 登记到 AppStorage（`Environment.envProp`），早于任何组件的构建：
+   *      键已存在时 `Environment.envProp` 什么也不改变，而带默认值的 `@StorageProp('colorMode')` 会创建该键，所以较晚的登记会让深色系统中的键停留在默认的 LIGHT。
+   *      每次调用都返回 true（本类自己的标志，带 `context` 时也是），无论 `envProp` 回答什么：别的模块先创建了该键时它回答 false。
+   *      传入 `context`（组件的宿主上下文 `this.getUIContext().getHostContext()`，由 TabBar 或动效条目在 `aboutToAppear` 中传入）时，还会把宿主配置的颜色模式
+   *      （ConfigurationConstant.ColorMode：0 深色，1 浅色）以 ArkUI 的 ColorMode 存入库自己的键 'cyl_systemColorMode'，并监听配置更新：在 Windows x86_64 模拟器（OpenHarmony API 21，未在真机上）上
+   *      测得，启动时系统为深色，`envProp` 绑定的键停留在 LIGHT；真机未证实。'colorMode' 是应用级的键，可能保存应用自己的值：库只在自己的键还没有模式时读取它，从不向它写入值。
+   *      不传 `context` 时不存储任何东西，也不登记监听器。应用设置了自己的模式（AppStorage 的 'cyl_colorMode' 为 'dark' / 'light'，见 `cyl_updateColorMode`）时也会存储系统模式：
+   *      在 `resolveDark` 中应用的模式优先，取消设置后系统模式立即生效。监听器每个进程只登记一次，无论多少组件传入上下文，
+   *      并在整个应用生命周期内存在（从不移除）。0 与 1 以外的配置模式不改变任何东西。
    */
-  static trackSystemColorMode(): boolean {
+  static trackSystemColorMode(context?: Context): boolean {
     if (!CYLLiquidGlass.systemModeTracked) {
       CYLLiquidGlass.systemModeTracked = true;
       Environment.envProp<ColorMode>('colorMode', ColorMode.LIGHT);
+    }
+    if (context !== undefined) {
+      cylFollowHostColorMode(context);
     }
     return CYLLiquidGlass.systemModeTracked;
   }
@@ -48,7 +71,7 @@ export class CYLLiquidGlass {
 
   /**
    * [EN] The one resolver of the color mode: `explicit` (AppStorage `cyl_colorMode`, set by cyltabbar's `cyl_updateColorMode`) when it is 'dark' or
-   *      'light', else the system mode (`system`, AppStorage 'colorMode' as a ColorMode).
+   *      'light', else the system mode (`system`, a ColorMode).
    * [CN] 颜色模式的唯一解析：`explicit`（AppStorage 的 `cyl_colorMode`）为 'dark' 或 'light' 时取它，否则取系统模式（`system`）。
    */
   static resolveDark(explicit: string | undefined, system: number | undefined): boolean {
@@ -69,7 +92,8 @@ export class CYLLiquidGlass {
    */
   static isDark(): boolean {
     CYLLiquidGlass.trackSystemColorMode();
-    return CYLLiquidGlass.resolveDark(AppStorage.get<string>('cyl_colorMode'), AppStorage.get<number>('colorMode'));
+    const host: number = AppStorage.get<number>('cyl_systemColorMode') ?? -1;
+    return CYLLiquidGlass.resolveDark(AppStorage.get<string>('cyl_colorMode'), host >= 0 ? host : AppStorage.get<number>('colorMode'));
   }
 
   /**
@@ -111,3 +135,45 @@ export class CYLLiquidGlass {
     return override !== undefined ? override : true;
   }
 }
+
+/**
+ * [EN] Module-private (not exported). Stores the host configuration mode in AppStorage 'cyl_systemColorMode' and registers the configuration listener once (it is never removed).
+ * [CN] 模块私有（不导出）。把宿主配置的模式存入 AppStorage 的 'cyl_systemColorMode'，并只登记一次配置监听器（从不移除）。
+ */
+function cylFollowHostColorMode(context: Context): void {
+  try {
+    cylStoreSystemColorMode((context as common.UIAbilityContext).config.colorMode);
+    if (!cylHostColorModeListening) {
+      context.getApplicationContext().on('environment', CYL_COLOR_MODE_LISTENER);
+      cylHostColorModeListening = true;
+    }
+  } catch (error) {
+    // [EN] Without a host configuration the key 'colorMode' decides. [CN] 没有宿主配置时，由键 'colorMode' 决定。
+  }
+}
+let cylHostColorModeListening: boolean = false;
+
+/**
+ * [EN] Module-private. 0 (dark) and 1 (light) of ConfigurationConstant.ColorMode become the ArkUI ColorMode in AppStorage 'cyl_systemColorMode', also while the app sets a mode of its own;
+ *      other values change nothing.
+ * [CN] 模块私有。ConfigurationConstant.ColorMode 的 0（深色）与 1（浅色）成为 AppStorage 'cyl_systemColorMode' 中的 ArkUI ColorMode，应用设置了自己的模式时也是如此；其他值不改变任何东西。
+ */
+function cylStoreSystemColorMode(mode: number | undefined): void {
+  if (mode === 0) {
+    AppStorage.setOrCreate<number>('cyl_systemColorMode', ColorMode.DARK);
+  } else if (mode === 1) {
+    AppStorage.setOrCreate<number>('cyl_systemColorMode', ColorMode.LIGHT);
+  }
+}
+
+/** [EN] Configuration updates (the system dark / light switch) reach AppStorage 'cyl_systemColorMode'. [CN] 配置更新（系统深浅色切换）存入 AppStorage 的 'cyl_systemColorMode'。 */
+const CYL_COLOR_MODE_LISTENER: EnvironmentCallback = {
+  onConfigurationUpdated(config: Configuration): void {
+    cylStoreSystemColorMode(config.colorMode);
+  },
+  onMemoryLevel(level: AbilityConstant.MemoryLevel): void {
+  }
+};
+
+// [EN] Registers the system color mode when the module is loaded (see `trackSystemColorMode`). [CN] 模块加载时登记系统颜色模式（见 `trackSystemColorMode`）。
+CYLLiquidGlass.trackSystemColorMode();

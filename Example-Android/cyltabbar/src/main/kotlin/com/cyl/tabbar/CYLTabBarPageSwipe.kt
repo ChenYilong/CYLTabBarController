@@ -34,6 +34,15 @@ import kotlin.math.abs
 @android.annotation.SuppressLint("ViewConstructor") // [EN] Made by the controller, never inflated. [CN] 由控制器创建，不从 XML 加载。
 class CYLTabBarPagesContainer internal constructor(context: Context, controller: CYLTabBarController) : FrameLayout(context) {
     private val swipe = CYLTabBarPageSwipe(controller, this)
+    private val pagesController = controller
+
+    // [EN] `requestApplyInsets` of any view in a page arrives here. [CN] 页面中任意视图的 `requestApplyInsets` 都会到达这里。
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun requestFitSystemWindows() {
+        super.requestFitSystemWindows()
+        pagesController.pageRequestedInsets()
+    }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean = swipe.onInterceptTouchEvent(event) || super.onInterceptTouchEvent(event)
 

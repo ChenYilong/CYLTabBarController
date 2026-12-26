@@ -46,6 +46,10 @@
 |:---|:---|:---|
 | 根目录 ObjC / Swift 示例（`CYLTabBarController.xcworkspace`） / Root Objective-C / Swift demo | `b9e6af5`（2026-11-12，`fix/rive-loading-placeholder-background`，PR #24：Rive 加载占位图背景透明；之前为 `2e748b7`（PR #22：Rive 刷新图标背景透明，基于 `87666f3`）、`511e423`、`28a0ec1`、`40ec453`、`fceb339`、`44e16c4` / PR #24: transparent Rive loading placeholder background; earlier `2e748b7` (PR #22: transparent Rive refresh icon background, based on `87666f3`), `511e423`, `28a0ec1`, `40ec453`, `fceb339`, `44e16c4`）| `40ec453` 把图标动画接口从 `CYLRefreshComponent` 移到 `CYLRefreshIconAnimating`（`CYLRefreshAnimationHeader` 等），`CYLRefreshNormalHeader` 不再有 `setIconAnimation`；刷新图标只保留 `CYLRefresh…` 文件与 `CYLPlaceholderRefresh.json`、`CYLPlaceholderProgress.pag`。示例改用 `CYLRefreshAnimationHeader` 与刷新主题图标（Lottie `CYLRefreshPullArrow.json` / `CYLRefreshMaterialSpinner.json`，PAG `CYLPlaceholderProgress.pag`，Rive `CYLRefreshIcon.riv`，GIF `CYLRefreshArrows.gif` / `CYLRefreshRing.gif`）。干净编译通过，示例代码 0 个错误、0 个警告。运行截图（2026-11-12，本地 macOS 27.3、Xcode 27.2，iOS 26.1 iPhone 17 Pro）见下方「刷新图标（`40ec453`）」。 / `40ec453` moved the icon animation API from `CYLRefreshComponent` to `CYLRefreshIconAnimating` (`CYLRefreshAnimationHeader` and the others), so `CYLRefreshNormalHeader` no longer has `setIconAnimation`; the refresh icons are only the `CYLRefresh…` files plus `CYLPlaceholderRefresh.json` and `CYLPlaceholderProgress.pag`. The demo now uses `CYLRefreshAnimationHeader` with refresh-themed icons (Lottie `CYLRefreshPullArrow.json` / `CYLRefreshMaterialSpinner.json`, PAG `CYLPlaceholderProgress.pag`, Rive `CYLRefreshIcon.riv`, GIF `CYLRefreshArrows.gif` / `CYLRefreshRing.gif`). Clean build passes with no errors or warnings in the example code. Runtime screenshots (2026-11-12, locally on macOS 27.3 with Xcode 27.2, iOS 26.1 iPhone 17 Pro): see "Refresh icons (`40ec453`)" below. |
 
+| 中文 | English |
+|:---|:---|
+| 补记（2026-12-24）：上表中的根目录 `CYLTabBarController.xcworkspace` 已于 2026-12-24 删除。 | Note (24 Dec 2026): the root `CYLTabBarController.xcworkspace` named in the table above was removed on 24 Dec 2026. |
+
 ## 刷新图标（`40ec453`） / Refresh icons (`40ec453`)
 
 | 中文 | English |

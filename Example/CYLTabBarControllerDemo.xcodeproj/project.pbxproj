@@ -141,6 +141,7 @@
 		F3E654BFA1369475EF3AA4B5 /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MainTabBarController.swift; path = MainTabBarController.swift; sourceTree = SOURCE_ROOT; };
 		F5CC284A55CC0075A7D6910D /* CYLDemoLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoLocalization.swift; path = "../Example-Shared/CYLDemoLocalization.swift"; sourceTree = SOURCE_ROOT; };
 		FF9F2AB372724E429E82DE06 /* CYLDemo.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; name = CYLDemo.bundle; path = "../Example-Shared/CYLDemo.bundle"; sourceTree = SOURCE_ROOT; };
+		9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = "CYLTabBarController-Swift"; path = "../Example-Swift/LocalPackages/CYLTabBarController-Swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -297,6 +298,7 @@
 		9AE9426B1BDC91B800354519 = {
 			isa = PBXGroup;
 			children = (
+				9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */,
 				3328D7F6D42DD55B99C24546 /* CYLDemoPlaceholder.swift */,
 				C7A1D2E3F4051627384950A2 /* CYLDemoPlaybackControlsView.swift */,
 				7CF5CE123D67A231B582BEE5 /* CYLGalleryPlusButtons.swift */,

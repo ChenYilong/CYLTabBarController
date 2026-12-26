@@ -297,6 +297,10 @@
       "value": "שטוח"
     },
     {
+      "name": "cyl_l10n_dd56ad1f11c0",
+      "value": "FlatDesign bar"
+    },
+    {
       "name": "cyl_l10n_5cfed317a99d",
       "value": "סגנון שטוח"
     },
@@ -341,6 +345,10 @@
       "value": "Hid"
     },
     {
+      "name": "cyl_l10n_32d232f2c42c",
+      "value": "Hide bar"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "בית"
     },
@@ -383,6 +391,10 @@
     {
       "name": "cyl_l10n_4b896e9a3dde",
       "value": "Liquid Glass item"
+    },
+    {
+      "name": "cyl_l10n_e317ef6507fa",
+      "value": "Liquid Glass long page"
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
@@ -451,6 +463,10 @@
     {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "הודעות"
+    },
+    {
+      "name": "cyl_l10n_1ba3131a1a2a",
+      "value": "Minimize on scroll"
     },
     {
       "name": "cyl_l10n_2aee0be2678e",
@@ -557,6 +573,10 @@
       "value": "דף: %@"
     },
     {
+      "name": "cyl_l10n_fae4d7a597d9",
+      "value": "Pages under the bar"
+    },
+    {
       "name": "cyl_l10n_105b296a83f9",
       "value": "השהיה"
     },
@@ -571,6 +591,10 @@
     {
       "name": "cyl_l10n_de3c731be563",
       "value": "הפעלה"
+    },
+    {
+      "name": "cyl_l10n_dc0d2815e7bf",
+      "value": "Plus button"
     },
     {
       "name": "cyl_l10n_41b77539cc64",
@@ -713,6 +737,10 @@
       "value": "סיבוב (ללא הפסקה)"
     },
     {
+      "name": "cyl_l10n_1642c816a950",
+      "value": "Row %@"
+    },
+    {
       "name": "cyl_l10n_bd001817e373",
       "value": "סמלי כרטיסיות SVGA (קובץ תצורה)"
     },
@@ -727,6 +755,10 @@
     {
       "name": "cyl_l10n_dbd4f5e49888",
       "value": "שינוי גודל ×3"
+    },
+    {
+      "name": "cyl_l10n_ebe510425f05",
+      "value": "Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar"
     },
     {
       "name": "cyl_l10n_13348442cc6a",
@@ -791,6 +823,10 @@
     {
       "name": "cyl_l10n_11a755d598c0",
       "value": "Stop"
+    },
+    {
+      "name": "cyl_l10n_d060f83aa5e1",
+      "value": "Style: %@"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",

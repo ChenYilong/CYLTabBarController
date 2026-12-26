@@ -428,6 +428,67 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     XCTAssertTrue(tabBarController.cyl_swipeToSwitchTabEnabled);
 }
 
+/// [EN] A swipe agrees with a tap: a tab whose item is disabled is passed over for the next enabled one in the same
+///      direction, and with none the selection stays. The system bar's item is `tabBarItem`; a FlatDesign button follows
+///      `cyl_tabBarItem`.
+/// [CN] 滑动与点击一致：item 被禁用的 Tab 会被越过，选中同一方向上下一个可用的 Tab；没有时保持原选中。系统 TabBar 的 item 是
+///      `tabBarItem`；扁平样式按钮以 `cyl_tabBarItem` 为准。
+- (void)testASwipeSkipsADisabledTab {
+    NSLog(@"swipe test: Liquid Glass active %d", [CYLUtils isLiquidGlassActive]);
+    for (NSNumber *style in @[ @(CYLTabBarStyleTypeDefault), @(CYLTabBarStyleTypeFlatDesign) ]) {
+        BOOL flat = style.integerValue == CYLTabBarStyleTypeFlatDesign;
+        CYLTabBarController *tabBarController = [[CYLTabBarController alloc]
+            initWithViewControllers:@[ [UIViewController new], [UIViewController new], [UIViewController new] ]
+              tabBarItemsAttributes:@[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" }, @{ CYLTabBarItemTitle : @"C" } ]
+                          styleType:style.integerValue
+                            context:[NSUUID UUID].UUIDString];
+        if (flat && tabBarController.tabBarStyleType != CYLTabBarStyleTypeFlatDesign) {
+            continue;
+        }
+        NSLog(@"swipe test: ran style %@ flat %d", style, flat);
+        self.window.hidden = YES;
+        self.window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+        self.window.rootViewController = tabBarController;
+        self.window.hidden = NO;
+        [self.window layoutIfNeeded];
+        XCTAssertEqual(tabBarController.viewControllers.count, 3u, @"style %@", style);
+        UIViewController *middle = tabBarController.viewControllers[1];
+        UIViewController *last = tabBarController.viewControllers[2];
+        if (flat) {
+            middle.cyl_tabBarItem.enabled = NO;
+            XCTAssertNotNil(middle.cyl_tabButton);
+            XCTAssertFalse(middle.cyl_tabButton.enabled, @"the flat button, which a tap checks, follows its item");
+        } else {
+            middle.tabBarItem.enabled = NO;
+        }
+
+        // [EN] Let a switch finish before the next one. [CN] 等一次切换结束后再做下一次。
+        void (^settle)(void) = ^{
+            NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:2];
+            while (tabBarController.transitionCoordinator && deadline.timeIntervalSinceNow > 0) {
+                [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+            }
+        };
+
+        XCTAssertTrue([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        settle();
+        XCTAssertEqual(tabBarController.selectedIndex, 2u, @"style %@: forward passes over the disabled tab", style);
+        XCTAssertFalse([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        XCTAssertEqual(tabBarController.selectedIndex, 2u, @"style %@: the last tab stays", style);
+        XCTAssertTrue([tabBarController cyl_switchToAdjacentTabWithStep:-1 animated:NO], @"style %@", style);
+        settle();
+        XCTAssertEqual(tabBarController.selectedIndex, 0u, @"style %@: back passes over the disabled tab", style);
+
+        if (flat) {
+            last.cyl_tabBarItem.enabled = NO;
+        } else {
+            last.tabBarItem.enabled = NO;
+        }
+        XCTAssertFalse([tabBarController cyl_switchToAdjacentTabWithStep:1 animated:NO], @"style %@", style);
+        XCTAssertEqual(tabBarController.selectedIndex, 0u, @"style %@: no enabled tab ahead, so it stays", style);
+    }
+}
+
 - (void)testInvalidAppearanceValuesAreIgnored {
     CYLTabBarController *tabBarController = [CYLTabBarController tabBarControllerWithConfiguration:@{
         CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
@@ -850,6 +911,9 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     hostView.selectedIndex = 1;
     [self waitForTabBarControllerOf:hostView];
     CYLTabBarController *tabBarController = hostView.tabBarController;
+    // [EN] No plus button is configured, so there are two tabs; the context tells whose button showed up otherwise.
+    // [CN] 没有配置 PlusButton，因此应为两个 Tab；否则 context 可说明出现的是谁的按钮。
+    XCTAssertEqual(tabBarController.viewControllers.count, 2u, @"context %@", tabBarController.context);
     XCTAssertEqual(tabBarController.selectedIndex, 1u);
     UIViewController *first = tabBarController.viewControllers.firstObject;
     // [EN] Every tap is reported (`-tabBarController:didSelectControl:`), also again on the selected tab.
@@ -1038,6 +1102,132 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertEqual(taps, 1);
 }
 
+#pragma mark - Plus button registration of the host view's own context
+
+/// [EN] Two tabs; a plus button entry when `plusButton` is given, a context when `context` is given.
+/// [CN] 两个 Tab；传入 `plusButton` 时带 PlusButton 项，传入 `context` 时带 context。
+static NSDictionary *CYLHostTestsPlusConfiguration(NSDictionary *plusButton, NSString *context) {
+    NSMutableDictionary *configuration = [NSMutableDictionary dictionary];
+    configuration[CYLTabBarControllerTabBarItemsAttributes] = @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ];
+    configuration[CYLTabBarControllerPlusButton] = plusButton;
+    configuration[CYLTabBarControllerContext] = context;
+    return configuration;
+}
+
+static NSDictionary *CYLHostTestsPlusEntry(void) {
+    return @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() };
+}
+
+/// [EN] The first plus button inside `view`. [CN] `view` 中的第一个 PlusButton。
+static CYLPlusButton *CYLHostTestsPlusButtonIn(UIView *view) {
+    if ([view isKindOfClass:CYLPlusButton.class]) {
+        return (CYLPlusButton *)view;
+    }
+    for (UIView *subview in view.subviews) {
+        CYLPlusButton *plusButton = CYLHostTestsPlusButtonIn(subview);
+        if (plusButton) {
+            return plusButton;
+        }
+    }
+    return nil;
+}
+
+/// [EN] Runs the run loop until `condition` holds (30 seconds at most). Unlike a predicate expectation it keeps no reference to the
+///      host view, so a test can release it.
+/// [CN] 运行 run loop 直到 `condition` 成立（最多 30 秒）。与 predicate expectation 不同，它不持有宿主视图，测试可以将其释放。
+static BOOL CYLHostTestsSpinUntil(BOOL (^condition)(void)) {
+    NSDate *limit = [NSDate dateWithTimeIntervalSinceNow:30];
+    BOOL holds = NO;
+    while (!holds && limit.timeIntervalSinceNow > 0) {
+        @autoreleasepool {
+            holds = condition();
+            if (!holds) {
+                [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.02]];
+            }
+        }
+    }
+    return holds;
+}
+
+/// [EN] Sets a new configuration and waits for the tab bar controller it builds to be laid out. [CN] 设置新配置，并等待由它创建的 TabBarController 完成布局。
+- (void)rebuildHostView:(CYLTabBarHostView *)hostView configuration:(NSDictionary *)configuration {
+    CYLTabBarController *previous = hostView.tabBarController;
+    hostView.configuration = configuration;
+    XCTAssertTrue(CYLHostTestsSpinUntil(^BOOL {
+        [hostView layoutIfNeeded];
+        return hostView.tabBarController != nil && hostView.tabBarController != previous;
+    }));
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
+    [hostView layoutIfNeeded];
+}
+
+/// [EN] Builds a host view next to `sibling`, releases it and returns the context its tab bar controller had.
+/// [CN] 在 `sibling` 旁创建一个宿主视图，释放它，并返回其 TabBarController 的 context。
+- (NSString *)contextOfAReleasedHostViewNextTo:(UIView *)sibling configuration:(NSDictionary *)configuration {
+    __weak CYLTabBarHostView *released = nil;
+    NSString *context = nil;
+    @autoreleasepool {
+        CYLTabBarHostView *hostView = [[CYLTabBarHostView alloc] initWithFrame:sibling.frame];
+        [sibling.superview addSubview:hostView];
+        [self rebuildHostView:hostView configuration:configuration];
+        XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+        context = [hostView.tabBarController.context copy];
+        XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:context]);
+        released = hostView;
+        [hostView removeFromSuperview];
+    }
+    XCTAssertTrue(CYLHostTestsSpinUntil(^BOOL { return released == nil; }), @"the host view was not released");
+    return context;
+}
+
+- (void)testAReleasedHostViewTakesItsPlusButtonRegistrationWithIt {
+    CYLTabBarHostView *kept = [self hostViewInWindow];
+    [self rebuildHostView:kept configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    NSString *context = [self contextOfAReleasedHostViewNextTo:kept
+                                                 configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context]);
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:kept.tabBarController.context]);
+    XCTAssertNotNil(CYLHostTestsPlusButtonIn(kept));
+}
+
+- (void)testAHostViewKeepsTheRegistrationOfAContextTheConfigurationGives {
+    CYLTabBarHostView *kept = [self hostViewInWindow];
+    NSString *context = [self contextOfAReleasedHostViewNextTo:kept
+                                                 configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), @"host-tests-own")];
+    XCTAssertEqualObjects(context, @"host-tests-own");
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:@"host-tests-own"]);
+    // [EN] Nor does a configuration without a plus button take it back. [CN] 不带 PlusButton 的配置也不会收回它。
+    [self rebuildHostView:kept configuration:CYLHostTestsPlusConfiguration(nil, @"host-tests-own")];
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:@"host-tests-own"]);
+    [CYLPlusButton removePlusButtonForTabBarContext:@"host-tests-own"];
+}
+
+- (void)testAConfigurationWithoutAPlusButtonTakesTheEarlierOneBack {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    NSString *context = hostView.tabBarController.context;
+    XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+    // [EN] A rebuild with a plus button keeps one. [CN] 带 PlusButton 的重建仍保留 PlusButton。
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:context]);
+    XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+    // [EN] No entry, an empty one and one without an image each register nothing. [CN] 没有该项、空项、没有图片的项都不注册任何内容。
+    for (NSDictionary *entry in @[ (id)NSNull.null, @{}, @{ CYLTabBarItemTitle : @"Post" } ]) {
+        [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+        XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+        NSDictionary *plusButton = [entry isKindOfClass:NSDictionary.class] ? entry : nil;
+        [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(plusButton, nil)];
+        XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context], @"entry: %@", entry);
+        XCTAssertNil(CYLHostTestsPlusButtonIn(hostView), @"entry: %@", entry);
+    }
+    // [EN] A recycled React Native view: the configuration is cleared, then another one set. [CN] 回收的 React Native 视图：先清空配置，再设置另一份。
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    hostView.configuration = nil;
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(nil, nil)];
+    XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context]);
+    XCTAssertNil(CYLHostTestsPlusButtonIn(hostView));
+}
+
 - (void)testPreferredHeightIncludesTheOverflowWhenAsked {
     CYLTabBarHostView *hostView = [self hostViewInWindow];
     hostView.heightIncludesOverflow = YES;
@@ -1168,10 +1358,11 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertNotNil(ancestor, @"the badge sits on a visible flat button, not on the hidden system tab button");
 }
 
-/// [EN] A tap as UIKit runs it (the delegate's should-select, then the selection, then didSelectViewController): the callback
-///      reports the tapped tab, not the one selected before (CYLSearchViewController's React Native report, 2026-11-19).
-/// [CN] 按 UIKit 的顺序模拟点击（代理的 should-select、修改选中、didSelectViewController）：回调上报被点击的 Tab，而不是之前选中的 Tab
-///      （CYLSearchViewController 的 React Native 报告，2026-11-19）。
+/// [EN] A tap as it runs (the delegate's should-select, then the selection, then didSelectViewController, then the tab button's
+///      own action): the callback reports the tapped tab, not the one selected before (CYLSearchViewController's React Native
+///      report, 2026-11-19). On Liquid Glass the selection reports it; the classic bar reports it from the button's action.
+/// [CN] 按实际顺序模拟点击（代理的 should-select、修改选中、didSelectViewController、Tab 按钮自己的事件）：回调上报被点击的 Tab，而不是之前选中的
+///      Tab（CYLSearchViewController 的 React Native 报告，2026-11-19）。液态玻璃下由修改选中上报；经典 TabBar 由按钮事件上报。
 - (void)testATapAsUIKitRunsItReportsTheTappedTab {
     CYLTabBarHostView *hostView = [self hostViewInWindow];
     NSMutableArray<NSNumber *> *reported = [NSMutableArray array];
@@ -1192,6 +1383,16 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
         tabBarController.selectedViewController = second;
         if ([delegate respondsToSelector:@selector(tabBarController:didSelectViewController:)]) {
             [delegate tabBarController:tabBarController didSelectViewController:second];
+        }
+        // [EN] The controller's actions on the button (none on Liquid Glass), run here after the selection: they assume UIKit
+        //      selected the tab first and report nothing otherwise (issue #232). Called directly, as
+        //      `sendActionsForControlEvents:` delivers nothing without a `UIApplication`.
+        // [CN] 按钮上由 controller 添加的事件（液态玻璃下没有），这里在选中之后执行：它们假定 UIKit 已先选中该 Tab，否则什么也不上报
+        //      （issue #232）。直接调用，因为没有 `UIApplication` 时 `sendActionsForControlEvents:` 什么也不派发。
+        UIControl *button = second.cyl_tabButton;
+        for (NSString *action in [button actionsForTarget:tabBarController forControlEvent:UIControlEventTouchUpInside]) {
+            SEL selector = NSSelectorFromString(action);
+            ((void (*)(id, SEL, id))[tabBarController methodForSelector:selector])(tabBarController, selector, button);
         }
     }
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
