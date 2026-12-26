@@ -34,7 +34,7 @@ LINE_LIMIT = 160
 # [EN] Seconds one tool call may take (download, install, analysis); longer is a tool error (exit 2). `CYL_LINT_TIMEOUT` overrides.
 # [CN] 单次工具调用（下载、安装、分析）允许的秒数，超时视为工具错误（退出码 2）；`CYL_LINT_TIMEOUT` 可覆盖。
 TIMEOUT = 900
-TIMEOUTS = {"dart": 1800}
+TIMEOUTS = {"dart": 1200}
 
 Finding = collections.namedtuple("Finding", "rule path line message")
 
