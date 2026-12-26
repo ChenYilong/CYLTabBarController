@@ -93,6 +93,7 @@ jobs:
         run: |
           node docs/PlusButton-Symmetry-Cases.check.js
           node docs/More-Sheet-Cases.check.js
+          node docs/Tab-Bar-Scroll-Cases.check.js
           python3 scripts/check-ci-runs-doc-checks.py
       # [EN] The configuration keys and feature names of React Native, Flutter and the Mini Program. [CN] React Native、Flutter 与小程序的配置键与功能名称。
       - name: Check the wrapper names
