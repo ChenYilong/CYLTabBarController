@@ -65,12 +65,15 @@ def run(ctx):
     outer = [f for f in folders if not any(f != other and f.startswith(other) for other in folders)]
     done = ctx.run([str(command.parent / "dart"), "--suppress-analytics", "analyze", "--format=machine",
                     *[str(ctx.work / folder) for folder in outer]], ok=(0, 1, 2, 3))
+    # [EN] The analyzer also reports on the two settings files of a package; a baseline can hold those rows too.
+    # [CN] 分析器还会报告包的两个设置文件；这些结果同样可以写入基线。
+    wanted = set(ctx.files) | {folder + name for folder in folders for name in ("analysis_options.yaml", "pubspec.yaml")}
     findings = []
     for line in (done.stdout + done.stderr).splitlines():
         parts = re.split(r"(?<!\\)\|", line)
         if len(parts) == 8 and parts[0] in ("INFO", "WARNING", "ERROR"):
             path = ctx.relative(parts[3])
-            if path in ctx.files:
+            if path in wanted:
                 findings.append(Finding(parts[2].lower(), path, int(parts[4]), parts[7].replace("\\|", "|")))
     if done.returncode != 0 and not findings:
         raise ToolError(f"dart analyze exited {done.returncode}: {(done.stdout + done.stderr).strip()[-800:]}")
@@ -82,3 +85,8 @@ _PACKAGE = {"pkg/pubspec.yaml": "name: sample\nenvironment:\n  sdk: ^3.0.0\ndev_
 GOOD = dict(_PACKAGE, **{"pkg/lib/sample.dart": "int twice(int value) => value * 2;\n"})
 BAD = dict(_PACKAGE, **{"pkg/lib/sample.dart": "void log() {\n  print('one');\n}\n"})
 MORE = {"pkg/lib/sample.dart": "void log() {\n  print('one');\n  print('two');\n}\n"}
+# [EN] A finding in the package's own settings file (an unknown rule here) is reported like any other.
+# [CN] 包自身设置文件中的结果（这里是不存在的规则）与其他结果一样报告。
+ODD = (dict(GOOD, **{"pkg/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n"
+                                                  "linter:\n  rules:\n    - no_such_lint_rule\n"}),
+       ("pkg/analysis_options.yaml",))
