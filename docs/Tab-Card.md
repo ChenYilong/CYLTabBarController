@@ -323,7 +323,7 @@ change adds it to their key lists (iOS `CYLTabBarController+CYLConfiguration.swi
 itself adds the key to it, and it reads it now, with the alias `longPressItems`; the new key wins when both are set).
 Until then iOS keeps the unknown key and logs a warning in DEBUG. A row without an identifier or a title is dropped, an
 unknown `kind` is `normal`, and an image of the wrong type is no image. Built in the Mini Program; Android: built,
-unverified on a device, the names wait for Q7, and `image` of a static row is not read (Android 不读取静态行的 `image`);
+unverified on a device, the names wait for Q7, and `image` of a static row is read the way a tab icon's is, written and not run: a Drawable, a drawable name, `system:<name>`, a file path, an asset, a URL (loaded in the background) or a value the host's `imageResolver` maps; a URL that cannot be loaded, or any other value, gives no image (Android 读取静态行的 `image`，与 Tab 图标相同，已编写、未运行：Drawable、drawable 名称、`system:<name>`、文件路径、asset、URL（在后台加载）或宿主 `imageResolver` 映射的值；无法加载的 URL 或其他值没有图片）;
 proposed elsewhere.
 
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
@@ -543,7 +543,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 |:---|:---|:---|
 | iOS | implemented, unverified | implemented, unverified |
 | React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
-| Android | implemented, run on the API 37 emulator, parts again on API 34 | implemented, run on the API 37 emulator, parts again on API 34 (PlusButton long press included; the host view is unverified); `image` of a static row is not read |
+| Android | implemented, run on the API 37 emulator, parts again on API 34 | implemented, run on the API 37 emulator, parts again on API 34 (PlusButton long press included; the host view is unverified); `image` of a static row is read the way a tab icon's is, written and not run: a Drawable, a drawable name, `system:<name>`, a file path, an asset, a URL or a value the host's `imageResolver` maps; a URL that cannot be loaded gives no image (Android 与 Tab 图标相同地读取静态行的 `image`，已编写、未运行；无法加载的 URL 没有图片） |
 | HarmonyOS | implemented, run on the API 21 emulator only | implemented, run on the API 21 emulator only |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
 | React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |

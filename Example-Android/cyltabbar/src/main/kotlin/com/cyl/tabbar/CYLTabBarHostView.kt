@@ -551,7 +551,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         val result = source.toMutableMap()
         (source[CYLConstants.CYLTabBarControllerTabBarItemsAttributes] as? List<*>)?.let { items ->
             result[CYLConstants.CYLTabBarControllerTabBarItemsAttributes] = items.mapIndexed { index, item ->
-                val attributes = (item as? Map<*, *>)?.let { attributesWithImages(it, resolver).toMutableMap() } ?: return@mapIndexed item
+                val attributes = (item as? Map<*, *>)?.let { rowsWithImages(attributesWithImages(it, resolver), resolver).toMutableMap() } ?: return@mapIndexed item
                 // [EN] Pages are looked up by page ID: a tab with neither a page ID nor an identifier would get no page, and no
                 //      tab. The host's pages are empty anyway, so it gets one of its own; the identifier reported stays empty.
                 // [CN] 页面按页面 ID 查找：既没有页面 ID 也没有 identifier 的 Tab 得不到页面，也就不会显示。宿主的页面本来就是空的，因此为它
@@ -563,7 +563,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             }
         }
         (source[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.let {
-            result[CYLConstants.CYLTabBarControllerPlusButton] = attributesWithImages(it, resolver)
+            result[CYLConstants.CYLTabBarControllerPlusButton] = rowsWithImages(attributesWithImages(it, resolver), resolver)
         }
         return result
     }
@@ -576,6 +576,20 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             (resolver?.invoke(value) ?: (value as? String)?.takeIf { it.contains("://") }?.let { urlImage(it) })?.let { result[key] = it }
         }
         return result
+    }
+
+    // [EN] The image of each static card row resolved the way a tab icon is: the host's imageResolver first, then a URL, on this background thread
+    //      (rows are built later on the main thread, which cannot wait for a download).
+    // [CN] 静态卡片行的图片与 Tab 图标相同地解析：先由宿主的 imageResolver 处理，然后在此后台线程加载 URL（行稍后在主线程上创建，不能等待下载）。
+    private fun rowsWithImages(attributes: Map<String, Any?>, resolver: ((Any?) -> Drawable?)?): Map<String, Any?> {
+        val rows = attributes[CYLConstants.CYLTabBarItemLongPressItems] as? List<*> ?: return attributes
+        val resolved = rows.map { entry ->
+            val row = entry as? Map<*, *> ?: return@map entry
+            val value = row["image"] ?: return@map entry
+            val image = resolver?.invoke(value) ?: (value as? String)?.takeIf { it.contains("://") }?.let { urlImage(it) } ?: return@map entry
+            row.entries.associate { it.key.toString() to it.value }.toMutableMap().apply { put("image", image) }
+        }
+        return attributes.toMutableMap().apply { put(CYLConstants.CYLTabBarItemLongPressItems, resolved) }
     }
 
     private fun urlImage(value: String): Drawable? {
@@ -749,11 +763,11 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     /**
      * [EN] The static long-press items of a tab, or of the plus button (`index` -1), from its attributes (key `CYLTabBarItemLongPressItems`: a list of
-     *      `{identifier, title, showsUnreadDot, enabled, kind ("normal" | "create")}`; `image` is not read yet), or null. `showsUnreadDot` and `enabled` take
-     *      the usual boolean forms (`CYLTabBarConfiguration.boolValue`); an entry without an identifier or a title is dropped. A chosen row reports
-     *      [didSelectLongPressItem]; the card has no other configuration.
-     * [CN] Tab 或 PlusButton（`index` 为 -1）的静态长按 items，来自其属性（键 `CYLTabBarItemLongPressItems`：`{identifier, title, showsUnreadDot, enabled,
-     *      kind ("normal" | "create")}` 的列表；`image` 暂不读取），没有则为 null。`showsUnreadDot` 与 `enabled` 接受常见的布尔写法（`CYLTabBarConfiguration.boolValue`）；
+     *      `{identifier, title, image, showsUnreadDot, enabled, kind ("normal" | "create")}`), or null. `image` is read by [rowImage]; `showsUnreadDot` and
+     *      `enabled` take the usual boolean forms (`CYLTabBarConfiguration.boolValue`); an entry without an identifier or a title is dropped. A chosen row
+     *      reports [didSelectLongPressItem]; the card has no other configuration.
+     * [CN] Tab 或 PlusButton（`index` 为 -1）的静态长按 items，来自其属性（键 `CYLTabBarItemLongPressItems`：`{identifier, title, image, showsUnreadDot,
+     *      enabled, kind ("normal" | "create")}` 的列表），没有则为 null。`image` 由 [rowImage] 读取；`showsUnreadDot` 与 `enabled` 接受常见的布尔写法（`CYLTabBarConfiguration.boolValue`）；
      *      缺少标识或标题的条目被丢弃。选中某一行时报告 [didSelectLongPressItem]；卡片没有其他配置。
      */
     private var longPressRowsBlock: CYLTabBarControllerItemsForLongPressControlBlock? = null
@@ -789,13 +803,28 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             val identifier = map["identifier"] as? String ?: return@mapNotNull null
             val title = map["title"] as? String ?: return@mapNotNull null
             CYLTabCardItem(
-                identifier, title, null,
+                identifier, title, rowImage(map["image"]),
                 showsUnreadDot = CYLTabBarConfiguration.boolValue(map["showsUnreadDot"]) == true,
                 kind = if (map["kind"] == "create") CYLEnums.CYLTabCardItemKind.Create else CYLEnums.CYLTabCardItemKind.Normal,
                 isEnabled = CYLTabBarConfiguration.boolValue(map["enabled"]) != false,
                 action = { didSelectLongPressItem?.invoke(index, tabIdentifier, identifier, tabTitle) },
             )
         }
+    }
+
+    /**
+     * [EN] The image of a static row. Its value is read the way a tab icon's value is read: the host's [imageResolver] and a URL are applied on a
+     *      background thread before the rows are built ([rowsWithImages], called from [configurationWithImages]). Here a Drawable is used as it is, and
+     *      a string goes through `CYLTabBarConfiguration.drawable` (a drawable name, "system:<name>", a file path or an asset). A URL that could not be
+     *      loaded, and any other value, gives no image.
+     * [CN] 静态行的图片。其值的读取方式与 Tab 图标相同：宿主的 [imageResolver] 与 URL 在构建各行之前于后台线程处理（[rowsWithImages]，由
+     *      [configurationWithImages] 调用）。此处 Drawable 原样使用，字符串经 `CYLTabBarConfiguration.drawable` 读取（drawable 名称、"system:<name>"、
+     *      文件路径或 asset）。无法加载的 URL 以及其他值没有图片。
+     */
+    private fun rowImage(value: Any?): Drawable? = when (value) {
+        is Drawable -> value
+        is String -> if (value.contains("://")) null else CYLTabBarConfiguration.drawable(context, value)
+        else -> null
     }
 
     private fun plusIdentifier(configuration: Map<String, Any?>): String =
