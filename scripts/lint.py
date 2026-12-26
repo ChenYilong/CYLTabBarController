@@ -211,23 +211,31 @@ def load_linters():
     return linters
 
 
+def glob_pattern(glob):
+    """[EN] A regular expression for a `sonar.exclusions` glob. [CN] 把 `sonar.exclusions` 的 glob 转成正则表达式。"""
+    regex, i = "", 0
+    while i < len(glob):
+        if glob.startswith("**/", i):
+            regex, i = regex + "(?:.*/)?", i + 3
+        elif glob.startswith("**", i):
+            regex, i = regex + ".*", i + 2
+        else:
+            regex += {"*": "[^/]*", "?": "[^/]"}.get(glob[i], re.escape(glob[i]))
+            i += 1
+    return re.compile(regex + r"\Z")
+
+
 def exclusion_patterns():
-    """[EN] `sonar.exclusions`: one list of excluded paths for SonarCloud and lint. [CN] SonarCloud 与 lint 共用一份排除列表。"""
-    patterns = []
+    """[EN] `sonar.exclusions`, one list for SonarCloud and lint, plus `lint/exclusions.txt` for lint alone.
+    [CN] SonarCloud 与 lint 共用的 `sonar.exclusions`，加上仅用于 lint 的 `lint/exclusions.txt`。
+    """
+    globs = []
     for line in (REPO / ".sonarcloud.properties").read_text(encoding="utf-8").splitlines():
         if line.startswith("sonar.exclusions="):
-            for glob in filter(None, line.split("=", 1)[1].strip().split(",")):
-                regex, i = "", 0
-                while i < len(glob):
-                    if glob.startswith("**/", i):
-                        regex, i = regex + "(?:.*/)?", i + 3
-                    elif glob.startswith("**", i):
-                        regex, i = regex + ".*", i + 2
-                    else:
-                        regex += {"*": "[^/]*", "?": "[^/]"}.get(glob[i], re.escape(glob[i]))
-                        i += 1
-                patterns.append(re.compile(regex + r"\Z"))
-    return patterns
+            globs += line.split("=", 1)[1].strip().split(",")
+    own = (LINT / "exclusions.txt").read_text(encoding="utf-8").splitlines()
+    globs += [line.strip() for line in own if not line.startswith("#")]
+    return [glob_pattern(glob) for glob in globs if glob]
 
 
 def source_files(root):

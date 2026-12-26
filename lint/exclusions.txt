@@ -1,0 +1,11 @@
+# [EN] Paths only the lint gate skips, one glob per line (the syntax of sonar.exclusions). Only code this repository does not
+#      write: third-party or generated files. `.sonarcloud.properties` does not list them; SonarCloud still reads them.
+# [CN] 只有 lint 门禁跳过的路径，每行一个 glob（语法同 sonar.exclusions）。只列本仓库不编写的代码：第三方或生成的文件。
+#      `.sonarcloud.properties` 没有列出它们，SonarCloud 仍会分析。
+
+# [EN] ImageHelper 3.2.2 by Melvin Rivera, copied into one example.
+# [CN] Melvin Rivera 的 ImageHelper 3.2.2，拷入一个示例工程。
+Example-Swift-03/HealthyHome/Libs/imageHelper/ImageHelper.swift
+# [EN] Built and minified from fflate by scripts/cyl_build.js of the package.
+# [CN] 由该包的 scripts/cyl_build.js 从 fflate 构建并压缩生成。
+CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js

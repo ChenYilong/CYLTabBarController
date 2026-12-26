@@ -62,7 +62,7 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | 需要 `python3`、`curl`、`unzip`、`tar`；`ts` 需要 Node 与 npm，`kotlin` 需要 Java（`JAVA_HOME` 或 `PATH`）；`dart` 在 macOS 上需要 `PATH` 中有 Flutter。下载的工具固定版本，有 macOS arm64 与 Linux x86-64 两套（Flutter 只固定了 Linux 版；jar 与 PowerShell 模块不分平台），每次运行校验 SHA-256，并从校验过的压缩包重新解压（ESLint 每次 `npm ci`，由 npm 按锁文件校验）；例外是解压一次后复用的 Flutter SDK。只用 HTTPS，缓存在 `~/.cache/cyl-lint`（`CYL_LINT_CACHE` 可改）。 | Needs `python3`, `curl`, `unzip` and `tar`; `ts` needs Node with npm, `kotlin` needs Java (`JAVA_HOME` or `PATH`); on macOS `dart` needs a Flutter SDK on `PATH`. Downloaded tools are pinned for macOS arm64 and Linux x86-64 (Flutter for Linux only; the jar and the PowerShell module are the same everywhere), checked against their SHA-256 on every run and unpacked anew from the checked archive (ESLint is installed by `npm ci` each run, which checks the lock), except the Flutter SDK, unpacked once and reused. They are fetched over HTTPS only and cached in `~/.cache/cyl-lint` (`CYL_LINT_CACHE` moves it). |
 | 单次工具调用有时限（900 秒，Dart 1800 秒；`scripts/lint.py` 中一张表，`CYL_LINT_TIMEOUT` 可覆盖），超时以 2 退出。 | Each tool call has a time limit (900 s, 1800 s for Dart; one table in `scripts/lint.py`, `CYL_LINT_TIMEOUT` overrides); past it the run exits 2. |
 | 运行全部时，缺少运行环境的语言会打印 `SKIP`，末尾再列出一次；全部被跳过时以 2 退出。用 `--only` 点名时缺少环境以 2 退出。 | In a full run a language whose runtime is missing prints `SKIP` and is listed again at the end; when every one is skipped the run exits 2. Asked for by name with `--only`, a missing runtime exits 2. |
-| 检查对象是 git 已知的文件（含尚未提交且未被忽略的新文件），去掉 `.sonarcloud.properties` 的 `sonar.exclusions`：SonarCloud 与本门禁共用一份排除列表。工具在临时副本上运行，不改动仓库。 | The files are the ones git knows (new, not ignored files included), minus `sonar.exclusions` of `.sonarcloud.properties`: one list of excluded paths rules both SonarCloud and this gate. Tools run on a temporary copy and change nothing in the repository. |
+| 检查对象是 git 已知的文件（含尚未提交且未被忽略的新文件），去掉 `.sonarcloud.properties` 的 `sonar.exclusions`（SonarCloud 与本门禁共用）和 `lint/exclusions.txt`（仅本门禁）。工具在临时副本上运行，不改动仓库。 | The files are the ones git knows (new, not ignored files included), minus `sonar.exclusions` of `.sonarcloud.properties` (shared by SonarCloud and this gate) and `lint/exclusions.txt` (this gate only). Tools run on a temporary copy and change nothing in the repository. |
 
 ## [CN]门禁与基线
 ## [EN]Gate and baseline
@@ -80,9 +80,9 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 
 | 语言 / Language | 工具与版本 / Tool and version | 配置 / Config | 基线条数 / In baseline |
 |:---|:---|:---|:---|
-| Swift | SwiftLint 0.65.1 | `lint/swiftlint.yml` | 139 |
+| Swift | SwiftLint 0.65.1 | `lint/swiftlint.yml` | 60 |
 | Kotlin | detekt 1.23.8 | `lint/detekt.yml` | 85 |
-| TypeScript、JavaScript | ESLint 10.17.0, typescript-eslint 8.77.0 | `lint/eslint/` | 148 |
+| TypeScript、JavaScript | ESLint 10.17.0, typescript-eslint 8.77.0 | `lint/eslint/` | 70 |
 | Dart | `dart analyze` (Flutter 3.47.9) | `CrossPlatform/flutter_cyltabbar/**/analysis_options.yaml` | 4 |
 | Python | ruff 0.17.8 | `lint/ruff.toml` | 12 |
 | Shell | ShellCheck 0.12.0 | — | 7 |
@@ -202,8 +202,8 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | 中文 | English |
 |:---|:---|
 | 加入门禁时没有改动任何库、示例或测试源码；以下结果留在基线中，逐步处理。 | Adding the gate changed no library, example or test source; these stay in the baselines, to be worked off. |
-| Swift：125 处强制解包、9 处丢弃的观察者；`CYLPlusButton.swift` 中 2 处 `unsafeDowncast`。 | Swift: 125 force unwraps and 9 discarded observers; 2 `unsafeDowncast` in `CYLPlusButton.swift`. |
+| Swift：46 处强制解包、9 处丢弃的观察者；`CYLPlusButton.swift` 中 2 处 `unsafeDowncast`。 | Swift: 46 force unwraps and 9 discarded observers; 2 `unsafeDowncast` in `CYLPlusButton.swift`. |
 | Kotlin：85 处吞掉的异常；`CYLTabBarItemAnimation.kt` 中 1 处读取只捕获 `IOException` 与 `SecurityException`。 | Kotlin: 85 swallowed exceptions; 1 content read in `CYLTabBarItemAnimation.kt` catches only `IOException` and `SecurityException`. |
 | workflow：iOS workflow 中没有 matrix 的 job 在并发组里引用了 `matrix.demo`（10 条）。 | Workflows: jobs of the iOS workflow without a matrix use `matrix.demo` in their concurrency group (10 findings). |
-| `CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js` 是第三方代码，尚未列入 `sonar.exclusions`。 | `CrossPlatform/svga-miniprogram/miniprogram_dist/svga/fflate.js` is third-party code and is not in `sonar.exclusions`. |
+| `lint/exclusions.txt` 排除两个本仓库不编写的文件：第三方的 `ImageHelper.swift`（3.2.2）与生成并压缩的 `svga/fflate.js`，使基线减少 157 行（Swift 79、TS 78，原共 419 行）。`sonar.exclusions` 没有列出它们：是否也让 SonarCloud 跳过，由仓库所有者决定。 | `lint/exclusions.txt` leaves out two files this repository does not write: the third-party `ImageHelper.swift` (3.2.2) and the generated, minified `svga/fflate.js`, which removes 157 baseline rows (79 Swift, 78 TS, of the 419 there were). `sonar.exclusions` does not list them: whether SonarCloud should skip them too is a question for the owner. |
 | CI 尚未运行 TypeScript 类型检查（`tsc`）；ArkTS 与 WXML 没有覆盖。 | CI runs no TypeScript type check (`tsc`) yet; ArkTS and WXML are not covered. |
