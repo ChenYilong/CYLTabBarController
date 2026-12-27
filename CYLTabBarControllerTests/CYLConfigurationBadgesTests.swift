@@ -298,6 +298,43 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         XCTAssertEqual(badgeText(controller, 1), "2")
     }
 
+    /// [EN] Without a window the tab buttons are not placed: the call returns, the block waits, and it runs once after the
+    ///      controller is on screen, also with a hidden tab bar.
+    /// [CN] 没有窗口时 Tab 按钮尚未放置：调用直接返回，block 等待，控制器显示后执行一次，TabBar 隐藏时也一样。
+    func testAReadyBlockWaitsForPlacedTabButtonsAndRunsOnce() {
+        for (skins, hidden) in [(false, false), (true, false), (false, true), (true, true)] {
+            let name = "skins \(skins), hidden bar \(hidden)"
+            var configuration: [String: Any] = [
+                cylTabBarControllerContext: UUID().uuidString,
+                cylTabBarControllerViewControllers: [UIViewController(), UIViewController()],
+                cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")],
+            ]
+            if skins {
+                configuration[cylTabBarControllerThemeManagerName] = UUID().uuidString
+                configuration[cylTabBarControllerThemes] = ["light": [skinBadgeColor: "#00FF00"]]
+                configuration[cylTabBarControllerThemeIdentifier] = "light"
+            }
+            let controller = CYLTabBarController(configuration: configuration)
+            var sizes: [[CGSize]] = []
+            controller.perform(whenTabBarItemsReady: { ready in
+                sizes.append((ready.viewControllers ?? []).compactMap { self.host($0)?.bounds.size })
+            })
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+            print("CYL2 \(name): returned; runs without a window \(sizes.count) \(sizes)")
+            XCTAssertEqual(sizes.count, 0, "\(name): without a window")
+            controller.tabBar.isHidden = hidden
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = controller
+            window.isHidden = false
+            windows.append(window)
+            settle(controller, until: { !sizes.isEmpty }, timeout: 3)
+            settle(controller, 0.3)
+            print("CYL2 \(name): runs on screen \(sizes.count) \(sizes)")
+            XCTAssertEqual(sizes.count, 1, "\(name): on screen")
+            XCTAssertTrue(sizes.first?.allSatisfy { $0.width > 10 && $0.height > 0 } == true, "\(name): \(sizes)")
+        }
+    }
+
     func testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle() throws {
         let manager = UUID().uuidString
         let controller = shown([
