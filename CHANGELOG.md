@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS, a CocoaPods build without an animation subspec did not compile / 修复：iOS，不带动画 subspec 的 CocoaPods 构建编译失败
+
+- **[EN]** A build without an animation engine (`pod 'CYLTabBarController'` with no animation subspec and no `CYLFlatDesignTabBar`, or `pod 'CYLAnimatedItem'` alone) failed with `value of type 'CYLAnimatedItemView' has no member 'isOnScreenForDeferredBuild'`: the class that builds engine views after a scroll was compiled without the members it calls. It is now compiled only with an animation engine. The failure was on `master` only, in no release. No API change.
+- **[CN]** 不带动画引擎的构建（不带动画 subspec、也不带 `CYLFlatDesignTabBar` 的 `pod 'CYLTabBarController'`，或单独的 `pod 'CYLAnimatedItem'`）编译报错 `value of type 'CYLAnimatedItemView' has no member 'isOnScreenForDeferredBuild'`：滚动结束后创建引擎视图的类被编译进来，而它调用的成员没有。现在仅在链接动画引擎时编译该类。该问题只出现在 `master` 上，任何发布版本都不受影响。API 不变。
+
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
 - **[EN]** With only lottie-ios 2.x installed, `CYL_LOTTIE_AVAILABLE` was 1 in every release from 1.100.0 to 1.101.2 (it looked for `<Lottie/Lottie.h>`), but the Lottie animator only builds a view with lottie-ios 4.x, so nothing animated and nothing warned. Now `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE` (lottie-ios 4.x, or the `LottieSwift` subspec): 2.x counts as absent. **Visible change for an app that still has lottie-ios 2.x:** the Lottie keys (`CYL_LOTTIE_REQUIRED`) now give a compile warning, the engine table (`CYLAnimationKeys.m`) reports Lottie as unavailable, and the tab shows its static image, as it already did at run time. Nothing changes for lottie-ios 4.x, CocoaPods or SwiftPM. Migration: `pod 'CYLTabBarController/LottieSwift'` (lottie-ios >= 4.5.1). Test: `scripts/test-lottie-availability.sh`.
