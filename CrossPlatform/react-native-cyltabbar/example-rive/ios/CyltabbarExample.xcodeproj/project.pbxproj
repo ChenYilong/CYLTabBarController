@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CAFEF2000000000000000050 /* CYLBridgeTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF2000000000000000051 /* CYLBridgeTestSupport.swift */; };
 		CAFEF2000000000000000030 /* CYLTabBarTraits in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF2000000000000000031 /* CYLTabBarTraits */; };
 		CAFEF2000000000000000001 /* CyltabbarAnimationViewTestSupport.mm in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF2000000000000000002 /* CyltabbarAnimationViewTestSupport.mm */; };
 		091FFD36242740ED8D5349A3 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4CB1784706444803A5CCF29C /* Inter-SemiBold.ttf */; };
@@ -54,6 +55,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CAFEF2000000000000000051 /* CYLBridgeTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLBridgeTestSupport.swift; path = "../../../ios-test-support/CYLBridgeTestSupport.swift"; sourceTree = SOURCE_ROOT; };
 		CAFEF2000000000000000002 /* CyltabbarAnimationViewTestSupport.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; path = CyltabbarAnimationViewTestSupport.mm; sourceTree = "<group>"; };
 		CAFEF2000000000000000003 /* CyltabbarAnimationViewTestSupport.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = CyltabbarAnimationViewTestSupport.h; sourceTree = "<group>"; };
 		07F82F282911F9CBAFDF3193 /* CyltabbarExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CyltabbarExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -138,6 +140,7 @@
 			isa = PBXGroup;
 			children = (
 				C273F8AE7236833CF0192CDF /* CyltabbarAnimationViewTests.swift */,
+				CAFEF2000000000000000051 /* CYLBridgeTestSupport.swift */,
 				CAFEF2000000000000000003 /* CyltabbarAnimationViewTestSupport.h */,
 				CAFEF2000000000000000002 /* CyltabbarAnimationViewTestSupport.mm */,
 			);
@@ -408,6 +411,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0C59B4DB197D53BB194DC95B /* CyltabbarAnimationViewTests.swift in Sources */,
+				CAFEF2000000000000000050 /* CYLBridgeTestSupport.swift in Sources */,
 				CAFEF2000000000000000001 /* CyltabbarAnimationViewTestSupport.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

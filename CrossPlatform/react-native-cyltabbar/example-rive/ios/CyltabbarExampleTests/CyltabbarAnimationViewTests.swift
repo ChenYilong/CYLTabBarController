@@ -12,55 +12,7 @@ import XCTest
 //      桥接要求播放器做了什么，不涉及 Lottie、PAG、SVGA、Rive 实际绘制什么（见 docs/Animated-Item.md）。C++ 属性与事件发射器来自
 //      CyltabbarAnimationViewTestSupport.mm。
 
-// MARK: - Fakes 假对象
-
-/// [EN] A player that counts what it is asked. [CN] 统计被要求做了什么的播放器。
-private final class CYLFakeBridgePlayer: NSObject, CYLTabBarItemAnimationPlayer {
-  weak var animationView: UIView?
-  var playCount = 0
-  var stopCount = 0
-  var speedSetCount = 0
-  var loopsSetCount = 0
-  @objc var progress: CGFloat = 0
-  @objc var animationSpeed: CGFloat = 0 { didSet { speedSetCount += 1 } }
-  @objc var loops = false { didSet { loopsSetCount += 1 } }
-  @objc var isPlaying = false
-  @objc var onEnded: (() -> Void)?
-
-  func play() {
-    playCount += 1
-    isPlaying = true
-  }
-
-  func showLastFrame() {}
-
-  func stop() {
-    stopCount += 1
-    isPlaying = false
-  }
-}
-
-/// [EN] Makes one view and one player for any URL. [CN] 为任意 URL 创建一个视图与一个播放器。
-private final class CYLFakeBridgeFactory: NSObject, CYLTabBarItemAnimationViewMaking {
-  var madePlayer: CYLFakeBridgePlayer?
-  var view: UIView?
-
-  func animationView(url _: URL, size: CGSize, contentMode _: UIView.ContentMode) -> UIView? {
-    let made = UIView(frame: CGRect(x: 0, y: 0, width: size.width, height: size.height))
-    view = made
-    madePlayer = CYLFakeBridgePlayer()
-    madePlayer?.animationView = made
-    return made
-  }
-
-  func player(for view: UIView?) -> CYLTabBarItemAnimationPlayer? {
-    view === self.view ? madePlayer : nil
-  }
-
-  func isAnimationView(_ view: UIView?) -> Bool {
-    view != nil && view === self.view
-  }
-}
+// MARK: - Fakes 假对象 (CrossPlatform/ios-test-support/CYLBridgeTestSupport.swift)
 
 /// [EN] The view's commands (`RCTComponentViewProtocol`). [CN] 视图的命令（`RCTComponentViewProtocol`）。
 @objc private protocol CYLCommandTarget: NSObjectProtocol {
@@ -77,10 +29,8 @@ private final class CYLFakeBridgeFactory: NSObject, CYLTabBarItemAnimationViewMa
 
 // MARK: - Tests 测试
 
-final class CyltabbarAnimationViewTests: XCTestCase {
+final class CyltabbarAnimationViewTests: CYLBridgeTestCase {
   private var bridge: UIView!
-  private var factory: CYLFakeBridgeFactory!
-  private var item: NSObject!
   private var support: CYLAnimationViewTestSupport!
 
   override func setUpWithError() throws {
@@ -105,34 +55,8 @@ final class CyltabbarAnimationViewTests: XCTestCase {
     spinMainQueue()
   }
 
-  private func spinMainQueue() {
-    let turn = expectation(description: "main queue turn")
-    DispatchQueue.main.async { turn.fulfill() }
-    wait(for: [turn], timeout: 1)
-  }
-
   private func command(_ name: String, _ args: [Any] = []) {
     unsafeBitCast(bridge!, to: CYLCommandTarget.self).handleCommand(name, args: args)
-  }
-
-  private func value(_ key: String) -> Any? {
-    item.value(forKey: key)
-  }
-
-  private func number(_ key: String) -> NSNumber? {
-    value(key) as? NSNumber
-  }
-
-  private func flag(_ key: String) -> Bool {
-    number(key)?.boolValue ?? false
-  }
-
-  private func double(_ key: String) -> Double {
-    number(key)?.doubleValue ?? 0
-  }
-
-  private func restartToken() -> Int {
-    number("animationRestartToken")?.intValue ?? 0
   }
 
   func testDefaultPropsDriveThePlaybackAndStartUnselected() {
@@ -283,19 +207,6 @@ final class CyltabbarAnimationViewTests: XCTestCase {
     loadSource()
     let player = try XCTUnwrap(factory.madePlayer)
     XCTAssertNotNil(player.onEnded, "the item owns the player's end callback")
-  }
-
-  /// [EN] Writes a small PNG and returns its path, for the `image` prop (a path resolves like `source`). [CN] 写出一个小 PNG 并返回路径，用于 `image` 属性（路径的解析方式与 `source` 相同）。
-  private func writeStillImage() -> String {
-    let renderer = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8))
-    let image = renderer.image { context in
-      UIColor.red.setFill()
-      context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
-    }
-    let path = (NSTemporaryDirectory() as NSString).appendingPathComponent("cyl-still-\(UUID().uuidString).png")
-    try? image.pngData()?.write(to: URL(fileURLWithPath: path), options: .atomic)
-    addTeardownBlock { try? FileManager.default.removeItem(atPath: path) }
-    return path
   }
 
   func testTheImagePropIsResolvedLikeSourceAndClearedWithTheProp() {

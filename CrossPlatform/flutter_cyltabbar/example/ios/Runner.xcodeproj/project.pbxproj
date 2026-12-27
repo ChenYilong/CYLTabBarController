@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CAFEF2000000000000000040 /* CYLBridgeTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF2000000000000000041 /* CYLBridgeTestSupport.swift */; };
 		CAFEF2000000000000000020 /* CYLTabBarTraits in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF2000000000000000021 /* CYLTabBarTraits */; };
 		14454ABF5DCE4BF7BD195CCA /* icons.riv in Resources */ = {isa = PBXBuildFile; fileRef = 3FF52A4B814A4B70AB8E9F30 /* icons.riv */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
@@ -53,6 +54,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		CAFEF2000000000000000041 /* CYLBridgeTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLBridgeTestSupport.swift; path = "../../../ios-test-support/CYLBridgeTestSupport.swift"; sourceTree = SOURCE_ROOT; };
 		1338B07BC7454727B0E7E40B /* green_lottie_tab_news_dark.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_news_dark.json; path = ../../../../Example/Classes/Other/LottieResources/green_lottie_tab_news_dark.json; sourceTree = SOURCE_ROOT; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
@@ -107,6 +109,7 @@
 			isa = PBXGroup;
 			children = (
 				331C807B294A618700263BE5 /* FlutterAnimationViewTests.swift */,
+				CAFEF2000000000000000041 /* CYLBridgeTestSupport.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -354,6 +357,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				331C808B294A63AB00263BE5 /* FlutterAnimationViewTests.swift in Sources */,
+				CAFEF2000000000000000040 /* CYLBridgeTestSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
