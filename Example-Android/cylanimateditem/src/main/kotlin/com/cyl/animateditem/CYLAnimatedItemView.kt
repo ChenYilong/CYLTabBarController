@@ -1287,7 +1287,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      */
     private fun contrastReferenceLuminance(): Double {
         val fill = flatFill
-        return if (drawsLiquidGlass || fill == null) CYLAnimatedItemContrast.renderedGlassReferenceLuminance(itemBackgroundColor, itemGlassTintAlpha)
+        // [EN] On glass, the colour that tints it now: the pressed one while pressed, as on iOS. [CN] 玻璃上取当前着色颜色：按下时为按下颜色，与 iOS 相同。
+        val glassColor = if (drawsLiquidGlass && highlightApplies()) itemHighlightedBackgroundColor else itemBackgroundColor
+        return if (drawsLiquidGlass || fill == null) CYLAnimatedItemContrast.renderedGlassReferenceLuminance(glassColor, itemGlassTintAlpha)
         else CYLAnimatedItemContrast.flatReferenceLuminance(fill)
     }
 

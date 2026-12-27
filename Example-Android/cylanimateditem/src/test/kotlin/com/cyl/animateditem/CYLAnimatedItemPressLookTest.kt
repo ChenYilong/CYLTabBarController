@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.view.ViewGroup
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -89,6 +90,27 @@ class CYLAnimatedItemPressLookTest {
         item.isPressed = false
         assertEquals(1f, item.titleView.alpha, 0f)
         assertEquals(1f, item.iconView.alpha, 0f)
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "night")
+    fun onDarkGlassTheTitleContrastFollowsTheHighlightedColour() {
+        CYLLiquidGlass.activeOverride = true
+        val grey = 0xFF3C3C43.toInt()
+        val bright = 0xFFFFE066.toInt()
+        val item = attached {
+            title = "Title"
+            titleColor = grey
+            itemBackgroundStyle = CYLAnimatedItemBackgroundStyle.LiquidGlass
+            itemHighlightedBackgroundColor = bright
+        }
+        val resting = item.titleView.currentTextColor
+        assertEquals(CYLAnimatedItemContrast.adjustedTitle(grey, null, null), resting)
+        item.isPressed = true
+        assertEquals(CYLAnimatedItemContrast.adjustedTitle(grey, bright, null), item.titleView.currentTextColor)
+        assertNotEquals(resting, item.titleView.currentTextColor)
+        item.isPressed = false
+        assertEquals(resting, item.titleView.currentTextColor)
     }
 
     @Test
