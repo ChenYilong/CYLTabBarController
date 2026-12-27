@@ -206,7 +206,9 @@ Pod::Spec.new do |s|
     # [EN] Core's engine-only Swift code (`#if CYL_ANIMATION_ENGINE_AVAILABLE`, the Swift side of the C macro) is compiled.
     # [CN] 编译 Core 中只在有引擎时才编译的 Swift 代码（`#if CYL_ANIMATION_ENGINE_AVAILABLE`，对应同名 C 宏）。
     # [EN] Also `CYL_PAG_AVAILABLE`: Core's PAG helper (Swift/CYLPAGTabBarItemAttributes.swift). [CN] 另加 `CYL_PAG_AVAILABLE`：Core 的 PAG 工具函数。
-    pag.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE CYL_PAG_AVAILABLE' }
+    # [EN] `CYL_PAG_SWIFT_HELPER` tells Objective-C that the Swift helper is compiled, for its C forwarder. [CN] 告知 Objective-C 已编译该 Swift 函数，供其 C 转发函数使用。
+    pag.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE CYL_PAG_AVAILABLE',
+        'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) CYL_PAG_SWIFT_HELPER=1' }
     # [EN] The tab bar (Core) plus the component's engine `CYLAnimatedItemPAG` (no Core).
     # [CN] TabBar（Core）加组件的动效引擎 `CYLAnimatedItemPAG`（不依赖 Core）。
     pag.dependency 'CYLTabBarController/Core'
@@ -221,7 +223,9 @@ Pod::Spec.new do |s|
     # [EN] Core's engine-only Swift code (`#if CYL_ANIMATION_ENGINE_AVAILABLE`, the Swift side of the C macro) is compiled.
     # [CN] 编译 Core 中只在有引擎时才编译的 Swift 代码（`#if CYL_ANIMATION_ENGINE_AVAILABLE`，对应同名 C 宏）。
     # [EN] Also `CYL_PAG_AVAILABLE`: Core's PAG helper (Swift/CYLPAGTabBarItemAttributes.swift). [CN] 另加 `CYL_PAG_AVAILABLE`：Core 的 PAG 工具函数。
-    pagenterprise.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE CYL_PAG_AVAILABLE' }
+    # [EN] `CYL_PAG_SWIFT_HELPER` tells Objective-C that the Swift helper is compiled, for its C forwarder. [CN] 告知 Objective-C 已编译该 Swift 函数，供其 C 转发函数使用。
+    pagenterprise.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE CYL_PAG_AVAILABLE',
+        'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) CYL_PAG_SWIFT_HELPER=1' }
     # [EN] The tab bar (Core) plus the component's engine `CYLAnimatedItemPAGEnterprise` (no Core).
     # [CN] TabBar（Core）加组件的动效引擎 `CYLAnimatedItemPAGEnterprise`（不依赖 Core）。
     pagenterprise.dependency 'CYLTabBarController/Core'

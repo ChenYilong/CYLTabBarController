@@ -35,6 +35,16 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
           xcodebuild -version
           bash probe/run.sh
+      - name: Build Example-PAG
+        if: always()
+        run: |
+          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+          bash scripts/ci-build-example.sh Example-PAG > build/example-pag.log 2>&1 && echo "RESULT Example-PAG BUILT" || { echo "RESULT Example-PAG FAILED"; grep -E "error:|SILFunction" build/example-pag.log | head -20; }
+      - name: CocoaPods PAG consumer
+        if: always()
+        run: |
+          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+          bash probe/pod-pag.sh
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
