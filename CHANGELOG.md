@@ -34,8 +34,8 @@
 
 ### Fixed: empty tab bar after `viewControllers` is assigned again / 再次赋值 `viewControllers` 后 TabBar 为空
 
-- [EN] iOS, classic style and Liquid Glass: assigning `viewControllers` again, or `reloadTabBarItems(withAttributes:)`, with five view controllers or fewer left the tab bar without tabs, and with a bar already on screen the page was blank. The page that stays selected is shown and highlighted again, also with more than five tabs; for that another tab is selected for a moment, so its view loads. New pages select the first tab, as `UITabBarController` does. Affected: every release from 1.100.0 to 1.101.2. Seen on iOS 26.5; not yet run on other iOS versions.
-- [CN] iOS 经典样式与液态玻璃：视图控制器不超过五个时，再次赋值 `viewControllers` 或调用 `reloadTabBarItems(withAttributes:)` 后 TabBar 上没有任何 Tab，若 TabBar 已显示，页面也是空白的。现在仍被选中的页面会重新显示并高亮（超过五个 Tab 时同样如此）；为此会短暂选中另一个 Tab，因此该页面的 view 会被加载。换成新页面时选中第一个 Tab，与 `UITabBarController` 一致。受影响版本：1.100.0 到 1.101.2 的每个发布版本。在 iOS 26.5 上出现；尚未在其他 iOS 版本上运行。
+- [EN] iOS, classic style and Liquid Glass: assigning `viewControllers` again, or `reloadTabBarItems(withAttributes:)`, with five view controllers or fewer left the tab bar without tabs, and with a bar already on screen the page was blank. The page that stays selected is shown and highlighted again, also with more than five tabs, without selecting another tab. `replaceViewController(at:with:attributes:)` still selects another tab for a moment for that, so that tab's view loads. New pages select the first tab, as `UITabBarController` does. Affected: every release from 1.100.0 to 1.101.2. Seen on iOS 26.5 and 27.2.
+- [CN] iOS 经典样式与液态玻璃：视图控制器不超过五个时，再次赋值 `viewControllers` 或调用 `reloadTabBarItems(withAttributes:)` 后 TabBar 上没有任何 Tab，若 TabBar 已显示，页面也是空白的。现在仍被选中的页面会重新显示并高亮（超过五个 Tab 时同样如此），且不选中其他 Tab。`replaceViewController(at:with:attributes:)` 为此仍会短暂选中另一个 Tab，因此那个 Tab 的 view 会被加载。换成新页面时选中第一个 Tab，与 `UITabBarController` 一致。受影响版本：1.100.0 到 1.101.2 的每个发布版本。在 iOS 26.5 与 27.2 上出现。
 
 ### Fixed: crash when a tab tap is refused with more than five tabs / 超过五个 Tab 时拒绝点击导致崩溃
 

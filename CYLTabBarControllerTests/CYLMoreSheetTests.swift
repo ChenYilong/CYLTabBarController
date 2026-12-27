@@ -415,6 +415,117 @@ final class CYLMoreSheetTests: XCTestCase {
         }
     }
 
+    func testASelectedPageThatMovesIntoMoreIsToldItWillAppear() throws {
+        // [EN] The selected tab moves from the bar into "More" and stays on screen: its page is told that it will appear.
+        // [CN] 选中的 Tab 从栏移入「更多」后仍在屏幕上：其页面收到即将出现的回调。
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let slots = 8 - (try XCTUnwrap(controller.cylLibraryMore).tabs.count)
+        let page = try XCTUnwrap(tabs[1] as? CountingViewController)
+        controller.selectedViewController = page
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        page.events = []
+        let sheet = try present(controller)
+        sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: 1, section: 0), to: IndexPath(row: slots + 1, section: 0))
+        sheet.doneTapped()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertTrue(try XCTUnwrap(controller.cylLibraryMore).tabs.contains { $0 === page })
+        XCTAssertTrue(controller.selectedViewController === page)
+        // [EN] Without a host app no transition completes, so only the "will" callbacks arrive here.
+        // [CN] 没有宿主 App 时过渡不会完成，这里只会收到「will」回调。
+        XCTAssertEqual(page.events.last, "willAppear", page.events.joined(separator: ", "))
+    }
+
+    func testSettingTheTabsAgainKeepsAFoldedPageShownByMore() throws {
+        // [EN] The selected page sits under the library "More" (8 tabs): after the same tabs are set again "More" still shows
+        //      it and stays highlighted, and no other page is told anything.
+        // [CN] 选中页面位于库的「更多」中（8 个 Tab）：重新设置同样的 Tab 后「更多」仍显示它并保持高亮，其他页面收不到任何回调。
+        try assertSettingTheTabsAgain(tabCount: 8, plusButton: true, selected: 6, shownBy: .libraryMore,
+                                      told: ["willDisappear", "didDisappear", "willAppear"])
+    }
+
+    func testSettingTheTabsAgainKeepsAPageShownByUIKitsMore() throws {
+        // [EN] The same without a plus button: the selected page sits under UIKit's own "More".
+        // [CN] 没有 PlusButton 时同样：选中页面位于 UIKit 自己的「更多」中。
+        try assertSettingTheTabsAgain(tabCount: 8, plusButton: false, selected: 6, shownBy: .uiKitMore, told: ["willAppear"])
+    }
+
+    func testSettingTheTabsAgainTellsNoOtherPage() throws {
+        // [EN] A selected page on the bar, the first tab or another, with and without a plus button: setting the same tabs
+        //      again shows it again, and no other page is told anything.
+        // [CN] 选中页面在栏上（第一个或其他 Tab，有无 PlusButton）：重新设置同样的 Tab 会让它重新显示，其他页面收不到任何回调。
+        for (tabCount, plusButton, index) in [(4, true, 0), (4, true, 2), (4, false, 2), (8, true, 0), (8, true, 2)] {
+            try assertSettingTheTabsAgain(tabCount: tabCount, plusButton: plusButton, selected: index, shownBy: .bar,
+                                          told: ["willDisappear", "willAppear"])
+        }
+    }
+
+    /// [EN] What shows the selected page. [CN] 显示选中页面的位置。
+    private enum ShownBy { case bar, libraryMore, uiKitMore }
+
+    /// [EN] Sets the same tabs again with `tabs[index]` selected: the selection, the bar and the page on screen stay, and only
+    ///      that page is told (`told`). `told` is what this bundle, which has no host app, receives, not the order in an app:
+    ///      no `didAppear` arrives here. For a page under the library "More" the two orders differ beyond that: here
+    ///      `willDisappear, didDisappear, willAppear`, in an app `willDisappear, willAppear, didDisappear, didAppear`
+    ///      (docs/More-Sheet.md). The difference is not explained.
+    /// [CN] 选中 `tabs[index]` 后重新设置同样的 Tab：选中项、栏与屏幕上的页面保持不变，只有该页面收到回调（`told`）。`told` 是这个
+    ///      没有宿主 App 的测试包收到的回调，不是 App 中的顺序：这里收不到 `didAppear`。库的「更多」中的页面两种顺序还有别的差异：
+    ///      这里是 `willDisappear, didDisappear, willAppear`，App 中是 `willDisappear, willAppear, didDisappear, didAppear`
+    ///      （见 docs/More-Sheet.md）。差异原因未查明。
+    private func assertSettingTheTabsAgain(tabCount: Int, plusButton: Bool, selected index: Int, shownBy: ShownBy,
+                                           told: [String], file: StaticString = #filePath, line: UInt = #line) throws {
+        let message = "\(tabCount) tabs, plus button \(plusButton), tab \(index)"
+        let controller = shownController(tabCount: tabCount, plusButton: plusButton, selected: index)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let pages = try tabs.map { try XCTUnwrap($0 as? CountingViewController, message, file: file, line: line) }
+        let page = pages[index]
+
+        // [EN] The case is the one it names, and the page is on screen. [CN] 前提：场景与名称一致，且页面在屏幕上。
+        XCTAssertEqual(controller.hasPlusButton(), plusButton, "PlusButton registered, \(message)", file: file, line: line)
+        XCTAssertEqual(controller.cylPrivate.cylContextPlusButton()?.cylKeepsTabBarItemsSymmetric() == true, plusButton,
+                       "symmetric PlusButton, \(message)", file: file, line: line)
+        XCTAssertEqual(controller.cylLibraryMore?.folds(page) == true, shownBy == .libraryMore, message, file: file, line: line)
+        XCTAssertEqual(page.navigationController === controller.moreNavigationController, shownBy == .uiKitMore, message,
+                       file: file, line: line)
+        XCTAssertNotNil(page.view.window, "before, \(message)", file: file, line: line)
+        let selectedIndex = controller.selectedIndex
+        XCTAssertNotEqual(selectedIndex, NSNotFound, message, file: file, line: line)
+        let items = try XCTUnwrap(controller.tabBar.items, message, file: file, line: line)
+        let barIndex = try XCTUnwrap(items.firstIndex { $0 === controller.tabBar.selectedItem }, message, file: file, line: line)
+        let listCount = controller.viewControllers?.count
+        pages.forEach { $0.events = [] }
+
+        controller.viewControllers = tabs
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+
+        XCTAssertTrue(controller.selectedViewController === page, "selection, \(message)", file: file, line: line)
+        XCTAssertEqual(controller.selectedIndex, selectedIndex, message, file: file, line: line)
+        XCTAssertEqual(controller.viewControllers?.count, listCount, message, file: file, line: line)
+        XCTAssertTrue(controller.cylViewControllersIgnoringPlusButton().elementsEqual(tabs, by: ===), message,
+                      file: file, line: line)
+        XCTAssertEqual(controller.tabBar.items?.count, items.count, "bar, \(message)", file: file, line: line)
+        XCTAssertEqual(controller.tabBar.items?.firstIndex { $0 === controller.tabBar.selectedItem }, barIndex,
+                       "selected item, \(message)", file: file, line: line)
+        switch shownBy {
+        case .bar:
+            XCTAssertTrue(controller.tabBar.selectedItem === page.tabBarItem, message, file: file, line: line)
+        case .libraryMore:
+            XCTAssertTrue(controller.cylLibraryMore?.shownTab === page, "More shows the page, \(message)",
+                          file: file, line: line)
+            XCTAssertTrue(controller.tabBar.selectedItem === controller.cylLibraryMore?.tabBarItem, message,
+                          file: file, line: line)
+        case .uiKitMore:
+            XCTAssertTrue(page.navigationController === controller.moreNavigationController, message, file: file, line: line)
+            XCTAssertTrue(controller.tabBar.selectedItem === controller.moreNavigationController.tabBarItem, message,
+                          file: file, line: line)
+        }
+        XCTAssertNotNil(page.view.window, "after, \(message)", file: file, line: line)
+        for (other, otherPage) in pages.enumerated() where other != index {
+            XCTAssertEqual(otherPage.events, [], "tab \(other) is told, \(message)", file: file, line: line)
+        }
+        XCTAssertEqual(page.events, told, "selected page, \(message)", file: file, line: line)
+    }
+
     func testASizeClassChangeKeepsTheInstalledFoldCount() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("needs trait overrides") }
         let controller = shownController(tabCount: 7)
@@ -1082,14 +1193,16 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertTrue(condition(), what)
     }
 
-    private func shownController(tabCount: Int = 3, style: String? = nil) -> CYLTabBarController {
+    private func shownController(tabCount: Int = 3, style: String? = nil, plusButton: Bool = true,
+                                 selected: Int? = nil) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
              cylTabBarItemImage: Self.icon($0)]
         }
         // [EN] An image: without one no plus button is registered. [CN] 需要图片：没有图片时不会注册 PlusButton。
-        let plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
-                                         cylPlusButtonKeepsItemsSymmetric: true]
+        let symmetricPlusButton: [String: Any] = [cylTabBarItemTitle: "Post",
+                                                  cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
+                                                  cylPlusButtonKeepsItemsSymmetric: true]
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { identifier, _ in
             let page = CountingViewController()
             page.page = identifier
@@ -1098,15 +1211,22 @@ final class CYLMoreSheetTests: XCTestCase {
         var configuration: [String: Any] = [
             cylTabBarControllerContext: newContext(),
             cylTabBarControllerTabBarItemsAttributes: tabs,
-            cylTabBarControllerPlusButton: plusButton,
             cylTabBarControllerPageResolver: resolver,
         ]
+        configuration[cylTabBarControllerPlusButton] = plusButton ? symmetricPlusButton : nil
         configuration[cylTabBarControllerStyleType] = style
         let controller = CYLTabBarController(configuration: configuration)
         // [EN] No test writes to the user defaults. [CN] 测试不写入 UserDefaults。
         controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in /* [EN] stores nothing [CN] 不存储 */ })
         screen = FakeScreen()
         controller.cylMoreSheetState.screen = screen.replacement
+        // [EN] Selected before the window shows, so that the page's view is placed. A reset shows a page on the bar again
+        //      only when its view was placed: without one the test would not run that path (it asserts `view.window` first).
+        // [CN] 在窗口显示前选中，使该页面的视图被放置。重置时只有视图已放置的栏上页面才会重新显示：否则测试不会走到这条路径
+        //      （测试会先断言 `view.window`）。
+        if let selected {
+            controller.selectedViewController = controller.cylViewControllersIgnoringPlusButton()[selected]
+        }
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
         window.makeKeyAndVisible()
@@ -1144,11 +1264,28 @@ private final class CountingViewController: UIViewController {
     var appearances = 0
     var appearanceStack: [String] = []
     var page = ""
+    var events: [String] = []
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         appearances += 1
         appearanceStack = Array(Thread.callStackSymbols.prefix(25))
+        events.append("willAppear")
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        events.append("didAppear")
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        events.append("willDisappear")
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        events.append("didDisappear")
     }
 
     override func willMove(toParent parent: UIViewController?) {

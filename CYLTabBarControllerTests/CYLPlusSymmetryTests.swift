@@ -395,6 +395,124 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] FlatDesign: the PlusButton's title takes the tab titles' colors, not the white of the badge texts.
+    /// [CN] 扁平样式：PlusButton 的标题取 Tab 标题的颜色，而不是角标文字的白色。
+    func testFlatDesignPlusButtonTitleTakesTheTabTitleColorsNotTheBadgeTextColor() throws {
+        let normal = UIColor(red: 1, green: 0, blue: 0, alpha: 1)
+        let selected = UIColor(red: 0x34 / 255.0, green: 0xC7 / 255.0, blue: 0x59 / 255.0, alpha: 1)
+        for badges in [["", "8", "99+", "NEW"], ["", "8", "99+"]] {
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            let root = UIViewController()
+            window.rootViewController = root
+            window.makeKeyAndVisible()
+            defer { window.isHidden = true }
+            let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+            root.view.addSubview(hostView)
+            let context = newContext("symmetry-flat-title-\(badges.count)")
+            hostView.configuration = [
+                cylTabBarControllerContext: context,
+                "CYLTabBarControllerStyleType": "flatDesign",
+                // [EN] A theme manager of this test's own: the default one keeps a theme for later tests.
+                // [CN] 本测试独用的主题管理器：默认管理器会把主题保留到之后的测试。
+                "CYLTabBarControllerThemeManagerName": "CYLPlusSymmetryTests.flatTitle",
+                "CYLTabBarControllerThemes": ["Default": ["CYLTabBarItemTitleColor": "#FF0000",
+                                                          "CYLTabBarItemSelectedTitleColor": "#34C759"]],
+                cylTabBarControllerTabBarItemsAttributes: badges.indices.map {
+                    [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)",
+                     cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+                },
+                cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                                cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
+                                                "CYLTabBarItemSelectedTitleColor": "#34C759",
+                                                "CYLPlusButtonAlignsTitle": true] as [String: Any],
+            ]
+            hostView.badgeValues = badges
+            let built = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                hostView.layoutIfNeeded()
+                return hostView.tabBarController != nil
+            }, object: nil)
+            wait(for: [built], timeout: 30)
+            for _ in 0..<5 {
+                hostView.tabBarController?.tabBar.setNeedsLayout()
+                hostView.layoutIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            }
+            let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+            let title = try XCTUnwrap(plusButton.titleLabel)
+            XCTAssertEqual(title.text, "Post")
+            XCTAssertEqual(rgb(title.textColor), rgb(normal), "shown, \(badges.count) tabs")
+            XCTAssertEqual(rgb(plusButton.titleColor(for: .selected)), rgb(selected), "selected, \(badges.count) tabs")
+        }
+    }
+
+    /// [EN] `tabBar` is typed `CYLTabBar` without a check, and in FlatDesign it is another class: the Liquid Glass paths must
+    ///      see that in an optimized build too, where `as? CYLTabBar` on it always succeeds (the first touch crashed).
+    /// [CN] `tabBar` 未经检查就标注为 `CYLTabBar`，扁平样式下它是另一个类：液态玻璃的代码路径在开启优化的构建中也必须能识别，
+    ///      否则对它做 `as? CYLTabBar` 总是成功（首次触摸即崩溃）。
+    func testAFlatDesignTabBarIsNotTreatedAsACYLTabBarUnderLiquidGlass() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        let controller = makeController(tabCount: 8, requestedIndex: nil, symmetric: true, style: "flatDesign")
+        controller.loadViewIfNeeded()
+        XCTAssertFalse((controller.tabBar as UIView).isKind(of: CYLTabBar.self))
+        XCTAssertFalse(controller.cylLiquidGlassReceivesTabTouches())
+        XCTAssertFalse(controller.tabBarController(controller, shouldShowPlatterLiquidLensViewFor: UIControl()))
+        controller.cylTabBarController(controller, beginShowPlatterLiquidLensViewFor: UIControl())
+    }
+
+    /// [EN] The Liquid Glass platter is a subview of the tab bar, and what is below it is seen through the glass (blurred on
+    ///      iPad): the raised PlusButton is above the platter, and a point anywhere on it hits it.
+    /// [CN] 液态玻璃 platter 是 TabBar 的子视图，位于其下方的内容要透过玻璃才能看到（iPad 上是模糊的）：凸起的 PlusButton 位于 platter
+    ///      之上，点击它任意位置都命中它。
+    func testThePlusButtonIsDrawnAboveTheLiquidGlassPlatter() throws {
+        try XCTSkipUnless(CYLConstants.isLiquidGlassActive(), "no platter without Liquid Glass")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+        root.view.addSubview(hostView)
+        let context = newContext("symmetry-above-platter")
+        hostView.configuration = [
+            cylTabBarControllerContext: context,
+            "CYLTabBarControllerStyleType": "liquidGlass",
+            cylTabBarControllerTabBarItemsAttributes: (0..<4).map {
+                [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)",
+                 cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+            },
+            cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                            cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()] as [String: Any],
+        ]
+        let built = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            hostView.layoutIfNeeded()
+            return hostView.tabBarController != nil
+        }, object: nil)
+        wait(for: [built], timeout: 30)
+        for _ in 0..<5 {
+            hostView.tabBarController?.tabBar.setNeedsLayout()
+            hostView.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        }
+        let tabBar = try XCTUnwrap(hostView.tabBarController?.tabBar)
+        let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+        let platter = try XCTUnwrap(tabBar.subviews.first { $0.cylIsPlatterView() })
+        XCTAssertGreaterThan(try XCTUnwrap(tabBar.subviews.firstIndex(of: plusButton)),
+                             try XCTUnwrap(tabBar.subviews.firstIndex(of: platter)), "the platter is drawn over the PlusButton")
+        let size = plusButton.bounds.size
+        for point in [CGPoint(x: size.width / 2, y: 2), CGPoint(x: size.width / 2, y: size.height / 2),
+                      CGPoint(x: size.width / 2, y: size.height - 2), CGPoint(x: 2, y: size.height / 2),
+                      CGPoint(x: size.width - 2, y: size.height / 2)] {
+            let hit = tabBar.hitTest(plusButton.convert(point, to: tabBar), with: nil)
+            XCTAssertTrue(hit?.isDescendant(of: plusButton) == true, "\(point) hits \(String(describing: hit))")
+        }
+    }
+
+    private func rgb(_ color: UIColor?) -> String {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        _ = color?.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return String(format: "%.2f %.2f %.2f %.2f", red, green, blue, alpha)
+    }
+
     func testTabCardPlacementMatchesTheCaseTable() throws {
         let card = try XCTUnwrap(cases()["card"] as? [String: Any])
         let rows = try XCTUnwrap(card["cases"] as? [[String: Any]])
