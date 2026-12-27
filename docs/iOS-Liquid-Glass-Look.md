@@ -34,106 +34,117 @@
 
 | 中文 | English |
 |:---|:---|
-| 其他平台（如微信小程序）复刻 iOS 液态玻璃 TabBar 时的对照基准：截图和参数表。TabBar 本身由系统绘制，库的代码里没有它的高度、圆角、模糊等参数，因此这些数值是从截图像素量出来的；量不到的写明“未测量”。 | The reference other platforms (for example the WeChat Mini Program) compare their copy of the iOS Liquid Glass tab bar against: screenshots and a table of metrics. The system draws the bar itself, so the library's code holds no bar height, radius or blur; those values are measured from screenshot pixels, and what cannot be measured is marked so. |
-| TabBar 的截图取自此前运行过的模拟器截图，按原始像素裁剪，不是在当前提交上新拍的；独立动效条目的截图是在当前提交上新拍的。仍需新运行的 TabBar 项目标为 `NOT RUN`。 | The bar images are cropped, at original pixels, from screenshots of earlier simulator runs, not taken at the current commit; the images of the stand-alone animated item are new, taken at the current commit. Bar items that still need a new run are marked `NOT RUN`. |
+| 其他平台（如微信小程序）复刻 iOS 液态玻璃 TabBar 时的对照基准：截图和参数表。TabBar 本身由系统绘制，库的代码里没有它的高度、圆角、模糊等参数，因此这些数值读自运行中的视图层级或量自截图像素；读不到、量不到的写明“未测量”。 | The reference other platforms (for example the WeChat Mini Program) compare their copy of the iOS Liquid Glass tab bar against: screenshots and a table of metrics. The system draws the bar itself, so the library's code holds no bar height, radius or blur; those values are read from the view hierarchy of the running app or measured from screenshot pixels, and what cannot be read or measured is marked so. |
+| 全部截图和数值取自当前库代码在模拟器上的运行。没有做到的项目列在“尚未完成”。 | Every image and measured value comes from a simulator run of the current library code. What was not done is listed under "Not done yet". |
 
 ## [CN]截图
 ## [EN]Screenshots
 
 | 中文 | English |
 |:---|:---|
-| 浅色：第一、第二、最后一个 Tab 选中；带凸起的 PlusButton；背景包括彩色页面与长列表；图标是 Rive 动画图标。环境：iOS 27.2，iPhone 18 Pro 模拟器，Example-Rive，提交 `9d2b9e7b`，2026-11-26。 | Light: the first, second and last tab selected, with the raised plus button, over colorful pages and a long list; the icons are Rive animated icons. iOS 27.2, iPhone 18 Pro simulator, Example-Rive, commit `9d2b9e7b`, 2026-11-26. |
-
-![iOS Liquid Glass, three selections, light](assets/ios-liquid-glass-selected-light.png)
+| 环境：iOS 27.2，iPhone 17 模拟器，Example-Swift，库代码同 `c55c475e`，2026-12-27，状态栏 9:41。第二个页面的彩色条纹由临时测试代码添加（未提交）。 | iOS 27.2, iPhone 17 simulator, Example-Swift, library code of `c55c475e`, 2026-12-27, status bar 9:41. A temporary harness (not committed) adds the color stripes to the second page. |
 
 | 中文 | English |
 |:---|:---|
-| 深色：同上。 | Dark: the same states. |
+| 底部栏：第一个（长列表）、滚动后、第二个（彩色背景）、最后一个 Tab；带凸起的 PlusButton 与角标。 | Bottom bar: first tab (long list), after scrolling, second tab (colorful), last tab; with the raised plus button and its badge. |
 
-![iOS Liquid Glass, three selections, dark](assets/ios-liquid-glass-selected-dark.png)
+![iOS Liquid Glass tab bar, selections, light](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-selected-light.png)
 
-| 中文 | English |
-|:---|:---|
-| 整屏，浅色与深色：Objective-C 示例，渐变背景的长列表，第一个 Tab 选中。iOS 27.2，iPhone 18 Pro 模拟器，提交 `1e1b0963`，2026-11-30。状态栏时间是 22:28，不是 9:41。 | Full screen, light and dark: the Objective-C example, a long list over a gradient, first tab selected. iOS 27.2, iPhone 18 Pro simulator, commit `1e1b0963`, 2026-11-30. The status bar reads 22:28, not 9:41. |
-
-![iOS Liquid Glass, full screen, light](assets/ios-liquid-glass-full-light.png)
-
-![iOS Liquid Glass, full screen, dark](assets/ios-liquid-glass-full-dark.png)
+![iOS Liquid Glass tab bar, selections, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-selected-dark.png)
 
 | 中文 | English |
 |:---|:---|
-| 按下（手指在 Tab 间拖动）时的透镜与松手后的胶囊。拖动那一帧里第三个位置是空的。只有浅色。iOS 26.1，iPhone 17 Pro 模拟器，2026-11-12，代码提交未记录。 | The lens while a finger drags across the tabs, and the capsule after release. In the drag frame the third slot is empty. Light only. iOS 26.1, iPhone 17 Pro simulator, 2026-11-12, code commit not recorded. |
+| 整屏。 | Full screen. |
 
-![iOS Liquid Glass, pressed lens and resting capsule, light](assets/ios-liquid-glass-pressed-light.png)
+![iOS Liquid Glass, full screen, light](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-full-light.png)
+
+![iOS Liquid Glass, full screen, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-full-dark.png)
 
 | 中文 | English |
 |:---|:---|
-| “更多”Tab：Swift 示例只有四个 Tab 加 PlusButton，没有“更多”。已有的八 Tab 截图（iOS 26.1，非 3x 原尺寸）：[more-tab-eight-tabs-liquid-glass-ios.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/more-tab-eight-tabs-liquid-glass-ios.png)。PAG 与 GIF 图标在玻璃栏中的旧截图（非 3x）：[PAG](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/pag-liquid-glass.png)、[GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/gif-liquid-glass.png)。 | More tab: the Swift example has four tabs and the plus button, so it shows none. An existing eight-tab screenshot (iOS 26.1, smaller than 3x): [more-tab-eight-tabs-liquid-glass-ios.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/more-tab-eight-tabs-liquid-glass-ios.png). Older screenshots of PAG and GIF icons in a glass bar (not 3x): [PAG](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/pag-liquid-glass.png), [GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/gif-liquid-glass.png). |
+| 按下另一个 Tab 时的透镜（录屏帧，触摸 0.35 秒）。 | The lens while another tab is pressed (frames of a screen recording, 0.35 s touch). |
+
+![iOS Liquid Glass lens during a press, light](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-lens-light.png)
+
+![iOS Liquid Glass lens during a press, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-lens-dark.png)
+
+| 中文 | English |
+|:---|:---|
+| 按住某个 Tab 6 秒，以及手指横向拖动时（测试副本里加了彩色条纹；依次为：静止、按住另一个 Tab、再按住一个 Tab、拖动）。上方弹出的菜单是示例自己的长按操作表（`Example-Swift/MainTabBarController.swift:147-155`）。 | A finger held on a tab for 6 s, and dragging across the tabs (the test copy adds color stripes; in order: at rest, held on another tab, held on a tab again, dragging). The menu that pops up above is the example's own long-press action sheet (`Example-Swift/MainTabBarController.swift:147-155`). |
+
+![iOS Liquid Glass tab bar while held and dragged, light](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-pressed-light.png)
+
+![iOS Liquid Glass tab bar while held and dragged, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-pressed-dark.png)
+
+| 中文 | English |
+|:---|:---|
+| 图内文字有两处错误（图片已发布，未覆盖）：第三格写的是“按住已选中的 Tab”，实际是Messages已选中、手指按在 Pond 上，灰色是 Messages 页面本身的颜色，不是菜单压暗；页脚的 109.7 × 70 是按住 Messages 时的尺寸，不是拖动时的尺寸。 | Two texts inside these images are wrong (the published files are not overwritten): the third cell says "held on the selected tab", but Messages was selected and the finger was on Pond, and the gray is the Messages page's own color, not dimming by the menu; the 109.7 x 70 in the footer is the size held on Messages, not while dragging. |
+
+| 中文 | English |
+|:---|:---|
+| 示例另有一个长按回调，弹出提示框（`Example-Shared/CYLPlusButtonBadgeDemo.swift:103`）；拍摄用的副本里关闭了它。“更多”Tab：Swift 示例没有。已有的八 Tab 截图（iOS 26.1，非 3x 原尺寸）：[more-tab-eight-tabs-liquid-glass-ios.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/more-tab-eight-tabs-liquid-glass-ios.png)。PAG 与 GIF 图标的旧截图（非 3x）：[PAG](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/pag-liquid-glass.png)、[GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/gif-liquid-glass.png)。 | The example also has a long-press callback that shows an alert (`Example-Shared/CYLPlusButtonBadgeDemo.swift:103`); it is turned off in the copy used for the captures. More tab: the Swift example has none. An existing eight-tab screenshot (iOS 26.1, smaller than 3x): [more-tab-eight-tabs-liquid-glass-ios.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/more-tab-eight-tabs-liquid-glass-ios.png). Older screenshots of PAG and GIF icons (not 3x): [PAG](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/pag-liquid-glass.png), [GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/gif-liquid-glass.png). |
 
 ## [CN]TabBar 参数
 ## [EN]Bar metrics
 
 | 中文 | English |
 |:---|:---|
-| 屏幕 402 × 874 pt（3x，1206 × 2622 px）。rpx 按屏宽 750 换算：1 pt = 1.866 rpx。只量过这一种屏宽。坐标单位是像素：S = 选中态图片里的单个裁剪格（1206 × 422），F = 整屏图片里的屏幕（1206 × 2622），L = 按下图片里的裁剪格（1206 × 313）；都不含页眉和说明条。 | Screen 402 × 874 pt (3x, 1206 × 2622 px). rpx at 750 per screen width: 1 pt = 1.866 rpx. Only this width was measured. Coordinates are pixels: S = one cropped cell of the selected-state images (1206 × 422), F = the screen in the full-screen images (1206 × 2622), L = one cell of the pressed image (1206 × 313); header and caption bands are not counted. |
+| 屏幕 402 × 874 pt（3x）。rpx 按屏宽 750 换算：1 pt = 1.866 rpx。只量过这一种屏宽。“层级”指运行中读出的视图层级（坐标单位 pt）；“像素”指截图像素。 | Screen 402 × 874 pt (3x). rpx at 750 per screen width: 1 pt = 1.866 rpx. Only this width was measured. "Hierarchy" means the view hierarchy read from the running app (points); "pixel" means screenshot pixels. |
 
 | 指标 / Metric | pt | rpx | 来源 / Source |
 |:---|:---|:---|:---|
-| 胶囊栏宽 × 高 / Bar width × height | 360 × 62 | 672 × 116 | 量 / measured: F x 63–1142, y 2373–2558 |
-| 左右边距 / Side margins | 21 | 39 | F x 63, 1143 |
-| 距屏幕底部 / Margin to the bottom edge | 21 | 39 | F y 2559 → 2622 |
-| 栏顶距屏幕底部 / Bar top above the bottom edge | 83 (49 + 34) | 155 | F y 2373; `UITabBar` 83 pt, [test screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-default-tab-bar-height-liquid-glass.png) |
-| 栏圆角 / Bar corner | 31 = 半高（胶囊） / 31 = half the height (capsule) | 58 | dark S：第 8 行以下与 r = 93 px 的圆吻合（差 0.5 px 内）；曲线类型未读取 / rows from 8 px down fit a circle of r = 93 px within 0.5 px; the corner curve was not read (needs the view hierarchy) |
-| 选中胶囊 / Selected capsule | 77 × 54 | 144 × 101 | dark S, last tab: x 900–1130, y 185–346 |
-| 胶囊与栏的间距 / Capsule inset in the bar | 4（上下、两端） / 4 (top, bottom, ends) | 7.5 | dark S: bar y 173–358, x 63–1142 |
-| 胶囊圆角 / Capsule corner | 27 = 半高 / 27 = half the height | 50 | dark S：第 4 行以下与 r = 81 px 的圆吻合；曲线类型未读取 / rows from 4 px down fit r = 81 px; corner curve not read |
-| Tab 中心间距 / Distance between tab centers | 68.6 = (360 − 8 − 77) / 4 | 128 | icon centers x 192, 398, 603, 809, 1015 |
-| 图标 / Icon glyph | 20–24 | 37–45 | S bounding boxes 59–72 px (Rive art, Example-Rive) |
-| 图标中心距栏顶 / Icon center below bar top | 23.7 | 44 | dark S, last tab: y 210–277 |
-| 标题字号 / Title size | 10（字重未测量） / 10 (weight not measured) | 19 | 大写高 21 px / cap height 21 px = 7 pt; system font |
-| 标题大写顶与基线距栏顶 / Title cap top and baseline below bar top | 41.7 / 48.7 | 78 / 91 | dark S y 298, 318（标题偏移 0 / title offset 0） |
-| 标题偏移（Swift 示例） / Title offset (Swift example) | (0, −3.5) | 6.5 | `Example-Swift/MainTabBarController.swift:20`（这些截图未量 / not in these images） |
-| PlusButton 直径 / Plus button circle | 44 | 82 | dark S, 132 px；随素材变化 / depends on the art |
-| PlusButton 高出栏顶 / Plus circle above bar top | 9 | 17 | dark S top y 146, bar top 173 |
-| PlusButton 位置（代码） / Plus button placement (code) | 高度系数 0.3，偏移 −10 / multiplier 0.3, offset −10 | — | `Example-Shared/CYLPlusButtonSubclass+Layout.swift:25,29`（Swift 示例 / Swift example） |
+| 胶囊栏宽 × 高 / Bar width × height | 360 × 62 | 672 × 116 | 层级 / hierarchy: `_UITabBarItemPlatterView` (21, 791, 360, 62) |
+| 左右与底部边距 / Side and bottom margins | 21 | 39 | 层级 / hierarchy |
+| `UITabBar` 高度，即栏顶距屏幕底部 / `UITabBar` height, bar top above the bottom edge | 83 (49 + 34) | 155 | 层级 / hierarchy |
+| 栏圆角 / Bar corner | 半高 31（胶囊）；像素拟合约 29 / half the height, 31 (capsule); a pixel fit gives about 29 | 58 | 像素：轮廓拟合圆约 29 pt（偏差 2 px 内）；图层未给出圆角值 / pixel: the outline fits a circle of about 29 pt within 2 px; the layer carries no radius |
+| 选中胶囊 / Selected capsule | 84.6 × 54 | 158 × 101 | 层级 / hierarchy: `_UILiquidLensView`；随标题与个数变化（旧 Rive 示例量到 77 × 54） / depends on titles and tab count (the older Rive example measured 77 × 54) |
+| 胶囊与栏的间距 / Capsule inset in the bar | 4（上下、两端） / 4 (top, bottom, ends) | 7.5 | 层级 / hierarchy |
+| 胶囊圆角 / Capsule corner | 27 = 半高，连续曲线 / 27 = half the height, continuous curve | 50 | 层级 / hierarchy: `cornerRadius` 27, `cornerCurve` continuous |
+| Tab 按钮与中心间距 / Tab buttons and their centers | 宽 84.6（“Messages” 93.7），中心 x 67.3、131.9、196.4、265.6、334.7，相邻按钮重叠 / width 84.6 ("Messages" 93.7), centers at x 67.3, 131.9, 196.4, 265.6, 334.7, neighbors overlap | — | 层级 / hierarchy |
+| 图标 / Icon | 22 × 22，顶部距栏顶 13 / 22 × 22, top 13 below the bar top | 41 | 层级 / hierarchy: Lottie (y 804) |
+| 标题 / Title | 10 号；选中 Semibold，未选中 Medium；行高 12，顶部距栏顶 35.7 / size 10; Semibold selected, Medium unselected; 12 high, top 35.7 below the bar top | 19 | 层级 / hierarchy |
+| 标题偏移（Swift 示例） / Title offset (Swift example) | (0, −3.5) | 6.5 | `Example-Swift/MainTabBarController.swift:20` |
+| 角标 / Badge | 19 × 19，圆角 9.5，红底，9 号 Semibold 白字 / 19 × 19, radius 9.5, red, white 9 pt Semibold | 35 | 层级 / hierarchy |
+| PlusButton 图片 / Plus button image | 55 × 55，顶部高出栏顶 23.3，中心 x 196.5 / 55 × 55, top 23.3 above the bar top, center x 196.5 | 103 | 层级 / hierarchy；随素材变化 / depends on the art |
+| PlusButton 位置（代码） / Plus button placement (code) | 高度系数 0.3，偏移 −10 / multiplier 0.3, offset −10 | — | `Example-Shared/CYLPlusButtonSubclass+Layout.swift:25,29` |
 
 ## [CN]颜色与玻璃
 ## [EN]Colors and glass
 
 | 项目 / Item | 浅色 / Light | 深色 / Dark | 来源 / Source |
 |:---|:---|:---|:---|
-| 页面背景 / Page under the sample | #F9F9FA | #000000 | S (20, 266), last tab cell |
-| 栏在该背景上的颜色 / Bar over that page | #F6F6F8 | #202020 | S (300, 266) |
-| 选中胶囊 / Selected capsule | #E3E3E5 | #0A0A0A | S (930, 266) |
-| 选中图标与标题 / Selected icon and title | #0088FF | #0091FF | 系统蓝 / system blue |
-| 未选中图标与标题 / Unselected icon and title | #000000 | #FFFFFF | S |
-| 边缘高光 / Rim highlight | 约 1 pt 白色 / about 1 pt white | 约 1 pt，#5A5A5A → #2B2B2B | S, x = 300, bar top rows 173–176 |
+| 页面背景 / Page under the sample | #FFFFFF | #000000 | 像素 / pixel |
+| 栏在该背景上的颜色 / Bar over that page | #F9F9F9 | #2B2B2B | 像素：第一个 Tab 截图 (480, 2535) / pixel (480, 2535), first tab |
+| 选中胶囊 / Selected capsule | #E8E8E8 | #0E0E0E | 像素 (130, 2530) / pixel (130, 2530) |
+| 选中标题 / Selected title | #0088FF | #0091FF | 层级 / hierarchy |
+| 未选中标题 / Unselected title | #000000 | #FFFFFF | 层级 / hierarchy |
 | 模糊半径、折射、色散 / Blur radius, refraction, dispersion | 未测量 / not measured | 未测量 / not measured | 系统绘制（`UITabBar`），库代码中无参数 / drawn by the system (`UITabBar`); no parameter in the library |
 
 | 中文 | English |
 |:---|:---|
-| 玻璃会透出背后的内容：同一栏在紫色、深蓝、白色页面上颜色明显不同（见选中态图片），上表的栏色只对应表中的背景。 | The glass shows what is behind it: the same bar differs clearly over a purple, a navy and a white page (see the selected-state images), so the bar colors above hold only for the page listed. |
+| 玻璃会透出背后的内容：同一栏在彩色条纹、绿色、白色页面上颜色明显不同，上表只对应表中的背景。在彩色条纹和纯绿页面上，选中标题画成白色而不是蓝色（浅色、深色都是，见截图）。Lottie 图标用素材自身的颜色（选中时绿色），不跟随标题颜色。 | The glass shows what is behind it: the same bar differs clearly over stripes, green and white, so the colors above hold only for the page listed. Over the color stripes and the plain green page the selected title is drawn white, not blue (light and dark, see the screenshots). The Lottie icons keep their own colors (green when selected), not the title color. |
 
 ## [CN]按下、选中与滚动
 ## [EN]Press, selection and scrolling
 
 | 指标 / Metric | 值 / Value | 来源 / Source |
 |:---|:---|:---|
-| 按下透镜 / Pressed lens | 约 93 × 71 pt，超出栏上下 / about 93 × 71 pt, reaches outside the bar | L cell 1: x 257–536, y 99–311；iOS 26.1，拖动中 / while dragging |
-| 透镜相对胶囊 / Lens against the capsule | 宽约 1.2 倍，高约 1.3 倍 / about 1.2 × wide, 1.3 × tall | 77 × 54 → 93 × 71 |
-| 按下时图标缩放 / Icon scale under the lens | 无：图标横向范围相同 / none: same horizontal extent | L row 205, x 363–429, both cells |
-| 选中与按下动画时长、弹簧参数 / Duration and spring of selection and press | 未测量 / not measured | NOT RUN: no simulator |
-| 静止长按（不拖动），深色按下 / Stationary hold, dark pressed state | 无截图 / no screenshot | NOT RUN: no simulator |
-| 页面滚动时 / While the page scrolls | 应用未设置时库不写入任何值，沿用 UIKit 默认；实际表现未运行 / the library writes nothing until the app sets a value, so the UIKit default applies; actual behaviour NOT RUN: no simulator | `CYLTabBarController+CYLTabBarMinimize.swift` (`cylUpdateTabBarMinimizeTracking`, `guard let behavior`)；[TabBar-Minimize-On-Scroll](TabBar-Minimize-On-Scroll.md) |
-| 选中时图标动画时长（Swift 示例） / Icon animation on selection (Swift example) | 0.67 s；第一个 Tab 0.5 s / 0.67 s; first tab 0.5 s | `green_lottie_tab_*.json`：30 帧，30 fps = 1.0 s；速度 1.5 与 2.0 / 30 frames at 30 fps = 1.0 s, at speed 1.5 and 2.0 (`Example-Swift/MainTabBarController.swift:26,55`) |
-| Tab 按钮点击动画（缩放、弹跳） / Tap animation of the tab button (scale, bounce) | 默认无；Swift 示例未设置 / none by default; the Swift example sets none | `cyl_defaultTabButtonAnimation`，`CYLTabBarController+CYLInteraction.swift:319`（系统自身的按下效果见上两行透镜 / the system's own press effect is the lens above） |
+| 按下效果 / Press effect | 胶囊变为透明透镜移向所按的 Tab，超出栏上下并折射下面的内容 / the capsule becomes a clear lens that moves to the pressed tab, reaches past the bar and bends what is under it | 录屏帧 / recording frames |
+| 按住时透镜尺寸 / Lens size while held | 所按按钮每边各大 8 pt，高 70：Pond 100.6 × 70，Messages 109.7 × 70；超出栏上下各 4 pt / the pressed button grown by 8 pt on every side, 70 high: 100.6 × 70 on Pond, 109.7 × 70 on Messages; 4 pt past the bar above and below | 层级 / hierarchy: `_UILiquidLensView` y 787, h 70 |
+| 移动中透镜最大尺寸 / Largest lens while moving | 约 109–115 × 72（相邻 Tab），65 高（跨两格） / about 109–115 wide, 72 high to a neighbor tab, 65 high over a longer move | 逐帧读取图层 / layers sampled each frame |
+| 移动中缩放 / Scale while moving | 横向最大 1.08–1.13，纵向最小 0.83–0.89 / horizontal up to 1.08–1.13, vertical down to 0.83–0.89 | 同上 / same |
+| 切换耗时 / Time until the capsule settles | 相邻约 0.77 秒，跨三格约 1.5 秒 / about 0.77 s to a neighbor, 1.5 s across three slots | 同上 / same |
+| 弹簧参数 / Spring parameters | 未读到：透镜不用 Core Animation 动画对象 / not read: the lens uses no Core Animation animation object | — |
+| 图标点击动画（Swift 示例） / Icon tap animation (Swift example) | 缩放 1.0、0.85、1.15、0.95、1.02、1.0，0.5 秒；库默认无 / scale 1.0, 0.85, 1.15, 0.95, 1.02, 1.0 over 0.5 s; the library default is none | `CYLTabButtonAnimation.swift:362`，`CYLPlusButtonBadgeDemo.swift:101` |
+| 选中时图标动画时长（Swift 示例） / Icon animation on selection (Swift example) | 0.67 s；第一个 Tab 0.5 s / 0.67 s; first tab 0.5 s | `green_lottie_tab_*.json`：30 帧，30 fps；速度 1.5 与 2.0 / 30 frames at 30 fps, at speed 1.5 and 2.0 (`Example-Swift/MainTabBarController.swift:26,55`) |
+| 页面滚动时 / While the page scrolls | 应用未设置时栏不缩小（`minimizeBehavior` 为自动，上滑列表后栏的位置尺寸不变） / with nothing set the bar does not minimize (`minimizeBehavior` automatic; same frame after swiping the list up) | 层级与截图 / hierarchy and screenshots；[TabBar-Minimize-On-Scroll](TabBar-Minimize-On-Scroll.md) |
 
 ## [CN]动效条目
 ## [EN]Animated item
 
 | 中文 | English |
 |:---|:---|
-| 栏里的动画图标：未选中与选中态见选中态两张图（Rive，跟随标题颜色），尺寸见上表。栏内按下态只有静态图片图标的透镜截图，动画图标的栏内按下态 `NOT RUN`。下表第一行是 Swift 示例栏内图标；其余是独立的 `CYLAnimatedItemView`：来自代码，实际尺寸、颜色和按下外观另在模拟器上实测（iOS 27.2，iPhone 17，库代码同 `c55c475e`，临时测试页面，未提交）。 | Animated icons in the bar: unselected and selected are in the two selected-state images (Rive, taking the title color), sizes in the table above. The pressed bar screenshot has still icons only, so the in-bar pressed state of an animated icon is `NOT RUN`. The first row of the table below is the icon in the Swift example's bar; the rest is the stand-alone `CYLAnimatedItemView`: from the code, with laid-out size, colors and pressed look also measured on the simulator (iOS 27.2, iPhone 17, library code of `c55c475e`, a temporary test screen that is not committed). |
+| 栏里的动画图标（Lottie）：选中与未选中见上面的底部栏截图；按下时由系统透镜处理，见按下效果。下表第一行是 Swift 示例栏内图标；其余是独立的 `CYLAnimatedItemView`：来自代码，实际尺寸、颜色和按下外观另在模拟器上实测（临时测试页面，未提交）。 | Animated icons in the bar (Lottie): selected and unselected are in the bottom bar screenshots above; a press is handled by the system lens (see the press effect). The first row of the table below is the icon in the Swift example's bar; the rest is the stand-alone `CYLAnimatedItemView`: from the code, with laid-out size, colors and pressed look also measured on the simulator (a temporary test screen, not committed). |
 
 | 指标 / Metric | 值 / Value | 来源 / Source |
 |:---|:---|:---|
@@ -183,16 +194,13 @@
 
 | 项目 / Item | 状态 / State |
 |:---|:---|
-| 在当前提交上编译 Swift 示例并截图（状态栏 9:41） / Build the Swift example at the current commit and capture it (status bar 9:41) | NOT RUN: no simulator |
-| 缩小后的 TabBar 外观 / Look of a minimized bar | NOT RUN: no simulator |
-| 录制切换 Tab 的视频 / Screen recording of switching tabs | NOT RUN: no simulator |
-| 读取视图层级（字重、玻璃参数） / Read the view hierarchy (font weight, glass parameters) | NOT RUN: no simulator |
-| iOS 26.5 与 27 的差异 / Differences between iOS 26.5 and 27 | NOT RUN: no simulator |
-| 其他屏宽 / Other screen widths | NOT RUN: no simulator |
+| iOS 26.5 与 27 的差异 / Differences between iOS 26.5 and 27 | 未运行 / not run |
+| 其他屏宽 / Other screen widths | 未运行 / not run |
+| “更多”Tab、PAG、Rive、GIF 图标在当前提交上的截图 / More tab, PAG, Rive and GIF icons at the current commit | 未拍摄 / not captured |
 
 ## [CN]任务记录
 ## [EN]Task log
 
 | 中文 | English |
 |:---|:---|
-| TODO（2026-12-27，分支 `docs/ios-liquid-glass-reference`）：所有者要求小程序 TabBar 的外观与 iOS 液态玻璃 TabBar 一致，并要求参照一个玻璃按钮组件实现动效条目；本任务提供 iOS 对照基准（截图与参数表，含动效条目）。已完成：从已有截图整理的图片与参数表；独立动效条目在当前提交上的静止与按下截图和实测值。未完成：见“尚未完成”。 | TODO (2026-12-27, branch `docs/ios-liquid-glass-reference`): the owner asked for the Mini Program tab bar to look like the iOS Liquid Glass tab bar, and for the animated item to follow a glass button component; this task provides the iOS reference (images and metrics, the animated item included). Done: images and metrics assembled from existing screenshots; rest and held screenshots and measured values of the stand-alone animated item at the current commit. Not done: see "Not done yet". |
+| DONE（2026-12-27，分支 `docs/ios-liquid-glass-reference`）：所有者要求小程序 TabBar 的外观与 iOS 液态玻璃 TabBar 一致，并要求参照一个玻璃按钮组件实现动效条目；本任务提供 iOS 对照基准（截图与参数表，含动效条目）。结果：当前库代码上的截图与实测参数表；未做到的项目见“尚未完成”。 | DONE (2026-12-27, branch `docs/ios-liquid-glass-reference`): the owner asked for the Mini Program tab bar to look like the iOS Liquid Glass tab bar, and for the animated item to follow a glass button component; this task provides the iOS reference (images and metrics, the animated item included). Result: screenshots and measured metrics at the current library code; what was not done is listed under "Not done yet". |

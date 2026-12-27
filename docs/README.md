@@ -255,11 +255,6 @@ docs/
 │   ├── gif-classic.png
 │   ├── gif-flat-design.png
 │   ├── gif-liquid-glass.png
-│   ├── ios-liquid-glass-full-dark.png
-│   ├── ios-liquid-glass-full-light.png
-│   ├── ios-liquid-glass-pressed-light.png
-│   ├── ios-liquid-glass-selected-dark.png
-│   ├── ios-liquid-glass-selected-light.png
 │   ├── login-required-tabs-flow.svg
 │   ├── login-required-tabs-flutter-ios-logged-in.png
 │   ├── login-required-tabs-react-native-android-alert.png
