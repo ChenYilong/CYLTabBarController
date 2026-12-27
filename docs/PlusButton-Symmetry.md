@@ -72,6 +72,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS unit test scheme, last run](#runs-of-2026-12-27-ios-unit-test-scheme-last-run) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS unit test scheme, last run](#runs-of-2026-12-27-ios-unit-test-scheme-last-run) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: unit tests on iOS 17.5 and 27.2](#runs-of-2026-12-27-unit-tests-on-ios-175-and-272) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: unit tests on iOS 17.5 and 27.2](#runs-of-2026-12-27-unit-tests-on-ios-175-and-272) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Commit check of 2026-12-28](#commit-check-of-2026-12-28) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Commit check of 2026-12-28](#commit-check-of-2026-12-28) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [What counts as verified](#what-counts-as-verified) | [What counts as verified](#what-counts-as-verified) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which steps fill a status cell](#which-steps-fill-a-status-cell) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which steps fill a status cell](#which-steps-fill-a-status-cell) |
@@ -1450,6 +1451,13 @@ run.
 早于两个修复的提交）的版本，iOS 17.5，20:03，负载（1 分钟）695 至 744：`testTheSameTabsAssignedAgainKeepTheSelectedTab`、
 `testANewAssignmentKeepsTheLibraryMore` 与 `testTheSourceIsExpandedWhileTheCardIsOpenAndFocusedAfter` 均失败；选中下标为 0 而非 1。
 这三个测试在上表的 `CYLPlusSymmetryTests` 运行中通过。
+
+### Commit check of 2026-12-28
+
+[EN] 13 commits are flagged. The merge commit `bf17816d3` is allowed by the repository rules (merge master into branch);
+the 12 in the pushed history stay as they are (no force push).
+
+[CN] 有 13 个提交被标出。合并提交 `bf17816d3` 为仓库规则允许（将 master 合并到分支）；已推送历史中的 12 个保持原样（不做强制推送）。
 
 ## Test plan
 
