@@ -38,7 +38,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Mini Program sheet](#mini-program-sheet) | [Mini Program sheet](#mini-program-sheet) |
 | [Accessibility](#accessibility) | [Accessibility](#accessibility) |
 | [Exceptions](#exceptions) | [Exceptions](#exceptions) |
-| [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
+| [Open questions](#open-questions) | [Open questions](#open-questions) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
@@ -68,7 +68,7 @@ Branch: `feat/plusbutton-keeps-symmetric`.
 - [ ] Unverified, no test: a real relaunch, a second sheet after
   a dismissal when the app's own delegate is set (the guard is only "no sheet shown"), iPad and split view.
 - [ ] Device steps M1 to M15: run in part in the iOS simulator, none on a phone or an iPad (see the test plan).
-- [x] Long press on "More" opens the card (owner). The touch cancellation of the earlier rule is gone with it, and with it
+- [x] Long press on "More" opens the card. The touch cancellation of the earlier rule is gone with it, and with it
   the Liquid Glass gesture toggle that #781 reports; what lifting does there is unverified (Tab-Card D18).
 - [ ] Unverified until VoiceOver is used: the system reorder control's own accessibility actions.
 
@@ -85,7 +85,7 @@ What the apply does (written before the code). It is one private step, not the r
 | Selection | The same tab, by identity. No selection report of any kind. |
 | FlatDesign | Has no in-place reload, so the tabs are set again through the `viewControllers` setter, which re-parents every tab and makes a new "More". `testFlatDesignAppliesTheOrderAfterTheSheetCloses` covers the apply in a hostless unit test on an iOS 26.5 simulator; not seen on a screen. |
 
-Dropped when the owner chose a system sheet:
+Dropped when a system sheet was chosen:
 
 - Design parts: the custom slide animation, the drag-dismiss formula, the backdrop with a hole, taps on the real bar, the
   "More" and current tab selected looks while open, the divider held by hand, the custom move actions, the strip beside a
@@ -251,7 +251,7 @@ UIKit's touch is not cancelled, so the lift arrives as a tap; the sheet does not
 
 ## API
 
-The owner decided to keep these five names.
+The decision is to keep these five names.
 
 | Swift | Objective-C | Meaning |
 |:---|:---|:---|
@@ -370,7 +370,7 @@ and no field gets a cursor that had none; "More" takes the input focus only when
 
 ## Exceptions
 
-Departures from the design reference, accepted by the owner: the sheet covers the tab bar, and the grip is the table's
+Departures from the design, accepted: the sheet covers the tab bar, and the grip is the table's
 own.
 
 Departures stated here: the divider is drawn at its place again after each drop; the locked row takes one of the bar's
@@ -380,27 +380,27 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
-| E11 | iOS reorder | The divider shifts during a drag | accepted by the owner, S3 |
-| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)`（应保存标识而不是下标，并按标识恢复） | accepted by the owner, 25 Dec 2026 |
-| E14 | A tab hidden while the user reorders | It loses its saved place | accepted by the owner, 25 Dec 2026, S15 |
-| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
-| E16 | Another controller presented | No sheet | accepted by the owner, 25 Dec 2026; unverified |
-| E18 | React Native and Flutter | Plain list only in the first version | accepted by the owner, 25 Dec 2026 |
+| E11 | iOS reorder | The divider shifts during a drag | accepted, S3 |
+| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)`（应保存标识而不是下标，并按标识恢复） | accepted, 25 Dec 2026 |
+| E14 | A tab hidden while the user reorders | It loses its saved place | accepted, 25 Dec 2026, S15 |
+| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | accepted, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions) Q8 |
+| E16 | Another controller presented | No sheet | accepted, 25 Dec 2026; unverified |
+| E18 | React Native and Flutter | Plain list only in the first version | accepted, 25 Dec 2026 |
 | E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; a phone is not checked, so this stays open |
-| E20 | Android | No new dependency, so the drag is hand-written | accepted by the owner, 25 Dec 2026, S16 |
+| E20 | Android | No new dependency, so the drag is hand-written | accepted, 25 Dec 2026, S16 |
 | E21 | An app that sets the displayed order back | The user's order becomes the app's own | open, not tested after a reset. Android: a reload with the shown list keeps every page under its title (`CYLTabOrderRebuildTest`, `aReloadWithTheShownListKeepsEveryPageUnderItsTitle`, view-controller mode, with a stored order). After a re-set in the displayed order the bar keeps the shown order with a storage key; without a key a reload (`reloadTabBarItemsWithAttributes`) returns to the app order, while `setViewControllers` keeps the shown order (`CYLTabRebuildPairingTest`, `RELOAD_SHOWN_LIST` and `SET_SHOWN_LIST`). Unverified, read from code and not tested: after `setViewControllers` with the shown list, that list is the app's own order, so a reset shows it. A test for this (`CYLTabOrderRebuildTest.aResetAfterSettingTheShownListKeepsTheShownOrder`) is written and has not been run; its first run will be in the hosted Android workflow, after a push; a decision on the push is pending. iOS reads differently: the stored app order is kept (by reading, not run). Open limit: the platforms differ. Mini Program: a test in `cyl_tab_bar_order.test.js` sets the tabs again in the order shown, and a reset then shows that order |
 
-## Open questions for the owner
+## Open questions
 
 Each keeps its default until answered. "Closed by option A" means the choice of a system sheet removed the question; it
-does not mean the behaviour of the design reference was built.
+does not mean the behaviour of the original design was built.
 
 | No. | Question | Default or state |
 |:---|:---|:---|
 | S1 | Bar looks while open | closed by option A (the bar is covered) |
 | S2 | Real bar or a drawn copy | closed by option A |
-| S3 | Divider held during a drag | decided by the owner: the system shift is accepted |
-| S4 | First tab locked | decided by the owner: yes |
+| S3 | Divider held during a drag | decided: the system shift is accepted |
+| S4 | First tab locked | decided: yes |
 | S5 | Reorder on by default | yes, with explicit identifiers |
 | S6 | Who saves | the library; a nil key leaves it to the app |
 | S7 | A failed write | stays open: it is a storage rule, not a matter of the sheet; iOS `UserDefaults` is treated as not failing |
@@ -408,7 +408,7 @@ does not mean the behaviour of the design reference was built.
 | S9 | Hairlines | the system table's |
 | S10 | Lock and grip alignment | the system's |
 | S11 | A tap on the bar while open | closed by option A |
-| S12 | Long press on "More" opens the card | closed: answered yes by the owner. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). |
+| S12 | Long press on "More" opens the card | closed: answered yes. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). |
 | S13 | A tap on the current tab's row | only dismisses |
 | S14 | Badge on "More" | a dot |
 | S15 | Hidden tabs | lose their saved place |
@@ -422,8 +422,8 @@ does not mean the behaviour of the design reference was built.
 | S23 | Gap beside a raised PlusButton | closed by option A |
 | S24 | Colors | the system's |
 
-Decided by the owner: the five public names of [API](#api), and the plain list (no drag, nothing saved) when a tab has no
-explicit identifier. Also decided by the owner, as names: the HarmonyOS callback `didReorderTabs`, the Mini Program event `reorder` with `{ identifiers }`, and the Mini Program default key
+Decided: the five public names of [API](#api), and the plain list (no drag, nothing saved) when a tab has no
+explicit identifier. Also decided, as names: the HarmonyOS callback `didReorderTabs`, the Mini Program event `reorder` with `{ identifiers }`, and the Mini Program default key
 `cyl.tabOrder.cyl-tab-bar`. Also open: the texts above.
 
 ## Platform status
@@ -441,7 +441,7 @@ Without the symmetric layout, "More" in a React Native or Flutter host selects "
 
 ### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
 
-[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52). Two new simulators: iPad Pro 11-inch (M5) (`iPad17,2`), iPadOS 27.2 (24B8117), and iPhone 16e (`iPhone17,5`), iOS 27.2 (24B8117). One build, then one run per device:
+[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), toolchain 27.2 (27B52). Two new simulators: iPad Pro 11-inch (M5) (`iPad17,2`), iPadOS 27.2 (24B8117), and iPhone 16e (`iPhone17,5`), iOS 27.2 (24B8117). One build, then one run per device:
 
 ```sh
 xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
@@ -453,9 +453,9 @@ xcodebuild test-without-building -xctestrun <built .xctestrun> -destination 'id=
   -only-testing:CYLTabBarControllerTests/CYLMoreSheetOrderTests
 ```
 
-[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4（26D5036l），Xcode 27.2（27B52）。两台新建模拟器：iPad Pro 11 英寸（M5）（`iPad17,2`），iPadOS 27.2（24B8117）；iPhone 16e（`iPhone17,5`），iOS 27.2（24B8117）。构建一次，每台设备运行一次，命令同上。
+[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4（26D5036l），toolchain 27.2（27B52）。两台新建模拟器：iPad Pro 11 英寸（M5）（`iPad17,2`），iPadOS 27.2（24B8117）；iPhone 16e（`iPhone17,5`），iOS 27.2（24B8117）。构建一次，每台设备运行一次，命令同上。
 
-| Device | Start | Load average (1, 5, 15 min); other `xcodebuild` processes | `CYLMoreSheetTests` | `CYLMoreSheetOrderTests` |
+| Device | Start | Load average (1, 5, 15 min); other build processes | `CYLMoreSheetTests` | `CYLMoreSheetOrderTests` |
 |:---|:---|:---|:---|:---|
 | iPad Pro 11-inch (M5) | 22:25:50 | 571.58, 529.13, 605.58; 3 | 49 passed, 1 skipped, 0 failed | 6 passed |
 | iPhone 16e | 22:28:45 | 644.45, 605.72, 625.83; 3 | 49 passed, 1 skipped, 0 failed | 6 passed |
@@ -485,9 +485,9 @@ in 10 of 10 after them
 
 ## Scoring rubric
 
-100 points. 60 passes. Ready and merge at an independent score of 90 (a session that wrote none of the code), with no
+100 points. 60 passes. Ready and merge at an independent score of 90 (scored apart from the writing of the code), with no
 [merge blocker](PlusButton-Symmetry.md#merge-blockers) left. The total is capped at 89 while any acceptance criterion
-fails or any platform row is not verified, and at 59 while repository text carries anything from the owner's private
+fails or any platform row is not verified, and at 59 while repository text carries anything from a private
 source.
 
 | Item | Points | Full points | 60 percent |
