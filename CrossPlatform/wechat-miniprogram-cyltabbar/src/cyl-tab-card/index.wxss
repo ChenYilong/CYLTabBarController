@@ -2,10 +2,10 @@
  * [EN] The tab card (docs/Tab-Card.md). The veil is above the page and below the bar (z-index 100), so the bar stays crisp; the card is above the bar. Every
  *      position inside a row uses logical properties, so a page with `direction: rtl` mirrors it (icon at the right, dot at the left).
  *      Numbers for a 390 px window: width 300 (set by the component), 20 px margins, rows at least 63.3 px, 8.5 px above the first and below the last
- *      row, a 36 px circular radius (min(36, height / 2): one row, 80.3 px, keeps 36; a radius above half the height is cut to it), a hairline (an inset 0.5 px shadow: a border would take layout room, and DevTools draws it 1 px wide), a soft shadow, no separators.
+ *      row, a 36 px circular radius (min(36, height / 2): one row, 80.3 px, keeps 36; a radius above half the height is cut to it), a hairline (an inset 0.5 px shadow: a border would take layout room, and the simulator draws it 1 px wide), a soft shadow, no separators.
  * [CN] 标签卡片（docs/Tab-Card.md）。遮罩在页面之上、TabBar（z-index 100）之下，因此 TabBar 保持清晰；卡片在 TabBar 之上。行内的所有位置都使用逻辑属性，
  *      因此 `direction: rtl` 的页面会镜像（图标在右、圆点在左）。390 px 窗口下的数值：宽 300（由组件设置）、边距 20 px、行高至少 63.3 px、首行之上与末行
- *      之下各 8.5 px、36 px 圆形圆角（min(36, 高度 / 2)：单行 80.3 px 仍为 36；大于高度一半的圆角会被裁到一半）、0.5 px 浅色细线（内嵌阴影：边框会占用布局空间，而开发者工具把它画成 1 px 宽）、柔和阴影、没有分隔线。
+ *      之下各 8.5 px、36 px 圆形圆角（min(36, 高度 / 2)：单行 80.3 px 仍为 36；大于高度一半的圆角会被裁到一半）、0.5 px 浅色细线（内嵌阴影：边框会占用布局空间，而模拟器把它画成 1 px 宽）、柔和阴影、没有分隔线。
  */
 .cyl-card-veil {
   position: fixed;

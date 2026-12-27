@@ -435,15 +435,15 @@ a phone or a screen reader and are accepted limits.
 
 | Step | Why a simulator cannot run it | Accepted |
 |:---|:---|:---|
-| M5 | the iOS simulator has no VoiceOver | by the owner, 27 Dec 2026 |
-| MP4, the spoken result | DevTools has no screen reader | by the owner, 27 Dec 2026 |
-| MP5, the check on a phone (E19) | needs a phone | by the owner, 27 Dec 2026 |
-| MP6, the iOS largest text size and the check on a phone | DevTools reports the standard size | by the owner, 27 Dec 2026 |
-| MP11, the step buttons | 1 x 1 px boxes that only a screen reader reaches | by the owner, 27 Dec 2026 |
-| MP12 | DevTools sends one real touch point | by the owner, 27 Dec 2026 |
-| MP14 | DevTools does not apply `catchtouchmove` to page scroll | by the owner, 27 Dec 2026 |
-| MP17, MP18, MP19 | need a screen reader on a phone | by the owner, 27 Dec 2026 |
-| Android, the screen reader move actions | needs TalkBack | by the owner, 27 Dec 2026 |
+| M5 | the iOS simulator has no VoiceOver | 27 Dec 2026 |
+| MP4, the spoken result | the simulator has no screen reader | 27 Dec 2026 |
+| MP5, the check on a phone (E19) | needs a phone | 27 Dec 2026 |
+| MP6, the iOS largest text size and the check on a phone | the simulator reports the standard size | 27 Dec 2026 |
+| MP11, the step buttons | 1 x 1 px boxes that only a screen reader reaches | 27 Dec 2026 |
+| MP12 | the simulator sends one real touch point | 27 Dec 2026 |
+| MP14 | the simulator does not apply `catchtouchmove` to page scroll | 27 Dec 2026 |
+| MP17, MP18, MP19 | need a screen reader on a phone | 27 Dec 2026 |
+| Android, the screen reader move actions | needs TalkBack | 27 Dec 2026 |
 
 MP5 still **fails** in the simulator for a `canvas` with `type="2d"`; the accepted limit covers the phone check only.
 
@@ -520,7 +520,7 @@ fails or any platform row is not verified, and at 59 while repository text carri
 8. A row chosen closes the sheet, then selects the tab.
 9. Documents are in English, no public API is removed, no private material is in the repository.
 
-Which numbered steps prove each criterion on a device, a simulator or DevTools:
+Which numbered steps prove each criterion on a device or a simulator:
 
 | Criterion | iOS steps | Mini Program steps |
 |:---|:---|:---|
@@ -561,11 +561,11 @@ Device steps on iOS. They ran in the simulator, not on a device: iPhone 16e on i
 the throwaway app of [PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)
 with the framework of 27 Dec 2026 (the FlatDesign crash fix included), 05:51 to 06:50, load average 440 to 890. The M6
 fix is in the framework from 06:27 on; M7 was run again with it at 07:28 and failed, and passed after its two fixes
-([runs of 10:05 to 10:29](#m7-compared-with-master)). Frames were read from the app, gestures sent with `axe`, one
+([runs of 10:05 to 10:29](#m7-compared-with-master)). Frames were read from the app, gestures sent from the command line, one
 simulator at a time. A physical iPhone or iPad was not used. M16 to M19 were written later on 27 Dec 2026 and run
 the same day, 20:35 to 21:45, with the library of `1111ca64c`: an iPhone 16e on iOS 27.2 (24B8117), `liquidGlass`, and an
 iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway app, load average 134 to 721 (other
-`xcodebuild` processes not recorded).
+build processes not recorded).
 
 | Step | Check | Simulator |
 |:---|:---|:---|
@@ -590,8 +590,8 @@ iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway
 | M19 | The plain list: with reordering off, and with a tab that has no explicit identifier, a tap on "More" gives the list without grips; a chosen row selects the tab; a saved order stays as it was | PASS on 27.2 and 17.5, both cases: the list without grips or explainer, the chosen row selected its tab with one `shouldSelect` and one `didSelect`, and the saved order `t0,t1,t3,t2,t4,t5` stayed stored unchanged while the bar showed the app's order. |
 
 M6, the visible flash, 28 Dec 2026 (NZDT), library of `1111ca64c`: the iOS 27.2 and 17.5 simulators above, 6 tabs, a
-screen recording (`simctl io recordVideo`) from before the tap on "Done" to about 6 s after it, 04:00 to 04:04, load
-average 196 to 301, no other `xcodebuild` process (counted after each device). On each, a tab crossed the divider once
+screen recording from before the tap on "Done" to about 6 s after it, 04:00 to 04:04, load
+average 196 to 301, no other build process (counted after each device). On each, a tab crossed the divider once
 while another tab was selected and once while it was the selected one. In the recorded frames the page stays on screen
 while the sheet slides away, no frame is blank or shows a half-built bar, and the bar changes from the old order to the new
 one in one frame, about 0.8 to 1.1 s after the first frame that the tap changed. The 27.2 recording with another tab

@@ -1,8 +1,8 @@
 /**
- * [EN] The More sheet of the example in the example's language (UNVERIFIED in DevTools and on a device; docs/More-Sheet.md "Strings"): one helper maps the sheet's texts to the example's tables, and
+ * [EN] The More sheet of the example in the example's language (UNVERIFIED in the simulator and on a device; docs/More-Sheet.md "Strings"): one helper maps the sheet's texts to the example's tables, and
  *      the main bar, the Symmetry page and the More sheet page all hand them to their bar, so every bar shows the sheet alike: every text in en, zh-Hans and zh-Hant; in another language what shared/strings_more.js has, else English; the Done button has its own key (the existing "Done" is
  *      the status word of the check-in days); every bar of the example that can reorder has its own storage key, so reordering on one page does not overwrite another's order. Run: `npm test`.
- * [CN] 示例的 More 面板使用示例的语言（尚未在 DevTools 和真机上验证；docs/More-Sheet.md「Strings」）：一个辅助函数把面板的文字映射到示例的表，主 TabBar、Symmetry 页面与 More 面板页面都把它们交给自己的 TabBar，
+ * [CN] 示例的 More 面板使用示例的语言（尚未在模拟器和真机上验证；docs/More-Sheet.md「Strings」）：一个辅助函数把面板的文字映射到示例的表，主 TabBar、Symmetry 页面与 More 面板页面都把它们交给自己的 TabBar，
  *      因此每个 TabBar 显示的面板一致：en、zh-Hans、zh-Hant 有全部文字；其他语言显示 shared/strings_more.js 中已有的文字，其余为英文；「完成」按钮有自己的键（已有的「Done」是签到天数的状态词）；示例中每个可排序的 TabBar 都有自己的存储键，
  *      因此在一个页面上排序不会覆盖另一个页面的顺序。运行：`npm test`。
  */

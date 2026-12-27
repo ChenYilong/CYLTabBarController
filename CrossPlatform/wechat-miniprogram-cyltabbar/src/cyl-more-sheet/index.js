@@ -14,7 +14,7 @@
  *      `moveStep` rules. They are clipped to one pixel; while `wx.checkIsOpenAccessibility` (base library 2.13.0) says a screen reader is on, they are two buttons in place of the grip. The grip is a drag handle only (a tap on it does nothing, a reader uses the steps). Every control (veil, grabber, Restore, Done, rows, steps) recovers a tap
  *      that WeChat swallowed under a host `bind:longpress`, as the card does (`CylTapRecovery`). A drag and a head swipe follow the finger that began them (the touch `identifier`); a second
  *      finger is ignored. The rows are keyed by tab, and the drag survives a refresh of the same rows (a badge). The text size (`fontScale`) scales the texts and the row heights, and the
- *      drag arithmetic uses the same heights. Run in the WeChat DevTools simulator, unverified on a device.
+ *      drag arithmetic uses the same heights. Run in the Mini Program simulator, unverified on a device.
  * [CN] cyl-more-sheet（docs/More-Sheet.md）：库内「More」的页面弹层列表：抓手、标题、尾侧的「完成」、只在顺序与 App 自己的不同时才显示的
  *      首侧「还原」、说明文字，然后按 `items` 的顺序列出各行：固定的第一行（锁与「Pinned」，没有拖动柄）、占用栏位的行、分隔行「Not in the bar」
  *      （标题行：不能移动也不能选择）与折叠行。它始终处于编辑状态：每个可移动行有拖动柄，用手写的触摸处理拖动（拖动柄的 touchmove），由模型的 `target`
@@ -26,7 +26,7 @@
  *      每个可移动行有两个读屏步进操作（位于该行之后、该行所在处）：前移与后移，可越过分隔行，规则同模型的 `moveStep`。它们裁剪为一像素；
  *      当 `wx.checkIsOpenAccessibility`（基础库 2.13.0）表明读屏已开启时，它们是代替拖动柄的两个按钮。拖动柄只用于拖动（点击它什么也不做，读屏使用步进）。每个控件（遮罩、抓手、「还原」、「完成」、行、步进）都会像卡片一样补回宿主 `bind:longpress` 下被微信吞掉的 tap
  *      （`CylTapRecovery`）。拖动与头部滑动跟随开始它们的那根手指（触摸的 `identifier`），第二根手指被忽略。各行以 Tab 为 key，同样的行刷新（例如角标）时拖动不会中断。文字大小（`fontScale`）缩放文字与行高，
- *      拖动计算使用相同的行高。已在微信开发者工具模拟器中运行，尚未在真机上验证。
+ *      拖动计算使用相同的行高。已在小程序模拟器中运行，尚未在真机上验证。
  */
 const { rows, move, sameOrder, target, effectiveLocked } = require('../cyl-utils/cyl_more_sheet_order');
 const { cardTheme } = require('../cyl-tab-card/cyl_tab_card');

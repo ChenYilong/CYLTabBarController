@@ -564,12 +564,12 @@ them. The parts below need hardware or a screen reader and are accepted limits.
 
 | Step | Why a simulator cannot run it | Accepted |
 |:---|:---|:---|
-| D3, the haptic | no haptic engine | by the owner, 27 Dec 2026 |
-| D12, VoiceOver on iOS | the iOS simulator has no VoiceOver | by the owner, 27 Dec 2026 |
-| D12, TalkBack on Android | needs TalkBack | by the owner, 27 Dec 2026 |
-| E9, the VoiceOver part ("expanded", focus return with a screen reader) | the iOS simulator has no VoiceOver | by the owner, 27 Dec 2026 |
-| D19 | needs a phone: DevTools does not apply `catchtouchmove` to page scroll | by the owner, 27 Dec 2026 |
-| D20 | needs a screen reader on a phone | by the owner, 27 Dec 2026 |
+| D3, the haptic | no haptic engine | 27 Dec 2026 |
+| D12, VoiceOver on iOS | the iOS simulator has no VoiceOver | 27 Dec 2026 |
+| D12, TalkBack on Android | needs TalkBack | 27 Dec 2026 |
+| E9, the VoiceOver part ("expanded", focus return with a screen reader) | the iOS simulator has no VoiceOver | 27 Dec 2026 |
+| D19 | needs a phone: the simulator does not apply `catchtouchmove` to page scroll | 27 Dec 2026 |
+| D20 | needs a screen reader on a phone | 27 Dec 2026 |
 
 These run on a simulator and are not limits: D12 Reduce Motion and Accessibility XXXL text, D15 with a hardware keyboard,
 the pointer hover of E9 (an iPad simulator takes the Mac's pointer) and D17 (screen recording). None of them is recorded

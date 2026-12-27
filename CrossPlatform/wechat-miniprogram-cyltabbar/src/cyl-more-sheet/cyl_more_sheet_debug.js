@@ -3,7 +3,7 @@
  *      identifier) prints why, as the debug build of iOS does. A mini program has no compile-time defines, so the switch is a value in the source: change it,
  *      rebuild in the developer tools, and change it back before committing. It is off here; never publish a version with it on.
  * [CN] More 面板的调试开关：`log` 为 true 时，打开的面板是普通列表（关闭排序，或有 Tab 没有自己的显式标识）会打印原因，与 iOS 的调试构建相同。小程序没有编译期宏，因此开关是源码中的一个值：
- *      修改后在开发者工具中重新编译，提交前改回。这里为关闭；不要发布开启了它的版本。
+ *      修改后在模拟器中重新编译，提交前改回。这里为关闭；不要发布开启了它的版本。
  */
 const CYL_MORE_SHEET_DEBUG = { log: false };
 

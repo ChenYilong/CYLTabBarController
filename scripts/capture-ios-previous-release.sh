@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # [EN] Builds one checkout of the library, runs scripts/capture-ios-previous-release.swift on a booted simulator and writes the
-#      rows. Run it once on the previous release and once on the change, then compare the two files. Every simctl call is cut
+#      rows. Run it once on the previous release and once on the change, then compare the two files. Every simulator call is cut
 #      at 60 s; exit 142 means stop.
 # [CN] 编译库的一份检出，在已启动的模拟器上运行 scripts/capture-ios-previous-release.swift 并写出各行。对上一个版本与本改动各运行一次，
-#      再比较两个文件。每个 simctl 调用 60 秒后终止；退出码 142 表示应停止。
+#      再比较两个文件。每个模拟器调用 60 秒后终止；退出码 142 表示应停止。
 #
 # usage: capture-ios-previous-release.sh <library checkout> <booted simulator udid> <output.tsv> <work folder>
 set -euo pipefail

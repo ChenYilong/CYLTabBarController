@@ -11,7 +11,7 @@
 <!-- binding:end -->
 
 Status, by area. Nothing here is in any release. The numbered device steps of the card were not run. Those of the sheet
-were run in part, on iOS simulators (M steps) and in the WeChat DevTools simulator (MP steps), none on a phone or an iPad
+were run in part, on iOS simulators (M steps) and in the Mini Program simulator (MP steps), none on a phone or an iPad
 ([More sheet](More-Sheet.md#test-plan)). Scripts of their own ran parts of the layout, the order, the sheet and the card
 on iOS simulators and on Android and HarmonyOS emulators; unit tests run on CI and local simulators.
 The Mini Program changes of this branch (the layout, "More", the tab card and the More sheet) have been run in the simulator only (the sheet's steps and results are in [More sheet](More-Sheet.md)); none has run on a device.
@@ -371,7 +371,7 @@ and E23 on 25 Dec 2026, and E4 and E24 on 27 Dec 2026; E9 is partly done.
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | accepted, 25 Dec 2026 |
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted, 25 Dec 2026 |
 | E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, the app sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted, 25 Dec 2026 |
-| E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape) | accepted by the owner, 27 Dec 2026, Q8: the PlusButton stays lined up with its title |
+| E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape) | accepted, 27 Dec 2026, Q8: the PlusButton stays lined up with its title |
 | E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted; E19 accepted as a known limit (simulator only, no phone check); E21 open until the iOS unit test runs: the Android reset test passed in hosted run 52160611285 (task-level pass); iOS by reading only |
 
 ### Centering
@@ -381,7 +381,7 @@ With true, the center of the PlusButton equals the center of the tab bar.
 - **Committed**, within 1 px, with a geometry test on every platform: iOS classic, iOS FlatDesign, Android, HarmonyOS and Mini Program. The host views build these bars and have no centering
 test of their own. A host view that shows the iOS Liquid Glass bar has that bar's exception.
 - **Accepted exception**: iOS Liquid Glass with titles of different widths, E4 (accepted, 27 Dec 2026).
-- **Accepted exception**: iOS Liquid Glass on an iPhone in landscape, E24 (accepted by the owner, 27 Dec 2026).
+- **Accepted exception**: iOS Liquid Glass on an iPhone in landscape, E24 (accepted, 27 Dec 2026).
 - Slots on both sides get mirrored widths wherever slots are sized by title width or weight: mirror the inputs (needed
   width, floor or weight of slot `i` and slot `n - 1 - i`, using the larger) before the existing solver.
 - iOS classic: the PlusButton's x is first set to the bar center (`CYLTabBar+CYLImplementation.swift:1183`) and then to
@@ -395,7 +395,7 @@ test of their own. A host view that shows the iOS Liquid Glass bar has that bar'
   slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). In portrait, titles of one width give equal slots and a
   centred button; a title wider than the others widens its button even when every title fits, and the PlusButton follows its slot
   off the center (measured 27 Dec 2026, [runs](#runs-of-2026-12-27-fixes-on-ios)). The PlusButton stays on its slot: E4, accepted,
-  27 Dec 2026. In landscape on an iPhone it is on neither the slot's nor the bar's center: E24, accepted by the owner, 27 Dec 2026
+  27 Dec 2026. In landscape on an iPhone it is on neither the slot's nor the bar's center: E24, accepted, 27 Dec 2026
   ([runs](#iphone-in-landscape)).
 - Android: mirror `cyl_itemWidthWeights` (`CYLTabBar.kt:1372-1382`) and one-sided item insets inside the bar. The safe
   area padding that narrows the whole bar (`CYLTabBarController.kt:113`) moves the bar itself: the measure is against the
@@ -450,7 +450,7 @@ PlusButton center; what was measured on iOS is in the last column (E5), the othe
 8. E24: in landscape on an iPhone the PlusButton is off its slot and off the bar center, because it follows its tab's
    title. Should it stay lined up with its title there, with the measured offset as a new exception, instead of being
    centred on the slot or the bar? Answer: yes, keep it lined up with its title; the measured offset is the exception
-   E24; accepted by the owner, 27 Dec 2026.
+   E24; accepted, 27 Dec 2026.
 
 ## More sheet
 
@@ -718,7 +718,7 @@ has shown it; unit tests do not change that. "implemented, run on the API … em
 device did. A Mini Program row says "implemented, unverified on a device" and "passed in
 the simulator on `fb1ab1681`", with the record cited: the simulator showed it, no device did; the `system` row is not a
 clean pass. "verified" means its acceptance steps passed on a
-simulator, an emulator, the WeChat DevTools simulator or a device, and the OS or API version and the commit are recorded
+simulator, an emulator, the Mini Program simulator or a device, and the OS or API version and the commit are recorded
 ([What counts as verified](#what-counts-as-verified)); no row is yet. "not applicable" rows do not have to be verified. The React Native and Flutter iOS rows are the host view
 and the prop; their "Card" is for a long press, which has no supplier there yet. On Android the host view has the card and
 its rows; the components' rows property and event are not written yet.
@@ -735,12 +735,12 @@ its rows; the components' rows property and event are not written yet.
 | `ios-classic-noPage/default` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
 | `ios-classic-noPage/system` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
 | `ios-classic-noPage/liquidGlass` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
-| `ios-systemTabBar-page/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
-| `ios-systemTabBar-page/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
-| `ios-systemTabBar-page/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
-| `ios-systemTabBar-noPage/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
-| `ios-systemTabBar-noPage/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
-| `ios-systemTabBar-noPage/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-page/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-page/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-page/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-noPage/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-noPage/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-noPage/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
 | `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)); a separate fix, tracked outside this PR | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)); a separate fix, tracked outside this PR | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)); a separate fix, tracked outside this PR |
 | `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)); a separate fix, tracked outside this PR | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)); a separate fix, tracked outside this PR | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)); a separate fix, tracked outside this PR |
 | `android-page/default` | Android | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator |
@@ -951,14 +951,14 @@ Screenshots were not added to the image repository (nothing is pushed here).
 
 ### Runs of 2026-12-28: Flutter on iOS simulators
 
-Library code of `fe67b74c8`, 28 Dec 2026 (NZDT), macOS 27.4, Xcode 27.2, Flutter 3.47.9; an iPhone 16e on iOS 27.2
+Library code of `fe67b74c8`, 28 Dec 2026 (NZDT), macOS 27.4, toolchain 27.2, Flutter 3.47.9; an iPhone 16e on iOS 27.2
 (24B8117) and an iPhone 15 on iOS 17.5 (21F79). The committed example builds the released mirror
 `CYLTabBarController-Swift` 1.100.4 or newer, not this branch. These runs used an uncommitted copy of
 `CrossPlatform/flutter_cyltabbar` outside the repository whose plugin and Traits `Package.swift` point at this checkout;
 its `main.dart` reads the tab count and the first `styleType` from a file, and its app delegate logs touches and
 presentations.
 
-Other `xcodebuild` processes were not recorded for the runs in this table.
+Other build processes were not recorded for the runs in this table.
 
 | `styleType`, 3 tabs | 27.2 (01:36 to 01:41, load 369 to 552) | 17.5 (02:33 to 02:37, load 194 to 276) |
 |:---|:---|:---|
@@ -967,7 +967,7 @@ Other `xcodebuild` processes were not recorded for the runs in this table.
 | 1.2 s long press on "More" | the card with `Nearby` and `Messages` | the same |
 
 First tap on "More", iOS 27.2, `liquidGlass`, 3 tabs, fresh uninstall, install and launch, one tap 30 s after the launch:
-the sheet opened **40 of 40** times (01:48 to 02:29, load average 153 to 473 at the taps; no other `xcodebuild` process
+the sheet opened **40 of 40** times (01:48 to 02:29, load average 153 to 473 at the taps; no other build process
 at 36 of them, one at 4). The miss seen before did not
 come back, so whether the load causes it is not shown; the cause stays unknown.
 
@@ -1026,7 +1026,7 @@ Answer: (A) was chosen on 27 Dec 2026 (E4, question 3).
 
 The same app and commands as on 26 Dec, rebuilt: build 02:42:59 (load 498.83, 537.00, 656.80; 4 other builds),
 succeeded 02:44:28; checks 02:48 to 02:56, load average from 233.74 to 790.39 (other build processes not recorded
-during the app checks). The lens drag is `axe swipe --start-x 261 --start-y 1164 --end-x 495 --end-y 1164 --duration 6`.
+during the app checks). The lens drag is a 6 s swipe from (261, 1164) to (495, 1164).
 
 | Step | Measured |
 |:---|:---|
@@ -1055,14 +1055,14 @@ the repository pointed at this checkout, not the committed example. Builds: Flut
 | `default`, `system`, `liquidGlass`, `flatDesign`, Flutter only | 3 | a tap on "More" presents the list with `Nearby` and `Messages`, choosing `Nearby` leaves "More" selected, a 1.2 s long press opens the card (03:26:57 to 03:33; load at the launches 129.34 to 233.97; 1 other builds); React Native's "More" was not run again |
 
 Flutter, first tap on "More": the one tap that opened no sheet (26 Dec 23:09:25) was not reproduced. In fresh
-uninstall, install and launch cycles with `liquidGlass` and 3 tabs, one `axe tap --tap-style physical -x 281 -y 792` 30 s
+uninstall, install and launch cycles with `liquidGlass` and 3 tabs, one physical-style tap at (281, 792) 30 s
 after the launch, the sheet opened 10 of 10 times on code `0c3c47bec` (27 Dec 00:09:32 to 00:31:24, load 321.64 to 906.56)
 and 10 of 10 times on code `e6db38041` (03:33:38 to 03:42:18, load 273.33 to 675.75). Other build processes were not
 recorded for each try.
 
 A further 20 such cycles with the same app (built 27 Dec 03:03, before the later fixes of that day), a new iOS 27.2
 iPhone 16e simulator, 08:09:43 to 08:34:29, load average 193 to 1003 (1 min), 4 other builds at the start and the end:
-19 opened the sheet and **1 did not** (try 18, tap 08:31:10, load 809): `axe` returned 0 and, more than 12 s later, the bar and
+19 opened the sheet and **1 did not** (try 18, tap 08:31:10, load 809): the tap command returned 0 and, more than 12 s later, the bar and
 the page were as before the tap. So the miss of 26 Dec is reproduced. Whether the touch reached the app is not known. Cause
 unknown; **open**, nothing was changed.
 
@@ -1087,8 +1087,8 @@ with a throwaway app and the command line simulator control only, without a proj
    the images `N.circle`; a PlusButton "Post" (`plus.circle.fill`) with `cylPlusButtonKeepsItemsSymmetric` true; the style
    from a launch argument; a card rows block that returns one row "Row 1". It writes the view frames, in window points, to a
    file every second.
-4. Per row: launch and read the frames; tap "More" with `axe tap --tap-style physical` and read them; launch again, hold
-   `T1` with `axe touch --down --up --delay 1.5` and read them. A screenshot was looked at where noted; none is committed.
+4. Per row: launch and read the frames; tap "More" with a physical-style tap and read them; launch again, hold
+   `T1` for 1.5 s and read them. A screenshot was looked at where noted; none is committed.
 
 #### Liquid Glass
 
@@ -1146,7 +1146,7 @@ sheet, card), so it shows nothing about these rows. Their capacity is covered by
 `ios-flatDesignWithoutItsBar-*` (2 rows): run on 28 Dec 2026 (NZDT) in a throwaway app that installs this checkout
 (library of `fe67b74c8` plus the guard fix named below) with CocoaPods, without the `CYLFlatDesignTabBar` subspec and
 without an animation subspec (`CYLFlatDesignTabBar` is not linked, read in the app). The build first failed in `CYLAnimatedItemView.swift`; it needed the class
-`CYLAnimatedItemDeferredBuilds` guarded with `CYL_ANIMATION_ENGINE_AVAILABLE` (a separate fix, not part of this change). macOS 27.4, Xcode 27.2;
+`CYLAnimatedItemDeferredBuilds` guarded with `CYL_ANIMATION_ENGINE_AVAILABLE` (a separate fix, not part of this change). macOS 27.4, toolchain 27.2;
 an iPhone 16e on iOS 27.2 (24B8117), Liquid Glass, and an iPhone 15 on iOS 17.5 (21F79), classic. `.flatDesign` is set
 in code after the view loaded.
 
@@ -1158,8 +1158,8 @@ in code after the view loaded.
 | `flatDesign` from a configuration | 5 | 27.2: the default style is used; the bar, the sheet and the card work. 17.5: not run |
 
 Runs: 17.5 with the tabs set again 03:50 to 03:51 (load average 112 to 244); 27.2, all cases, 03:51 to 03:54 (load 292 to
-403); 17.5 with the tabs not set again 04:04 to 04:06 (load 228 to 297). Other `xcodebuild` processes: not recorded for the
-first two, none after the last. The last run stopped at 04:06 because a `simctl terminate` took over 60 s, before the
+403); 17.5 with the tabs not set again 04:04 to 04:06 (load 228 to 297). Other build processes: not recorded for the
+first two, none after the last. The last run stopped at 04:06 because a simulator `terminate` call took over 60 s, before the
 configuration case on 17.5, which therefore has no result.
 
 In this style `-setViewControllers:` hands the tabs only to the FlatDesign part
@@ -1202,8 +1202,8 @@ Card: holding `T1` shows "Row 1", `selectedIndex` 0.
 The throwaway app of the [status row runs](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app), built against the
 framework of this branch with the two fixes of 27 Dec 2026, `liquidGlass` unless named, eight tabs and a PlusButton with
 no page. It also has a scrolling page and switches for `cyl_tabBarMinimizeBehavior`, `allowsVerticalBar`,
-`mode = .tabSidebar` and a plain `UITabBarController` as a control. Frames were read from the app, gestures sent with
-`axe`, one simulator at a time, load average 640 to 990. No physical device was used.
+`mode = .tabSidebar` and a plain `UITabBarController` as a control. Frames were read from the app, gestures sent from the
+command line, one simulator at a time, load average 640 to 990. No physical device was used.
 
 | Device and layout | Result |
 |:---|:---|
@@ -1218,7 +1218,7 @@ The Duo failure: when the traits change, `-[UITabBarController _updateLayoutForT
 what the public `viewControllers` getter answers. That was the app's full list and not the short list of the library's
 "More"; while UIKit handles a trait change the getter now answers UIKit's own list. The evidence is the simulator run: a
 unit test without a host app did not reproduce it, because the trait that changes there is not public. A tap, the hinge
-and a rotation could not be driven on the Duo here (`axe` could not read its screens).
+and a rotation could not be driven on the Duo here (its screens could not be read from the command line).
 
 #### iPhone in landscape
 
@@ -1233,7 +1233,7 @@ rotation asked for in code; default style, PlusButton without a page. Run 27 Dec
 | 8 | portrait; 195.00 | 195.00 | 195.00 | 0 |
 | 8 | landscape; 422.00 | 418.33 | 420.00 | 2.00 pt left |
 
-**The exception E24, accepted by the owner, 27 Dec 2026; nothing was changed.** In landscape the PlusButton does not sit on the bar centre. Its image stays
+**The exception E24, accepted, 27 Dec 2026; nothing was changed.** In landscape the PlusButton does not sit on the bar centre. Its image stays
 on the center line of its tab's title (issue #636), and that title is 1.67 pt right of its slot's center there. With 8 tabs
 "More" is also wider than the other tabs (73.67 against 66.00), which moves the slot left. E4 is about titles of different
 widths, where the button stays on its slot; with 4 tabs all slots are 66.00 wide and the button is 1.67 pt off its slot,
@@ -1281,11 +1281,11 @@ and 6 s. In all four cases each tab button had one badge view with its text, at 
 
 ### Runs of 2026-12-27: unit tests on iOS 17.5 and 27.2
 
-Code `1111ca64c`, 27 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), one clean `build-for-testing`
-(16:15:02 to 16:18:12, load average 687.98, 931.54, 845.40 at the start, 5 other `xcodebuild` processes). The test bundle ran
+Code `1111ca64c`, 27 Dec 2026 (NZDT), macOS 27.4 (26D5036l), toolchain 27.2 (27B52), one clean `build-for-testing`
+(16:15:02 to 16:18:12, load average 687.98, 931.54, 845.40 at the start, 5 other build processes). The test bundle ran
 without a host app (`xcrun simctl spawn <simulator> <xctest> -XCTest <class> <bundle>`), on an iPhone 15 simulator with
 iOS 17.5 (21F79) and an iPhone 16e simulator with iOS 27.2 (24B8117). Load average at the class starts: 291.93 to 983.77
-on iOS 17.5 (3 or 4 other `xcodebuild`), 779.30 to 908.52 on iOS 27.2 (2 or 3 others).
+on iOS 17.5 (3 or 4 other builds), 779.30 to 908.52 on iOS 27.2 (2 or 3 others).
 
 | Test class | iOS 17.5 | iOS 27.2 |
 |:---|:---|:---|
@@ -1388,9 +1388,9 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 
 ## What counts as verified
 
-The owner set this on 27 Dec 2026, for this pull request only.
+Set on 27 Dec 2026, for this pull request only.
 
-1. A platform row is verified when its steps ran on a simulator, an emulator or the WeChat DevTools simulator, passed,
+1. A platform row is verified when its steps ran on a simulator, an emulator or the Mini Program simulator, passed,
    and the record names the OS or API version and the commit.
 2. A step that needs a physical phone, VoiceOver or TalkBack is an accepted limit, listed by step:
    [card steps](Tab-Card.md#accepted-limits), [sheet steps](More-Sheet.md#accepted-limits).
@@ -1452,7 +1452,7 @@ This list is the only one; [Tab-Card](Tab-Card.md#open-questions) links to it.
 
 What is left for each, by who can close it:
 
-| Exception | iOS | Android, HarmonyOS, Mini Program and the wrappers | Owner decision |
+| Exception | iOS | Android, HarmonyOS, Mini Program and the wrappers | Decision needed |
 |:---|:---|:---|:---|
 | E2 | none: `C` is 4, 5 or no limit in the code | whether an Android setting can give `C` < 2 | whether to accept the rule for a `C` < 2 |
 | E5 | split view of an iPad | the HarmonyOS collapsed capsule | whether a vertical bar takes more than `C` = 4; a top bar, a sidebar and a minimized bar, which the simulator did not show |

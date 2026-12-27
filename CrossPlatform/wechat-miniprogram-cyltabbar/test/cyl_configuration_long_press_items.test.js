@@ -52,7 +52,7 @@ test('a row without an identifier or a title is dropped (docs/Tab-Card.md, "Item
   assert.deepEqual(rows.map((row) => [row.identifier, row.title]), [['kept', ''], ['', 'Empty identifier'], ['ok', 'Fine']])
 })
 
-test('a list the base library hands over as an index-keyed object is read as the list (measured in WeChat DevTools 2.02, base library 3.18.1)', () => {
+test('a list the base library hands over as an index-keyed object is read as the list (measured in simulator version 2.02, base library 3.18.1)', () => {
   const model = read({ 0: { identifier: 'one', title: 'One' }, 1: { identifier: 'two', title: 'Two', kind: 'create' } }, { 0: { identifier: 'p', title: 'P' } })
   assert.deepEqual(model.items[0].longPressItems.map((item) => [item.identifier, item.kind]), [['one', 'normal'], ['two', 'create']])
   assert.deepEqual(model.plusButton.longPressItems.map((item) => item.identifier), ['p'])

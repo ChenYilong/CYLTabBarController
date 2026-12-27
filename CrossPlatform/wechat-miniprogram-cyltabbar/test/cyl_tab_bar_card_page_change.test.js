@@ -1,8 +1,8 @@
 /**
- * [EN] A card does not outlive its page. Measured in WeChat DevTools 2.02 (base library 3.18.1) with a real `custom-tab-bar`: `pageLifetimes.hide` did not
+ * [EN] A card does not outlive its page. Measured in simulator version 2.02 (base library 3.18.1) with a real `custom-tab-bar`: `pageLifetimes.hide` did not
  *      reach the bar when the user switched tab, so the bar of the page left behind kept its card open and showed it again on return. The bar
  *      therefore also closes the card when its page shows, when another bar opens a card, and when the app goes to the background. Run: `npm test`.
- * [CN] 卡片不会比其页面存活更久。在微信开发者工具 2.02（基础库 3.18.1）中以真实的 `custom-tab-bar` 测得：用户切换 Tab 时 `pageLifetimes.hide` 没有传到 TabBar，
+ * [CN] 卡片不会比其页面存活更久。在模拟器版本 2.02（基础库 3.18.1）中以真实的 `custom-tab-bar` 测得：用户切换 Tab 时 `pageLifetimes.hide` 没有传到 TabBar，
  *      因此被留下的页面的 TabBar 保持卡片打开，返回时再次显示。所以 TabBar 还会在其页面显示时、另一个 TabBar 打开卡片时、App 进入后台时关闭卡片。运行：`npm test`。
  */
 const test = require('node:test')
@@ -62,7 +62,7 @@ test('the app going to the background closes the card; the listener goes with th
   assert.deepEqual(removed, [listeners[0]], 'detached removes it')
 })
 
-test('a route change closes the card: in a real custom-tab-bar neither hide nor show reached the bar (WeChat DevTools 2.02, base library 3.18.1)', (t) => {
+test('a route change closes the card: in a real custom-tab-bar neither hide nor show reached the bar (simulator version 2.02, base library 3.18.1)', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const definition = cylLoad()
   const listeners = []
