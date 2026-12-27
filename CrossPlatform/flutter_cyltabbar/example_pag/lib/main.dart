@@ -13,6 +13,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
+import 'gradient_page.dart';
 import 'playback_controls.dart';
 
 // MARK: - Texts (CYLTabBarController.bundle's translations of the native demo) 文本
@@ -103,7 +104,7 @@ class _HomePage extends StatelessWidget {
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _ChildPage())),
           ),
         ],
-        body: const ColoredBox(color: Colors.red, child: SizedBox.expand()),
+        body: const GradientPage(),
       );
 }
 
@@ -116,7 +117,7 @@ class _ChildPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const _BlueNavigator(title: '', body: ColoredBox(color: Colors.white, child: SizedBox.expand())))),
+                builder: (_) => const _BlueNavigator(title: '', body: GradientPage()))),
             child: const Text('next', style: TextStyle(color: Colors.white, fontSize: 15)),
           ),
         ],
@@ -136,29 +137,35 @@ class _MePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _BlueNavigator(
         title: _me,
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 140),
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8, top: 8),
-              child: Text(_chinese ? 'TabBar 外观' : 'Tab bar appearance',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF3C3C43))),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(color: const Color(0xFFF2F2F7), borderRadius: BorderRadius.circular(14)),
-              child: Column(children: [
-                ListTile(
-                  title: Text(_chinese ? '样式' : 'Style'),
-                  trailing: Text(_styles[styleIndex] == 'flatDesign' ? 'FlatDesign' : 'Liquid Glass',
-                      style: const TextStyle(color: Color(0xFF8E8E93))),
-                  onTap: onStyle,
-                ),
-                const Divider(height: 1, indent: 16),
-                SwitchListTile(title: Text(_chinese ? 'Tab 角标' : 'Tab badges'), value: badges, onChanged: onBadges),
-              ]),
-            ),
-            playback,
-          ],
+        body: GradientPage(
+            child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 140),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8, top: 8),
+                child: Text(_chinese ? 'TabBar 外观' : 'Tab bar appearance',
+                    // [EN] On the gradient, so it follows the mode. [CN] 位于渐变上，随深浅模式变化。
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: MediaQuery.platformBrightnessOf(context) == Brightness.dark ? Colors.white : const Color(0xFF3C3C43))),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(color: const Color(0xFFF2F2F7), borderRadius: BorderRadius.circular(14)),
+                child: Column(children: [
+                  ListTile(
+                    title: Text(_chinese ? '样式' : 'Style'),
+                    trailing: Text(_styles[styleIndex] == 'flatDesign' ? 'FlatDesign' : 'Liquid Glass',
+                        style: const TextStyle(color: Color(0xFF8E8E93))),
+                    onTap: onStyle,
+                  ),
+                  const Divider(height: 1, indent: 16),
+                  SwitchListTile(title: Text(_chinese ? 'Tab 角标' : 'Tab badges'), value: badges, onChanged: onBadges),
+                ]),
+              ),
+              playback,
+            ],
+          ),
         ),
       );
 }
@@ -200,13 +207,13 @@ class _PAGDemoState extends State<PAGDemo> {
   Widget _page() {
     switch (_selected) {
       case -1:
-        return _BlueNavigator(title: _menu, body: const ColoredBox(color: Colors.orange, child: SizedBox.expand()));
+        return _BlueNavigator(title: _menu, body: const GradientPage());
       case 0:
         return const _HomePage();
       case 1:
-        return _BlueNavigator(title: _health, body: const ColoredBox(color: Colors.blue, child: SizedBox.expand()));
+        return _BlueNavigator(title: _health, body: const GradientPage());
       case 2:
-        return _BlueNavigator(title: _contacts, body: const ColoredBox(color: Colors.purple, child: SizedBox.expand()));
+        return _BlueNavigator(title: _contacts, body: const GradientPage());
       default:
         return _MePage(
           styleIndex: _styleIndex,
