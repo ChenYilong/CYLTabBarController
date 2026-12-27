@@ -20,7 +20,7 @@
 - **React Native and Flutter iOS hosts: Swift wherever Swift can do the job (added 2026-12-28).**
   - In the host apps under `CrossPlatform/`, new or ported code must be Swift. Objective-C or Objective-C++ stays only
     where the framework needs it (for example React's `RCT_EXTERN` registration and the C++ codegen test support), and
-    each such file is named here:
+    each committed Objective-C file that stays is named here:
     - `CYLFirebaseRemoteConfig.m` (React Native example): React Native's export registration;
     - `CyltabbarAnimationViewTestSupport.h` and `.mm` (React Native Rive example tests), which pull request 916 adds;
     - `Runner-Bridging-Header.h` (the three Flutter examples), from the Flutter template.
@@ -30,7 +30,8 @@
   - Whether the rule covers these hosts more strictly (no Objective-C at all) is the owner's decision.
 - **Read this file in full before any example operation (owner, 2026-12-09).** Before you create, change, build, run or
   screenshot an example, including any change to an example app or project, its README row or its dependency
-  declarations (not the library modules under `Example-Android/`), read every line of this file (the `examples` tag
+  declarations (not the library modules in the non-standalone include of `Example-Android/settings.gradle.kts`:
+  `tabpages`, `cylutils`, `cylbadge`, `cylanimateditem`, `cyltabbar`), read every line of this file (the `examples` tag
   file), then do the example work. Not optional.
 - **Examples take this library by a local path (owner, 2026-12-24, for debugging; replaces the mirror for CYLTabBarController in
   the rule below; an example published inside a package, today the three Flutter ones, keeps the mirror).** How to wire it: [dependencies.md](dependencies.md), "Mirrors instead of library repositories", rule 4.
@@ -56,7 +57,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   sections); use `systemGroupedBackgroundColor` or leave the default. A library helper that adds a plain table (e.g.
   `cyl_addBadgeHelperTable`) is created by the example itself with `.insetGrouped`. Keep this when porting a demo.
 - **Examples**: they import only `#import <CYLTabBarController/CYLTabBarController.h>` (Swift: `import CYLTabBarController`),
-  and their Podfiles must not need changes. (**Superseded 2026-12-27 (owner):** iOS examples must be Swift, so the line is `import CYLTabBarController`; the Objective-C line applies only to an example not yet converted.) **One explicit exception (owner, 2026-11-25):** the `Example/` Podfile adds `CollectionViewClassifyMenu` by commit for the
+  and their Podfiles must not need changes. (**Superseded 2026-12-27 (owner):** native iOS examples must be Swift, so the line is `import CYLTabBarController`; the Objective-C line applies only to an example not yet converted.) **One explicit exception (owner, 2026-11-25):** the `Example/` Podfile adds `CollectionViewClassifyMenu` by commit for the
   tag list (see "Demo lists that need sections use a ClassifyMenu tag list" below); no other pod is added for it.
 - **The first tab's cover image (owner, 2026-12-01, relayed by another Mac session).** The cover is the example's own
   app icon, round, 37 × 37 pt, with at least two images, one for light and one for dark mode. The image files are named (owner, 2026-12-01)

@@ -77,7 +77,7 @@ root library project's format. Follow its diff when a project needs the same fix
 folder sync replaced by explicit file lists, the Xcode 27-only keys removed, and every deployment target of 27.0 lowered
 to 15.0 (FlatDesign's project level, `Example-Swift-04`'s app target).
 
-**The rule**: every project matches the root library project, `CYLTabBarController.xcodeproj`:
+**The rule**: every project matches the root library project, `CYLTabBarController.xcodeproj` (the root example, `Example/CYLTabBarControllerDemo.xcodeproj`, has the same `objectVersion = 46` and `compatibilityVersion = "Xcode 3.2"`, so it serves as the reference too):
 
 - `objectVersion = 46;` in `project.pbxproj`, and `compatibilityVersion = "Xcode 3.2";` in the `PBXProject` object
   (right after `buildConfigurationList`).

@@ -31,7 +31,7 @@ with content of its own).
    | Before | Read in full | Tag |
    |:---|:---|:---|
    | a git operation, as listed above | [git.md](git.md) | `git` |
-   | an example operation: create, change, build, run or screenshot an example, including any change to an example app or project, its README row or its dependency declarations (not the library modules under `Example-Android/`) | [examples.md](examples.md) | `examples` |
+   | an example operation: create, change, build, run or screenshot an example, including any change to an example app or project, its README row or its dependency declarations (not the library modules in the non-standalone include of `Example-Android/settings.gradle.kts`: `tabpages`, `cylutils`, `cylbadge`, `cylanimateditem`, `cyltabbar`) | [examples.md](examples.md) | `examples` |
    | a CI/CD operation | [ci-cd.md](ci-cd.md) | `ci-cd` |
 7. **Check.** `wc -l AGENTS.md instructions.md docs/instructions.md` prints every file at 200 lines or less.
 

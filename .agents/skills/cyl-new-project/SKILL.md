@@ -72,7 +72,8 @@ func scene(_ scene: UIScene, willConnectTo _: UISceneSession, options _: UIScene
 - `viewControllers` and `tabBarItemsAttributes` have the same count; the plus button is in neither.
 - Pass image names (`NSString`), not `UIImage`: names render as original and find their Dark images. Details in `README.md`, step 2.
 - Subclassing in Swift has two traps (override both initializers; `init(nibName:bundle:)` forwards only to super): [Swift-Guide](../../../docs/Swift-Guide.md), section 3. Never return another instance from `-init` (#404).
-- Objective-C: `README.md`, steps 2 to 4, and the root demo's scene delegate (in `Example/`). SwiftUI: [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md).
+- Objective-C: `README.md`, steps 2 to 4. SwiftUI: [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md).
+- Root demo: the scene delegate in `Example/`.
 - Plus button: `cyl-plus-button`. Animated icons: `cyl-tab-animation` and [Tab-Icon-Animation-Quick-Start](../../../docs/Tab-Icon-Animation-Quick-Start.md); suggest running the matching demo first. Skins: `cyl-theme`.
 
 ### How a project depends on CYLTabBarController

@@ -77,8 +77,8 @@ file is 200 lines or less
   the example work** (owner, 2026-12-09).
 - iOS (added 2026-12-27, owner): a native iOS example must have no `Podfile` or `Podfile.lock` and no Objective-C code
   (new or ported code is Swift), and use Swift Package Manager in every Xcode project and workspace, a workspace only
-  where SwiftPM needs it. The React Native and Flutter hosts under `CrossPlatform/` use Swift wherever Swift can do the
-  job. The scope, the named Objective-C files and the exception to confirm are in the full text.
+  where SwiftPM needs it. The scope, the named Objective-C files and the exception to confirm are in the full text.
+- React Native and Flutter iOS hosts (added 2026-12-28), under `CrossPlatform/`: Swift wherever Swift can do the job.
 
 ## Git (tag: `git`)
 
