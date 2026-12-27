@@ -1346,6 +1346,33 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] The page on screen stays selected when the same pages are assigned again, with no plus button and no "More":
+    ///      iOS 17 kept the index of UIKit's hand-over list instead, which selected the first tab.
+    /// [CN] 再次赋值相同页面时屏幕上的页面保持选中（无 PlusButton、无「更多」）：iOS 17 保留了交接列表的下标，从而选中第一个 Tab。
+    func testTheSameTabsAssignedAgainKeepTheSelectedTab() throws {
+        let image = try XCTUnwrap(UIImage(systemName: "house"))
+        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
+        let controller = CYLTabBarController(configuration: [
+            cylTabBarControllerContext: newContext(),
+            cylTabBarControllerTabBarItemsAttributes: (0..<4).map {
+                [cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)", cylTabBarItemImage: image]
+            },
+            cylTabBarControllerPageResolver: resolver,
+        ])
+        let window = show(controller)
+        defer { window.isHidden = true }
+        let pages = controller.viewControllers ?? []
+        XCTAssertEqual(pages.count, 4)
+        controller.selectedViewController = pages[1]
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        controller.viewControllers = pages
+        window.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertEqual(controller.selectedIndex, 1)
+        XCTAssertTrue(controller.selectedViewController === pages[1])
+        XCTAssertNotNil(pages[1].viewIfLoaded?.window)
+    }
+
     private func shownController() -> (CYLTabBarController, UIWindow) {
         let controller = makeController(tabCount: 3, requestedIndex: nil, symmetric: true)
         return (controller, show(controller))

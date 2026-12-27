@@ -546,6 +546,12 @@ extension CYLTabBarController {
             cylHandToUIKit([blank, shown])
             super.selectedViewController = shown
             cylHandToUIKit(uiKitTabs)
+            // [EN] iOS 17 keeps the selected index, not the controller, when the list is handed back, so the first tab was
+            //      selected: pick the page again.
+            // [CN] iOS 17 交还列表时保留的是选中下标而不是控制器，因而选中了第一个 Tab：重新选中该页面。
+            if super.selectedViewController !== shown {
+                selectedViewController = page
+            }
         }
         if page.viewIfLoaded?.superview == nil, cylLibraryMore?.folds(page) != true {
             container.addSubview(page.view)
