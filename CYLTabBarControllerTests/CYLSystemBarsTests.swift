@@ -305,10 +305,10 @@ private final class CYLPushRecordingPage: UITableViewController {
 /**
  [EN] Issue #906: when a push is not animated and hides the tab bar, UIKit can grow the page on screen from the top left corner,
       unless the push runs with animations disabled. The growth needs a window scene, which this test bundle does not have, so the
-      tests pin what prevents it, and the one visible change: an animation started while the page appears does not run. Every
+      tests pin what prevents it, and that an animation started in `viewWillAppear` of such a page does not run. Every
       other push keeps animations enabled, one test for each condition of the guard.
  [CN] Issue #906：当 push 不带动画且会隐藏 TabBar 时，UIKit 可能让页面在屏幕上从左上角放大，除非 push 在禁用动画的状态下执行。
-      放大现象需要 window scene，而本测试包没有，因此这里固定的是阻止它的条件，以及唯一的可见变化：页面出现时启动的动画不会执行。
+      放大现象需要 window scene，而本测试包没有，因此这里固定的是阻止它的条件，以及这类页面在 `viewWillAppear` 中启动的动画不会执行。
       其他 push 保持动画开启，守卫的每个条件各有一个测试。
  */
 @MainActor
@@ -366,7 +366,7 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] The one visible change. [CN] 唯一的可见变化。
+    /// [EN] An animation started in `viewWillAppear` of such a page does not run. [CN] 这类页面在 `viewWillAppear` 中启动的动画不会执行。
     func testAnimationStartedWhileSuchAPageAppearsDoesNotRun() throws {
         try skipBelowIOS27()
         withTabbedNavigation { _, navigation in
