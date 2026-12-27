@@ -14,7 +14,7 @@ One card component per platform, shown by a long press on a tab, the library's "
 [More sheet](More-Sheet.md) instead.
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
-React Native and Flutter iOS host views supply no long-press rows yet (a long press on "More" opens the card of the folded tabs). Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
+React Native and Flutter iOS host views have no long-press card yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
