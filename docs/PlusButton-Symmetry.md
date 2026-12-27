@@ -1210,7 +1210,7 @@ sheet, card), so it shows nothing about these rows. Their capacity is covered by
 [EN] `ios-flatDesignWithoutItsBar-*` (2 rows): run on 28 Dec 2026 (NZDT) in a throwaway app that installs this checkout
 (library of `fe67b74c8` plus the guard fix named below) with CocoaPods, without the `CYLFlatDesignTabBar` subspec and
 without an animation subspec (`CYLFlatDesignTabBar` is not linked, read in the app). The build first failed in `CYLAnimatedItemView.swift`; it needed the class
-`CYLAnimatedItemDeferredBuilds` guarded with `CYL_ANIMATION_ENGINE_AVAILABLE` (a separate fix). macOS 27.4, Xcode 27.2;
+`CYLAnimatedItemDeferredBuilds` guarded with `CYL_ANIMATION_ENGINE_AVAILABLE` (a separate fix, not part of this change). macOS 27.4, Xcode 27.2;
 an iPhone 16e on iOS 27.2 (24B8117), Liquid Glass, and an iPhone 15 on iOS 17.5 (21F79), classic. `.flatDesign` is set
 in code after the view loaded.
 
@@ -1228,7 +1228,7 @@ configuration case on 17.5, which therefore has no result.
 
 In this style `-setViewControllers:` hands the tabs only to the FlatDesign part
 (`CYLTabBarController+CYLTabSetup.swift`), which is not there. `master` has the same branch (read in `bc06ced00`,
-`CYLTabBarController+CYLTabSetup.swift:408-410`, not built). Nothing was changed for it.
+`CYLTabBarController+CYLTabSetup.swift:408-410`, not built). Nothing was changed for it; it is tracked as a separate bug.
 
 To reproduce, in a CocoaPods install of this checkout without `CYLFlatDesignTabBar`, after the tabs exist:
 
@@ -1246,7 +1246,7 @@ Tab）运行过（05:27 至 05:34）：屏幕保持调用前的液态玻璃布�
 
 [CN] `ios-flatDesignWithoutItsBar-*`（2 行）：2026-12-28（NZDT）在一次性 App 中运行，用 CocoaPods 安装本检出（`fe67b74c8` 的库代码加下述修复），不带
 `CYLFlatDesignTabBar` subspec 与任何动画 subspec（App 内读到未链接 `CYLFlatDesignTabBar`）。构建起初在
-`CYLAnimatedItemView.swift` 中失败；需要用 `CYL_ANIMATION_ENGINE_AVAILABLE` 保护类 `CYLAnimatedItemDeferredBuilds`（单独的修复）。
+`CYLAnimatedItemView.swift` 中失败；需要用 `CYL_ANIMATION_ENGINE_AVAILABLE` 保护类 `CYLAnimatedItemDeferredBuilds`（单独的修复，不在本改动内）。
 macOS 27.4，Xcode 27.2；iOS 27.2 的 iPhone 16e（液态玻璃）与 iOS 17.5 的 iPhone 15（经典样式）。视图加载后在代码中设置
 `.flatDesign`。结果见上表：切换后重新设置 Tab 时，两个系统上标签栏都只剩 PlusButton（**未通过**）；不重新设置时，27.2 上标签栏、
 面板与卡片可用（两个系统，无页面时仍保留切换前的 slot，不是矩阵行的 `C` = 5）；来自配置的 `flatDesign` 在 27.2 上退回默认样式，
@@ -1254,7 +1254,7 @@ macOS 27.4，Xcode 27.2；iOS 27.2 的 iPhone 16e（液态玻璃）与 iOS 17.5 
 （228 到 297）。前两次未记录其他 `xcodebuild` 进程，最后一次之后为 0。最后一次在 04:06 因一次 `simctl terminate` 超过 60 秒而停止，
 17.5 的配置用例未运行，没有结果。
 该样式下 `-setViewControllers:` 只把 Tab 交给扁平样式子库（此处没有）。`master` 有同样的分支（读自 `bc06ced00` 的
-`CYLTabBarController+CYLTabSetup.swift:408-410`，未构建）。复现步骤见上方代码。未为此修改代码。
+`CYLTabBarController+CYLTabSetup.swift:408-410`，未构建）。复现步骤见上方代码。未为此修改代码；它作为单独的缺陷跟踪。
 
 #### Classic / 经典样式
 
