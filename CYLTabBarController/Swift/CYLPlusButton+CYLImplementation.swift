@@ -1447,7 +1447,7 @@ extension CYLPlusButton {
      * FIX: issue #904
      * [EN] The image view sits beside the title in the container whose clip `cylShowWholeTitleIfNeeded` turned off: a mask on
      *      the image view alone, with the container's rectangle, rounded corners and curve, goes on trimming the image as that
-     *      clip did, so the title is shown whole and the image keeps its shape. Removed once the clip is back. Also when the
+     *      clip did, so the title is shown whole and the image keeps its shape. Removed once the clip is back; kept when the
      *      title is gone and the clip stays off. A mask the app set on the image view is kept, and then nothing trims the image
      *      at the corners.
      * [CN] 图片视图与标题同在被 `cylShowWholeTitleIfNeeded` 关闭裁剪的容器中：只给图片视图加一个与容器矩形、圆角及曲线相同的遮罩，像原裁剪
