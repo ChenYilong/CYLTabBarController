@@ -61,7 +61,11 @@ xcrun simctl install "$DEVICE" "$APP"
 : > "$LOG"
 # [EN] Flutter writes Dart's print to the unified log ("flutter: ..."), not to stdout, so the log of the Runner process is streamed.
 # [CN] Flutter 把 Dart 的 print 写入统一日志（"flutter: ..."），而不是 stdout，因此读取 Runner 进程的日志流。
-xcrun simctl spawn "$DEVICE" log stream --style compact --predicate 'process == "Runner"' > "$LOG" 2>&1 &
+# [EN] With the lines of `trustd`, the simulator process that answers certificate checks: in the TLS failures (-9816) the app's check was
+#      never answered, and the app's own lines cannot show why (docs/Remote-Config-Example.md).
+# [CN] 同时记录 `trustd`（模拟器中回答证书校验的进程）的行：在 TLS 失败（-9816）中 App 的校验一直没有得到回答，仅凭 App 自己的行看不出原因
+#      （docs/Remote-Config-Example.md）。
+xcrun simctl spawn "$DEVICE" log stream --style compact --predicate 'process == "Runner" || process == "trustd"' > "$LOG" 2>&1 &
 STREAM=$!
 trap 'kill "$STREAM" 2>/dev/null || true' EXIT
 sleep 2
@@ -86,7 +90,7 @@ sed -i.bak -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g' "$LOG" && rm -f "$LOG.b
 line="$(printf '%s' "$line" | sed -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g')"
 grep -o 'CYLRemoteConfigDemo: .*' "$LOG" || true
 if [[ -z "$line" ]]; then
-  tail -40 "$LOG" >&2 || true
+  grep -v ' trustd\[' "$LOG" | tail -40 >&2 || true
   echo "error: no fetch result line in the app's output" >&2
   exit 1
 fi

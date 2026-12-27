@@ -78,6 +78,8 @@ jobs:
         run: sh scripts/test-publish-jdk.sh
       - name: "HarmonyOS release rewrites file: dependencies in HAR copies (offline)"
         run: sh scripts/test-harmonyos-release-hars.sh
+      - name: Remote Config demo logs record trustd (fake simulator tools)
+        run: sh scripts/test-remote-config-demo-logs.sh
 
   # [EN] Swift Package Manager lint (owner 2026-12-04): undeclared imports, then an explicit-module build.
   # [CN] Swift Package Manager 检查（owner 2026-12-04）：未声明的 import，以及显式模块构建。

@@ -56,7 +56,11 @@ xcrun simctl install "$DEVICE" "$APP"
 : > "$LOG"
 # [EN] console.info reaches the unified log of the app process at level Info (RCTDefaultLogFunction), which `log stream` shows only with
 #      --level info. [CN] console.info 以 Info 级别写入 App 进程的统一日志（RCTDefaultLogFunction），`log stream` 只有加 --level info 才显示。
-xcrun simctl spawn "$DEVICE" log stream --level info --style compact --predicate 'process == "CyltabbarExample"' > "$LOG" 2>&1 &
+# [EN] With the lines of `trustd`, the simulator process that answers certificate checks: in the TLS failures (-9816) the app's check was
+#      never answered, and the app's own lines cannot show why (docs/Remote-Config-Example.md).
+# [CN] 同时记录 `trustd`（模拟器中回答证书校验的进程）的行：在 TLS 失败（-9816）中 App 的校验一直没有得到回答，仅凭 App 自己的行看不出原因
+#      （docs/Remote-Config-Example.md）。
+xcrun simctl spawn "$DEVICE" log stream --level info --style compact --predicate 'process == "CyltabbarExample" || process == "trustd"' > "$LOG" 2>&1 &
 STREAM=$!
 trap 'kill "$STREAM" 2>/dev/null || true' EXIT
 sleep 2
@@ -81,7 +85,7 @@ sed -i.bak -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g' "$LOG" && rm -f "$LOG.b
 line="$(printf '%s' "$line" | sed -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g')"
 grep -o 'CYLRemoteConfigDemo: .*' "$LOG" || true
 if [[ -z "$line" ]]; then
-  grep -iE 'error|exception|fatal' "$LOG" | tail -30 >&2 || true
+  grep -iE 'error|exception|fatal' "$LOG" | grep -v ' trustd\[' | tail -30 >&2 || true
   echo "error: no fetch result line in the app's log" >&2
   exit 1
 fi

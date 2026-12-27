@@ -36,6 +36,21 @@ xcodebuild build \
 APP="$(find "$DERIVED/Build/Products" -name '*.app' -maxdepth 2 | head -1)"
 xcrun simctl install "$DEVICE" "$APP"
 
+# [EN] The console log ($LOG) holds only what the app prints, so the simulator's system log of the app and of `trustd` goes to a second file,
+#      over all launches. `trustd` is the simulator process that answers certificate checks: in the TLS failures (-9816) the app's check was
+#      never answered (docs/Remote-Config-Example.md). Any Google API key in the file is replaced when the script ends.
+# [CN] 控制台日志（$LOG）只有 App 打印的内容，因此把 App 与 `trustd` 的模拟器系统日志写入第二个文件，覆盖所有启动次数。`trustd` 是模拟器中回答
+#      证书校验的进程：在 TLS 失败（-9816）中 App 的校验一直没有得到回答（docs/Remote-Config-Example.md）。脚本结束时替换文件中的 Google API key。
+SYSTEM_LOG="${LOG%.txt}-system.txt"
+xcrun simctl spawn "$DEVICE" log stream --style compact --predicate 'process == "CYLTabBarController-Swift" || process == "trustd"' > "$SYSTEM_LOG" 2>&1 &
+STREAM=$!
+stop_stream() {
+  kill "$STREAM" 2>/dev/null || true
+  sed -i.bak -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g' "$SYSTEM_LOG" && rm -f "$SYSTEM_LOG.bak"
+}
+trap stop_stream EXIT
+sleep 2
+
 # [EN] `simctl launch` hands variables prefixed with SIMCTL_CHILD_ to the app, without the prefix.
 # [CN] `simctl launch` 会把带 SIMCTL_CHILD_ 前缀的变量去掉前缀后传给应用。
 export SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1

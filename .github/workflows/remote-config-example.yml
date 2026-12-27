@@ -326,6 +326,7 @@ jobs:
           name: remote-config-example-ios-log
           path: |
             build/remote-config-example-ios.txt
+            build/remote-config-example-ios-system.txt
             build/remote-config-example-ios-screen.png
           if-no-files-found: ignore
 
