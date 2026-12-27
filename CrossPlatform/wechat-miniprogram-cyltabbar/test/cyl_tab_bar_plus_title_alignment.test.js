@@ -9,9 +9,11 @@
 //      只检查渲染数据：真实 TabBar 的布局由 example/test-ui 测量。
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 const path = require('node:path')
 
 const DIR = path.join(__dirname, '..', 'src', 'cyl-tab-bar')
+const { CYL_GLASS_TITLE_TOP_SHIFT } = require(path.join(DIR, 'cyl_tab_bar_item_style'))
 
 function cylBar() {
   let definition
@@ -43,4 +45,20 @@ test('the image shown while the plus page is selected decides', () => {
   const only = { image: 'plus.png', selectedImage: '' }
   assert.equal(topOf(only, 'home'), topOf({ image: 'plus.png', selectedImage: 'plus.png' }, 'home'))
   assert.equal(topOf(only, 'plus'), topOf({}, 'plus'))
+})
+
+// [EN] On glass the tab titles sit CYL_GLASS_TITLE_TOP_SHIFT px higher (cyl-tab-bar-item CSS; the iOS title top is 35.7 pt). The plus title
+//      follows the same shift, so the two stay on one line: the bar passes the glass flag to cylTitleLine, and the shift matches the CSS.
+// [CN] 玻璃上 Tab 标题高出 CYL_GLASS_TITLE_TOP_SHIFT px（cyl-tab-bar-item 的 CSS；iOS 标题顶部为 35.7 pt）。PlusButton 标题以同样的位移跟随，
+//      两者保持在同一行：TabBar 把玻璃标记传给 cylTitleLine，且位移与 CSS 一致。
+test('on glass the plus title moves up with the tab titles, by the same shift', () => {
+  const source = fs.readFileSync(path.join(DIR, 'index.js'), 'utf8')
+  assert.match(source, /const glass = this\.cylTabBarItemStyle\(model\) === 'liquidGlass'/)
+  assert.match(source, /cylTitleLine\(slots, glass\)/)
+  assert.equal(CYL_GLASS_TITLE_TOP_SHIFT, -5.3)
+  const itemCss = fs.readFileSync(path.join(DIR, '..', 'cyl-tab-bar-item', 'index.wxss'), 'utf8')
+  assert.match(itemCss, /\.cyl-item-style-liquidGlass \.cyl-item-title \{\s*top: -5\.3px;/)
+  const withGlass = cylBar().cylPlusSlot({ ...PLUS, image: 'plus.png', selectedImage: 'plus.png' }, 'home', 48,
+    { iconHeight: 30, titleOffset: -2 + CYL_GLASS_TITLE_TOP_SHIFT })
+  assert.equal(Number(/top: (-?[\d.]+)px/.exec(withGlass.buttonStyle)[1]), 24 + 22 - 2 + CYL_GLASS_TITLE_TOP_SHIFT - 14 - 56)
 })

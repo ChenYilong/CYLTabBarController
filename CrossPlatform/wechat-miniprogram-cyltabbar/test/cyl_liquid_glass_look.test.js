@@ -80,10 +80,6 @@ test('a held glass item clears its lens, so the colors behind show through (the 
   assert.match(read(LENS), /backdrop-filter: var\(--cyl-lens-backdrop, blur\(16px\) saturate\(180%\)\);/)
 })
 
-test('holding an unselected glass tab shows a lens on it too (the lens moves to the held tab)', () => {
-  assert.match(read(ITEM), /\.cyl-item-style-liquidGlass\.cyl-item-pressed:not\(\.cyl-item-selected\)::before \{/)
-})
-
 test('the glass tab badge is 19 pt, radius 9.5, 9 pt Semibold white; other badges keep their sizes', () => {
   const BADGE = 'cyl-badge/index.wxss'
   const glassTab = ['cyl-badge-text', 'cyl-badge-tab', 'cyl-badge-glass']
@@ -167,12 +163,18 @@ test('the glass buttons are content-sized: the capsule is the button, 4 pt from 
   assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab').declarations.margin, '-1rpx 0')
 })
 
-test('a pressed glass item keeps its icon size and only its lens grows, as on iOS', () => {
+test('a held glass lens grows 8 pt on each side and to 70 pt high (insets), and the icon keeps its size, as on iOS', () => {
   assert.equal(computed(ITEM, ['cyl-item-style-liquidGlass', 'cyl-item-pressed'], [], 'transform'), undefined)
+  // [EN] The iOS held capsule is the button plus 8 pt per side (100.6 x 70 on Pond, 109.7 x 70 on Messages): insets from the 54 pt resting lens. [CN] iOS 按住的胶囊为按钮加每侧 8 pt（Pond 上 100.6 x 70，Messages 上 109.7 x 70）：由 54 pt 的静止透镜按插入量得出。
+  const held = ['cyl-item-glass-lens']
+  const above = ['cyl-item-style-liquidGlass', 'cyl-item-pressed']
+  assert.equal(computed(ITEM, held, above, 'top'), '-4px')
+  assert.equal(computed(ITEM, held, above, 'bottom'), '-4px')
+  assert.equal(computed(ITEM, held, above, 'left'), '-8px')
+  assert.equal(computed(ITEM, held, above, 'right'), '-8px')
+  assert.equal(computed(ITEM, ['cyl-item-glass-lens'], ['cyl-item-style-liquidGlass'], 'transform'), undefined)
   // [EN] The item sets the value, its lens reads it; no stacking change, so neighbors' icons and titles stay above the grown lens. [CN] 由 Item 设定取值、透镜读取；不改变层叠，因此相邻的图标与标题仍在放大的透镜之上。
-  assert.equal(computed(ITEM, ['cyl-item-style-liquidGlass', 'cyl-item-pressed'], [], '--cyl-lens-transform'), 'scale(1.2, 1.3)')
   assert.equal(computed(ITEM, ['cyl-item-style-liquidGlass', 'cyl-item-pressed'], [], 'z-index'), undefined)
-  assert.equal(computed(ITEM, ['cyl-item-glass-lens'], ['cyl-item-style-liquidGlass'], 'transform'), 'var(--cyl-lens-transform, none)')
 })
 
 // [EN] An inline color beats the stylesheet, and the animated icons are tinted with the title colors, so on glass the bar writes the iOS ones when the app set none. [CN] 内联颜色优先于样式表，且动画图标用标题颜色着色，因此 App 未配置时玻璃 TabBar 写入 iOS 的颜色。

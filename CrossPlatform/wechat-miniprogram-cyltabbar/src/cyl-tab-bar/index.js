@@ -14,7 +14,7 @@
 const { cylReadConfiguration } = require('./cyl_configuration');
 const { cylBadgeAnimationClass } = require('./cyl_debug');
 const { cylBadgeBoxStyle, cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
-const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } = require('./cyl_tab_bar_item_style');
+const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle, CYL_GLASS_TITLE_TOP_SHIFT } = require('./cyl_tab_bar_item_style');
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
@@ -53,14 +53,17 @@ function cylBarHeight(tabBarHeight) {
   return Number.isFinite(value) && value > 0 ? value : CYL_BAR_HEIGHT;
 }
 
-function cylTitleLine(slots) {
+function cylTitleLine(slots, glass = false) {
   const slot = slots.find((candidate) => candidate.item);
   const size = slot ? (slot.item.animationSize || slot.item.imageSize) : null;
   const match = /,\s*([\d.]+)\s*\}/.exec(size || '');
   const offset = slot?.item.titlePositionAdjustment ? Number(slot.item.titlePositionAdjustment.vertical) : 0;
+  // [EN] On glass the tab titles sit CYL_GLASS_TITLE_TOP_SHIFT px higher (cyl-tab-bar-item's CSS); the plus title follows them.
+  // [CN] 玻璃上 Tab 标题高出 CYL_GLASS_TITLE_TOP_SHIFT px（cyl-tab-bar-item 的 CSS）；PlusButton 标题跟随它们。
+  const shift = glass ? CYL_GLASS_TITLE_TOP_SHIFT : 0;
   return {
     iconHeight: match ? Number(match[1]) : CYL_ITEM_ICON_HEIGHT,
-    titleOffset: Number.isFinite(offset) ? offset : 0,
+    titleOffset: (Number.isFinite(offset) ? offset : 0) + shift,
   };
 }
 
@@ -441,6 +444,8 @@ Component({
     //      switch draws its lens at once. [CN] 玻璃透镜是否弹入：只在本实例上的点击时（见 cylSelect）。页面切换后显示的 TabBar
     //      立即绘制透镜。
     cylLensAnimated: false,
+    // [EN] The key of the tab or plus button a touch holds, '' when none: the lens moves to it (cyl-tab-bar-item `lens-on`). [CN] 被触摸按住的 Tab 或 PlusButton 的 key，没有时为 ''：透镜移到它上面（cyl-tab-bar-item 的 `lens-on`）。
+    cylHeldKey: '',
     cylTapAnimation: 'none',
     cylAnimationStyle: '',
   },
@@ -631,9 +636,10 @@ Component({
     cylBuildSlots(model, selected) {
       const slots = model.items.map((item) => this.cylSlot(item, selected));
       if (model.plusButton) {
+        const glass = this.cylTabBarItemStyle(model) === 'liquidGlass';
         slots.splice(model.plusButton.index, 0, this.cylPlusSlot(model.plusButton, selected,
-          this.cylTabBarItemStyle(model) === 'liquidGlass' ? CYL_LIQUID_GLASS_BAR_HEIGHT : cylBarHeight(this.data.tabBarHeight),
-          cylTitleLine(slots)));
+          glass ? CYL_LIQUID_GLASS_BAR_HEIGHT : cylBarHeight(this.data.tabBarHeight),
+          cylTitleLine(slots, glass)));
       }
       slots.forEach((slot, index) => {
         if (slot.item) {
@@ -941,6 +947,7 @@ Component({
     cylOnTouchStart(event) {
       const key = event.currentTarget.dataset.key;
       const model = this.cylModel;
+      if (key !== this.data.cylHeldKey) this.setData({ cylHeldKey: key });
       clearTimeout(this.cylLongPressTimer);
       this.cylLongPressed = false;
       if (!model) {
@@ -954,6 +961,15 @@ Component({
 
     cylOnTouchEnd() {
       clearTimeout(this.cylLongPressTimer);
+    },
+
+    /**
+     * [EN] A touch ends or is cancelled: the held tab gives the lens back to the selected tab. A move keeps the hold (cylOnTouchEnd).
+     * [CN] 触摸结束或被取消：被按住的 Tab 把透镜交还给选中的 Tab。移动不结束按住（cylOnTouchEnd）。
+     */
+    cylOnHoldEnd() {
+      this.cylOnTouchEnd();
+      if (this.data.cylHeldKey) this.setData({ cylHeldKey: '' });
     },
 
     /**

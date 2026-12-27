@@ -62,6 +62,15 @@ function cylGlassLensStyle(value) {
   return names.includes(name) ? name : CYLGlassLensStyle.regular;
 }
 
+/**
+ * [EN] The top of a glass tab title moves this many px (the iOS reference: the title's top is 35.7 pt, from 41 pt, with the icon's
+ *      centre at 24 pt). cyl-tab-bar-item's CSS uses the same value; the plus button's title follows it so both stay on one line.
+ * [CN] 玻璃 Tab 标题的顶部移动此数值（px）（iOS 参考：标题顶部为 35.7 pt，原为 41 pt，图标中心在 24 pt）。cyl-tab-bar-item 的 CSS
+ *      使用相同的值；PlusButton 的标题跟随它，使两者保持在同一行。
+ */
+const CYL_GLASS_TITLE_TOP_SHIFT = -5.3;
+
 module.exports = {
   CYLTabBarItemStyle, cylTabBarItemStyle, cylTabBarItemStyleForStyleType, CYLGlassLensStyle, cylGlassLensStyle,
+  CYL_GLASS_TITLE_TOP_SHIFT,
 };

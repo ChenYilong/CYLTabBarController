@@ -123,6 +123,8 @@ Component({
      * [CN] 本 Item 被选中时透镜是否弹入（cyl-tab-bar 只在自己实例上的点击时设置）。
      */
     lensAnimated: { type: Boolean, value: false },
+    /** [EN] Whether this tab carries the glass lens, set by the bar: the selected tab, or the tab held by a touch (the lens moves to it, and the selected tab loses it). null: the selected state decides. [CN] 此 Tab 是否带有玻璃透镜，由 TabBar 设置：选中的 Tab，或被触摸按住的 Tab（透镜移到它上面，选中的 Tab 失去透镜）。null：由选中状态决定。 */
+    lensOn: { type: Boolean, value: null },
     /** [EN] Playback speed of the icon animation, above 0, applied live. [CN] 图标动画的播放速度，大于 0，实时生效。 */
     animationSpeed: { type: Number, value: 1 },
     /** [EN] Repeats the icon animation until turned off, applied live. [CN] 重复播放图标动画直到关闭，实时生效。 */
