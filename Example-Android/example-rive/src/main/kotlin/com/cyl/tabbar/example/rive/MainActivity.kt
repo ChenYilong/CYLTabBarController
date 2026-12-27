@@ -175,7 +175,12 @@ object StartPlusButton : CYLPlusButtonSubclassing {
         setImageDrawable(android.graphics.drawable.LayerDrawable(arrayOf(
             GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(CourseColors.accent) },
             ContextCompat.getDrawable(context, android.R.drawable.ic_input_add)?.mutate()?.apply { setTint(Color.WHITE) },
-        )).apply { setLayerInset(1, (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt()) })
+        )).apply {
+            setLayerInset(1, (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt())
+            // [EN] An aligned title places the image right above it, whatever the height methods say, so the image's size raises the
+            //      button above the bar (docs/instructions/examples.md). [CN] 标题对齐时图片紧贴在标题上方（高度方法不起作用），因此由图片尺寸让按钮凸出 TabBar。
+            setLayerSize(0, (60 * density).toInt(), (60 * density).toInt())
+        })
         setTitle("Start", null, Color.WHITE)
         titleLabel.setTextColor(Color.WHITE)
         minimumWidth = (44 * density).toInt()
