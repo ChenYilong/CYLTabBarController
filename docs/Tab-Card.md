@@ -14,7 +14,7 @@ One card component per platform, shown by a long press on a tab, the library's "
 [More sheet](More-Sheet.md) instead.
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
-React Native and Flutter iOS host views have no long-press card yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
+React Native and Flutter iOS host views supply no long-press rows yet (a long press on "More" opens the card of the folded tabs). Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
@@ -211,7 +211,7 @@ cut out of the veil is two plain rectangles: the visible bar, and the part of th
 | `action` | `((CYLTabCardItem) -> Void)?` / lambda / callback | none: the choice is reported as an event | none | runs after the card is gone |
 
 Element type of `longPressItems`: React Native `CYLTabCardItem` (a TypeScript type), Flutter `CYLTabCardItem` (a Dart
-class), Mini Program a plain object with the same keys. `identifier` and `title` are required; every other field is
+class), Mini Program a plain object with the same keys (the React Native and Flutter types are proposed, not written). `identifier` and `title` are required; every other field is
 optional and takes the default above.
 
 Construction, per platform (iOS built; Android and HarmonyOS: built, unverified on a device, the names wait for Q7; the others proposed; the Mini Program takes a plain object with the same keys):
@@ -500,6 +500,13 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 - iOS, unchecked without a device: on classic and Liquid Glass bars the previously selected tab may keep its selected
   look after a folded tab is chosen ([More sheet](More-Sheet.md#test-plan) M6).
 
+**Exceptions for the owner** (open):
+
+- The long-press item supplier for React Native and Flutter on iOS: not written; waits for the iOS code. The iOS host
+  view has `didLongPressTab`, but no `itemsForLongPressTab`, and does not read the static rows key.
+- The `longPressItems` property and the `onTabLongPressItemSelect` event on React Native and Flutter: proposed, not
+  written.
+
 ## Limits of the iOS code
 
 - A folded tab has no button: it reports no tap, double tap, reselect or long-press gesture and no `didSelectControl`,
@@ -546,7 +553,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 | Android | implemented, run on the API 37 emulator, parts again on API 34 | implemented, run on the API 37 emulator, parts again on API 34 (PlusButton long press included; the host view is unverified); `image` of a static row is not read |
 | HarmonyOS | implemented, run on the API 21 emulator only | implemented, run on the API 21 emulator only |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
-| React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |
+| React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab`, static rows (`CYLTabBarItemLongPressItems`, tabs and PlusButton) and `didSelectLongPressItem`: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are proposed, not written, and the components do not set `didSelectLongPressItem`, so a chosen row is not reported to JavaScript or Dart |
 
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
 decision. The device steps D1 to D18 and VoiceOver are not run.

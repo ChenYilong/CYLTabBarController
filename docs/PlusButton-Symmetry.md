@@ -351,7 +351,7 @@ and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E24 is open, a proposed exception
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
-| E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
+| E2 | `C < 2` | no symmetry and no folding (rule 0) | covered by CYLPlusButtonLayoutTest on Android (hosted run 52137434978 on `fb1ab1681`, passed), on the layout function; the HarmonyOS and Mini Program layout tests read the same rows (passed locally on `5380ae41a`, Windows 11, Node 22.23.5); iOS `testEveryRowOfTheCaseTable` reads them too (last recorded run `e6db38041`, iOS 27.2 simulators, passed; library changed since, not rerun on this head) |
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted by the owner, 25 Dec 2026 |
 | E4 | iOS Liquid Glass with titles of different widths, long ones included | UIKit's glass bar widens a tab button with a wider title even when all titles fit, and the library keeps the PlusButton on its slot. Measured with four tabs: 191.23 pt against the bar center 195.00 (3.77 pt) on the simulator, 190.47 pt in a host view 390 pt wide without a host app ([runs](#runs-of-2026-12-27-fixes-on-ios)) | accepted by the owner, 27 Dec 2026, Q3 |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | measured in part on 27 Dec 2026, see [Wide screens and vertical bars](#wide-screens-and-vertical-bars); whether a vertical bar should take more than `C` = 4 items is not decided | not measured |
