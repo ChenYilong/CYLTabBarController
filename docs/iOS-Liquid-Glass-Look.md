@@ -146,7 +146,13 @@
 | 默认着色 / Default tint | 浅 rgb(225, 222, 220) α 0.10；深 白 α 0.04 / light rgb(225, 222, 220) α 0.10; dark white α 0.04 | `CYLAnimatedItemView.swift:741-755` |
 | 自定义着色 / Tint from a set color | 颜色 α × 0.75 / color alpha × 0.75 | `CYLLiquidGlass.swift:157` |
 | 按下缩放、弹簧 / Scale or spring on press and select | 代码中没有 / none in the code | `CYLAnimatedItemView.swift:1869-1883` |
-| 按下外观 / Pressed look | 仅换背景色，且需设置 `itemHighlightedBackgroundColor` / background color only, when `itemHighlightedBackgroundColor` is set | `CYLAnimatedItemView.swift:702-712` |
+| 按下外观 / Pressed look | 仅当设置了 `itemHighlightedBackgroundColor` 时换背景色（玻璃着色为该色 α × 0.75）；默认未设置，按下与静止应无区别（按代码推断，未运行验证） / only the background changes, and only when `itemHighlightedBackgroundColor` is set (glass tint = that color, alpha × 0.75); unset by default, so pressed should look the same as rest (read from the code, not run) | `CYLAnimatedItemView.swift:707-712,1869-1877` |
+| 玻璃对触摸的反应 / Glass reaction to touch | 无：玻璃视图不接收触摸，未设置 `isInteractive` / none: the glass view takes no touches and `isInteractive` is not set | `CYLLiquidGlass.swift:89,109` |
+| 点按 / Tap | 回调代理（倒计时样式另外开始倒计时），不因点按开始播放 / calls the delegate (the countdown style also starts its countdown); the tap starts no playback | `CYLAnimatedItemView.swift:3058-3064` |
+| 图标与标题颜色，静止与按下相同 / Icon and title color, same at rest and pressed | 普通 `UIColor.label`，选中为 `tintColor`（未自定义颜色时） / normal `UIColor.label`, selected `tintColor` (when no color is set) | `CYLAnimatedItemView.swift:2163-2171` |
+| 倒计时样式的按下 / Press in the countdown style | 图标与标题 α 0.5 / icon and title alpha 0.5 | `CYLAnimatedItemView.swift:3169-3171` |
+| 标题字体 / Title font | `subheadline`（默认字号设置下 15 pt） / `subheadline` (15 pt at the default text size) | `CYLAnimatedItemView.swift:1560` |
+| 实际尺寸与静止、按下截图 / Laid-out size, rest and pressed screenshots | NOT RUN: no simulator | — |
 | 拖动回弹 / Drag release | 0.2 s（开启拖动跟随时 / when a drag moves the view） | `CYLAnimatedItemView.swift:3080-3087` |
 
 ## [CN]尚未完成
