@@ -26,7 +26,7 @@
 | 中文 | English |
 |:---|:---|
 | [1. 导入：`import CYLTabBarController` 报错怎么办](#cn1-导入import-cyltabbarcontroller-报错怎么办) | [1. Importing: when `import CYLTabBarController` fails](#en1-importing-when-import-cyltabbarcontroller-fails) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [方式 A：CocoaPods + `use_frameworks!`（推荐，所有 Swift Demo 都用这种）](#cn方式-acocoapods--use_frameworks推荐所有-swift-demo-都用这种) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Option A: CocoaPods + `use_frameworks!` (recommended; every Swift demo uses it)](#enoption-a-cocoapods--use_frameworks-recommended-every-swift-demo-uses-it) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [方式 A：CocoaPods + `use_frameworks!`](#cn方式-acocoapods--use_frameworks) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Option A: CocoaPods + `use_frameworks!`](#enoption-a-cocoapods--use_frameworks) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [方式 B：CocoaPods 静态库（不使用 `use_frameworks!`）](#cn方式-bcocoapods-静态库不使用-use_frameworks) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Option B: CocoaPods as a static library (no `use_frameworks!`)](#enoption-b-cocoapods-as-a-static-library-no-use_frameworks) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [方式 C：Swift Package Manager](#cn方式-cswift-package-manager) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Option C: Swift Package Manager](#enoption-c-swift-package-manager) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [方式 D：Carthage](#cn方式-dcarthage) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Option D: Carthage](#enoption-d-carthage) |
@@ -62,8 +62,8 @@
 |:---|:---|
 | Swift 只能 `import` **模块**（module）。#282 的报错（`No such module 'CYLTabBarController'` 或桥接头文件中 `'CYLTabBarController.h' file not found`）几乎都是因为本库没有以模块形式被 Swift 看到。按你的集成方式选择下面**一种**配置即可，**不需要**桥接头文件（Bridging Header）。 | Swift can only `import` a **module**. The errors in #282 (`No such module 'CYLTabBarController'`, or `'CYLTabBarController.h' file not found` in a bridging header) almost always mean Swift does not see the library as a module. Pick **one** of the setups below for your integration method; **no** bridging header is needed. |
 
-### [CN]方式 A：CocoaPods + `use_frameworks!`（推荐，所有 Swift Demo 都用这种）
-### [EN]Option A: CocoaPods + `use_frameworks!` (recommended; every Swift demo uses it)
+### [CN]方式 A：CocoaPods + `use_frameworks!`
+### [EN]Option A: CocoaPods + `use_frameworks!`
 
 | 中文 | English |
 |:---|:---|
@@ -926,15 +926,17 @@ control.cylIsPlusControl()          // [CN] PlusButton 或其子控制器的按�
 
 | Demo | 集成方式 / Integration | 中文：演示内容 | English: what it shows |
 |:---|:---|:---|:---|
-| [`Example-Swift`](../Example-Swift) | CocoaPods `LottieSwift` + `use_frameworks!` | 子类初始化、Liquid Glass、Lottie 速度与深色颜色、PlusButton、SceneDelegate | Subclass initializers, Liquid Glass, Lottie speed and dark colors, PlusButton, SceneDelegate |
-| [`Example-Swift-02`](../Example-Swift-02) | CocoaPods + `use_frameworks!` | Tab 标识、按标识 Pop / Push、`didSelect control` 回调 | Tab identifiers, pop / push by identifier, `didSelect control` callback |
-| [`Example-Swift-03`](../Example-Swift-03) | CocoaPods Core + 桥接头 / bridging header | 自定义 PlusButton、手写属性字典、切换根控制器 | Custom PlusButton, attribute dictionaries by hand, replacing the root |
-| [`Example-Swift-04`](../Example-Swift-04) | CocoaPods + `use_frameworks!` | AppDelegate 中构建、`UITabBar.appearance()` | Building in AppDelegate, `UITabBar.appearance()` |
-| [`Example-Swift-SwiftManager`](../Example-Swift-SwiftManager) | SPM + `@import` 桥接头 / bridging header | SPM 混编、单元测试 | SPM in a mixed project, unit tests |
+| [`Example`](../Example) | SPM（经 `Example/CYLTraits` 的本地包 / local package through `Example/CYLTraits`） | TabBar 场景合集、扁平样式、配置文件与换肤 | A gallery of tab bar scenes, FlatDesign, configuration files and skins |
+| [`Example-Swift`](../Example-Swift) | SPM（本地包 / local package）+ `Lottie` | 子类初始化、Liquid Glass、Lottie 速度与深色颜色、PlusButton、SceneDelegate | Subclass initializers, Liquid Glass, Lottie speed and dark colors, PlusButton, SceneDelegate |
+| [`Example-Swift-02`](../Example-Swift-02) | SPM（本地包 / local package） | Tab 标识、按标识 Pop / Push、`didSelect control` 回调 | Tab identifiers, pop / push by identifier, `didSelect control` callback |
+| [`Example-Swift-03`](../Example-Swift-03) | SPM（本地包 / local package） | 自定义 PlusButton、手写属性字典、切换根控制器 | Custom PlusButton, attribute dictionaries by hand, replacing the root |
+| [`Example-Swift-04`](../Example-Swift-04) | SPM（本地包 / local package） | AppDelegate 中构建、`UITabBar.appearance()` | Building in AppDelegate, `UITabBar.appearance()` |
+| [`Example-Swift-SwiftManager`](../Example-Swift-SwiftManager) | SPM（本地包 / local package） | SPM 接入、单元测试 | SPM integration, unit tests |
 | [`Example-Swift-SwiftManager-FlatDesign`](../Example-Swift-SwiftManager-FlatDesign) | SPM（本地包 / local package） | FlatDesign、主题切换、Lottie URL、导航栏角标 | FlatDesign, theme switching, Lottie URLs, navigation bar badges |
-| [`Example-Shared/CYLPlusButtonBadgeDemo.swift`](../Example-Shared/CYLPlusButtonBadgeDemo.swift) | — | 所有 Swift Demo 共用的 PlusButton 角标 | The plus button badge shared by every Swift demo |
+| [`Example-Shared/CYLPlusButtonBadgeDemo.swift`](../Example-Shared/CYLPlusButtonBadgeDemo.swift) | — | 多数 Swift Demo 共用的 PlusButton 角标 | The plus button badge shared by most Swift demos |
 
 | 中文 | English |
 |:---|:---|
-| 运行 Demo：进入对应目录执行 `pod install`，打开生成的 `.xcworkspace`；SPM 的 Demo 直接打开 `.xcodeproj`。 | To run a demo: `pod install` in its directory and open the generated `.xcworkspace`; for the SPM demos open the `.xcodeproj` directly. |
+| 运行本表中的 Demo：打开对应目录的 `.xcodeproj`，依赖由 Swift Package Manager 解析，不需要 `pod install`。步骤见 README 的 [运行 iOS 示例](../README.md#cn运行-ios-示例swift-package-manager)。 | To run a demo in this table, open the `.xcodeproj` in its directory: Swift Package Manager resolves the dependencies and no `pod install` is needed. See [Run the iOS example](../README.md#enrun-the-ios-example-swift-package-manager) in the README. |
+| TODO（2026-12-31）：状态：未验证。待办：全新克隆实际走一遍（SPM 缓存为空），记录 Xcode 版本、解析与构建用时、下载大小、模拟器上 Run 时的签名、哪些模拟器运行时能运行、首屏。已见：CI 在 `macos-26-arm64` 上用 Xcode 26.6 构建过 Example 工程（通用模拟器目标，关闭签名，包来自 runner 缓存），运行号 52687502133，master `e09a91518`。 | TODO (2026-12-31): Status: not verified. Remaining: the fresh-clone run (empty SPM cache) with the Xcode version, resolve and build times, download size, signing on a simulator run, which simulator runtimes run it, the first screen. Seen: CI built the Example project with Xcode 26.6 on `macos-26-arm64` (generic simulator destination, signing off, packages from the runner cache), run 52687502133, master `e09a91518`. |
 | 更多问题见 [FAQ](FAQ.md) 与 [README](../README.md)。 | See the [FAQ](FAQ.md) and the [README](../README.md) for more. |

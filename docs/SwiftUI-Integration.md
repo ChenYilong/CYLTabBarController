@@ -190,7 +190,7 @@ class CYLPlusButtonSubclass: CYLPlusButton, CYLPlusButtonSubclassing {
 |:---|:---|
 | 首页 Tab（`HomeTabView`）：在第 2 个 Tab 显示数字角标、在第 3 个 Tab 显示红点、清除角标；按标识选中其他 Tab；push 一个隐藏 TabBar 的 SwiftUI 页面；用 `Toggle` 显示 PlusButton 的可点击区域、用 `Slider` 按 1–3 倍放大（仅在 `hasPlusButton()` 时显示）。 | The home tab (`HomeTabView`): a number badge on the 2nd tab, a red dot on the 3rd, clearing them; selecting the other tabs by identifier; pushing a SwiftUI page with the tab bar hidden; a `Toggle` that shows the plus button's touchable area and a `Slider` that scales it 1–3× (only with `hasPlusButton()`). |
 | 其他 Tab 与 PlusButton 页面均为 SwiftUI 视图；TabBar 的标题、图标、Lottie 与 `Example-Swift-03` 相同。 | The other tabs and the plus button's page are SwiftUI views; the tab titles, icons and Lottie animations are the same as in `Example-Swift-03`. |
-| 运行：在 `Example-SwiftUI` 目录执行 `pod install`，打开 `HealthyHome.xcworkspace`。Podfile 与 `Example-Swift-03` 相同，Bundle ID 为 `com.HealthyHomeSwiftUI`。 | To run: `pod install` in `Example-SwiftUI`, then open `HealthyHome.xcworkspace`. The Podfile is the same as `Example-Swift-03`'s; the bundle identifier is `com.HealthyHomeSwiftUI`. |
+| 运行：打开 `Example-SwiftUI/HealthyHome.xcodeproj`，依赖由 Swift Package Manager 解析。Bundle ID 为 `com.HealthyHomeSwiftUI`。 | To run: open `Example-SwiftUI/HealthyHome.xcodeproj`; Swift Package Manager resolves the dependencies. The bundle identifier is `com.HealthyHomeSwiftUI`. |
 
 ## [CN]注意事项
 ## [EN]Notes

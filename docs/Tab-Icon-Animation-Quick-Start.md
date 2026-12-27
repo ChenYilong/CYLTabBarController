@@ -43,20 +43,21 @@
 
 | 中文 | English |
 |:---|:---|
-| **建议接入前先运行一次 Demo，点几个 Tab，看看效果是不是你想要的。** 这样也能确认本机环境没有问题。只需要几分钟。 | **Before integrating, run a demo once and tap a few tabs to see whether this is the effect you want.** It also confirms that your machine is set up. It only takes a few minutes. |
+| **建议接入前先运行一次 Demo，点几个 Tab，看看效果是不是你想要的。** 这样也能确认本机环境没有问题。 | **Before integrating, run a demo once and tap a few tabs to see whether this is the effect you want.** It also confirms that your machine is set up. |
 
 ```sh
-# PAG (.pag files are downloaded by pod install / 动画文件由 pod install 下载)
-cd Example-PAG && pod install && open HealthyHome.xcworkspace
+# Run each line in the repository root / 每一行都在仓库根目录执行
+# PAG: fetch the .pag files first / 先下载 .pag 动画文件
+(cd Example-PAG && python3 ../scripts/fetch-animation-resources.py PAGResources && open HealthyHome.xcodeproj)
 # Rive, then SVGA (issue #415) on the Bell tab / Bell Tab 中 Rive 之后是 SVGA
-cd Example-Rive && pod install && open RiveApp.xcworkspace
+(cd Example-Rive && python3 ../scripts/fetch-animation-resources.py PAGResources && open RiveApp.xcodeproj)
 # Lottie 4.x
-cd Example-Swift && pod install && open *.xcworkspace
+(cd Example-Swift && open CYLTabBarController-Swift.xcodeproj)
 ```
 
 | 动画库 / Library | Demo | 集成方式 / Integration | 代码位置 / Where to look |
 |:---|:---|:---|:---|
-| Lottie | [Example](../Example)（Objective-C，根目录的 `CYLTabBarController.xcodeproj`） | `CYLFlatDesignTabBar`（含 Lottie 4.x / includes Lottie 4.x） | [Example/MainTabBarController.swift](../Example/MainTabBarController.swift) |
+| Lottie | [Example](../Example)（`Example/CYLTabBarControllerDemo.xcodeproj`） | SPM + trait `Lottie`（默认开启 / on by default） | [Example/MainTabBarController.swift](../Example/MainTabBarController.swift) |
 | Lottie 4.x | [Example-Swift](../Example-Swift) | `LottieSwift` | [Example-Swift/MainTabBarController.swift](../Example-Swift/MainTabBarController.swift) |
 | Lottie 4 | [Example-Swift-02](../Example-Swift-02) | `Lottie` | [MainRootNavigationViewController.swift](../Example-Swift-02/CYLTabBarController-Swift/Classes/Main/MainRootNavigationViewController.swift) |
 | PAG | [Example-PAG](../Example-PAG) | `PAG` | [TabBarCommon.swift](../Example-Swift-03/HealthyHome/Tool/TabBarCommon.swift) (`#if CYL_DEMO_PAG`) |
