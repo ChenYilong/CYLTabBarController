@@ -7,3 +7,11 @@ test('a released drag springs back in 200 ms, as iOS', async () => {
   const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
   assert.match(view, /private cylSpringBack\(\): void \{[^}]*duration: 200, curve: Curve\.EaseOut/);
 });
+
+test('a pressed countdown item dims its still icon and its title to 0.5, as iOS', async () => {
+  const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+  assert.match(view, /return this\.cylPressed && this\.cylIsCountdown\(\) \? 0\.5 : 1;/);
+  assert.equal([...view.matchAll(/\.opacity\(this\.cylAnimationShows\(\) \? 0 : this\.cylPressedContentOpacity\(\)\)/g)].length, 3);
+  assert.match(view, /Text\(this\.cylTitleText\(\)\)[\s\S]{0,400}\.opacity\(this\.cylPressedContentOpacity\(\)\)/);
+  assert.match(view, /if \(!CYLAnimatedItemColorResolver\.isSet\(this\.itemHighlightedBackgroundColor\) && !this\.cylIsCountdown\(\)\)/);
+});

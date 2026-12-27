@@ -1890,7 +1890,7 @@ export struct CYLAnimatedItemView {
           .fontColor([this.cylEffectiveIconColor()])
           .width(this.iconSize)
           .height(this.iconSize)
-          .opacity(this.cylAnimationShows() ? 0 : 1)
+          .opacity(this.cylAnimationShows() ? 0 : this.cylPressedContentOpacity())
           .accessibilityLevel('no')
       } else if (!this.cylIsEmpty(this.cylFallbackImage()) && this.cylStaticTintColor() !== '') {
         // [EN] A tinted still image: the color is painted over the icon's alpha (source in), as for the animation tint below. Fill,
@@ -1912,14 +1912,14 @@ export struct CYLAnimatedItemView {
         .width(this.iconSize)
         .height(this.iconSize)
         .blendMode(BlendMode.SRC_OVER, BlendApplyType.OFFSCREEN)
-        .opacity(this.cylAnimationShows() ? 0 : 1)
+        .opacity(this.cylAnimationShows() ? 0 : this.cylPressedContentOpacity())
         .accessibilityLevel('no')
       } else if (!this.cylIsEmpty(this.cylFallbackImage())) {
         Image(this.cylFallbackImage())
           .width(this.iconSize)
           .height(this.iconSize)
           .objectFit(ImageFit.Contain)
-          .opacity(this.cylAnimationShows() ? 0 : 1)
+          .opacity(this.cylAnimationShows() ? 0 : this.cylPressedContentOpacity())
           .accessibilityLevel('no')
       }
       if (this.cylMakesAnimation()) {
@@ -2049,6 +2049,7 @@ export struct CYLAnimatedItemView {
     Text(this.cylTitleText())
       .fontSize(this.titleFontSize)
       .fontColor(this.cylIsRunning() ? this.countdownRunningTitleColor : this.cylEffectiveTitleColor())
+      .opacity(this.cylPressedContentOpacity())
       .constraintSize({ minWidth: this.cylCountdownMinWidth() })
       .maxLines(this.titleLines > 0 ? Math.floor(this.titleLines) : CYL_UNLIMITED_LINES)
       .textOverflow({ overflow: this.titleLines > 0 ? TextOverflow.Ellipsis : TextOverflow.None })
@@ -2106,7 +2107,7 @@ export struct CYLAnimatedItemView {
 
   /** [EN] A touch: tracks the pressed look (only with `itemHighlightedBackgroundColor`). [CN] 触摸：跟踪按下外观（仅在设置了 `itemHighlightedBackgroundColor` 时）。 */
   private cylTouchChanged(type: TouchType): void {
-    if (!CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
+    if (!CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor) && !this.cylIsCountdown()) {
       return;
     }
     if (type === TouchType.Down) {
@@ -2114,6 +2115,11 @@ export struct CYLAnimatedItemView {
     } else if (type === TouchType.Up || type === TouchType.Cancel) {
       this.cylPressed = false;
     }
+  }
+
+  /** [EN] A pressed countdown item dims its still icon and title, as on iOS. [CN] 按下的倒计时条目其静态图标与标题变淡，与 iOS 相同。 */
+  private cylPressedContentOpacity(): number {
+    return this.cylPressed && this.cylIsCountdown() ? 0.5 : 1;
   }
 
   /** [EN] The animation's alpha: `itemDisabledAnimationAlpha` while disabled, else 1. [CN] 动画的透明度：禁用时为 `itemDisabledAnimationAlpha`，否则为 1。 */
