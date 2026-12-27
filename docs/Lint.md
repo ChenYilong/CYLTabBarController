@@ -94,7 +94,7 @@ bash scripts/lint.sh --self-test              # prove the gate / 验证门禁
 | 中文 | English |
 |:---|:---|
 | 原则：少而准。工具的默认规则集会报出几千条风格类结果，这里只开指向崩溃、泄漏或笔误的规则。 | The principle: few rules that are right. The default sets of these tools report thousands of style findings; only rules that point at a crash, a leak or a slip are on. |
-| ESLint 由 `package-lock.json` 固定版本（含完整性哈希）；其余下载物按 SHA-256 固定。CI 中的 Node 22 与 Java 17 由固定到提交的 setup action 安装，没有单独的校验和。本机 `PATH` 中有 `flutter` 时用它，版本可能与 CI 不同。 | ESLint is pinned by `package-lock.json` (with integrity hashes); the other downloads by SHA-256. Node 22 and Java 17 in CI come from setup actions pinned by commit, with no checksum of their own. A `flutter` on `PATH` is used when present, so its version can differ from CI's. |
+| ESLint 由 `package-lock.json` 固定版本（含完整性哈希）；其余下载物按 SHA-256 固定。CI 中的 Node 22 与 Java 17 由固定到提交的 setup action 安装，没有单独的校验和，而且只固定主版本：具体的小版本随 action 提供的版本变化。Dart 依赖同样没有锁定（见 Dart 一节）。本机 `PATH` 中有 `flutter` 时用它，版本可能与 CI 不同。 | ESLint is pinned by `package-lock.json` (with integrity hashes); the other downloads by SHA-256. Node 22 and Java 17 in CI come from setup actions pinned by commit, with no checksum of their own, and only the major version is fixed: the exact release moves with what the action finds. The Dart dependencies are not locked either (see Dart). A `flutter` on `PATH` is used when present, so its version can differ from CI's. |
 
 ### [CN]Swift
 ### [EN]Swift
