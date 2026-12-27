@@ -163,9 +163,9 @@
   bottom: max(8px, calc(env(safe-area-inset-bottom) - 13px));
   height: 62px;
   box-sizing: border-box;
-  /* [EN] With the lens 4 px wider than its tab on each side: capsules 77 pt wide, 4 pt from the ends, at 360 pt and 5 tabs.
-   * [CN] 配合每侧比 Tab 宽 4 px 的透镜：360 pt 宽、5 个 Tab 时胶囊宽 77 pt，距两端 4 pt。 */
-  padding: 0 8px;
+  /* [EN] With the lens 4 px wider than its tab on each side: capsules 77 pt wide, 4 pt from the ends (the 1 px border included), at 360 pt and 5 tabs.
+   * [CN] 配合每侧比 Tab 宽 4 px 的透镜：360 pt 宽、5 个 Tab 时胶囊宽 77 pt，距两端 4 pt（含 1 px 边框）。 */
+  padding: 0 7px;
   /* [EN] The glass, from the iOS screenshots: the page shows through a thin white tint and a light frost; a dark hairline
    *      outside (a white one disappears on a light page), a bright rim inside at the top and bottom, a soft shadow. The
    *      layers follow bilalgursen/liquid-glass `glass-tab-bar.tsx` (MIT); its WebGL refraction cannot run in a mini

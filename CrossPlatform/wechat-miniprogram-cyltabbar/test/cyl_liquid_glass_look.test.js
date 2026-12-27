@@ -111,7 +111,9 @@ test('the glass tabs and lens are spaced to give the iOS capsule width and heigh
   const [, side] = /^0 (\d+)px$/.exec(computed(BAR, ['cyl-style-liquidGlass'], [], 'padding'))
   const overhang = -parseFloat(/:host \{[^}]*left: (-?[\d.]+)px;/.exec(read(LENS))[1])
   assert.equal(parseFloat(/:host \{[^}]*right: (-?[\d.]+)px;/.exec(read(LENS))[1]), -overhang)
-  const pitch = (360 - 1 - 2 * side) / 5
+  // [EN] The 1rpx border is drawn 1 px wide on each side. [CN] 1rpx 边框每侧按 1 px 绘制。
+  const pitch = (360 - 2 - 2 * side) / 5
+  assert.equal(1 + Number(side) - overhang, 4, 'end inset')
   assert.ok(Math.abs(pitch - 68.6) <= 0.5, `pitch ${pitch}`)
   assert.ok(Math.abs(pitch + 2 * overhang - 77) <= 0.6, `capsule ${pitch + 2 * overhang}`)
   assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab').declarations.margin, '-1rpx 0')
@@ -119,8 +121,10 @@ test('the glass tabs and lens are spaced to give the iOS capsule width and heigh
 
 test('a pressed glass item keeps its icon size and only its lens grows, as on iOS', () => {
   assert.equal(computed(ITEM, ['cyl-item-style-liquidGlass', 'cyl-item-pressed'], [], 'transform'), undefined)
-  assert.equal(computed(ITEM, ['cyl-item-style-liquidGlass', 'cyl-item-pressed'], [], 'z-index'), '1')
-  assert.equal(computed(ITEM, ['cyl-item-glass-lens'], ['cyl-item-style-liquidGlass', 'cyl-item-pressed'], 'transform'), 'scale(1.2, 1.3)')
+  // [EN] The item sets the value, its lens reads it; no stacking change, so neighbors' icons and titles stay above the grown lens. [CN] 由 Item 设定取值、透镜读取；不改变层叠，因此相邻的图标与标题仍在放大的透镜之上。
+  assert.equal(computed(ITEM, ['cyl-item-style-liquidGlass', 'cyl-item-pressed'], [], '--cyl-lens-transform'), 'scale(1.2, 1.3)')
+  assert.equal(computed(ITEM, ['cyl-item-style-liquidGlass', 'cyl-item-pressed'], [], 'z-index'), undefined)
+  assert.equal(computed(ITEM, ['cyl-item-glass-lens'], ['cyl-item-style-liquidGlass'], 'transform'), 'var(--cyl-lens-transform, none)')
 })
 
 // [EN] An inline color beats the stylesheet, and the animated icons are tinted with the title colors, so on glass the bar writes the iOS ones when the app set none. [CN] 内联颜色优先于样式表，且动画图标用标题颜色着色，因此 App 未配置时玻璃 TabBar 写入 iOS 的颜色。

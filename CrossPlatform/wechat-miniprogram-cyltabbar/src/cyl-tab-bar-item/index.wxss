@@ -91,15 +91,14 @@
 .cyl-item-style-liquidGlass {
   position: relative;
 }
-/* [EN] The grown lens reaches over both neighbors, not only the one drawn before. [CN] 放大的透镜伸到两侧相邻 Tab 之上，而不仅是先绘制的一侧。 */
 .cyl-item-style-liquidGlass.cyl-item-pressed {
-  z-index: 1;
+  --cyl-lens-transform: scale(1.2, 1.3);
 }
 .cyl-item-style-liquidGlass .cyl-item-glass-lens {
+  transform: var(--cyl-lens-transform, none);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .cyl-item-style-liquidGlass.cyl-item-pressed .cyl-item-glass-lens {
-  transform: scale(1.2, 1.3);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

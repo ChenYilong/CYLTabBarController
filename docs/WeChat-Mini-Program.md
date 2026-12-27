@@ -234,19 +234,19 @@
 | 底边距 / Bottom margin | 21（安全区 34 时；公式 `max(8px, inset − 13px)`）/ 21 with a 34 pt safe area | 21 | 相同 / same | 同上 / same rule |
 | 透镜高度、上下内缩 / Capsule height, inset | 54, 4 | 54, 4 | 相同 / same | `cyl-glass-lens/index.wxss` `:host`; `> .cyl-tab` |
 | 透镜圆角 / Capsule radius | 27（`999px`） | 27 | 相同 / same | `cyl-glass-lens/index.wxss` `.cyl-glass-lens` |
-| Tab 中心间距 / Tab pitch | 66（390 pt，5 个槽位；402 pt 时计算值 68.6）/ 68.6 computed at 402 pt | 68.6（402 pt） | 计算相同；402 pt 未截图 / same by calculation; not captured at 402 pt | `.cyl-style-liquidGlass` `padding` |
-| 透镜宽度、两端内缩 / Capsule width, end inset | 74（间距 + 8）, 4.5 | 77（间距 + 8.4）, 4 | 相同（0.5 以内）/ same within 0.5 | `:host` `left` / `right` |
+| Tab 中心间距 / Tab pitch | 66.4（390 pt，5 个槽位；402 pt 时计算值 68.8）/ 68.8 computed at 402 pt | 68.6（402 pt） | 计算相差 0.2；402 pt 未截图 / within 0.2 by calculation; not captured at 402 pt | `.cyl-style-liquidGlass` `padding` |
+| 透镜宽度、两端内缩 / Capsule width, end inset | 74.4（间距 + 8）, 4 | 77（间距 + 8.4）, 4 | 相同（402 pt 计算宽 76.8）/ same (76.8 computed at 402 pt) | `:host` `left` / `right` |
 | 图标 / Icon | 框 30，中心距顶 24 / 30 box, centre 24 below the top | 图形 20–24，中心 23.7 / glyph 20–24, centre 23.7 | 位置相同；大小取决于素材 / position same; size depends on the art | `cyl-tab-bar-item` |
 | 标题字号 / Title size | 10px | 10 pt | 相同 / same | `cyl-tab-bar-item/index.wxss` |
 | 标题位置 / Title position | 文本框距顶 37.5、高 12 / box 37.5 below the top, 12 high | 大写顶 41.7，基线 48.7 / cap top 41.7, baseline 48.7 | 未验证（测的量不同）/ not verified (different quantities) | `cyl-tab-bar-item/index.wxss` |
-| PlusButton 圆与偏移 / Plus circle, offset | 图片框 55，高出 19.5 / 55 image box, 19.5 above | 直径 44，高出 9 / 44 diameter, 9 above | 不同；由示例素材与配置决定，未改 / different; set by the example's art and configuration, unchanged | `configuration` |
+| PlusButton 圆与偏移 / Plus circle, offset | 图片框 55，高出 19.5（示例取 Objective-C 示例的配置 55×80、偏移 −14）/ 55 image box, 19.5 above (the Objective-C example's 55×80, offset −14) | 直径 44，高出 9 / 44 diameter, 9 above | 不同；iOS 数值来自 Swift 示例（系数 0.3、偏移 −10），属配置与素材，未改 / different; the iOS values are the Swift example's (0.3, −10): configuration and art, unchanged | `configuration` |
 | 浅色胶囊填充 / Light bar | `rgba(244,244,247,0.55)` → `#F6F6F8`（`#F9F9FA` 上）/ over `#F9F9FA` | `#F6F6F8` | 相同；紫色页面上近似 / same; approximate over the purple page | `.cyl-style-liquidGlass` |
 | 深色胶囊填充 / Dark bar | `rgba(255,255,255,0.125)` → `#202020`（黑色上）/ over black | `#202020`; `#323D5C` 于 / over `#17203A` | 黑色上相同；蓝色上近似（`#343C53`）。深色主题配浅色页面时白色标题难辨 / same over black; approximate over blue (`#343C53`). White titles are hard to read if a dark theme sits on a light page | `.cyl-style-liquidGlass.cyl-dark` |
 | 浅 / 深色透镜 / Capsule fill, light / dark | → `#E3E3E5` / `#0A0A0A` | `#E3E3E5` / `#0A0A0A` | 相同 / same | `cyl-glass-lens/index.wxss` |
 | 选中色 / Selected color | `#0088FF` / `#0091FF` | `#0088FF` / `#0091FF` | 相同（未配置颜色时）/ same when not configured | `cyl-tab-bar/index.js` `cylSlot`, `*.wxss` |
 | 未选中色 / Unselected color | `#000000` / `#FFFFFF`（含动画图标着色）/ animated icon tint too | `#000000` / `#FFFFFF` | 相同（未配置颜色时）/ same when not configured | 同上 / same |
 | 边缘高光 / Rim | 深色上 `#5A5A5A` 下 `#2B2B2B`；浅色白色内边 + 深色外细线 / dark `#5A5A5A` to `#2B2B2B`; light: white inner rim plus a dark outer hairline | 深色 `#5A5A5A`→`#2B2B2B`；浅色约 1 pt 白 / light: about 1 pt white | 深色相同；浅色不同（多外细线）/ dark same; light different (the extra hairline) | `box-shadow`, `border` |
-| 拖动时的透镜 / Lens while dragging | 按住时 88.8×70.2（1.2×1.3），不跟随手指 / 88.8×70.2 while held; does not follow the finger | 约 93×71 / about 93×71 | 大小接近；跟随不同 / size close; following different | `cyl-tab-bar-item/index.wxss` `.cyl-item-pressed` |
+| 拖动时的透镜 / Lens while dragging | 按住时 89.3×70.2（1.2×1.3），同一不透明底色，不跟随手指 / 89.3×70.2 while held, same opaque fill; does not follow the finger | 约 93×71 / about 93×71 | 大小接近；外观与跟随不同（iOS 为带边缘与阴影的透明玻璃）/ size close; look and following different (iOS: clear glass with rim and shadow) | `cyl-tab-bar-item/index.wxss` `.cyl-item-pressed` |
 | 按下时图标 / Icon under the press | 不缩放 / not scaled | 不缩放 / not scaled | 相同 / same | 同上 / same |
 | 时长与弹簧、模糊与折射、圆角曲线、字重、滚动、其他宽度 / Durations and springs, blur and refraction, corner curve, font weight, scrolling, other widths | 模糊 8px；曲线为近似 / blur 8px; curves approximate | 未测量 / not measured | 未验证 / not verified | |
 

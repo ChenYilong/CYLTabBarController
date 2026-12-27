@@ -210,8 +210,8 @@ test('the plus button title lines up with the tab titles (default and Liquid Gla
   await cylSetState({ itemStyle: '' });
 });
 
-// [EN] The selection lens against the glass capsule: 4 px inside its top, bottom and (first tab) leading edge, plus the hairline border.
-// [CN] 选中透镜与玻璃胶囊：上、下与（第一个 Tab 的）起始边均内缩 4 px，另加细边框。
+// [EN] The selection lens against the glass capsule: 4 px inside its top, bottom and (first tab) leading edge, the hairline border included.
+// [CN] 选中透镜与玻璃胶囊：上、下与（第一个 Tab 的）起始边均内缩 4 px，含细边框在内。
 test('the Liquid Glass lens sits 4 px inside the capsule', async () => {
   await cylSetState({ itemStyle: 'liquidGlass' });
   const [bar, lens, tab] = await miniProgram.evaluate(() => new Promise((resolve) => {
@@ -223,7 +223,7 @@ test('the Liquid Glass lens sits 4 px inside the capsule', async () => {
       .exec(resolve);
   }));
   for (const [edge, inset] of [['top', lens.top - bar.top], ['bottom', bar.bottom - lens.bottom], ['left', lens.left - bar.left]]) {
-    assert.ok(inset >= 4 && inset <= 5.5, `${edge} inset ${inset}`);
+    assert.ok(inset >= 3.5 && inset <= 4.5, `${edge} inset ${inset}`);
   }
   assert.ok(Math.abs((lens.top - bar.top) - (bar.bottom - lens.bottom)) <= 0.5, `not centered: top ${lens.top - bar.top}, bottom ${bar.bottom - lens.bottom}`);
   // [EN] iOS: a 54 pt high capsule, 8 pt wider than the tab pitch. [CN] iOS：胶囊高 54 pt，比 Tab 间距宽 8 pt。
