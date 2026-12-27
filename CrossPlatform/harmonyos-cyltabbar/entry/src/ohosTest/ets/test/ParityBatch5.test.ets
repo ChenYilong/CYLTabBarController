@@ -481,7 +481,7 @@ export default function parityBatch5Test() {
       done();
     });
 
-    // [EN] Added on 2026-12-27, not built or run on an emulator yet. [CN] 2026-12-27 添加，尚未编译，也未在模拟器上运行。
+    // [EN] Added on 2026-12-27, compiled, not run on an emulator yet. [CN] 2026-12-27 添加，已编译，尚未在模拟器上运行。
     // [EN] A new resting progress waits while the item plays. Fails when it stops the pass at once (playing false) or is forgotten (the later Stop
     //      then shows the old 0.5, not 0.2).
     // [CN] 播放期间新的静止进度只等待生效。立即停住这一遍（不再播放）或被遗忘（之后的 Stop 显示旧值 0.5 而不是 0.2）时失败。

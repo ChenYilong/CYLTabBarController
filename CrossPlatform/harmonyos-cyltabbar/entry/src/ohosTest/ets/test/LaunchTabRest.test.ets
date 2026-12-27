@@ -54,9 +54,9 @@ async function cylMoves(driver: Driver, box: Rect, first: CYLP3Screen, reads: nu
 
 /**
  * [EN] `showsLastFrameWhenSelected` of the tab selected at launch (iOS #389), read from pictures of the screen on `testability/pages/LaunchTabRest`.
- *      Added on 2026-12-27; not built or run on an emulator yet.
+ *      Added on 2026-12-27; compiled, not run on an emulator yet.
  * [CN] 启动时选中的 Tab 的 `showsLastFrameWhenSelected`（iOS #389），在 `testability/pages/LaunchTabRest` 上从屏幕截图读取。
- *      2026-12-27 添加；尚未编译，也未在模拟器上运行。
+ *      2026-12-27 添加；已编译，尚未在模拟器上运行。
  */
 export default function launchTabRestTest() {
   describe('LaunchTabRest', () => {

@@ -57,7 +57,7 @@ State on 27 Dec 2026, by the author of the change:
 | 3 | Closed: this file |
 | 5 | Closed in the repository; the PR body is checked at each push |
 | 12 | Closed: both review threads answered and resolved |
-| 2 | Open: the `ohosTest` cases for `startCountdown()` without a value, `appendItem`, a new resting progress on a playing item and `showsLastFrameWhenSelected` at launch are written (`PendingParity.test`, `ParityBatch5.test`, `LaunchTabRest.test`), not built or run |
+| 2 | Open: the `ohosTest` cases for `startCountdown()` without a value, `appendItem`, a new resting progress on a playing item and `showsLastFrameWhenSelected` at launch are written (`PendingParity.test`, `ParityBatch5.test`, `LaunchTabRest.test`), compiled, not run |
 | 4, 6 | Open: need an emulator run (the two anchor tests, `cylAnimatedItemCornerShift`, a kept log or picture) |
 | 9 | Closed: rows 57 and 59 link the emulator picture of `53b79032b` |
 | 7, 8 | Open: need a real device, an API 12 to 20 image, and a screen reader |
@@ -97,7 +97,7 @@ State on 27 Dec 2026, by the author of the change:
 | 3 | 已关闭：即本文件 |
 | 5 | 仓库内已关闭；PR 正文在每次推送时核对 |
 | 12 | 已关闭：两个评审会话均已回复并解决 |
-| 2 | 未关闭：不带值的 `startCountdown()`、`appendItem`、给正在播放的条目设置新的静止进度、启动时的 `showsLastFrameWhenSelected` 的 `ohosTest` 用例已编写（`PendingParity.test`、`ParityBatch5.test`、`LaunchTabRest.test`），尚未编译运行 |
+| 2 | 未关闭：不带值的 `startCountdown()`、`appendItem`、给正在播放的条目设置新的静止进度、启动时的 `showsLastFrameWhenSelected` 的 `ohosTest` 用例已编写（`PendingParity.test`、`ParityBatch5.test`、`LaunchTabRest.test`），已编译，尚未运行 |
 | 4、6 | 未关闭：需要模拟器运行（两个锚点测试、`cylAnimatedItemCornerShift`、留存的日志或图片） |
 | 9 | 已关闭：第 57、59 行链接了 `53b79032b` 的模拟器画面 |
 | 7、8 | 未关闭：需要真机、API 12 至 20 的镜像和屏幕朗读 |

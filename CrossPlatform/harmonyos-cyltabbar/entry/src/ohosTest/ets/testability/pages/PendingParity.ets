@@ -3,9 +3,9 @@ import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemStack
 
 /**
  * [EN] The page `PendingParity.test` opens: a stack filled only by `appendItem` (two items 40 vp apart, the second with a Lottie file; the counts of
- *      their actions in `cyl-pp-taps`) and a plain item with `countdownDuration` 30 whose button calls `startCountdown()` without a value.
+ *      their actions in `cyl-pn-taps`) and a plain item with `countdownDuration` 30 whose button calls `startCountdown()` without a value.
  *      The texts are plain English test text.
- * [CN] `PendingParity.test` 打开的页面：只用 `appendItem` 填充的堆叠（两个条目相距 40 vp，第二个带 Lottie 文件；动作执行次数在 `cyl-pp-taps`），以及
+ * [CN] `PendingParity.test` 打开的页面：只用 `appendItem` 填充的堆叠（两个条目相距 40 vp，第二个带 Lottie 文件；动作执行次数在 `cyl-pn-taps`），以及
  *      `countdownDuration` 为 30 的普通条目，其按钮不带值调用 `startCountdown()`。文字为英文测试文字。
  */
 @Entry
@@ -26,10 +26,10 @@ struct PendingParityFixture {
     this.model.hugsContent = true;
     this.model.spacing = 4;
     // [EN] The ids are set on the returned items: a returned copy would leave the drawn items without them. [CN] id 设置在返回的条目上：若返回的是副本，绘制出的条目不会带有这些 id。
-    const first = this.model.appendItem('First', $r('app.media.startIcon'), '', 'first');
-    first.id = 'cyl-pp-first';
-    const second = this.model.appendItem('Second', $r('app.media.startIcon'), 'lottie/green_lottie_tab_home.json', 'second', 40);
-    second.id = 'cyl-pp-second';
+    const first = this.model.appendItem('First', '', '', 'first');
+    first.id = 'cyl-pn-first';
+    const second = this.model.appendItem('Second', '', 'lottie/green_lottie_tab_home.json', 'second', 40);
+    second.id = 'cyl-pn-second';
     second.controller = this.animated;
     this.model.setHandler(() => {
       this.firstTaps += 1;
@@ -51,15 +51,15 @@ struct PendingParityFixture {
   build() {
     Column({ space: 8 }) {
       CYLAnimatedItemStackView({ model: this.model })
-      Text(`first ${this.firstTaps}, second ${this.secondTaps}`).id('cyl-pp-taps')
-      Text(this.ready).id('cyl-pp-ready')
+      Text(`first ${this.firstTaps}, second ${this.secondTaps}`).id('cyl-pn-taps')
+      Text(this.ready).id('cyl-pn-ready')
       CYLAnimatedItemView({
-        itemId: 'cyl-pp-cd-item', itemTitle: 'Send code', countdownDuration: 30, countdownRunningTitleFormat: 'wait %d',
+        itemId: 'cyl-pn-cd-item', itemTitle: 'Send code', countdownDuration: 30, countdownRunningTitleFormat: 'wait %d',
         controller: this.countdown,
       })
-      Button('startCountdown()').id('cyl-pp-cd-start').onClick(() => this.countdown.startCountdown())
-      Text(this.state).id('cyl-pp-cd-state')
-      Text(this.remaining).id('cyl-pp-cd-remaining')
+      Button('startCountdown()').id('cyl-pn-cd-start').onClick(() => this.countdown.startCountdown())
+      Text(this.state).id('cyl-pn-cd-state')
+      Text(this.remaining).id('cyl-pn-cd-remaining')
     }
     .width('100%')
     .height('100%')
