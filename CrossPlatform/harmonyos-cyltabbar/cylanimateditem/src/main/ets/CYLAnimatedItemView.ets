@@ -1,12 +1,13 @@
 import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemPlacement, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue, CYLAnimatedItemPlacementValue } from './CYLAnimatedItemLayout';
 import { CYLAnimatedItemDragState } from './CYLAnimatedItemDragState';
+import { CYLAnimatedItemGlassPress, CYLAnimatedItemGlassPair, CYLAnimatedItemGlassSpring } from './CYLAnimatedItemGlassPress';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
 import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon } from './CYLAnimatedItemContrast';
 import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver } from './CYLAnimatedItemColorResolver';
 import { LifecycleCenter, LifecycleController } from 'cyl-utils';
-import { LengthMetrics } from '@kit.ArkUI';
+import { curves, LengthMetrics } from '@kit.ArkUI';
 import { cylIsSymbolResource } from './CYLAnimatedItemResources';
 import { CYLBadge, CYLBadgeView, cylApplyBadgeAttributes, cylBadgeAnimationType, cylBadgeAccessibilityText, cylPresentBadgeKeys,
   cylRemovedBadgeKeys } from 'cyl-badge';
@@ -902,6 +903,18 @@ export struct CYLAnimatedItemView {
   @Prop respectsReduceMotion: boolean = false;
   /** [EN] The item is being pressed (only tracked with `itemHighlightedBackgroundColor`). [CN] 条目正被按下（仅在设置了 `itemHighlightedBackgroundColor` 时跟踪）。 */
   @State private cylPressed: boolean = false;
+  @State private cylGlassHeld: boolean = false;
+  @State private cylGlassLight: number = 0;
+  @State private cylGlassScaleX: number = 1;
+  @State private cylGlassScaleY: number = 1;
+  @State private cylGlassPullX: number = 0;
+  @State private cylGlassPullY: number = 0;
+  @State private cylGlassTouchX: number = 0;
+  @State private cylGlassTouchY: number = 0;
+  @State private cylGlassWidth: number = 0;
+  @State private cylGlassHeight: number = 0;
+  private cylGlassDownX: number = 0;
+  private cylGlassDownY: number = 0;
   /**
    * [EN] INTERNAL, not API (a host never sets these; `CYLAnimatedItemStackView` does for the dividers it owns): `cylInternalDivider` makes this
    *      item view a divider: no icon, title, animation or badge, ONE line 1 vp thick and `cylInternalDividerLength` long (vertical when
@@ -2113,6 +2126,91 @@ export struct CYLAnimatedItemView {
     return this.drawsLiquidGlass();
   }
 
+  /**
+   * [EN] The glass button's press motion (`CYLAnimatedItemGlassPress`): only for an enabled item of its own whose Liquid Glass is
+   *      drawn (a bare icon takes no touches). A draggable item swells and lights but is not pulled: the drag owns the movement.
+   * [CN] 玻璃按钮的按压动效（`CYLAnimatedItemGlassPress`）：仅用于可用、绘制了液态玻璃的独立条目（纯图标不接收触摸）。可拖拽的条目只鼓起与
+   *      发光、不拉动：移动归拖拽。
+   */
+  private cylGlassPressable(): boolean {
+    return this.cylItemGlassDrawn() && this.cylEnabled() && !this.isBare && !this.cylInternalDivider;
+  }
+
+  private cylGlassTouch(event: TouchEvent): void {
+    if (!this.cylGlassPressable() || event.touches.length === 0) {
+      return;
+    }
+    const touch: TouchObject = event.touches[0];
+    if (event.type === TouchType.Down) {
+      this.cylGlassHeld = true;
+      this.cylGlassWidth = Number(event.target.area.width);
+      this.cylGlassHeight = Number(event.target.area.height);
+      this.cylGlassDownX = touch.windowX;
+      this.cylGlassDownY = touch.windowY;
+      this.cylGlassTouchX = touch.x;
+      this.cylGlassTouchY = touch.y;
+      this.cylGlassSwell();
+      this.cylGlassMove(0, 0);
+    } else if (this.cylGlassHeld && event.type === TouchType.Move) {
+      if (this.isDragEnabled) {
+        return;
+      }
+      const pair: CYLAnimatedItemGlassPair = CYLAnimatedItemGlassPress.pull(this.cylGlassWidth, this.cylGlassHeight,
+        touch.windowX - this.cylGlassDownX, touch.windowY - this.cylGlassDownY, touch.x, touch.y);
+      this.cylGlassMove(pair.x, pair.y);
+    } else if (this.cylGlassHeld && (event.type === TouchType.Up || event.type === TouchType.Cancel)) {
+      this.cylGlassHeld = false;
+      this.cylGlassSwell();
+      this.cylGlassMove(0, 0);
+    }
+  }
+
+  /** [EN] The light where the press landed comes up, or sinks back. [CN] 按压点的光升起或退去。 */
+  private cylGlassSwell(): void {
+    const spring: CYLAnimatedItemGlassSpring = CYLAnimatedItemGlassPress.lightSpring(this.cylGlassHeld);
+    this.getUIContext().animateTo({ curve: curves.interpolatingSpring(0, 1, spring.stiffness, spring.damping) }, () => {
+      this.cylGlassLight = this.cylGlassHeld ? 1 : 0;
+    });
+  }
+
+  /** [EN] The swell and the pull, `x` and `y` vp from rest. [CN] 鼓起与拉动，`x`、`y` 为离静止位置的 vp。 */
+  private cylGlassMove(x: number, y: number): void {
+    const size: number = Math.max(this.cylGlassWidth, this.cylGlassHeight);
+    const pressed: CYLAnimatedItemGlassSpring = CYLAnimatedItemGlassPress.pressSpring();
+    const pulled: CYLAnimatedItemGlassSpring = CYLAnimatedItemGlassPress.pullSpring(this.cylGlassHeld, size);
+    const grow: number = this.cylGlassHeld ? CYLAnimatedItemGlassPress.pressScale(this.cylGlassWidth) : 1;
+    const scale: CYLAnimatedItemGlassPair = CYLAnimatedItemGlassPress.scale(grow, x, y, this.cylGlassWidth, this.cylGlassHeight);
+    // [EN] A stretch follows the pull and wobbles back with it; else the press spring. [CN] 拉伸随拉动并一起弹回；否则用按压弹簧。
+    const stretched: boolean = x !== 0 || y !== 0 || this.cylGlassPullX !== 0 || this.cylGlassPullY !== 0;
+    const spring: CYLAnimatedItemGlassSpring = stretched ? pulled : pressed;
+    this.getUIContext().animateTo({ curve: curves.interpolatingSpring(0, 1, spring.stiffness, spring.damping) }, () => {
+      this.cylGlassScaleX = scale.x;
+      this.cylGlassScaleY = scale.y;
+    });
+    this.getUIContext().animateTo({ curve: curves.interpolatingSpring(0, 1, pulled.stiffness, pulled.damping) }, () => {
+      this.cylGlassPullX = x;
+      this.cylGlassPullY = y;
+    });
+  }
+
+  /** [EN] The light of the press, under the content, in the item's rounded shape. [CN] 按压的光：位于内容之下，限于条目的圆角形状内。 */
+  @Builder
+  private cylGlassLightLayer() {
+    Column()
+      .width(this.cylGlassWidth)
+      .height(this.cylGlassHeight)
+      .position({ x: 0, y: 0 })
+      .borderRadius(this.cylItemCornerRadius())
+      .radialGradient({
+        center: [this.cylGlassTouchX, this.cylGlassTouchY],
+        radius: CYLAnimatedItemGlassPress.lightRadius(this.cylGlassWidth, this.cylGlassHeight),
+        colors: [[CYLAnimatedItemGlassPress.lightColor(CYLLiquidGlass.isDark()), 0], ['#00FFFFFF', 1]]
+      })
+      .opacity(this.cylGlassLight)
+      .hitTestBehavior(HitTestMode.None)
+      .accessibilityLevel('no')
+  }
+
   /** [EN] A touch: tracks the pressed look (only with `itemHighlightedBackgroundColor`). [CN] 触摸：跟踪按下外观（仅在设置了 `itemHighlightedBackgroundColor` 时）。 */
   private cylTouchChanged(type: TouchType): void {
     if (!CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor) && !this.cylIsCountdown()) {
@@ -2174,6 +2272,9 @@ export struct CYLAnimatedItemView {
       if (this.cylInternalDivider) {
         this.cylDividerLine()
       } else {
+        if (this.cylGlassPressable() && this.cylGlassWidth > 0) {
+          this.cylGlassLightLayer()
+        }
         this.cylContent()
       }
     }
@@ -2192,8 +2293,9 @@ export struct CYLAnimatedItemView {
     //      它还绘制在同级视图之上。
     .clip(this.cylItemGlassDrawn() && this.cylBadge.value === null)
     .zIndex(this.cylBadge.value !== null ? 1 : 0)
-    .translate({ x: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragX),
-      y: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragY) })
+    .translate({ x: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragX) + (this.cylGlassPressable() ? this.cylGlassPullX : 0),
+      y: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragY) + (this.cylGlassPressable() ? this.cylGlassPullY : 0) })
+    .scale({ x: this.cylGlassPressable() ? this.cylGlassScaleX : 1, y: this.cylGlassPressable() ? this.cylGlassScaleY : 1 })
     // [EN] The width rule: a Row `Flex` without a size fills its parent's width. A vertical item has no width of its own, so it is given
     //      `100%` of the parent's width so that `alignment` has room to work. So an item that is not an internal divider, not a bare icon
     //      and not `sizesToContent` gets `undefined` when it is horizontal and `100%` when it is vertical. A host that wants a narrower item
@@ -2233,6 +2335,7 @@ export struct CYLAnimatedItemView {
     })
     .onTouch((event: TouchEvent) => {
       this.cylTouchChanged(event.type);
+      this.cylGlassTouch(event);
     })
     .gesture(
       LongPressGesture()
