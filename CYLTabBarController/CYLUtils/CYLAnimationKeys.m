@@ -28,6 +28,21 @@ NSDictionary * _Nonnull CYLTabBarAnimationOptionsFromURL(NSURL * _Nullable URL) 
     return _CYLTabBarAnimationOptionsFromURLSwift(URL);
 }
 
+// [EN] FIX: the same forwarder for the two type lookups that return an array (CYLUtils/Swift/CYLAnimationKeyLookup.swift): their C
+//      names crashed the Swift 6.2 compiler in the same way. Internal names declared here only.
+// [CN] FIX：两个返回数组的类型查找函数（CYLUtils/Swift/CYLAnimationKeyLookup.swift）同样经由 Objective-C 转发：它们的 C 名称以相同方式
+//      使 Swift 6.2 编译器崩溃。内部名称只在本文件声明。
+FOUNDATION_EXTERN CYL_STRING_ARRAY _CYLAnimationKnownTypesSwift(void);
+FOUNDATION_EXTERN CYL_STRING_ARRAY _CYLAnimationFileExtensionsOfTypeSwift(NSString * _Nullable type);
+
+CYL_STRING_ARRAY CYLAnimationKnownTypes(void) {
+    return _CYLAnimationKnownTypesSwift();
+}
+
+CYL_STRING_ARRAY CYLAnimationFileExtensionsOfType(NSString * _Nullable type) {
+    return _CYLAnimationFileExtensionsOfTypeSwift(type);
+}
+
 // [EN] Moved from CYLTabBarController.m (same names and values). [CN] 从 CYLTabBarController.m 移来（名称与值不变）。
 NSString *const CYLTabBarLottieFilePath = @"CYLTabBarLottieFilePath";
 NSString *const CYLTabBarLottieURL = @"CYLTabBarLottieURL";

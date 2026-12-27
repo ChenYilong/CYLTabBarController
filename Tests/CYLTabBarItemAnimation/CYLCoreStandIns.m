@@ -176,3 +176,17 @@ static NSString *CYLStyleKey(NSURL *URL) {
 }
 
 @end
+
+// [EN] The forwarders in CYLTabBarItemAnimationEngine.m need their Swift targets to link; no test here calls them.
+// [CN] CYLTabBarItemAnimationEngine.m 中的转发函数需要其 Swift 目标才能链接；本测试不调用它们。
+NSArray *_CYLTabBarItemsAttributesAddingLottieFilesSwift(NSArray *attributes, NSArray *lottieFileNames, NSBundle *_Nullable bundle) {
+    return attributes;
+}
+
+NSDictionary *_CYLTabBarItemAttributesAddingAnimationFileSwift(NSDictionary *attributes, NSString *fileName, NSBundle *_Nullable bundle) {
+    return attributes;
+}
+
+NSArray *_CYLTabBarItemsAttributesAddingAnimationFilesSwift(NSArray *attributes, NSArray *fileNames, NSBundle *_Nullable bundle) {
+    return attributes;
+}
