@@ -101,6 +101,8 @@ when the versions are unchanged and rewrites it when macOS or Xcode differs (Xco
 
 ```sh
 scripts/spm-lint.sh                                          # before every push 
+bash scripts/lint.sh --only <language>                       # the lint gate (docs/Lint.md): swift kotlin ts dart py sh yaml ps1 ast-grep
+bash scripts/lint.sh --self-test --only <language>           # prove that gate, as lint.yml does before the check
 scripts/unit-tests.sh "iPhone 17 Pro Max"                   # the unit tests (scheme CYLTabBarController-Framework)
 scripts/ci-build-example.sh <demo folder>                   # one demo, as CI builds it
 scripts/plus-child-theme-test.sh "iPhone 17 Pro Max"        # plus child + theme, on a simulator
