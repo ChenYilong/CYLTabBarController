@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CAFEF2000000000000000020 /* CYLTabBarTraits in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF2000000000000000021 /* CYLTabBarTraits */; };
 		14454ABF5DCE4BF7BD195CCA /* icons.riv in Resources */ = {isa = PBXBuildFile; fileRef = 3FF52A4B814A4B70AB8E9F30 /* icons.riv */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		16A760621D7D4D83BB61EB10 /* green_lottie_tab_discover_dark.json in Resources */ = {isa = PBXBuildFile; fileRef = 1CC8FDAA520C49DDB15A48D5 /* green_lottie_tab_discover_dark.json */; };
@@ -95,6 +96,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CAFEF2000000000000000020 /* CYLTabBarTraits in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -191,6 +193,9 @@
 				331C8086294A63A400263BE5 /* PBXTargetDependency */,
 			);
 			name = RunnerTests;
+			packageProductDependencies = (
+				CAFEF2000000000000000021 /* CYLTabBarTraits */,
+			);
 			productName = RunnerTests;
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -715,6 +720,11 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		CAFEF2000000000000000021 /* CYLTabBarTraits */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 650EE782A3110708D61E1544 /* XCLocalSwiftPackageReference "CYLTabBarTraits" */;
+			productName = CYLTabBarTraits;
+		};
 		261A10CE091FB0295ECC0AB6 /* CYLTabBarTraits */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 650EE782A3110708D61E1544 /* XCLocalSwiftPackageReference "CYLTabBarTraits" */;
