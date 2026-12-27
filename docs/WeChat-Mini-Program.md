@@ -230,9 +230,9 @@
 |:---|:---|:---|:---|:---|
 | 胶囊 | Capsule | 距两侧与底边 21 px、高 62 px / 21 px from sides and bottom, 62 px high | 不变 / unchanged | 21 pt, 62 pt |
 | 浅色填充 | Light fill | `rgba(250,250,250,0.72)` | `rgba(255,255,255,0.6)` | 取样 / sampled `232,244,247` 于页面 / over `175,220,217`（约 / about 0.7）；`226,237,246` 于 / over `200,221,227`（约 / about 0.47） |
-| 深色填充 | Dark fill | `rgba(28,28,30,0.72)` | `rgba(28,28,30,0.5)` | 比页面亮 / lighter than the page: `20,104,136` 对 / against `0,45,84` |
+| 深色填充 | Dark fill | `rgba(28,28,30,0.72)` | `rgba(28,28,30,0.5)` | 透出页面颜色并压暗 / takes the page color and darkens it: `20,104,136`，胶囊正下方卡片 / the card just below `67,141,169` |
 | 模糊 | Blur | 20 px, saturate 180% | 8 px, saturate 180% | 后面的文字隐约可见 / text behind faintly visible |
-| 边缘 | Edge | 1rpx 白色 / white | 1rpx 深色细线 + 上下内侧亮边 / dark hairline + inner top and bottom highlight | 深色下边 / dark bottom rim `173,252,252` 对 / against `42,138,162` |
+| 边缘 | Edge | 1rpx 白色 / white | 1rpx 深色细线 + 上下内侧亮边 / dark hairline + inner top and bottom highlight | 浅色：外侧细线 `227`（页面 `252`），内侧亮边 `255` / light: outer hairline `227` on a `252` page, inner highlight `255`；深色下边 / dark bottom rim `173,252,252` 对 / against `42,138,162` |
 | 透镜上下内缩 | Lens top and bottom inset | 5 px | 4 px | 实测 / measured 4 pt |
 | 深色透镜 | Dark lens | 白 0.14 / white 0.14 | 黑 0.28 / black 0.28 | `2,68,119` 对 TabBar / against the bar `20,104,136` |
 | 未选中标题（未配置颜色） | Unselected title (no color configured) | `#8E8E93` | 黑 `#1C1C1E`，深色下白 / black, white in the dark | 黑 / 白 (black / white) |

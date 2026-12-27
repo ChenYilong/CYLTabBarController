@@ -203,8 +203,13 @@
   color: #0a84ff;
 }
 
-/* [EN] Stretched to the capsule inside its border: a fixed 62 px overflowed it, and the lens sat low. [CN] 在边框内拉伸到胶囊高度：固定 62 px 会超出胶囊，使透镜偏下。 */
 .cyl-style-liquidGlass .cyl-tab {
+  height: 62px;
+}
+
+/* [EN] A tab directly in the capsule stretches inside its border: a fixed 62 px overflowed it, and the lens sat low. A tab in a wrapper keeps the 62 px.
+ * [CN] 直接位于胶囊中的 Tab 在边框内拉伸：固定 62 px 会超出胶囊，使透镜偏下。位于包装节点中的 Tab 仍为 62 px。 */
+.cyl-style-liquidGlass > .cyl-tab {
   height: auto;
 }
 

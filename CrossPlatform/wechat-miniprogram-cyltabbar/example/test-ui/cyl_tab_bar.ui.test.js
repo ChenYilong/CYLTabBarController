@@ -224,6 +224,7 @@ test('the Liquid Glass lens sits 4 px inside the capsule', async () => {
   for (const [edge, inset] of [['top', lens.top - bar.top], ['bottom', bar.bottom - lens.bottom], ['left', lens.left - bar.left]]) {
     assert.ok(inset >= 4 && inset <= 5.5, `${edge} inset ${inset}`);
   }
+  assert.ok(Math.abs((lens.top - bar.top) - (bar.bottom - lens.bottom)) <= 0.5, `not centered: top ${lens.top - bar.top}, bottom ${bar.bottom - lens.bottom}`);
   await cylSetState({ itemStyle: '' });
 });
 
