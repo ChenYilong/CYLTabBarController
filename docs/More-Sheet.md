@@ -510,10 +510,12 @@ width and split view were not checked.
 [EN] Flutter, `liquidGlass`, 3 tabs, 27 Dec 2026: one run on 26 Dec had a first tap on "More" that opened no sheet. It was
 not reproduced: the sheet opened on the first tap in 10 of 10 fresh installs and launches before the fixes of 27 Dec, and
 in 10 of 10 after them
-([PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-fixes-on-ios)). Cause unknown; nothing was changed.
+([PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-fixes-on-ios)). On 28 Dec the sheet opened on the first
+tap 40 of 40 times ([runs](PlusButton-Symmetry.md#runs-of-2026-12-28-flutter-on-ios-simulators)). Cause unknown; nothing
+was changed.
 
 [CN] Flutter，`liquidGlass`，3 个 Tab，2026-12-27：26 日有一次首次点击「更多」未弹出面板。未能复现：修复前后各 10 次全新安装并启动，
-首次点击全部弹出面板（见上述链接）。原因未知；未做修改。
+首次点击全部弹出面板（见上述链接）。12-28 又做 40 次，全部弹出。原因未知；未做修改。
 
 ## Scoring rubric
 

@@ -66,6 +66,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: React Native on an iOS simulator](#runs-of-2026-12-26-react-native-on-an-ios-simulator) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-26: Flutter on an iOS simulator](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-28: Flutter on iOS simulators](#runs-of-2026-12-28-flutter-on-ios-simulators) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-28: Flutter on iOS simulators](#runs-of-2026-12-28-flutter-on-ios-simulators) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: fixes on iOS](#runs-of-2026-12-27-fixes-on-ios) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) |
@@ -730,8 +731,8 @@ its rows; the components' rows property and event are not written yet.
 | `ios-systemTabBar-noPage/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
 | `ios-systemTabBar-noPage/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
 | `ios-systemTabBar-noPage/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
-| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | implemented, not run: needs a build without FlatDesign ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `android-page/default` | Android | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator |
 | `android-page/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
 | `android-page/flatDesign` | Android | implemented, run on the API 37 emulator | implemented, unverified | implemented, unverified |
@@ -764,10 +765,10 @@ its rows; the components' rows property and event are not written yet.
 | `reactnative-android/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-android/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-android/liquidGlass` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
-| `flutter-ios/default` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
-| `flutter-ios/system` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
-| `flutter-ios/flatDesign` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator (3 and 4 tabs), [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
-| `flutter-ios/liquidGlass` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) |
+| `flutter-ios/default` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). |
+| `flutter-ios/system` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). |
+| `flutter-ios/flatDesign` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator (3 and 4 tabs), [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). |
+| `flutter-ios/liquidGlass` | Flutter | implemented, open for the committed example: it resolves the released mirror `CYLTabBarController-Swift`, not this checkout; an uncommitted copy pointed at this checkout ran on the iOS 27.2 simulator: centred with 3 tabs, 3.77 pt off centre with 4 tabs, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). | implemented, open for the committed example (same reason); the uncommitted copy ran it on the iOS 27.2 simulator, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). | open for the committed example (same reason); the uncommitted copy ran the card of the folded tabs on a long press of "More"; item supplier: not there yet, [record](#runs-of-2026-12-26-flutter-on-an-ios-simulator) Run again on 28 Dec 2026, code `fe67b74c8`, iOS 27.2 and 17.5 simulators, 3 tabs, with an uncommitted local override that points the plugin and the Traits package at this checkout; as committed, the example builds the released mirror `CYLTabBarController-Swift` 1.100.4 or newer, not this branch ([record](#runs-of-2026-12-28-flutter-on-ios-simulators)). |
 | `flutter-android/default` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
 | `flutter-android/system` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
 | `flutter-android/flatDesign` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
@@ -946,6 +947,34 @@ axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press 
 [EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to Dart, a device.
 Screenshots were not added to the image repository (nothing is pushed here).
 [CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、Dart 收到的 `onTabSelect`、真机。截图未加入图片仓库。
+
+### Runs of 2026-12-28: Flutter on iOS simulators
+
+[EN] Library code of `fe67b74c8`, 28 Dec 2026 (NZDT), macOS 27.4, Xcode 27.2, Flutter 3.47.9; an iPhone 16e on iOS 27.2
+(24B8117) and an iPhone 15 on iOS 17.5 (21F79). The committed example builds the released mirror
+`CYLTabBarController-Swift` 1.100.4 or newer, not this branch. These runs used an uncommitted copy of
+`CrossPlatform/flutter_cyltabbar` outside the repository whose plugin and Traits `Package.swift` point at this checkout;
+its `main.dart` reads the tab count and the first `styleType` from a file, and its app delegate logs touches and
+presentations.
+
+| `styleType`, 3 tabs | 27.2 (01:36 to 01:41, load 369 to 552) | 17.5 (02:33 to 02:37, load 194 to 276) |
+|:---|:---|:---|
+| `default`, `system`, `liquidGlass`, `flatDesign`: tap "More" | the sheet with `Nearby` and `Messages` | the same |
+| then choose `Nearby` | "More" looks selected; the card shows `Nearby` checked | the same |
+| 1.2 s long press on "More" | the card with `Nearby` and `Messages` | the same |
+
+First tap on "More", iOS 27.2, `liquidGlass`, 3 tabs, fresh uninstall, install and launch, one tap 30 s after the launch:
+the sheet opened **40 of 40** times (01:48 to 02:29, load average 153 to 473 at the taps). The miss seen before did not
+come back, so whether the load causes it is not shown; the cause stays unknown.
+
+Not run: 4 tabs and other counts, right to left, dark mode, landscape, `onTabSelect` as reported to Dart, a device.
+
+[CN] 库代码 `fe67b74c8`，2026-12-28（NZDT），macOS 27.4，Xcode 27.2，Flutter 3.47.9；iOS 27.2（24B8117）的 iPhone 16e 与
+iOS 17.5（21F79）的 iPhone 15。仓库中的示例按提交内容构建的是已发布镜像 `CYLTabBarController-Swift` 1.100.4 或更新版本，不是本
+分支。本次使用仓库之外、未提交的副本，其插件与 Traits 的 `Package.swift` 指向本检出；副本的 `main.dart` 从文件读取 Tab 数量与初始
+`styleType`，App delegate 记录触摸与弹出。四种样式、3 个 Tab，两个系统上：点击「更多」弹出含 `Nearby`、`Messages` 的面板，选择
+`Nearby` 后「更多」保持选中，长按打开卡片。27.2 上首次点击「更多」40 次全部弹出面板（点击时负载 153 至 473）；此前的漏弹未再出现，
+因此是否由负载引起仍无法证明，原因未知。未运行：4 个及其他 Tab 数量、从右到左、深色、横屏、Dart 收到的 `onTabSelect`、真机。
 
 ### Runs of 2026-12-27: fixes on iOS
 
@@ -1174,24 +1203,46 @@ PlusButton center 195.00, `CYLFlatDesignTabBar` center 195.00. "More": the sheet
 tabs, 05:27 to 05:34: the screen kept the Liquid Glass layout from before the call (5 items, PlusButton 195.00, "More",
 sheet, card), so it shows nothing about these rows. Their capacity is covered by the unit test stand-in only.
 
-[EN] `ios-flatDesignWithoutItsBar-*` (2 rows): not run, because this framework build links FlatDesign. Here, setting
-`tabBarStyleType` to `.flatDesign` after load installs `CYLFlatDesignTabBar` on the next use of `cyl_tabBar`
-(`CYLTabBarController+CYLTabBarAccessors.swift:77-79`), with no tab buttons until the tabs are set again; setting them
-again gives the `ios-flatDesign` row. From the code, not run: in an install without the FlatDesign part (the CocoaPods
-`CYLFlatDesignTabBar` subspec) there is no class to install, and the `CYLTabBar` stays, which is the state of these rows.
-With a plain `UITabBar` stored too (`cyl_setTabBar(_:)`) the drawn `CYLTabBar` had no tab buttons, only the PlusButton.
+[EN] `ios-flatDesignWithoutItsBar-*` (2 rows): run on 28 Dec 2026 (NZDT) in a throwaway app that installs this checkout
+with CocoaPods, without the `CYLFlatDesignTabBar` subspec and without an animation subspec (`CYLFlatDesignTabBar` is not
+linked, read in the app). The build first failed in `CYLAnimatedItemView.swift`; it needed the class
+`CYLAnimatedItemDeferredBuilds` guarded with `CYL_ANIMATION_ENGINE_AVAILABLE` (a separate fix). macOS 27.4, Xcode 27.2;
+an iPhone 16e on iOS 27.2 (24B8117), Liquid Glass, and an iPhone 15 on iOS 17.5 (21F79), classic. `.flatDesign` is set
+in code after the view loaded.
+
+| Case | Tabs | Result |
+|:---|:---|:---|
+| the tabs set again after the switch, with and without a PlusButton page | 3, 5, 6, 7 | **FAIL** on 27.2 and 17.5: the bar has only the PlusButton, no tab and no "More" |
+| the tabs not set again, with a page | 5 | 27.2: `T0`, `T1`, PlusButton, `T2`, "More"; the sheet and the card work. 17.5: not run |
+| the tabs not set again, without a page | 7 | 27.2: the same bar, with the slot it had before the switch (not the `C` = 5 of the matrix row); the sheet and the card work. 17.5: not run |
+| `flatDesign` from a configuration | 5 | 27.2: the default style is used; the bar, the sheet and the card work |
+
+In this style `-setViewControllers:` hands the tabs only to the FlatDesign part
+(`CYLTabBarController+CYLTabSetup.swift`), which is not there. `master` has the same branch (read in `bc06ced00`,
+`CYLTabBarController+CYLTabSetup.swift:408-410`, not built). Nothing was changed for it.
+
+To reproduce, in a CocoaPods install of this checkout without `CYLFlatDesignTabBar`, after the tabs exist:
+
+```swift
+controller.loadViewIfNeeded()
+let pages = (controller.viewControllers ?? []).filter { !$0.cyl_isPlaceholder }
+controller.tabBarStyleType = .flatDesign
+controller.viewControllers = pages   // the bar now has only the PlusButton / 此后标签栏只剩 PlusButton
+```
 
 [CN] `ios-systemTabBar-*`（6 行）：除扁平样式外，库对所有样式都安装 `CYLTabBar`。最接近的公开调用是在视图加载后用普通
 `UITabBar` 调用 `cyl_setTabBar(_:)`，它只改变保存的引用：UIKit 仍绘制 `CYLTabBar`，之后 `setViewControllers` 不配置 Tab 项目就返回，
 只执行 `cylHandTabsToUIKitIfMoreThanFive()`（`CYLTabBarController+CYLTabSetup.swift:487-490`）。对 `default`、`system`、`liquidGlass`（有无页面，5 个
 Tab）运行过（05:27 至 05:34）：屏幕保持调用前的液态玻璃布局，因此不能说明这些行的任何情况；其容量只由单元测试的替身覆盖。
 
-[CN] `ios-flatDesignWithoutItsBar-*`（2 行）：未运行，因为本次 framework 构建链接了扁平样式。在此构建中，视图加载后把
-`tabBarStyleType` 设为 `.flatDesign`，下一次使用 `cyl_tabBar` 时就会安装 `CYLFlatDesignTabBar`
-（`CYLTabBarController+CYLTabBarAccessors.swift:77-79`），在重新设置 Tab 之前没有任何 Tab 按钮；重新设置后即 `ios-flatDesign`
-行。以下由代码读出、未运行：不含扁平样式部分（CocoaPods 的 `CYLFlatDesignTabBar` subspec）的安装中没有可安装的类，
-`CYLTabBar` 保留，即这两行的状态。若同时保存普通 `UITabBar`（`cyl_setTabBar(_:)`），绘制出的 `CYLTabBar` 没有 Tab 按钮，
-只有 PlusButton。
+[CN] `ios-flatDesignWithoutItsBar-*`（2 行）：2026-12-28（NZDT）在一次性 App 中运行，用 CocoaPods 安装本检出，不带
+`CYLFlatDesignTabBar` subspec 与任何动画 subspec（App 内读到未链接 `CYLFlatDesignTabBar`）。构建起初在
+`CYLAnimatedItemView.swift` 中失败；需要用 `CYL_ANIMATION_ENGINE_AVAILABLE` 保护类 `CYLAnimatedItemDeferredBuilds`（单独的修复）。
+macOS 27.4，Xcode 27.2；iOS 27.2 的 iPhone 16e（液态玻璃）与 iOS 17.5 的 iPhone 15（经典样式）。视图加载后在代码中设置
+`.flatDesign`。结果见上表：切换后重新设置 Tab 时，两个系统上标签栏都只剩 PlusButton（**未通过**）；不重新设置时，27.2 上标签栏、
+面板与卡片可用，无页面时仍保留切换前的 slot（不是矩阵行的 `C` = 5），17.5 未运行；来自配置的 `flatDesign` 退回默认样式，可用。
+该样式下 `-setViewControllers:` 只把 Tab 交给扁平样式子库（此处没有）。`master` 有同样的分支（读自 `bc06ced00` 的
+`CYLTabBarController+CYLTabSetup.swift:408-410`，未构建）。复现步骤见上方代码。未为此修改代码。
 
 #### Classic / 经典样式
 
