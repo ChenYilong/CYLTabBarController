@@ -16,8 +16,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * [EN] The pressed look as on iOS (`CYLAnimatedItemView.swift`): the highlighted colour replaces the background while pressed,
- *      on glass as its tint at 0.75 of the colour's alpha.
- * [CN] 与 iOS 一致的按下外观：按下时按下颜色替换背景，玻璃上以颜色透明度的 0.75 着色。
+ *      on glass as its tint at 0.75 of the colour's alpha; a countdown item dims its icon and title to 0.5.
+ * [CN] 与 iOS 一致的按下外观：按下时按下颜色替换背景，玻璃上以颜色透明度的 0.75 着色；倒计时条目的图标与标题变为 0.5 透明度。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -78,5 +78,23 @@ class CYLAnimatedItemPressLookTest {
         assertEquals(0, Color.blue(pixel(item)))
         item.isPressed = false
         assertEquals(Color.BLUE, pixel(item))
+    }
+
+    @Test
+    fun aPressedCountdownItemDimsItsIconAndTitle() {
+        val item = attached { itemStyle = CYLAnimatedItemStyle.Countdown }
+        item.isPressed = true
+        assertEquals(0.5f, item.titleView.alpha, 0f)
+        assertEquals(0.5f, item.iconView.alpha, 0f)
+        item.isPressed = false
+        assertEquals(1f, item.titleView.alpha, 0f)
+        assertEquals(1f, item.iconView.alpha, 0f)
+    }
+
+    @Test
+    fun aPressedNormalItemIsNotDimmed() {
+        val item = attached {}
+        item.isPressed = true
+        assertEquals(1f, item.titleView.alpha, 0f)
     }
 }

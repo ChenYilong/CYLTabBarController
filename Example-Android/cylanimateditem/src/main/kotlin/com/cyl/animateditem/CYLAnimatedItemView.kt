@@ -2252,6 +2252,12 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
 
     override fun setPressed(pressed: Boolean) {
         super.setPressed(pressed)
+        // [EN] A countdown item dims while pressed, as on iOS. [CN] 倒计时条目按下时变淡，与 iOS 相同。
+        if (itemStyle == CYLAnimatedItemStyle.Countdown) {
+            val dimmed = if (pressed) 0.5f else 1f
+            titleView.alpha = dimmed
+            iconView.alpha = dimmed
+        }
         if (itemHighlightedBackgroundColor != null) refreshHighlight()
     }
 
