@@ -103,7 +103,7 @@ Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset,
 
 ## Read the ci-cd tag file before any CI or CD work (added 2026-12-07, owner)
 
-Before any CI or CD work, read `docs/instructions/ci-cd.md` in full, then operate (rule 15). A workflow file you modify must not run its jobs for a draft pull request; marking a draft ready starts the checks (added 2026-12-27, rule 24).
+Before any CI or CD work, read `docs/instructions/ci-cd.md` in full, then operate (rule 15). A workflow file you modify must not run its jobs for a draft pull request; marking a draft ready starts the checks (added 2026-12-27, rule 24). A draft is made ready before it is merged, then its checks run; a skipped draft run is not a green result.
 
 ## Reading outside the repository (updated 2026-11-30, owner)
 
