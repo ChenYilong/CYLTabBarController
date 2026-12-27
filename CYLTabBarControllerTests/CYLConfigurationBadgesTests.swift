@@ -284,6 +284,20 @@ final class CYLConfigurationBadgesTests: XCTestCase {
 
     // MARK: The skin keys
 
+    /// [EN] With skins, iOS 27 makes the tab buttons early, 54 x 0 points outside a window: the badges must wait until the
+    ///      buttons are placed, or they are lost.
+    /// [CN] 配置了皮肤时，iOS 27 会提前在窗口外创建 54 x 0 的 Tab 按钮：角标必须等到按钮放置好才能显示，否则会丢失。
+    func testBadgesAreShownWithSkins() {
+        let controller = shown([
+            cylTabBarControllerThemeManagerName: UUID().uuidString,
+            cylTabBarControllerThemes: ["light": [skinBadgeColor: "#00FF00"]],
+            cylTabBarControllerThemeIdentifier: "light",
+            cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeValue: "1"]), tab("B", [badgeValue: "2"])],
+        ])
+        XCTAssertEqual(badgeText(controller, 0), "1")
+        XCTAssertEqual(badgeText(controller, 1), "2")
+    }
+
     func testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle() throws {
         let manager = UUID().uuidString
         let controller = shown([
