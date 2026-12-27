@@ -72,13 +72,13 @@
 |:---|:---|
 | 按住某个 Tab 6 秒，以及手指横向拖动时（测试副本里加了彩色条纹；依次为：静止、按住另一个 Tab、再按住一个 Tab、拖动）。上方弹出的菜单是示例自己的长按操作表（`Example-Swift/MainTabBarController.swift:147-155`）。 | A finger held on a tab for 6 s, and dragging across the tabs (the test copy adds color stripes; in order: at rest, held on another tab, held on a tab again, dragging). The menu that pops up above is the example's own long-press action sheet (`Example-Swift/MainTabBarController.swift:147-155`). |
 
-![iOS Liquid Glass tab bar while held and dragged, light](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-pressed-light.png)
+![iOS Liquid Glass tab bar while held and dragged, light](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-held-light.png)
 
-![iOS Liquid Glass tab bar while held and dragged, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-pressed-dark.png)
+![iOS Liquid Glass tab bar while held and dragged, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-held-dark.png)
 
 | 中文 | English |
 |:---|:---|
-| 图内文字有两处错误（图片已发布，未覆盖）：第三格写的是“按住已选中的 Tab”，实际是Messages已选中、手指按在 Pond 上，灰色是 Messages 页面本身的颜色，不是菜单压暗；页脚的 109.7 × 70 是按住 Messages 时的尺寸，不是拖动时的尺寸。 | Two texts inside these images are wrong (the published files are not overwritten): the third cell says "held on the selected tab", but Messages was selected and the finger was on Pond, and the gray is the Messages page's own color, not dimming by the menu; the 109.7 x 70 in the footer is the size held on Messages, not while dragging. |
+| 2026-12-27：上面两张 `held` 图取代图片仓库中的 `ios-liquid-glass-pressed-light.png` 与 `-dark.png`（旧图第三格说明和页脚尺寸有误）。 | 2026-12-27: the two `held` images above supersede `ios-liquid-glass-pressed-light.png` and `-dark.png` in the image repository (the old third caption and footer size were wrong). |
 
 | 中文 | English |
 |:---|:---|
