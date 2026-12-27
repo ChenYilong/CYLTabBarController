@@ -90,8 +90,9 @@ const MODES = [
   ['a.riv', { animationRenderingMode: ' ALWAYSTEMPLATE ' }, 'rgb(0,0,0)'], ['a.riv', { animationRenderingMode: 'bogus', animationColorKind: 'one' }, 'rgb(0,0,0)'], ['a.riv', { animationRenderingMode: 'bogus' }, ''],
   ['a.gif', {}, ''], ['a.gif', { animationColorKind: 'one' }, 'rgb(0,0,0)'], ['a.gif', { animationColorKind: 'multi' }, ''], ['a.gif', { animationRenderingMode: 'alwaysTemplate', animationColorKind: 'multi' }, 'rgb(0,0,0)'],
   ['a.gif', { animationColorKind: 'one', animationRenderingMode: 'alwaysOriginal' }, ''],
-  // Lottie, PAG and SVGA cannot be recolored here: the rendering mode never tints them (an explicit tint is still resolved, as everywhere)
-  ['a.json', { animationRenderingMode: 'alwaysTemplate', animationColorKind: 'one' }, ''], ['a.pag', { animationRenderingMode: 'alwaysTemplate' }, ''], ['a.svga', { animationColorKind: 'one' }, ''],
+  // PAG and SVGA cannot be recolored here: the rendering mode never tints them (an explicit tint is still resolved, as everywhere); Lottie is recolored through its colors
+  ['a.json', { animationRenderingMode: 'alwaysTemplate', animationColorKind: 'one' }, 'rgb(0,0,0)'], ['a.json', { animationColorKind: 'one' }, 'rgb(0,0,0)'], ['a.json', { animationColorKind: 'multi' }, ''],
+  ['a.json', { animationRenderingMode: 'alwaysOriginal', animationColorKind: 'one' }, ''], ['a.json', { animationTint: '#FF8800' }, '#FF8800'], ['a.pag', { animationRenderingMode: 'alwaysTemplate' }, ''], ['a.svga', { animationColorKind: 'one' }, ''],
   // the URL option renderingMode=, below the property
   ['a.riv#renderingMode=alwaysTemplate', {}, 'rgb(0,0,0)'], ['a.riv#artboard=X&renderingMode=alwaysOriginal', { animationColorKind: 'one' }, ''],
   ['a.riv#renderingMode=alwaysOriginal', { animationRenderingMode: 'alwaysTemplate' }, 'rgb(0,0,0)'], ['a.riv#renderingMode=alwaysTemplate', { animationRenderingMode: 'alwaysOriginal' }, ''],

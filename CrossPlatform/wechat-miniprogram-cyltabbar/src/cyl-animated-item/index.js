@@ -20,9 +20,20 @@ const {
 } = require('./cyl_animated_item_model')
 const { cylGIFImageInfo } = require('./cyl_gif_image')
 const { cylEngineMethod } = require('./cyl_engine_methods')
-const { cylGIFColorKind } = require('./cyl_one_color_detector')
+const { cylGIFColorKind, cylLottieColorKind } = require('./cyl_one_color_detector')
 // [EN] The one-color detection of a GIF animation, cached per URL. [CN] GIF 动画的单色检测结果，按 URL 缓存。
 const cylGIFColorKindCache = {}
+// [EN] The one-color kind of a Lottie file by URL, read once. [CN] Lottie 文件的单色检测结果（按 URL），只读取一次。
+const cylLottieColorKindCache = {}
+
+/** [EN] The UTF-8 text of an ArrayBuffer; '' when it is not UTF-8. [CN] ArrayBuffer 的 UTF-8 文本；不是 UTF-8 时为 ''。 */
+function cylUtf8Text(buffer) {
+  try {
+    return decodeURIComponent(Array.from(new Uint8Array(buffer), (byte) => '%' + byte.toString(16).padStart(2, '0')).join(''))
+  } catch (error) {
+    return ''
+  }
+}
 const { CYLAnimatedItemPlayer } = require('./cyl_animated_item_player')
 const { CYLAnimatedItemCountdown, CYL_COUNTDOWN_TICK_INTERVAL } = require('./cyl_animated_item_countdown')
 const { LifecycleController } = require('../cyl-utils/index')
@@ -200,11 +211,11 @@ Component({
      * [EN] One color for the animation, like a template image (the same names and values as Rive's `tint`): '' (default) keeps the
      *      file's colors; "title" draws it in the item's icon color (the selected state's icon color when selected); "#RRGGBB" /
      *      "#RRGGBBAA" is a fixed color (the selected item takes its selected icon color when it has one). A set value overrides the same
-     *      option of the animation source. Rive (canvas fill) and GIF (CSS filter) are recolored; Lottie, PAG and SVGA keep their
+     *      option of the animation source. Rive (canvas fill), GIF (CSS filter) and Lottie (the engine's color map) are recolored; PAG and SVGA keep their
      *      colors. See `cylAnimatedItemAnimationTint`.
      * [CN] 动画使用的一种颜色，如同模板图片（名称与取值同 Rive 的 `tint`）：'' （默认）保持文件的颜色；"title" 用条目的图标颜色绘制（选中时用选中
      *      状态的图标颜色）；"#RRGGBB" / "#RRGGBBAA" 是固定颜色（选中条目有选中图标颜色时用它）。已设置的值覆盖动画来源中的同名选项。
-     *      Rive（canvas 填充）与 GIF（CSS filter）会改色；Lottie、PAG、SVGA 保持自身颜色。见 `cylAnimatedItemAnimationTint`。
+     *      Rive（canvas 填充）、GIF（CSS filter）与 Lottie（引擎颜色表）会改色；PAG、SVGA 保持自身颜色。见 `cylAnimatedItemAnimationTint`。
      */
     animationTint: { type: String, value: '' },
     /**
@@ -227,12 +238,12 @@ Component({
     animationSelectedIconTint: { type: String, value: '' },
     /**
      * [EN] The rendering mode of the animation when `animationTint` is NOT set (also the URL option `renderingMode=`): 'automatic' (default, also '')
-     *      tints with the effective icon color only a file detected as ONE color (here only a GIF; Rive, Lottie, PAG and SVGA are undetectable, and
-     *      Lottie, PAG and SVGA cannot be recolored in a mini program at all); 'alwaysTemplate' tints (Rive and GIF) with the effective icon
+     *      tints with the effective icon color only a file detected as ONE color (here a GIF or a Lottie; Rive, PAG and SVGA are undetectable, and
+     *      PAG and SVGA cannot be recolored in a mini program at all); 'alwaysTemplate' tints (Rive, GIF and Lottie) with the effective icon
      *      color; 'alwaysOriginal' never tints. An explicit `animationTint` always wins.
      * [CN] 未设置 `animationTint` 时动画的渲染模式（也可用 URL 选项 `renderingMode=`）：'automatic'（默认，也可为 ''）仅当文件被检测为「单色」时用有效图标
-     *      颜色着色（这里只有 GIF；Rive、Lottie、PAG、SVGA 无法检测，而 Lottie、PAG、SVGA 在小程序里根本无法改色）；'alwaysTemplate' 用有效图标颜色给
-     *      Rive 与 GIF 着色；'alwaysOriginal' 从不着色。显式的 `animationTint` 始终优先。
+     *      颜色着色（这里为 GIF 与 Lottie；Rive、PAG、SVGA 无法检测，而 PAG、SVGA 在小程序里根本无法改色）；'alwaysTemplate' 用有效图标颜色给
+     *      Rive、GIF 与 Lottie 着色；'alwaysOriginal' 从不着色。显式的 `animationTint` 始终优先。
      */
     animationRenderingMode: { type: String, value: '' },
     /**
@@ -418,6 +429,10 @@ Component({
       this.cylRefreshBackground()
       // [EN] The colors are judged against the glass: a changed glass changes them. [CN] 颜色是对照玻璃判断的：玻璃变化，颜色也变化。
       this.cylUpdate()
+    },
+    // [EN] The host colors and the one tint reach the Lottie engine through the model (`lottieColors`): a changed map renders again. [CN] 宿主颜色与单一着色经模型传给 Lottie 引擎（`lottieColors`）：颜色表变化即重新渲染。
+    colors: function () {
+      this.cylUpdate();
     },
     'animationUrl, animationData, animationType': function (animationUrl, animationData, animationType) {
       // [EN] A host re-renders and sets the same file (or the same Lottie data object) again: keep the loaded / failed
@@ -717,11 +732,38 @@ Component({
     },
 
     /**
+     * [EN] One-color detection of a LOTTIE animation (the engine recolors a one-color file through its colors, see `cylAnimatedItemLottieColors`):
+     *      needed only with no explicit tint and a rendering mode that is automatic. Inline data (`animationData`) is read at once; a file is read
+     *      once per URL (cached, as a GIF). Sets `animationColorKind` ('one' | 'multi' | 'unknown').
+     * [CN] Lottie「动画」的单色检测（引擎通过颜色表给单色文件着色，见 `cylAnimatedItemLottieColors`）：仅在没有显式着色且渲染模式为 automatic 时需要。
+     *      内联数据（`animationData`）立即检测；文件按 URL 读取一次并缓存（与 GIF 相同）。设置 `animationColorKind`。
+     */
+    cylDetectLottieColorKind(m) {
+      const wanted = cylAnimatedItemRenderingMode(this.data.animationRenderingMode, m.animationPath) === 'automatic' && !String(this.data.animationTint || '').trim();
+      if (!wanted) return this.cylSetColorKind('');
+      if (this.data.animationData) return this.cylSetColorKind(cylLottieColorKind(this.data.animationData));
+      const url = m.animationPath || '';
+      if (cylLottieColorKindCache[url] !== undefined) return this.cylSetColorKind(cylLottieColorKindCache[url]);
+      if (!url || this.cylColorKindURL === url || typeof wx === 'undefined') return;
+      this.cylColorKindURL = url;
+      this.cylReadBytes(url, (buffer) => {
+        cylLottieColorKindCache[url] = buffer ? cylLottieColorKind(cylUtf8Text(buffer)) : 'unknown';
+        this.cylDetectColorKind(this.data.m || m);
+      });
+    },
+
+    /** [EN] Sets `animationColorKind` and renders again when it changes. [CN] 设置 `animationColorKind`，变化时重新渲染。 */
+    cylSetColorKind(kind) {
+      if ((this.data.animationColorKind || '') !== (kind || '')) this.setData({ animationColorKind: kind || '' }, () => this.cylUpdate());
+    },
+
+    /**
      * [EN] One-color detection of a GIF ANIMATION (the only type this mini program tints without an explicit color; cached per URL): needed only
      *      with no explicit tint and a rendering mode that is not alwaysOriginal. Sets `animationColorKind` ('one' | 'multi' | 'unknown').
      * [CN] GIF「动画」的单色检测（本小程序在没有显式颜色时唯一会着色的类型；按 URL 缓存）：仅在没有显式着色且渲染模式不是 alwaysOriginal 时需要。设置 `animationColorKind`。
      */
     cylDetectColorKind(m) {
+      if (m.animationType === 'lottie') return this.cylDetectLottieColorKind(m);
       const url = m.animationType === 'gif' ? m.animationPath : ''
       const wanted = url && cylAnimatedItemRenderingMode(this.data.animationRenderingMode, url) === 'automatic' && !String(this.data.animationTint || '').trim()
       const kind = wanted ? cylGIFColorKindCache[url] : ''

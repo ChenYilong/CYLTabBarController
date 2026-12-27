@@ -478,6 +478,33 @@ function cylAnimatedItemRenderingMode(property, animationUrl) {
   return modes[cylAnimatedItemSourceOption(animationUrl, 'renderingMode').toLowerCase()] || 'automatic'
 }
 
+/** [EN] The animation types the tint reaches: Rive (canvas fill), GIF (CSS filter) and Lottie (the engine's color map). PAG and SVGA cannot be recolored here. [CN] 着色可作用的动画类型：Rive（canvas 填充）、GIF（CSS filter）与 Lottie（引擎颜色表）。PAG、SVGA 在此无法改色。 */
+const CYL_TINTABLE_ANIMATION_TYPES = ['rive', 'gif', 'lottie']
+
+/** [EN] A tint as a color the Lottie engine takes: `#RRGGBB`, `#RRGGBBAA` or `#RGB` (expanded by the engine), from hex or an `rgb()` / `rgba()` text; '' for any other text. [CN] 转为 Lottie 引擎接受的颜色：`#RRGGBB`、`#RRGGBBAA` 或 `#RGB`（引擎会展开），由十六进制或 `rgb()` / `rgba()` 文本得到；其他文本为 ''。 */
+function cylAnimatedItemLottieHex(color) {
+  const text = String(color || '').trim()
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text)) return text
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(text)
+  if (!rgb) return ''
+  const hex = (channel) => Math.min(255, Number(channel)).toString(16).padStart(2, '0').toUpperCase()
+  return `#${hex(rgb[1])}${hex(rgb[2])}${hex(rgb[3])}${rgb[4] === undefined ? '' : hex(Math.round(Number(rgb[4]) * 255))}`
+}
+
+/**
+ * [EN] The colors the Lottie engine draws with (its `colors`: keypath -> color). The one tint of the animation (`cylAnimatedItemAnimationTint`)
+ *      paints every fill and stroke, under the host's own colors: '**' comes first, so a keypath the host names keeps its color. With no tint
+ *      the host's colors pass unchanged (null: the file's own colors).
+ * [CN] Lottie 引擎的绘制颜色（其 `colors`：keypath -> 颜色）。动画的单一着色（`cylAnimatedItemAnimationTint`）作用于每个填充与描边，位于宿主自身颜色之下：
+ *      '**' 排在最前，因此宿主指定的 keypath 保留其颜色。没有着色时宿主颜色原样通过（null：文件自身颜色）。
+ */
+function cylAnimatedItemLottieColors(colors, tint) {
+  const hex = cylAnimatedItemLottieHex(tint)
+  const host = colors && typeof colors === 'object' ? colors : null
+  if (!hex) return host
+  return { '**': hex, ...(host || {}) }
+}
+
 /**
  * [EN] The one color an animation is drawn in (the same names and values as Rive's `tint` / `darkTint`), or '' for the file's own
  *      colors. THE truth table (identical on every platform): an explicit `animationTint` always wins. "title": the EFFECTIVE icon color of the state
@@ -486,16 +513,17 @@ function cylAnimatedItemRenderingMode(property, animationUrl) {
  *      selected), else the fixed color (`animationDarkTint` still applies in dark mode). `iconTint` / `selectedIconTint` are the EXPLICIT icon colors
  *      (unset or '' = absent). With NO animationTint (unset or invalid text) the rendering mode decides (`animationRenderingMode`, else the source's
  *      `renderingMode=`): alwaysOriginal never tints; alwaysTemplate tints with the effective icon color; automatic tints with it only when
- *      `animationColorKind` is 'one' (the detector's result; 'multi' / 'unknown' / unset keep the file colors). This mini program can tint only Rive
- *      and a playing GIF, so with an `animationType` other than 'rive' / 'gif' the rendering mode never tints. A set `animationTint` overrides the same
+ *      `animationColorKind` is 'one' (the detector's result; 'multi' / 'unknown' / unset keep the file colors). This mini program tints Rive
+ *      (canvas fill), a playing GIF (CSS filter) and Lottie (the engine's color map, see `cylAnimatedItemLottieColors`), so with an `animationType`
+ *      other than 'rive' / 'gif' / 'lottie' (PAG, SVGA) the rendering mode never tints. A set `animationTint` overrides the same
  *      option in the animation source.
  * [CN] 动画使用的唯一颜色（名称与取值同 Rive 的 `tint` / `darkTint`），'' 表示保持文件自身的颜色。真值表（各平台一致）：显式的 `animationTint` 始终优先。
  *      "title"：该状态「有效」的图标颜色（显式，否则内置）。固定颜色（"#RRGGBB" / "#RRGGBBAA"）：未选中为固定颜色，深色模式下 `animationDarkTint` 有效时用它；
  *      选中时有「显式」选中图标颜色就用它（绝不用内置色，否则选中时所有固定着色都会变蓝），否则用固定颜色（深色模式下 `animationDarkTint` 仍作用）。
  *      `iconTint` / `selectedIconTint` 是「显式」图标颜色（未设置或 '' 为没有）。没有 animationTint（未设置或文本无效）时由渲染模式决定
  *      （`animationRenderingMode`，否则来源中的 `renderingMode=`）：alwaysOriginal 从不着色；alwaysTemplate 用有效图标颜色着色；automatic 仅当
- *      `animationColorKind` 为 'one'（检测结果；'multi' / 'unknown' / 未设置保持文件颜色）时着色。本小程序只能给 Rive 与播放中的 GIF 改色，因此
- *      `animationType` 不是 'rive' / 'gif' 时渲染模式从不着色。已设置的 `animationTint` 覆盖动画来源中的同名选项。
+ *      `animationColorKind` 为 'one'（检测结果；'multi' / 'unknown' / 未设置保持文件颜色）时着色。本小程序给 Rive（canvas 填充）、播放中的 GIF（CSS filter）
+ *      与 Lottie（引擎的颜色表，见 `cylAnimatedItemLottieColors`）改色，因此 `animationType` 不是 'rive' / 'gif' / 'lottie'（PAG、SVGA）时渲染模式从不着色。已设置的 `animationTint` 覆盖动画来源中的同名选项。
  */
 function cylAnimatedItemAnimationTint(input) {
   const p = input || {}
@@ -509,7 +537,7 @@ function cylAnimatedItemAnimationTint(input) {
   if (option === 'title') return cylAnimatedItemEffectiveIconColor(p)
   const fixed = cylAnimatedItemTintHex(option)
   if (!fixed) {
-    if (p.animationType && p.animationType !== 'rive' && p.animationType !== 'gif') return ''
+    if (p.animationType && !CYL_TINTABLE_ANIMATION_TYPES.includes(p.animationType)) return ''
     const mode = cylAnimatedItemRenderingMode(p.animationRenderingMode, p.animationUrl)
     if (mode === 'alwaysTemplate' || (mode === 'automatic' && p.animationColorKind === 'one')) return cylAnimatedItemEffectiveIconColor(p)
     return ''
@@ -839,6 +867,36 @@ function cylAnimatedItemModel(input) {
   const titleStyle = cylAnimatedItemTitleStyle(p, titleColor, titleLines) + (countdownWidth > 0 ? `min-width: ${countdownWidth}px; text-align: center;` : '')
   const titleLinesClass = cylAnimatedItemTitleLinesClass(titleLines)
   const showsIcon = !!(fallbackImage || usesEngine || gifShows)
+  // [EN] The one color of the animation, resolved once: `animationTint` and the Lottie colors (`lottieColors`) both use it.
+  //      [CN] 动画的单一颜色只解析一次：`animationTint` 与 Lottie 颜色（`lottieColors`）都使用它。
+  const animationTint = cylAnimatedItemAnimationTint({
+    animationTint: p.animationTint,
+    animationDarkTint: p.animationDarkTint,
+    animationUrl: animationPath,
+    animationType,
+    animationRenderingMode: p.animationRenderingMode,
+    animationColorKind: p.animationColorKind,
+    builtInSelectedColor: p.builtInSelectedColor,
+    enabled: p.enabled,
+    selected: p.selected,
+    isDark: dark,
+    adaptColor: adaptIcon,
+    adaptFixedTint: (color) => cylAnimatedItemGlassOnlyAdaptedColor(color, CYL_ADAPTED_KIND_ICON, p),
+    // [EN] The subclass, stack-inherited and built-in levels reach the one icon resolution (cylAnimatedItemResolvedIconColor). [CN] 子类、堆叠继承与内置层级都进入同一个图标解析（cylAnimatedItemResolvedIconColor）。
+    subclassIconColor: p.subclassIconColor,
+    subclassSelectedIconColor: p.subclassSelectedIconColor,
+    subclassDisabledIconColor: p.subclassDisabledIconColor,
+    inheritedIconTint: p.inheritedIconTint,
+    inheritedSelectedIconTint: p.inheritedSelectedIconTint,
+    builtInIconColor: p.builtInIconColor,
+    builtInSelectedIconColor: p.builtInSelectedIconColor,
+    builtInDisabledIconColor: p.builtInDisabledIconColor,
+    // [EN] The icon colors the tint follows: `animationIconTint` / `animationSelectedIconTint` when set (a tab bar item passes its
+    //      title colors), else `iconTint` / `selectedIconTint`. [CN] 着色所跟随的图标颜色：设置了 `animationIconTint` /
+    //      `animationSelectedIconTint` 时用它们（TabBar 项传入标题颜色），否则用 `iconTint` / `selectedIconTint`。
+    iconTint: cylAnimatedItemHasValue(p.animationIconTint) ? p.animationIconTint : p.iconTint,
+    selectedIconTint: cylAnimatedItemHasValue(p.animationSelectedIconTint) ? p.animationSelectedIconTint : p.selectedIconTint,
+  });
   return {
     title,
     titleStyle,
@@ -879,34 +937,8 @@ function cylAnimatedItemModel(input) {
     still: layers,
     // [EN] The animation's one color (cyl-rive `tint`; GIF through a CSS filter): see `cylAnimatedItemAnimationTint`.
     //      [CN] 动画的单一颜色（cyl-rive 的 `tint`；GIF 通过 CSS filter）：见 `cylAnimatedItemAnimationTint`。
-    animationTint: cylAnimatedItemAnimationTint({
-      animationTint: p.animationTint,
-      animationDarkTint: p.animationDarkTint,
-      animationUrl: animationPath,
-      animationType,
-      animationRenderingMode: p.animationRenderingMode,
-      animationColorKind: p.animationColorKind,
-      builtInSelectedColor: p.builtInSelectedColor,
-      enabled: p.enabled,
-      selected: p.selected,
-      isDark: dark,
-      adaptColor: adaptIcon,
-      adaptFixedTint: (color) => cylAnimatedItemGlassOnlyAdaptedColor(color, CYL_ADAPTED_KIND_ICON, p),
-      // [EN] The subclass, stack-inherited and built-in levels reach the one icon resolution (cylAnimatedItemResolvedIconColor). [CN] 子类、堆叠继承与内置层级都进入同一个图标解析（cylAnimatedItemResolvedIconColor）。
-      subclassIconColor: p.subclassIconColor,
-      subclassSelectedIconColor: p.subclassSelectedIconColor,
-      subclassDisabledIconColor: p.subclassDisabledIconColor,
-      inheritedIconTint: p.inheritedIconTint,
-      inheritedSelectedIconTint: p.inheritedSelectedIconTint,
-      builtInIconColor: p.builtInIconColor,
-      builtInSelectedIconColor: p.builtInSelectedIconColor,
-      builtInDisabledIconColor: p.builtInDisabledIconColor,
-      // [EN] The icon colors the tint follows: `animationIconTint` / `animationSelectedIconTint` when set (a tab bar item passes its
-      //      title colors), else `iconTint` / `selectedIconTint`. [CN] 着色所跟随的图标颜色：设置了 `animationIconTint` /
-      //      `animationSelectedIconTint` 时用它们（TabBar 项传入标题颜色），否则用 `iconTint` / `selectedIconTint`。
-      iconTint: cylAnimatedItemHasValue(p.animationIconTint) ? p.animationIconTint : p.iconTint,
-      selectedIconTint: cylAnimatedItemHasValue(p.animationSelectedIconTint) ? p.animationSelectedIconTint : p.selectedIconTint,
-    }),
+    animationTint,
+    lottieColors: cylAnimatedItemLottieColors(p.colors, animationTint),
     axisClass: (p.axis === 'vertical' ? 'cyl-animated-item-vertical' : 'cyl-animated-item-horizontal') + (p.embedded ? ' cyl-animated-item-embedded' : '') + (p.itemStyle === 'countdown' ? ' cyl-animated-item-countdown' : ''),
     ariaHidden: !!p.embedded,
     accessoryPlacement: ['leading', 'trailing', 'topTrailing'].includes(p.accessoryPlacement) ? p.accessoryPlacement : 'trailing',
@@ -1165,6 +1197,8 @@ module.exports = {
   CYL_ANIMATED_ITEM_DIVIDER_LENGTH,
   cylAnimatedItemInherited,
   cylAnimatedItemAnimationTint,
+  cylAnimatedItemLottieColors,
+  cylAnimatedItemLottieHex,
   cylAnimatedItemEffectiveIconColor,
   cylAnimatedItemRenderingMode,
   cylAnimatedItemBuiltInColor,
