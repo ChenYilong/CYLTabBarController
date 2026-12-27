@@ -372,7 +372,7 @@ and E23 on 25 Dec 2026, and E4 and E24 on 27 Dec 2026; E9 is partly done.
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted, 25 Dec 2026 |
 | E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, the app sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted, 25 Dec 2026 |
 | E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape) | accepted, 27 Dec 2026, Q8: the PlusButton stays lined up with its title |
-| E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted; E19 accepted as a known limit (simulator only, no phone check); E21 open until the iOS unit test runs: the Android reset test passed in hosted run 52160611285 (task-level pass); iOS by reading only |
+| E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted; E19 a known limit, simulator only; accepted on 28 Dec 2026 (as reported); E21 open until the iOS unit test runs: the Android reset test passed in hosted run 52160611285 (task-level pass); iOS by reading only |
 
 ### Centering
 
@@ -1321,9 +1321,9 @@ The two iOS 17 fixes, of the selected page and of the focus back to "More", fail
 
 ### Commit check of 2026-12-28
 
-14 commits are flagged, each merge commit for its two parents: `bf17816d3` (merge master into branch, allowed by the
-repository rules) and `b91ae9abd` (plain merge of the lint commit on the pull request branch); the 12 in the pushed
-history stay as they are (no force push).
+Flagged by the commit check, and left as they are: each merge commit, for its two parents (`bf17816d3`, the merge of
+`master`, allowed by the repository rules; `b91ae9abd`, `2d37c2327`, `1b36031cd` and `33347b214`, merges of side
+branches); `c55a1d527`, for a subject of 58 characters; and commits of the pushed history (no force push).
 
 ## Test plan
 
@@ -1447,8 +1447,10 @@ One line per point of [Acceptance criteria](#acceptance-criteria), in order. A u
 This list is the only one; [Tab-Card](Tab-Card.md#open-questions) links to it.
 
 - [More sheet](More-Sheet.md#exceptions): its exceptions that are neither decided nor measured: today
-  E21, which is open until the iOS unit test runs: the Android reset test passed in hosted run 52160611285 (task-level pass); iOS by reading only. E19 is accepted as a known limit (simulator only, no phone check).
+  E21, which is open until the iOS unit test runs: the Android reset test passed in hosted run 52160611285 (task-level pass); iOS by reading only. E19 is a known limit, simulator only; accepted on 28 Dec 2026 (as reported).
 - Every exception above that is neither decided nor measured and recorded: today E2, E5 and E9.
+- Not a blocker: the item supplier of the two React Native and Flutter rows in [Tab-Card](Tab-Card.md#platform-status).
+  It ships in a later pull request and is not verified (answered on 28 Dec 2026, as reported).
 
 What is left for each, by who can close it:
 
@@ -1457,11 +1459,11 @@ What is left for each, by who can close it:
 | E2 | none: `C` is 4, 5 or no limit in the code | whether an Android setting can give `C` < 2 | whether to accept the rule for a `C` < 2 |
 | E5 | split view of an iPad | the HarmonyOS collapsed capsule | whether a vertical bar takes more than `C` = 4; a top bar, a sidebar and a minimized bar, which the simulator did not show |
 | E9 | a hardware keyboard and a pointer on a simulator (not run) | none | none beyond the accepted VoiceOver limit |
-| E19 | none | none; step MP5 still fails for the `type="2d"` canvas | none: accepted as a known limit (simulator only, no phone check) |
+| E19 | none | none; step MP5 still fails for the `type="2d"` canvas | none: known limit, simulator only; accepted on 28 Dec 2026 (as reported) |
 | E21 | a unit test is written, not run | Android and Mini Program tests are named in [More sheet](More-Sheet.md#exceptions); HarmonyOS not recorded | whether "documented" is enough |
 
 The accepted limits of [What counts as verified](#what-counts-as-verified) do not remove E9 from this list: its
-hardware keyboard and pointer are not tried. E19 is accepted as a known limit; step MP5 of the More sheet still fails for a
+hardware keyboard and pointer are not tried. E19 is a known limit, simulator only; accepted on 28 Dec 2026 (as reported); step MP5 of the More sheet still fails for a
 `canvas` with `type="2d"`.
 
 ### Score
@@ -1469,7 +1471,7 @@ hardware keyboard and pointer are not tried. E19 is accepted as a known limit; s
 100 points. 60 passes. Ready and merge at an independent score of 90 (scored apart from the writing of the code),
 with the merge rule met and no [merge blocker](#merge-blockers) left. The total is capped at 89, below
 the merge score, while any acceptance criterion fails or any row of either platform status table (this one and
-[Tab-Card](Tab-Card.md#platform-status), its item supplier column included) is not verified, not started included. "Verified" is defined under
+[Tab-Card](Tab-Card.md#platform-status), its item supplier column included, except the entries marked later pull request) is not verified, not started included. "Verified" is defined under
 [What counts as verified](#what-counts-as-verified); a row marked not applicable there does not count. The
 "60 percent" column is the least work that earns 60 percent of that item's points.
 
