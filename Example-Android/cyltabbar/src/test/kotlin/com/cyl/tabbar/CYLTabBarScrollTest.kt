@@ -545,8 +545,29 @@ class CYLTabBarScrollTest : CYLRobolectricTestCase() {
         slowFrames()
         controller.setTabBarHidden(true, true)
         controller.selectedIndex = 7
-        tabBar.requestLayout()
-        advance(32)
+        // [EN] A layout during the animation, when the bar is still VISIBLE. [CN] 动画期间（TabBar 仍为 VISIBLE）进行一次布局。
+        tabBar.forceLayout()
+        tabBar.measure(View.MeasureSpec.makeMeasureSpec(tabBar.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(tabBar.height, View.MeasureSpec.EXACTLY))
+        tabBar.layout(tabBar.left, tabBar.top, tabBar.right, tabBar.bottom)
+        advance(200)
+        assertEquals(0, tabBar.scrollX)
+        controller.setTabBarHidden(false, false)
+        settle()
+        assertTrue("moves once it shows", tabBar.scrollX > 0)
+    }
+
+    @Test
+    fun aRowThatComesToFitStopsMovingS2() = withActivity { activity ->
+        val controller = scrolling(activity)
+        val tabBar = controller.tabBar
+        slowFrames()
+        controller.selectedIndex = 7
+        advance(60)
+        assertTrue(tabBar.cyl_isScrolling)
+        CYLPlusSymmetrySupport.layout(controller, width = 6000)
+        assertFalse(tabBar.cyl_rowScrolls)
+        assertFalse(tabBar.cyl_isScrolling)
+        settle()
         assertEquals(0, tabBar.scrollX)
     }
 
@@ -1083,6 +1104,13 @@ class CYLTabBarScrollTest : CYLRobolectricTestCase() {
     @Test
     fun theRaisedPartInTheStripOfAHostViewScrollsAndTapsS3() = withActivity { activity ->
         scrollingHost(activity, overflow = true) { host, tabBar ->
+            // [EN] As tall as a host is told to be, so that the raised part is in the strip above the content. [CN] 高度与告知宿主的一致，使凸起部分位于内容上方的透明区域。
+            host.layoutParams.height = Math.round(host.preferredHeight * activity.resources.displayMetrics.density)
+            val root = host.parent as View
+            host.requestLayout()
+            root.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            idle()
             val plus = tabBar.plusButton!!
             tabBar.scrollTo((plus.x + plus.width / 2f).toInt() - tabBar.width / 2, 0)
             idle()
@@ -1094,7 +1122,9 @@ class CYLTabBarScrollTest : CYLRobolectricTestCase() {
             host.offsetDescendantRectToMyCoords(tabBar, bar)
             assertTrue("part of it is in the strip", place.top < bar.top - 4)
             val x = place.exactCenterX()
-            val y = bar.top - 3f
+            // [EN] Above the content, where only the host view's own delegate reaches the button. [CN] 位于内容之上，只有宿主视图自己的 delegate 能到达按钮。
+            val y = host.tabBarController!!.view.top - 3f
+            assertTrue("the button reaches above the content", place.top < y)
             var taps = 0
             host.tabBarController!!.delegate = object : CYLTabBarControllerDelegate {
                 override fun tabBarController_didSelectControl(tabBarController: CYLTabBarController, control: View) { taps++ }
