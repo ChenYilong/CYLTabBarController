@@ -288,6 +288,23 @@ final class CYLMoreSheetTests: XCTestCase {
         assertPaired(controller)
     }
 
+    /// [EN] An app that sets the displayed order back makes the user's order its own: a reset then shows that order.
+    /// [CN] App 把显示顺序重新设置回去后，用户的顺序成为 App 自己的顺序：重置后显示的就是该顺序。
+    func testSettingTheDisplayedOrderBackMakesItTheAppsOrder() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        var stored: String? = "[\"t0\",\"t7\"]"
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in stored }, write: { stored = $1 })
+        controller.viewControllers = tabs
+        let displayed = identifiers(of: controller)
+        XCTAssertEqual(displayed[1], "t7")
+        controller.viewControllers = controller.cylViewControllersIgnoringPlusButton()
+        controller.resetTabOrder()
+        XCTAssertNil(stored)
+        XCTAssertEqual(identifiers(of: controller), displayed)
+        assertPaired(controller)
+    }
+
     func testResetReportsOnlyAChange() throws {
         for explicit in [true, false] {
             let controller = shownController(tabCount: 8)

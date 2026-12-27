@@ -375,7 +375,7 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | E18 | React Native and Flutter | Plain list only in the first version | accepted by the owner, 25 Dec 2026 |
 | E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; the check on a phone is an accepted limit (27 Dec 2026); the `canvas` failure stays, so this stays open |
 | E20 | Android | No new dependency, so the drag is hand-written | accepted by the owner, 25 Dec 2026, S16 |
-| E21 | An app that sets the displayed order back | The user's order becomes the app's own | documented |
+| E21 | An app that sets the displayed order back | The user's order becomes the app's own | documented; iOS unit test `testSettingTheDisplayedOrderBackMakesItTheAppsOrder` written, not run |
 
 ## Open questions for the owner
 

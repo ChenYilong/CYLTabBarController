@@ -360,7 +360,7 @@ and E23 on 25 Dec 2026, and E4 and E24 on 27 Dec 2026; E9 is partly done.
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
-| E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
+| E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured; iOS, read from the code (`CYLPlusSymmetry.capacity`): `C` is 4, 5 or no limit, so it does not occur there |
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted by the owner, 25 Dec 2026 |
 | E4 | iOS Liquid Glass with titles of different widths, long ones included | UIKit's glass bar widens a tab button with a wider title even when all titles fit, and the library keeps the PlusButton on its slot. Measured with four tabs: 191.23 pt against the bar center 195.00 (3.77 pt) on the simulator, 190.47 pt in a host view 390 pt wide without a host app ([runs](#runs-of-2026-12-27-fixes-on-ios)) | accepted by the owner, 27 Dec 2026, Q3 |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | measured in part on 27 Dec 2026, see [Wide screens and vertical bars](#wide-screens-and-vertical-bars); whether a vertical bar should take more than `C` = 4 items is not decided | not measured |
@@ -1432,6 +1432,16 @@ This list is the only one; [Tab-Card](Tab-Card.md#open-questions-for-the-owner) 
 - [More sheet](More-Sheet.md#exceptions): its exceptions that are neither decided by the owner nor measured: today E19, and
   E21, which is documented only.
 - Every exception above that is neither decided by the owner nor measured and recorded: today E2, E5 and E9.
+
+What is left for each, by who can close it:
+
+| Exception | iOS | Android, HarmonyOS, Mini Program and the wrappers | Owner decision |
+|:---|:---|:---|:---|
+| E2 | none: `C` is 4, 5 or no limit in the code | whether an Android setting can give `C` < 2 | whether to accept the rule for a `C` < 2 |
+| E5 | split view of an iPad | the HarmonyOS collapsed capsule | whether a vertical bar takes more than `C` = 4; a top bar, a sidebar and a minimized bar, which the simulator did not show |
+| E9 | a hardware keyboard and a pointer on a simulator (not run) | none | none beyond the accepted VoiceOver limit |
+| E19 | none | the Mini Program: the `type="2d"` canvas fails step MP5 | whether to accept that as a limit of the component |
+| E21 | a unit test is written, not run | the same behavior on each platform that reorders: not measured | whether "documented" is enough |
 
 The accepted limits of [What counts as verified](#what-counts-as-verified) do not remove E9 or E19 from this list: E9's
 hardware keyboard and pointer are not tried, and step MP5 of the More sheet fails for a `canvas` with `type="2d"`.
