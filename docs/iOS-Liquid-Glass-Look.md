@@ -35,7 +35,7 @@
 | 中文 | English |
 |:---|:---|
 | 其他平台（如微信小程序）复刻 iOS 液态玻璃 TabBar 时的对照基准：截图和参数表。TabBar 本身由系统绘制，库的代码里没有它的高度、圆角、模糊等参数，因此这些数值是从截图像素量出来的；量不到的写明“未测量”。 | The reference other platforms (for example the WeChat Mini Program) compare their copy of the iOS Liquid Glass tab bar against: screenshots and a table of metrics. The system draws the bar itself, so the library's code holds no bar height, radius or blur; those values are measured from screenshot pixels, and what cannot be measured is marked so. |
-| 本版截图全部取自此前运行过的模拟器截图，按原始像素裁剪，不是在当前提交上新拍的。写本版时模拟器不可用，需要新运行的项目标为 `NOT RUN: no simulator`。 | Every image in this version is cropped, at original pixels, from screenshots of earlier simulator runs; none was taken at the current commit. No simulator was available while this version was written, so whatever needs a new run is marked `NOT RUN: no simulator`. |
+| TabBar 的截图取自此前运行过的模拟器截图，按原始像素裁剪，不是在当前提交上新拍的；独立动效条目的截图是在当前提交上新拍的。仍需新运行的 TabBar 项目标为 `NOT RUN`。 | The bar images are cropped, at original pixels, from screenshots of earlier simulator runs, not taken at the current commit; the images of the stand-alone animated item are new, taken at the current commit. Bar items that still need a new run are marked `NOT RUN`. |
 
 ## [CN]截图
 ## [EN]Screenshots
@@ -133,7 +133,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 栏里的动画图标：未选中与选中态见选中态两张图（Rive，跟随标题颜色），尺寸见上表。栏内按下态只有静态图片图标的透镜截图，动画图标的按下态 `NOT RUN: no simulator`。下表第一行是 Swift 示例栏内图标，其余是独立的 `CYLAnimatedItemView` 用液态玻璃背景时代码里的值；均来自代码与素材，未经运行验证。 | Animated icons in the bar: unselected and selected are in the two selected-state images (Rive, taking the title color), sizes in the table above. The pressed bar screenshot has still icons only, so the pressed state of an animated icon is `NOT RUN: no simulator`. The first row of the table below is the icon in the Swift example's bar; the rest is what the code sets for a stand-alone `CYLAnimatedItemView` with a Liquid Glass background. All come from code and assets, not from a run. |
+| 栏里的动画图标：未选中与选中态见选中态两张图（Rive，跟随标题颜色），尺寸见上表。栏内按下态只有静态图片图标的透镜截图，动画图标的栏内按下态 `NOT RUN`。下表第一行是 Swift 示例栏内图标；其余是独立的 `CYLAnimatedItemView`：来自代码，实际尺寸、颜色和按下外观另在模拟器上实测（iOS 27.2，iPhone 17，库代码同 `c55c475e`，临时测试页面，未提交）。 | Animated icons in the bar: unselected and selected are in the two selected-state images (Rive, taking the title color), sizes in the table above. The pressed bar screenshot has still icons only, so the in-bar pressed state of an animated icon is `NOT RUN`. The first row of the table below is the icon in the Swift example's bar; the rest is the stand-alone `CYLAnimatedItemView`: from the code, with laid-out size, colors and pressed look also measured on the simulator (iOS 27.2, iPhone 17, library code of `c55c475e`, a temporary test screen that is not committed). |
 
 | 指标 / Metric | 值 / Value | 来源 / Source |
 |:---|:---|:---|
@@ -146,14 +146,37 @@
 | 默认着色 / Default tint | 浅 rgb(225, 222, 220) α 0.10；深 白 α 0.04 / light rgb(225, 222, 220) α 0.10; dark white α 0.04 | `CYLAnimatedItemView.swift:741-755` |
 | 自定义着色 / Tint from a set color | 颜色 α × 0.75 / color alpha × 0.75 | `CYLLiquidGlass.swift:157` |
 | 按下缩放、弹簧 / Scale or spring on press and select | 代码中没有 / none in the code | `CYLAnimatedItemView.swift:1869-1883` |
-| 按下外观 / Pressed look | 仅当设置了 `itemHighlightedBackgroundColor` 时换背景色（玻璃着色为该色 α × 0.75）；默认未设置，按下与静止应无区别（按代码推断，未运行验证） / only the background changes, and only when `itemHighlightedBackgroundColor` is set (glass tint = that color, alpha × 0.75); unset by default, so pressed should look the same as rest (read from the code, not run) | `CYLAnimatedItemView.swift:707-712,1869-1877` |
+| 按下外观 / Pressed look | 仅当设置了 `itemHighlightedBackgroundColor` 时换背景色（玻璃着色为该色 α × 0.75）；默认未设置。实测真实按住：默认条目、选中条目、Lottie 条目与静止逐像素相同 / only the background changes, and only when `itemHighlightedBackgroundColor` is set (glass tint = that color, alpha × 0.75); unset by default. Measured with a real hold: the default, selected and Lottie items are pixel-identical to rest | `CYLAnimatedItemView.swift:707-712,1869-1877`；截图 / screenshots |
 | 玻璃对触摸的反应 / Glass reaction to touch | 无：玻璃视图不接收触摸，未设置 `isInteractive` / none: the glass view takes no touches and `isInteractive` is not set | `CYLLiquidGlass.swift:89,109` |
 | 点按 / Tap | 回调代理（倒计时样式另外开始倒计时），不因点按开始播放 / calls the delegate (the countdown style also starts its countdown); the tap starts no playback | `CYLAnimatedItemView.swift:3058-3064` |
 | 图标与标题颜色，静止与按下相同 / Icon and title color, same at rest and pressed | 普通 `UIColor.label`，选中为 `tintColor`（未自定义颜色时） / normal `UIColor.label`, selected `tintColor` (when no color is set) | `CYLAnimatedItemView.swift:2163-2171` |
 | 倒计时样式的按下 / Press in the countdown style | 图标与标题 α 0.5 / icon and title alpha 0.5 | `CYLAnimatedItemView.swift:3169-3171` |
 | 标题字体 / Title font | `subheadline`（默认字号设置下 15 pt） / `subheadline` (15 pt at the default text size) | `CYLAnimatedItemView.swift:1560` |
-| 实际尺寸与静止、按下截图 / Laid-out size, rest and pressed screenshots | NOT RUN: no simulator | — |
+| 实际尺寸（22 pt 静态图标加标题） / Laid-out size, 22 pt still image with a title | 高 22 pt，圆角 11；宽 = 14 + 22 + 4 + 标题宽 + 14（标题 “Image” 时 96 pt） / 22 pt high, radius 11; width = 14 + 22 + 4 + title + 14 (96 pt for "Image") | 实测视图层级 / view hierarchy of the run |
+| 实际尺寸（Lottie 图标） / Laid-out size, Lottie icon | 高 24 pt，圆角 12 / 24 pt high, radius 12 | 实测视图层级 / view hierarchy of the run |
+| 上下内缩 / Inset above and below | 无 / none | 实测视图层级 / view hierarchy of the run |
+| 默认玻璃在纯色页面上的实色 / Default glass as drawn over a plain page | 浅 `#F6F6F6`（页面 `#FFFFFF`）；深 `#282828`（页面 `#000000`） / light `#F6F6F6` (page `#FFFFFF`); dark `#282828` (page `#000000`) | 截图像素 (175, 453) / pixel (175, 453) |
+| 按下色为 systemBlue α 0.5 时 / With pressed color systemBlue alpha 0.5 | 静止到按下：浅 `#F6F6F6` → `#9BCDFA`；深 `#282828` → `#134973` / rest to held: light `#F6F6F6` to `#9BCDFA`; dark `#282828` to `#134973` | 截图像素 (183, 1653) / pixel (183, 1653) |
+| 选中颜色实测 / Selected colors as drawn | 浅：图标 `#0088FF`；深：图标 `#0D96FF`，标题 `#66BDFF`（深色玻璃上提亮） / light: icon `#0088FF`; dark: icon `#0D96FF`, title `#66BDFF` (lightened on dark glass) | 截图像素 / screenshot pixels |
+| Lottie 图标选中 / Lottie icon when selected | 保持自身灰色，只有标题变为 tint 色 / keeps its own gray; only the title takes the tint color | 截图 / screenshots |
 | 拖动回弹 / Drag release | 0.2 s（开启拖动跟随时 / when a drag moves the view） | `CYLAnimatedItemView.swift:3080-3087` |
+
+| 中文 | English |
+|:---|:---|
+| 已知问题（未修复）：`CYLAnimatedItemView(itemBackgroundStyle: .liquidGlass)` 不绘制玻璃，只加了左右内缩。原因：属性在本类初始化方法里赋值，`didSet` 不执行（`CYLAnimatedItemView.swift:1530-1533`、`643-645`）。先初始化、再设置 `itemBackgroundStyle` 即可绘制。复刻时不要照搬。 | Known bug, not fixed: `CYLAnimatedItemView(itemBackgroundStyle: .liquidGlass)` draws no glass, only the side inset. The property is set inside the class's own init, so `didSet` does not run (`CYLAnimatedItemView.swift:1530-1533`, `643-645`). Setting `itemBackgroundStyle` after init draws it. Do not copy this. |
+| 静止态（浅色、深色）。左列在页面底色上，右列在彩色条纹上；从上到下：静态图标、选中、Lottie、Lottie 选中、设置了按下色、无背景。 | At rest, light and dark. Left on the page color, right over color stripes; top to bottom: still image, selected, Lottie, Lottie selected, pressed color set, no background. |
+
+![Stand-alone animated item at rest, light](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-item-rest-light.png)
+
+![Stand-alone animated item at rest, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-item-rest-dark.png)
+
+| 中文 | English |
+|:---|:---|
+| 按住时（真实触摸按住 6 秒，期间截图，`isHighlighted` 读到 true）。 | While held (a real 6 s touch, screenshot during the hold, `isHighlighted` read true). |
+
+![Stand-alone animated item held, light](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-item-pressed-light.png)
+
+![Stand-alone animated item held, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-liquid-glass-item-pressed-dark.png)
 
 ## [CN]尚未完成
 ## [EN]Not done yet
@@ -172,4 +195,4 @@
 
 | 中文 | English |
 |:---|:---|
-| TODO（2026-12-27，分支 `docs/ios-liquid-glass-reference`）：所有者要求小程序 TabBar 的外观与 iOS 液态玻璃 TabBar 一致，并要求参照一个玻璃按钮组件实现动效条目；本任务提供 iOS 对照基准（截图与参数表，含动效条目）。已完成：从已有截图整理的图片与参数表。未完成：见“尚未完成”。 | TODO (2026-12-27, branch `docs/ios-liquid-glass-reference`): the owner asked for the Mini Program tab bar to look like the iOS Liquid Glass tab bar, and for the animated item to follow a glass button component; this task provides the iOS reference (images and metrics, the animated item included). Done: images and metrics assembled from existing screenshots. Not done: see "Not done yet". |
+| TODO（2026-12-27，分支 `docs/ios-liquid-glass-reference`）：所有者要求小程序 TabBar 的外观与 iOS 液态玻璃 TabBar 一致，并要求参照一个玻璃按钮组件实现动效条目；本任务提供 iOS 对照基准（截图与参数表，含动效条目）。已完成：从已有截图整理的图片与参数表；独立动效条目在当前提交上的静止与按下截图和实测值。未完成：见“尚未完成”。 | TODO (2026-12-27, branch `docs/ios-liquid-glass-reference`): the owner asked for the Mini Program tab bar to look like the iOS Liquid Glass tab bar, and for the animated item to follow a glass button component; this task provides the iOS reference (images and metrics, the animated item included). Done: images and metrics assembled from existing screenshots; rest and held screenshots and measured values of the stand-alone animated item at the current commit. Not done: see "Not done yet". |
