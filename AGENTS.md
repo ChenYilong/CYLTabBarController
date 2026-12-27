@@ -15,7 +15,7 @@ When code and `docs/` disagree, code wins, then `docs/`. Fix the wrong one in th
 
 ## Instruction format
 
-Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference` (not required; do not read by default): open it only when a task touches the tag (a keyword of the tag appears in the task). Instruction files (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) stay under 200 lines; what does not fit goes into the tag's file in `docs/instructions/`. Except for the final table, no other part of this file may contain links.
+Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference`. Four of these files are required in full: `behavioral` (before any task), `examples` (before any example operation), `ci-cd` (before any CI/CD operation) and `git` (before any git operation). The others are by reference only, opened when a task touches the tag (a keyword of the tag appears in the task): `file-scope`, `task-workflow`, `documentation`, `code`, `accessibility-localization`, `animation`, `resources`, `plus-button`, `badges`, `cross-platform`, `dependencies`, `macos`, `windows-harmonyos`, `testing`, `screenshots`, `assets`, `docs-lookup`, `reply-greeting`, `instructions` (the simulator run rules in `macos` are read before a simulator run). An agent file (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) is 200 lines or less; what does not fit goes where it fits: rules into `docs/instructions/`, how-to into the `cyl-*` skills, the code map and background into `docs/learn-codebase/`. Except for the final table, no other part of this file may contain links.
 
 ## File access scope (tag: `file-scope`)
 
@@ -141,7 +141,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; documents = `*.md`, `docs/`, `LICENSE`; reference = nearest commit with a green run of that workflow; only documents since it: skipped; per-job concurrency, no workflow-level group, never cancel); no skip markers; after such a push there is nothing to watch: the checks show `skipped`. A workflow file you modify must not run its jobs for a draft pull request: trigger types `opened`, `synchronize`, `reopened`, `ready_for_review`, and every root job (one without `needs`) guarded with `if: github.event_name != 'pull_request' || github.event.pull_request.draft == false` (a job whose `if` uses `always()`, `failure()` or `cancelled()` keeps it, with the guard ANDed in parentheses); marking a draft ready starts the checks (owner, 2026-12-27; rule 24). A draft is made ready before it is merged, then its checks run; a skipped draft run is not a green result.
 - Query CI through the GitHub MCP first (`actions_list`, `get_job_logs`, ...), never an unauthenticated curl; an error or empty answer is UNKNOWN, never finished or green.
 - Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version); report in an `Item | State` table, the `Local CI` row before the `GitHub CI on <sha>` row. **At every commit** check the running CI of every open PR (this PR first) and cancel the runs the commit makes useless, or give the owner the `! gh run cancel <id>` command (owner, 2026-12-04; rule 14).
-- Full rule: at reference of this tag (not required; do not read by default).
+- Full rule: at reference of this tag (required in full before any CI/CD operation).
 
 ## Git, commits and pull requests (tag: `git`)
 
@@ -149,7 +149,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - `touch .git/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body.
 - On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first; pull over HTTP/1.1 before HTTP/2 (`git -c http.version=HTTP/1.1 fetch|pull|clone`; HTTP/2 streams were cancelled on the large repository; also rule 12 of tag `ci-cd`).
 - Never commit `._*` or `*.lock` files; check `docs/` for stale `TODO` / `Linux` notes before every commit.
-- Full rule: at reference of this tag (not required; do not read by default).
+- Full rule: at reference of this tag (required in full before any git operation).
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)
 
@@ -167,12 +167,12 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## How this file is organized (tag: `instructions`)
 
 - This file is the compact index. Each tag heading gives the summary; the final table gives the `reference` link for full details.
-- Do not read reference docs by default; open a reference only when the task touches that tag.
+- Do not read reference docs by default; open a reference only when the task touches that tag. The four files required in full (`behavioral`, `examples`, `ci-cd`, `git`) are read before the matching work.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Tag reference
 
-| Tag | Heading | Reference (not required; do not read by default) |
+| Tag | Heading | Reference (required in full only where the row says so) |
 |:---|:---|:---|
 | `behavioral` | Behavioral guidelines: read in full first | [reference](docs/instructions/behavioral.md) (required in full before any task) |
 | `file-scope` | File access scope | [reference](docs/instructions/file-scope.md) (not required; do not read by default) |

@@ -2,7 +2,7 @@
 
 Full text of the `accessibility-localization` rules. [AGENTS.md](../../AGENTS.md#accessibility-and-localization-tag-accessibility-localization) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 - **Accessibility is required everywhere.** The library code shipped to CocoaPods / SPM and to Gradle / Maven, the
   React Native and Flutter components, and every example fully support accessibility (VoiceOver, TalkBack, Voice

@@ -2,7 +2,7 @@
 
 Full text of the `cross-platform` rules. [AGENTS.md](../../AGENTS.md#react-native-and-flutter-tag-cross-platform) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 - **React Native and Flutter components** live in `CrossPlatform/` ([docs/Cross-Platform-Components.md](../Cross-Platform-Components.md)),
   thin wrappers around `CYLTabBarHostView` (iOS and Android): put shared behavior in the host view, not in a wrapper.

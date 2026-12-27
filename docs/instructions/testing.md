@@ -2,7 +2,7 @@
 
 Full text of the `testing` rules. [AGENTS.md](../../AGENTS.md#testing-ci-and-commands-tag-testing) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 - **Verify** before pushing: `scripts/spm-lint.sh` (owner, 2026-12-04), plus a build or static check of the
   changed code. Say plainly what could not be verified.
