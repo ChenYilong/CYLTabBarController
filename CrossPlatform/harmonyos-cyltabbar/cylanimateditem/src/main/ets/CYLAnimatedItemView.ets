@@ -1379,7 +1379,7 @@ export struct CYLAnimatedItemView {
   /** [EN] A drag that moved the view ends: the view springs back to 0. [CN] 移动视图的拖动结束：视图回弹到 0。 */
   private cylSpringBack(): void {
     if (this.cylDragging) {
-      this.getUIContext().animateTo({ duration: 250, curve: Curve.EaseOut }, () => {
+      this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseOut }, () => {
         this.cylDragging = false;
       });
     }
