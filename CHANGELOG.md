@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS 27 loses the badges of a configuration with skins / 修复：iOS 27 下带皮肤的配置丢失角标
+
+- **[EN]** On iOS 27 the tab buttons first exist 54 x 0 points outside a window. The badges of a configuration with skins were shown on them and lost. `perform(whenTabBarItemsReady:)` now waits until the buttons have a height.
+- **[CN]** iOS 27 下 Tab 按钮最初在窗口外以 54 x 0 存在。带皮肤的配置的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到按钮有高度后才执行。
+
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
 - **[EN]** With only lottie-ios 2.x installed, `CYL_LOTTIE_AVAILABLE` was 1 in every release from 1.100.0 to 1.101.2 (it looked for `<Lottie/Lottie.h>`), but the Lottie animator only builds a view with lottie-ios 4.x, so nothing animated and nothing warned. Now `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE` (lottie-ios 4.x, or the `LottieSwift` subspec): 2.x counts as absent. **Visible change for an app that still has lottie-ios 2.x:** the Lottie keys (`CYL_LOTTIE_REQUIRED`) now give a compile warning, the engine table (`CYLAnimationKeys.m`) reports Lottie as unavailable, and the tab shows its static image, as it already did at run time. Nothing changes for lottie-ios 4.x, CocoaPods or SwiftPM. Migration: `pod 'CYLTabBarController/LottieSwift'` (lottie-ios >= 4.5.1). Test: `scripts/test-lottie-availability.sh`.
