@@ -32,6 +32,10 @@
 cd CrossPlatform/cylweb && npm test
 ```
 
+[EN] In the Mini Program example: Discover, then the row `cylweb`, shows this page in a `web-view`. Serve it first with `node example/serve.mjs` (this machine only) and, in WeChat DevTools, tick "Do not verify valid domain names". A real device needs an HTTPS business domain.
+
+[CN] 在小程序示例中：发现页的 `cylweb` 行在 `web-view` 中显示本页。先运行 `node example/serve.mjs`（仅本机可访问），并在微信开发者工具中勾选「不校验合法域名」。真机需要 HTTPS 业务域名。
+
 ## Licence / 协议
 
 [EN] MIT (`LICENSE`). The press motion is ported from [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT); its notice and that of Glass-HQ/liquid-glass are in `UPSTREAM-LICENSE`.
