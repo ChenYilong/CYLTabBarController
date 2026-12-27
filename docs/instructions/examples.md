@@ -1,7 +1,38 @@
 # Examples and demos (tag: `examples`)
 
+- **Native iOS examples: no Podfile, no Objective-C, Swift Package Manager (required, added 2026-12-27, owner).**
+  - Scope: the native iOS examples of this library, that is the root example `Example/`, every `Example-*` folder that is
+    an iOS app, and the sources they share (`Example-Shared/`). The React Native and Flutter hosts have their own point
+    below.
+  - A native iOS example must not have a `Podfile` or a `Podfile.lock`.
+  - A native iOS example must not contain Objective-C code (`.h`, `.m` or `.mm` files): new or ported code is Swift, and
+    an example that showed an Objective-C call is ported to the Swift API.
+  - Every Xcode project and workspace of a native iOS example, the root one included, must use Swift Package Manager,
+    taking this library by the local package (the mirror only in an example published inside a package).
+  - An Xcode workspace is kept only when Swift Package Manager needs it, and is removed when it only wraps a project.
+  - Exception the owner has to confirm (listed, not decided): the Carthage example (`Example-Swift-Carthage`, whose
+    purpose is Carthage). Until the owner decides, leave it as it is.
+  - An example in scope that does not meet this rule yet, and is not a listed exception, is converted in its own task;
+    until then, nothing the rule forbids is added to it. On 2026-12-28 (`master` 56a5ac623), `Example/` held 9 `.h` and
+    9 `.m` files, and `Example-Shared/` 1 `.h` and 1 `.m`.
+  - Where this file says "the Objective-C example", read the root example `Example/`, in whatever language it is written;
+    what those points require of it (sections, rows, cover) stays.
+- **React Native and Flutter iOS hosts: Swift wherever Swift can do the job (added 2026-12-28).**
+  - In the host apps under `CrossPlatform/`, new or ported code must be Swift. Objective-C or Objective-C++ stays only
+    where the framework needs it (for example React's `RCT_EXTERN` registration and the C++ codegen test support), and
+    each committed Objective-C file that stays is named here:
+    - `CYLFirebaseRemoteConfig.m` (React Native example): React Native's export registration;
+    - `CyltabbarAnimationViewTestSupport.h` and `.mm` (React Native Rive example tests), which pull request 916 adds;
+    - `Runner-Bridging-Header.h` (the three Flutter examples), from the Flutter template.
+  - On 2026-12-28 (`master` 56a5ac623) `CYLFirebaseRemoteConfig.m` held the whole module, and
+    `CyltabbarAnimationViewTests.mm` and `FlutterAnimationViewTests.m` were in Objective-C. Draft pull request 916
+    converts these three files to Swift and leaves the files named above.
+  - Whether the rule covers these hosts more strictly (no Objective-C at all) is the owner's decision.
 - **Read this file in full before any example operation (owner, 2026-12-09).** Before you create, change, build, run or
-  screenshot an example, read every line of this file (the `examples` tag file), then do the example work. Not optional.
+  screenshot an example, including any change to an example app or project, its README row or its dependency
+  declarations (not the library modules in the non-standalone include of `Example-Android/settings.gradle.kts`:
+  `tabpages`, `cylutils`, `cylbadge`, `cylanimateditem`, `cyltabbar`), read every line of this file (the `examples` tag
+  file), then do the example work. Not optional.
 - **Examples take this library by a local path (owner, 2026-12-24, for debugging; replaces the mirror for CYLTabBarController in
   the rule below; an example published inside a package, today the three Flutter ones, keeps the mirror).** How to wire it: [dependencies.md](dependencies.md), "Mirrors instead of library repositories", rule 4.
   On an external volume macOS writes `._*` files into `CYLTabBarController/Package/*/include`, and a local-path build fails until they are deleted: `find . -name '._*' -not -path './.git/*' -delete`, in your own checkout.
@@ -14,12 +45,12 @@
   tag (`scripts/latest-cyl-commit.sh --package`); this repository's own package stays a relative path. Full rule and the
   scripts it covers: [dependencies.md](dependencies.md), "Mirrors instead of library repositories".
 
-**Superseded 2026-12-06 (owner: remove CocoaPods completely):** every Podfile rule in this file is void. No example has a Podfile except the React Native ones (their converter has not run, see `docs/Swift-Package-Slimming.md`). The root demo is `Example/CYLTabBarControllerDemo.xcodeproj`.
+**Superseded 2026-12-06 (owner: remove CocoaPods completely):** every Podfile rule in this file is void. No example has a Podfile except the React Native ones (their converter has not run, see `docs/Swift-Package-Slimming.md`). (2026-12-27: the React Native examples have no `Podfile` either.) The root demo is `Example/CYLTabBarControllerDemo.xcodeproj`.
 
 
 Full text of the `examples` rules. [AGENTS.md](../../AGENTS.md#examples-and-demos-tag-examples) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 - **Example lists keep their rounded sections.** Every table in an example uses the inset grouped style
   (`UITableViewStyleInsetGrouped` / `.insetGrouped`), so each section has its own rounded background. In a
@@ -27,7 +58,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   sections); use `systemGroupedBackgroundColor` or leave the default. A library helper that adds a plain table (e.g.
   `cyl_addBadgeHelperTable`) is created by the example itself with `.insetGrouped`. Keep this when porting a demo.
 - **Examples**: they import only `#import <CYLTabBarController/CYLTabBarController.h>` (Swift: `import CYLTabBarController`),
-  and their Podfiles must not need changes. **One explicit exception (owner, 2026-11-25):** the `Example/` Podfile adds `CollectionViewClassifyMenu` by commit for the
+  and their Podfiles must not need changes. (**Superseded 2026-12-27 (owner):** native iOS examples must be Swift, so the line is `import CYLTabBarController`; the Objective-C line applies only to an example not yet converted.) **One explicit exception (owner, 2026-11-25):** the `Example/` Podfile adds `CollectionViewClassifyMenu` by commit for the
   tag list (see "Demo lists that need sections use a ClassifyMenu tag list" below); no other pod is added for it.
 - **The first tab's cover image (owner, 2026-12-01, relayed by another Mac session).** The cover is the example's own
   app icon, round, 37 × 37 pt, with at least two images, one for light and one for dark mode. The image files are named (owner, 2026-12-01)
@@ -58,13 +89,13 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   (`-cyl_demo_decorateTabBarController:`), not by the library. Icons are replaced the normal way (skins, network icons,
   `-setTabBarItemIcon:…`), and a cover added after them stays on top. Every example (iOS, Android, React Native,
   Flutter) does the same: when the tab icons change (a new skin, icons downloaded from the network), the example adds
-  the cover again once the new icons are in. Do not change the library to keep a cover over icons that replace it later.
+  the cover again once the new icons are in. (**Superseded 2026-12-27 (owner):** "the Objective-C example" here is the root example `Example/`, in whatever language it is written.) Do not change the library to keep a cover over icons that replace it later.
 - **Demo table rows: never on the first tab, spread over the others.** In every example (Swift, SwiftUI, Android,
   React Native, Flutter), a new table-view demo row goes on a tab item **other than the first**, and each new one goes on
   the **next tab in turn** (the second, then the third, and so on, back to the second after the last), so the rows spread
   over the tabs instead of piling up on one. The **first tab item always imitates the Objective-C example's table view**
-  (the sections and rows of `Example/Classes/Module/Home/CYLHomeViewController`): change it only to follow a change there.
-- **Animated icon examples: Play all, speed slider, loop switch (added 2026-11-13, TODO)**: every example page that shows tab icon animations, on every platform (iOS, Android, React Native, Flutter, WeChat Mini Program, HarmonyOS), offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, which combine into one playback policy applied live; change the core when needed. Details and status: [docs/Tab-Icon-Animation-Quick-Start.md](docs/Tab-Icon-Animation-Quick-Start.md#enplayback-controls-in-the-animation-examples).
+  (the sections and rows of `Example/Classes/Module/Home/CYLHomeViewController`): change it only to follow a change there. (**Superseded 2026-12-27 (owner):** the reference is the same table view of the root example `Example/`, in whatever language it is written.)
+- **Animated icon examples: Play all, speed slider, loop switch (added 2026-11-13, TODO)**: every example page that shows tab icon animations, on every platform (iOS, Android, React Native, Flutter, WeChat Mini Program, HarmonyOS), offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, which combine into one playback policy applied live; change the core when needed. Details and status: [docs/Tab-Icon-Animation-Quick-Start.md](../Tab-Icon-Animation-Quick-Start.md#enplayback-controls-in-the-animation-examples).
 - **New demos** follow the `cyl-new-project` skill. **PlusButton with forced title alignment**: give it a title; see `cyl-plus-button`.
 ### How the examples set CYLTabBarController up (the default)
 
@@ -75,7 +106,7 @@ Unless a task says otherwise, every CYLTabBarController in the example layer is 
    or the example's own copy), with `+[CYLTabBarController tabBarControllerWithConfigurationFile:error:]`: the tabs come
    from `CYLTabBarControllerTabBarItemsAttributes`, the plus button from `CYLTabBarControllerPlusButton`, and the plus
    button's page from `CYLTabBarItemPageIdentifier` inside it (resolved like a tab's page: the configuration's resolver,
-   the page registry or the global registry). See [docs/Configuration-File.md](docs/Configuration-File.md).
+   the page registry or the global registry). See [docs/Configuration-File.md](../Configuration-File.md).
 A demo that shows another setup on purpose (no plus button, a plus button without a page, attributes built in code, a
 `CYLPlusButtonSubclassing` subclass) says so in its title or comment.
 3. **A raised plus button (added 2026-11-12)**: when an example demonstrates the plus button, always prefer the raised look: the top of the plus button reaches above the top edge of the tab bar (an image taller than the bar, and/or `+multiplierOfTabBarHeight:` below 0.5 or a negative `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`), in every style (classic, Liquid Glass, FlatDesign). A demo that needs a flat plus button (inside the bar) says so in its title or comment.
@@ -141,6 +172,7 @@ A demo that shows another setup on purpose (no plus button, a plus button withou
   - Pin the library by commit, not by copy: HarmonyOS pins it in `CrossPlatform/harmonyos-cyltabbar/classifymenu.pin` and
     `scripts/fetch-classifymenu.sh` fetches `harmony/classifymenu` into the git-ignored `cylclassifymenu/` (the build script runs it).
     Every tab of an example uses it, the first one too (it keeps the Objective-C example's sections and rows, see "Demo table rows" above).
+    (**Superseded 2026-12-27 (owner):** that is the root example `Example/`, in whatever language it is written.)
     (Superseded 2026-11-25 by "Badge samples are tags too" below: the badge sample rows are tags as well; a tag draws no badge.)
   - Android pins it the same way (`scripts/fetch-classifymenu.sh android` fetches `android/merged/library` into the git-ignored
     `Example-Android/cylclassifymenu/`, built with `Example-Android/cylclassifymenu.build.gradle.kts`); the tag list is the header view of the demo `ListView`,
@@ -192,7 +224,7 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   add binary targets to `Package.swift`.
 - `pod lib lint` stays in CI: it checks the published podspecs and is not a demo (the owner can overrule).
 - **Cross-platform examples (owner, 2026-12-04):** try Flutter's Swift Package Manager support; leave React Native as it is (React
-  Native has no SwiftPM path yet), so its examples and CI keep CocoaPods. Earlier note that Flutter turns SwiftPM off for the PAG and
+  Native has no SwiftPM path yet), so its examples and CI keep CocoaPods. (**Superseded, noted 2026-12-28:** the React Native examples have no `Podfile`, and CI runs no CocoaPods command.) Earlier note that Flutter turns SwiftPM off for the PAG and
   Rive subspecs (`cyl-new-project`) still describes those two engines until the trial shows otherwise.
 - **History. Also still CocoaPods (found 2026-12-04):** `Example-Swift-04`. It needs the local library and `CollectionViewClassifyMenu-Swift`,
   which depends on the `-Swift` mirror; SwiftPM refuses the two packages together ("multiple similar targets").
