@@ -244,6 +244,22 @@ extension UINavigationController {
 
     private func cylflatdesignEndTransition(from fromVC: UIViewController?, to toVC: UIViewController?,
                                             operation: UINavigationController.Operation, animated: Bool, spring: Bool) {
+        let willEnd: () -> Void = {
+            self.cylflatdesignExtensionDelegate?.navigationController?(self, willEndTransitionFrom: fromVC, to: toVC,
+                                                                      operation: operation, cancelled: false)
+        }
+        let didEnd: () -> Void = {
+            self.cylflatdesignExtensionDelegate?.navigationController?(self, didEndTransitionFrom: fromVC, to: toVC,
+                                                                      operation: operation, cancelled: false)
+        }
+        // FIX: iOS 27+ — a non-animated push / pop can still expose a transition coordinator; do not run FlatDesign's
+        //      end callbacks inside that coordinator's animation, or the page frame animates from an undersized layout.
+        // [CN] FIX：iOS 27+ 无动画 push / pop 仍可能带有转场协调器；不要在其动画里执行扁平样式的结束回调，否则页面 frame 会从偏小布局做过渡动画。
+        guard animated else {
+            willEnd()
+            didEnd()
+            return
+        }
         if let coordinator = transitionCoordinator {
             coordinator.animate(alongsideTransition: { [weak self] context in
                 guard let self else { return }
@@ -254,19 +270,6 @@ extension UINavigationController {
                 self.cylflatdesignExtensionDelegate?.navigationController?(self, didEndTransitionFrom: fromVC, to: toVC,
                                                                           operation: operation, cancelled: context.isCancelled)
             })
-            return
-        }
-        let willEnd: () -> Void = {
-            self.cylflatdesignExtensionDelegate?.navigationController?(self, willEndTransitionFrom: fromVC, to: toVC,
-                                                                      operation: operation, cancelled: false)
-        }
-        let didEnd: () -> Void = {
-            self.cylflatdesignExtensionDelegate?.navigationController?(self, didEndTransitionFrom: fromVC, to: toVC,
-                                                                      operation: operation, cancelled: false)
-        }
-        guard animated else {
-            willEnd()
-            didEnd()
             return
         }
         // [EN] The keyboard's curve (7 << 16), as the system transition. [CN] 键盘曲线（7 << 16），与系统转场一致。

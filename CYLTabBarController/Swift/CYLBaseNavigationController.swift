@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import QuartzCore
 
 #if canImport(CYLUtilsKit)
 import CYLUtilsKit
@@ -26,7 +27,83 @@ open class CYLBaseNavigationController: UINavigationController {
 
     open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
         cylBaseNavigationWillPush(viewController)
-        super.pushViewController(viewController, animated: animated)
+        guard !animated else {
+            super.pushViewController(viewController, animated: true)
+            // FIX: iOS 26+ — force the final layout outside the push animation so the page does not grow from
+            //      CGRect.zero (darjeelingsteve.com / FB19766298).
+            // [CN] FIX：iOS 26+ 在 push 动画之外强制最终布局，避免页面从 CGRect.zero 放大（darjeelingsteve.com / FB19766298）。
+            transitionCoordinator?.animate(alongsideTransition: { _ in
+                UIView.performWithoutAnimation {
+                    viewController.view.layoutIfNeeded()
+                }
+            }, completion: nil)
+            return
+        }
+        // FIX: iOS 27+ — `hidesBottomBarWhenPushed` + `animated: false` first lays the page out at CGRect.zero or the
+        //      tab-bar-inset size, then Core Animation interpolates to the final frame (a visible grow). Disable actions,
+        //      pin the frame, strip in-flight animations, and repeat on the next run loop when UIKit's deferred pass runs.
+        //      Apple Developer Forums (UIKit, Nov 2026); docs/FAQ.md.
+        // [CN] FIX：iOS 27+ 在 `hidesBottomBarWhenPushed` 且 `animated: false` 时，页面会先按 CGRect.zero 或扣除 TabBar 的尺寸
+        //      布局，再由 Core Animation 插值到最终 frame（可见的放大）。关闭隐式动画、钉死 frame、清掉进行中的动画，并在
+        //      UIKit 延迟布局的下一轮 run loop 再做一次。
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        UIView.performWithoutAnimation {
+            super.pushViewController(viewController, animated: false)
+            Self.cylApplyFinalPushLayout(for: viewController, in: self)
+        }
+        CATransaction.commit()
+        transitionCoordinator?.animate(alongsideTransition: { _ in
+            Self.cylApplyFinalPushLayoutWithoutAnimation(for: viewController, in: self)
+        }, completion: nil)
+        DispatchQueue.main.async { [weak self, weak viewController] in
+            guard let self, let viewController else { return }
+            Self.cylApplyFinalPushLayoutWithoutAnimation(for: viewController, in: self)
+        }
+    }
+
+    private static func cylApplyFinalPushLayoutWithoutAnimation(for viewController: UIViewController,
+                                                                 in navigationController: UINavigationController) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        UIView.performWithoutAnimation {
+            cylApplyFinalPushLayout(for: viewController, in: navigationController)
+        }
+        CATransaction.commit()
+    }
+
+    /// [EN] Pins the pushed page to its container, clears in-flight frame animations, and lays out the hierarchy.
+    /// [CN] 将被 push 的页面钉在容器上，清掉进行中的 frame 动画，并布局整个层级。
+    private static func cylApplyFinalPushLayout(for viewController: UIViewController,
+                                                 in navigationController: UINavigationController) {
+        let pushedView = viewController.view!
+        if let container = pushedView.superview {
+            pushedView.frame = container.bounds
+            cylRemoveFrameAnimations(in: container)
+        }
+        cylRemoveFrameAnimations(in: pushedView)
+        pushedView.setNeedsLayout()
+        pushedView.layoutIfNeeded()
+        navigationController.view.setNeedsLayout()
+        navigationController.view.layoutIfNeeded()
+        if let tabBarControllerView = navigationController.tabBarController?.view {
+            // [EN] A 1 pt frame nudge forces UIKit to recompute safe-area geometry after the tab bar is hidden.
+            // [CN] 1 pt 的 frame 轻推迫使 UIKit 在 TabBar 隐藏后重新计算安全区域几何。
+            let frame = tabBarControllerView.frame
+            tabBarControllerView.frame = frame.insetBy(dx: 0, dy: 0.5)
+            tabBarControllerView.frame = frame
+            tabBarControllerView.setNeedsLayout()
+            tabBarControllerView.layoutIfNeeded()
+            cylRemoveFrameAnimations(in: tabBarControllerView)
+        }
+    }
+
+    private static func cylRemoveFrameAnimations(in view: UIView) {
+        view.layer.removeAllAnimations()
+        view.layer.sublayers?.forEach { $0.removeAllAnimations() }
+        for subview in view.subviews {
+            subview.layer.removeAllAnimations()
+        }
     }
 
     open override func setViewControllers(_ viewControllers: [UIViewController], animated: Bool) {
