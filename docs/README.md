@@ -411,19 +411,23 @@ docs/
 │   │   └── Rename-Package-Names-All-Registries.md
 │   ├── 20261207/
 │   │   └── Handover-Verify-Remote-Config-Demos-On-iOS-HarmonyOS-MiniProgram-ReactNative-Flutter.md
-│   └── 20261227/
-│       ├── baseline-dark-held-forced.png
-│       ├── baseline-dark-resting.png
-│       ├── baseline-light-held-forced.png
-│       ├── baseline-light-resting.png
-│       ├── clean-strip-black-dark-held-forced.png
-│       ├── clean-strip-black-dark-resting.png
-│       ├── demo-asis-light-resting.png
-│       ├── final-black-dark-held-forced.png
-│       ├── final-black-dark-resting.png
-│       ├── final-white-light-held-forced.png
-│       ├── final-white-light-resting.png
-│       └── travel-midflight-slowed-20s.png
+│   ├── 20261227/
+│   │   ├── baseline-dark-held-forced.png
+│   │   ├── baseline-dark-resting.png
+│   │   ├── baseline-light-held-forced.png
+│   │   ├── baseline-light-resting.png
+│   │   ├── clean-strip-black-dark-held-forced.png
+│   │   ├── clean-strip-black-dark-resting.png
+│   │   ├── demo-asis-light-resting.png
+│   │   ├── final-black-dark-held-forced.png
+│   │   ├── final-black-dark-resting.png
+│   │   ├── final-white-light-held-forced.png
+│   │   ├── final-white-light-resting.png
+│   │   └── travel-midflight-slowed-20s.png
+│   └── 20261228/
+│       ├── layout-390-baseline-liquid-light.png
+│       ├── layout-402-forced-bar360-liquid-light.png
+│       └── lottie-22-light-liquid.png
 └── wip-patches/
     └── 20261204/
         ├── cyl-mp.patch
