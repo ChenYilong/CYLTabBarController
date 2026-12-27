@@ -83,7 +83,7 @@ class ColorPage : NavigationPage(0) {
  */
 class HomePage : NavigationPage(R.string.tab_home) {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
-        FrameLayout(inflater.context)
+        FrameLayout(inflater.context).apply { background = cylDemoPlate(context) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         cylAddBadgeHelperTable()
