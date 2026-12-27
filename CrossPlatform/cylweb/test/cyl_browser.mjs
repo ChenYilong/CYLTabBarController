@@ -102,8 +102,13 @@ export async function cylOpenBrowser(body) {
       return Buffer.from((await send('Page.captureScreenshot')).data, 'base64');
     },
     async navigate(path) {
+      await run('window.cylOld = true');
       await send('Page.navigate', { url: new URL(path, `http://127.0.0.1:${server.address().port}`).href });
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      // [EN] Until the new page has loaded: a busy machine can take longer than any fixed wait. [CN] 等待新页面加载完成：机器繁忙时固定等待可能不够。
+      for (let i = 0; i < 100; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (await run(`document.readyState === 'complete' && !window.cylOld`).catch(() => false)) break;
+      }
     },
     async close() {
       try { sessionId = undefined; await send('Browser.close'); } catch { browser.kill(); }

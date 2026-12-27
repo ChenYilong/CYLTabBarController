@@ -166,3 +166,21 @@ test('icon to title spacing is 4 px, horizontal and vertical, as iOS', { skip },
   })`);
   assert.deepEqual(gaps, [4, 4]);
 });
+
+test('the highlighted colour replaces the background while pressed, 0.75 on glass, as iOS', { skip }, async () => {
+  const color = (id) => layer(id, 'cyl-background', 'backgroundColor');
+  for (const id of ['glass', 'flat']) await page.run(`document.getElementById('${id}').itemHighlightedBackgroundColor = '#0000ff'`);
+  for (const [id, pressed] of [['glass', 'color(srgb 0 0 1 / 0.75)'], ['flat', 'rgb(0, 0, 255)']]) {
+    const rest = await color(id);
+    const { at } = await press(id, 100);
+    assert.equal(await color(id), pressed);
+    await release(at);
+    assert.equal(await color(id), rest);
+  }
+});
+
+test('Space clicks a flat item', { skip }, async () => {
+  await page.run(`window.spaces = 0; document.getElementById('flat').addEventListener('click', () => window.spaces++); document.getElementById('flat').focus()`);
+  await page.key(' ');
+  assert.equal(await page.run('window.spaces'), 1);
+});

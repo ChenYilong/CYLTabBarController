@@ -100,6 +100,7 @@ class CYLAnimatedItemView extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.#held = null;
     this.#dark.removeEventListener('change', this.#render);
     this.#stop();
   }
@@ -122,6 +123,7 @@ class CYLAnimatedItemView extends HTMLElement {
     const inset = this.itemContentHorizontalInset >= 0 ? this.itemContentHorizontalInset : glass ? 14 : 0;
     host.textContent = `:host { border-radius: ${radius}px; --cyl-item-inset: ${inset}px; --cyl-icon-size: ${this.iconSize}px; }`;
 
+    if (!this.enabled) this.#held = null;
     const pressed = this.#held && this.itemHighlightedBackgroundColor;
     const color = pressed || this.itemBackgroundColor;
     const style = background.style;
@@ -250,10 +252,10 @@ class CYLAnimatedItemView extends HTMLElement {
     this.#frame = requestAnimationFrame(this.#step);
   }
 
+  // [EN] The motion only: the pointer stays held, for the highlighted colour and Space on a flat item. [CN] 仅停止动效：按住状态保留，供扁平条目的按下颜色与空格键使用。
   #stop() {
     cancelAnimationFrame(this.#frame);
     this.#frame = 0;
-    this.#held = null;
     this.#hovered = false;
     for (const spring of [this.#light, this.#pullX, this.#pullY]) spring.x = spring.v = 0;
     this.#grow.x = 1;
