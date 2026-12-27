@@ -1356,10 +1356,10 @@ State of the iOS tests:
 | Case | State |
 |:---|:---|
 | Invariants of every table row; the controller's own `C` and layout for the styles the test host builds (the default style and FlatDesign, with and without a PlusButton page); key absent, invalid value, method not implemented, a configuration file's value | unit tests in `CYLPlusSymmetryTests.swift`. On the iOS 26 test host the classic rows are built with the Liquid Glass override off, and the system-TabBar rows and FlatDesign without its bar with a plain `UITabBar` as the stored bar; none of these is a real host of that kind |
-| PlusButton center within `1 / scale` pt of the bar center (2, 4 and 6 tabs): FlatDesign, also with a long first title; the classic style with short titles (2 and 4 tabs) | unit tests in `CYLPlusSymmetryTests.swift`. Not covered: Liquid Glass (E4); the classic style with 6 tabs, and with UIKit's own tab buttons (on an iOS 26 host the classic test runs with the override off and finds none); item width weights; one-sided insets |
+| PlusButton center within `1 / scale` pt of the bar center (2, 4 and 6 tabs): FlatDesign, also with a long first title; the classic style with short titles (2 and 4 tabs) | unit tests in `CYLPlusSymmetryTests.swift`. UIKit's own tab buttons on a host that draws the classic bar (2, 4 and 6 tabs, long titles, one-sided insets): `testUIKitsTabButtonsMirrorAroundThePlusButtonInTheClassicStyle`, run on iOS 17.5 only (skipped on a newer host). Not covered: Liquid Glass (E4); item width weights (Android only) |
 | Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement and layout, late touch on "More" (the handler called directly), supplier order, the delegate supplier, which items take a long press, close paths, the host view with the flag off | unit tests in `CYLPlusSymmetryTests.swift`, run by the iOS unit test job |
 | Taps on "More" and on a folded tab, the card and the sheet (their device steps), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
-| `tabBarController(_:shouldSelect:)` from a chosen row of the card | no test written |
+| `tabBarController(_:shouldSelect:)` from a chosen row of the card | `testAChosenRowOfTheMoreCardAsksShouldSelect` |
 | Screens for `N` = 0 to 8, dark mode, long titles, landscape, iPad, right to left | wait for the simulator run |
 
 A configuration manifest has no key for `CYLPlusButtonKeepsItemsSymmetric`, so an app configured by a manifest cannot set

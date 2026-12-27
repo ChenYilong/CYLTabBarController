@@ -937,6 +937,86 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] On a host that draws the classic bar (iOS 18 or earlier): UIKit's own tab buttons mirror around the center and
+    ///      the PlusButton is on it, for 2, 4 and 6 tabs (6 folds into "More": five buttons, the middle one the empty slot under
+    ///      the PlusButton), with a long first title and with an inset on one side only.
+    /// [CN] 在绘制经典栏的宿主上（iOS 18 及更早）：UIKit 自己的 Tab 按钮关于中心对称，PlusButton 位于中心；覆盖 2、4、6 个 Tab
+    ///      （6 个时折叠到「更多」：五个按钮，中间一个是 PlusButton 下方的空位）、很长的第一个标题以及单侧空白。
+    func testUIKitsTabButtonsMirrorAroundThePlusButtonInTheClassicStyle() throws {
+        try XCTSkipIf(CYLConstants.isLiquidGlassActive(), "needs a host that draws the classic bar, iOS 18 or earlier")
+        let insets = [UIEdgeInsets.zero, UIEdgeInsets(top: 0, left: 40, bottom: 0, right: 0),
+                      UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 40)]
+        for (tabCount, buttonCount) in [(2, 2), (4, 4), (6, 5)] {
+            for title in ["T0", "A long first tab title"] {
+                for inset in insets {
+                    let what = "n \(tabCount), \(title), left \(inset.left), right \(inset.right)"
+                    let controller = makeController(tabCount: tabCount, requestedIndex: 0, symmetric: true,
+                                                    extras: .init(firstTitle: title))
+                    controller.tabBar.cylItemEdgeInsets = inset
+                    let window = show(controller)
+                    defer { window.isHidden = true }
+                    controller.tabBar.setNeedsLayout()
+                    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+                    window.layoutIfNeeded()
+                    let bar = controller.tabBar
+                    let middle = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: window).x
+                    let pixel = 1 / max(window.traitCollection.displayScale, 1)
+                    let buttons = bar.subviews.filter {
+                        String(describing: type(of: $0)) == "UITabBarButton" && !$0.isHidden && $0.alpha > 0.01
+                    }
+                    let centers = buttons.map { $0.convert(CGPoint(x: $0.bounds.midX, y: $0.bounds.midY), to: window).x }
+                        .sorted()
+                    XCTAssertEqual(centers.count, buttonCount, what)
+                    for (left, right) in zip(centers, centers.reversed()) {
+                        XCTAssertEqual((left + right) / 2, middle, accuracy: pixel + 0.001, what)
+                    }
+                    let plus = try XCTUnwrap(bar.plusButton, what)
+                    let plusCenter = plus.convert(CGPoint(x: plus.bounds.midX, y: plus.bounds.midY), to: window).x
+                    XCTAssertEqual(plusCenter, middle, accuracy: pixel + 0.001, what)
+                }
+            }
+        }
+    }
+
+    /// [EN] A chosen row of the "More" card asks `tabBarController(_:shouldSelect:)` with the folded tab: false leaves the
+    ///      selection and reports nothing, true selects it and reports `didSelect` once.
+    /// [CN] 「更多」卡片中被选的行以折叠的 Tab 询问 `tabBarController(_:shouldSelect:)`：返回 false 时选中项不变且不上报，
+    ///      返回 true 时选中它并上报一次 `didSelect`。
+    func testAChosenRowOfTheMoreCardAsksShouldSelect() throws {
+        let (controller, window) = shownController()
+        defer { window.isHidden = true }
+        let gate = SelectionGate()
+        controller.delegate = gate
+        let folded = try XCTUnwrap(controller.cylLibraryMore?.tabs.first)
+        let identifier = try XCTUnwrap(folded.cyl_tabBarItemIdentifier)
+        let before = controller.selectedViewController
+        for allowed in [false, true] {
+            gate.allows = allowed
+            gate.asked = []
+            gate.selected = []
+            controller.cylReportLongPress(on: try XCTUnwrap(controller.cylLibraryMore?.cyl_tabButton))
+            let card = try XCTUnwrap(controller.cylPresentedTabCard)
+            try tapRow(identifier, of: card)
+            waitUntilRemoved(card, "row")
+            XCTAssertEqual(gate.asked.count, 1, "allowed \(allowed)")
+            XCTAssertTrue(gate.asked.first === folded, "allowed \(allowed)")
+            XCTAssertEqual(gate.selected.count, allowed ? 1 : 0, "allowed \(allowed)")
+            XCTAssertTrue(controller.selectedViewController === (allowed ? folded : before), "allowed \(allowed)")
+        }
+    }
+
+    private func tapRow(_ identifier: String, of card: CYLTabCardView) throws {
+        let row = try XCTUnwrap(descendant(of: card, identifier: "cyl.tabCard.row.\(identifier)") as? UIControl)
+        row.sendActions(for: .touchUpInside)
+        guard !card.isClosing else { return }
+        // [EN] No app: actions are not delivered, so send the card's own action to it. [CN] 无宿主 App：直接把动作发给卡片。
+        for target in row.allTargets {
+            for action in row.actions(forTarget: target, forControlEvent: .touchUpInside) ?? [] {
+                _ = (target as AnyObject).perform(NSSelectorFromString(action), with: row)
+            }
+        }
+    }
+
     /// [EN] After every way of closing: the source is expanded only while the card is open, and gets the focus back.
     /// [CN] 每种关闭途径之后：仅在卡片打开时控件为展开状态，关闭后焦点返回该控件。
     func testTheSourceIsExpandedWhileTheCardIsOpenAndFocusedAfter() throws {
@@ -959,7 +1039,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
                 card.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
                 card.layoutIfNeeded()
             }),
-            ("a row", { card in (self.descendant(of: card, identifier: "cyl.tabCard.row.a") as? UIControl).map {
+            ("a row", { card in _ = (self.descendant(of: card, identifier: "cyl.tabCard.row.a") as? UIControl).map {
                 card.perform(NSSelectorFromString("choose:"), with: $0)
             } }),
         ]
@@ -1358,6 +1438,21 @@ private final class CYLOwnIndexPlusButton: CYLPlusButton, CYLPlusButtonSubclassi
     static func indexOfPlusButtonInTabBar() -> UInt { 0 }
 
     override class func index(forTabbarItemsCount _: UInt) -> UInt { 0 }
+}
+
+private final class SelectionGate: NSObject, CYLTabBarControllerDelegate {
+    var allows = true
+    var asked: [UIViewController] = []
+    var selected: [UIViewController] = []
+
+    func tabBarController(_: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+        asked.append(viewController)
+        return allows
+    }
+
+    func tabBarController(_: UITabBarController, didSelect viewController: UIViewController) {
+        selected.append(viewController)
+    }
 }
 
 private final class SelectionCounter: NSObject, CYLTabBarControllerDelegate {
