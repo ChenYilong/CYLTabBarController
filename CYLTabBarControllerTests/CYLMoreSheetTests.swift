@@ -1195,6 +1195,80 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertNotNil(controller.cylPresentedTabCard)
     }
 
+    /// [EN] Every bar tab gets its own rows, on both sides of the plus button, with identifiers and with titles only.
+    /// [CN] 栏上每个 Tab（PlusButton 两侧，有标识或仅有标题）都得到自己的行。
+    func testAHostViewGivesEveryBarTabItsOwnStaticRows() throws {
+        for identified in [true, false] {
+            let hostView = try hostViewWithRows(tabRows: nil, plusRows: nil, everyTabHasARow: true, identified: identified)
+            var reports: [String] = []
+            hostView.didSelectLongPressItem = { index, _, row, title in reports.append("\(index) \(row) \(title)") }
+            let controller = try XCTUnwrap(hostView.tabBarController)
+            let block = try XCTUnwrap(controller.cyl_itemsForLongPressControlBlock)
+            let plus = try XCTUnwrap(CYLPlusButton(forTabBarContext: controller.context))
+            let plusX = plus.convert(plus.bounds, to: nil).midX
+            var sides = Set<Bool>()
+            var expected: [String] = []
+            for (index, tab) in controller.cylViewControllersIgnoringPlusButton().enumerated() {
+                guard let button = tab.cyl_tabButton, button.window != nil, !button.isHidden else { continue }
+                let items = block(controller, button)
+                XCTAssertEqual(items.map { $0.identifier }, ["r\(index)"], "identified \(identified), tab \(index)")
+                items.first.map { $0.action?($0) }
+                expected.append("\(index) r\(index) T\(index)")
+                sides.insert(button.convert(button.bounds, to: nil).midX > plusX)
+            }
+            XCTAssertEqual(reports, expected, "identified \(identified)")
+            XCTAssertEqual(sides, [true, false], "tabs on both sides of the plus button")
+            hostView.removeFromSuperview()
+        }
+    }
+
+    /// [EN] The two cases of the fixture the wrappers share (CrossPlatform/wrapper-fixtures/long_press_items.json), read as the
+    ///      wrappers pass it, as JSON: the titles of the card's rows and the report of the first row.
+    /// [CN] 封装层共用用例文件的两个场景，按封装层传入的 JSON 读取：卡片各行标题与第一行的上报内容。
+    func testAHostViewMatchesTheWrappersLongPressFixture() throws {
+        let json = """
+        {"CYLTabBarControllerTabBarItemsAttributes": [
+           {"CYLTabBarItemTitle": "Home", "CYLTabBarItemIdentifier": "home"},
+           {"CYLTabBarItemTitle": "Message", "CYLTabBarItemIdentifier": "message", "CYLTabBarItemLongPressItems": [
+              {"identifier": "mark", "title": "Mark as read", "kind": "normal", "showsUnreadDot": true},
+              {"identifier": "new", "title": "New item", "kind": "create"}]},
+           {"CYLTabBarItemTitle": "Me", "CYLTabBarItemIdentifier": "me"},
+           {"CYLTabBarItemTitle": "Settings", "CYLTabBarItemIdentifier": "settings"}],
+         "CYLTabBarControllerPlusButton": {"CYLTabBarItemImage": "system:ic_menu_add", "CYLTabBarItemTitle": "Menu",
+           "CYLTabBarItemIdentifier": "plus",
+           "CYLTabBarItemLongPressItems": [{"identifier": "p1", "title": "Plus first", "kind": "normal"}]}}
+        """
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        windows.append(window)
+        let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+        root.view.addSubview(hostView)
+        var report: [String] = []
+        hostView.didSelectLongPressItem = { report = ["\($0)", $1, $2, $3] }
+        XCTAssertTrue(hostView.setConfigurationJSON(json))
+        waitUntil("built") {
+            hostView.layoutIfNeeded()
+            return hostView.tabBarController != nil
+        }
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        let controller = try XCTUnwrap(hostView.tabBarController)
+        _ = newContext(controller.context ?? "")
+        let block = try XCTUnwrap(controller.cyl_itemsForLongPressControlBlock)
+
+        let tab = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton()[1].cyl_tabButton)
+        let rows = block(controller, tab)
+        XCTAssertEqual(rows.map { $0.title }, ["Mark as read", "New item"])
+        rows.first.map { $0.action?($0) }
+        XCTAssertEqual(report, ["1", "message", "mark", "Message"])
+
+        let plusRows = block(controller, try XCTUnwrap(CYLPlusButton(forTabBarContext: controller.context)))
+        XCTAssertEqual(plusRows.map { $0.title }, ["Plus first"])
+        plusRows.first.map { $0.action?($0) }
+        XCTAssertEqual(report, ["-1", "plus", "p1", "Menu"])
+    }
+
     /// [EN] Without static rows no block is set, so lifting after a long press behaves as before; a long press on "More" still
     ///      opens the library's card.
     /// [CN] 没有静态行时不设置 block，长按后抬手的行为与之前相同；长按「更多」仍弹出库的卡片。
@@ -1211,7 +1285,8 @@ final class CYLMoreSheetTests: XCTestCase {
 
     /// [EN] A built host view with eight tabs and a plus button; the second tab and the plus button take the rows.
     /// [CN] 已创建的宿主视图：八个 Tab 与一个 PlusButton；第二个 Tab 与 PlusButton 带静态行。
-    private func hostViewWithRows(tabRows: [Any]?, plusRows: [Any]?) throws -> CYLTabBarHostView {
+    private func hostViewWithRows(tabRows: [Any]?, plusRows: [Any]?, everyTabHasARow: Bool = false,
+                                  identified: Bool = true) throws -> CYLTabBarHostView {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         let root = UIViewController()
         window.rootViewController = root
@@ -1221,6 +1296,12 @@ final class CYLMoreSheetTests: XCTestCase {
         root.view.addSubview(hostView)
         var tabs: [[String: Any]] = (0..<8).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)"] }
         tabs[1][cylTabBarItemLongPressItems] = tabRows
+        if everyTabHasARow {
+            for index in tabs.indices {
+                tabs[index][cylTabBarItemLongPressItems] = [["identifier": "r\(index)", "title": "R"]]
+                if !identified { tabs[index][cylTabBarItemIdentifier] = nil }
+            }
+        }
         var plus: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemIdentifier: "post",
                                    cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()]
         plus[cylTabBarItemLongPressItems] = plusRows
