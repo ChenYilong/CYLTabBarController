@@ -15,16 +15,16 @@ One card component per platform, shown by a long press on a tab, the library's "
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
 React Native and Flutter iOS host views have no long-press card yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
-the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
+the long press card is implemented, unverified on a device, run in the simulator on `fb1ab1681` (record `320a708b4`): the static rows, D2, D4, D10, D13 (the card of "More"; the 340 to 499 ms hold on "More" not run), D15 (a disabled row; keyboard not run) and closing by outside tap, tab, PlusButton, row and reload passed; D1 geometry measured only; D3 callback order not checked; D9 dark card shown, colors not sampled; D8 (rotation, background, escape), D12, D16, D17 and D18 not run; D19 and D20 need a phone and a screen reader;
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
-PlusButton); a long press on "More" opens the card of the folded tabs (built, the steps of D13 not run). What ran in the
+PlusButton); a long press on "More" opens the card of the folded tabs (built, D13 as above). What ran in the
 simulator, on the build before the last changes to the tap recovery: the frames and colours of the card, its open and
 close, a dark skin, the demo page, the recovery of a held tap on the catcher, and 92 trials with holds of 355 to 446 ms
 on tabs (selected or not), the plus button and "More", with the card closed and open (none lost, none doubled); and the
 UI tests of the example (two fresh runs gave 16 passed, 3 skipped, 2 failed; the two that failed also fail on master).
 The last changes to the recovery (the window that keeps a tap, the abort of a held tap when the card closes) and holds
-of 340 to 354 ms and of 447 to 499 ms are covered by unit tests only. Not run: the D steps, any device. A reused session
+of 340 to 354 ms and of 447 to 499 ms are covered by unit tests only. Not run on any device. A reused session
 or a loaded machine adds flaky failures. The Close button could not be measured there, and the simulator gave no answer
 to a selector query inside the card, so the UI test reads the card from its data.
 
@@ -329,7 +329,7 @@ proposed elsewhere.
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
 `onTabSelect`; the PlusButton is index -1. The card has no appearance keys.
 
-**Mini Program (built).** Run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device. The
+**Mini Program (built).** Unverified on a device; run in the simulator on `fb1ab1681` (record `320a708b4`): the static rows, D2, D4, D10, D13 (the card of "More"; the 340 to 499 ms hold on "More" not run), D15 (a disabled row; keyboard not run) and closing by outside tap, tab, PlusButton, row and reload passed; D1 geometry measured only; D3 callback order not checked; D9 dark card shown, colors not sampled; D8 (rotation, background, escape), D12, D16, D17 and D18 not run; D19 and D20 need a phone and a screen reader. The
 component (`CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js`) has one `configuration` object
 property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and the PlusButton in
 `configuration.CYLTabBarControllerPlusButton`, parsed by `cyl_configuration.js`. It has no `shouldSelect`, no

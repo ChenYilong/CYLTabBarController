@@ -700,8 +700,9 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
 
 One row per matrix row and `styleType`. "implemented, unverified" means the code is written and no simulator or device
 has shown it; unit tests do not change that. "implemented, run on the API … emulator" means that emulator showed it, no
-device did. A Mini Program row says "implemented, unverified on a device; run in the
-WeChat DevTools simulator": the simulator showed it, no device did. "verified" means its acceptance steps passed on a
+device did. A Mini Program row says "implemented, unverified on a device" and "passed in
+the simulator on `fb1ab1681`", with the record cited: the simulator showed it, no device did; the `system` row is not a
+clean pass. "verified" means its acceptance steps passed on a
 simulator or device and the OS version is recorded; no row is. The React Native and Flutter iOS rows are the host view
 and the prop; their "Card" is for a long press, which has no supplier there yet. On Android the host view has the card and
 its rows; the components' rows property and event are not written yet.
