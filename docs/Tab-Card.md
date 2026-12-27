@@ -534,7 +534,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 - `data-id="cyl.tabCard"` is on the card surface only, not on the veil. The veil uses `bindtap`, so a tap on it also
   reaches host ancestors (the catcher uses `catchtap`). A reload of the tabs with unchanged data does not close the
   card.
-- With a host `bind:longpress` on the bar or an ancestor, WeChat sends its own longpress at about 350 ms and no tap
+- With a host `bind:longpress` on the bar or an ancestor, the app sends its own longpress at about 350 ms and no tap
   after it. The component recovers it: an unmoved hold of 340 ms or more that ends without a tap acts as the tap 60 ms
   after the lift (with the default long press duration of 0.5 s, a hold of 340 to 499 ms on "More" opens the More sheet, as a tap does, and a
   hold of 0.5 s or more on a tab is the long press itself: it opens the card of the tab if the tab has rows). The same

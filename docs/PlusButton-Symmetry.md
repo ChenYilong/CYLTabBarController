@@ -11,21 +11,21 @@
 <!-- binding:end -->
 
 Status, by area. Nothing here is in any release, and nobody has run the numbered device steps of the card or of the sheet; scripts of their own ran parts of the layout, the order, the sheet and the card on Android and HarmonyOS emulators; unit tests run on CI simulators.
-The Mini Program changes of this branch (the layout, "More", the tab card and the More sheet) have been run in the WeChat DevTools simulator only (the sheet's steps and results are in [More sheet](More-Sheet.md)); none has run on a device.
+The Mini Program changes of this branch (the layout, "More", the tab card and the More sheet) have been run in the simulator only (the sheet's steps and results are in [More sheet](More-Sheet.md)); none has run on a device.
 
 - Layout: iOS implemented, run in part on simulators on 27 Dec 2026. Android: implemented, run on the API 37 emulator only. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program: implemented, unverified on a
-  device; run in the WeChat DevTools simulator.
+  device; run in the simulator.
 - Library "More": iOS implemented, run in part on simulators on 27 Dec 2026 (one failure on iPhone Duo fixed, see wide screens), with the React Native and Flutter iOS host views. Mini Program: the slot,
-  its dot and its look are implemented, unverified on a device; run in the WeChat DevTools simulator. A tap
-  on "More" opens the [More sheet](More-Sheet.md), wired into the bar, run in the WeChat DevTools simulator, unverified on a device
+  its dot and its look are implemented, unverified on a device; run in the simulator. A tap
+  on "More" opens the [More sheet](More-Sheet.md), wired into the bar, run in the simulator, unverified on a device
   (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or
   there is no PlusButton). A long press on "More" fires `longpress` and opens the card of the folded tabs, unverified on
   a device. Android: implemented, run on the API 37 emulator, parts again on API 34. HarmonyOS: implemented, run on the API 21 emulator only. Others: not started.
 - [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. Mini Program: implemented, unverified on a
-  device; run in the WeChat DevTools simulator. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view unverified. Other
+  device; run in the simulator. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view unverified. Other
   platforms, and the iOS host views' long-press supplier: not started (HarmonyOS: implemented, run on the API 21 emulator only).
 - [More sheet](More-Sheet.md), for a tap on "More": iOS built, its simulator steps run in part, the host views
-  with a plain list. Mini Program: wired into the bar, run in the WeChat DevTools simulator, unverified on a device; the card of the folded tabs stays for a long press.
+  with a plain list. Mini Program: wired into the bar, run in the simulator, unverified on a device; the card of the folded tabs stays for a long press.
   Android: built, with unit tests, run on the API 37 emulator, parts again on API 34; its React Native and Flutter host views show a plain list, unverified. HarmonyOS:
   implemented, run on the API 21 emulator only. All other platforms: not started.
 
@@ -361,7 +361,7 @@ and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E24 is open, a proposed exception
 | E9 | iOS card input and accessibility | written: "expanded" while the card is open (iOS 18), focus returns after a close, arrow keys, Return, Space, Escape, hover fill and a focus ring (keys not while a text input is editing) | written; VoiceOver, a hardware keyboard and a pointer not tried |
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | accepted, 25 Dec 2026 |
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted, 25 Dec 2026 |
-| E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted, 25 Dec 2026 |
+| E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, the app sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted, 25 Dec 2026 |
 | E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape--iphone-横屏) | open, proposed exception, awaits a decision ([question 8](#open-questions)); not changed |
 | E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted; E19 open; E21 open, not tested after a reset |
 
@@ -393,8 +393,8 @@ With true, the center of the PlusButton equals the center of the tab bar.
   bar, not the screen.
 - HarmonyOS: mirror the title widths before `cylTabSlotWidths` (`CYLTabSlotWidths.ets`).
 - Mini Program: every slot and the PlusButton slot are `flex: 1` (`src/cyl-tab-bar/index.wxss:26-28`, `index.wxml:6`), so
-  matching counts center it; unverified on a device. The geometry test is in `example/test-ui` (it needs WeChat
-  DevTools, so CI does not run it). Run on 2026-12-25: Windows 11, DevTools simulator, iPhone 12/13 Pro (390 x 844),
+  matching counts center it; unverified on a device. The geometry test is in `example/test-ui` (it needs the
+  simulator, so CI does not run it). Run on 2026-12-25: Windows 11, simulator, iPhone 12/13 Pro (390 x 844),
   base library 3.18.1, `node --test --test-name-pattern="within 1 px" test-ui/cyl_tab_bar.ui.test.js`: passed (four tabs,
   and one tab with "More"; long titles; right to left with "More": slot centres 82 / 195 / 308 mirrored within 1 px).
   It failed with `min-width: 0` taken from `.cyl-tab` (PlusButton 14.1 px off centre, slot widths 31.4 px apart) and with
@@ -477,7 +477,7 @@ Release note wording. The method returns true by default, so an app with a PlusB
 - **Mini Program, every bar** (also with symmetry false and without a PlusButton): a tab's or PlusButton's title is one
   line that ends in an ellipsis (a long one could wrap); a long press survives a slide of less than 10 px (any move
   ended it); and a press of at least 340 ms, shorter than the long press duration, acts as a tap where a host's
-  `bind:longpress` made WeChat send none (it did nothing).
+  `bind:longpress` made the app send none (it did nothing).
 - **Android remote configuration example:** its local default file (`default_configuration.json`, loaded at
   `MainActivity.kt:278`) has three tabs and a PlusButton, so it becomes one tab, the PlusButton and "More" of two. Its
   remote `template.json` has no PlusButton. [Remote-Config-Example.md](Remote-Config-Example.md) says that the demo has no
@@ -541,7 +541,7 @@ both host views do the same. The work of every platform lands in this pull reque
   and the [More sheet](More-Sheet.md) are implemented, unverified on a device.
 - HarmonyOS: the new "More", its sheet and the card are built, run on the API 21 emulator only.
 - Mini Program: the same new "More" is built; a tap on it opens the [More sheet](More-Sheet.md) (wired into the bar, run in
-  the WeChat DevTools simulator, unverified on a device) and a long press opens the card (run in the simulator, unverified on a device).
+  the simulator, unverified on a device) and a long press opens the card (run in the simulator, unverified on a device).
 - React Native and Flutter on Android: a symmetric bar shows the sheet as a plain list and reports the chosen tab
   (implemented, unverified). Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
 - Every platform: add `keepsTabBarItemsSymmetric` or `keepsItemsSymmetric` and the key to the API maps, including
