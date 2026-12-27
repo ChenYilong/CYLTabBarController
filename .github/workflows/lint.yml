@@ -3,10 +3,13 @@
 #      the jobs (scripts/ci-changes.sh, docs/instructions/ci-cd.md rule 10). All on Linux: SwiftLint runs without SourceKit.
 # [CN] lint 门禁（docs/Lint.md）：改动涉及的每种语言一个 job，命令与开发机相同；只有基线之外的结果失败。只改文档时跳过。全部在
 #      Linux 上运行：SwiftLint 不使用 SourceKit。
+# [EN] A draft pull request runs none of these jobs (owner): every job carries the same condition, true for a push and a manual run.
+# [CN] 草稿 PR 不运行任何 job（owner）：每个 job 带同一条件，push 与手动运行时为真。
 name: Lint
 
 on:
   pull_request:
+    types: [ opened, synchronize, reopened, ready_for_review ]
   push:
     branches: [ master ]
   workflow_dispatch:
@@ -17,6 +20,7 @@ permissions:
 jobs:
   changes:
     name: changes (documents only?)
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -48,7 +52,7 @@ jobs:
   language:
     name: lint ${{ matrix.language }}
     needs: changes
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]'
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -87,7 +91,9 @@ jobs:
   lint-summary:
     name: lint summary
     needs: [ changes, language ]
-    if: always()
+    # [EN] `always()`: without it a failed language job would skip this one, and a skipped check counts as passed.
+    # [CN] `always()`：没有它时，语言 job 失败会使本 job 被跳过，而被跳过的检查算通过。
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.languages != '[]' && format('lint-{0}-lint-summary', github.ref) || format('lint-skip-{0}-lint-summary', github.run_id) }}
       cancel-in-progress: false
