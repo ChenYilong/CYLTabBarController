@@ -1248,10 +1248,11 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertTrue(reported.count > 0, @"the tap is reported");
     XCTAssertEqualObjects(reported.lastObject, @1, @"reported %@: the tapped tab, not the old one", reported);
     XCTAssertFalse([reported containsObject:@0], @"never the tab selected before: %@", reported);
-    // [EN] The second host was given the freed host's context, which is not its own, so its deinit does not remove the plus button:
-    //      remove it here, or the tests that follow see a plus button of a host that no longer exists.
-    // [CN] 第二个宿主被赋予了已释放宿主的 context（该 context 并非它自己的），因此它的 deinit 不会移除 PlusButton：在此移除，否则之后的测试会看到
-    //      一个已不存在的宿主的 PlusButton。
+    // [EN] The second host was given the freed host's context, which is not its own, so its deinit does not remove that context's plus button.
+    //      At this head the freed host's deinit already removed the entry and the second configuration has no plus button, so this call does nothing;
+    //      it matters only when the deinit removal is reverted.
+    // [CN] 第二个宿主被赋予了已释放宿主的 context（该 context 并非它自己的），因此它的 deinit 不会移除该 context 的 PlusButton。当前版本中，已释放宿主的 deinit
+    //      已移除该登记，且第二个配置没有 PlusButton，因此此调用不起作用；只有 deinit 的移除被还原时它才有意义。
     [hostView removeFromSuperview];
     [CYLPlusButton removePlusButtonForTabBarContext:freedContext];
     self.window.hidden = YES;
@@ -1274,8 +1275,10 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     CYLTabBarController *tabBarController = liveHost.tabBarController;
     NSUInteger tabCount = tabBarController.viewControllers.count;
 
+    __weak CYLTabBarHostView *weakLater = nil;
     @autoreleasepool {
         CYLTabBarHostView *laterHost = [self hostViewInWindow];
+        weakLater = laterHost;
         laterHost.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
                                      CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() } };
         [self waitForTabBarControllerOf:laterHost];
@@ -1285,6 +1288,7 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
         self.window = nil;
     }
 
+    XCTAssertNil(weakLater, @"the later host is freed, so a leaked host fails here");
     XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:liveContext], @"the live host keeps its plus button");
     XCTAssertEqual(tabBarController.viewControllers.count, tabCount, @"the live host keeps its tabs");
     NSUInteger last = tabCount - 1;
