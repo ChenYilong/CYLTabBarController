@@ -5,7 +5,7 @@ pull request): rule added by the owner on 2026-11-22 ([instructions.md](instruct
 
 Full text of the `git` rules. [AGENTS.md](../../AGENTS.md#git-commits-and-pull-requests-tag-git) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 ## Git and pull requests
 
