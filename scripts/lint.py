@@ -530,6 +530,37 @@ def unguarded_baselines():
     return wrong
 
 
+class CannedCase:
+    """[EN] A case whose runs all give one prepared result. [CN] 每次运行都返回预设结果的用例。"""
+
+    def __init__(self, code, output):
+        self.result = code, output
+
+    def only(self, label, files, **extra):
+        """[EN] The prepared result; nothing runs. [CN] 返回预设结果，不运行任何工具。"""
+        return self.result
+
+
+def lost_tool_errors():
+    """[EN] What `inject_checks` gets wrong on prepared results: exit 2 of the run stays 2, a workflow command in the
+    output still fails the step, and a clean output does not.
+    [CN] `inject_checks` 对预设结果的错误之处：运行的退出码 2 保持为 2，输出中的工作流命令仍使步骤失败，干净输出则不失败。
+    """
+    linter = types.SimpleNamespace(INJECT={"x.sh": ""})
+
+    def step(code, output):
+        return inject_checks(CannedCase(code, output), linter)[0][2][0]
+
+    wrong = []
+    if step(2, "::notice::x") != 2:
+        wrong.append("exit 2 with a workflow command does not stay 2")
+    if step(1, "::notice::x") == 1:
+        wrong.append("a workflow command passes")
+    if step(1, "") != 1:
+        wrong.append("a clean output fails")
+    return wrong
+
+
 def exit_code(unusable, failed):
     """[EN] 2: a tool could not run; 1: something failed; 0: clean. [CN] 2：工具无法运行；1：有失败项；0：干净。"""
     if unusable:
@@ -677,7 +708,7 @@ def inject_checks(case, linter):
         return []
     got, output = case.only("inject", inject, GITHUB_ACTIONS="true")
     commands = [line for line in output.splitlines() if line.lstrip().startswith("::notice")]
-    return [("a file name starts no workflow command", 1, (f"{got}, {commands}" if commands else got, output))]
+    return [("a file name starts no workflow command", 1, (judged(got, commands and f"{commands}"), output))]
 
 
 def unicode_checks(case, linter):
@@ -716,7 +747,8 @@ def repository_checks():
                "in lint/exclusions.txt, not in sonar.exclusions of .sonarcloud.properties: ",
                "every path of lint/exclusions.txt is in sonar.exclusions"),
               ("baseline paths", unguarded_baselines(), "",
-               "a name or a file that leads outside the baseline folder is refused"))
+               "a name or a file that leads outside the baseline folder is refused"),
+              ("tool errors", lost_tool_errors(), "", "a sample run that could not use its tool stays exit 2"))
     for what, problems, wrong, right in checks:
         if problems:
             fail(what, wrong + ", ".join(problems))
