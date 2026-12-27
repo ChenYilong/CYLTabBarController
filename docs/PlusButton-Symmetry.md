@@ -1340,22 +1340,53 @@ on iOS 17.5 (3 or 4 other `xcodebuild`), 779.30 to 908.52 on iOS 27.2 (2 or 3 ot
 | `CYLTabBarHostViewTests` | 44 run, **2 tests fail** | 44 run, 0 failures |
 
 [EN] The two that fail on iOS 17.5 are `testATapAsUIKitRunsItReportsTheTappedTab` (no tap is reported) and
-`testHostBadgeAttributesReachTheTabButton` (the badge keeps the maximum 99 and the white text, not 50 and green). Neither
-was run alone, or at the commit before this branch's changes of 27 Dec 2026, so whether these changes cause them is not
-known. Nothing was changed for them.
+`testHostBadgeAttributesReachTheTabButton` (the badge keeps the maximum 99 and the white text, not 50 and green). Each was
+then run alone 3 times:
+
+| Code, iOS 17.5 | Tap test | Badge test | Load average at the starts |
+|:---|:---|:---|:---|
+| `1111ca64c` | 3 of 3 fail | 3 of 3 fail | 167 to 983 |
+| `890eb77f8`, `263122246` plus the fix for Swift closures | 3 of 3 fail, same message | 3 of 3 fail, same message | 498 to 652 |
+| `263122246`, without that fix | 3 of 3 time out after 30 s | 3 of 3 time out after 30 s | 195 to 934 |
+
+On iOS 17.5, `263122246` builds no tab bar in the host view, so its runs compare nothing. The runs at `890eb77f8` show the
+same two failures without the later tests and iOS 17 fixes (`8ff2faf25`, `f15e5d8ed`, `46cd740a0`). Whether an earlier
+commit of that day with a library change, `4dcb83c1f`, has a part in them is not known. Nothing was changed for them.
 
 [CN] 在 iOS 17.5 上失败的两个是 `testATapAsUIKitRunsItReportsTheTappedTab`（未上报点击）与
-`testHostBadgeAttributesReachTheTabButton`（角标仍为最大值 99 与白色文字，而非 50 与绿色）。两者都未单独运行，也未在本分支
-2026-12-27 的改动之前的提交上运行，因此是否由这些改动引起尚不清楚。未为它们做任何修改。
+`testHostBadgeAttributesReachTheTabButton`（角标仍为最大值 99 与白色文字，而非 50 与绿色）。随后两者各单独运行 3 次：
+
+| 代码，iOS 17.5 | 点击测试 | 角标测试 | 开始时负载 |
+|:---|:---|:---|:---|
+| `1111ca64c` | 3 次均失败 | 3 次均失败 | 167 至 983 |
+| `890eb77f8`，即 `263122246` 加上 Swift 闭包修复 | 3 次均失败，信息相同 | 3 次均失败，信息相同 | 498 至 652 |
+| `263122246`，不含该修复 | 3 次均在 30 秒后超时 | 3 次均在 30 秒后超时 | 195 至 934 |
+
+在 iOS 17.5 上，`263122246` 的宿主视图不生成标签栏，因此它的运行无法用于比较。`890eb77f8` 的运行表明，没有之后的测试与 iOS 17 修复
+（`8ff2faf25`、`f15e5d8ed`、`46cd740a0`）时这两个失败同样存在。当天更早且改动了库代码的提交 `4dcb83c1f` 是否与之有关尚不清楚。
+未为它们做任何修改。
 
 [EN] Failing first, on iOS 17.5 only: `CYLConfigurationClosureTests` with `CYLTabBarController+CYLConfiguration.swift` and
 `CYLTabBarHostView.swift` as they were before the fix for Swift closures (code `46cd740a0` otherwise, 16:14:01, load
 average 841.01, 818.01, 801.57): 5 run, 7 failures; the page resolver built no page and the PlusButton's action did not
-run. Not run: the same kind of failing run for the two iOS 17 fixes of the selected page and of the focus back to "More".
+run.
+
+[EN] The two iOS 17 fixes, of the selected page and of the focus back to "More", failing first: code `1111ca64c` with
+`CYLTabBarController+CYLTabSetup.swift`, `CYLTabBarController+CYLPlusSlot.swift` and `CYLTabCard.swift` as at `8ff2faf25`
+(the commit with their tests, before both fixes), iOS 17.5, 20:03, load average 695 to 744 (1 minute):
+`testTheSameTabsAssignedAgainKeepTheSelectedTab`, `testANewAssignmentKeepsTheLibraryMore` and
+`testTheSourceIsExpandedWhileTheCardIsOpenAndFocusedAfter` each fail; the selected index is 0, not 1. The three pass in the
+`CYLPlusSymmetryTests` run of the table above.
 
 [CN] 修复前的失败运行仅在 iOS 17.5 上进行：`CYLConfigurationClosureTests`，其中 `CYLTabBarController+CYLConfiguration.swift`
 与 `CYLTabBarHostView.swift` 为 Swift 闭包修复之前的版本（其余为 `46cd740a0`）：执行 5 个测试，7 处失败；页面解析闭包未生成
-页面，PlusButton 的操作未执行。未运行：另外两个 iOS 17 修复（选中页面、焦点回到「更多」）的同类失败运行。
+页面，PlusButton 的操作未执行。
+
+[CN] 另外两个 iOS 17 修复（选中页面、焦点回到「更多」）的修复前失败运行：代码 `1111ca64c`，其中
+`CYLTabBarController+CYLTabSetup.swift`、`CYLTabBarController+CYLPlusSlot.swift` 与 `CYLTabCard.swift` 为 `8ff2faf25`（包含其测试、
+早于两个修复的提交）的版本，iOS 17.5，20:03，负载（1 分钟）695 至 744：`testTheSameTabsAssignedAgainKeepTheSelectedTab`、
+`testANewAssignmentKeepsTheLibraryMore` 与 `testTheSourceIsExpandedWhileTheCardIsOpenAndFocusedAfter` 均失败；选中下标为 0 而非 1。
+这三个测试在上表的 `CYLPlusSymmetryTests` 运行中通过。
 
 ## Test plan
 
