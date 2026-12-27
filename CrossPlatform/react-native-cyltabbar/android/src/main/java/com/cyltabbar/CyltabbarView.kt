@@ -32,6 +32,9 @@ class CyltabbarView(private val reactContext: ThemedReactContext) : CYLTabBarHos
     didTapPlusButton = { dispatch(PlusButtonPressEvent(surfaceId(), id, tabBarController?.context.orEmpty())) }
     preferredHeightDidChange = { height -> dispatch(TabBarLayoutEvent(surfaceId(), id, height.toDouble())) }
     didLongPressTab = { index, identifier, title -> dispatch(TabLongPressEvent(surfaceId(), id, index, identifier, title)) }
+    didSelectLongPressItem = { index, identifier, itemIdentifier, title ->
+      dispatch(TabLongPressItemEvent(surfaceId(), id, index, identifier, itemIdentifier, title))
+    }
     didRequestLogin = { index, identifier, title -> dispatch(TabLongPressEvent(surfaceId(), id, index, identifier, title, "topLoginRequest")) }
     loginStateDidChange = { loggedIn -> dispatch(LoginStateEvent(surfaceId(), id, loggedIn)) }
     didPostLifecycleEvent = { name, userInfo -> dispatch(LifecycleMomentEvent(surfaceId(), id, name, userInfo)) }
@@ -111,6 +114,24 @@ class TabLongPressEvent(
   override fun getEventData(): WritableMap = Arguments.createMap().apply {
     putInt("index", index)
     putString("identifier", identifier)
+    putString("title", title)
+  }
+}
+
+/** [EN] A row of a long-press card was chosen: the tab's index and identifier, the row's identifier, the tab's title. [CN] 选中长按卡片的一行：Tab 的下标与标识、该行的标识、Tab 的标题。 */
+class TabLongPressItemEvent(
+  surfaceId: Int,
+  viewId: Int,
+  private val index: Int,
+  private val identifier: String,
+  private val itemIdentifier: String,
+  private val title: String,
+) : Event<TabLongPressItemEvent>(surfaceId, viewId) {
+  override fun getEventName() = "topTabLongPressItemSelect"
+  override fun getEventData(): WritableMap = Arguments.createMap().apply {
+    putInt("index", index)
+    putString("identifier", identifier)
+    putString("itemIdentifier", itemIdentifier)
     putString("title", title)
   }
 }

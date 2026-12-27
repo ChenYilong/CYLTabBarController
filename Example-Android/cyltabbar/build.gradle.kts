@@ -86,6 +86,10 @@ tasks.withType<Test> {
     // React Native 与 Flutter 输出的配置，由 CYLWrapperSymmetryFixtureTest 读取。
     systemProperty("cyl.wrapperSymmetry", rootProject.file("../CrossPlatform/wrapper-fixtures/plus_symmetry.json").absolutePath)
     inputs.file(rootProject.file("../CrossPlatform/wrapper-fixtures/plus_symmetry.json")).withPropertyName("wrapperSymmetry")
+    // The long-press card rows React Native and Flutter emit, read by CYLWrapperLongPressFixtureTest.
+    // React Native 与 Flutter 输出的长按卡片各行，由 CYLWrapperLongPressFixtureTest 读取。
+    systemProperty("cyl.wrapperLongPress", rootProject.file("../CrossPlatform/wrapper-fixtures/long_press_items.json").absolutePath)
+    inputs.file(rootProject.file("../CrossPlatform/wrapper-fixtures/long_press_items.json")).withPropertyName("wrapperLongPress")
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("robolectric.dependency.repo.id", "central-mirror")
 }
