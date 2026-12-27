@@ -8,7 +8,9 @@
 
 Read this file before reading or writing files in this repository. It inherits the vault's root `instructions.md`.
 Organized by tag (tag: `instructions`): each heading has its tag and a summary; the full text is in
-`docs/instructions/<tag>.md`, opened when a task touches the tag. This file stays under 200 lines
+`docs/instructions/<tag>.md`, opened when a task touches the tag; `behavioral` (before any task), `examples` (before any
+example operation), `ci-cd` (before any CI/CD operation) and `git` (before any git operation) are required in full. This
+file is 200 lines or less
 ([docs/instructions/instructions.md](docs/instructions/instructions.md)).
 
 ## Where the rules are (tag: `instructions`)
@@ -31,7 +33,7 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 - Set up the `release` environment and the publish workflow on master on this machine with `gh` (it has the `workflow` scope); a new pub.dev package's first version is published by hand here (`dart pub publish`), then automated publishing is turned on: tag pattern `{{version}}`, "require environment" off (rules 16 and 17 of the full text). Set `PUB_DEV_ENABLED=true` and confirm it with `gh variable list` (rule 19).
 - Report CI in an `Item | State` table: the `Local CI` row first, then `GitHub CI on <sha>` (rule 18). With every CI run, dry-run the local CI on the same commit, fix it until it is all green before GitHub CI reports, post the result on the pull request, and when GitHub CI fails, find why the local CI missed it and align the CI YAML or local scripts (owner, 2026-12-10; rule 20). Once the local CI is green, have the advisor (or, without one, the default model as review comments) review the pull request, then fix the code from the review and reply to each comment (rule 21).
 - Every time a task must wait for a CI result: run the local equivalent of the CI jobs on the same commit meanwhile, and debug and fix CI failures locally first. Watch the CI run for up to 1 hour and keep fixing CI errors as they appear (added 2026-12-02, owner).
-- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; a red or unfinished before run means the jobs run); after such a push the checks show `skipped`, nothing to watch.
+- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`: the jobs are skipped when only documents changed since a commit (`before`, or one of the last 50 of the head's history) whose run of that workflow succeeded with a job besides `changes`, or when a pull request changes only documents since its merge base, even on a red base; otherwise, and on a manual run, they run); after such a push the checks show `skipped`, nothing to watch. A workflow file you modify must not run its jobs for a draft pull request: trigger types `opened`, `synchronize`, `reopened`, `ready_for_review`, and every root job (one without `needs`) guarded with `if: github.event_name != 'pull_request' || github.event.pull_request.draft == false` (a job whose `if` uses `always()`, `failure()` or `cancelled()` keeps it, with the guard ANDed in parentheses); marking a draft ready starts the checks (owner, 2026-12-27; rule 24). A draft is made ready before it is merged, then its checks run; a skipped draft run is not a green result.
 - Query CI through the GitHub MCP first, never an unauthenticated curl (60 requests per hour per IP); an error or empty answer is UNKNOWN, never finished or green.
 - Push once after the fixes; no skip markers; read results by the full head SHA; say where each check ran (CI runner or local macOS/Xcode).
 - Full text: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
@@ -43,7 +45,7 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 - Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`).
 - Full text: [docs/instructions/assets.md](docs/instructions/assets.md).
 
-## Code rules (tag: `code`)
+## Code rules, iOS (tag: `code`)
 
 - The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner); Objective-C only where Swift
   cannot do the job, with the reason. Full text: [docs/instructions/code.md](docs/instructions/code.md).
@@ -71,5 +73,5 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 
 ## Git (tag: `git`)
 
-- Before any git operation (commit, push, pull, rebase, merge, branch, pull request), read
+- Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read
   [docs/instructions/git.md](docs/instructions/git.md) in full, then run the git command (added 2026-11-22, owner).

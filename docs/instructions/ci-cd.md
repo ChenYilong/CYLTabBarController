@@ -169,3 +169,47 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       it with `simslim off <udid>` when the task ends, or delete a simulator the session created. Never slim, restore or reboot a simulator of another session.
     - **Fallback.** If `simslim` cannot be installed or fails on the runtime, say why in the report (rule 18) and use `xcrun simctl` with the
       rules of `cyl-verify` ("Running the simulator"). Still run `scripts/free-ram.sh` first.
+24. **No CI jobs for draft pull requests (added 2026-12-27, owner).** A workflow file you modify must not run its jobs for a pull
+    request that is a draft (not ready for review). Add the guard in the same change that modifies the file.
+    - **Read first.** Read this file in full before any CI or CD work (rule 15).
+    - **Trigger types.** Under `pull_request`, set `types: [opened, synchronize, reopened, ready_for_review]` and keep `paths` and
+      `branches` as they are. `ready_for_review` is not a default type: without it, marking a draft ready starts nothing.
+    - **Guard the root jobs:** every job without `needs` (`changes`; `check` in `docs-navigation.yml`). A job that needs a skipped
+      job is skipped too, so it needs no guard of its own. Exception: a job whose `if` uses `always()`, `failure()` or `cancelled()`
+      is not skipped with the job it needs, so it gets the guard itself.
+
+      ```yaml
+      if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+      ```
+
+      The guard is ANDed with an existing condition and never replaces it. A job that already has an `if` keeps it and gets the
+      guard in parentheses, so that `&&` does not bind to the first half only:
+
+      ```yaml
+      if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      ```
+
+      A job that must run even after a failure (`if: always()`, for example a summary job that gates other jobs) becomes:
+
+      ```yaml
+      if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      ```
+
+      A plain guard would drop `always()`: the job would then be skipped when a job it needs fails, and a skipped required check
+      counts as passing.
+
+    - **Keep the event test.** Push, tag and manual runs have no pull request and must run the jobs. The plain form
+      `github.event.pull_request.draft == false` is also true on them (GitHub compares the missing value as equal to `false`);
+      the event test says which events run without relying on that.
+    - **Manual runs.** `workflow_dispatch` can be used to run a workflow by hand only when the workflow declares that trigger and
+      the workflow file exists on the default branch.
+    - **Marking a draft ready starts the checks** on its current head. Until then the checks show `skipped`: that is not a pass,
+      and the local CI (rules 3 and 20) still applies. A skipped draft run has the same head SHA as the later ready run and is not
+      a green result: read the ready run.
+    - **A draft is never merged as a draft (added 2026-12-27, owner).** A draft pull request whose checks have not all passed is
+      marked ready for review before it is merged, and the checks then run on the ready pull request; the trigger types therefore
+      include `ready_for_review`.
+    - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job besides `changes`
+      succeeded, so a run skipped for a draft never makes an untested head look green (rule 13).
+    - **TODO.** `wrappers.yml` (pull request 895) and `lint.yml` (pull request 908) are not on `master` yet; each needs the guard
+      in its own pull request (the `lint summary` job runs with `if: always()`, so it gets the guard itself).
