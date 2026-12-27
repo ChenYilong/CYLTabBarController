@@ -16,6 +16,7 @@ Read the document for the feature before using its API. The public API is in the
 | CocoaPods installation (moved from the README; PAGEnterprise needs it; Lottie 2.x is no longer supported) | [CocoaPods](../../../docs/CocoaPods.md) |
 | Carthage | [Carthage](../../../docs/Carthage.md) |
 | Carthage demo | [Carthage-Example](../../../docs/Carthage-Example.md) |
+| iOS Liquid Glass tab bar metrics for ports (bar size, capsule, colors, lens, animated item) | [iOS-Liquid-Glass-Look](../../../docs/iOS-Liquid-Glass-Look.md) |
 | Every customization and its API | [Custom-Tab-Bar-Features](../../../docs/Custom-Tab-Bar-Features.md) |
 | Small customizations (double tap, item styles) | [TabBar-Customization-Toolkit](../../../docs/TabBar-Customization-Toolkit.md) |
 | Gallery of scenes, one per API | [Tab-Bar-Gallery](../../../docs/Tab-Bar-Gallery.md) |

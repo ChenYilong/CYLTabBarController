@@ -114,6 +114,7 @@
 | [微信小程序版 CYLTabBarController](WeChat-Mini-Program.md) | [CYLTabBarController for WeChat Mini Program](WeChat-Mini-Program.md) |
 | [CYLTabBarController 1.100.0 新增功能（完整列表）](Whats-New-1.100.0.md) | [What's new in CYLTabBarController 1.100.0 (full list)](Whats-New-1.100.0.md) |
 | [提交前准备规则](commit-readiness-2026-11-09.md) | [Commit Readiness Rules](commit-readiness-2026-11-09.md) |
+| [iOS 液态玻璃 TabBar 外观参数](iOS-Liquid-Glass-Look.md) | [iOS Liquid Glass tab bar look](iOS-Liquid-Glass-Look.md) |
 | [文档文件夹说明](instructions.md) | [Documentation Folder Instructions](instructions.md) |
 
 <!-- navigation:end -->
@@ -254,6 +255,11 @@ docs/
 │   ├── gif-classic.png
 │   ├── gif-flat-design.png
 │   ├── gif-liquid-glass.png
+│   ├── ios-liquid-glass-full-dark.png
+│   ├── ios-liquid-glass-full-light.png
+│   ├── ios-liquid-glass-pressed-light.png
+│   ├── ios-liquid-glass-selected-dark.png
+│   ├── ios-liquid-glass-selected-light.png
 │   ├── login-required-tabs-flow.svg
 │   ├── login-required-tabs-flutter-ios-logged-in.png
 │   ├── login-required-tabs-react-native-android-alert.png
@@ -358,6 +364,7 @@ docs/
 │   ├── update-tab-plus-page-navigation-title-changed.png
 │   └── update-tab-plus-page-navigation-title.png
 ├── commit-readiness-2026-11-09.md
+├── iOS-Liquid-Glass-Look.md
 ├── instructions/
 │   ├── accessibility-localization.md
 │   ├── animation.md

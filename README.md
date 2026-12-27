@@ -230,6 +230,7 @@ Preview of the latest version on iOS 27+
 | [微信小程序版 CYLTabBarController](docs/WeChat-Mini-Program.md) | [CYLTabBarController for WeChat Mini Program](docs/WeChat-Mini-Program.md) |
 | [CYLTabBarController 1.100.0 新增功能（完整列表）](docs/Whats-New-1.100.0.md) | [What's new in CYLTabBarController 1.100.0 (full list)](docs/Whats-New-1.100.0.md) |
 | [提交前准备规则](docs/commit-readiness-2026-11-09.md) | [Commit Readiness Rules](docs/commit-readiness-2026-11-09.md) |
+| [iOS 液态玻璃 TabBar 外观参数](docs/iOS-Liquid-Glass-Look.md) | [iOS Liquid Glass tab bar look](docs/iOS-Liquid-Glass-Look.md) |
 | [文档文件夹说明](docs/instructions.md) | [Documentation Folder Instructions](docs/instructions.md) |
 
 <!-- navigation:end -->
