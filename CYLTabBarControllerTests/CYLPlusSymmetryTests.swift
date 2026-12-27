@@ -342,6 +342,36 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertEqual(controller.cyl_selectedIndexIgnoringPlusButton, 4)
     }
 
+    /// [EN] An iPhone Plus or Max has a regular width in landscape: tabs set there are all shown. Back at a compact width the
+    ///      bar has to fold them again.
+    /// [CN] iPhone Plus 或 Max 横屏时为常规宽度：此时设置的 Tab 全部显示。回到紧凑宽度后栏应重新折叠。
+    func testTabsSetAtARegularWidthFoldAgainAtACompactWidth() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
+        // [EN] On iPad the library itself keeps the width compact. [CN] iPad 上库本身保持紧凑宽度。
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "an iPhone case")
+        let controller = makeController(tabCount: 6, requestedIndex: nil, symmetric: true)
+        let window = show(controller)
+        defer { window.isHidden = true }
+        func setWidth(_ sizeClass: UIUserInterfaceSizeClass) {
+            controller.traitOverrides.horizontalSizeClass = sizeClass
+            window.layoutIfNeeded()
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        }
+
+        setWidth(.regular)
+        controller.viewControllers = controller.cylViewControllersIgnoringPlusButton()
+        XCTAssertNil(controller.cylSymmetricPlusCapacity(), "a regular width has no item limit")
+        XCTAssertNil(controller.cylLibraryMore, "every tab is shown")
+
+        setWidth(.compact)
+        let layout = try XCTUnwrap(controller.cylSymmetricPlusLayout(forTabCount: 6))
+        XCTAssertEqual(layout.more, [3, 4, 5])
+        XCTAssertNotNil(controller.cylLibraryMore, "the last three tabs fold into the library More")
+        // [EN] The shown tabs, "More" and the slot. [CN] 显示的 Tab、「更多」与 slot。
+        XCTAssertEqual(controller.tabBar.items?.count, layout.visible.count + 2)
+        XCTAssertEqual(controller.cylViewControllersIgnoringPlusButton().count, 6)
+    }
+
     /// [EN] Without symmetric folding the host view leaves UIKit's "More" as the previous release did.
     /// [CN] 未使用对称布局时，宿主视图对 UIKit 的「更多」保持上一版本的行为。
     func testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding() throws {
