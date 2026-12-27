@@ -50,9 +50,9 @@ for dir in "$SRC"/cyl*/; do
   [[ -d "$dir" ]] && MODULES+=("$(basename "$dir")")
 done
 # [EN] Remove the build output and the hvigor cache too, not only src: an incremental build kept compiled resource IDs of an earlier build,
-#      so an ID in code pointed at another resource (the tag list's tail chevron, cyl_more, drew as an empty pill).
+#      so an ID in code pointed at another resource (the tag list's tail chevron, cyl_fold_chevron, drew as an empty pill).
 # [CN] 除 src 外，同时删除构建产物和 hvigor 缓存：增量构建会保留上一次编译的资源 ID，代码里的 ID 因而指向另一个资源（标签列表末尾的
-#      箭头 cyl_more 显示为空白胶囊）。
+#      箭头 cyl_fold_chevron 显示为空白胶囊）。
 rm -rf "$DST/.hvigor"
 for d in AppScope entry hvigor "${MODULES[@]}"; do
   rm -rf "$DST/$d/src" "$DST/$d/build"
