@@ -1307,7 +1307,7 @@ nothing was changed for it.**
   the default badge color, so they do not show that the configured style arrived.
 - The colors and offsets after the switch pass. It is the only test in the class whose skins set the badge color and offset.
 - Hypothesis, not verified: the tab buttons are replaced after the first badge is shown.
-- A test without the project build tool: `xcrun simctl spawn <udid> <Xcode>/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest -XCTest CYLTabBarControllerTests.<Class>/<test> <CYLTabBarControllerTests.xctest>`,
+- A test without the project build tool: `xcrun simctl spawn <udid> <developer-dir>/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest -XCTest CYLTabBarControllerTests.<Class>/<test> <CYLTabBarControllerTests.xctest>`,
   with `SIMCTL_CHILD_DYLD_FRAMEWORK_PATH` and `SIMCTL_CHILD_DYLD_LIBRARY_PATH` set to the build's product folders.
 
 [EN] An app did not show it on iOS 27.2. A throwaway app (not in the repository), built with `swiftc` against the same test
