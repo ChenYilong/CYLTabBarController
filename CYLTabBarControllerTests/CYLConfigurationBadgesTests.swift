@@ -320,7 +320,6 @@ final class CYLConfigurationBadgesTests: XCTestCase {
                 sizes.append((ready.viewControllers ?? []).compactMap { self.host($0)?.bounds.size })
             })
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
-            print("CYL2 \(name): returned; runs without a window \(sizes.count) \(sizes)")
             XCTAssertEqual(sizes.count, 0, "\(name): without a window")
             controller.tabBar.isHidden = hidden
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
@@ -329,8 +328,8 @@ final class CYLConfigurationBadgesTests: XCTestCase {
             windows.append(window)
             settle(controller, until: { !sizes.isEmpty }, timeout: 3)
             settle(controller, 0.3)
-            print("CYL2 \(name): runs on screen \(sizes.count) \(sizes)")
             XCTAssertEqual(sizes.count, 1, "\(name): on screen")
+            XCTAssertEqual(sizes.first?.count, 2, "\(name): one host per tab")
             XCTAssertTrue(sizes.first?.allSatisfy { $0.width > 10 && $0.height > 0 } == true, "\(name): \(sizes)")
         }
     }
