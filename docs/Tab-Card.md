@@ -500,12 +500,12 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 - iOS, unchecked without a device: on classic and Liquid Glass bars the previously selected tab may keep its selected
   look after a folded tab is chosen ([More sheet](More-Sheet.md#test-plan) M6).
 
-**Exceptions** (open):
+**Exceptions**:
 
-- The long-press item supplier for React Native and Flutter on iOS: not written; waits for the iOS code. The iOS host
+- The long-press item supplier for React Native and Flutter on iOS: not written; waits for the iOS code; not in this pull request; a later pull request. The iOS host
   view has `didLongPressTab`, but no `itemsForLongPressTab`, and does not read the static rows key.
 - The `longPressItems` property and the `onTabLongPressItemSelect` event on React Native and Flutter: proposed, not
-  written.
+  written; not in this pull request; a later pull request.
 
 ## Limits of the iOS code
 
