@@ -4,7 +4,7 @@ Full text of the `plus-button` rules. [AGENTS.md](../../AGENTS.md#plus-button-io
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 
-- **PlusButton images**: read [docs/PlusButton.md](docs/PlusButton.md) before changing the plus button's images, its stand-in or
+- **PlusButton images**: read [docs/PlusButton.md](../PlusButton.md) before changing the plus button's images, its stand-in or
   its theming. With a plus child view controller on Liquid Glass (not FlatDesign), the stand-in ignores selected images and shows
   only the real plus button's normal image. Selected images stay available to apps and themes for FlatDesign and the classic
   tab bar, so keep this in the plus button's internals, behind a Liquid Glass guard.

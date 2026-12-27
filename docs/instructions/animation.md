@@ -9,7 +9,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   `com.cyl.animateditem`) never imports, calls or depends on CYLTabBarController's code, subspecs, module or resources
   (no `CYLTabBarController-Swift.h`, no `:cyltabbar`; CYLUtils only as the independent `CYLUtils` pod, see the 2026-11-27 note below); CYLTabBarController depends on it, never the other
   way round. Code that is only for tests may depend on CYLTabBarController. Details:
-  [docs/Animated-Item.md](docs/Animated-Item.md#enstructure).
+  [docs/Animated-Item.md](../Animated-Item.md#enstructure).
 - **Optional components are isolated with guards**:
   - FlatDesign code in Core: `#if CYL_FLATDESIGN_AVAILABLE` (defined once in `CYLUtils/CYLUtilsMacros.h`), and run only
     for `CYLTabBarStyleTypeFlatDesign`, so Liquid Glass and the classic style are never affected.
