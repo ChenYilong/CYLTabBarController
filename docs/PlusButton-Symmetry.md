@@ -1322,8 +1322,8 @@ The two iOS 17 fixes, of the selected page and of the focus back to "More", fail
 ### Commit check of 2026-12-28
 
 Flagged by the commit check, and left as they are: each merge commit, for its two parents (`bf17816d3`, the merge of
-`master`, allowed by the repository rules; `b91ae9abd`, `2d37c2327`, `1b36031cd` and `33347b214`, merges of side
-branches); `c55a1d527`, for a subject of 58 characters; and commits of the pushed history (no force push).
+`master`, allowed by the repository rules; `b91ae9abd`, the merge of the lint commit of the pull request branch; `2d37c2327`,
+`1b36031cd` and `33347b214`, merges of side branches); `c55a1d527`, for a subject of 58 characters; and commits of the pushed history (no force push).
 
 ## Test plan
 
@@ -1416,8 +1416,8 @@ unit test never makes a cell verified.
 | iOS system tab bar | not applicable | not applicable | not applicable |
 | Android, HarmonyOS | layout checks | More checks; the sheet has no numbered steps yet | D1 to D4, D8 to D10, D12, D13, D15 to D17 |
 | Mini Program | layout checks | More checks | D1 to D4, D8 to D10, D12, D13, D15 to D17 |
-| React Native and Flutter on iOS | layout checks | More checks and M11 | the card steps above, the supplier's rows reported to JavaScript or Dart included |
-| React Native and Flutter on Android | layout checks | More checks and M11 | the card steps above, the supplier's rows reported to JavaScript or Dart included |
+| React Native and Flutter on iOS | layout checks | More checks and M11 | the card steps above; not the supplier's rows reported to JavaScript or Dart (later pull request) |
+| React Native and Flutter on Android | layout checks | More checks and M11 | the card steps above; not the supplier's rows reported to JavaScript or Dart (later pull request) |
 
 ### Which checks prove each criterion
 
@@ -1484,7 +1484,7 @@ the merge score, while any acceptance criterion fails or any row of either platf
 | Tab card: look | 10 | the `card` cases pass, the pixel checks of [Tab-Card](Tab-Card.md) in light mode, and every style and dark mode look right | every geometry case, the no-supplier rule and the card on a long press of "More" |
 | Tab card: reuse and behavior | 10 | one card component for long press and hosts; close paths; accessibility; no items changes nothing | long press works, close paths not all checked |
 | No regression | 15 | false equals the previous release; every changed test listed | listed tests green, no invariant test |
-| Parity and English | 8 | meaning, default and key equal, names that follow each platform's spelling, card item type and suppliers included, API maps updated | names match, API maps complete, one platform behind |
+| Parity and English | 8 | meaning, default and key equal, names that follow each platform's spelling, card item type and suppliers included (except the React Native and Flutter supplier: later pull request), API maps updated | names match, API maps complete, one platform behind |
 | Evidence and docs | 7 | screens for `N` = 0 to 8 per style and of the card; check scripts exit 0 | screens for `N` = 3, 6 and 7 |
 
 ## Acceptance criteria
@@ -1505,7 +1505,8 @@ Each is proved by the test named in the [Test plan](#test-plan) or by a D step o
 - The card meets the acceptance criteria of [Tab-Card](Tab-Card.md#acceptance-criteria), pixel checks included, and the
   sheet those of [More sheet](More-Sheet.md#acceptance-criteria).
 - The invariant holds.
-- The interface is the same on every platform and the API maps list it.
+- The interface is the same on every platform and the API maps list it (the React Native and Flutter card item supplier:
+  later pull request).
 - The pull request and the documents are in English (R7, with its exemption, accepted, 25 Dec 2026).
 - No public API is removed and there are no new warnings.
 

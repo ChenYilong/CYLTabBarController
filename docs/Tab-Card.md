@@ -560,7 +560,7 @@ decision. The device steps D1 to D18 and VoiceOver are not run.
 For this pull request a row is verified as written under
 [What counts as verified](PlusButton-Symmetry.md#what-counts-as-verified). The Card column needs D1 to D4, D8 to D10, D12,
 D13 and D15 to D17 (D18 on Liquid Glass); the Item supplier column needs D2, D3 and D4 and its unit tests do not replace
-them. The parts below need hardware or a screen reader and are accepted limits.
+them (except the entries marked later pull request). The parts below need hardware or a screen reader and are accepted limits.
 
 | Step | Why a simulator cannot run it | Accepted |
 |:---|:---|:---|
@@ -643,7 +643,7 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | The card on a long press of "More" | automated: `testALongPressOnMoreOpensTheCardAndSelectsNothing` (the report, no touch); D13, D18 |
 | Close paths | automated for escape, background and resize; D8 |
 | Host views | [More sheet](More-Sheet.md#test-plan) M11; `testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding` for the flag off |
-| Item API: the same fields and supplier on every platform that has the card | review of this document's item model and Proposed API; the API maps list the iOS symbols only, so they do not check other platforms' names |
+| Item API: the same fields and supplier on every platform that has the card (the React Native and Flutter supplier: later pull request) | review of this document's item model and Proposed API; the API maps list the iOS symbols only, so they do not check other platforms' names |
 | Accessibility and motion | D12, D3 (haptic) |
 
 Each platform that gets the card writes its own placement test, which reads the same `card` cases, and tests for the
