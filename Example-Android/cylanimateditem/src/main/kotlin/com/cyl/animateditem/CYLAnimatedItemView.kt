@@ -1483,6 +1483,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         super.setEnabled(enabled)
         alpha = if (enabled) 1f else disabledAlpha
         applyDisabledAnimationAlpha()
+        if (!enabled) glassPress.stop()
         if (itemHighlightedBackgroundColor != null) refreshHighlight()
         if (disabledWinsImage) updateIcon()
         invalidate()
@@ -1808,6 +1809,15 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
 
     // MARK: - Touches 触摸
 
+    /**
+     * [EN] The glass button's press motion (`CYLGlassPress`): only for an enabled, clickable item whose Liquid Glass is drawn; a
+     *      draggable item swells and lights but is not pulled, the drag owns the movement.
+     * [CN] 玻璃按钮的按压动效（`CYLGlassPress`）：仅用于可用、可点击且绘制了液态玻璃的条目；可拖拽的条目只鼓起与发光、不拉动，移动归拖拽。
+     */
+    private val glassPress by lazy {
+        CYLGlassPress(this, { !isDividerMode && isEnabled && isClickable && isAttachedToWindow && itemBackgroundRenderer.glassView != null }, { !isDragEnabled })
+    }
+
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
         // [EN] A drag that starts on the accessory still drags the item. [CN] 从附加图标开始的拖拽仍然拖动条目。
         if (isDragEnabled && event.actionMasked == MotionEvent.ACTION_MOVE && !dragging && exceedsSlop(event)) return true
@@ -1820,6 +1830,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     @android.annotation.SuppressLint("ClickableViewAccessibility") // [EN] Taps go through performClick. [CN] 点击通过 performClick 触发。
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled || isDividerMode) return false
+        glassPress.onTouch(event)
         if (onItemTouchEvent(event)) return true
         val consumed = when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downX = event.rawX; downY = event.rawY; dragging = false; longPressed = false; isPressed = true; false }
@@ -2010,6 +2021,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         removeCallbacks(countdownTicker)
+        glassPress.stop()
         super.onDetachedFromWindow()
     }
 
@@ -2250,6 +2262,14 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         super.onDraw(canvas)
         // [EN] An item with its own background takes the pressed colour as that background (see `applyItemBackground`). [CN] 自带背景的条目直接以按下颜色作为背景（见 `applyItemBackground`）。
         if (highlightApplies() && (!usesItemBackground || itemStyle == CYLAnimatedItemStyle.Countdown) && itemBackgroundRenderer.glassView == null) drawHighlight(canvas)
+    }
+
+    override fun drawChild(canvas: android.graphics.Canvas, child: View, drawingTime: Long): Boolean {
+        val drawn = super.drawChild(canvas, child, drawingTime)
+        if (child === itemBackgroundRenderer.glassView) {
+            glassPress.drawLight(canvas, cornerRadiusPx(), CYLGlassEdge.isDark(cyl_styleConfiguration()))
+        }
+        return drawn
     }
 
     override fun setPressed(pressed: Boolean) {
