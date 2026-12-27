@@ -73,6 +73,7 @@
         item-style="{{cylItemStyle}}"
         glass-lens-style="{{cylGlassLensStyle}}"
         lens-animated="{{cylLensAnimated}}"
+        lens-travel-x="{{cylLensTravelKey === item.key ? cylLensTravelX : 0}}"
         animation-speed="{{animationSpeed}}"
         animation-loop="{{animationLoop}}"
         is-dark="{{cylIsDark}}"

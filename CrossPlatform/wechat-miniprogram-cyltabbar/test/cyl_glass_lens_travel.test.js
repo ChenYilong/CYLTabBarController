@@ -1,0 +1,73 @@
+// [EN] The travelling lens: a tap that selects a neighbour moves the lens from the previous tab to the new one in 0.77 s,
+//      stretched as the iOS reference (horizontal 1.08-1.13, vertical 0.83-0.89). The offset comes from the measured slots.
+// [CN] 移动的透镜：点击选中相邻 Tab 时，透镜从上一个 Tab 在 0.77 s 内滑到新 Tab，形变与 iOS 参考一致（水平 1.08–1.13，
+//      垂直 0.83–0.89）。偏移量来自实测的槽位。
+const test = require('node:test')
+const assert = require('node:assert')
+const fs = require('node:fs')
+const path = require('node:path')
+
+const read = (file) => fs.readFileSync(path.join(__dirname, '../src', file), 'utf8')
+// [EN] Loaded inside each test, so that a missing module fails its own tests only. [CN] 在每个测试内加载，缺失模块只使其自身的测试失败。
+const travel = () => require('../src/cyl-tab-bar/cyl_lens_travel')
+
+test('the offset is the previous slot minus the new one, rounded to 0.01 px', () => {
+  const lefts = [25, 88.4, 150.2, 211.9, 283.3]
+  const { cylLensTravelOffset } = travel()
+  assert.strictEqual(cylLensTravelOffset(lefts, 0, 1), -63.4)
+  assert.strictEqual(cylLensTravelOffset(lefts, 1, 0), 63.4)
+  assert.strictEqual(cylLensTravelOffset(lefts, 2, 3), -61.7)
+})
+
+test('no travel without two measured slots, or to the same slot', () => {
+  const { cylLensTravelOffset } = travel()
+  const lefts = [25, 88.4]
+  assert.strictEqual(cylLensTravelOffset(lefts, 1, 1), 0)
+  assert.strictEqual(cylLensTravelOffset(lefts, -1, 1), 0)
+  assert.strictEqual(cylLensTravelOffset(lefts, 0, 2), 0)
+  assert.strictEqual(cylLensTravelOffset(null, 0, 1), 0)
+  assert.strictEqual(cylLensTravelOffset([25, Number.NaN], 0, 1), 0)
+})
+
+test('the timing and the stretch are the iOS reference values', () => {
+  const { CYL_LENS_TRAVEL_MS, CYL_LENS_TRAVEL_STRETCH } = travel()
+  assert.strictEqual(CYL_LENS_TRAVEL_MS, 770)
+  assert.ok(CYL_LENS_TRAVEL_STRETCH.x >= 1.08 && CYL_LENS_TRAVEL_STRETCH.x <= 1.13)
+  assert.ok(CYL_LENS_TRAVEL_STRETCH.y >= 0.83 && CYL_LENS_TRAVEL_STRETCH.y <= 0.89)
+})
+
+test('the lens stylesheet travels by the offset and stretches at its peak, then settles on its own place', () => {
+  const css = read('cyl-glass-lens/index.wxss').replace(/\/\*[\s\S]*?\*\//g, '')
+  assert.match(css, /\.cyl-glass-lens-travel\s*\{[^}]*animation:\s*cyl-glass-lens-travel\s+0\.77s/)
+  const block = css.match(/@keyframes cyl-glass-lens-travel\s*\{([\s\S]*?)\n\}/)
+  assert.ok(block, 'keyframes cyl-glass-lens-travel exists')
+  assert.match(block[1], /0%\s*\{\s*transform:\s*translateX\(var\(--cyl-travel-x\)\)/)
+  assert.match(block[1], /100%\s*\{\s*transform:\s*translateX\(0\)/)
+  const peak = block[1].match(/40%\s*\{[^}]*scale\(([\d.]+),\s*([\d.]+)\)/)
+  assert.ok(peak, 'the peak has a stretch')
+  assert.ok(Number(peak[1]) >= 1.08 && Number(peak[1]) <= 1.13, 'horizontal stretch in 1.08-1.13')
+  assert.ok(Number(peak[2]) >= 0.83 && Number(peak[2]) <= 0.89, 'vertical stretch in 0.83-0.89')
+})
+
+test('the lens gets its offset as a custom property and only animates when the tap animates the lens', () => {
+  const wxml = read('cyl-glass-lens/index.wxml')
+  assert.match(wxml, /style="--cyl-travel-x:\s*\{\{travelX\}\}px;"/)
+  assert.match(wxml, /\{\{travelX && animated \? 'cyl-glass-lens-travel' : ''\}\}/)
+  const js = read('cyl-glass-lens/index.js')
+  assert.match(js, /travelX:\s*\{\s*type:\s*Number,\s*value:\s*0\s*\}/)
+})
+
+test('the selected tab item passes the offset to its lens, and the bar sets it only for a tap on this bar', () => {
+  const itemJs = read('cyl-tab-bar-item/index.js')
+  assert.match(itemJs, /lensTravelX:\s*\{\s*type:\s*Number,\s*value:\s*0\s*\}/)
+  const itemWxml = read('cyl-tab-bar-item/index.wxml')
+  assert.match(itemWxml, /travel-x="\{\{lensTravelX\}\}"/)
+  const barWxml = read('cyl-tab-bar/index.wxml')
+  assert.match(barWxml, /lens-travel-x="\{\{cylLensTravelKey === item\.key \? cylLensTravelX : 0\}\}"/)
+  const barJs = read('cyl-tab-bar/index.js')
+  assert.match(barJs, /cylSelect\(key, animateLens, followed\) \{[\s\S]*?this\.cylTravelPatch\(fromKey, key\)/)
+  assert.match(barJs, /cylTravelPatch\(fromKey, toKey, source\) \{[\s\S]*?cylLensTravelOffset\(/)
+  assert.match(barJs, /cylFollowSelection\(context, key\) \{[\s\S]*?this\.cylSelect\(key, false, followed\)/)
+  assert.match(barJs, /cylLastSelection = \{[^}]*from: ''/)
+  assert.match(barJs, /cylMeasureSlots\(/)
+})

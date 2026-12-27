@@ -57,6 +57,26 @@
   animation: none;
 }
 
+/* [EN] The travel of a tap to a neighbouring tab: starts at the previous tab's place (--cyl-travel-x, set by cyl-tab-bar),
+ *      stretches at its peak as the iOS reference (horizontal 1.10, vertical 0.86: within 1.08-1.13 and 0.83-0.89), settles in 0.77 s.
+ * [CN] 点击相邻 Tab 时的移动：从上一个 Tab 的位置开始（--cyl-travel-x，由 cyl-tab-bar 设置），峰值处按 iOS 参考形变（水平 1.10、
+ *      垂直 0.86，在 1.08–1.13 与 0.83–0.89 之内），0.77 s 内稳定到自己的位置。 */
+.cyl-glass-lens-travel {
+  animation: cyl-glass-lens-travel 0.77s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+@keyframes cyl-glass-lens-travel {
+  0% {
+    transform: translateX(var(--cyl-travel-x));
+  }
+  40% {
+    transform: translateX(calc(var(--cyl-travel-x) * 0.4)) scale(1.1, 0.86);
+  }
+  100% {
+    transform: translateX(0) scale(1, 1);
+  }
+}
+
 @keyframes cyl-glass-lens-in {
   0% {
     opacity: 0;

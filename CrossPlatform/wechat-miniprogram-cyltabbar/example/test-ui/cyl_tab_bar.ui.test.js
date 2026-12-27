@@ -22,6 +22,8 @@ const CYL_CLI = require('../scripts/cyl_devtools_cli').cylDevtoolsCli();
 const CYL_SETTLE_MS = 800;
 // [EN] A slower settle for the tests that wait for a page switch on a loaded machine (test 15). [CN] 在负载高的机器上等待页面切换的测试（第 15 项）使用更长的等待。
 const CYL_SETTLE_MS_SLOW = 2500;
+// [EN] The lens travel lasts 770 ms (cyl-glass-lens); the settle waits a little longer. [CN] 透镜移动持续 770 ms（cyl-glass-lens）；等待稳定时多留一点时间。
+const CYL_TRAVEL_SETTLE_MS = 1000;
 
 let miniProgram;
 
@@ -229,6 +231,41 @@ test('the Liquid Glass lens sits 4 px inside the capsule', async () => {
   // [EN] iOS: a 54 pt high capsule, as wide as its button (the button is the capsule). [CN] iOS：胶囊高 54 pt，与其按钮等宽（按钮即胶囊）。
   assert.ok(Math.abs(lens.height - 54) <= 0.5, `height ${lens.height}`);
   assert.ok(Math.abs(lens.width - tab.width) <= 0.5, `width ${lens.width}, tab ${tab.width}`);
+  await cylSetState({ itemStyle: '' });
+});
+
+// [EN] A tap on a neighbouring tab moves the lens from the previous tab to the tapped one (0.77 s, cyl-glass-lens), then it sits on the tab.
+// [CN] 点击相邻 Tab 时，透镜从上一个 Tab 移动到被点击的 Tab（0.77 s，cyl-glass-lens），之后停在该 Tab 上。
+test('a tap on a neighbouring tab travels the lens from the previous tab and settles on the tapped one', async () => {
+  await cylSetState({ itemStyle: 'liquidGlass' });
+  const before = await cylTabBar();
+  const from = before.slots.findIndex((slot) => slot.selected);
+  const to = [from + 1, from - 1].find((index) => index >= 0 && index < before.slots.length && !before.slots[index].isPlusButton);
+  assert.ok(to !== undefined, 'a neighbouring tab exists');
+  const readSlots = () => miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').createSelectorQuery()
+      .selectAll('.cyl-tab').boundingClientRect()
+      .select('.cyl-tab-item >>> .cyl-item-glass-lens').boundingClientRect()
+      .exec((result) => resolve({ slots: result[0], lens: result[1] }));
+  }));
+  const tapKey = (key) => miniProgram.evaluate((tapped) => {
+    const pages = getCurrentPages();
+    pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').cylOnTap({ currentTarget: { dataset: { key: tapped } } });
+  }, key);
+  const start = await readSlots();
+  await tapKey(before.slots[to].key);
+  const during = await readSlots();
+  const lo = Math.min(start.slots[from].left, start.slots[to].left) - 6;
+  const hi = Math.max(start.slots[from].left, start.slots[to].left) + 6;
+  // [EN] Between the two tabs while it travels (the stretch moves the edges a little). [CN] 移动时位于两个 Tab 之间（形变使边缘略有移动）。
+  assert.ok(during.lens.left >= lo && during.lens.left <= hi, `lens ${during.lens.left} between ${lo} and ${hi}`);
+  await cylSleep(CYL_TRAVEL_SETTLE_MS);
+  const after = await readSlots();
+  assert.ok(Math.abs(after.lens.left - after.slots[to].left) <= 0.5, `lens ${after.lens.left}, tab ${after.slots[to].left}`);
+  assert.ok(Math.abs(after.lens.width - after.slots[to].width) <= 0.5, `lens width ${after.lens.width}, tab ${after.slots[to].width}`);
+  await tapKey(before.slots[from].key);
+  await cylSleep(CYL_TRAVEL_SETTLE_MS);
   await cylSetState({ itemStyle: '' });
 });
 

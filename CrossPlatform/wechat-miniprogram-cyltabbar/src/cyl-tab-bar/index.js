@@ -18,6 +18,7 @@ const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle, C
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
+const { cylLensTravelOffset } = require('./cyl_lens_travel');
 
 /**
  * [EN] Heights in px from the stylesheets: the bar (index.wxss `.cyl-tab`, Liquid Glass `.cyl-style-liquidGlass .cyl-tab`),
@@ -88,7 +89,7 @@ const CYL_PLAYBACK_WINDOW = 3000;
  * [CN] 最后被点击的 Tab，App 中所有 TabBar 共享（每个 Tab 页面都有自己的 TabBar）。被点击而显示的页面立即绘制这个选中项，
  *      而不是自己过期的选中项（之前透镜先停在上一个 Tab，随后才跳过去）。
  */
-const cylLastSelection = { context: '', key: '', time: 0 };
+const cylLastSelection = { context: '', key: '', time: 0, from: '', lefts: null, leftKeys: null };
 
 /**
  * [EN] Every attached bar of the app. A tap selects the tab in each bar of the same configuration context at once, so
@@ -444,6 +445,9 @@ Component({
     //      switch draws its lens at once. [CN] 玻璃透镜是否弹入：只在本实例上的点击时（见 cylSelect）。页面切换后显示的 TabBar
     //      立即绘制透镜。
     cylLensAnimated: false,
+    // [EN] The tab a tap travels its lens to, and the px offset it starts from (0 = no travel). [CN] 点击移动透镜到达的 Tab，以及透镜开始的 px 偏移（0 = 不移动）。
+    cylLensTravelKey: '',
+    cylLensTravelX: 0,
     // [EN] The key of the tab or plus button a touch holds, '' when none: the lens moves to it (cyl-tab-bar-item `lens-on`). [CN] 被触摸按住的 Tab 或 PlusButton 的 key，没有时为 ''：透镜移到它上面（cyl-tab-bar-item 的 `lens-on`）。
     cylHeldKey: '',
     cylTapAnimation: 'none',
@@ -629,7 +633,49 @@ Component({
         cylFlipDirection: model.flipDirection,
         cylAnimationStyle: `animation-duration: ${model.animationDuration}ms;`,
         cylAnimationDuration: model.animationDuration,
-      }), () => this.cylSyncLottie(selected));
+      }), () => {
+        this.cylSyncLottie(selected);
+        this.cylMeasureSlots();
+      });
+    },
+
+    /**
+     * [EN] The lens patch of a tap from one tab to another: the new tab's lens starts where the previous one was (the offset of
+     *      cyl_lens_travel.js) and travels to its own place. The plus button does not travel, and nothing travels before the slots are measured.
+     * [CN] 从一个 Tab 点击到另一个 Tab 时的透镜数据：新 Tab 的透镜从上一个透镜的位置开始（cyl_lens_travel.js 的偏移），移动到自己的位置。
+     *      PlusButton 不移动；槽位未测量前也不移动。
+     */
+    cylTravelPatch(fromKey, toKey, source) {
+      const slots = this.data.cylSlots || [];
+      const isPlus = (key) => slots.some((slot) => slot.key === key && slot.isPlusButton);
+      const leftKeys = source ? source.leftKeys : this.cylSlotLeftKeys;
+      const lefts = source ? source.lefts : this.cylSlotLefts;
+      const keys = leftKeys || [];
+      const x = isPlus(fromKey) || isPlus(toKey)
+        ? 0
+        : cylLensTravelOffset(lefts, keys.indexOf(fromKey), keys.indexOf(toKey));
+      if (x) {
+        return { cylLensTravelKey: toKey, cylLensTravelX: x };
+      }
+      return this.data.cylLensTravelX ? { cylLensTravelX: 0 } : {};
+    },
+
+    /**
+     * [EN] Measures the left edge of every rendered slot, in slot order, for the travel of the next tap.
+     * [CN] 渲染之后按槽位顺序测量每个已渲染槽位的左边缘，供下一次点击的移动使用。
+     */
+    cylMeasureSlots() {
+      const keys = (this.data.cylSlots || []).map((slot) => slot.key);
+      // [EN] Only a mounted component can query its layout (the tests and a bar before attach have no query). [CN] 只有已挂载的组件能查询布局（测试与挂载前的 TabBar 没有查询）。
+      if (keys.length === 0 || typeof this.createSelectorQuery !== 'function') {
+        return;
+      }
+      this.createSelectorQuery().selectAll('.cyl-tab').boundingClientRect((rects) => {
+        if (Array.isArray(rects) && rects.length === keys.length) {
+          this.cylSlotLeftKeys = keys;
+          this.cylSlotLefts = rects.map((rect) => rect.left);
+        }
+      }).exec();
     },
 
     /** [EN] Render data of every slot in order, the plus button included. [CN] 按顺序生成所有槽位（含 PlusButton）的渲染数据。 */
@@ -1055,6 +1101,11 @@ Component({
       cylLastSelection.context = model.context || '';
       cylLastSelection.key = key;
       cylLastSelection.time = Date.now();
+      // [EN] The lens travels from `currentKey` on this bar and, on the other bars, from the same place (their own page may be shown next).
+      // [CN] 透镜从本 TabBar 的 `currentKey` 移动；其他 TabBar（之后可能显示的页面）从同一位置移动。
+      cylLastSelection.from = currentKey;
+      cylLastSelection.lefts = this.cylSlotLefts || null;
+      cylLastSelection.leftKeys = this.cylSlotLeftKeys || null;
       this.cylSelect(key, true);
       cylLiveBars.forEach((bar) => {
         if (bar !== this) {
@@ -1074,7 +1125,11 @@ Component({
         return;
       }
       if (cylSlotKeys(model).includes(key)) {
-        this.cylSelect(key);
+        // [EN] A followed tap draws no spring-in, but its lens travels from the tapped bar's previous tab (cylLastSelection).
+        // [CN] 被跟随的点击不弹入，但透镜从被点击 TabBar 的上一个 Tab 移动过来（cylLastSelection）。
+        const followed = cylLastSelection.key === key && cylLastSelection.context === context && cylLastSelection.from
+          ? cylLastSelection : null;
+        this.cylSelect(key, false, followed);
       }
     },
 
@@ -1251,13 +1306,19 @@ Component({
       if (index < 0) {
         return false;
       }
+      // [EN] The page of a tap that was just made on another bar is shown with its lens travelling from the previous tab: the
+      //      bar already has this tab selected (its own page), so only the travel starts here, when the page is visible.
+      // [CN] 刚在另一个 TabBar 上点击的页面显示时，透镜从上一个 Tab 移动过来：本 TabBar 已选中该 Tab（它自己的页面），
+      //      因此只在页面可见时开始移动。
+      const followed = cylLastSelection.key === keys[index] && cylLastSelection.context === (model.context || '')
+        && cylLastSelection.from && Date.now() - cylLastSelection.time < CYL_PLAYBACK_WINDOW ? cylLastSelection : null;
       // [EN] A route sync is the truth now: a tap remembered for the other bars must not be applied over it by a later `show`.
       // [CN] 路由同步此刻就是事实：为其他 TabBar 记住的点击不能再被之后的 `show` 覆盖在它上面。
       if (cylLastSelection.key && cylLastSelection.context === (model.context || '') && cylLastSelection.key !== keys[index]) {
         cylLastSelection.key = keys[index];
         cylLastSelection.time = Date.now();
       }
-      this.cylSelect(keys[index]);
+      this.cylSelect(keys[index], false, followed);
       this.cylPlayLottie(keys[index]);
       return true;
     },
@@ -1266,8 +1327,9 @@ Component({
      * [EN] Selects the tab with this key on this bar at once, and mirrors it to the public properties.
      * [CN] 在本 TabBar 上立即选中该 key 的 Tab，并同步到公开属性。
      */
-    cylSelect(key, animateLens) {
+    cylSelect(key, animateLens, followed) {
       const model = this.cylModel;
+      const fromKey = this.cylSelectedKey;
       this.cylSelectedKey = key;
       if (model) {
         // [EN] The lens springs in only for a tap on this instance (animateLens); every other selection (a followed tap, show,
@@ -1279,8 +1341,21 @@ Component({
         //      才能看到点击结果。随后播放图标。
         const slots = this.cylRendered && this.data.cylSlots?.length
           ? this.cylChangedData({ cylSlots: this.cylBuildSlots(model, key) }) : null;
-        this.cylWriteData({ ...this.cylSelectionMirror(model, key), cylLensAnimated: animateLens === true, ...slots },
-          slots ? () => this.cylSyncLottie(key) : undefined);
+        // [EN] A tap on this instance travels the lens from the previous tab (cylTravelPatch); any other selection stops a travel.
+        // [CN] 本实例上的点击让透镜从上一个 Tab 移动过来（cylTravelPatch）；其他选中会停止移动。
+        const travel = animateLens === true
+          ? this.cylTravelPatch(fromKey, key)
+          : (followed ? this.cylTravelPatch(followed.from, key, followed)
+            // [EN] A route sync or show of the travelling tab itself keeps its travel; any other selection stops it.
+            // [CN] 正在移动的 Tab 自己的路由同步或 show 保留其移动；其他选中则停止移动。
+            : (this.data.cylLensTravelX && key !== this.data.cylLensTravelKey ? { cylLensTravelX: 0 } : {}));
+        this.cylWriteData({ ...this.cylSelectionMirror(model, key), cylLensAnimated: animateLens === true || Boolean(travel.cylLensTravelX), ...travel, ...slots },
+          () => {
+            if (slots) {
+              this.cylSyncLottie(key);
+            }
+            this.cylMeasureSlots();
+          });
       }
     },
 

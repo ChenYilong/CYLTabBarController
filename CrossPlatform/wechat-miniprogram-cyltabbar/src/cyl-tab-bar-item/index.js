@@ -123,6 +123,11 @@ Component({
      * [CN] 本 Item 被选中时透镜是否弹入（cyl-tab-bar 只在自己实例上的点击时设置）。
      */
     lensAnimated: { type: Boolean, value: false },
+    /**
+     * [EN] The px offset the lens travels from (cyl-glass-lens `travelX`); set by the bar for the tab a tap travels to.
+     * [CN] 透镜移动的起点 px 偏移（cyl-glass-lens 的 `travelX`）；由 TabBar 为点击移动到的 Tab 设置。
+     */
+    lensTravelX: { type: Number, value: 0 },
     /** [EN] Whether this tab carries the glass lens, set by the bar: the selected tab, or the tab held by a touch (the lens moves to it, and the selected tab loses it). null: the selected state decides. [CN] 此 Tab 是否带有玻璃透镜，由 TabBar 设置：选中的 Tab，或被触摸按住的 Tab（透镜移到它上面，选中的 Tab 失去透镜）。null：由选中状态决定。 */
     lensOn: { type: Boolean, value: null },
     /** [EN] Playback speed of the icon animation, above 0, applied live. [CN] 图标动画的播放速度，大于 0，实时生效。 */

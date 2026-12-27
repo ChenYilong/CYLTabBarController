@@ -8,7 +8,7 @@
   aria-hidden="true"
 >
   <!-- [EN] Liquid Glass: the lens behind the selected icon and title, or behind the tab a touch holds (`lensOn`, set by the bar; decoration). [CN] 液态玻璃：选中图标与标题后的透镜，或被触摸按住的 Tab 后的透镜（`lensOn`，由 TabBar 设置；装饰）。 -->
-  <cyl-glass-lens wx:if="{{cylItemStyle === 'liquidGlass' && (lensOn === null ? m.selected : lensOn)}}" class="cyl-item-glass-lens" is-dark="{{isDark}}" lens-style="{{glassLensStyle}}" animated="{{lensAnimated}}" aria-hidden="true" />
+  <cyl-glass-lens wx:if="{{cylItemStyle === 'liquidGlass' && (lensOn === null ? m.selected : lensOn)}}" class="cyl-item-glass-lens" is-dark="{{isDark}}" lens-style="{{glassLensStyle}}" animated="{{lensAnimated}}" travel-x="{{lensTravelX}}" aria-hidden="true" />
   <view wx:if="{{m.image || m.animationPath}}" class="cyl-item-icon-box" style="{{m.iconBoxStyle}}">
     <!-- [EN] The icon is cyl-animated-item (docs/Animated-Item.md): every animation type it knows (Lottie, PAG, Rive,
          SVGA, GIF), and the static image or the placeholder when the engine is missing or fails.

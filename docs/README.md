@@ -422,7 +422,8 @@ docs/
 │       ├── final-black-dark-held-forced.png
 │       ├── final-black-dark-resting.png
 │       ├── final-white-light-held-forced.png
-│       └── final-white-light-resting.png
+│       ├── final-white-light-resting.png
+│       └── travel-midflight-slowed-20s.png
 └── wip-patches/
     └── 20261204/
         ├── cyl-mp.patch
