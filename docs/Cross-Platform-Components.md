@@ -34,6 +34,7 @@
 | [工作方式](#cn工作方式) | [How it works](#enhow-it-works) |
 | [在原生 App 中使用 CYLTabBarHostView](#cn在原生-app-中使用-cyltabbarhostview) | [CYLTabBarHostView in a native app](#encyltabbarhostview-in-a-native-app) |
 | [限制](#cn限制) | [Limits](#enlimits) |
+| [问题记录](#cn问题记录) | [Bug log](#enbug-log) |
 | [测试与截图](#cn测试与截图) | [Testing and screenshots](#entesting-and-screenshots) |
 | [任务记录](#任务记录--task-log) | [Task log](#任务记录--task-log) |
 
@@ -197,6 +198,13 @@ bar.setConfigurationJSON(assets.open("tabbar.json").bufferedReader().readText())
 | `CYLTabBarControllerUserInterfaceStyle` 只在 iOS 生效，Android 跟随系统。 | `CYLTabBarControllerUserInterfaceStyle` works on iOS only; Android follows the system. |
 | 发布版（R8）：组件在本仓库中直接编译 Android 库源码，因此封装层通过 `consumerProguardFiles` 带上库的 `consumer-rules.pro`（反射使用的 libpag、Rive、Lottie 类）。 | Release builds (R8): inside this repository the components compile the Android library's sources, so the wrappers bring the library's `consumer-rules.pro` along with `consumerProguardFiles` (the libpag, Rive and Lottie classes used by reflection). |
 | 组件库尚未发布到 npm / pub.dev。 | The components are not published to npm / pub.dev yet. |
+
+## [CN]问题记录
+## [EN]Bug log
+
+| 中文 | English |
+|:---|:---|
+| **问题**（2026-12-27，iOS 核心，修复在 PR 909，未合并）：已释放的 `CYLTabBarHostView` 留下的 PlusButton 被之后地址相同的宿主取到，该宿主多出一个占位 Tab，下标为 1 的 Tab 的点击被拒绝，因此未被上报（可能是 `testATapAsUIKitRunsItReportsTheTappedTab` 间歇失败的原因）。**原因**：没有 `CYLTabBarControllerContext` 的宿主以自己的地址作为 context，其 PlusButton 从未从全局登记中移除。**复现**：单元测试 `testATapAsUIKitReportsTheTappedTabAfterAFreedHostLeftAPlusButton`、`testAFreedHostLeavesNoPlusButtonBehind`、`testEveryHostGetsItsOwnTabBarContext`。**截图**：无；单元测试失败，输出如下：`selectedIndex` equal to `1u` failed (`"0"` is not `"1"`)，tab bar controller 中有三个 view controller。红色探针：A（deinit 移除还原）528 个测试中 4 个失败；B（UUID context 还原为地址）528 个测试中 11 个失败。**状态**：已在本 PR 修复。 | **Bug** (2026-12-27, iOS core, fixed in PR 909, not merged): a plus button left by a freed `CYLTabBarHostView` was taken by a later host at the same address. That host got an extra placeholder tab, and a tap on tab index 1 was refused, so it was not reported (a likely cause of the intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`). **Cause**: a host with no `CYLTabBarControllerContext` used its address as the context, and its plus button was never removed from the global registry. **Reproduction**: the unit tests `testATapAsUIKitReportsTheTappedTabAfterAFreedHostLeftAPlusButton`, `testAFreedHostLeavesNoPlusButtonBehind` and `testEveryHostGetsItsOwnTabBarContext`. **Screenshot**: none; unit-test failure, output quoted: `selectedIndex` equal to `1u` failed (`"0"` is not `"1"`), with three view controllers in the tab bar controller. Red probes: A (deinit removal reverted) 4 failures out of 528 tests; B (UUID context reverted to the address) 11 failures out of 528 tests. **Status**: fixed in this PR. |
 
 ## [CN]测试与截图
 ## [EN]Testing and screenshots
