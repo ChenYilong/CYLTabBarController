@@ -297,8 +297,8 @@ count is 1.
 
 ## HarmonyOS sheet
 
-Built and run on the API 21 emulator (HarmonyOS 6, Mate 70 Pro): an earlier state of this branch had 37 `PlusSymmetry` device cases, and all of them passed; the file has
-40 now, and no result for all 40 is recorded here (unverified); where the glass veil's hole lies
+Built and run on the API 21 emulator (HarmonyOS 6, Mate 70 Pro): all 40 `PlusSymmetry` device cases passed at `e127c4fde` (25 Dec 2026; its HarmonyOS folder is that of
+`87e8259aa`, [record](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets/pr895-harmony-emulator)); library changed since, not rerun on `fb1ab1681`; where the glass veil's hole lies
 is checked by a Node test and screenshots, not by a device case. Not run: API 12 to 20, a phone, a screen reader, an app with
 `Navigation`, a Latin title in a right-to-left row. Where it differs, and what is unverified:
 
@@ -388,7 +388,7 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | E18 | React Native and Flutter | Plain list only in the first version | accepted by the owner, 25 Dec 2026 |
 | E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; a phone is not checked, so this stays open |
 | E20 | Android | No new dependency, so the drag is hand-written | accepted by the owner, 25 Dec 2026, S16 |
-| E21 | An app that sets the displayed order back | The user's order becomes the app's own | documented |
+| E21 | An app that sets the displayed order back | The user's order becomes the app's own | documented. Mini Program: a test in `cyl_tab_bar_order.test.js` sets the tabs again in the order shown, and a reset then shows that order. Android: `CYLTabRebuildPairingTest` checks that `setViewControllers` with the shown list keeps that order, not what a reset gives afterwards; `reloadTabBarItemsWithAttributes` with the shown list keeps the app's own order (`aReloadWithTheShownListKeepsEveryPageUnderItsTitle`). iOS and HarmonyOS: not checked for this row |
 
 ## Open questions for the owner
 

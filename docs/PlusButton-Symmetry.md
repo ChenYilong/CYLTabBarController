@@ -772,6 +772,19 @@ Without the symmetric layout, "More" in a React Native or Flutter host selects "
 `CrossPlatform/flutter_cyltabbar_ohos` (the Flutter plugin on HarmonyOS) has no row: it has no PlusButton yet, so this
 feature is not started there.
 
+Records of earlier emulator and simulator runs. Each library changed since and none was rerun on `fb1ab1681`, so no row
+above is verified by them:
+
+- Android: `b9e6202e1`, API 37 emulator, debug build ([record](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets/pr895-android-steps-b98798d93)).
+- HarmonyOS: `e127c4fde`, HarmonyOS 6 (API 21) emulator ([record](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets/pr895-harmony-emulator)).
+- Mini Program: `b98798d93`, WeChat DevTools 2.02.0 on Windows, base library 3.18.1, simulated WeChat 8.0.5
+  ([record](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets/pr895-mp-steps-b98798d93)).
+
+Tests on a computer, no emulator or device. Android unit tests, the More sheet classes included: passed on `fb1ab1681` in
+hosted run 52137434978 (`ubuntu-26.04` image 20261207.648). On `7d2d19b28`, 28 Dec 2026, Windows 11 Pro 10.0.22631,
+Node 22.23.5, Flutter 3.50.0: the Mini Program packages 1043, 16 (Lottie) and 40 (Rive) tests, React Native 46 tests and
+a clean type check, Flutter 26 tests; all passed.
+
 The invariant and every acceptance criterion are checked once for each row of this table.
 
 ### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
@@ -1457,7 +1470,8 @@ A box stays open until the item is verified. What is written and where it ran is
 ### Runs of 2026-12-25 (Windows 11 Pro 10.0.22631): CI checks, wrappers, scripts
 
 Host runs only; no emulator or device. JDK 17 (Temurin), Gradle 8.14.3, Flutter 3.50.0, Node 22.23.5 (CI uses Node 24).
-None of the workflow changes has run on GitHub: unverified there.
+None of the workflow changes had run on GitHub then. `android.yml` has since passed on `fb1ab1681`; the other changed
+workflows have no run on that commit (unverified).
 
 | Command | Result | Without the change |
 |:---|:---|:---|
