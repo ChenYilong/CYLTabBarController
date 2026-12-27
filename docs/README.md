@@ -195,6 +195,7 @@ docs/
 ├── PlusButton-Subview-Touches.md
 ├── PlusButton-Symmetry-Cases.check.js
 ├── PlusButton-Symmetry-Cases.json
+├── PlusButton-Symmetry-Previous-Release-iOS.tsv
 ├── PlusButton-Symmetry.md
 ├── PlusButton-Touchable-Area.md
 ├── PlusButton.md

@@ -1341,6 +1341,9 @@ history stay as they are (no force push).
   Native none was found. The code has since changed and no capture of the previous release's results is recorded for
   them: unverified. HarmonyOS's Node test `CYLPlusSymmetry.test.mjs` checks the bar with the switch off against the
   previous rule as written in the test.
+  On iOS, `scripts/capture-ios-previous-release.sh` records the bar as drawn for 216 cases (the default style and FlatDesign,
+  with and without a PlusButton page, 0 to 8 tabs, six requested indexes) on `master` and on this branch with the method
+  returning false. [The record](PlusButton-Symmetry-Previous-Release-iOS.tsv) is empty: the script has not run.
 - Invariant table test per matrix row.
 
 State of the iOS tests:
