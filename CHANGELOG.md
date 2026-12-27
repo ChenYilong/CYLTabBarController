@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixed: crash on a tap when a tab title is too wide, Liquid Glass / 液态玻璃下 Tab 标题过宽时点击崩溃
+
+- [EN] iOS 26, Liquid Glass: with tabs that have a title and no icon, and titles too wide for their tabs, a touch on a tab ended the app with a stack overflow. Reproduced on 1.101.2 (iOS 26.5 simulator, three tabs). The badge anchor added layout constraints to UIKit's title label; it is now placed by frame on the tab button. Regression test: `testABadgeOnACutTitleTakesNoConstraint`. With the fix, the classic-style title tests passed on iOS 18.6.
+- [CN] iOS 26 液态玻璃：Tab 只有标题没有图标且标题比 Tab 宽时，触摸 Tab 会因栈溢出而崩溃。在 1.101.2 上复现（iOS 26.5 模拟器，三个 Tab）。原因是角标锚点给 UIKit 的标题标签添加了布局约束；现在锚点放在 Tab 按钮上，用 frame 定位。回归测试：`testABadgeOnACutTitleTakesNoConstraint`。修复后经典样式标题测试在 iOS 18.6 上通过。
+
+### Fixed: crash on a refused tab tap with more than five tabs / 超过五个 Tab 时拒绝一次点击崩溃
+
+- [EN] iOS: with more than five view controllers, refusing a tab tap ended the app with "Attempt to select tab ... that is not in the current tabs". Reproduced on 1.101.2 (iOS 26.5, Liquid Glass, eight tabs: `shouldSelect` returning false, and a custom action tab; five tabs did not crash). A tab that needs login takes the same path and was not re-run. A plus button's own tab or its placeholder counts too. `selectedIndex` is now 0 after launch in this case instead of `NSNotFound`. Regression test: `testRefusedTabTapWithMoreThanFiveTabsKeepsTheSelection`.
+- [CN] iOS：视图控制器超过五个时，拒绝一次 Tab 点击会以 "Attempt to select tab ... that is not in the current tabs" 崩溃。在 1.101.2 上复现（iOS 26.5，液态玻璃，八个 Tab：`shouldSelect` 返回 false，以及自定义点击操作的 Tab；五个 Tab 不崩溃）。需要登录的 Tab 走同一路径，未重新运行。PlusButton 自己的 Tab 或其占位也算一个。此时启动后的 `selectedIndex` 现在为 0，而不是 `NSNotFound`。回归测试：`testRefusedTabTapWithMoreThanFiveTabsKeepsTheSelection`。
+
 ### Fixed: crash with the plus button's own page on the first place / PlusButton 页面位于第一个位置时崩溃
 
 - [EN] iOS, classic style: a plus button with its own page on place 0 (`+indexOfPlusButtonInTabBar` returns 0, or a bar with one tab and no index) ended the app while the tab bar controller was being made, or when the tabs were set again, with "arithmetic overflow". Reproduced on 1.101.2 (classic style, iOS 26.5): with `idx &+= 1` alone it no longer crashes. Each tab keeps its own title and image.
@@ -23,10 +33,6 @@
 
 - [EN] These were not re-run on 1.101.2, so they are not claimed as faults of that release.
 - [CN] 以下各项未在 1.101.2 上重新运行，因此不认定为该发布版本的问题。
-- [EN] iOS: with more than five view controllers, refusing a tab tap (`shouldSelect` returning false, a tab that needs login, a custom action tab; a plus button's own tab or its placeholder counts too) ended the app with "Attempt to select tab ... that is not in the current tabs". `selectedIndex` is now 0 after launch in this case instead of `NSNotFound`.
-- [CN] iOS：视图控制器超过五个时，拒绝一次 Tab 点击（`shouldSelect` 返回 false、需要登录的 Tab、自定义点击操作的 Tab；PlusButton 自己的 Tab 或其占位也算一个）会以 "Attempt to select tab ... that is not in the current tabs" 崩溃。此时启动后的 `selectedIndex` 现在为 0，而不是 `NSNotFound`。
-- [EN] iOS 26, Liquid Glass: a touch on a title-only tab with a title wider than its tab, or on a tab after it, ended the app, because the badge anchor added layout constraints to UIKit's title label. The anchor is now placed by frame on the tab button. With the fix, the classic-style title tests passed on iOS 18.6.
-- [CN] iOS 26 液态玻璃：触摸标题比 Tab 宽且没有图标的 Tab（或其后的 Tab）会崩溃，原因是角标锚点给 UIKit 的标题标签添加了布局约束。现在锚点放在 Tab 按钮上，用 frame 定位。修复后经典样式标题测试在 iOS 18.6 上通过。
 - [EN] iOS: a reload, or a page arriving from an asynchronous page factory, could empty the tab bar; assigning or reloading with more than five tabs could leave the page blank.
 - [CN] iOS：reload 或异步页面工厂的页面到达后 TabBar 可能为空；超过五个 Tab 时再次赋值或 reload 可能使页面空白。
 - [EN] iOS: a controller created empty lost tabs assigned in its own `viewDidLoad`, or removed them on `reloadTabBarItems(withAttributes:)`. A reload whose attributes name a page ID, and controllers created from page IDs, work as before.
