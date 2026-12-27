@@ -13,8 +13,14 @@
 One card component per platform, shown by a long press on a tab, the library's "More" included. A tap on the library's "More" presents the
 [More sheet](More-Sheet.md) instead.
 
-**Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
-React Native and Flutter iOS host views have no long-press card yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
+**Status:** iOS: implemented, run in part on simulators on 27 Dec 2026 with throwaway apps: a long press on a tab opened
+the card (iOS 27.2, and iOS 26.5 in compatibility design,
+[record](PlusButton-Symmetry.md#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)), and on "More" the card of the
+folded tabs ([steps M3 and M18](More-Sheet.md#test-plan); M18 also on iOS 17.5). Not run: the device steps D1 to D18,
+VoiceOver, any device. Unit tests run on CI and local simulators. The React Native and Flutter iOS host views show the
+card of the folded tabs on "More" (run on iOS simulators,
+[record](PlusButton-Symmetry.md#runs-of-2026-12-28-flutter-on-ios-simulators)) and have no card supplier for other tabs
+yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
@@ -532,8 +538,8 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 
 | Platform | Card | Item supplier |
 |:---|:---|:---|
-| iOS | implemented, unverified | implemented, unverified |
-| React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
+| iOS | implemented, run in part on simulators; D steps not run | implemented, run in part on simulators (one row from a rows block); D steps not run |
+| React Native and Flutter on iOS | implemented, the card of "More" run on simulators | not started (host view hook and static rows) |
 | Android | implemented, run on the API 37 emulator, parts again on API 34 | implemented, run on the API 37 emulator, parts again on API 34 (PlusButton long press included; the host view is unverified); `image` of a static row is not read |
 | HarmonyOS | implemented, run on the API 21 emulator only | implemented, run on the API 21 emulator only |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |

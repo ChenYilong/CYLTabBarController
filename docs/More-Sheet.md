@@ -59,17 +59,18 @@ Branch: `feat/plusbutton-keeps-symmetric`.
 - [x] The sheet and its wiring on iOS (the React Native and Flutter host views show the plain list, reordering off).
 - [x] Fixes from a reading review: pairing after one replaced tab, the selected tab leaving the bar, the installed fold
   count, identifiers from attributes only, the host views, reset, the divider, the badge dot.
-- [ ] Unverified, only visible on a device: the badge dot beside the grip (M15), what UIKit shows while the selected tab
-  crosses the divider and whether an animation replays (M6), the sheet with the app's own delegate (M3, M10), iPad and
-  split view (M9).
+- [ ] Left of the checks on a screen: the split view of M9, the visible flash of M6 with animated items and when the
+  selected page moves from "More" back to the bar, and every step on a phone or an iPad. Passed in the simulator: the badge
+  dot beside the grip (M15), the app's own delegate (M3), rotation (M10) and iPad width (M9).
 - [x] Applying the order, the order at launch, the public names, the demo (Swift example, second tab).
 - [x] One unit test per way of tapping "More", a real presentation (skipped when the test host cannot complete one),
   the long press recognizer and the close of the "More" card.
 - [x] Unit tests: the sheet's style, detents and grabber; the saved order after the first layout of a launch; the
   FlatDesign apply of an order.
-- [ ] Unverified, no test: a real relaunch, a second sheet after
-  a dismissal when the app's own delegate is set (the guard is only "no sheet shown"), iPad and split view.
-- [ ] Device steps M1 to M15: run in part in the iOS simulator, none on a phone or an iPad (see the test plan).
+- [ ] No unit test: a real relaunch (run in the simulator, M12), a second sheet after a dismissal when the app's own
+  delegate is set (the guard is only "no sheet shown"), iPad (run in the simulator, M9) and split view (not run).
+- [ ] Device steps M1 to M19: run in part on iOS simulators, none on a phone or an iPad. Open: M2, M5, the open part of
+  M6, M7 again, the split view of M9, M13 with another controller presented (see the test plan).
 - [x] Long press on "More" opens the card (owner). The touch cancellation of the earlier rule is gone with it, and with it
   the Liquid Glass gesture toggle that #781 reports; what lifting does there is unverified (Tab-Card D18).
 - [ ] Unverified until VoiceOver is used: the system reorder control's own accessibility actions.
@@ -217,7 +218,7 @@ chosen, in all three places: the More sheet, the card of "More" (long press) and
 it can still be moved, by hand and by the steps. A screen reader reads the row as not enabled. The selection of a folded
 tab refuses a disabled tab first, before login, custom action and `shouldSelect`, so none of them runs and nothing is
 reported. The app can still select the tab in code (`selectedIndex`). Status: Android, HarmonyOS and iOS done (HarmonyOS run
-on the API 21 emulator only; iOS by unit tests on an iOS 26.4 simulator, not by hand); the Mini Program has no disabled tabs.
+on the API 21 emulator only; iOS by unit tests and step M18 on iOS 27.2 and 17.5 simulators, not on a device); the Mini Program has no disabled tabs.
 On Android a tab disabled while the sheet or the card is open is refused at once and looks disabled when it next opens.
 On Android a swipe on a tab and the built-in page swipe (`cyl_swipesBetweenPages`) pass over a disabled tab to the next
 one; a `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page, as from every page a tap
@@ -416,7 +417,7 @@ explicit identifier. Also decided by the owner, as names: the HarmonyOS callback
 
 | Platform | Sheet |
 |:---|:---|
-| iOS | built; the device steps run in part in the simulator on 27 Dec 2026 (test plan), none on a device; unit tests run on iPad and iPhone simulators on 26 Dec 2026 ([runs](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators)) |
+| iOS | built; the device steps run in part in the simulator on 27 Dec 2026 (test plan; M7 to be run again), none on a device; unit tests run on iPad and iPhone simulators on 26 Dec 2026 ([runs](#runs-of-2026-12-26-ios-unit-tests-on-ipad-and-iphone-simulators)) |
 | React Native and Flutter on iOS | plain list, reordering off. Flutter: open for the committed example, which resolves the released mirror, not this checkout; an uncommitted copy pointed at this checkout ran on an iOS 27.2 simulator on 26 Dec 2026. React Native: run on that simulator with this checkout. Run: tap "More", choose a row, long press; `onTabSelect` not observed, no device ([React Native](PlusButton-Symmetry.md#runs-of-2026-12-26-react-native-on-an-ios-simulator), [Flutter](PlusButton-Symmetry.md#runs-of-2026-12-26-flutter-on-an-ios-simulator)) |
 | Android | order, sheet and long-press card run on the API 37 emulator, parts again on API 34; the screen reader move actions have unit tests only; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
@@ -575,7 +576,7 @@ iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway
 | M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row | PASS. A grip drag of `T1` under the divider saved and reported the new order; a drop on the locked row put the tab right under it; a release above the list left the order. With 14 tabs, `T1` held at the bottom edge scrolled the list to its end and dropped last. |
 | M5 | VoiceOver: the reorder actions | NOT POSSIBLE HERE: the simulator has no VoiceOver. |
 | M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). A badged tab (value "3") folded into "More" gave the dot on "More"; moved back, it showed "3" again and the dot left. Visible flash: not measurable on 27 Dec (two screen recordings ended with the sheet still at the bottom edge, before the bar was redrawn); recorded again on 28 Dec, no flash seen with still-image tabs, the selected page moving into "More" or not moving (below the table). |
-| M7 | Reload of the tabs while open | PASS after two fixes. With the sheet open, the app set `viewControllers` again: the sheet closed, the bar kept its items and only the selected page was told (run again after both fixes, 10:09 to 10:10). Before the fixes a page that was not on screen got appearance callbacks, both times a regression of this change. [Compared with `master`](#m7-compared-with-master). |
+| M7 | Reload of the tabs while open | PASS after two fixes. With the sheet open, the app set `viewControllers` again: the sheet closed, the bar kept its items and only the selected page was told (run again after both fixes, 10:09 to 10:10). Before the fixes a page that was not on screen got appearance callbacks, both times a regression of this change. [Compared with `master`](#m7-compared-with-master). **To be run again:** later commits change library code, and `f15e5d8ed` changes the path this step covers. |
 | M8 | Largest text, right to left, dark mode | PASS. Dark mode, the largest accessibility text size and a forced right-to-left layout together: the sheet mirrored (grips and "Done" on the left), rows grew, and the badge dot showed (screenshot looked at, not committed). |
 | M9 | iPad regular width, split view | PASS for iPad width: on an iPad Air 11-inch simulator (iPadOS 27.2) a tap gave the sheet (804 wide in portrait), a drag moved `T2` under the divider and "Done" applied it; the sheet stayed open through a rotation to landscape. Split view: NOT RUN, opening a second app beside this one was not automated here. |
 | M10 | Rotation while open | PASS. 390 by 844 to 844 by 390 with the sheet open: the sheet stayed, filled the screen with the same rows, and "Done" closed it. |
@@ -652,8 +653,9 @@ with and without a PlusButton, with the same results. The runs:
   before the second fix was committed. The first two are the `master` and "Before the fixes" columns. The third gave the
   results of the "After the fixes" column, but no commit names its build, so that column was run again.
 - 10:09 to 10:10: the More sheet open case (below), with the library that has both fixes.
-- 10:26 to 10:27: the "After the fixes" column, from an app built again from the library with both fixes (`0a56b9c`; later
-  library edits are comments only).
+- 10:26 to 10:27: the "After the fixes" column, from an app built again from the library with both fixes (`0a56b9c`). Later
+  commits change library code, among them `4dcb83c1f`, `890eb77f8`, `f15e5d8ed` and `46cd740a0`; `f15e5d8ed` changes the
+  path this step covers, so M7 is to be run again.
 - 10:28 to 10:29: that same app on an iOS 26.5 simulator, with the same results.
 
 | Case | `master` (`ab62e07fb`) | Before the fixes | After the fixes |
