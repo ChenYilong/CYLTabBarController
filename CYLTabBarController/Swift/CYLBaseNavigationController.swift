@@ -67,12 +67,13 @@ open class CYLBaseNavigationController: UINavigationController {
     //      the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call.
     //      For that one change, `UIView` animations started in `viewDidLoad`, `viewWillAppear`, `viewDidAppear`, the leaving
     //      page's disappear callbacks and the navigation delegate callbacks apply at once. A nested animated push or
-    //      `setViewControllers` of this class keeps its animation. An explicit `CAAnimation` and animations already running are kept.
+    //      `setViewControllers` of this class keeps its animation (measured: a push from `viewDidAppear`). An explicit
+    //      `CAAnimation` and animations already running are kept.
     // [CN] 从 iOS 27 起，不带动画且隐藏 TabBar 的页面可能在屏幕上从左上角放大：UIKit 在隐藏 TabBar 的动画内设置其尺寸。因此当以下条件全部
     //      成立时，这次变化在禁用动画的状态下执行：iOS 27 及以上；`animated` 为 false；页面（被 push 的，或 `setViewControllers` 的最后一个）
     //      已设置 `hidesBottomBarWhenPushed`；TabBar 可见；TabBarController 的 view 在 window 中；调用时动画处于开启状态。
     //      仅这一次变化中，`viewDidLoad`、`viewWillAppear`、`viewDidAppear`、离开页面的消失回调、导航代理回调里启动的 `UIView`
-    //      动画会立即生效。嵌套发起的本类带动画 push 或 `setViewControllers` 保留动画。显式的 `CAAnimation` 与已在运行的动画保留。
+    //      动画会立即生效。嵌套发起的本类带动画 push 或 `setViewControllers` 保留动画（实测：从 `viewDidAppear` 中发起的 push）。显式的 `CAAnimation` 与已在运行的动画保留。
     private func cylCanGrowOnScreen(_ page: UIViewController?, animated: Bool) -> Bool {
         if #available(iOS 27.0, *), !animated, page?.hidesBottomBarWhenPushed == true,
            tabBarController?.tabBar.isHidden == false, tabBarController?.viewIfLoaded?.window != nil {
