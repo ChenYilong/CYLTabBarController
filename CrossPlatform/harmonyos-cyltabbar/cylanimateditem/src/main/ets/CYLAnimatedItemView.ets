@@ -1152,13 +1152,21 @@ export struct CYLAnimatedItemView {
    */
   adaptedForContrast(color: ResourceColor, kind: string): ResourceColor {
     return CYLAnimatedItemContrast.adaptedForContrastState(color, kind, this.drawsLiquidGlass(), this.cylIsDark(),
-      this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined, this.itemGlassTintAlpha, this.cylFlatFill());
+      this.cylGlassContrastTint(), this.itemGlassTintAlpha, this.cylFlatFill());
+  }
+
+  /** [EN] The colour that tints the glass now, the pressed one while pressed: what title and icon contrast is judged against, as on iOS. [CN] 当前给玻璃着色的颜色（按下时为按下颜色）：标题与图标对比度的对照，与 iOS 相同。 */
+  private cylGlassContrastTint(): ResourceColor | undefined {
+    if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
+      return this.itemHighlightedBackgroundColor as ResourceColor;
+    }
+    return this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined;
   }
 
   /** [EN] A fixed animation tint is adapted on drawn glass only. [CN] 固定的动画着色只在绘制玻璃时调整。 */
   private cylAdaptedOnGlassOnly(color: ResourceColor): ResourceColor {
     return CYLAnimatedItemContrast.adaptedOnGlassState(color, CYLAnimatedItemContrastKindIcon, this.drawsLiquidGlass(), this.cylIsDark(),
-      this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined, this.itemGlassTintAlpha);
+      this.cylGlassContrastTint(), this.itemGlassTintAlpha);
   }
 
   /**
@@ -1639,7 +1647,7 @@ export struct CYLAnimatedItemView {
     input.enabled = this.isItemEnabled;
     input.dark = this.cylIsDark();
     input.drawsGlass = this.drawsLiquidGlass();
-    input.glassTint = this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined;
+    input.glassTint = this.cylGlassContrastTint();
     input.tintAlpha = this.itemGlassTintAlpha;
     input.flatFill = this.cylFlatFill();
     return input;

@@ -15,3 +15,9 @@ test('a pressed countdown item dims its still icon and its title to 0.5, as iOS'
   assert.match(view, /Text\(this\.cylTitleText\(\)\)[\s\S]{0,400}\.opacity\(this\.cylPressedContentOpacity\(\)\)/);
   assert.match(view, /if \(!CYLAnimatedItemColorResolver\.isSet\(this\.itemHighlightedBackgroundColor\) && !this\.cylIsCountdown\(\)\)/);
 });
+
+test('on glass the title contrast is judged against the pressed tint, as iOS', async () => {
+  const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+  assert.match(view, /private cylGlassContrastTint\(\): ResourceColor \| undefined \{\s*if \(this\.cylPressed && this\.cylEnabled\(\) && CYLAnimatedItemColorResolver\.isSet\(this\.itemHighlightedBackgroundColor\)\)/);
+  assert.equal([...view.matchAll(/this\.cylGlassContrastTint\(\), this\.itemGlassTintAlpha|input\.glassTint = this\.cylGlassContrastTint\(\);/g)].length, 3);
+});
