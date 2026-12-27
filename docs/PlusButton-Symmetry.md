@@ -1454,10 +1454,12 @@ run.
 
 ### Commit check of 2026-12-28
 
-[EN] 13 commits are flagged. The merge commit `bf17816d3` is allowed by the repository rules (merge master into branch);
-the 12 in the pushed history stay as they are (no force push).
+[EN] 14 commits are flagged, each merge commit for its two parents: `bf17816d3` (merge master into branch, allowed by the
+repository rules) and `b91ae9abd` (plain merge of the lint commit on the pull request branch); the 12 in the pushed
+history stay as they are (no force push).
 
-[CN] 有 13 个提交被标出。合并提交 `bf17816d3` 为仓库规则允许（将 master 合并到分支）；已推送历史中的 12 个保持原样（不做强制推送）。
+[CN] 有 14 个提交被标出，合并提交因有两个父提交被标出：`bf17816d3`（将 master 合并到分支，仓库规则允许）与 `b91ae9abd`（普通合并
+PR 分支上的 lint 提交）；已推送历史中的 12 个保持原样（不做强制推送）。
 
 ## Test plan
 
