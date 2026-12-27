@@ -593,7 +593,9 @@ the throwaway app of [PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-1
 with the framework of 27 Dec 2026 (the FlatDesign crash fix included), 05:51 to 06:50, load average 440 to 890. The M6
 fix is in the framework from 06:27 on; M7 was run again with it at 07:28 and failed, and passed after its two fixes
 ([runs of 10:05 to 10:29](#m7-compared-with-master)). Frames were read from the app, gestures sent with `axe`, one
-simulator at a time. A physical iPhone or iPad was not used. M16 to M19 were written later on 27 Dec 2026 and have not run.
+simulator at a time. A physical iPhone or iPad was not used. M16 to M19 were written later on 27 Dec 2026 and run
+the same day, 20:35 to 21:45, with the library of `1111ca64c`: an iPhone 16e on iOS 27.2 (24B8117), `liquidGlass`, and an
+iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway app, load average 134 to 721.
 
 | Step | Check | Simulator |
 |:---|:---|:---|
@@ -612,10 +614,10 @@ simulator at a time. A physical iPhone or iPad was not used. M16 to M19 were wri
 | M13 | Another controller presented; false or no PlusButton | No PlusButton, and `plusButtonKeepsItemsSymmetric` false: UIKit's own "More" list and no sheet; in the second case, with 8 tabs, the list also had a "Post" row and the PlusButton's image covered "More", as on `master` (see below). Another controller presented: NOT REACHABLE by touch, the presented controller covers the bar. |
 | M14 | Background while open | PASS. With a row moved, Settings was opened and the app brought back after 20 s: the sheet was still open with the moved row, and the bar kept the old order until it closes. |
 | M15 | A badge on a movable row: the dot and the system grip both show | PASS: the row of `T1` shows the dot and the grip (screenshot looked at, not committed). |
-| M16 | A folded tab that needs login, chosen in the sheet while logged out: the sheet closes, then the login handler runs; the selection stays and neither `shouldSelect` nor `didSelect` is sent before the login ends; after the handler reports success the tab is selected and "More" looks selected | NOT RUN: no simulator. |
-| M17 | A folded tab with a custom action, chosen in the sheet: the sheet closes, the action runs once, the selection stays and neither `shouldSelect` nor `didSelect` is sent | NOT RUN: no simulator. |
-| M18 | A disabled folded tab (`tabBarItem.isEnabled` false): its row is dimmed in the sheet and in the card of "More", a tap on it does nothing (the sheet stays open), and the sheet can still move it | NOT RUN: no simulator. |
-| M19 | The plain list: with reordering off, and with a tab that has no explicit identifier, a tap on "More" gives the list without grips; a chosen row selects the tab; a saved order stays as it was | NOT RUN: no simulator. |
+| M16 | A folded tab that needs login, chosen in the sheet while logged out: the sheet closes, then the login handler runs; the selection stays and neither `shouldSelect` nor `didSelect` is sent before the login ends; after the handler reports success the tab is selected and "More" looks selected | PASS on 27.2 and 17.5. The sheet closed and the login handler ran; the selection stayed on the first tab with no `shouldSelect` or `didSelect`. When the login ended, the folded tab's page showed and "More" looked selected. |
+| M17 | A folded tab with a custom action, chosen in the sheet: the sheet closes, the action runs once, the selection stays and neither `shouldSelect` nor `didSelect` is sent | PASS on 27.2 and 17.5. The sheet closed, the action ran once, the selection stayed, neither report was sent. |
+| M18 | A disabled folded tab (`tabBarItem.isEnabled` false): its row is dimmed in the sheet and in the card of "More", a tap on it does nothing (the sheet stays open), and the sheet can still move it | PASS on 27.2 and 17.5. The row was dimmed in the sheet and in the card; a tap did nothing, and each stayed open. The row's grip moved it above the divider: the order `t0,t1,t3,t2,t4,t5` was reported and saved, and after closing the tab stood in the bar, dimmed. |
+| M19 | The plain list: with reordering off, and with a tab that has no explicit identifier, a tap on "More" gives the list without grips; a chosen row selects the tab; a saved order stays as it was | PASS on 27.2 and 17.5, both cases: the list without grips or explainer, the chosen row selected its tab with one `shouldSelect` and one `didSelect`, and the saved order `t0,t1,t3,t2,t4,t5` stayed stored unchanged while the bar showed the app's order. |
 
 Mini Program device steps. They ran in the simulator, not on a device (WeChat DevTools Stable 2.02.0 (base library 3.18.1, simulated WeChat 8.0.5, simulator iPhone 12/13 Pro, 390 x 844); text size 16 and light unless the step says otherwise). A phone was not used. E19 stays open for a phone.
 
