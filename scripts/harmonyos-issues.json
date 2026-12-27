@@ -505,12 +505,12 @@
   },
   {
     "id": 57,
-    "status": "TODO need 模拟器截图验证",
+    "status": "DONE (sec10-gallery-ar-zh.png: the eighth Arabic tab label is translated (scene ar-8tabs); Mate 70 Pro emulator, API 21, x86_64, 53b79032b, own run, not independent)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Arabic: the label of the eighth gallery tab stays English (Reading) [CN] 阿拉伯语：画廊第八个标签的文字仍是英文（Reading）",
     "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png (header: sha 98b2290ca4299a4c43014c439d898e3078c5d0c4, x86_64, API 21, OpenHarmony 6.0.1, light mode, Arabic (ar), right to left): the tab order is mirrored, the other seven labels are Arabic, the label of the selected tab reads Reading [CN] [harmonyos-893-i-gallery-98b2290ca.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png)（页眉：sha 98b2290ca4299a4c43014c439d898e3078c5d0c4，x86_64，API 21，OpenHarmony 6.0.1，浅色模式，阿拉伯语（ar），从右到左）：标签顺序已镜像，其他七个文字是阿拉伯语，选中标签的文字是 Reading",
     "cause": "In scripts/harmonyos-l10n.json of `eea451752` the key Reading had texts for en, zh-Hans and zh-Hant only (read in that tree), so the other 30 languages showed the English text [CN] `eea451752` 的 scripts/harmonyos-l10n.json 中键 Reading 只有 en、zh-Hans 与 zh-Hant 的文字（在该树中读到），所以其他 30 种语言显示英文",
-    "fix": "In the branch feat/hm-animated-item-next-rest: Reading has a text in every language of the app (DemoGallery.test.mjs); no emulator case checks this [CN] 在分支 feat/hm-animated-item-next-rest 中：Reading 在应用的每种语言中都有文字（DemoGallery.test.mjs）；没有模拟器用例检查此项"
+    "fix": "In the branch feat/hm-animated-item-next-rest: Reading has a text in every language of the app (DemoGallery.test.mjs); no emulator case checks this. After the fix, the eighth label of the 8 tab scene ar-8tabs is Arabic: [sec10-gallery-ar-zh.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/f71e804f07bea16325eeff332c40920be7517c15/CYLTabBarController/docs/assets/hm-hand-steps-53b7903/pictures/sec10-gallery-ar-zh.png) (Mate 70 Pro emulator, API 21, x86_64, 53b79032b, own run, not independent) [CN] 在分支 feat/hm-animated-item-next-rest 中：Reading 在应用的每种语言中都有文字（DemoGallery.test.mjs）；没有模拟器用例检查此项。修复后，8 标签场景 ar-8tabs 的第八个文字是阿拉伯语：[sec10-gallery-ar-zh.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/f71e804f07bea16325eeff332c40920be7517c15/CYLTabBarController/docs/assets/hm-hand-steps-53b7903/pictures/sec10-gallery-ar-zh.png)（Mate 70 Pro 模拟器，API 21，x86_64，53b79032b，自己的运行，非独立）"
   },
   {
     "id": 58,
@@ -523,12 +523,12 @@
   },
   {
     "id": 59,
-    "status": "TODO need 模拟器截图验证",
+    "status": "DONE (sec10-gallery-ar-zh.png: the Arabic back link has a margin to the screen edge (scene ar-list); Mate 70 Pro emulator, API 21, x86_64, 53b79032b, own run, not independent)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Arabic (right to left): the back link of the gallery scene touches the right screen edge [CN] 阿拉伯语（从右到左）：画廊场景的返回链接贴着屏幕右边缘",
     "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png (header: sha 98b2290ca4299a4c43014c439d898e3078c5d0c4, x86_64, API 21, OpenHarmony 6.0.1, light mode, Arabic (ar), right to left): the link at the top right has no margin to the edge [CN] [harmonyos-893-i-gallery-98b2290ca.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png)（页眉：sha 98b2290ca4299a4c43014c439d898e3078c5d0c4，x86_64，API 21，OpenHarmony 6.0.1，浅色模式，阿拉伯语（ar），从右到左）：右上角的链接与边缘之间没有边距",
     "cause": "Read from the code of `eea451752`, not tried: the header row of pages/GalleryScene.ets padded only its physical left side (.padding({ left: 12 })), so in right to left the link sat at the right edge without padding. The back links of the other pages were not checked [CN] 读自 `eea451752` 的代码，未尝试：pages/GalleryScene.ets 的页眉行只给物理左侧加内边距（.padding({ left: 12 })），所以从右到左时链接贴在右边缘没有内边距。没有检查其他页面的返回链接",
-    "fix": "In the branch feat/hm-animated-item-next-rest: the headers of the gallery list and of the gallery scene use start and end edges; the other demo pages are not changed; no emulator case checks this [CN] 在分支 feat/hm-animated-item-next-rest 中：画廊列表与画廊场景的页眉使用 start 与 end 边；其他演示页未改；没有模拟器用例检查此项"
+    "fix": "In the branch feat/hm-animated-item-next-rest: the headers of the gallery list and of the gallery scene use start and end edges; the other demo pages are not changed; no emulator case checks this. After the fix, in the gallery list ar-list and the gallery scrolled to Lottie (ar-lottie-tint) the back link has a margin to the right edge: [sec10-gallery-ar-zh.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/f71e804f07bea16325eeff332c40920be7517c15/CYLTabBarController/docs/assets/hm-hand-steps-53b7903/pictures/sec10-gallery-ar-zh.png) (Mate 70 Pro emulator, API 21, x86_64, 53b79032b, own run, not independent) [CN] 在分支 feat/hm-animated-item-next-rest 中：画廊列表与画廊场景的页眉使用 start 与 end 边；其他演示页未改；没有模拟器用例检查此项。修复后，画廊列表 ar-list 与滚动到 Lottie 的画廊（ar-lottie-tint）中，返回链接与右边缘之间有边距：[sec10-gallery-ar-zh.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/f71e804f07bea16325eeff332c40920be7517c15/CYLTabBarController/docs/assets/hm-hand-steps-53b7903/pictures/sec10-gallery-ar-zh.png)（Mate 70 Pro 模拟器，API 21，x86_64，53b79032b，自己的运行，非独立）"
   },
   {
     "id": 60,
