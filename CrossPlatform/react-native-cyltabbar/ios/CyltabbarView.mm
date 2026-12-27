@@ -56,6 +56,11 @@ static id CYLRNJSONObject(NSString *JSON);
     _hostView.didLongPressTab = ^(NSInteger index, NSString *identifier, NSString *title) {
       [weakSelf emitTabLongPressAtIndex:index identifier:identifier title:title];
     };
+    if ([_hostView respondsToSelector:@selector(setDidSelectLongPressItem:)]) {
+      _hostView.didSelectLongPressItem = ^(NSInteger index, NSString *identifier, NSString *itemIdentifier, NSString *title) {
+        [weakSelf emitTabLongPressItemSelectAtIndex:index identifier:identifier itemIdentifier:itemIdentifier title:title];
+      };
+    }
     _hostView.didRequestLogin = ^(NSInteger index, NSString *identifier, NSString *title) {
       [weakSelf emitLoginRequestAtIndex:index identifier:identifier title:title];
     };
@@ -244,6 +249,20 @@ static id CYLRNJSONObject(NSString *JSON)
   std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
       ->onTabLongPress(CyltabbarViewEventEmitter::OnTabLongPress{
           .index = (int)index, .identifier = std::string(identifier.UTF8String), .title = std::string(title.UTF8String)});
+}
+
+- (void)emitTabLongPressItemSelectAtIndex:(NSInteger)index
+                               identifier:(NSString *)identifier
+                           itemIdentifier:(NSString *)itemIdentifier
+                                    title:(NSString *)title
+{
+  if (!_eventEmitter) {
+    return;
+  }
+  std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
+      ->onTabLongPressItemSelect(CyltabbarViewEventEmitter::OnTabLongPressItemSelect{
+          .index = (int)index, .identifier = std::string(identifier.UTF8String),
+          .itemIdentifier = std::string(itemIdentifier.UTF8String), .title = std::string(title.UTF8String)});
 }
 
 - (void)emitLoginRequestAtIndex:(NSInteger)index identifier:(NSString *)identifier title:(NSString *)title

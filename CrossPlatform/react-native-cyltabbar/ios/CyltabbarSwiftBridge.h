@@ -21,6 +21,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) void (^didTapPlusButton)(void);
 @property (nonatomic, copy, nullable) void (^preferredHeightDidChange)(CGFloat height);
 @property (nonatomic, copy, nullable) void (^didLongPressTab)(NSInteger index, NSString *identifier, NSString *title);
+/// [EN] Not in CYLTabBarController releases before the long press card: ask `respondsToSelector:` first. [CN] 长按卡片之前发布的版本没有该属性：使用前先判断 `respondsToSelector:`。
+@property (nonatomic, copy, nullable) void (^didSelectLongPressItem)(NSInteger index, NSString *identifier, NSString *itemIdentifier, NSString *title);
 @property (nonatomic, copy, nullable) void (^didRequestLogin)(NSInteger index, NSString *identifier, NSString *title);
 @property (nonatomic, copy, nullable) void (^loginStateDidChange)(BOOL loggedIn);
 @property (nonatomic, copy, nullable) void (^didPostLifecycleEvent)(NSString *name, NSString *userInfo);
