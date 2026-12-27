@@ -64,6 +64,14 @@ class CYLTintDeviceRunner : Instrumentation() {
                 }
             }
             plusButton()
+            for (name in fixtures.keys) for (flutter in listOf(false, true)) {
+                // [EN] Proxy rows: the RN (`flutter` false) and Flutter (true) image loaders' output, a BitmapDrawable through CYLTabBarHostView.
+                // [CN] 代理行：RN（`flutter` 为 false）与 Flutter（true）图片加载器的输出（BitmapDrawable），经 CYLTabBarHostView 显示。
+                val who = if (flutter) "flutter" else "rn"
+                hostCase("$who-template-red", name, flutter, "template", Color.RED) { Color.RED }
+                hostCase("$who-original", name, flutter, "original", null) { null }
+                hostCase("$who-automatic", name, flutter, "automatic", null) { null }
+            }
         } catch (error: Throwable) {
             report.append("ERROR ${android.util.Log.getStackTraceString(error)}\n")
             code = Activity.RESULT_CANCELED
@@ -166,6 +174,53 @@ class CYLTintDeviceRunner : Instrumentation() {
             CYLPlusButton.removePlusButtonForTabBarContext("tint-device")
         }
         row("plus-button", "F6", problem)
+        close(activity)
+    }
+
+    /** [EN] The loaders' output: a PNG decoded from bytes, as both wrappers return it. [CN] 加载器的输出：与两个封装相同，从字节解码的 PNG。 */
+    private fun wrapperImage(name: String, flutter: Boolean): BitmapDrawable {
+        val bytes = java.io.ByteArrayOutputStream().also { bitmap(name).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val decoded = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        // [EN] The Flutter loader sets the density of a 3x image (3 x 160). [CN] Flutter 加载器为 3 倍图片设置 density（3 x 160）。
+        if (flutter) decoded.density = 480
+        return BitmapDrawable(resources, decoded)
+    }
+
+    /** [EN] One host tab bar with two tabs, each with the wrapper's image; `tint` null means original. [CN] 宿主 TabBar（两个 Tab，各用封装的图片）；`tint` 为 null 表示原图。 */
+    private fun hostCase(label: String, name: String, flutter: Boolean, mode: String, color: Int?, expected: (Int) -> Int?) {
+        val activity = probe()
+        lateinit var host: CYLTabBarHostView
+        runOnMainSync {
+            host = CYLTabBarHostView(activity)
+            host.imageResolver = { value -> (value as? String)?.takeIf { it.startsWith("asset:") }?.let { wrapperImage(name, flutter) } }
+            val items = listOf("A", "B").map {
+                buildMap<String, Any> {
+                    put(CYLConstants.CYLTabBarItemTitle, it)
+                    put(CYLConstants.CYLTabBarItemImage, "asset:$name.png")
+                    put(CYLConstants.CYLTabBarItemIconRenderingMode, mode)
+                    if (color != null) { put(CYLConstants.CYLTabBarItemIconColor, color); put(CYLConstants.CYLTabBarItemSelectedIconColor, color) }
+                }
+            }
+            host.configuration = mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items)
+            activity.setContentView(host)
+        }
+        // [EN] The host builds its tab bar on the main thread after its images load; wait up to 15 s. [CN] 宿主在图片加载后于主线程创建 TabBar；最多等 15 秒。
+        val deadline = System.currentTimeMillis() + 15_000
+        while (System.currentTimeMillis() < deadline) {
+            var built = false
+            runOnMainSync { built = host.tabBarController != null }
+            if (built) break
+            Thread.sleep(100)
+        }
+        var problem: String? = null
+        runOnMainSync {
+            val controller = host.tabBarController
+            if (controller == null) problem = "the host tab bar was not built"
+            else controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
+                if (problem == null) problem = check(button.iconView, fixtures.getValue(name), expected(index))?.let { "button$index $it" }
+            }
+        }
+        row("$label", name, problem)
         close(activity)
     }
 
