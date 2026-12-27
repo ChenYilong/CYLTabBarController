@@ -4,8 +4,8 @@
 
 ### Fixed: iOS 27 loses the badges of a configuration with skins / 修复：iOS 27 下带皮肤的配置丢失角标
 
-- **[EN]** On iOS 27 the tab buttons first exist 54 x 0 points outside a window. The badges of a configuration with skins were shown on them and lost. `perform(whenTabBarItemsReady:)` now waits until the buttons have a height.
-- **[CN]** iOS 27 下 Tab 按钮最初在窗口外以 54 x 0 存在。带皮肤的配置的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到按钮有高度后才执行。
+- **[EN]** On iOS 27 the tab buttons first exist 54 x 0 points outside a window. The badges of a configuration with skins were shown on them and lost. `perform(whenTabBarItemsReady:)` now waits until the buttons have a height. `-reloadBadgesWithBlock:` and the event `cyl.core.tabBarItemsReady` wait on the same check, so they are later too.
+- **[CN]** iOS 27 下 Tab 按钮最初在窗口外以 54 x 0 存在。带皮肤的配置的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到按钮有高度后才执行。`-reloadBadgesWithBlock:` 与事件 `cyl.core.tabBarItemsReady` 使用同一判断，也相应推后。
 
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
