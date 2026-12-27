@@ -180,14 +180,27 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
       ```
 
-      A job that already has an `if` keeps it and gets the guard in parentheses, so that `&&` does not bind to the first half only:
+      The guard is ANDed with an existing condition and never replaces it. A job that already has an `if` keeps it and gets the
+      guard in parentheses, so that `&&` does not bind to the first half only:
 
       ```yaml
       if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
       ```
 
-    - **Keep the event test.** Push, tag and manual runs have no pull request and must run the jobs. The test says so directly,
-      without relying on how GitHub compares a missing value with `false`.
+      A job that must run even after a failure (`if: always()`, for example a summary job that gates other jobs) becomes:
+
+      ```yaml
+      if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      ```
+
+      A plain guard would drop `always()`: the job would then be skipped when a job it needs fails, and a skipped required check
+      counts as passing.
+
+    - **Keep the event test.** Push, tag and manual runs have no pull request and must run the jobs. The plain form
+      `github.event.pull_request.draft == false` is also true on them (GitHub compares the missing value as equal to `false`);
+      the event test says which events run without relying on that.
+    - **Manual runs.** `workflow_dispatch` can be used to run a workflow by hand only when the workflow declares that trigger and
+      the workflow file exists on the default branch.
     - **Marking a draft ready starts the checks** on its current head. Until then the checks show `skipped`: that is not a pass,
       and the local CI (rules 3 and 20) still applies.
     - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job besides `changes`
