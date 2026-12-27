@@ -45,6 +45,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [M13 compared with `master`](#m13-compared-with-master) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [M13 compared with `master`](#m13-compared-with-master) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [M7 compared with `master`](#m7-compared-with-master) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [M7 compared with `master`](#m7-compared-with-master) |
 
 <!-- navigation:end -->
@@ -608,7 +609,7 @@ simulator at a time. A physical iPhone or iPad was not used.
 | M10 | Rotation while open | PASS. 390 by 844 to 844 by 390 with the sheet open: the sheet stayed, filled the screen with the same rows, and "Done" closed it. |
 | M11 | React Native and Flutter hosts | the plain list was run on 26 Dec 2026, see the platform status; reordering is off there |
 | M12 | Relaunch, unknown and new identifiers | PASS. A new process showed the saved order `t0,t1,t3,t4,t2,…` (read 5 s after launch; the first frame was not checked). A saved `["t0","zz","t5","t1"]` showed `t0,t5,t1,t2,t3,t4,t6,t7`: the unknown `zz` dropped, the others in app order. |
-| M13 | Another controller presented; false or no PlusButton | No PlusButton, and `plusButtonKeepsItemsSymmetric` false: UIKit's own "More" list and no sheet; in the second case the list also had a "Post" row and the PlusButton's image covered "More" (not compared with `master`). Another controller presented: NOT REACHABLE by touch, the presented controller covers the bar. |
+| M13 | Another controller presented; false or no PlusButton | No PlusButton, and `plusButtonKeepsItemsSymmetric` false: UIKit's own "More" list and no sheet; in the second case, with 8 tabs, the list also had a "Post" row and the PlusButton's image covered "More", as on `master` (see below). Another controller presented: NOT REACHABLE by touch, the presented controller covers the bar. |
 | M14 | Background while open | PASS. With a row moved, Settings was opened and the app brought back after 20 s: the sheet was still open with the moved row, and the bar kept the old order until it closes. |
 | M15 | A badge on a movable row: the dot and the system grip both show | PASS: the row of `T1` shows the dot and the grip (screenshot looked at, not committed). |
 
@@ -635,6 +636,26 @@ Mini Program device steps. They ran in the simulator, not on a device (WeChat De
 | MP17 | With a screen reader on, the two step buttons stand at their rows and move them | NOT POSSIBLE HERE: no screen reader. With the component's flag forced, the buttons showed at each row, the first "up" was dimmed and "down" moved its row one place. |
 | MP18 | With a screen reader on a phone: is the row of the current tab spoken as selected (the rows are buttons with `aria-selected`) | NOT POSSIBLE HERE: no screen reader. |
 | MP19 | With a screen reader on a phone: is an ordinary tab or the plus button read as "collapsed" or "expanded" (`aria-expanded` is bound on every slot, with no value outside "More") | NOT POSSIBLE HERE: no screen reader. |
+
+### M13 compared with `master`
+
+[EN] 27 Dec 2026 13:06 to 13:07 NZDT, iPhone 16e simulator on iOS 27.2 (24B8117), load average 530 to 710. A throwaway
+app built against `master` (`ab62e07fb`) and against this change (`4dcb83c1f`): a controller from a configuration with a
+PlusButton without a page and the key `CYLPlusButtonKeepsItemsSymmetric` false (`master` has no such key), style
+`liquidGlass`. The two printouts are identical:
+
+| Tabs | Bar | A tap at the center of "More" | UIKit's "More" list |
+|:---|:---|:---|:---|
+| 8 | T0 to T3 and "More"; the PlusButton's image at x 310.2, over "More" | reaches the PlusButton | Post, T4, T5, T6, T7 |
+| 5 | T0, T1, the PlusButton in the middle, T2, "More" | reaches "More" | T3, T4 |
+| 4 (no tab folds) | T0, T1, the PlusButton in the middle, T2, T3; no "More" | no "More" | none |
+
+So with the key false this change shows what the previous release shows, the 8-tab overlap included; it is not changed
+here.
+
+[CN] 与 `master` 对比（2026-12-27，iOS 27.2 (24B8117) 的 iPhone 16e 模拟器）：关闭对称布局时，`master`（`ab62e07fb`）与本改动
+（`4dcb83c1f`）的输出完全一致。8 个 Tab 时「更多」列表中的「Post」行与 PlusButton 图片盖住「更多」是上一个版本既有的行为，本改动
+未修改；5 个 Tab 与没有折叠（4 个 Tab）的情况同样一致。
 
 ### M7 compared with `master`
 
