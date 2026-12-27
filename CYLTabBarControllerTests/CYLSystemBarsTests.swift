@@ -326,8 +326,8 @@ final class CYLNonAnimatedPushTests: XCTestCase {
     }
 
     private func makeTabBarController(with navigation: UINavigationController,
-                                      second: UIViewController = UIViewController()) -> CYLTabBarController {
-        CYLTabBarController(viewControllers: [navigation, second],
+                                      second: UIViewController? = nil) -> CYLTabBarController {
+        CYLTabBarController(viewControllers: [navigation, second ?? UIViewController()],
                             tabBarItemsAttributes: [[cylTabBarItemTitle: "First"], [cylTabBarItemTitle: "Second"]],
                             styleType: .default, context: "push-\(UUID().uuidString)")
     }
@@ -418,6 +418,7 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
+    @MainActor
     private struct NestedPush {
         let nested = CYLPushRecordingPage(style: .insetGrouped)
         var enabledBefore: Bool?
