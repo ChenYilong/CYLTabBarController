@@ -200,11 +200,19 @@ object DemoConfiguration {
                     null
                 }, listOf("later", "never"))
             }
-            fromCode(mapOf(CYLConstants.CYLTabBarControllerPageRegistry to registry,
+            val configuration = mapOf(CYLConstants.CYLTabBarControllerPageRegistry to registry,
                 CYLConstants.CYLTabBarControllerTabBarItemsAttributes to listOf(
                     mapOf(CYLConstants.CYLTabBarItemTitle to "Later", CYLConstants.CYLTabBarItemImage to "system:clock", CYLConstants.CYLTabBarItemPageIdentifier to "later"),
                     mapOf(CYLConstants.CYLTabBarItemTitle to "Home", CYLConstants.CYLTabBarItemImage to "system:house", CYLConstants.CYLTabBarItemIdentifier to "home"),
-                    mapOf(CYLConstants.CYLTabBarItemTitle to "Never", CYLConstants.CYLTabBarItemImage to "system:star", CYLConstants.CYLTabBarItemPageIdentifier to "never"))), finish)
+                    mapOf(CYLConstants.CYLTabBarItemTitle to "Never", CYLConstants.CYLTabBarItemImage to "system:star", CYLConstants.CYLTabBarItemPageIdentifier to "never")))
+            // [EN] Shown on its own screen, so the "Later" page that arrives asynchronously can be seen.
+            // [CN] 在独立界面中显示，以便看到异步到达的 "Later" 页面。
+            DemoHostActivity.openTabBar(requireContext(), "C20") { activity ->
+                CYLTabBarController(activity, configuration).also {
+                    it.tabBarStyleType = DemoTabBarStyle.styleType(activity)
+                    finish(it, null)
+                }
+            }
         },
         fileCase("B28", cylDemoTextKey("Animation keys, options and speed"), "animation.json", """{"CYLTabBarControllerTabBarItemAnimationSpeed": "fast", "CYLTabBarControllerTabBarItemsAttributes": [{"CYLTabBarItemTitle": "Home", "CYLTabBarItemImage": "system:house", "CYLTabBarItemIdentifier": "home", "CYLTabBarRiveURL": "https://example.com/icons.riv", "CYLTabBarAnimationOptions": {"artboard": "HOME", "input": "active", "duration": 2, "bad": [1, 2]}}, {"CYLTabBarItemTitle": "Me", "CYLTabBarItemImage": "system:person", "CYLTabBarItemIdentifier": "me", "CYLTabBarAnimationFilePath": "no_such_animation.pag", "CYLTabBarAnimationOptions": "not a dictionary", "CYLTabBarLottieLoopsWhenUnselected": "maybe"}]}"""),
         EdgeCase("B30", cylDemoTextKey("GIF keys and a file that is not a GIF")) { finish ->

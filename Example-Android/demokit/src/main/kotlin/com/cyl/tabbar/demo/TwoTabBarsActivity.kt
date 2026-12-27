@@ -33,6 +33,7 @@ class TwoTabBarsActivity : AppCompatActivity() {
                     mapOf(CYLConstants.CYLTabBarItemTitle to "Me", CYLConstants.CYLTabBarItemImage to "system:person", CYLConstants.CYLTabBarItemIdentifier to "me"),
                 ),
             ))
+            controller.tabBarStyleType = DemoTabBarStyle.styleType(this)
             column.addView(controller.view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         }
         setContentView(column)
