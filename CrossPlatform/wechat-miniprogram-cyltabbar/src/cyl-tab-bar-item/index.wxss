@@ -140,14 +140,6 @@
   color: #0091ff;
 }
 
-/* [EN] The glass title's top is 35.7 pt below the bar top (the iOS reference, the icon centre at 24 pt): a relative shift of
- *      -5.3 pt from the 41 pt column. A title offset from the configuration is a transform and adds to it.
- * [CN] 玻璃标题的顶部距 TabBar 顶部 35.7 pt（iOS 参考，图标中心在 24 pt）：从 41 pt 的列相对位移 -5.3 pt。配置中的标题偏移
- *      是 transform，与之相加。 */
-.cyl-item-style-liquidGlass .cyl-item-title {
-  top: -5.3px;
-}
-
 /* [EN] Glass titles are Medium, Semibold when selected (the iOS reference). A font weight from the configuration is an
  *      inline style and still wins.
  * [CN] 玻璃标题为 Medium，选中时为 Semibold（iOS 参考）。配置中的字重是内联样式，仍然优先。 */

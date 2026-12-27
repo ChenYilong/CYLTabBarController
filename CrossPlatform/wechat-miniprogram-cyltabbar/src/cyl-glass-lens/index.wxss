@@ -20,17 +20,17 @@
   height: 100%;
   box-sizing: border-box;
   border-radius: 999px;
-  /* [EN] Nearly opaque, so the lens looks the same on any bar: the color measured on the reference lens (iOS:
-   *      #E3E3E5 on a #F6F6F8 bar, #0A0A0A on a #202020 one). A translucent tint took the color of what was behind it, so the same lens
-   *      looked gray on the white main bar and light on the colored gallery bar.
-   * [CN] 接近不透明，使透镜在任何 TabBar 上看起来一致：取自 iOS 测得的颜色（#F6F6F8 的 TabBar 上为 #E3E3E5，#202020 上为 #0A0A0A）。
+  /* [EN] Opaque, so the lens looks the same on any bar: the iOS light selected capsule is #E8E8E8 (docs/iOS-Liquid-Glass-Look.md at
+   *      fe07a6200, line 118). A translucent tint took the color of what was behind it, so the same lens looked gray on the white main
+   *      bar and light on the colored gallery bar.
+   * [CN] 不透明，使透镜在任何 TabBar 上看起来一致：iOS 浅色选中胶囊为 #E8E8E8（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 118 行）。
    *      半透明底色会带上背后的颜色，因此同一透镜在白色主 TabBar 上显灰，在彩色画廊 TabBar 上显亮。 */
   /* [EN] CYLGlassLensStyle regular (default). [CN] CYLGlassLensStyle regular（默认）。 */
   /* [EN] A held item sets --cyl-lens-fill and --cyl-lens-backdrop (cyl-tab-bar-item): the held lens is clear and unblurred, as
    *      the iOS reference shows the colors behind it.
    * [CN] 被按住的 Item 会设置 --cyl-lens-fill 与 --cyl-lens-backdrop（cyl-tab-bar-item）：按住时透镜透明且不模糊，与 iOS 参考
    *      中透出背后颜色一致。 */
-  background-color: var(--cyl-lens-fill, rgba(225, 225, 227, 0.92));
+  background-color: var(--cyl-lens-fill, #E8E8E8);
   backdrop-filter: var(--cyl-lens-backdrop, blur(16px) saturate(180%));
   -webkit-backdrop-filter: var(--cyl-lens-backdrop, blur(16px) saturate(180%));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);

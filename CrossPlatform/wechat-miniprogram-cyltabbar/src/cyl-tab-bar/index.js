@@ -41,14 +41,12 @@ const CYL_PLUS_TITLE_HEIGHT = 14;
 
 /**
  * [EN] The line of the tab titles, from the first tab: its icon height (animation or image size, else 28 px, as
- *      cyl-tab-bar-item draws it) and the vertical offset of its title (CYLTabBarItemTitlePositionAdjustment). The glass
- *      shift of the tab titles (CYL_GLASS_TITLE_TOP_SHIFT) is left out on purpose: on glass the PlusButton image keeps
- *      iOS's place, 23.3 pt above the bar top (docs/iOS-Liquid-Glass-Look.md at fe07a6200, line 108), so there its title
- *      sits |CYL_GLASS_TITLE_TOP_SHIFT| (5.3) px below the tab titles.
- * [CN] Tab 标题所在的行，取自第一个 Tab：其图标高度（动画或图片尺寸，否则 28 px，与 cyl-tab-bar-item 的绘制一致）与其
- *      标题的垂直偏移（CYLTabBarItemTitlePositionAdjustment）。有意不计入 Tab 标题在玻璃上的位移（CYL_GLASS_TITLE_TOP_SHIFT）：
- *      玻璃上 PlusButton 图片保持 iOS 的位置，高出栏顶 23.3 pt（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 108 行），
- *      因此此处 PlusButton 标题比 Tab 标题低 CYL_GLASS_TITLE_TOP_SHIFT 的绝对值（5.3 px）。
+ *      cyl-tab-bar-item draws it) and the vertical offset of its title (CYLTabBarItemTitlePositionAdjustment). Glass tab
+ *      titles have no shift of their own (round 6, B): they sit where master puts them, 2.2 pt above the iOS reference
+ *      (35.7 pt), a known difference recorded in docs/WeChat-Mini-Program.md. The PlusButton title follows the same line.
+ * [CN] Tab 标题所在的行，取自第一个 Tab：其图标高度（动画或图片尺寸，否则 28 px，与 cyl-tab-bar-item 的绘制一致）与其标题的垂直偏移
+ *      （CYLTabBarItemTitlePositionAdjustment）。玻璃上的 Tab 标题没有自身的位移（第 6 轮，B）：它们位于与 master 相同的位置，比 iOS 参考
+ *      （35.7 pt）高 2.2 pt，已知差异记录于 docs/WeChat-Mini-Program.md。PlusButton 标题跟随同一行。
  */
 /**
  * [EN] The classic bar's height: `tabBarHeight` when the app sets one (more than 0), else the system tab bar's 48 px.

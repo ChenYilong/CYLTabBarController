@@ -56,6 +56,9 @@ test('the lens is 4 px inside the capsule and darker than a dark bar', () => {
   // [EN] The iOS dark selected capsule is #0E0E0E (docs/iOS-Liquid-Glass-Look.md at fe07a6200, line 118), opaque.
   // [CN] iOS 深色选中胶囊为 #0E0E0E（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 118 行），不透明。
   assert.equal(lensFill(true).toUpperCase(), '#0E0E0E')
+  // [EN] The iOS light selected capsule is #E8E8E8 (the same reference, line 118), opaque too.
+  // [CN] iOS 浅色选中胶囊为 #E8E8E8（同一参考第 118 行），同样不透明。
+  assert.equal(lensFill(false).toUpperCase(), '#E8E8E8')
 })
 
 test('a glass tab title has the label color, the selected one stays blue', () => {
@@ -66,11 +69,12 @@ test('a glass tab title has the label color, the selected one stays blue', () =>
   assert.equal(title('cyl-item-dark', 'cyl-item-selected'), '#0091ff')
 })
 
-test('a glass title top is 35.7 pt below the bar top, the icon centre stays at 24 pt (the iOS reference)', () => {
-  // [EN] Icon top 9 pt (a 30 pt column centred in 62 pt, with the 2 pt title margin), icon 30 pt, margin 2 pt, then the shift.
-  // [CN] 图标顶部 9 pt（62 pt 中居中的 30 pt 列，含 2 pt 标题间距），图标 30 pt，间距 2 pt，再加上位移。
-  const shift = parseFloat(computed(ITEM, ['cyl-item-title'], ['cyl-item', 'cyl-item-style-liquidGlass'], 'top'))
-  assert.equal(Math.round((9 + 30 + 2 + shift) * 10) / 10, 35.7)
+test('a glass title has no relative top shift: it sits where master puts it, the icon centre stays at 24 pt (round 6, B)', () => {
+  // [EN] Icon top 9 pt (a 30 pt column centred in 62 pt, with the 2 pt title margin), icon 30 pt, margin 2 pt. The title has no shift of
+  //      its own, so it stays on the column's line. The iOS reference is 35.7 pt; the 2.2 pt rendered difference is a known difference (docs/WeChat-Mini-Program.md).
+  // [CN] 图标顶部 9 pt（62 pt 中居中的 30 pt 列，含 2 pt 标题间距），图标 30 pt，间距 2 pt。标题没有自身的位移，留在列的行上；iOS 参考为 35.7 pt，
+  //      渲染差 2.2 pt 为已知差异（docs/WeChat-Mini-Program.md）。
+  assert.equal(computed(ITEM, ['cyl-item-title'], ['cyl-item', 'cyl-item-style-liquidGlass'], 'top'), undefined)
   assert.equal(9 + 30 / 2, 24)
 })
 
@@ -78,7 +82,7 @@ test('a held glass item clears its lens, so the colors behind show through (the 
   const held = ['cyl-item-style-liquidGlass', 'cyl-item-pressed']
   assert.equal(computed(ITEM, held, [], '--cyl-lens-fill'), 'transparent')
   assert.equal(computed(ITEM, held, [], '--cyl-lens-backdrop'), 'none')
-  assert.match(read(LENS), /background-color: var\(--cyl-lens-fill, rgba\(225, 225, 227, 0\.92\)\);/)
+  assert.match(read(LENS), /background-color: var\(--cyl-lens-fill, #E8E8E8\);/)
   assert.match(read(LENS), /backdrop-filter: var\(--cyl-lens-backdrop, blur\(16px\) saturate\(180%\)\);/)
 })
 
@@ -142,7 +146,7 @@ test('the glass bar fill composites to the iOS bar colors', () => {
 })
 
 test('the lens composites to the iOS selected capsule colors', () => {
-  near(over(lensFill(false), over(fill(false), [249, 249, 250])), [227, 227, 229], 2, 'light capsule')
+  near(paint(lensFill(false), over(fill(false), [249, 249, 250])), [232, 232, 232], 0, 'light capsule over the bar (iOS line 118)')
   near(paint(lensFill(true), [43, 43, 43]), [14, 14, 14], 0, 'dark capsule over the #2B2B2B bar (iOS line 118)')
   near(paint(lensFill(true), [0, 0, 0]), [14, 14, 14], 0, 'dark capsule over the black page (iOS line 118)')
 })

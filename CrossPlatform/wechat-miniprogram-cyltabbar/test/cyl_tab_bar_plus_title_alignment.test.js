@@ -13,7 +13,6 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const DIR = path.join(__dirname, '..', 'src', 'cyl-tab-bar')
-const { CYL_GLASS_TITLE_TOP_SHIFT } = require(path.join(DIR, 'cyl_tab_bar_item_style'))
 
 function cylBar() {
   let definition
@@ -48,11 +47,9 @@ test('the image shown while the plus page is selected decides', () => {
 })
 
 // [EN] On glass the PlusButton image sits 23.3 pt above the bar top, as iOS draws it (docs/iOS-Liquid-Glass-Look.md at fe07a6200, line 108:
-//      55 × 55, top 23.3 above the bar top). The glass shift of the tab titles (CYL_GLASS_TITLE_TOP_SHIFT) does not reach the plus line: with
-//      the demo's 62 pt bar, 22 pt Lottie icons and -3.5 pt title offset the image is at -23.5 (with the shift it was -28.8, 5.5 pt above iOS).
+//      55 × 55, top 23.3 above the bar top). With the demo's 62 pt bar, 22 pt Lottie icons and -3.5 pt title offset the image is at -23.5.
 // [CN] 玻璃上 PlusButton 图片位于栏顶上方 23.3 pt，与 iOS 绘制相同（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 108 行：55 × 55，顶部高出栏顶 23.3）。
-//      Tab 标题在玻璃上的位移（CYL_GLASS_TITLE_TOP_SHIFT）不作用于 PlusButton 所在的行：示例的 62 pt 栏、22 pt Lottie 图标与 −3.5 pt 标题偏移得到 −23.5
-//      （计入位移时为 −28.8，比 iOS 高 5.5 pt）。
+//      示例的 62 pt 栏、22 pt Lottie 图标与 −3.5 pt 标题偏移得到 −23.5。
 test('on glass the plus image is 23.3 pt above the bar top, as iOS draws it (fe07a6200 line 108)', () => {
   const bar = cylBar()
   bar.cylTabBarItemStyle = () => 'liquidGlass'
@@ -65,12 +62,14 @@ test('on glass the plus image is 23.3 pt above the bar top, as iOS draws it (fe0
   assert.ok(Math.abs(top + 23.3) <= 0.5, `plus image top ${top} is not -23.3 (iOS line 108)`)
 })
 
-// [EN] The glass shift of the tab titles itself stays: they sit CYL_GLASS_TITLE_TOP_SHIFT px higher on glass (cyl-tab-bar-item CSS).
-// [CN] 玻璃上 Tab 标题的位移本身保持不变：它们在玻璃上高出 CYL_GLASS_TITLE_TOP_SHIFT px（cyl-tab-bar-item 的 CSS）。
-test('the glass shift of the tab titles is unchanged', () => {
-  assert.equal(CYL_GLASS_TITLE_TOP_SHIFT, -5.3)
+// [EN] Round 6 (B): the glass tab titles have no relative shift. They sit where master puts them, 2.2 pt above iOS's 35.7 pt, a known
+//      difference recorded in docs/WeChat-Mini-Program.md. The shift rule and its constant are removed.
+// [CN] 第 6 轮（B）：玻璃 Tab 标题没有相对位移，位置与 master 相同，比 iOS 的 35.7 pt 高 2.2 pt，已知差异记录于 docs/WeChat-Mini-Program.md。
+//      位移规则与其常量已移除。
+test('the glass tab titles have no relative shift, and the shift constant is gone (round 6, B)', () => {
+  assert.equal(require(path.join(DIR, 'cyl_tab_bar_item_style')).CYL_GLASS_TITLE_TOP_SHIFT, undefined)
   const itemCss = fs.readFileSync(path.join(DIR, '..', 'cyl-tab-bar-item', 'index.wxss'), 'utf8')
-  assert.match(itemCss, /\.cyl-item-style-liquidGlass \.cyl-item-title \{\s*top: -5\.3px;/)
+  assert.doesNotMatch(itemCss, /\.cyl-item-style-liquidGlass \.cyl-item-title \{[^}]*(?<![\w-])top:/)
 })
 
 // [EN] Which demo keys move the plus image: with the title aligned (the demo) CYLPlusButtonCenterYMultiplier and Offset do nothing; with the
