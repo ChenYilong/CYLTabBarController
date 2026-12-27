@@ -226,9 +226,9 @@ test('the Liquid Glass lens sits 4 px inside the capsule', async () => {
     assert.ok(inset >= 3.5 && inset <= 4.5, `${edge} inset ${inset}`);
   }
   assert.ok(Math.abs((lens.top - bar.top) - (bar.bottom - lens.bottom)) <= 0.5, `not centered: top ${lens.top - bar.top}, bottom ${bar.bottom - lens.bottom}`);
-  // [EN] iOS: a 54 pt high capsule, 8 pt wider than the tab pitch. [CN] iOS：胶囊高 54 pt，比 Tab 间距宽 8 pt。
+  // [EN] iOS: a 54 pt high capsule, as wide as its button (the button is the capsule). [CN] iOS：胶囊高 54 pt，与其按钮等宽（按钮即胶囊）。
   assert.ok(Math.abs(lens.height - 54) <= 0.5, `height ${lens.height}`);
-  assert.ok(Math.abs(lens.width - tab.width - 8) <= 0.5, `width ${lens.width}, tab ${tab.width}`);
+  assert.ok(Math.abs(lens.width - tab.width) <= 0.5, `width ${lens.width}, tab ${tab.width}`);
   await cylSetState({ itemStyle: '' });
 });
 

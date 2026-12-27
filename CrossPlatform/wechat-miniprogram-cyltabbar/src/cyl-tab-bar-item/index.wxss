@@ -88,11 +88,20 @@
  *      unzoid/liquid-glass (both MIT).
  * [CN] 与 iOS 一致，按下时透镜放大（拖动时测得：宽约 1.2 倍、高约 1.3 倍），图标尺寸不变。时长与曲线未测量，近似
  *      bilalgursen/liquid-glass 中源自 unzoid/liquid-glass 的按压弹簧（均为 MIT）。 */
+/* [EN] The glass item is its button: its content plus 24.2 pt per side (the iOS Messages button, 93.73 pt, with the demo's Medium title, 45.3 pt),
+ *      so the lens, which fills the item, is the button's width. Verified for the demo titles only.
+ * [CN] 玻璃 Item 即按钮：内容加每侧 24.2 pt（iOS 消息按钮 93.73 pt，对应示例的 Medium 标题 45.3 pt），因此填满 Item 的透镜与按钮等宽。仅对示例标题验证。 */
 .cyl-item-style-liquidGlass {
   position: relative;
+  box-sizing: border-box;
+  padding: 0 24.2px;
 }
 .cyl-item-style-liquidGlass.cyl-item-pressed {
   --cyl-lens-transform: scale(1.2, 1.3);
+  /* [EN] Held, the lens is clear and unblurred: the reference's held pictures show the colors behind it, not a white tint.
+   * [CN] 按住时透镜透明且不模糊：参考的按住图中透出背后的颜色，没有白色底色。 */
+  --cyl-lens-fill: transparent;
+  --cyl-lens-backdrop: none;
 }
 .cyl-item-style-liquidGlass .cyl-item-glass-lens {
   transform: var(--cyl-lens-transform, none);
@@ -100,6 +109,22 @@
 }
 .cyl-item-style-liquidGlass.cyl-item-pressed .cyl-item-glass-lens {
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* [EN] Holding an unselected glass tab puts a clear lens on it, as the iOS lens moves to the held tab; only its rim shows.
+ *      Its size and place are those of the selected lens. The travelling lens (stretch, settle) is not built here.
+ * [CN] 按住未选中的玻璃 Tab 时，其上出现透明透镜，与 iOS 透镜移到被按住的 Tab 一致；只显示边缘。大小与位置与选中透镜相同。
+ *      移动透镜（拉伸、回落）未在此实现。 */
+.cyl-item-style-liquidGlass.cyl-item-pressed:not(.cyl-item-selected)::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: -4px;
+  right: -4px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  pointer-events: none;
 }
 
 /* [EN] Titles on glass (see cyl-tab-bar). [CN] 玻璃上的标题（见 cyl-tab-bar）。 */
@@ -117,6 +142,25 @@
 
 .cyl-item-style-liquidGlass.cyl-item-dark.cyl-item-selected .cyl-item-title {
   color: #0091ff;
+}
+
+/* [EN] The glass title's top is 35.7 pt below the bar top (the iOS reference, the icon centre at 24 pt): a relative shift of
+ *      -5.3 pt from the 41 pt column. A title offset from the configuration is a transform and adds to it.
+ * [CN] 玻璃标题的顶部距 TabBar 顶部 35.7 pt（iOS 参考，图标中心在 24 pt）：从 41 pt 的列相对位移 -5.3 pt。配置中的标题偏移
+ *      是 transform，与之相加。 */
+.cyl-item-style-liquidGlass .cyl-item-title {
+  top: -5.3px;
+}
+
+/* [EN] Glass titles are Medium, Semibold when selected (the iOS reference). A font weight from the configuration is an
+ *      inline style and still wins.
+ * [CN] 玻璃标题为 Medium，选中时为 Semibold（iOS 参考）。配置中的字重是内联样式，仍然优先。 */
+.cyl-item-style-liquidGlass .cyl-item-title {
+  font-weight: 500;
+}
+
+.cyl-item-style-liquidGlass.cyl-item-selected .cyl-item-title {
+  font-weight: 600;
 }
 
 .cyl-item-style-liquidGlass .cyl-item-icon-box,

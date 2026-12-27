@@ -163,9 +163,9 @@
   bottom: max(8px, calc(env(safe-area-inset-bottom) - 13px));
   height: 62px;
   box-sizing: border-box;
-  /* [EN] With the lens 4 px wider than its tab on each side: capsules 77 pt wide, 4 pt from the ends (the 1 px border included), at 360 pt and 5 tabs.
-   * [CN] 配合每侧比 Tab 宽 4 px 的透镜：360 pt 宽、5 个 Tab 时胶囊宽 77 pt，距两端 4 pt（含 1 px 边框）。 */
-  padding: 0 7px;
+  /* [EN] The buttons sit 4 pt inside the bar: the 1 px border plus this 3 px padding. The capsule is the button (see the tabs).
+   * [CN] 按钮位于 TabBar 内 4 pt：1 px 边框加上这 3 px 内边距。胶囊即按钮（见下方的 Tab）。 */
+  padding: 0 3px;
   /* [EN] The glass, from the iOS screenshots: the page shows through a thin white tint and a light frost; a dark hairline
    *      outside (a white one disappears on a light page), a bright rim inside at the top and bottom, a soft shadow. The
    *      layers follow bilalgursen/liquid-glass `glass-tab-bar.tsx` (MIT); its WebGL refraction cannot run in a mini
@@ -182,8 +182,11 @@
 
 .cyl-style-liquidGlass.cyl-dark {
   border-color: rgba(255, 255, 255, 0.15);
-  /* [EN] As iOS, the dark bar is lighter than what is behind it. [CN] 与 iOS 一致，深色 TabBar 比背后的内容更亮。 */
-  background-color: rgba(255, 255, 255, 0.125);
+  /* [EN] As iOS, the dark bar is lighter than what is behind it: #2B2B2B over black, as the iOS reference (0.17 white). A
+   *      configured CYLTabBarBackgroundColor is an inline style and still wins.
+   * [CN] 与 iOS 一致，深色 TabBar 比背后的内容更亮：黑色背景上为 #2B2B2B，与 iOS 参考一致（0.17 白色）。配置的
+   *      CYLTabBarBackgroundColor 是内联样式，仍然优先。 */
+  background-color: rgba(255, 255, 255, 0.17);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 6px 28px rgba(0, 0, 0, 0.25);
 }
 
@@ -217,9 +220,22 @@
   margin: -1rpx 0;
 }
 
-/* [EN] The item fills its slot, so its lens can span the bar's height as on iOS. [CN] Item 填满其位置，透镜才能像 iOS 一样占满 TabBar 的高度。 */
+/* [EN] Adjacent glass buttons overlap by 20 pt, as on iOS (each starts 20 pt before the previous one ends). Verified for the demo
+ *      titles only: a general rule for other titles or tab counts is not verified.
+ * [CN] 相邻的玻璃按钮重叠 20 pt，与 iOS 一致（每个按钮在前一个结束前 20 pt 开始）。仅对示例标题验证：其他标题或 Tab 数量的
+ *      通用规则未经验证。 */
+.cyl-style-liquidGlass > .cyl-tab + .cyl-tab {
+  margin-left: -20px;
+}
+
+/* [EN] The button is its content (the side padding is on the glass item, cyl-tab-bar-item); the buttons share the bar's width,
+ *      a wider title taking the room it needs first. Its height is the bar's, so its lens spans 54 pt, as iOS.
+ * [CN] 按钮即内容（两侧内边距在玻璃 Item 上，见 cyl-tab-bar-item）；按钮分享 TabBar 宽度，较宽的标题先取得所需宽度。
+ *      高度与 TabBar 相同，因此透镜高 54 pt，与 iOS 一致。 */
 .cyl-style-liquidGlass .cyl-tab:not(.cyl-plus-slot) .cyl-tab-item {
-  width: 100%;
+  display: block;
+  box-sizing: border-box;
+  width: auto;
   height: 100%;
 }
 

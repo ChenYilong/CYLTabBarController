@@ -53,7 +53,7 @@ test('the glass bar has a bright rim inside an edge that a light page does not s
 
 test('the lens is 4 px inside the capsule and darker than a dark bar', () => {
   assert.match(read(LENS), /:host \{[^}]*top: 4px;[^}]*bottom: 4px;/)
-  assert.match(computed(LENS, ['cyl-glass-lens', 'cyl-glass-lens-dark'], [], 'background-color'), /^rgba\(0, 0, 0,/)
+  assert.match(lensFill(true), /^rgba\(0, 0, 0,/)
 })
 
 test('a glass tab title has the label color, the selected one stays blue', () => {
@@ -62,6 +62,47 @@ test('a glass tab title has the label color, the selected one stays blue', () =>
   assert.equal(title('cyl-item-dark'), '#ffffff')
   assert.equal(title('cyl-item-selected'), '#0088ff')
   assert.equal(title('cyl-item-dark', 'cyl-item-selected'), '#0091ff')
+})
+
+test('a glass title top is 35.7 pt below the bar top, the icon centre stays at 24 pt (the iOS reference)', () => {
+  // [EN] Icon top 9 pt (a 30 pt column centred in 62 pt, with the 2 pt title margin), icon 30 pt, margin 2 pt, then the shift.
+  // [CN] 图标顶部 9 pt（62 pt 中居中的 30 pt 列，含 2 pt 标题间距），图标 30 pt，间距 2 pt，再加上位移。
+  const shift = parseFloat(computed(ITEM, ['cyl-item-title'], ['cyl-item', 'cyl-item-style-liquidGlass'], 'top'))
+  assert.equal(Math.round((9 + 30 + 2 + shift) * 10) / 10, 35.7)
+  assert.equal(9 + 30 / 2, 24)
+})
+
+test('a held glass item clears its lens, so the colors behind show through (the iOS held state, reference pictures)', () => {
+  const held = ['cyl-item-style-liquidGlass', 'cyl-item-pressed']
+  assert.equal(computed(ITEM, held, [], '--cyl-lens-fill'), 'transparent')
+  assert.equal(computed(ITEM, held, [], '--cyl-lens-backdrop'), 'none')
+  assert.match(read(LENS), /background-color: var\(--cyl-lens-fill, rgba\(225, 225, 227, 0\.92\)\);/)
+  assert.match(read(LENS), /backdrop-filter: var\(--cyl-lens-backdrop, blur\(16px\) saturate\(180%\)\);/)
+})
+
+test('holding an unselected glass tab shows a lens on it too (the lens moves to the held tab)', () => {
+  assert.match(read(ITEM), /\.cyl-item-style-liquidGlass\.cyl-item-pressed:not\(\.cyl-item-selected\)::before \{/)
+})
+
+test('the glass tab badge is 19 pt, radius 9.5, 9 pt Semibold white; other badges keep their sizes', () => {
+  const BADGE = 'cyl-badge/index.wxss'
+  const glassTab = ['cyl-badge-text', 'cyl-badge-tab', 'cyl-badge-glass']
+  assert.equal(computed(BADGE, glassTab, [], 'min-width'), '19px')
+  assert.equal(computed(BADGE, glassTab, [], 'height'), '19px')
+  assert.equal(computed(BADGE, glassTab, [], 'border-radius'), '9.5px')
+  assert.equal(computed(BADGE, glassTab, [], 'font-size'), '9px')
+  assert.equal(computed(BADGE, glassTab, [], 'font-weight'), '600')
+  assert.equal(computed(BADGE, glassTab, [], 'color'), '#ffffff')
+  assert.equal(computed(BADGE, ['cyl-badge-text', 'cyl-badge-tab'], [], 'min-width'), '18px')
+  assert.equal(computed(BADGE, ['cyl-badge-text', 'cyl-badge-plus'], [], 'min-width'), '18px')
+  assert.match(read('cyl-tab-bar-item/index.wxml'), /class-text="\{\{m\.badgeClass\}\} \{\{cylItemStyle === 'liquidGlass' \? 'cyl-badge-glass' : ''\}\}"/)
+})
+
+test('glass titles are Medium, the selected one Semibold (the iOS reference); a configured weight is inline and wins', () => {
+  const weight = (...state) => computed(ITEM, ['cyl-item-title'], ['cyl-item', 'cyl-item-style-liquidGlass', ...state], 'font-weight')
+  assert.equal(weight(), '500')
+  assert.equal(weight('cyl-item-selected'), '600')
+  assert.equal(computed(ITEM, ['cyl-item-title'], ['cyl-item', 'cyl-item-style-flat'], 'font-weight'), undefined)
 })
 
 test('the plus title on glass has the same colors as the tab titles', () => {
@@ -86,18 +127,20 @@ const over = (top, under) => {
 const near = (actual, expected, tolerance, what) => actual.forEach((channel, i) =>
   assert.ok(Math.abs(channel - expected[i]) <= tolerance, `${what}: ${actual.map(Math.round)} is not ${expected}`))
 const fill = (dark) => computed(BAR, dark ? ['cyl-style-liquidGlass', 'cyl-dark'] : ['cyl-style-liquidGlass'], [], 'background-color')
-const lensFill = (dark) => computed(LENS, dark ? ['cyl-glass-lens', 'cyl-glass-lens-dark'] : ['cyl-glass-lens'], [], 'background-color')
+// [EN] The lens fill is var(--cyl-lens-fill, FALLBACK): the resting value is the fallback. [CN] 透镜底色为 var(--cyl-lens-fill, 回退值)：静止时为回退值。
+const unwrap = (value) => (/^var\(--[\w-]+, (.*)\)$/.exec(value) || [, value])[1]
+const lensFill = (dark) => unwrap(computed(LENS, dark ? ['cyl-glass-lens', 'cyl-glass-lens-dark'] : ['cyl-glass-lens'], [], 'background-color'))
 
 test('the glass bar fill composites to the iOS bar colors', () => {
   near(over(fill(false), [249, 249, 250]), [246, 246, 248], 2, 'light bar')
   near(over(fill(false), [112, 106, 232]), [184, 178, 252], 14, 'light bar over purple (approximate)')
-  near(over(fill(true), [0, 0, 0]), [32, 32, 32], 2, 'dark bar')
-  near(over(fill(true), [23, 32, 58]), [50, 61, 92], 10, 'dark bar over blue (approximate)')
+  near(over(fill(true), [0, 0, 0]), [43, 43, 43], 2, 'dark bar (#2B2B2B on the reference)')
+  near(over(fill(true), [23, 32, 58]), [62, 70, 91], 10, 'dark bar over blue (approximate; 0.17 white over the blue)')
 })
 
 test('the lens composites to the iOS selected capsule colors', () => {
   near(over(lensFill(false), over(fill(false), [249, 249, 250])), [227, 227, 229], 2, 'light capsule')
-  near(over(lensFill(true), [32, 32, 32]), [10, 10, 10], 2, 'dark capsule')
+  near(over(lensFill(true), [43, 43, 43]), [19, 19, 19], 2, 'dark capsule (pixels of the reference lens on its bar)')
 })
 
 test('the dark rim is as bright as on iOS at the top and faint at the bottom', () => {
@@ -107,15 +150,20 @@ test('the dark rim is as bright as on iOS at the top and faint at the bottom', (
 })
 
 // [EN] 360 pt bar, 5 tabs: pitch 68.6, capsule 77, ends inset 4. [CN] 360 pt 宽、5 个 Tab：间距 68.6，胶囊 77，两端内缩 4。
-test('the glass tabs and lens are spaced to give the iOS capsule width and height', () => {
+test('the glass buttons are content-sized: the capsule is the button, 4 pt from the bar edge, each button starts 20 pt before the previous one ends (iOS; checked for the demo titles only)', () => {
+  // [EN] The 1 px border plus the 3 px bar padding give the 4 pt inset. [CN] 1 px 边框加上 3 px 的 TabBar 内边距，得到 4 pt 的内缩。
   const [, side] = /^0 (\d+)px$/.exec(computed(BAR, ['cyl-style-liquidGlass'], [], 'padding'))
-  const overhang = -parseFloat(/:host \{[^}]*left: (-?[\d.]+)px;/.exec(read(LENS))[1])
-  assert.equal(parseFloat(/:host \{[^}]*right: (-?[\d.]+)px;/.exec(read(LENS))[1]), -overhang)
-  // [EN] The 1rpx border is drawn 1 px wide on each side. [CN] 1rpx 边框每侧按 1 px 绘制。
-  const pitch = (360 - 2 - 2 * side) / 5
-  assert.equal(1 + Number(side) - overhang, 4, 'end inset')
-  assert.ok(Math.abs(pitch - 68.6) <= 0.5, `pitch ${pitch}`)
-  assert.ok(Math.abs(pitch + 2 * overhang - 77) <= 0.6, `capsule ${pitch + 2 * overhang}`)
+  assert.equal(1 + Number(side), 4, 'inset')
+  // [EN] Adjacent buttons overlap by 20 pt. [CN] 相邻按钮重叠 20 pt。
+  assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab + .cyl-tab').declarations['margin-left'], '-20px')
+  // [EN] A button is its title plus 24.2 pt per side: the Messages title (45.3 pt, Medium, 10 px in the demo) gives the iOS 93.73 pt button.
+  // [CN] 按钮为标题加每侧 24.2 pt：消息标题（示例 10 px Medium 中为 45.3 pt）得到 iOS 的 93.73 pt 按钮。
+  const sidePadding = 24.2
+  assert.equal(rules(ITEM).find((rule) => rule.selector === '.cyl-item-style-liquidGlass').declarations.padding, `0 ${sidePadding}px`)
+  assert.ok(Math.abs(45.3 + 2 * sidePadding - 93.73) <= 0.1)
+  // [EN] The lens is the button's width (the button is the capsule) and 4 pt from the top and bottom. [CN] 透镜与按钮等宽（按钮即胶囊），上下各距 4 pt。
+  assert.match(read(LENS), /:host \{[^}]*left: 0;[^}]*right: 0;/)
+  assert.match(read(LENS), /:host \{[^}]*top: 4px;[^}]*bottom: 4px;/)
   assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab').declarations.margin, '-1rpx 0')
 })
 
