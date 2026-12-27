@@ -81,6 +81,8 @@ it.
 | CI job (`ios.yml`) | Local command |
 |:---|:---|
 | shellcheck | `shellcheck scripts/*.sh`, then the `scripts/test-*.sh` steps of the job (all offline) |
+| Lint gate (`lint.yml`, one job per language; [Lint](../Lint.md)) | as the job does: `bash scripts/lint.sh --self-test --only <language>`, then `bash scripts/lint.sh --only <language>`; without `--only`, every language |
+| Lint summary (`lint.yml`, job `lint summary`) | none: it only reads the results of the other jobs |
 | SwiftPM lint | `scripts/spm-lint.sh` |
 | Framework build and analyze | its two `xcodebuild` commands, `sh scripts/check-ios-public-api.sh` after the build one, then the two counts of its `Fail on warnings` step (`.m` / `.h`, and Swift under `CYLTabBarController/`), which must be 0 |
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |

@@ -65,6 +65,7 @@
 | [边界准则：没有图标时锚定在标题上](#cn边界准则没有图标时锚定在标题上) | [Edge case: with no icon, the badge anchors on the title](#enedge-case-with-no-icon-the-badge-anchors-on-the-title) |
 | [边界准则：多个图标时锚定在哪一个](#cn边界准则多个图标时锚定在哪一个) | [Edge case: several icons, which one holds the badge](#enedge-case-several-icons-which-one-holds-the-badge) |
 | [边界准则：图标被替换后角标如何回到新图标上](#cn边界准则图标被替换后角标如何回到新图标上) | [Edge case: the icon is replaced (network or local), and how the badge follows](#enedge-case-the-icon-is-replaced-network-or-local-and-how-the-badge-follows) |
+| [占位图标上的角标（CYLTableViewPlaceHolder）](#cn占位图标上的角标cyltableviewplaceholder) | [The badge on a placeholder icon (CYLTableViewPlaceHolder)](#enthe-badge-on-a-placeholder-icon-cyltableviewplaceholder) |
 | [与 6cba553b 的关系](#cn与-6cba553b-的关系) | [Relation to 6cba553b](#enrelation-to-6cba553b) |
 | [负责人的决定](#cn负责人的决定) | [Owner decisions](#enowner-decisions) |
 | [待负责人决定（已决定，见上）](#cn待负责人决定已决定见上) | [Questions for the owner (decided, see above)](#enquestions-for-the-owner-decided-see-above) |
@@ -978,6 +979,22 @@ tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label alre
 Badge options on Android and HarmonyOS, 2026-12-01, CYLTabBarController. Android: CYL_Second_API_37 emulator, at `9b1d278b`. HarmonyOS: Mate 70 Pro emulator, at `c262d60a`. Purpose: check each option on screen. Android has no built-in letter spacing span, so its text attribute row uses `ScaleXSpan(1.6)` and `UnderlineSpan` instead of the kern used on iOS. The accessibility description is not visible and was not read out in this check.
 
 ![The badge options on Android and HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/badge-options-android-harmonyos.png)
+
+## [CN]占位图标上的角标（CYLTableViewPlaceHolder）
+## [EN]The badge on a placeholder icon (CYLTableViewPlaceHolder)
+
+| 中文 | English |
+|:---|:---|
+| 占位图标上的角标由 CYLBadge 绘制：圆点、数字（大于 99 显示 99+）和文字；从右到左布局时位于左上角。 | The badge on the placeholder icon is drawn by CYLBadge: a dot, a number (above 99 it shows 99+) or text; in a right-to-left layout it sits at the top left corner. |
+| API（`showBadgeWithStyle:value:`、`placeholderBadgeValue`）见 CYLTableViewPlaceHolder 的 [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md)。 | API (`showBadgeWithStyle:value:`, `placeholderBadgeValue`): [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md) of CYLTableViewPlaceHolder. |
+
+iOS 27.2, iPhone 18 Pro simulator, Xcode 27.2, macOS 27.3, [`cc93d542`](https://github.com/ChenYilong/CYLTableViewPlaceHolder/commit/cc93d542), 2026-11-30 13:17 NZST.
+
+![iOS 占位角标 / iOS placeholder badges](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-badge-sheet-cc93d542-20261130.png)
+
+深色外观 / Dark appearance, 2026-11-30 13:45 NZST, [`8071b36a`](https://github.com/ChenYilong/CYLTableViewPlaceHolder/commit/8071b36a) 加示例预览页背景修复 / plus the example preview background fix.
+
+![iOS 深色占位角标 / iOS placeholder badges, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-badge-dark-sheet-8071b36a-20261130.png)
 
 ## [CN]与 6cba553b 的关系
 ## [EN]Relation to 6cba553b
