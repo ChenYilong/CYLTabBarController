@@ -1,3 +1,8 @@
+## 1.110.0
+
+* A configuration change made before the native view is created is now applied once the view exists.
+* Released with CYLTabBarController 1.110.0.
+
 ## 1.101.2
 
 * No Flutter change. Released with the HarmonyOS fix: `cyltabbar` imports the GIF timing file from the renamed `cyl-animated-item` package
