@@ -120,6 +120,72 @@ static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
     XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:@"host-tests-no-image"]);
 }
 
+/// [EN] Waits until `hostView` has built a tab bar controller other than `previous`. [CN] 等待 `hostView` 创建出不同于 `previous` 的 tab bar controller。
+- (void)waitForRebuildOf:(CYLTabBarHostView *)hostView leaving:(CYLTabBarController *)previous {
+    NSPredicate *rebuilt = [NSPredicate predicateWithBlock:^BOOL(CYLTabBarHostView *view, NSDictionary *bindings) {
+        [view layoutIfNeeded];
+        return view.tabBarController != nil && view.tabBarController != previous;
+    }];
+    [self waitForExpectations:@[ [self expectationForPredicate:rebuilt evaluatedWithObject:hostView handler:nil] ] timeout:30];
+}
+
+/// [EN] A host without a context registers its plus button under the context it generated. Once its configuration names a context of its own,
+///      that generated registration is removed at once, not at the host's deinit, and the plus button is registered under the named context.
+/// [CN] 没有 context 的宿主把 PlusButton 登记在它生成的 context 下。配置改为指定自己的 context 后，生成的 context 下的登记立即移除（而不是等到宿主
+///      deinit），PlusButton 改由指定的 context 登记。
+- (void)testAHostGivenItsOwnContextDropsThePlusButtonOfTheGeneratedOne {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    NSDictionary *plusConfiguration = @{
+        CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+        CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() },
+    };
+    hostView.configuration = plusConfiguration;
+    [self waitForTabBarControllerOf:hostView];
+    NSString *generated = hostView.tabBarController.context;
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:generated], @"the plus button is registered under the generated context");
+
+    NSString *own = @"host-tests-own-context";
+    CYLTabBarController *previous = hostView.tabBarController;
+    NSMutableDictionary *ownConfiguration = [plusConfiguration mutableCopy];
+    ownConfiguration[CYLTabBarControllerContext] = own;
+    hostView.configuration = ownConfiguration;
+    [self waitForRebuildOf:hostView leaving:previous];
+    XCTAssertEqualObjects(hostView.tabBarController.context, own);
+    XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:generated], @"the generated context's registration is dropped by the rebuild");
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:own], @"the plus button is registered under the configured context");
+    // [EN] A configured context belongs to the app: the host's deinit does not remove it, so the test does. [CN] 配置的 context 属于 App：宿主的 deinit 不会移除它，因此由测试移除。
+    [CYLPlusButton removePlusButtonForTabBarContext:own];
+}
+
+/// [EN] A configuration that names the generated context again keeps its plus button, and the host's deinit removes it, as before.
+/// [CN] 配置再次指定生成的 context 时保留其 PlusButton，宿主 deinit 时照常移除。
+- (void)testAHostGivenTheGeneratedContextKeepsItsPlusButtonUntilItIsFreed {
+    __weak CYLTabBarHostView *weakHost = nil;
+    NSString *generated = nil;
+    @autoreleasepool {
+        CYLTabBarHostView *hostView = [self hostViewInWindow];
+        weakHost = hostView;
+        NSDictionary *plusConfiguration = @{
+            CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+            CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : CYLHostTestsImage() },
+        };
+        hostView.configuration = plusConfiguration;
+        [self waitForTabBarControllerOf:hostView];
+        generated = hostView.tabBarController.context;
+        CYLTabBarController *previous = hostView.tabBarController;
+        NSMutableDictionary *sameConfiguration = [plusConfiguration mutableCopy];
+        sameConfiguration[CYLTabBarControllerContext] = generated;
+        hostView.configuration = sameConfiguration;
+        [self waitForRebuildOf:hostView leaving:previous];
+        XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:generated], @"an equal context keeps the plus button while the host lives");
+        [hostView removeFromSuperview];
+        self.window.hidden = YES;
+        self.window = nil;
+    }
+    XCTAssertNil(weakHost, @"the host is freed");
+    XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:generated], @"the host's deinit removes the plus button of its generated context");
+}
+
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Warc-performSelector-leaks"
 /// [EN] A reported tap: what `-cyl_sendDidSelectControl:` runs for a configuration plus button. [CN] 一次上报的点击：`-cyl_sendDidSelectControl:` 对配置 PlusButton 执行的内容。
