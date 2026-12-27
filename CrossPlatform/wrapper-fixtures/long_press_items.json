@@ -1,0 +1,130 @@
+{
+  "comment": [
+    "[EN] The long-press card rows React Native and Flutter emit (docs/Tab-Card.md, \"Item model\"): four tabs, so nothing folds into \"More\",",
+    "with two rows on the second tab and one row on the plus button. Each wrapper's test builds the rows with its own API and compares them;",
+    "CYLWrapperLongPressFixtureTest.kt gives the same configuration to the Android host view, opens the card and checks the row report.",
+    "[CN] React Native 与 Flutter 输出的长按卡片各行（docs/Tab-Card.md「Item model」）：四个 Tab，因此没有 Tab 被收进「More」；第二个 Tab 两行，加号按钮一行。",
+    "两个封装层的测试用各自的 API 生成各行并比较；CYLWrapperLongPressFixtureTest.kt 把同样的配置交给 Android 宿主视图，打开卡片并检查选中行的报告。"
+  ],
+  "cases": [
+    {
+      "name": "tab rows",
+      "tabIndex": 1,
+      "selectRow": 0,
+      "expectedTitles": [
+        "Mark as read",
+        "New item"
+      ],
+      "expectedReport": [
+        1,
+        "message",
+        "mark",
+        "Message"
+      ],
+      "configuration": {
+        "CYLTabBarControllerTabBarItemsAttributes": [
+          {
+            "CYLTabBarItemTitle": "Home",
+            "CYLTabBarItemIdentifier": "home"
+          },
+          {
+            "CYLTabBarItemTitle": "Message",
+            "CYLTabBarItemIdentifier": "message",
+            "CYLTabBarItemLongPressItems": [
+              {
+                "identifier": "mark",
+                "title": "Mark as read",
+                "kind": "normal",
+                "showsUnreadDot": true
+              },
+              {
+                "identifier": "new",
+                "title": "New item",
+                "kind": "create"
+              }
+            ]
+          },
+          {
+            "CYLTabBarItemTitle": "Me",
+            "CYLTabBarItemIdentifier": "me"
+          },
+          {
+            "CYLTabBarItemTitle": "Settings",
+            "CYLTabBarItemIdentifier": "settings"
+          }
+        ],
+        "CYLTabBarControllerPlusButton": {
+          "CYLTabBarItemImage": "system:ic_menu_add",
+          "CYLTabBarItemTitle": "Menu",
+          "CYLTabBarItemIdentifier": "plus",
+          "CYLTabBarItemLongPressItems": [
+            {
+              "identifier": "p1",
+              "title": "Plus first",
+              "kind": "normal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "plus button rows",
+      "tabIndex": -1,
+      "selectRow": 0,
+      "expectedTitles": [
+        "Plus first"
+      ],
+      "expectedReport": [
+        -1,
+        "plus",
+        "p1",
+        "Menu"
+      ],
+      "configuration": {
+        "CYLTabBarControllerTabBarItemsAttributes": [
+          {
+            "CYLTabBarItemTitle": "Home",
+            "CYLTabBarItemIdentifier": "home"
+          },
+          {
+            "CYLTabBarItemTitle": "Message",
+            "CYLTabBarItemIdentifier": "message",
+            "CYLTabBarItemLongPressItems": [
+              {
+                "identifier": "mark",
+                "title": "Mark as read",
+                "kind": "normal",
+                "showsUnreadDot": true
+              },
+              {
+                "identifier": "new",
+                "title": "New item",
+                "kind": "create"
+              }
+            ]
+          },
+          {
+            "CYLTabBarItemTitle": "Me",
+            "CYLTabBarItemIdentifier": "me"
+          },
+          {
+            "CYLTabBarItemTitle": "Settings",
+            "CYLTabBarItemIdentifier": "settings"
+          }
+        ],
+        "CYLTabBarControllerPlusButton": {
+          "CYLTabBarItemImage": "system:ic_menu_add",
+          "CYLTabBarItemTitle": "Menu",
+          "CYLTabBarItemIdentifier": "plus",
+          "CYLTabBarItemLongPressItems": [
+            {
+              "identifier": "p1",
+              "title": "Plus first",
+              "kind": "normal"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

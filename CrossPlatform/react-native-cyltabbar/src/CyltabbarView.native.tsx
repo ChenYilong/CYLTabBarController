@@ -7,6 +7,22 @@ import NativeCyltabbarView from './CyltabbarViewNativeComponent';
  */
 export type CYLTabBarImage = string | ImageSourcePropType;
 
+/**
+ * [EN] A row of the long-press card of a tab or the plus button (docs/Tab-Card.md, "Item model"). `identifier` and `title` are
+ *      required; `showsUnreadDot` (default false), `enabled` (default true) and `kind` (`'normal'` by default, or `'create'`, a "New item" row with a plus sign) are optional. A chosen
+ *      row is reported by `onTabLongPressItemSelect`.
+ * [CN] Tab 或 PlusButton 长按卡片的一行（docs/Tab-Card.md「Item model」）。`identifier` 与 `title` 必填；`showsUnreadDot`（默认 false）、
+ *      `enabled`（默认 true）与 `kind`（`'normal'` 为默认，或 `'create'`，带加号的「新建」行）可选。选中的行由 `onTabLongPressItemSelect` 报告。
+ */
+export type CYLTabCardItem = {
+  readonly identifier: string;
+  readonly title: string;
+  image?: CYLTabBarImage;
+  showsUnreadDot?: boolean;
+  enabled?: boolean;
+  kind?: 'normal' | 'create';
+};
+
 export type CYLTabBarItem = {
   title?: string;
   image?: CYLTabBarImage;
@@ -23,6 +39,11 @@ export type CYLTabBarItem = {
   iconColor?: string;
   selectedIconColor?: string;
   /**
+   * The rows of the long-press card of this tab (docs/Tab-Card.md). Written to `CYLTabBarItemLongPressItems`.
+   * [CN] 本 Tab 长按卡片的行（docs/Tab-Card.md），写入 `CYLTabBarItemLongPressItems`。
+   */
+  longPressItems?: CYLTabCardItem[];
+  /**
    * Any other key of the configuration file, e.g. CYLTabBarItemTitlePositionAdjustment.
    */
   [key: string]: unknown;
@@ -34,6 +55,11 @@ export type CYLTabBarItem = {
 export type CYLTabBarIconRenderingMode = 'template' | 'original' | 'automatic';
 
 export type CYLTabBarPlusButton = {
+  /**
+   * The rows of the long-press card of the plus button (docs/Tab-Card.md). Written to `CYLTabBarItemLongPressItems`.
+   * [CN] PlusButton 长按卡片的行（docs/Tab-Card.md），写入 `CYLTabBarItemLongPressItems`。
+   */
+  longPressItems?: CYLTabCardItem[];
   title?: string;
   /**
    * The button's image; or `backgroundImage`, a picture with the title drawn on it.
@@ -231,6 +257,12 @@ export type CYLTabBarProps = ViewProps & {
    */
   onTabLongPress?: (index: number, identifier: string, title: string) => void;
   /**
+   * A row of a long-press card was chosen; the card is gone when this runs. The tab is given by its index (-1 for the plus button),
+   * identifier and title; `itemIdentifier` is the row.
+   * [CN] 选中了长按卡片的一行；运行时卡片已经消失。Tab 由下标（PlusButton 为 -1）、标识与标题给出；`itemIdentifier` 为该行。
+   */
+  onTabLongPressItemSelect?: (index: number, identifier: string, itemIdentifier: string, title: string) => void;
+  /**
    * Login (issue #19): whether the user is logged in. While logged out, tapping a tab listed in the configuration's
    * `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers` calls `onLoginRequest` instead of selecting it; show your
    * login screen, then set `loggedIn` and `selectedIndex`. Left undefined, the tab bar uses the state the library cached
@@ -380,11 +412,33 @@ function copyKeys(target: Record<string, unknown>, source: object, keys: CYLKeyM
   }
 }
 
-function itemAttributes({ title, image, selectedImage, identifier, iconRenderingMode, iconColor, selectedIconColor, ...rest }: CYLTabBarItem): Record<string, unknown> {
+/**
+ * [EN] The rows of a long-press card as configuration dictionaries (`CYLTabBarItemLongPressItems`): `kind` defaults to `normal`,
+ *      the image is written as a tab image is, and the other fields are written only when they are set.
+ * [CN] 长按卡片的行写成配置字典（`CYLTabBarItemLongPressItems`）：`kind` 默认为 `normal`；图片的写法与 Tab 图片相同；其他字段仅在设置时写入。
+ */
+function cardRows(items: CYLTabCardItem[]): Record<string, unknown>[] {
+  return items.map((item) => {
+    const row: Record<string, unknown> = { identifier: item.identifier, title: item.title, kind: item.kind ?? 'normal' };
+    if (item.showsUnreadDot != null) {
+      row.showsUnreadDot = item.showsUnreadDot;
+    }
+    if (item.enabled != null) {
+      row.enabled = item.enabled;
+    }
+    addImage(row, 'image', item.image);
+    return row;
+  });
+}
+
+function itemAttributes({ title, image, selectedImage, identifier, iconRenderingMode, iconColor, selectedIconColor, longPressItems, ...rest }: CYLTabBarItem): Record<string, unknown> {
   const item: Record<string, unknown> = { ...rest };
   copyKeys(item, { title, identifier, iconRenderingMode, iconColor, selectedIconColor }, ITEM_KEYS);
   addImage(item, 'CYLTabBarItemImage', image);
   addImage(item, 'CYLTabBarItemSelectedImage', selectedImage);
+  if (longPressItems != null) {
+    item.CYLTabBarItemLongPressItems = cardRows(longPressItems);
+  }
   return item;
 }
 
@@ -394,6 +448,9 @@ function plusButtonAttributes(plusButton: CYLTabBarPlusButton): Record<string, u
   addImage(plus, 'CYLTabBarItemImage', plusButton.image);
   addImage(plus, 'CYLTabBarItemSelectedImage', plusButton.selectedImage);
   addImage(plus, 'CYLPlusButtonBackgroundImage', plusButton.backgroundImage);
+  if (plusButton.longPressItems != null) {
+    plus.CYLTabBarItemLongPressItems = cardRows(plusButton.longPressItems);
+  }
   return plus;
 }
 
@@ -446,6 +503,7 @@ export function CYLTabBar(props: CYLTabBarProps) {
     onTabSelect,
     onPlusButtonPress,
     onTabLongPress,
+    onTabLongPressItemSelect,
     onLoginRequest,
     onLoginStateChange,
     loggedIn,
@@ -527,6 +585,14 @@ export function CYLTabBar(props: CYLTabBarProps) {
       }
       onTabLongPress={(event) =>
         onTabLongPress?.(event.nativeEvent.index, event.nativeEvent.identifier, event.nativeEvent.title)
+      }
+      onTabLongPressItemSelect={(event) =>
+        onTabLongPressItemSelect?.(
+          event.nativeEvent.index,
+          event.nativeEvent.identifier,
+          event.nativeEvent.itemIdentifier,
+          event.nativeEvent.title,
+        )
       }
       onTabSelect={(event) => onTabSelect?.(event.nativeEvent.index, event.nativeEvent.identifier)}
       onPlusButtonPress={() => onPlusButtonPress?.()}

@@ -3,6 +3,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 jest.mock('../CyltabbarViewNativeComponent', () => 'CyltabbarView');
 
 import { buildConfiguration, type CYLTabBarPlusButton } from '../CyltabbarView.native';
+import longPress from '../../../wrapper-fixtures/long_press_items.json';
 import symmetry from '../../../wrapper-fixtures/plus_symmetry.json';
 
 describe('buildConfiguration', () => {
@@ -81,6 +82,39 @@ describe('buildConfiguration', () => {
         },
       });
       expect(built).toEqual(row.configuration);
+    });
+  });
+
+  // [EN] Long-press card rows (docs/Tab-Card.md): the rows are the ones CrossPlatform/wrapper-fixtures/long_press_items.json gives the
+  //      Android host view, which opens the card from them (CYLWrapperLongPressFixtureTest.kt).
+  // [CN] 长按卡片各行（docs/Tab-Card.md）：各行与 CrossPlatform/wrapper-fixtures/long_press_items.json 给 Android 宿主视图的相同，
+  //      宿主据此打开卡片（CYLWrapperLongPressFixtureTest.kt）。
+  describe('longPressItems (docs/Tab-Card.md)', () => {
+    it('writes the rows of a tab and of the plus button as the fixture gives them', () => {
+      const expected = longPress.cases[0]!.configuration as Record<string, unknown>;
+      const expectedTabs = expected.CYLTabBarControllerTabBarItemsAttributes as Record<string, unknown>[];
+      const built = buildConfiguration({
+        items: [
+          { title: 'Home' },
+          {
+            title: 'Message',
+            longPressItems: [
+              { identifier: 'mark', title: 'Mark as read', showsUnreadDot: true },
+              { identifier: 'new', title: 'New item', kind: 'create' },
+            ],
+          },
+          { title: 'Me' },
+          { title: 'Settings' },
+        ],
+        plusButton: { image: 'system:ic_menu_add', longPressItems: [{ identifier: 'p1', title: 'Plus first' }] },
+      });
+      const tabs = built.CYLTabBarControllerTabBarItemsAttributes as Record<string, unknown>[];
+      expect(tabs[1]!.CYLTabBarItemLongPressItems).toEqual(expectedTabs[1]!.CYLTabBarItemLongPressItems);
+      expect('CYLTabBarItemLongPressItems' in tabs[0]!).toBe(false);
+      const plus = built.CYLTabBarControllerPlusButton as Record<string, unknown>;
+      expect(plus.CYLTabBarItemLongPressItems).toEqual(
+        (expected.CYLTabBarControllerPlusButton as Record<string, unknown>).CYLTabBarItemLongPressItems,
+      );
     });
   });
 });

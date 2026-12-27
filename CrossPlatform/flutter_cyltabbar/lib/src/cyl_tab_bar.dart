@@ -25,6 +25,55 @@ class CYLTabBarImage {
   final String value;
 }
 
+/// [EN] A row of the long-press card of a tab or the plus button (docs/Tab-Card.md, "Item model"). [identifier] and [title] are
+/// required; the other fields take their defaults when they are null. A chosen row is reported by
+/// [CYLTabBar.onTabLongPressItemSelect].
+/// [CN] Tab 或加号按钮长按卡片的一行（docs/Tab-Card.md「Item model」）。[identifier] 与 [title] 必填；其余字段为 null 时取默认值。
+/// 选中的行由 [CYLTabBar.onTabLongPressItemSelect] 报告。
+@immutable
+class CYLTabCardItem {
+  const CYLTabCardItem({
+    required this.identifier,
+    required this.title,
+    this.image,
+    this.showsUnreadDot,
+    this.enabled,
+    this.kind,
+  });
+
+  /// [EN] The row's identifier; keep it unique in its card (not checked).
+  /// [CN] 行的标识；同一卡片内应唯一（不作检查）。
+  final String identifier;
+  /// [EN] The row's title.
+  /// [CN] 行的标题。
+  final String title;
+
+  /// [EN] The row's image; no icon box when it is null.
+  /// [CN] 行的图片；为 null 时没有图标框。
+  final CYLTabBarImage? image;
+
+  /// [EN] Whether the row shows an unread dot (default false).
+  /// [CN] 该行是否显示未读圆点（默认 false）。
+  final bool? showsUnreadDot;
+
+  /// [EN] Whether the row can be chosen (default true).
+  /// [CN] 该行能否被选中（默认 true）。
+  final bool? enabled;
+
+  /// [EN] The row's kind: `'normal'` (the default) or `'create'`, a "New item" row with a plus sign.
+  /// [CN] 行的种类：`'normal'`（默认）或 `'create'`，即带加号的「新建」行。
+  final String? kind;
+
+  Map<String, Object?> toConfiguration() => {
+        'identifier': identifier,
+        'title': title,
+        if (image != null) 'image': image!.value,
+        if (showsUnreadDot != null) 'showsUnreadDot': showsUnreadDot,
+        if (enabled != null) 'enabled': enabled,
+        'kind': kind ?? 'normal',
+      };
+}
+
 /// A tab: the keys of `CYLTabBarControllerTabBarItemsAttributes`.
 @immutable
 class CYLTabBarItem {
@@ -36,6 +85,7 @@ class CYLTabBarItem {
     this.iconRenderingMode,
     this.iconColor,
     this.selectedIconColor,
+    this.longPressItems,
     this.attributes = const {},
   });
 
@@ -54,6 +104,10 @@ class CYLTabBarItem {
   final String? iconColor;
   final String? selectedIconColor;
 
+  /// [EN] The rows of the long-press card of this tab (docs/Tab-Card.md). Written to `CYLTabBarItemLongPressItems`.
+  /// [CN] 该 Tab 长按卡片的各行（docs/Tab-Card.md）。写入 `CYLTabBarItemLongPressItems`。
+  final List<CYLTabCardItem>? longPressItems;
+
   /// Any other key of a tab in the configuration file, e.g. `CYLTabBarItemTitlePositionAdjustment`.
   final Map<String, Object?> attributes;
 
@@ -66,6 +120,7 @@ class CYLTabBarItem {
         if (iconRenderingMode != null) 'CYLTabBarItemIconRenderingMode': iconRenderingMode,
         if (iconColor != null) 'CYLTabBarItemIconColor': iconColor,
         if (selectedIconColor != null) 'CYLTabBarItemSelectedIconColor': selectedIconColor,
+        if (longPressItems != null) 'CYLTabBarItemLongPressItems': [for (final item in longPressItems!) item.toConfiguration()],
       };
 }
 
@@ -91,6 +146,7 @@ class CYLTabBarPlusButton {
     this.showsSelection,
     this.identifier,
     this.pageIdentifier,
+    this.longPressItems,
   }) : assert(image != null || backgroundImage != null, 'a plus button needs an image or a background image');
 
   /// The button's image; or [backgroundImage], a picture with the title drawn on it.
@@ -144,6 +200,10 @@ class CYLTabBarPlusButton {
   /// The plus button selects a page of its own: [CYLTabBar.onTabSelect] gets index -1 and [identifier].
   final String? pageIdentifier;
 
+  /// [EN] The rows of the long-press card of the plus button (docs/Tab-Card.md). Written to `CYLTabBarItemLongPressItems`.
+  /// [CN] 加号按钮长按卡片的各行（docs/Tab-Card.md）。写入 `CYLTabBarItemLongPressItems`。
+  final List<CYLTabCardItem>? longPressItems;
+
   Map<String, Object?> toConfiguration() => {
         if (image != null) 'CYLTabBarItemImage': image!.value,
         if (selectedImage != null) 'CYLTabBarItemSelectedImage': selectedImage!.value,
@@ -163,6 +223,7 @@ class CYLTabBarPlusButton {
         if (showsSelection != null) 'CYLPlusButtonShowsSelection': showsSelection,
         if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
         if (pageIdentifier != null) 'CYLTabBarItemPageIdentifier': pageIdentifier,
+        if (longPressItems != null) 'CYLTabBarItemLongPressItems': [for (final item in longPressItems!) item.toConfiguration()],
       };
 }
 
@@ -238,6 +299,7 @@ class CYLTabBar extends StatefulWidget {
     this.onTabSelect,
     this.onPlusButtonPress,
     this.onTabLongPress,
+    this.onTabLongPressItemSelect,
     this.loggedIn,
     this.onLoginRequest,
     this.onLoginStateChange,
@@ -313,6 +375,11 @@ class CYLTabBar extends StatefulWidget {
 
   /// A long press on a tab (its index) or the plus button (-1), with the title it shows. On Android the plus button reports only when some tab or the button has long press rows.
   final void Function(int index, String identifier, String title)? onTabLongPress;
+
+  /// [EN] A row of a long-press card was chosen; the card is gone when this runs. The tab is given by its index (-1 for the plus
+  /// button), identifier and title; [itemIdentifier] is the row.
+  /// [CN] 长按卡片中选中了一行；运行时卡片已消失。Tab 由下标（加号按钮为 -1）、标识与标题给出；[itemIdentifier] 为该行。
+  final void Function(int index, String identifier, String itemIdentifier, String title)? onTabLongPressItemSelect;
 
   /// Login (issue #19): whether the user is logged in. While logged out, tapping a tab listed in the configuration's
   /// `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers` calls [onLoginRequest] instead of selecting it; show your
@@ -543,6 +610,14 @@ class _CYLTabBarState extends State<CYLTabBar> {
           if (arguments is Map) {
             widget.onTabLongPress?.call(
                 arguments['index'] as int, (arguments['identifier'] as String?) ?? '', (arguments['title'] as String?) ?? '');
+          }
+        case 'onTabLongPressItemSelect':
+          if (arguments is Map) {
+            widget.onTabLongPressItemSelect?.call(
+                arguments['index'] as int,
+                (arguments['identifier'] as String?) ?? '',
+                (arguments['itemIdentifier'] as String?) ?? '',
+                (arguments['title'] as String?) ?? '');
           }
         case 'onLoginRequest':
           if (arguments is Map) {

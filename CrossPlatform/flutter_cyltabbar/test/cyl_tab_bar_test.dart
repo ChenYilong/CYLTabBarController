@@ -121,6 +121,36 @@ void main() {
     });
   });
 
+  // [EN] Long-press card rows (docs/Tab-Card.md): the rows are the ones CrossPlatform/wrapper-fixtures/long_press_items.json gives the
+  //      Android host view, which opens the card from them (CYLWrapperLongPressFixtureTest.kt).
+  // [CN] 长按卡片各行（docs/Tab-Card.md）：各行与 CrossPlatform/wrapper-fixtures/long_press_items.json 给 Android 宿主视图的相同，
+  //      宿主据此打开卡片（CYLWrapperLongPressFixtureTest.kt）。
+  test('longPressItems writes the rows of a tab and of the plus button as the fixture gives them', () {
+    final fixture = jsonDecode(File('../wrapper-fixtures/long_press_items.json').readAsStringSync()) as Map<String, Object?>;
+    final expected = ((fixture['cases']! as List<Object?>).first as Map<String, Object?>)['configuration'] as Map<String, Object?>;
+    final built = CYLTabBar(
+      items: [
+        CYLTabBarItem(title: 'Home'),
+        CYLTabBarItem(title: 'Message', longPressItems: [
+          CYLTabCardItem(identifier: 'mark', title: 'Mark as read', showsUnreadDot: true),
+          CYLTabCardItem(identifier: 'new', title: 'New item', kind: 'create'),
+        ]),
+        CYLTabBarItem(title: 'Me'),
+        CYLTabBarItem(title: 'Settings'),
+      ],
+      plusButton: CYLTabBarPlusButton(
+        image: CYLTabBarImage.name('system:ic_menu_add'),
+        longPressItems: [CYLTabCardItem(identifier: 'p1', title: 'Plus first')],
+      ),
+    ).buildConfiguration();
+    final tabs = (built['CYLTabBarControllerTabBarItemsAttributes']! as List<Object?>).cast<Map<String, Object?>>();
+    final expectedTabs = (expected['CYLTabBarControllerTabBarItemsAttributes']! as List<Object?>).cast<Map<String, Object?>>();
+    expect(tabs[1]['CYLTabBarItemLongPressItems'], expectedTabs[1]['CYLTabBarItemLongPressItems']);
+    expect(tabs[0].containsKey('CYLTabBarItemLongPressItems'), false);
+    final plus = built['CYLTabBarControllerPlusButton']! as Map<String, Object?>;
+    expect(plus['CYLTabBarItemLongPressItems'], (expected['CYLTabBarControllerPlusButton']! as Map<String, Object?>)['CYLTabBarItemLongPressItems']);
+  });
+
   test('icon rendering mode keys (#787)', () {
     const bar = CYLTabBar(
       iconRenderingMode: 'template',
