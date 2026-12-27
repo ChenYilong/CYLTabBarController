@@ -25,13 +25,13 @@ with content of its own).
 6. **Read a tag file in full before its operations (added 2026-11-22, owner).** Before any git operation (commit,
    push, pull, rebase, merge, branch, tag, reset, pull request), read [git.md](git.md) (tag `git`) in full, every line,
    then run the git command. The `git` headings of `AGENTS.md` and `instructions.md` repeat this.
-   The same holds for examples (added 2026-12-27, owner): "Before performing any 'example' operations, you must
+   The same holds for examples (the owner's rule since 2026-12-09; this entry added 2026-12-27, when the owner repeated it): "Before performing any 'example' operations, you must
    thoroughly read the corresponding 'example' tag file and then proceed with the 'example' operations."
 
    | Before | Read in full | Tag |
    |:---|:---|:---|
    | a git operation, as listed above | [git.md](git.md) | `git` |
-   | an example operation: create, change, build, run or screenshot an example, including any change to an `Example*` folder, an example project, its README row or its dependencies | [examples.md](examples.md) | `examples` |
+   | an example operation: create, change, build, run or screenshot an example, including any change to an example app or project, its README row or its dependency declarations (not the library modules under `Example-Android/`) | [examples.md](examples.md) | `examples` |
    | a CI/CD operation | [ci-cd.md](ci-cd.md) | `ci-cd` |
 7. **Check.** `wc -l AGENTS.md instructions.md docs/instructions.md` prints every file at 200 lines or less.
 

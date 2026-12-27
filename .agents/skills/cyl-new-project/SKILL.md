@@ -5,8 +5,8 @@ description: "Create a new app or a new demo with CYLTabBarController: choose th
 
 # New project or demo with CYLTabBarController
 
-**Superseded 2026-12-27 (owner):** iOS examples must have no `Podfile` and no Objective-C code; a new demo is Swift with
-Swift Package Manager. Where this skill says "Objective-C demo" or "ObjC example", read the root example `Example/`, in
+**Superseded 2026-12-27 (owner):** native iOS examples must have no `Podfile` and no Objective-C code; a new demo is Swift with
+Swift Package Manager. Where this skill says "ObjC example" or "Objective-C example", read the root example `Example/`, in
 whatever language it is written. Full rule: `docs/instructions/examples.md`.
 
 Every new demo in this repository is created with this skill. Source of truth: code, then `docs/`, then `README.md`. If they disagree, fix the wrong one first (usually `README.md`), then this skill.
@@ -30,10 +30,10 @@ from their `<library>-Swift` mirror, never the library repository (owner, 2026-1
 | PAG tab icons | SwiftPM, trait `PAG` (wrapper package) | `Example-PAG` | use 15.0 |
 | Rive tab icons | SwiftPM, trait `Rive` (wrapper package) | `Example-Rive`, `Example-SwiftUI-Rive` | subspec 15.0 |
 | GIF tab icons that play once | SwiftPM (built in) | `Example-GIF` | use 15.0 |
-| FlatDesign (the classic layout on every system) | SwiftPM (always in the product) | `Example-network-download`, the root ObjC demo | subspec 15.0 |
+| FlatDesign (the classic layout on every system) | SwiftPM (always in the product) | `Example-network-download`, the root demo | subspec 15.0 |
 | Swift Package Manager | package URL or `relativePath = ..` (Core + FlatDesign + Lottie 4.x by default; traits `Rive`, `PAG` and `SVGA` add the other engines) | `Example-Swift-SwiftManager-FlatDesign`, `Example-Swift-Gallery`, `Example-Swift-SwiftManager` (iOS 26) | package iOS 13; use 15.0 |
 | Carthage | `binary "https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json"`, a prebuilt XCFramework (up to 1.100.0: `github "ChenYilong/CYLTabBarController"`; no Lottie, PAG or Rive; see docs/Carthage.md) | `Example-Swift-Carthage` | 15.0 |
-| Objective-C, every feature | `Example/CYLTabBarControllerDemo.xcodeproj` | `Example/` (the Tab Bar Gallery has a scene per API) | 15.0 |
+| Every feature (the root demo) | `Example/CYLTabBarControllerDemo.xcodeproj` | `Example/` (the Tab Bar Gallery has a scene per API) | 15.0 |
 | Android app: `CYLTabBarController` for Android (the iOS API in Kotlin and Java) from the same configuration file | `Example-Android/cyltabbar` (Gradle; depends on `tabpages`) | `Example-Android` | minSdk 23, compileSdk 35; see [Android-Library](../../../docs/Android-Library.md) |
 | React Native or Flutter app: the native tab bar, pages drawn in JS / Dart | `CrossPlatform/react-native-cyltabbar` (Fabric) or `CrossPlatform/flutter_cyltabbar` (platform view); Flutter on Android needs `FlutterFragmentActivity` | `CrossPlatform/*/example` | iOS 15.1 (RN) / 15.0 (Flutter); follow [React-Native-Component](../../../docs/React-Native-Component.md) or [Flutter-Component](../../../docs/Flutter-Component.md); a native app that draws its own pages: `CYLTabBarHostView` |
 | React Native or Flutter app with PAG / Rive tab icons | Flutter: SwiftPM with an app-side `ios/CYLTabBarTraits` package; React Native: see [React-Native-Component](../../../docs/React-Native-Component.md); `CYLAnimationView` for animations in a page | `CrossPlatform/*/example_pag`, `example-pag`, `example_rive`, `example-rive` | 15.0 |

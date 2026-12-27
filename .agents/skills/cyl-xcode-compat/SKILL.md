@@ -5,7 +5,7 @@ description: "Xcode and iOS version compatibility of CYLTabBarController: projec
 
 # Xcode and iOS compatibility
 
-**Superseded 2026-12-27 (owner):** iOS examples must be Swift only. Where this skill says "the ObjC example" without
+**Superseded 2026-12-27 (owner):** native iOS examples must be Swift only. Where this skill says "the ObjC example" without
 naming a project file, read the root example `Example/`, in whatever language it is written. The project format, app
 icon and launch screen rules stay.
 
@@ -40,7 +40,7 @@ Source of truth: code, then `docs/`, then `README.md`. If they disagree, fix the
 
 Guard for Liquid Glass code: `CYLTabBarStyleTypeFlatDesign != self.tabBarStyleType && [CYLConstants isLiquidGlassActive]`.
 
-## 5. Xcode project files keep the ObjC example's format
+## 5. Xcode project files keep the root library project's format
 
 **Purpose: keep CI/CD from failing.** CI and releases run on the `macos-26` runner (Xcode 26.x, no Xcode 27; see
 `docs/Mac-CI-CD.md`). A project saved in a newer format cannot be opened there, and its job fails. This happened to
@@ -65,7 +65,7 @@ appears in, taken from the fix in #772 (CI/CD passed with these values), and by 
 | `.xcodeproj` | `Example-Swift-SwiftManager-FlatDesign/TWDFGASDGDSFDFG.xcodeproj/project.pbxproj` | Any file under a `.xcodeproj` changed: run the check below on that project. Compare it with `CYLTabBarController.xcodeproj`; if the diff is large because Xcode rewrote the project, keep only the changes you meant and restore the format values. |
 | `objectVersion` | `objectVersion = 46;` (was `110`) | Must stay `46`. If Xcode raised it, set it back. A value of 77 or more usually comes with folder sync: convert that to explicit file lists as #772 did; do not just change the number. |
 | `compatibilityVersion` | `compatibilityVersion = "Xcode 3.2";` (was `"Xcode 8.0"` / `"Xcode 9.3"` / missing) | Must be `"Xcode 3.2"`, in the `PBXProject` object right after `buildConfigurationList`. Add it when missing, and remove `preferredProjectObjectVersion` and the top-level `validationLevel` if present. |
-| `IPHONEOS_DEPLOYMENT_TARGET` | `IPHONEOS_DEPLOYMENT_TARGET = 15.0;` (`Example-Swift-04`, was `27.0`) | Never 27 or more, not even at the project level. Use 15.0, like the ObjC example; match the packages' platform (iOS 15). Before lowering it, check the code for newer APIs without `#available`. A raised value is usually an accident of a newer Xcode saving the project (e.g. #669), not a code need. |
+| `IPHONEOS_DEPLOYMENT_TARGET` | `IPHONEOS_DEPLOYMENT_TARGET = 15.0;` (`Example-Swift-04`, was `27.0`) | Never 27 or more, not even at the project level. Use 15.0, like the root library project; match the packages' platform (iOS 15). Before lowering it, check the code for newer APIs without `#available`. A raised value is usually an accident of a newer Xcode saving the project (e.g. #669), not a code need. |
 
 ```sh
 git diff --cached --name-only | grep '\.xcodeproj'
@@ -73,11 +73,11 @@ git diff --cached | grep -E 'objectVersion|compatibilityVersion|IPHONEOS_DEPLOYM
 ```
 
 **Example fix**: [#772](https://github.com/ChenYilong/CYLTabBarController/pull/772) brought every example back to the
-ObjC example's format. Follow its diff when a project needs the same fix: format 110 / 77 / 60 / 50 / 48 set to 46,
+root library project's format. Follow its diff when a project needs the same fix: format 110 / 77 / 60 / 50 / 48 set to 46,
 folder sync replaced by explicit file lists, the Xcode 27-only keys removed, and every deployment target of 27.0 lowered
 to 15.0 (FlatDesign's project level, `Example-Swift-04`'s app target).
 
-**The rule**: every project matches the root ObjC example, `CYLTabBarController.xcodeproj`:
+**The rule**: every project matches the root library project, `CYLTabBarController.xcodeproj`:
 
 - `objectVersion = 46;` in `project.pbxproj`, and `compatibilityVersion = "Xcode 3.2";` in the `PBXProject` object
   (right after `buildConfigurationList`).

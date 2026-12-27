@@ -130,7 +130,7 @@ ship `CYLDemo.bundle`); after adding a localized text or a demo project, run it,
 
 The `CYLTabBarController` scheme has no test action: use `scripts/unit-tests.sh`. Static analysis: `xcodebuild analyze` must report no warnings.
 
-Screenshots of the ObjC demo without driving the UI (it shows a splash ad for about 10 s first, so wait about 18 s):
+Screenshots of the root demo without driving the UI (it shows a splash ad for about 10 s first, so wait about 18 s):
 `xcrun simctl launch <udid> CYL.CYLTabBarController -CYLDemoGalleryScene 8.1` opens gallery scene 8.1 (section.row, as the
 list numbers it; docs/Tab-Bar-Gallery.md), and `-CYLDemoManifestTheme light|dark|christmas` builds the tab bar from the
 configuration manifest. Taps with axe are often swallowed under load: prefer these launch arguments.
@@ -149,7 +149,7 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 
 | Symptom | Cause | Fix |
 |:---|:---|:---|
-| The ObjC demo runs old code after a library fix | Xcode did not relink: the library lands in the app's binary | Build with a fresh `-derivedDataPath`; check with `nm <app>/<binary>` |
+| The root demo runs old code after a library fix | Xcode did not relink: the library lands in the app's binary | Build with a fresh `-derivedDataPath`; check with `nm <app>/<binary>` |
 | Simulator taps do nothing | The simulator's input is stuck | Shut it down, boot it, wait, try again |
 | Git errors about `._*` files on the exFAT volume | macOS AppleDouble files inside `.git` | `find .git -name '._*' -delete` |
 | `umbrella header for module 'CYLTabBarController' does not include header '._….h'` | Derived data on the exFAT volume: macOS writes `._*` files into the built framework's `Headers` | Build into a folder on the internal disk (`$TMPDIR`); `scripts/unit-tests.sh` does |
@@ -174,7 +174,7 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 ### Clean builds
 
 - **Before every build and run** (an app, `xcodebuild test`, a script that builds), start from an empty derived data
-  folder: `rm -rf <derived data>` or a new `-derivedDataPath`. The Objective-C demo does not relink after a change in the
+  folder: `rm -rf <derived data>` or a new `-derivedDataPath`. The root demo does not relink after a change in the
   library only, so an incremental build runs the old library code: a test or a screenshot from it proves nothing.
   `scripts/plus-child-theme-test.sh` deletes its build folder itself; `scripts/unit-tests.sh` builds into a new folder
   under `$TMPDIR` and deletes it afterwards.
