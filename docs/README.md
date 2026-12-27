@@ -416,6 +416,9 @@ docs/
 │       ├── baseline-dark-resting.png
 │       ├── baseline-light-held-forced.png
 │       ├── baseline-light-resting.png
+│       ├── clean-strip-black-dark-held-forced.png
+│       ├── clean-strip-black-dark-resting.png
+│       ├── demo-asis-light-resting.png
 │       ├── final-black-dark-held-forced.png
 │       ├── final-black-dark-resting.png
 │       ├── final-white-light-held-forced.png
