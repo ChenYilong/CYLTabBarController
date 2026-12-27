@@ -16,6 +16,12 @@
 
 [CN] 即其他平台属性名的短横线写法（见上）。`click` 与按钮一致。深色模式跟随系统；页面将 CSS `color-scheme` 设为单一模式时以页面为准。开启减弱动态效果时不移动，仅保留按压光效。
 
+## Differences from iOS / 与 iOS 的差异
+
+[EN] The press motion (swell to 1.08, 1.04 on hover, light, pull) is ported from the upstream glass button, not iOS-matched: iOS has no press motion on this item. There is no drag (iOS has `isDragEnabled`), and no `clear` glass style.
+
+[CN] 按压动效（鼓起到 1.08、悬停 1.04、按压光、拉动）移植自上游玻璃按钮，不是对齐 iOS：iOS 的该条目没有按压动效。没有拖拽（iOS 有 `isDragEnabled`），也没有 `clear` 玻璃样式。
+
 ## Not included / 未包含
 
 [EN] Animation engines, badge, countdown, accessory, drag. From the upstream button: the WebGL refraction, glow, cohesion, droplet and letter blur effects.
