@@ -14,7 +14,7 @@ One card component per platform, shown by a long press on a tab, the library's "
 [More sheet](More-Sheet.md) instead.
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
-React Native and Flutter iOS host views have no long-press card yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
+React Native and Flutter iOS host views have no long-press card yet. React Native and Flutter on Android write their rows and report the chosen row (written, not run). Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
@@ -214,7 +214,7 @@ Element type of `longPressItems`: React Native `CYLTabCardItem` (a TypeScript ty
 class), Mini Program a plain object with the same keys. `identifier` and `title` are required; every other field is
 optional and takes the default above.
 
-Construction, per platform (iOS built; Android and HarmonyOS: built, unverified on a device, the names wait for Q7; the others proposed; the Mini Program takes a plain object with the same keys):
+Construction, per platform (iOS built; Android and HarmonyOS: built, unverified on a device, the owner approved the names; React Native and Flutter: written, not run; the others proposed; the Mini Program takes a plain object with the same keys):
 
 ```kotlin
 // Android (the enum goes into CYLEnums, as CYLEnums.CYLTabBarItemGesture does)
@@ -256,16 +256,15 @@ export type CYLTabCardItem = {
 
 ```dart
 // Flutter
-enum CYLTabCardItemKind { normal, create }
 class CYLTabCardItem {
   final String identifier;
   final String title;
   final CYLTabBarImage? image;
-  final bool showsUnreadDot;
-  final bool enabled;
-  final CYLTabCardItemKind kind;
+  final bool? showsUnreadDot; // null means false
+  final bool? enabled; // null means true
+  final String? kind; // null means 'normal'; or 'create'
   const CYLTabCardItem({required this.identifier, required this.title, this.image,
-      this.showsUnreadDot = false, this.enabled = true, this.kind = CYLTabCardItemKind.normal});
+      this.showsUnreadDot, this.enabled, this.kind});
 }
 ```
 
@@ -277,9 +276,7 @@ limit. "Current" (the check mark) is set by the library for "More" rows only and
 
 ## Proposed API
 
-Android and HarmonyOS: built, unverified on a device; the names wait for Q7. Except on iOS, Android, HarmonyOS and in the Mini Program, the names are proposals (open question on names). The Mini Program's names (the
-key `CYLTabBarItemLongPressItems` with its alias `longPressItems`, and the event `longpressitem`) are built and wait for
-Q7. The existing long-press callbacks (`cyl_didLongPressControlBlock`, `-tabBarController:didLongPressControl:`,
+Android and HarmonyOS: built, unverified on a device. The owner approved these names: `itemsForLongPressTab`, `didSelectLongPressItem`, `longPressItems`, `onTabLongPressItemSelect`, `CYLTabCardItem`, `longpressitem`, and the key `CYLTabBarItemLongPressItems` with its alias `longPressItems`; nothing else is new. The React Native codegen names `TabLongPressItemEvent` and `topTabLongPressItemSelect` are internal event names, as `TabLongPressEvent` is. The Mini Program's event and key are built. The existing long-press callbacks (`cyl_didLongPressControlBlock`, `-tabBarController:didLongPressControl:`,
 `CYLTabBarItemGestureLongPress` and their equivalents) fire **first** and unchanged; the rows are asked for after them,
 except on the Android PlusButton with a delegate and no block, where the delegate is asked first (see PlusButton below;
 只有代理、没有 block 的 Android PlusButton 例外：先询问代理).
@@ -305,29 +302,24 @@ identifier then cannot tell those rows apart.
 **Static rows** (Mini Program, React Native, Flutter, and configuration files read by the host views). They cannot depend
 on the state at press time.
 
-| What | Proposed name |
+| What | Name |
 |:---|:---|
 | Configuration key, on each tab's dictionary and on `CYLTabBarControllerPlusButton` | `CYLTabBarItemLongPressItems`: an array of row dictionaries |
 | Row dictionary keys | `identifier`, `title`, `image`, `showsUnreadDot`, `enabled`, `kind` |
-| Component property (React Native, Flutter) | (proposed, not written) `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
+| Component property (React Native, Flutter) | (React Native and Flutter: written, not run) `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
 | Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (proposed, not written) |
 | Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (implemented, unverified) |
-| Event, React Native and Flutter | (proposed, not written) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
-| React Native codegen | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
-| Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
+| Event, React Native and Flutter | (React Native and Flutter: written, not run) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
+| React Native codegen | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` (written, not run) |
+| Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` (written, not run) |
 | Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` |
 
-Who reads the key: the host views and the wrappers. The native configuration parsers do not use it until a later
-change adds it to their key lists (iOS `CYLTabBarController+CYLConfiguration.swift`, Android, HarmonyOS
-`CYLTabBarConfiguration.ets`; the Mini Program's `cyl_configuration.js` is the only reader there, so the card change
-itself adds the key to it, and it reads it now, with the alias `longPressItems`; the new key wins when both are set).
-Until then iOS keeps the unknown key and logs a warning in DEBUG. A row without an identifier or a title is dropped, an
+Who reads the key: the Mini Program's `cyl_configuration.js` (the key, and the alias `longPressItems`, which only it reads; the new key wins when both are set) and the Android host view (the key only, for its static rows). React Native and Flutter write the key (written, not run). The iOS core and HarmonyOS do not read it yet (iOS is Mac work), so a row shows on Android and in the Mini Program only. Until iOS reads it, iOS keeps the unknown key; in DEBUG it names a known key only within an edit distance of 3, and none is that close to this key (B11). A row without an identifier or a title is dropped, an
 unknown `kind` is `normal`, and an image of the wrong type is no image. Built in the Mini Program; Android: built,
-unverified on a device, the names wait for Q7, and `image` of a static row is read the way a tab icon's is, written and not run: a Drawable, a drawable name, `system:<name>`, a file path, an asset, a URL (loaded in the background) or a value the host's `imageResolver` maps; a URL that cannot be loaded, or any other value, gives no image (Android 读取静态行的 `image`，与 Tab 图标相同，已编写、未运行：Drawable、drawable 名称、`system:<name>`、文件路径、asset、URL（在后台加载）或宿主 `imageResolver` 映射的值；无法加载的 URL 或其他值没有图片）;
-proposed elsewhere.
+unverified on a device, and `image` of a static row is read the way a tab icon's is, written and not run: a Drawable, a drawable name, `system:<name>`, a file path, an asset, a URL (loaded in the background) or a value the host's `imageResolver` maps; a URL that cannot be loaded, or any other value, gives no image (Android 读取静态行的 `image`，与 Tab 图标相同，已编写、未运行：Drawable、drawable 名称、`system:<name>`、文件路径、asset、URL（在后台加载）或宿主 `imageResolver` 映射的值；无法加载的 URL 或其他值没有图片）; React Native and Flutter write it (written, not run; React Native 与 Flutter 已编写、未运行); proposed elsewhere.
 
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
-`onTabSelect`; the PlusButton is index -1. The card has no appearance keys.
+`onTabSelect`; the PlusButton is index -1 (the Mini Program's `longpressitem` is the exception: its index is the PlusButton's position, see Mini Program below). The card has no appearance keys.
 
 **Mini Program (built).** Run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device. The
 component (`CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js`) has one `configuration` object
@@ -546,7 +538,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 | Android | implemented, run on the API 37 emulator, parts again on API 34 | implemented, run on the API 37 emulator, parts again on API 34 (PlusButton long press included; the host view is unverified); `image` of a static row is read the way a tab icon's is, written and not run: a Drawable, a drawable name, `system:<name>`, a file path, an asset, a URL or a value the host's `imageResolver` maps; a URL that cannot be loaded gives no image (Android 与 Tab 图标相同地读取静态行的 `image`，已编写、未运行；无法加载的 URL 没有图片） |
 | HarmonyOS | implemented, run on the API 21 emulator only | implemented, run on the API 21 emulator only |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
-| React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |
+| React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event: written, not run, so the report of a chosen row to JavaScript or Dart is unverified |
 
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
 decision. The device steps D1 to D18 and VoiceOver are not run.

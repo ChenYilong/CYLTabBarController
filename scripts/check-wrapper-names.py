@@ -29,12 +29,12 @@ PLATFORMS = ("react-native", "flutter", "miniprogram")
 # name: the text that declares it in React Native, Flutter and the Mini Program
 FEATURES = {
     "keepsItemsSymmetric": ("keepsItemsSymmetric?: boolean", "final bool? keepsItemsSymmetric;", "keepsItemsSymmetric"),
-    "longPressItems": (None, None, "longPressItems"),
+    "longPressItems": ("longPressItems?: CYLTabCardItem[];", "final List<CYLTabCardItem>? longPressItems;", "longPressItems"),
     "moreSheetReorderingEnabled": (None, None, "moreSheetReorderingEnabled: {"),
     "tabOrderStorageKey": (None, None, "tabOrderStorageKey: {"),
     "resetTabOrder": (None, None, "resetTabOrder()"),
     "reorder event": (None, None, "triggerEvent('reorder'"),
-    "longpressitem event": (None, None, "triggerEvent('longpressitem'"),
+    "longpressitem event": ("onTabLongPressItemSelect?:", "onTabLongPressItemSelect;", "triggerEvent('longpressitem'"),
 }
 HARMONYOS_USED = [
     "+keepsTabBarItemsSymmetric",
