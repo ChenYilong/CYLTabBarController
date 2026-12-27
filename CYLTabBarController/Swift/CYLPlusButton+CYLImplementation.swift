@@ -1385,12 +1385,12 @@ extension CYLPlusButton {
     /**
      * FIX: issue #904
      * [EN] iOS 26 and later, `UIButtonConfiguration`: the title sits in a container that clips and can have rounded corners. A
-     *      container that hides part of the title box stops clipping, and clips again once a later layout finds the whole box
-     *      shown; only a clip this method turned off is turned on again. Aligned or not: a title left where UIKit put it can be cut
-     *      too. A view that is not laid out yet (empty bounds, e.g. on the first pass) is not judged.
+     *      container that hides part of the title box stops clipping, and clips again once a later layout, with a visible,
+     *      non-empty title, finds the whole box shown; only a clip this method turned off is turned on again. Aligned or not: a
+     *      title left where UIKit put it can be cut too. A view that is not laid out yet (empty bounds) is not judged.
      * [CN] iOS 26 及以上、使用 `UIButtonConfiguration` 时：标题位于一个会裁剪且可能带圆角的容器中。遮住标题框任何部分的容器停止裁剪，之后的
-     *      布局发现整个标题框可见时恢复裁剪；只恢复本方法关闭的裁剪。无论是否对齐都处理：停留在 UIKit 原位置的标题同样可能被裁剪。
-     *      尚未布局的视图（bounds 为空，例如首次布局时）不做判断。
+     *      带可见、非空标题的布局发现整个标题框可见时恢复裁剪；只恢复本方法关闭的裁剪。无论是否对齐都处理：停留在 UIKit 原位置的标题
+     *      同样可能被裁剪。尚未布局的视图（bounds 为空）不做判断。
      */
     private func cylShowWholeTitleIfNeeded() {
         #if compiler(>=6.2)
@@ -1398,9 +1398,10 @@ extension CYLPlusButton {
               !titleLabel.frame.isEmpty, let titleSuperview = titleLabel.superview, cylIsVisibleView(titleLabel, upTo: self) else {
             return
         }
-        // [EN] On the first pass UIKit has not yet laid out its views below the button, and no later button layout may come: lay
-        //      them out now, so they are judged at their real size.
-        // [CN] 首次布局时 UIKit 尚未布局按钮之下的视图，之后也可能不再有按钮布局：现在先完成布局，按实际尺寸判断。
+        // [EN] On the first pass UIKit may not yet have laid out its views below the button (seen on Mac Catalyst), and no later
+        //      button layout may come: lay them out now, so they are judged at their real size.
+        // [CN] 首次布局时 UIKit 可能尚未布局按钮之下的视图（在 Mac Catalyst 上观察到），之后也可能不再有按钮布局：现在先完成布局，
+        //      按实际尺寸判断。
         var outermost = titleSuperview
         while let parent = outermost.superview, parent !== self {
             outermost = parent
@@ -1433,11 +1434,11 @@ extension CYLPlusButton {
      * FIX: issue #904
      * [EN] Whether `container`, when it clips, hides part of `frame` (in its coordinates): `frame` leaves its rectangle, or one
      *      of its corners falls outside the container's rounded corner on that side, each corner with its own radius. The radius is
-     *      the larger of `layer.cornerRadius` and `effectiveRadius(corner:)`: views rounded through `cornerConfiguration` read 0
-     *      from the former. Geometry only: `clipsToBounds` is not read.
+     *      the larger of `layer.cornerRadius` and `effectiveRadius(corner:)`: views rounded through `cornerConfiguration` can
+     *      read 0 from the former (seen on Mac Catalyst). Geometry only: `clipsToBounds` is not read.
      * [CN] `container` 裁剪时是否遮住 `frame`（其坐标系）的一部分：`frame` 超出其矩形，或某个角落在该侧圆角之外；每个角使用自己的半径。半径取
-     *      `layer.cornerRadius` 与 `effectiveRadius(corner:)` 中较大者：通过 `cornerConfiguration` 设置圆角的视图，前者读到 0。
-     *      只按几何判断，不读取 `clipsToBounds`。
+     *      `layer.cornerRadius` 与 `effectiveRadius(corner:)` 中较大者：通过 `cornerConfiguration` 设置圆角的视图，前者可能读到 0
+     *      （在 Mac Catalyst 上观察到）。只按几何判断，不读取 `clipsToBounds`。
      */
     @available(iOS 26.0, *)
     private func cylHidesPart(of frame: CGRect, in container: UIView) -> Bool {

@@ -73,23 +73,60 @@ final class CYLFlatDesignDelegateTests: XCTestCase {
  [CN] Issue 904：由配置生成的扁平样式凸起 PlusButton，标题沿按钮内容视图底部的圆角被裁掉。测试比较几何关系而非像素：标题与 PlusButton 之间某个
       会裁剪的视图使标题的某个角落在其圆角之外时，即为被裁；这里把圆角视为以该角有效半径为半径的圆弧。
  */
-@available(iOS 26.0, *)
 final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
     private var window: UIWindow?
     private var context = ""
 
     override func tearDown() {
-        window?.isHidden = true
-        window = nil
-        CYLPlusButton.remove(forTabBarContext: context)
+        dismiss()
         super.tearDown()
     }
 
+    private func dismiss() {
+        window?.isHidden = true
+        window = nil
+        if !context.isEmpty {
+            CYLPlusButton.remove(forTabBarContext: context)
+        }
+    }
+
+    /**
+     [EN] Where the tab titles' line lands in the button differs by platform, so the test shows the button as it is first and, only
+          when the title is not already in the bottom corners, shows it again moved there (its box 1.5 pt above the content view's
+          bottom). The choice reads geometry only, so it is the same with and without the fix.
+     [CN] Tab 标题线在按钮中的位置因平台而异，因此先按原样显示；仅当标题尚未进入底部圆角时，才移动按钮后重新显示（标题框底边距内容视图
+          底部 1.5pt）。该选择只看几何关系，有无修复都一样。
+
+     Run in an app host on Mac Catalyst, "Search ba" / 在 Mac Catalyst 的应用宿主中运行:
+
+     | start offset | title box, y | offset used | without the fix | with the fix |
+     | 0            | 50.5 to 63.5 | -17         | fails, cut      | passes       |
+     | -16.5        | 67 to 80     | -16.5       | fails, cut      | passes       |
+     */
     func testAPlusButtonTitleInTheRoundedCornersIsShownWhole() throws {
-        let plusButton = try shownPlusButton(title: "Search bar")
-        let content = try contentView(of: plusButton)
-        // [EN] Precondition, or a pass would prove nothing. [CN] 前置条件：不满足时即使通过也说明不了问题。
-        XCTAssertTrue(isTitleBoxOutsideARoundedCorner(plusButton), "a title corner is outside a rounded corner")
+        // [EN] "Search ba", not "Search bar": a title that widens the button is unclipped by the older rectangle check too, and
+        //      would prove nothing.
+        // [CN] 用 "Search ba" 而非 "Search bar"：使按钮变宽的标题，旧的矩形判断也会关闭裁剪，无法说明问题。
+        var offset: CGFloat = 0
+        var plusButton = try shownPlusButton(title: "Search ba", centerYOffset: offset)
+        var content = try contentView(of: plusButton)
+        var box = try titleBox(of: plusButton, in: content)
+        if !content.bounds.contains(box) || !isTitleBoxOutsideARoundedCorner(plusButton) {
+            // [EN] A lower offset raises the button, so the title, on its line, sits lower in it.
+            // [CN] 偏移越小按钮越高，位于固定标题线上的标题在按钮中就越靠下。
+            offset += box.maxY - (content.bounds.maxY - 1.5)
+            plusButton = try shownPlusButton(title: "Search ba", centerYOffset: offset)
+            content = try contentView(of: plusButton)
+            box = try titleBox(of: plusButton, in: content)
+        }
+        XCTAssertEqual(plusButton.bounds.width, 55, accuracy: 0.5, "the title did not widen the button")
+        // [EN] Preconditions, or a pass would prove nothing: a title that leaves the content view's rectangle is unclipped by the
+        //      older check too.
+        // [CN] 前置条件：不满足时即使通过也说明不了问题；超出内容视图矩形的标题，旧判断同样会关闭裁剪。
+        XCTAssertTrue(content.bounds.contains(box),
+                      "the title box \(box) is inside the content view \(content.bounds), offset \(offset)")
+        XCTAssertTrue(isTitleBoxOutsideARoundedCorner(plusButton),
+                      "a title corner is outside a rounded corner: \(box) in \(content.bounds), offset \(offset)")
         // [EN] First, as the button was first shown: no layout forced. [CN] 先检查首次显示的结果：不强制布局。
         XCTAssertFalse(content.clipsToBounds, "as first shown")
         assertTitleIsShownWhole(plusButton, "as first shown")
@@ -123,10 +160,13 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
     }
 
     func testAWideTitleClearOfTheCornersKeepsTheContentViewClipping() throws {
-        let plusButton = try shownPlusButton(title: "Search")
+        // [EN] Not aligned: the title is near the bottom, beside the corners, so a check that is too eager would cut in here.
+        // [CN] 不对齐：标题靠近底部、紧邻圆角，判断过宽时会在此处出错。
+        let plusButton = try shownPlusButton(title: "Search", alignsTitle: false)
         let content = try contentView(of: plusButton)
         XCTAssertGreaterThan(plusButton.titleLabel?.bounds.width ?? 0, plusButton.bounds.width / 2, "a wide title")
         XCTAssertFalse(isTitleBoxOutsideARoundedCorner(plusButton), "clear of the corners")
+        XCTAssertTrue(isTitleBoxClearOfTheCorners(plusButton, by: 2), "2 pt clear of the corners, as a circle and as a UIBezierPath")
         XCTAssertTrue(content.clipsToBounds, "as first shown")
         layOut(plusButton)
         XCTAssertTrue(content.clipsToBounds, "after more layouts")
@@ -157,13 +197,21 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
     }
 
     /** [EN] The button as a window first lays it out; no layout is forced on it. [CN] 窗口首次布局出的按钮；不对其强制布局。 */
-    private func shownPlusButton(title: String, alignsTitle: Bool = true) throws -> CYLPlusButton {
+    private func shownPlusButton(title: String, alignsTitle: Bool = true, centerYOffset: CGFloat = 0) throws -> CYLPlusButton {
+        // [EN] Here, not `@available` on the class: XCTest runs an unavailable class anyway.
+        // [CN] 在此判断，而不是在类上用 `@available`：XCTest 仍会运行不可用的类。
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("the rounded-corner check runs on iOS 26 and later")
+        }
         guard NSClassFromString("CYLFlatDesignTabBar") != nil else {
             throw XCTSkip("FlatDesign is not compiled into this target")
         }
+        // [EN] A test may show the button a second time. [CN] 一个测试可能第二次显示按钮。
+        dismiss()
         context = UUID().uuidString
         CYLPlusButton.cyl_register(attributes: [cylTabBarItemTitle: title, cylTabBarItemImage: image(side: 55),
-                                                cylPlusButtonImageSize: "{55, 55}", cylPlusButtonAlignsTitle: alignsTitle],
+                                                cylPlusButtonImageSize: "{55, 55}", cylPlusButtonAlignsTitle: alignsTitle,
+                                                cylPlusButtonCenterYOffset: centerYOffset],
                                    action: nil, context: context)
         let attributes: [[AnyHashable: Any]] = [
             [cylTabBarItemTitle: "A", cylTabBarItemImage: image(side: 24)],
@@ -188,11 +236,17 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         return try XCTUnwrap(nil as CYLPlusButton?, "the bar shows the registered plus button")
     }
 
+    /** [EN] The title label's box in the content view's coordinates. [CN] 标题 label 的矩形框（内容视图坐标系）。 */
+    private func titleBox(of plusButton: UIButton, in content: UIView) throws -> CGRect {
+        let titleLabel = try XCTUnwrap(plusButton.titleLabel)
+        return titleLabel.convert(titleLabel.bounds, to: content)
+    }
+
     /** [EN] The configuration's content view: rounded and, by itself, clipping. [CN] configuration 的内容视图：带圆角，默认裁剪。 */
     private func contentView(of plusButton: UIButton) throws -> UIView {
         let content = try XCTUnwrap(plusButton.titleLabel?.superview)
         XCTAssertTrue(content !== plusButton, "the title sits in the configuration's content view")
-        XCTAssertGreaterThan(content.effectiveRadius(corner: .bottomLeft), 0, "the content view has rounded corners")
+        XCTAssertGreaterThan(radius(of: content, .bottomLeft), 0, "the content view has rounded corners")
         return content
     }
 
@@ -209,8 +263,11 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
 
     /** [EN] Whether a corner of the title box is outside a rounded corner of `container`, clipping or not. [CN] 标题框的某个角是否在 `container` 的圆角之外。 */
     private func isTitleBox(_ titleLabel: UILabel, outsideACornerOf container: UIView) -> Bool {
+        isFrame(titleLabel.convert(titleLabel.bounds, to: container).insetBy(dx: 0.25, dy: 0.25), outsideACornerOf: container)
+    }
+
+    private func isFrame(_ frame: CGRect, outsideACornerOf container: UIView) -> Bool {
         let bounds = container.bounds
-        let frame = titleLabel.convert(titleLabel.bounds, to: container).insetBy(dx: 0.25, dy: 0.25)
         let corners: [(UIRectCorner, CGPoint, CGFloat, CGFloat)] = [
             (.topLeft, CGPoint(x: frame.minX, y: frame.minY), 1, 1),
             (.topRight, CGPoint(x: frame.maxX, y: frame.minY), -1, 1),
@@ -218,11 +275,28 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
             (.bottomRight, CGPoint(x: frame.maxX, y: frame.maxY), -1, -1),
         ]
         return corners.contains { corner, point, inwardX, inwardY in
-            let radius = max(container.layer.cornerRadius, container.effectiveRadius(corner: corner))
+            let radius = self.radius(of: container, corner)
             let center = CGPoint(x: (inwardX > 0 ? bounds.minX : bounds.maxX) + inwardX * radius,
                                  y: (inwardY > 0 ? bounds.minY : bounds.maxY) + inwardY * radius)
             let beyond = CGPoint(x: (center.x - point.x) * inwardX, y: (center.y - point.y) * inwardY)
             return !bounds.contains(point) || (beyond.x > 0 && beyond.y > 0 && hypot(beyond.x, beyond.y) > radius)
+        }
+    }
+
+    /** [EN] The larger of the two radii a corner can have, as the library takes it. [CN] 一个角可能的两个半径中较大者，与核心库取法一致。 */
+    private func radius(of view: UIView, _ corner: UIRectCorner) -> CGFloat {
+        guard #available(iOS 26.0, *) else { return view.layer.cornerRadius }
+        return max(view.layer.cornerRadius, view.effectiveRadius(corner: corner))
+    }
+
+    /** [EN] Whether the title box, grown by `margin`, stays inside the content view's rounded rectangle. [CN] 标题框外扩 `margin` 后是否仍在内容视图的圆角矩形内。 */
+    private func isTitleBoxClearOfTheCorners(_ plusButton: UIButton, by margin: CGFloat) -> Bool {
+        guard let titleLabel = plusButton.titleLabel, let content = titleLabel.superview else { return false }
+        let frame = titleLabel.convert(titleLabel.bounds, to: content).insetBy(dx: -margin, dy: -margin)
+        let path = UIBezierPath(roundedRect: content.bounds, cornerRadius: radius(of: content, .bottomLeft))
+        return !isFrame(frame, outsideACornerOf: content) && [CGPoint(x: frame.minX, y: frame.minY), CGPoint(x: frame.maxX, y: frame.minY),
+                CGPoint(x: frame.minX, y: frame.maxY), CGPoint(x: frame.maxX, y: frame.maxY)].allSatisfy { point in
+            content.bounds.contains(point) && path.contains(point)
         }
     }
 
