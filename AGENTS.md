@@ -174,7 +174,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 | Tag | Heading | Reference (not required; do not read by default) |
 |:---|:---|:---|
-| `behavioral` | Behavioral guidelines: read in full first | [reference](docs/instructions/behavioral.md) (not required; do not read by default) |
+| `behavioral` | Behavioral guidelines: read in full first | [reference](docs/instructions/behavioral.md) (required in full before any task) |
 | `file-scope` | File access scope | [reference](docs/instructions/file-scope.md) (not required; do not read by default) |
 | `task-workflow` | Task workflow and sessions | [reference](docs/instructions/task-workflow.md) (not required; do not read by default) |
 | `documentation` | Documentation and skills | [reference](docs/instructions/documentation.md) (not required; do not read by default) |
