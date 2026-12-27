@@ -503,7 +503,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 **Exceptions**:
 
 - The long-press item supplier for React Native and Flutter on iOS: not written; waits for the iOS code; not in this pull request; a later pull request. The iOS host
-  view has `didLongPressTab`, but no `itemsForLongPressTab`, and does not read the static rows key.
+  view has `didLongPressTab`, but no `itemsForLongPressTab`, and does not read the static rows key; the static rows of the host view: open, not decided.
 - The `longPressItems` property and the `onTabLongPressItemSelect` event on React Native and Flutter: proposed, not
   written; not in this pull request; a later pull request.
 

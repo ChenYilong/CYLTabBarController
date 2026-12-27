@@ -363,7 +363,7 @@ and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E24 is open, a proposed exception
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted, 25 Dec 2026 |
 | E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, the app sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted, 25 Dec 2026 |
 | E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape--iphone-横屏) | open, proposed exception, awaits a decision ([question 8](#open-questions)); not changed |
-| E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted; E19 accepted as a known limit (simulator only, no phone check); E21 open, not tested after a reset |
+| E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted; E19 accepted as a known limit (simulator only, no phone check); E21 open: the Android reset test passed in hosted run 52160611285 (task-level pass); the platform difference on `setViewControllers` stays open, iOS by reading only |
 
 ### Centering
 
@@ -533,7 +533,7 @@ Apart from these, return false from `keepsTabBarItemsSymmetric`, or set the key 
 both host views do the same. The React Native and Flutter long-press card items are not in this pull request; a later pull request. The rest of the work of every platform lands in this pull request
 ([Tab-Card](Tab-Card.md#open-questions) Q1).
 
-- iOS: left to do are the device steps. The host view's card supplier and static rows are not in this pull request; a later pull request. The library "More"
+- iOS: left to do are the device steps. The host view's card supplier for the React Native and Flutter long-press items is not in this pull request; a later pull request; the static rows of the host view: open, not decided. The library "More"
   ([design A](#more-on-ios-liquid-glass)) and the card are implemented, unverified; the [More sheet](More-Sheet.md) is
   built, unverified until the simulator steps run.
 - Every platform: the tab card, its item type and supplier in the API maps, and the rules of [Tab-Card](Tab-Card.md).
@@ -1387,7 +1387,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 This list is the only one; [Tab-Card](Tab-Card.md#open-questions) links to it.
 
 - [More sheet](More-Sheet.md#exceptions): its exceptions that are neither decided nor measured: today
-  E21, which is open, not tested after a reset. E19 is accepted as a known limit (simulator only, no phone check).
+  E21, which is open: the Android reset test passed in hosted run 52160611285 (task-level pass); the platform difference on `setViewControllers` stays open, iOS by reading only. E19 is accepted as a known limit (simulator only, no phone check).
 - Every exception above that is neither decided nor measured and recorded: today E2, E5 and E9.
 
 ### Score
@@ -1460,7 +1460,7 @@ A box stays open until the item is verified. What is written and where it ran is
       Flutter forward the key to the host views)
 - [ ] "More" on every platform that lacks one (written: iOS, Android, HarmonyOS, Mini Program)
 - [ ] Tab card for long press on every platform (written: iOS, Android, HarmonyOS, Mini Program; not the React Native and
-      Flutter iOS host views, nor the components' rows property and event; those are not in this pull request; a later pull request)
+      Flutter iOS host views, nor the components' rows property and event; the card supplier for these long-press items is not in this pull request; a later pull request; the static rows of the host view: open, not decided)
 - [ ] More sheet on every platform (written: iOS, Android, HarmonyOS, Mini Program; the React Native and Flutter host
       views show a plain list)
 - [ ] Interface, configuration key, API maps (the key and the names are written; `scripts/check-wrapper-names.py` checks
