@@ -73,38 +73,36 @@ test('dark: white 4% tint and the fainter rim', { skip }, async () => {
   await page.media({ 'prefers-color-scheme': 'light' });
 });
 
-test('a press swells the glass to 1.08 (hover to 1.04 first), lights it, and lets go', { skip }, async () => {
+test('hover swells the glass to 1.04 and lets go when the pointer leaves', { skip }, async () => {
   const rest = await rect('glass');
   await page.mouse('mouseMoved', centre(rest).x, centre(rest).y);
   await until(async () => Math.abs((await rect('glass')).w / rest.w - 1.04) < 0.003);
   assert.ok(Math.abs((await rect('glass')).w / rest.w - 1.04) < 0.003, 'hover');
-  const { at } = await press('glass');
-  await until(async () => Math.abs((await rect('glass')).w / 200 - 1.06) < 0.003);
-  assert.ok(Math.abs((await rect('glass')).w / 200 - 1.06) < 0.003, 'capped at 6 px a side');
-  assert.ok(Number(await layer('glass', 'cyl-light', 'opacity')) > 0.99, 'lit');
-  await release(at);
+  await page.mouse('mouseMoved', 0, 700);
   await until(async () => Math.abs((await rect('glass')).w - 200) < 0.1);
   assert.ok(Math.abs((await rect('glass')).w - 200) < 0.1);
-  assert.equal(Number(await layer('glass', 'cyl-light', 'opacity')), 0);
 });
 
-test('a wide item swells by no more than 6 px a side', { skip }, async () => {
-  const { at } = await press('wide');
+test('a wide item hovers to no more than 6 px a side', { skip }, async () => {
+  const at = centre(await rect('wide'));
+  await page.mouse('mouseMoved', at.x, at.y);
   await until(async () => Math.abs((await rect('wide')).w - 612) < 0.5);
   assert.ok(Math.abs((await rect('wide')).w - 612) < 0.5);
-  await release(at);
+  await page.mouse('mouseMoved', 0, 700);
 });
 
-test('a held pointer pulls the glass after it and stretches it', { skip }, async () => {
-  const { rest, at } = await press('glass', 100);
-  await page.mouse('mouseMoved', at.x + 500, at.y, 1);
-  await until(async () => centre(await rect('glass')).x > centre(rest).x + 3);
-  const pulled = await rect('glass');
-  assert.ok(centre(pulled).x > centre(rest).x + 3, `moved ${centre(pulled).x - centre(rest).x}`);
-  assert.ok(pulled.w / rest.w > pulled.h / rest.h, 'stretched along the pull');
-  await release({ x: at.x + 500, y: at.y });
-  await until(async () => Math.abs((await rect('glass')).x - rest.x) < 0.1);
-  assert.ok(Math.abs((await rect('glass')).x - rest.x) < 0.1);
+test('a pressed glass button stays still, as iOS: no swell past the hover, no light, no pull', { skip }, async () => {
+  const at = centre(await rect('glass'));
+  await page.mouse('mouseMoved', at.x, at.y);
+  await until(async () => Math.abs((await rect('glass')).w / 200 - 1.04) < 0.003);
+  const hovered = await rect('glass');
+  await page.mouse('mousePressed', at.x, at.y);
+  await wait(900);
+  const held = await rect('glass');
+  assert.equal(held.w, hovered.w, 'the width does not grow with the press');
+  assert.equal(centre(held).x, centre(hovered).x, 'the glass is not pulled');
+  assert.equal(await page.run(`!!document.getElementById('glass').shadowRoot.querySelector('.cyl-light')`), false, 'no light layer');
+  await release(at);
 });
 
 test('a flat item and a disabled item do not move', { skip }, async () => {
@@ -115,12 +113,11 @@ test('a flat item and a disabled item do not move', { skip }, async () => {
   }
 });
 
-test('with reduced motion nothing moves, the light still shows', { skip }, async () => {
+test('with reduced motion nothing moves, hover or press', { skip }, async () => {
   await page.media({ 'prefers-reduced-motion': 'reduce' });
   const { rest, at } = await press('glass', 300);
-  await until(async () => Number(await layer('glass', 'cyl-light', 'opacity')) === 1);
+  await wait(400);
   assert.equal((await rect('glass')).w, rest.w);
-  assert.equal(Number(await layer('glass', 'cyl-light', 'opacity')), 1);
   await release(at);
   await page.media({ 'prefers-reduced-motion': 'no-preference' });
 });
