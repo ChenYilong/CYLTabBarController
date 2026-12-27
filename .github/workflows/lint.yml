@@ -41,8 +41,9 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: bash scripts/ci-changes.sh lint.yml >> "$GITHUB_OUTPUT"
-      # [EN] A pull request runs the linters of every file it changes; a push to master or a manual run runs them all.
-      # [CN] PR 按其全部改动决定运行哪些 linter；推送到 master 或手动运行时全部运行。
+      # [EN] A pull request lists the linters of every file it changes; a push to master or a manual run lists them all. Whether
+      #      the jobs run is the step above (docs/Lint.md, a merge commit can skip them).
+      # [CN] PR 按其全部改动列出 linter；推送到 master 或手动运行时列出全部。是否运行由上一步决定（docs/Lint.md：合并提交可能跳过）。
       - id: paths
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
