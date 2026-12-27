@@ -169,3 +169,27 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       it with `simslim off <udid>` when the task ends, or delete a simulator the session created. Never slim, restore or reboot a simulator of another session.
     - **Fallback.** If `simslim` cannot be installed or fails on the runtime, say why in the report (rule 18) and use `xcrun simctl` with the
       rules of `cyl-verify` ("Running the simulator"). Still run `scripts/free-ram.sh` first.
+24. **No CI jobs for draft pull requests (added 2026-12-27, owner).** A workflow file you modify must not run its jobs for a pull
+    request that is a draft (not ready for review). Add the guard in the same change that modifies the file.
+    - **Read first.** Read this file in full before any CI or CD work (rule 15).
+    - **Trigger types.** Under `pull_request`, set `types: [opened, synchronize, reopened, ready_for_review]` and keep `paths` and
+      `branches` as they are. `ready_for_review` is not a default type: without it, marking a draft ready starts nothing.
+    - **Guard on every job, `changes` included.**
+
+      ```yaml
+      if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+      ```
+
+      A job that already has an `if` keeps it and gets the guard in parentheses, so that `&&` does not bind to the first half only:
+
+      ```yaml
+      if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      ```
+
+    - **Keep the event test.** Push, tag and manual runs have no pull request and must run the jobs. The test says so directly,
+      without relying on how GitHub compares a missing value with `false`.
+    - **Marking a draft ready starts the checks** on its current head. Until then the checks show `skipped`: that is not a pass,
+      and the local CI (rules 3 and 20) still applies.
+    - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job besides `changes`
+      succeeded, so a run skipped for a draft never makes an untested head look green (rule 13).
+    - **TODO.** The workflow files have no such guard yet; each gets it when it is next modified.
