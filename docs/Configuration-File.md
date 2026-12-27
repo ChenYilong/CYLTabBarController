@@ -807,7 +807,8 @@ CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:334: error: -[CYLTabB
 | 本节按用户要求使用英文（见右列）。 | TODO: run iOS below 17.5 (not run), and the full unit suite on iOS 17.5 (only this test class ran there). |
 | 本节按用户要求使用英文（见右列）。 | TODO: a tab button host wider than 10 points with a height of 0 would now wait with no timeout. None was found in the library by reading it; this is not proven (FlatDesign custom heights and the iPad sidebar were not traced). |
 | 本节按用户要求使用英文（见右列）。 | TODO: no CI job runs iOS 27, so no CI job fails if the fix is reverted. |
-| 本节按用户要求使用英文（见右列）。 | TODO: run the full unit suite and the host count assertion of the ready block test on the final commit. |
+| 本节按用户要求使用英文（见右列）。 | DONE (2026-12-28, local runs, macOS 27.4, Xcode 27.2), at `1d2d00cba`: the full unit suite on iOS 26.5 (23F77), 527 tests, 3 skipped, 0 failures; `CYLConfigurationBadgesTests` 18 of 18, with the host count assertion, on iOS 27.2 (24B8117), 26.5 and 17.5 (21F79). A logged copy of the same sources showed the first readiness check: with a skin, outside a window, a tab button of 54 x 0 on iOS 27.2 and 0 x 0 on 26.5 (both now wait); without a skin, 94 x 54 in a window. |
+| 本节按用户要求使用英文（见右列）。 | TODO: run the full unit suite on iOS 27.2 with the 18th test (the last full run there had 526 tests, before it). |
 
 ### [CN]评分标准
 ### [EN]Scoring rubric
