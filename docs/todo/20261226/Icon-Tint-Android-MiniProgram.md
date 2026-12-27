@@ -290,3 +290,32 @@ correct template behavior, and matching the iOS example would mean changing the 
 
 [CN] 加粗行与 iOS 不同。每一项都会改变行为，因此都未实现，与 Android 一起等负责人决定。Demo 中实心的高亮图标来自它自己
 的 "template" 设置（见上文）：这是正确的模板行为，要与 iOS 示例一致应改 Demo，而不是组件。
+
+## Android device pixels, 2026-12-27 · Android 设备像素，2026-12-27
+
+[EN] Medium_Phone_API_37.0 (API 37, `sdk_gphone64_x86_64`, density 420), debug build, instrumentation `CYLTintDeviceRunner`
+(`Example-Android/cyltabbar/src/androidTest`). The test APK targets SDK 23, so it was installed with
+`adb install --bypass-low-target-sdk-block`. Rows: template with only the icon colour (F5 alpha), by path with no mode,
+an object with no mode, a shared object across two tabs (F1 to F6 each). Failing rows: before `740ca280a` 14, `08b3ac1b5` 12,
+fixed `241aa228c` 1 (see the last line). A JVM run of `241aa228c` also passed (`testDebugUnitTest`, `lintDebug`, `assembleRelease`).
+
+[CN] Medium_Phone_API_37.0（API 37，`sdk_gphone64_x86_64`，density 420），debug 构建，instrumentation `CYLTintDeviceRunner`
+（`Example-Android/cyltabbar/src/androidTest`）。测试 APK 的 target SDK 为 23，因此用 `adb install --bypass-low-target-sdk-block` 安装。
+行：只设图标颜色的模板（F5 的 alpha）、按路径且无模式、无模式的对象、两个 Tab 共用一个对象（F1 到 F6 各一）。失败行：修复前 `740ca280a` 14 行，
+`08b3ac1b5` 12 行，修复后 `241aa228c` 1 行（见最后一行）。`241aa228c` 的 JVM 运行也通过（`testDebugUnitTest`、`lintDebug`、`assembleRelease`）。
+
+| Row · 行 | `740ca280a` | `08b3ac1b5` | `241aa228c` |
+|:---|:---|:---|:---|
+| template, only icon colour, F5 alpha · 模板仅图标颜色，F5 alpha | fail: alpha 255, expected 128 · 失败 | pass · 通过 | pass · 通过 |
+| path, no mode, F1 to F6 · 路径无模式 | fail: tinted · 失败：被着色 | fail: tinted · 失败：被着色 | pass · 通过 (F6 centre: see note) |
+| object, no mode · 对象无模式 | pass · 通过 | pass · 通过 | pass · 通过 |
+| shared object across two tabs, F1 to F6 · 两 Tab 共用对象 | fail: one colour on both · 失败 | fail: one colour on both · 失败 | pass · 通过 |
+| plus button · PlusButton | pass · 通过 | pass · 通过 | pass · 通过 |
+
+[EN] Note: the one failing row on the fixed head is `path, no mode, F6` at the centre sample (24,24 at 48 px, 72 px at 3 times).
+That point lies on the red / green seam, and the device read `(127,127,0)`. The same row passes on the JVM. The cause is not yet
+confirmed; it is probably the harness's file-loaded bitmap density (`file()` does not set density, so the sample point moves).
+The harness is not changed here, so this row is open.
+
+[CN] 注意：修复后唯一失败的行是 `路径无模式 F6` 的中心取样（48 px 的 (24,24)，3 倍时为 72 px）。该点位于红绿分界线上，设备读到 `(127,127,0)`。
+同一行在 JVM 上通过。原因尚未确认，很可能是 harness 的文件位图 density（`file()` 没有设置 density，取样点因此移动）。此处未修改 harness，该行待定。
