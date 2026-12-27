@@ -48,7 +48,9 @@ class ToolError(Exception):
 
 
 class Unavailable(ToolError):
-    """[EN] A runtime the linter needs is not installed. [CN] 缺少 linter 需要的运行环境。"""
+    """[EN] A runtime the linter needs is not installed, or there is no file to check.
+    [CN] 缺少 linter 需要的运行环境，或没有可检查的文件。
+    """
 
 
 class SampleError(Exception):
@@ -303,14 +305,21 @@ def copy_files(source, work, names):
         shutil.copyfile(source / name, target)
 
 
+def checked_files(linter, every):
+    """[EN] The files of `every` this linter checks. [CN] `every` 中本 linter 要检查的文件。"""
+    excluded = exclusion_patterns()
+    return [n for n in every if linter.match(n) and not any(p.match(n) for p in excluded)]
+
+
 def findings_of(linters, name, root):
-    """[EN] Runs one linter on a clean copy of its files. Returns (finding, key) pairs. [CN] 在干净副本上运行一个 linter。"""
+    """[EN] Runs one linter on a clean copy of its files. Returns (finding, key) pairs, or None when it has no file.
+    [CN] 在干净副本上运行一个 linter。返回（结果、键）对；没有任何文件时返回 None。
+    """
     linter = linters[name]
     every = source_files(root)
-    excluded = exclusion_patterns()
-    files = [n for n in every if linter.match(n) and not any(p.match(n) for p in excluded)]
+    files = checked_files(linter, every)
     if not files:
-        return []
+        return None
     with tempfile.TemporaryDirectory(prefix="cyl-lint-") as temp:
         temp = Path(os.path.realpath(temp))
         work = temp / "work"
@@ -410,6 +419,11 @@ def gate(linters, name, root):
     """
     keyed = findings_of(linters, name, root)
     baseline = read_baseline(name)
+    # [EN] Nothing was checked (exit 2), unless rows are left: those fail below as unused.
+    # [CN] 什么都没有检查（退出码 2）；若基线还有行，则在下面作为多余行失败。
+    if keyed is None and not baseline:
+        raise Unavailable("no file to check")
+    keyed = keyed or []
     seen = collections.Counter()
     new = []
     for finding, key in sorted(keyed, key=lambda item: (item[0].path, item[0].line, item[0].rule)):
@@ -443,7 +457,7 @@ def update_baseline(linters, name, root, allow_grow):
     stay outside the baseline.
     [CN] 删除已找不到的行；只有 `allow_grow` 时才添加结果。返回仍在基线之外的结果数。
     """
-    found = collections.Counter(key for _, key in findings_of(linters, name, root))
+    found = collections.Counter(key for _, key in findings_of(linters, name, root) or [])
     old = read_baseline(name)
     added, removed = found - old, sum((old - found).values())
     kept = found if allow_grow else found & old
@@ -460,10 +474,13 @@ def update_baseline(linters, name, root, allow_grow):
 
 
 def changed_languages(linters, root, base, head):
-    """[EN] The linters a pull request needs, as a matrix list; every one when the change is unknown.
-    [CN] 拉取请求需要运行的 linter 列表；改动未知时返回全部。
+    """[EN] The linters a pull request needs, as a matrix list; every one when the change is unknown. A linter with no file
+    and no baseline row is left out: its run would check nothing (exit 2).
+    [CN] 拉取请求需要运行的 linter 列表；改动未知时返回全部。没有文件也没有基线行的 linter 不列出：运行它什么都检查不到（退出码 2）。
     """
-    runnable = [n for n, m in linters.items() if not getattr(m, "MANUAL", None)]
+    every = source_files(root)
+    runnable = [n for n, m in linters.items()
+                if not getattr(m, "MANUAL", None) and (checked_files(m, every) or read_baseline(n))]
     # [EN] `-z`: without it git quotes non-ASCII names and they match nothing. [CN] 不用 `-z` 时非 ASCII 文件名会被加引号而匹配不到。
     done = subprocess.run(["git", "-C", str(root), "diff", "--no-renames", "--name-only", "-z", f"{base}...{head}"],
                           capture_output=True, check=False) if base and head else None
@@ -558,6 +575,32 @@ def lost_tool_errors():
         wrong.append("a workflow command passes")
     if step(1, "") != 1:
         wrong.append("a clean output fails")
+    return wrong
+
+
+def unchecked_runs():
+    """[EN] What a run over no file gets wrong: nothing was checked, so exit 2; a baseline row left behind fails as unused
+    (exit 1) until the update removes it; `--changed` lists only linters that have a file or a row.
+    [CN] 没有任何文件时的运行错误之处：什么都没有检查，应退出码 2；遗留的基线行作为多余行失败（退出码 1），直到更新将其删除；
+    `--changed` 只列出有文件或有基线行的 linter。
+    """
+    with tempfile.TemporaryDirectory(prefix="cyl-lint-test-") as temp:
+        case = Case("sh", Path(temp))
+        empty = case.temp / "empty"
+        empty.mkdir()
+        rows = case.temp / "baseline"
+        rows.mkdir()
+        (rows / "sh.txt").write_text("SC2086\tgone.sh\techo $1\n", encoding="utf-8")
+        over_nothing = ("--only", "sh", "--root", str(empty))
+        steps = (("one linter over no file", 2, case.code(*over_nothing, CYL_LINT_BASELINE_DIR=case.no_rows)),
+                 ("every linter over no file", 2, case.code("--root", str(empty), CYL_LINT_BASELINE_DIR=case.no_rows)),
+                 ("a row left over no file", 1, case.code(*over_nothing)),
+                 ("the update removes that row", 0, case.code("--update-baseline", "sh", "--root", str(empty))))
+        _, listed = case.code("--changed", "", "", "--root", case.sample("one", {"tool.sh": ""}),
+                              CYL_LINT_BASELINE_DIR=case.no_rows)
+    wrong = [f"{what}: exit {got} instead of {expected}" for what, expected, (got, _) in steps if got != expected]
+    if listed.strip() != 'languages=["sh"]':
+        wrong.append(f"--changed lists {listed.strip()}")
     return wrong
 
 
@@ -748,7 +791,8 @@ def repository_checks():
                "every path of lint/exclusions.txt is in sonar.exclusions"),
               ("baseline paths", unguarded_baselines(), "",
                "a name or a file that leads outside the baseline folder is refused"),
-              ("tool errors", lost_tool_errors(), "", "a sample run that could not use its tool stays exit 2"))
+              ("tool errors", lost_tool_errors(), "", "a sample run that could not use its tool stays exit 2"),
+              ("no file", unchecked_runs(), "", "a run over no file is not a pass"))
     for what, problems, wrong, right in checks:
         if problems:
             fail(what, wrong + ", ".join(problems))
