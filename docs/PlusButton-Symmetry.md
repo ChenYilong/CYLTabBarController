@@ -731,8 +731,8 @@ its rows; the components' rows property and event are not written yet.
 | `ios-systemTabBar-noPage/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
 | `ios-systemTabBar-noPage/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
 | `ios-systemTabBar-noPage/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
-| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
 | `android-page/default` | Android | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator |
 | `android-page/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
 | `android-page/flatDesign` | Android | implemented, run on the API 37 emulator | implemented, unverified | implemented, unverified |
@@ -957,6 +957,8 @@ Screenshots were not added to the image repository (nothing is pushed here).
 its `main.dart` reads the tab count and the first `styleType` from a file, and its app delegate logs touches and
 presentations.
 
+Other `xcodebuild` processes were not recorded for the runs in this table.
+
 | `styleType`, 3 tabs | 27.2 (01:36 to 01:41, load 369 to 552) | 17.5 (02:33 to 02:37, load 194 to 276) |
 |:---|:---|:---|
 | `default`, `system`, `liquidGlass`, `flatDesign`: tap "More" | the sheet with `Nearby` and `Messages` | the same |
@@ -964,12 +966,14 @@ presentations.
 | 1.2 s long press on "More" | the card with `Nearby` and `Messages` | the same |
 
 First tap on "More", iOS 27.2, `liquidGlass`, 3 tabs, fresh uninstall, install and launch, one tap 30 s after the launch:
-the sheet opened **40 of 40** times (01:48 to 02:29, load average 153 to 473 at the taps). The miss seen before did not
+the sheet opened **40 of 40** times (01:48 to 02:29, load average 153 to 473 at the taps; no other `xcodebuild` process
+at 36 of them, one at 4). The miss seen before did not
 come back, so whether the load causes it is not shown; the cause stays unknown.
 
 Not run: 4 tabs and other counts, right to left, dark mode, landscape, `onTabSelect` as reported to Dart, a device.
 
-[CN] 库代码 `fe67b74c8`，2026-12-28（NZDT），macOS 27.4，Xcode 27.2，Flutter 3.47.9；iOS 27.2（24B8117）的 iPhone 16e 与
+[CN] 库代码 `fe67b74c8`，2026-12-28（NZDT），macOS 27.4，Xcode 27.2，Flutter 3.47.9（下表各次未记录其他 `xcodebuild`；40 次首点中
+36 次无其他 `xcodebuild`，4 次有 1 个）；iOS 27.2（24B8117）的 iPhone 16e 与
 iOS 17.5（21F79）的 iPhone 15。仓库中的示例按提交内容构建的是已发布镜像 `CYLTabBarController-Swift` 1.100.4 或更新版本，不是本
 分支。本次使用仓库之外、未提交的副本，其插件与 Traits 的 `Package.swift` 指向本检出；副本的 `main.dart` 从文件读取 Tab 数量与初始
 `styleType`，App delegate 记录触摸与弹出。四种样式、3 个 Tab，两个系统上：点击「更多」弹出含 `Nearby`、`Messages` 的面板，选择
@@ -1204,8 +1208,8 @@ tabs, 05:27 to 05:34: the screen kept the Liquid Glass layout from before the ca
 sheet, card), so it shows nothing about these rows. Their capacity is covered by the unit test stand-in only.
 
 [EN] `ios-flatDesignWithoutItsBar-*` (2 rows): run on 28 Dec 2026 (NZDT) in a throwaway app that installs this checkout
-with CocoaPods, without the `CYLFlatDesignTabBar` subspec and without an animation subspec (`CYLFlatDesignTabBar` is not
-linked, read in the app). The build first failed in `CYLAnimatedItemView.swift`; it needed the class
+(library of `fe67b74c8` plus the guard fix named below) with CocoaPods, without the `CYLFlatDesignTabBar` subspec and
+without an animation subspec (`CYLFlatDesignTabBar` is not linked, read in the app). The build first failed in `CYLAnimatedItemView.swift`; it needed the class
 `CYLAnimatedItemDeferredBuilds` guarded with `CYL_ANIMATION_ENGINE_AVAILABLE` (a separate fix). macOS 27.4, Xcode 27.2;
 an iPhone 16e on iOS 27.2 (24B8117), Liquid Glass, and an iPhone 15 on iOS 17.5 (21F79), classic. `.flatDesign` is set
 in code after the view loaded.
@@ -1213,9 +1217,14 @@ in code after the view loaded.
 | Case | Tabs | Result |
 |:---|:---|:---|
 | the tabs set again after the switch, with and without a PlusButton page | 3, 5, 6, 7 | **FAIL** on 27.2 and 17.5: the bar has only the PlusButton, no tab and no "More" |
-| the tabs not set again, with a page | 5 | 27.2: `T0`, `T1`, PlusButton, `T2`, "More"; the sheet and the card work. 17.5: not run |
-| the tabs not set again, without a page | 7 | 27.2: the same bar, with the slot it had before the switch (not the `C` = 5 of the matrix row); the sheet and the card work. 17.5: not run |
-| `flatDesign` from a configuration | 5 | 27.2: the default style is used; the bar, the sheet and the card work |
+| the tabs not set again, with a page | 5 | 27.2 and 17.5: `T0`, `T1`, PlusButton, `T2`, "More"; the sheet and the card work |
+| the tabs not set again, without a page | 7 | 27.2 and 17.5: the same bar, with the slot it had before the switch (not the `C` = 5 of the matrix row); the sheet and the card work |
+| `flatDesign` from a configuration | 5 | 27.2: the default style is used; the bar, the sheet and the card work. 17.5: not run |
+
+Runs: 17.5 with the tabs set again 03:50 to 03:51 (load average 112 to 244); 27.2, all cases, 03:51 to 03:54 (load 292 to
+403); 17.5 with the tabs not set again 04:04 to 04:06 (load 228 to 297). Other `xcodebuild` processes: not recorded for the
+first two, none after the last. The last run stopped at 04:06 because a `simctl terminate` took over 60 s, before the
+configuration case on 17.5, which therefore has no result.
 
 In this style `-setViewControllers:` hands the tabs only to the FlatDesign part
 (`CYLTabBarController+CYLTabSetup.swift`), which is not there. `master` has the same branch (read in `bc06ced00`,
@@ -1235,12 +1244,15 @@ controller.viewControllers = pages   // the bar now has only the PlusButton / �
 只执行 `cylHandTabsToUIKitIfMoreThanFive()`（`CYLTabBarController+CYLTabSetup.swift:487-490`）。对 `default`、`system`、`liquidGlass`（有无页面，5 个
 Tab）运行过（05:27 至 05:34）：屏幕保持调用前的液态玻璃布局，因此不能说明这些行的任何情况；其容量只由单元测试的替身覆盖。
 
-[CN] `ios-flatDesignWithoutItsBar-*`（2 行）：2026-12-28（NZDT）在一次性 App 中运行，用 CocoaPods 安装本检出，不带
+[CN] `ios-flatDesignWithoutItsBar-*`（2 行）：2026-12-28（NZDT）在一次性 App 中运行，用 CocoaPods 安装本检出（`fe67b74c8` 的库代码加下述修复），不带
 `CYLFlatDesignTabBar` subspec 与任何动画 subspec（App 内读到未链接 `CYLFlatDesignTabBar`）。构建起初在
 `CYLAnimatedItemView.swift` 中失败；需要用 `CYL_ANIMATION_ENGINE_AVAILABLE` 保护类 `CYLAnimatedItemDeferredBuilds`（单独的修复）。
 macOS 27.4，Xcode 27.2；iOS 27.2 的 iPhone 16e（液态玻璃）与 iOS 17.5 的 iPhone 15（经典样式）。视图加载后在代码中设置
 `.flatDesign`。结果见上表：切换后重新设置 Tab 时，两个系统上标签栏都只剩 PlusButton（**未通过**）；不重新设置时，27.2 上标签栏、
-面板与卡片可用，无页面时仍保留切换前的 slot（不是矩阵行的 `C` = 5），17.5 未运行；来自配置的 `flatDesign` 退回默认样式，可用。
+面板与卡片可用（两个系统，无页面时仍保留切换前的 slot，不是矩阵行的 `C` = 5）；来自配置的 `flatDesign` 在 27.2 上退回默认样式，
+可用。时间与负载：17.5 重新设置 03:50–03:51（112 到 244）；27.2 全部 03:51–03:54（292 到 403）；17.5 不重新设置 04:04–04:06
+（228 到 297）。前两次未记录其他 `xcodebuild` 进程，最后一次之后为 0。最后一次在 04:06 因一次 `simctl terminate` 超过 60 秒而停止，
+17.5 的配置用例未运行，没有结果。
 该样式下 `-setViewControllers:` 只把 Tab 交给扁平样式子库（此处没有）。`master` 有同样的分支（读自 `bc06ced00` 的
 `CYLTabBarController+CYLTabSetup.swift:408-410`，未构建）。复现步骤见上方代码。未为此修改代码。
 

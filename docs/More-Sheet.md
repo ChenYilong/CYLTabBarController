@@ -81,7 +81,7 @@ What the apply does (written before the code). It is one private step, not the r
 | Library "More" item | The same controller is kept and its folded tabs are swapped. A new item would re-parent a folded page that stays folded, which the no re-parenting rule forbids. |
 | Shown page | Re-parented only when the selected tab changes side (bar to "More" or back), so only then can appearance callbacks run. A page moved into "More" is added while "More" is appearing, and UIKit sends such a child no `viewWillAppear`, so "More" starts that transition itself (M6). |
 | Badges | Read from the bar's tabs before, shown again after. A tab that leaves "More" may come back as a dot, without its value. |
-| Animated items | The tab items keep their own files; the position-indexed lists are reordered with the tabs, and the views are added to the buttons again. A visible flash is unverified (M6). |
+| Animated items | The tab items keep their own files; the position-indexed lists are reordered with the tabs, and the views are added to the buttons again. A visible flash with animated items is unverified (the M6 recordings used still-image tabs). |
 | PlusButton slot | The same object at the same index. |
 | `tabBarItemsAttributes` | Reordered with the tabs, so it follows the displayed order. The slot's entry keeps its index. |
 | Selection | The same tab, by identity. No selection report of any kind. |
@@ -463,12 +463,12 @@ a phone or a screen reader and are accepted limits.
 MP5 still **fails** in the simulator for a `canvas` with `type="2d"`; the accepted limit covers the phone check only.
 
 These run on a simulator and are not limits: M2 (needs a hook in the app under test that delays the touch), M6 the visible
-flash (a longer capture), M9 split view (an iPad simulator), M13 another controller presented (select "More" from code) and
+flash with animated items, M9 split view (an iPad simulator), M13 another controller presented (select "More" from code) and
 MP11 Restore order at 340 to 499 ms (a timing that was not reached).
 
 [CN] 本 PR 中行的验证标准见 PlusButton-Symmetry 的相应小节。iOS 行需要 M1–M15，React Native 与 Flutter 行需要 M11，小程序行需要
 MP1–MP19；Android 与 HarmonyOS 尚无编号步骤。上表部分需要手机或读屏，作为已接受的限制。MP5 中 `type="2d"` 的 `canvas` 在模拟器上
-仍然**失败**，已接受的限制只涵盖手机上的检查。M2、M6、M9、M13（另一个控制器已弹出）与 MP11 的 340–499 ms 按住都可在模拟器上
+仍然**失败**，已接受的限制只涵盖手机上的检查。M2、M6（动画项目的闪烁）、M9、M13（另一个控制器已弹出）与 MP11 的 340–499 ms 按住都可在模拟器上
 运行，不属于限制。
 
 ### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
@@ -597,7 +597,8 @@ fix is in the framework from 06:27 on; M7 was run again with it at 07:28 and fai
 ([runs of 10:05 to 10:29](#m7-compared-with-master)). Frames were read from the app, gestures sent with `axe`, one
 simulator at a time. A physical iPhone or iPad was not used. M16 to M19 were written later on 27 Dec 2026 and run
 the same day, 20:35 to 21:45, with the library of `1111ca64c`: an iPhone 16e on iOS 27.2 (24B8117), `liquidGlass`, and an
-iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway app, load average 134 to 721.
+iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway app, load average 134 to 721 (other
+`xcodebuild` processes not recorded).
 
 | Step | Check | Simulator |
 |:---|:---|:---|
@@ -606,7 +607,7 @@ iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway
 | M3 | The app's own delegate object (E15): tap, long press and lift, rotation: one sheet each time | PASS. A tap on "More" gave one sheet. A long press on it gave the card of folded tabs and no sheet, also when the lift selected "More" from another tab. A rotation to landscape with the sheet open kept one sheet, and "Done" left none. |
 | M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row | PASS. A grip drag of `T1` under the divider saved and reported the new order; a drop on the locked row put the tab right under it; a release above the list left the order. With 14 tabs, `T1` held at the bottom edge scrolled the list to its end and dropped last. |
 | M5 | VoiceOver: the reorder actions | NOT POSSIBLE HERE: the simulator has no VoiceOver. |
-| M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). A badged tab (value "3") folded into "More" gave the dot on "More"; moved back, it showed "3" again and the dot left. Visible flash: NOT MEASURABLE HERE; two screen recordings (`simctl io recordVideo`) both ended with the sheet still at the bottom edge, before the bar was redrawn. |
+| M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks | PASS for appearance callbacks after a fix: the selected tab moved into "More" or back to the bar gets `viewWillDisappear`, `viewWillAppear`, `viewDidAppear` (UIKit's cancelled disappearance), and choosing a row gives the four callbacks of a switch, with no `Unbalanced calls` console line (run 06:27 to 06:34, load average 510 to 780). Before the fix the move into "More" gave `viewWillDisappear`, `viewDidDisappear`, `viewDidAppear` and no `viewWillAppear`. The bar showed the new order, `T1` kept its badge, and the selected tab stayed selected and on screen. Unit test: `testASelectedPageThatMovesIntoMoreIsToldItWillAppear`, run without a host app (`xctest` on the simulator). A badged tab (value "3") folded into "More" gave the dot on "More"; moved back, it showed "3" again and the dot left. Visible flash: not measurable on 27 Dec (two screen recordings ended with the sheet still at the bottom edge, before the bar was redrawn); recorded again on 28 Dec, no flash seen with still-image tabs (below the table). |
 | M7 | Reload of the tabs while open | PASS after two fixes. With the sheet open, the app set `viewControllers` again: the sheet closed, the bar kept its items and only the selected page was told (run again after both fixes, 10:09 to 10:10). Before the fixes a page that was not on screen got appearance callbacks, both times a regression of this change. [Compared with `master`](#m7-compared-with-master). |
 | M8 | Largest text, right to left, dark mode | PASS. Dark mode, the largest accessibility text size and a forced right-to-left layout together: the sheet mirrored (grips and "Done" on the left), rows grew, and the badge dot showed (screenshot looked at, not committed). |
 | M9 | iPad regular width, split view | PASS for iPad width: on an iPad Air 11-inch simulator (iPadOS 27.2) a tap gave the sheet (804 wide in portrait), a drag moved `T2` under the divider and "Done" applied it; the sheet stayed open through a rotation to landscape. Split view: NOT RUN, opening a second app beside this one was not automated here. |
@@ -620,6 +621,22 @@ iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway
 | M17 | A folded tab with a custom action, chosen in the sheet: the sheet closes, the action runs once, the selection stays and neither `shouldSelect` nor `didSelect` is sent | PASS on 27.2 and 17.5. The sheet closed, the action ran once, the selection stayed, neither report was sent. |
 | M18 | A disabled folded tab (`tabBarItem.isEnabled` false): its row is dimmed in the sheet and in the card of "More", a tap on it does nothing (the sheet stays open), and the sheet can still move it | PASS on 27.2 and 17.5. The row was dimmed in the sheet and in the card; a tap did nothing, and each stayed open. The row's grip moved it above the divider: the order `t0,t1,t3,t2,t4,t5` was reported and saved, and after closing the tab stood in the bar, dimmed. |
 | M19 | The plain list: with reordering off, and with a tab that has no explicit identifier, a tap on "More" gives the list without grips; a chosen row selects the tab; a saved order stays as it was | PASS on 27.2 and 17.5, both cases: the list without grips or explainer, the chosen row selected its tab with one `shouldSelect` and one `didSelect`, and the saved order `t0,t1,t3,t2,t4,t5` stayed stored unchanged while the bar showed the app's order. |
+
+[EN] M6, the visible flash, 28 Dec 2026 (NZDT), library of `1111ca64c`: the iOS 27.2 and 17.5 simulators above, 6 tabs, a
+screen recording (`simctl io recordVideo`) from before the tap on "Done" to about 6 s after it, 04:00 to 04:04, load
+average 196 to 301, no other `xcodebuild` process (counted after each device). On each, a tab crossed the divider once
+while another tab was selected and once while it was the selected one. In the recorded frames the page stays on screen
+while the sheet slides away, no frame is blank or shows a half-built bar, and the bar changes from the old order to the new
+one in one frame, about 0.8 to 1.1 s after the first frame that the tap changed. The 27.2 recording with another tab
+selected holds no frame of that change, although it ran 6 s past the tap: whether the change came later or the recorder
+dropped it is not known (the screenshot taken after it shows the new order). `recordVideo` can drop frames at this load, so
+a flash of one frame is not excluded. No animated item was in these recordings.
+
+[CN] M6 可见闪烁，2026-12-28（NZDT），库代码 `1111ca64c`：上述 iOS 27.2 与 17.5 模拟器，6 个 Tab，从点击「完成」之前录屏到
+点击约 6 秒之后，04:00 至 04:04，负载 196 到 301，无其他 `xcodebuild` 进程（每台设备跑完后计数）。每台上各做两次跨分割线移动：
+被移动的 Tab 未选中与已选中。录到的帧中，面板下滑时页面一直在屏幕上，没有空白帧或只画了一半的标签栏，标签栏在一帧内由旧顺序变为
+新顺序，约在点击引起的首帧之后 0.8 至 1.1 秒。27.2 上未选中的那次录屏没有变化的帧（虽然录到点击 6 秒后）：是变化更晚还是录屏丢帧
+未知（其后的截图显示新顺序）。此负载下 `recordVideo` 可能丢帧，因此不能排除单帧闪烁。这些录屏中没有动画项目。
 
 Mini Program device steps. They ran in the simulator, not on a device (WeChat DevTools Stable 2.02.0 (base library 3.18.1, simulated WeChat 8.0.5, simulator iPhone 12/13 Pro, 390 x 844); text size 16 and light unless the step says otherwise). A phone was not used. E19 stays open for a phone.
 
