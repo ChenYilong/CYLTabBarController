@@ -409,8 +409,17 @@ docs/
 │   │   ├── Rename-Flutter-Package-flutter_cyltabbar-To-cyl_tab_bar_controller.md
 │   │   ├── Rename-Maven-Central-Artifact-Ids.md
 │   │   └── Rename-Package-Names-All-Registries.md
-│   └── 20261207/
-│       └── Handover-Verify-Remote-Config-Demos-On-iOS-HarmonyOS-MiniProgram-ReactNative-Flutter.md
+│   ├── 20261207/
+│   │   └── Handover-Verify-Remote-Config-Demos-On-iOS-HarmonyOS-MiniProgram-ReactNative-Flutter.md
+│   └── 20261227/
+│       ├── baseline-dark-held-forced.png
+│       ├── baseline-dark-resting.png
+│       ├── baseline-light-held-forced.png
+│       ├── baseline-light-resting.png
+│       ├── final-black-dark-held-forced.png
+│       ├── final-black-dark-resting.png
+│       ├── final-white-light-held-forced.png
+│       └── final-white-light-resting.png
 └── wip-patches/
     └── 20261204/
         ├── cyl-mp.patch
