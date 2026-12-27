@@ -88,6 +88,10 @@ export default function launchTabRestTest() {
       await cylClick(driver, 'cyl-tab-cylLaunchOther');
       await cylClick(driver, 'cyl-lt-loops-off');
       await cylClick(driver, 'cyl-tab-cylLaunchHome');
+      // [EN] The tap must start a pass: during it the tab differs from the launch picture. Without this, a tap that replays nothing would pass below.
+      // [CN] 点击必须开始一遍播放：播放期间该 Tab 与启动画面不同。缺少此检查时，没有重播任何内容的点击也会通过下面的断言。
+      const played = await cylMoves(driver, home, launch, 3);
+      cylExpect('the tap on the launch tab starts a pass', played > 20, `${played} pixels changed`);
       // [EN] The pass of the file takes 1 s. [CN] 该文件一遍播放为 1 秒。
       await driver.delayMs(2000);
       const changed = cylChanged(launch, await cylCapture(driver), home);
