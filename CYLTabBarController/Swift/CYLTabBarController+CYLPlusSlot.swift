@@ -371,6 +371,13 @@ extension CYLTabBarController {
         }
         if shown {
             cylSetMoreLooksSelected(true)
+            // [EN] The classic bar replaces the button for the new look: the card holds the live one.
+            // [CN] 经典 TabBar 会为新样式替换按钮：卡片持有当前的按钮。
+            cylPresentedTabCard?.liveSource = { [weak self] in
+                self?.tabBar.layoutIfNeeded()
+                return self?.cylLibraryMore?.cyl_tabButton
+            }
+            cylPresentedTabCard?.refreshSource()
         }
     }
 

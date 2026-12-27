@@ -1045,21 +1045,25 @@ final class CYLPlusSymmetryTests: XCTestCase {
         ]
         for control in [tab, more] {
             for (name, route) in routes where control === tab || name != "a row" {
-                controller.cylReportLongPress(on: control)
+                // [EN] The classic bar may have replaced "More": ask for the button that is on the bar now.
+                // [CN] 经典 TabBar 可能已替换「更多」：取当前栏上的按钮。
+                let live = { control === tab ? tab : controller.cylLibraryMore?.cyl_tabButton }
+                controller.cylReportLongPress(on: try XCTUnwrap(live(), name))
                 let card = try XCTUnwrap(controller.cylPresentedTabCard, name)
                 card.layoutIfNeeded()
                 var focused: [UIView] = []
                 card.returnFocus = { focused.append($0) }
                 if #available(iOS 18.0, *) {
-                    XCTAssertEqual(control.accessibilityExpandedStatus, .expanded, name)
+                    XCTAssertEqual(live()?.accessibilityExpandedStatus, .expanded, name)
                 }
                 route(card)
                 waitUntilRemoved(card, name)
                 if #available(iOS 18.0, *) {
-                    XCTAssertEqual(control.accessibilityExpandedStatus, .unsupported, name)
+                    XCTAssertEqual(live()?.accessibilityExpandedStatus, .unsupported, name)
                 }
                 XCTAssertEqual(focused.count, 1, name)
-                XCTAssertTrue(focused.first === control, name)
+                XCTAssertTrue(focused.first === live(), name)
+                XCTAssertNotNil(focused.first?.window, name)
             }
         }
     }
