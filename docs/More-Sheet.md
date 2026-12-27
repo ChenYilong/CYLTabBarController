@@ -119,7 +119,7 @@ the Mini Program shows it behind its sheet and its card.
 | Which "More" shows the sheet | Only the library "More": `keepsTabBarItemsSymmetric` true, a PlusButton, and a layout that folds. |
 | UIKit's own "More" and its Edit screen | Untouched. The library never sets `customizableViewControllers`. |
 | Reordering switch | `moreSheetReorderingEnabled`, default true. False: the sheet is a plain list of the folded tabs. |
-| Eligibility | Every tab has an explicit identifier, non-empty, unique, case-sensitive: the `CYLTabBarItemIdentifier` attribute. A value set only on the view controller does not count, so that the sheet, the launch and later sets read one source; nor does the default of the getter, which depends on the tab's position. An identifier the library had to rename because the file repeats it does not count on Android; iOS counts it today（库因配置文件中重复而改名的标识在 Android 上不算数；iOS 目前仍算数）. Otherwise the sheet is the plain list, nothing is read or saved, and DEBUG logs why. |
+| Eligibility | Every tab has an explicit identifier, non-empty, unique, case-sensitive: the `CYLTabBarItemIdentifier` attribute. A value set only on the view controller does not count, so that the sheet, the launch and later sets read one source; nor does the default of the getter, which depends on the tab's position. An identifier the library had to rename because the file repeats it does not count on Android; iOS counts it today. Otherwise the sheet is the plain list, nothing is read or saved, and DEBUG logs why. |
 | No tab folds | There is no "More" and no sheet; a saved order stays in storage, unused. |
 
 ## Anatomy (iOS)
@@ -189,9 +189,6 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
   `cyl_selectedIndexIgnoringPlusButton` and `cyl_viewControllersIgnoringPlusButton`, and
   `cyl_selectedIndexForIndexIgnoringPlusButton` returns its argument. Save `cyl_selectedTabBarItemIdentifier` to keep a
   selection, and restore it with `cyl_indexOfTabBarItemIdentifier`.
-  Android 上下标成员此时报告显示顺序中的位置：`selectedIndex`、`cyl_selectedIndexIgnoringPlusButton` 与
-  `cyl_viewControllersIgnoringPlusButton`，`cyl_selectedIndexForIndexIgnoringPlusButton` 原样返回参数。要保存选中项请保存
-  `cyl_selectedTabBarItemIdentifier`，并用 `cyl_indexOfTabBarItemIdentifier` 恢复。
 - Give the controller its own `tabOrderStorageKey` before its first appearance.
 - On Android, a bar already on screen that shares the key with the bar just reordered keeps its old order until its own
   sheet opens; the sheet reads the saved order first.
@@ -205,9 +202,6 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
   pages at their shown places takes the free place; so do several, with the same identifiers and a key. The app's own page
   list given with the bar's identifiers is put under its pages. Anything else is the app's new order. A tab with another
   identifier is another tab: nothing of the old one goes to it.
-- Android 在已重排的栏上能解读更多列表。相同的页面即 App 的新顺序，每个页面保留指向它的条目。只少了页面时保持 App 原顺序，
-  与列表顺序无关。保留页面都在显示位置时，一个新页面接替空位；多个新页面在标识相同且设置了键时同样如此。App 自己的页面
-  列表配栏上的标识时，条目归到各自页面。其他情况即 App 的新顺序。标识不同就是另一个 Tab：旧 Tab 的任何内容都不带过去。
 - Tabs set again while the sheet is open close it; a stored order is applied to them at once. With a nil key the drop was
   reported and nothing applies it again.
 - The bar's slots come from the installed "More". After a size class change that would fold another number of tabs, the
@@ -228,14 +222,6 @@ On Android a tab disabled while the sheet or the card is open is refused at once
 On Android a swipe on a tab and the built-in page swipe (`cyl_swipesBetweenPages`) pass over a disabled tab to the next
 one; a `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page, as from every page a tap
 cannot select. A skin change or an item update keeps a tab disabled.
-
-**禁用的 Tab（所有平台的规则）。** 禁用 Tab（`isEnabled` 为 false）的行在三处都变暗且不可选择：「更多」面板、「更多」的卡片
-（长按）与整页的「更多」列表。在面板中它仍可移动（拖动与移动步骤均可）。读屏将该行读作不可用。选择折叠的 Tab 时最先拒绝禁用的
-Tab，早于登录检查、自定义操作与 `shouldSelect`，因此三者都不执行，也不上报任何事件。App 仍可用代码选中它
-（`selectedIndex`）。状态：Android、HarmonyOS 与 iOS 已完成（HarmonyOS 仅在 API 21 模拟器上运行；iOS 为 iOS 26.4 模拟器上的单元测试，未手动验证）；小程序没有禁用的 Tab。在 Android 上，面板或卡片打开期间被禁用的 Tab 立即被
-拒绝，下次打开时显示为禁用。在 Android 上，Tab 上的滑动与内置翻页滑动（`cyl_swipesBetweenPages`）越过禁用的 Tab 到下一个；
-用 `cyl_setupWithViewPager2` 绑定的 `ViewPager2` 从禁用 Tab 的页面弹回，与其他不能点击选中的页面相同。换肤或更新单个 item 后
-禁用状态保持。
 
 ## Entry points
 
@@ -310,7 +296,7 @@ is checked by a Node test and screenshots, not by a device case. Not run: API 12
 | Trailing item | The system's "OK" text (`sys.string.general_confirm`): there is no system "Done" string. |
 | Divider | Can be picked up; the list is drawn back. It is a band with its text and has no header role. |
 | Screen reader | While the touch guide is on, each movable row has "Move up" and "Move down" buttons, only the ones that move it. Unverified. |
-| Card | A full window layer above the bar (`bindContentCover`, transparent, no transition) with the veil cut out over the bar and the PlusButton; Back, the back gesture and Escape close the card and keep the page. The layer and Back are checked on the emulator. Known limit: a Back within about 300 ms of the card opening does nothing; the next one closes it. [CN] 已知限制：卡片打开后约 300 ms 内的返回键不起作用，再按一次才关闭。The fades, Escape and the reader's focus on the first row are unverified; one constant in the controller puts the card back into an overlay, where Back leaves the page. PNG row icons are tinted by a color filter, SVG ones by `fillColor`. |
+| Card | A full window layer above the bar (`bindContentCover`, transparent, no transition) with the veil cut out over the bar and the PlusButton; Back, the back gesture and Escape close the card and keep the page. The layer and Back are checked on the emulator. Known limit: a Back within about 300 ms of the card opening does nothing; the next one closes it. The fades, Escape and the reader's focus on the first row are unverified; one constant in the controller puts the card back into an overlay, where Back leaves the page. PNG row icons are tinted by a color filter, SVG ones by `fillColor`. |
 | Wide windows | The sheet stays a bottom sheet, and a tap outside it only closes it. |
 | Tabs set again | A new list with the same count and identifiers closes nothing and keeps the order shown, also with an empty key. A chosen row goes through the login check, then `shouldSelect`. |
 | Long press on "More" | `didLongPress` gets the index -1 and an empty identifier. |
@@ -340,7 +326,7 @@ steps MP1 to MP19 at the end of this page say; none ran on a device, so every li
 - Dark mode and right to left ran in the simulator (MP6): the icon tint of the sheet equals the card's, the bar and the sheet mirror, a drag and Done work. The styles use logical margins and dark overrides of the button and the dot.
 - Native components: in the simulator the sheet covers input, textarea, the legacy canvas, map, video, live-player and camera, but a `canvas` with `type="2d"` is drawn over it, also with a negative `z-index` (E19, MP5). A phone is not checked, so what a phone does with it is unknown.
 - A host `bind:longpress` on the bar makes WeChat send its own long press and no tap after it. The sheet recovers the tap for the veil, the grabber, Done, Restore order, a row and a step button (an unmoved hold of 340 ms or more that ends without a tap), the same way as the card; the grip does not (a tap on it does nothing, and a hold moves the row).
-- A tap that reaches the bar while the sheet is up (another tab, the current tab, "More", the PlusButton) only closes the sheet and selects nothing: no select, reselect or PlusButton event, and "More" does not open it again; in sort mode the moves already dropped stay saved and a drag that was not dropped is not. 面板打开期间到达 TabBar 的点击（另一个 Tab、当前 Tab、「More」、PlusButton）只会关闭面板，不选中任何项，也不触发选中或 PlusButton 事件，「More」不会再次打开面板；排序模式下已放下的移动保持保存，没有放下的拖动不保存。
+- A tap that reaches the bar while the sheet is up (another tab, the current tab, "More", the PlusButton) only closes the sheet and selects nothing: no select, reselect or PlusButton event, and "More" does not open it again; in sort mode the moves already dropped stay saved and a drag that was not dropped is not.
 - Only the grip drags, and it is hidden from the reader; the reader uses the two step buttons. Each drag follows the finger that started it; a second finger is ignored. A change of the rows under the finger that leaves them the same keeps the drag, any other change ends it without a report.
 - The row icons take the colour of the card's (a remote or local image is tinted, a missing image stays empty). The texts and the row heights follow the font size setting of WeChat, and the drag arithmetic uses the same heights. The end of the list leaves the bottom safe area. The grabber is a 88 x 24 tap box around its 36 x 5 bar. A swipe on the veil, the head or the explainer does not scroll the page behind; the list still scrolls.
 - Each row has its own key (the tab's identifier, else its position); the divider has a key of its own.
@@ -367,8 +353,6 @@ unmirrored sheet. A folded tab's row shows its title, else its accessibility lab
 `CYLTabBarItemIdentifier`. With keys the sheet starts on its first row. A tap that lands on a tab or on the PlusButton
 while the sheet is open only closes it. After the sheet the view that had the input focus gets it back when it can still be seen whole,
 and no field gets a cursor that had none; "More" takes the input focus only when that view is in the bar or gone. Under the sheet the pages take no swipe (a `ViewPager2` included), no wheel and no hover.
-面板关闭后，原先持有输入焦点且仍能完整看到的视图重新获得焦点，原本没有光标的输入框不会出现光标；只有当该视图在 TabBar 中或已离开时，「更多」才获得输入焦点。面板之下的页面不响应滑动（包括
-`ViewPager2`）、滚轮与悬停。
 
 ## Exceptions
 
@@ -383,7 +367,7 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E11 | iOS reorder | The divider shifts during a drag | accepted by the owner, S3 |
-| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)`（应保存标识而不是下标，并按标识恢复） | accepted by the owner, 25 Dec 2026 |
+| E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)` | accepted by the owner, 25 Dec 2026 |
 | E14 | A tab hidden while the user reorders | It loses its saved place | accepted by the owner, 25 Dec 2026, S15 |
 | E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | accepted by the owner, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E16 | Another controller presented | No sheet | accepted by the owner, 25 Dec 2026; unverified |
@@ -443,7 +427,7 @@ Without the symmetric layout, "More" in a React Native or Flutter host selects "
 
 ### Accepted limits
 
-[EN] For this pull request a row is verified as written under
+For this pull request a row is verified as written under
 [What counts as verified](PlusButton-Symmetry.md#what-counts-as-verified). The iOS row needs M1 to M15, the React Native and
 Flutter rows M11, the Mini Program row MP1 to MP19; Android and HarmonyOS have no numbered steps yet. The parts below need
 a phone or a screen reader and are accepted limits.
@@ -466,14 +450,9 @@ These run on a simulator and are not limits: M2 (needs a hook in the app under t
 flash with animated items or with the selected page moving back to the bar, M9 split view (an iPad simulator), M13 another controller presented (select "More" from code) and
 MP11 Restore order at 340 to 499 ms (a timing that was not reached).
 
-[CN] 本 PR 中行的验证标准见 PlusButton-Symmetry 的相应小节。iOS 行需要 M1–M15，React Native 与 Flutter 行需要 M11，小程序行需要
-MP1–MP19；Android 与 HarmonyOS 尚无编号步骤。上表部分需要手机或读屏，作为已接受的限制。MP5 中 `type="2d"` 的 `canvas` 在模拟器上
-仍然**失败**，已接受的限制只涵盖手机上的检查。M2、M6（动画项目的闪烁，以及选中页从「更多」移回标签栏时的闪烁）、M9、M13（另一个控制器已弹出）与 MP11 的 340–499 ms 按住都可在模拟器上
-运行，不属于限制。
-
 ### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
 
-[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52). Two new simulators: iPad Pro 11-inch (M5) (`iPad17,2`), iPadOS 27.2 (24B8117), and iPhone 16e (`iPhone17,5`), iOS 27.2 (24B8117). One build, then one run per device:
+Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52). Two new simulators: iPad Pro 11-inch (M5) (`iPad17,2`), iPadOS 27.2 (24B8117), and iPhone 16e (`iPhone17,5`), iOS 27.2 (24B8117). One build, then one run per device:
 
 ```sh
 xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
@@ -485,37 +464,27 @@ xcodebuild test-without-building -xctestrun <built .xctestrun> -destination 'id=
   -only-testing:CYLTabBarControllerTests/CYLMoreSheetOrderTests
 ```
 
-[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4（26D5036l），Xcode 27.2（27B52）。两台新建模拟器：iPad Pro 11 英寸（M5）（`iPad17,2`），iPadOS 27.2（24B8117）；iPhone 16e（`iPhone17,5`），iOS 27.2（24B8117）。构建一次，每台设备运行一次，命令同上。
-
 | Device | Start | Load average (1, 5, 15 min); other `xcodebuild` processes | `CYLMoreSheetTests` | `CYLMoreSheetOrderTests` |
 |:---|:---|:---|:---|:---|
 | iPad Pro 11-inch (M5) | 22:25:50 | 571.58, 529.13, 605.58; 3 | 49 passed, 1 skipped, 0 failed | 6 passed |
 | iPhone 16e | 22:28:45 | 644.45, 605.72, 625.83; 3 | 49 passed, 1 skipped, 0 failed | 6 passed |
 
-[EN] The skipped case, on both devices, is the one that presents for real (`testARealPresentationFinishesOnce`, "the test
+The skipped case, on both devices, is the one that presents for real (`testARealPresentationFinishesOnce`, "the test
 host did not complete a presentation"), so presenting, dismissing and the swipe are not shown. No device step (M1 to M15)
 was run by this; M9 (iPad regular width, split view) stays open.
-[CN] 两台设备上跳过的都是真实弹出的用例（`testARealPresentationFinishesOnce`），因此弹出、关闭与下滑手势没有得到验证。本次没有执行任何
-设备步骤（M1 至 M15）；M9（iPad 宽屏、分屏）仍未完成。
 
-[EN] The same day, in the app on the iPad simulator (build, load and command in
+The same day, in the app on the iPad simulator (build, load and command in
 [PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)): a tap on "More"
 presented the sheet at the half-screen detent with a grabber and a done button, `T0` locked, `T1` and `T2` above "Not in the
 bar", `T3` and `T4` below. This covers part of M1 and M9 only: the large detent, the selection after closing, a regular
 width and split view were not checked.
 
-[CN] 同日在 iPad 模拟器的 App 中（构建、负载与命令见上述链接）：点击「更多」以半屏高度弹出面板，带抓手与完成按钮，`T0` 锁定。这只
-覆盖 M1 与 M9 的一部分：未检查全屏高度、关闭后的选中状态、regular 宽度与分屏。
-
-[EN] Flutter, `liquidGlass`, 3 tabs, 27 Dec 2026: one run on 26 Dec had a first tap on "More" that opened no sheet. It was
+Flutter, `liquidGlass`, 3 tabs, 27 Dec 2026: one run on 26 Dec had a first tap on "More" that opened no sheet. It was
 not reproduced: the sheet opened on the first tap in 10 of 10 fresh installs and launches before the fixes of 27 Dec, and
 in 10 of 10 after them
 ([PlusButton-Symmetry](PlusButton-Symmetry.md#runs-of-2026-12-27-fixes-on-ios)). On 28 Dec the sheet opened on the first
 tap 40 of 40 times ([runs](PlusButton-Symmetry.md#runs-of-2026-12-28-flutter-on-ios-simulators)). Cause unknown; nothing
 was changed.
-
-[CN] Flutter，`liquidGlass`，3 个 Tab，2026-12-27：26 日有一次首次点击「更多」未弹出面板。未能复现：修复前后各 10 次全新安装并启动，
-首次点击全部弹出面板（见上述链接）。12-28 又做 40 次，全部弹出。原因未知；未做修改。
 
 ## Scoring rubric
 
@@ -564,8 +533,6 @@ Which numbered steps prove each criterion on a device, a simulator or DevTools:
 | 7 | M19; M11 on the hosts | MP9 |
 | 8 | M16, M17, M18 | MP7 |
 | 9 | read, and the API map checks | read |
-
-[CN] 上表为各条验收标准对应的编号步骤；「none numbered」表示还没有编号步骤。
 
 What CI tests of each criterion. CI runs unit tests on an iOS simulator without a host app; no device step is run.
 
@@ -622,7 +589,7 @@ iPhone 15 on iOS 17.5 (21F79), classic style, 6 tabs, the same kind of throwaway
 | M18 | A disabled folded tab (`tabBarItem.isEnabled` false): its row is dimmed in the sheet and in the card of "More", a tap on it does nothing (the sheet stays open), and the sheet can still move it | PASS on 27.2 and 17.5. The row was dimmed in the sheet and in the card; a tap did nothing, and each stayed open. The row's grip moved it above the divider: the order `t0,t1,t3,t2,t4,t5` was reported and saved, and after closing the tab stood in the bar, dimmed. |
 | M19 | The plain list: with reordering off, and with a tab that has no explicit identifier, a tap on "More" gives the list without grips; a chosen row selects the tab; a saved order stays as it was | PASS on 27.2 and 17.5, both cases: the list without grips or explainer, the chosen row selected its tab with one `shouldSelect` and one `didSelect`, and the saved order `t0,t1,t3,t2,t4,t5` stayed stored unchanged while the bar showed the app's order. |
 
-[EN] M6, the visible flash, 28 Dec 2026 (NZDT), library of `1111ca64c`: the iOS 27.2 and 17.5 simulators above, 6 tabs, a
+M6, the visible flash, 28 Dec 2026 (NZDT), library of `1111ca64c`: the iOS 27.2 and 17.5 simulators above, 6 tabs, a
 screen recording (`simctl io recordVideo`) from before the tap on "Done" to about 6 s after it, 04:00 to 04:04, load
 average 196 to 301, no other `xcodebuild` process (counted after each device). On each, a tab crossed the divider once
 while another tab was selected and once while it was the selected one. In the recorded frames the page stays on screen
@@ -632,13 +599,6 @@ selected holds no frame of that change, although it ran 6 s past the tap: whethe
 dropped it is not known (the screenshot taken after it shows the new order). `recordVideo` can drop frames at this load, so
 a flash of one frame is not excluded. No animated item was in these recordings, and the selected page moved only from
 the bar into "More": the flash stays open for animated items and for the selected page moving from "More" back to the bar.
-
-[CN] M6 可见闪烁，2026-12-28（NZDT），库代码 `1111ca64c`：上述 iOS 27.2 与 17.5 模拟器，6 个 Tab，从点击「完成」之前录屏到
-点击约 6 秒之后，04:00 至 04:04，负载 196 到 301，无其他 `xcodebuild` 进程（每台设备跑完后计数）。每台上各做两次跨分割线移动：
-被移动的 Tab 未选中与已选中。录到的帧中，面板下滑时页面一直在屏幕上，没有空白帧或只画了一半的标签栏，标签栏在一帧内由旧顺序变为
-新顺序，约在点击引起的首帧之后 0.8 至 1.1 秒。27.2 上未选中的那次录屏没有变化的帧（虽然录到点击 6 秒后）：是变化更晚还是录屏丢帧
-未知（其后的截图显示新顺序）。此负载下 `recordVideo` 可能丢帧，因此不能排除单帧闪烁。这些录屏中没有动画项目，选中页也只从标签栏移入「更多」：动画项目，以及选中页
-从「更多」移回标签栏这两种情况的闪烁仍未验证。
 
 Mini Program device steps. They ran in the simulator, not on a device (WeChat DevTools Stable 2.02.0 (base library 3.18.1, simulated WeChat 8.0.5, simulator iPhone 12/13 Pro, 390 x 844); text size 16 and light unless the step says otherwise). A phone was not used. E19 stays open for a phone.
 
@@ -666,7 +626,7 @@ Mini Program device steps. They ran in the simulator, not on a device (WeChat De
 
 ### M13 compared with `master`
 
-[EN] 27 Dec 2026 13:06 to 13:07 NZDT, iPhone 16e simulator on iOS 27.2 (24B8117), load average 530 to 710. A throwaway
+27 Dec 2026 13:06 to 13:07 NZDT, iPhone 16e simulator on iOS 27.2 (24B8117), load average 530 to 710. A throwaway
 app built against `master` (`ab62e07fb`) and against this change (`4dcb83c1f`): a controller from a configuration with a
 PlusButton without a page and the key `CYLPlusButtonKeepsItemsSymmetric` false (`master` has no such key), style
 `liquidGlass`. The two printouts are identical:
@@ -680,13 +640,9 @@ PlusButton without a page and the key `CYLPlusButtonKeepsItemsSymmetric` false (
 So with the key false this change shows what the previous release shows, the 8-tab overlap included; it is not changed
 here.
 
-[CN] 与 `master` 对比（2026-12-27，iOS 27.2 (24B8117) 的 iPhone 16e 模拟器）：关闭对称布局时，`master`（`ab62e07fb`）与本改动
-（`4dcb83c1f`）的输出完全一致。8 个 Tab 时「更多」列表中的「Post」行与 PlusButton 图片盖住「更多」是上一个版本既有的行为，本改动
-未修改；5 个 Tab 与没有折叠（4 个 Tab）的情况同样一致。
-
 ### M7 compared with `master`
 
-[EN] 27 Dec 2026, NZDT, iPhone 16e simulators on iOS 27.2 (24B8117) unless stated, load average 280 to 490. A throwaway
+27 Dec 2026, NZDT, iPhone 16e simulators on iOS 27.2 (24B8117) unless stated, load average 280 to 490. A throwaway
 app that uses only public API that `master` also has: a controller from a configuration, a tab selected, the same pages set
 again, and the appearance callbacks of every page printed. The symmetric PlusButton and the library "More" exist on this
 change only: the same PlusButton setting gives a plain PlusButton with UIKit's "More" on `master`. The 4 tab cases were run
@@ -707,33 +663,17 @@ with and without a PlusButton, with the same results. The runs:
 | 8 tabs, no PlusButton, a selected page under "More" | the selection falls back to the first page: `willAppear`, `didAppear` | first page: `willAppear`, `willDisappear`, `didDisappear` | selected page only: `willAppear`, `didAppear`; "More" highlighted |
 | 8 tabs, a PlusButton, a selected page under "More" | a symmetric PlusButton: not applicable, `master` has none. With a plain PlusButton and UIKit's "More": the selection falls back to the first page: `willAppear`, `didAppear` | symmetric PlusButton: first page: `willAppear`, `willDisappear`, `didDisappear` | symmetric PlusButton: selected page only: `willDisappear`, `willAppear`, `didDisappear`, `didAppear`; "More" highlighted |
 
-[EN] In the first three cases the extra callbacks came from selecting another tab for a moment to show the selected page
+In the first three cases the extra callbacks came from selecting another tab for a moment to show the selected page
 again; in the last from UIKit selecting the first tab before the library moved the selection back to "More". `master` sends
 no callbacks in the 4 tab cases only because it shows no bar items and no page after the reset, which this change had
 repaired. With the More sheet open, the status row app (`-hStyle liquidGlass -hTabs 8 -hReloadAfter 40`, a tap on "More"
 first) was run with the same library: the sheet closed, the bar kept its five items and only the selected first page was
 told (`willDisappear`, `willAppear`, `didAppear`).
 
-[EN] Unit tests, failing against the library before the two fixes, on iOS 26.5 and 27.2:
+Unit tests, failing against the library before the two fixes, on iOS 26.5 and 27.2:
 `testSettingTheTabsAgainTellsNoOtherPage`, `testSettingTheTabsAgainKeepsAFoldedPageShownByMore` and
 `testSettingTheTabsAgainKeepsAPageShownByUIKitsMore`. Their bundle has no app, so no `didAppear` arrives in them. For a
 selected page under the library "More" the order differs beyond that: the unit test receives `willDisappear`,
 `didDisappear`, `willAppear`, the app run `willDisappear`, `willAppear`, `didDisappear`, `didAppear`. The difference is not
 explained. The unit test pins what its bundle receives, not the order in an app; that rests on the app runs above.
 
-[CN] 与 `master` 对比（2026-12-27，NZDT；除另注明外为 iOS 27.2 (24B8117) 的 iPhone 16e 模拟器，load average 280 至 490）：
-重置 Tab 后，本改动曾让不在屏幕上的页面收到出现/消失回调，两处均为本改动的回归，现已修复：只有选中页面收到回调。`master`
-没有对称 PlusButton 与库的「更多」，这一项在 `master` 上不适用，实际运行的是普通 PlusButton 加 UIKit 的「更多」。4 个 Tab 的
-场景有无 PlusButton 各运行一次，结果相同。`master` 在 4 个 Tab 时不发回调，是因为重置后 Tab 栏为空、页面消失；选中「更多」中
-页面时 `master` 回到第一个页面。各次运行：
-
-- 10:05 至 10:08：`master`（`ab62e07fb`）、两处修复前的本改动，以及 09:03 编译的含两处修复的 App（当时第二处修复尚未提交）。
-  前两者即「`master`」与「修复前」两列。第三者的结果与「修复后」一列相同，但没有提交能指明它的构建，因此该列重新运行。
-- 10:09 至 10:10：More 面板打开时的场景，使用含两处修复的库：面板关闭，栏保留五个项，只有选中的第一个页面收到回调
-  （`willDisappear`、`willAppear`、`didAppear`）。
-- 10:26 至 10:27：「修复后」一列，App 由含两处修复的库重新构建（`0a56b9c`；之后库只改过注释）。
-- 10:28 至 10:29：同一 App 在 iOS 26.5 模拟器上运行，结果相同。
-
-单元测试在两处修复前的库上失败（iOS 26.5 与 27.2）。测试包没有宿主 App，收不到 `didAppear`。库的「更多」中的选中页面顺序还有
-别的差异：单元测试收到 `willDisappear`、`didDisappear`、`willAppear`，App 中为 `willDisappear`、`willAppear`、
-`didDisappear`、`didAppear`。差异原因未查明。单元测试固定的是测试包收到的回调，不是 App 中的顺序；后者以上述 App 运行为准。

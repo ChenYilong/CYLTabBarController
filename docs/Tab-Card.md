@@ -282,8 +282,7 @@ Android and HarmonyOS: built, unverified on a device; the names wait for Q7. Exc
 key `CYLTabBarItemLongPressItems` with its alias `longPressItems`, and the event `longpressitem`) are built and wait for
 Q7. The existing long-press callbacks (`cyl_didLongPressControlBlock`, `-tabBarController:didLongPressControl:`,
 `CYLTabBarItemGestureLongPress` and their equivalents) fire **first** and unchanged; the rows are asked for after them,
-except on the Android PlusButton with a delegate and no block, where the delegate is asked first (see PlusButton below;
-只有代理、没有 block 的 Android PlusButton 例外：先询问代理).
+except on the Android PlusButton with a delegate and no block, where the delegate is asked first (see PlusButton below).
 An empty list shows no card.
 
 **The supplier.** Each platform's supplier takes the same input as its `didLongPress` callback, with one difference on
@@ -292,8 +291,7 @@ iOS: for a control inside the PlusButton the callbacks get that control and the 
 return at once. An empty list shows no card; where the language allows it (ArkTS, JavaScript), `null` or `undefined` is
 an empty list. The library catches no exception from it. On every platform the block or property wins over the delegate
 method, also when it returns an empty list. "A supplier is set" matters for the iOS lift rule below: the block is set, or the delegate responds to
-the method. The Android PlusButton has its own rule: the block is set, or the delegate returns a list on the hold
-(Android PlusButton 的规则不同：设置了 block，或代理在按住时返回了列表). Duplicate identifiers are not checked; the event and the accessibility
+the method. The Android PlusButton has its own rule: the block is set, or the delegate returns a list on the hold. Duplicate identifiers are not checked; the event and the accessibility
 identifier then cannot tell those rows apart.
 
 | Platform | Signature | Where it is set |
@@ -324,7 +322,7 @@ change adds it to their key lists (iOS `CYLTabBarController+CYLConfiguration.swi
 itself adds the key to it, and it reads it now, with the alias `longPressItems`; the new key wins when both are set).
 Until then iOS keeps the unknown key and logs a warning in DEBUG. A row without an identifier or a title is dropped, an
 unknown `kind` is `normal`, and an image of the wrong type is no image. Built in the Mini Program; Android: built,
-unverified on a device, the names wait for Q7, and `image` of a static row is not read (Android 不读取静态行的 `image`);
+unverified on a device, the names wait for Q7, and `image` of a static row is not read;
 proposed elsewhere.
 
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
@@ -383,10 +381,6 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
   while iOS swallows the lift there. A list, also an empty one: the callbacks fire, the card shows the rows if there are
   any, and the lift does not click. On Android the delegate is asked before the callbacks for the PlusButton only; an app
   that builds its rows in the callback uses the block. With neither, a hold is no long press.
-  Android：设置了 rows block 或代理时接线。有 block：触发回调，询问 block 一次，抬起不点击 PlusButton（没有行时也是如此）。
-  只有代理、没有 block：按住时先询问代理一次。返回 null 表示不算长按：没有回调，抬起即点击 PlusButton，与上一个版本相同，
-  而 iOS 在此情况下仍吞掉抬起。返回列表（空列表也算）：触发回调，有行时显示卡片，抬起不点击。Android 上仅 PlusButton 在回调
-  之前询问代理；在回调中构造各行的 App 请使用 block。两者都没有时，按住不算长按。
   Unit tests on Android cover these cases.
 
 ### Selection when the finger lifts after a long press
@@ -420,11 +414,10 @@ pictures press the **current** tab, so they cannot tell a highlight from the sel
 | anywhere outside the card: the veil, "More", another tab, the current tab, the PlusButton | the card closes; the touch goes no further; the selection is unchanged |
 
 A tab's row that is disabled follows [the rule of every platform](More-Sheet.md#choosing-a-row). Android: under the card
-the pages take no swipe (a `ViewPager2` included), no wheel and no hover. Android：卡片之下的页面不响应滑动（包括
-`ViewPager2`）、滚轮与悬停。
+the pages take no swipe (a `ViewPager2` included), no wheel and no hover.
 
 Also closes on: Back and the back gesture (Android, HarmonyOS), the accessibility escape, rotation or resize, a change of
-the text size (iOS), the app going to the background, and a reload of the tabs (before the reload; on Android also a skin applied or turned off, also one that changes no tab; Android 上应用或关闭皮肤时同样先关闭，即使它不改变任何 Tab). The overlay keeps
+the text size (iOS), the app going to the background, and a reload of the tabs (before the reload; on Android also a skin applied or turned off, also one that changes no tab). The overlay keeps
 catching touches while it fades out. iOS also closes it on a push or pop in the selected tab, when the bar hides and
 when a page is presented on top; it looks once per frame while the card is up, and leaves the focus on the new page. A Mini Program component cannot intercept Back [I]:
 there the card closes when the page hides. A programmatic selection change does not close it. A second long press cannot
@@ -433,7 +426,6 @@ library's own icon and title colors, so colors an app set on that item are lost.
 
 HarmonyOS. The card was run on the API 21 emulator; the first two points below are read from the SDK and the public engine and were not run.
 Known limit: a Back within about 300 ms of the card opening does nothing; the next one closes it.
-[CN] 已知限制：卡片打开后约 300 ms 内的返回键不起作用，再按一次才关闭。
 
 - The card is a content cover, so opening and closing it sends `onHidden` and `onShown` to the visible NavDestinations of
   the app, although the page stays on screen. The library cannot turn this off; from API 21 the app can, with
@@ -441,7 +433,6 @@ Known limit: a Back within about 300 ms of the card opening does nothing; the ne
 - A `Navigation` push or pop closes the card (`navDestinationSwitch`); a router navigation removes its layer with the page.
 - A keyboard that comes up closes the card, as the bar it is anchored on is hidden then, and so does a scroll that hides
   the bar. No card opens while the keyboard is up or the bar is hidden.
-  [CN] 键盘弹出时卡片关闭（此时其锚定的 TabBar 已隐藏），滚动隐藏 TabBar 时同样关闭。键盘弹出或 TabBar 隐藏时不打开卡片。
 - The card's rows stay as they were when it opened. A row's GIF icon is its first frame; until that is decoded the row has
   no icon.
 
@@ -455,7 +446,7 @@ setting and always animates; the Mini Program card always animates (the componen
 such setting and uses no `prefers-reduced-motion` rule); Android follows the animator scale. When the card takes over,
 iOS cancels the pressed tab's touch and resets its pressed look; Android resets the pressed look of the tab and keeps
 the touch, so the lift selects nothing and the bar does not scroll; on Liquid Glass the bubble stays enlarged until the
-finger lifts (Android 立即复原按下外观但保留该触摸，抬手不选中，TabBar 不滚动；液态玻璃下气泡在手指抬起前保持放大). The finger that made the long press highlights
+finger lifts. The finger that made the long press highlights
 no row when it slides onto the card. [I] (the pictures show end states only)
 
 ## Accessibility
@@ -476,12 +467,11 @@ is not read in the Mini Program: put the state into the row's title. The card ha
 label of its own, and after a close the focus returns to the pressed control on iOS and Android only (iOS: screen reader, and keyboard where
 there is a focus system; not tried with either). Android: the screen reader's focus returns to the pressed control, the
 input focus to the view that had it when that view can still be seen whole, else to the pressed control, and no field
-gets a cursor that had none (输入焦点回到原先持有且仍能完整看到的视图，否则交给被按控件，原本没有光标的输入框不会出现光标). [I]
+gets a cursor that had none. [I]
 
 Android: while a long press applies, a tab button and "More" offer the long click action to a screen reader and take a
 held D-pad centre or Enter. Any delegate
-counts as a long press listener, so a held key then selects nothing. The PlusButton does not: its card opens by touch only. Android：长按适用时，Tab 按钮与「更多」
-向读屏提供长按操作，并响应按住方向键中心键或回车键；任何代理都算作长按监听，因此按住按键不再选中。PlusButton 不提供，其卡片只能触摸打开。
+counts as a long press listener, so a held key then selects nothing. The PlusButton does not: its card opens by touch only.
 
 ## The library "More"
 
@@ -554,7 +544,7 @@ decision. The device steps D1 to D18 and VoiceOver are not run.
 
 ### Accepted limits
 
-[EN] For this pull request a row is verified as written under
+For this pull request a row is verified as written under
 [What counts as verified](PlusButton-Symmetry.md#what-counts-as-verified). The Card column needs D1 to D4, D8 to D10, D12,
 D13 and D15 to D17 (D18 on Liquid Glass); the Item supplier column needs D2, D3 and D4 and its unit tests do not replace
 them. The parts below need hardware or a screen reader and are accepted limits.
@@ -571,10 +561,6 @@ them. The parts below need hardware or a screen reader and are accepted limits.
 These run on a simulator and are not limits: D12 Reduce Motion and Accessibility XXXL text, D15 with a hardware keyboard,
 the pointer hover of E9 (an iPad simulator takes the Mac's pointer) and D17 (screen recording). None of them is recorded
 yet.
-
-[CN] 本 PR 中行的验证标准见 PlusButton-Symmetry 的相应小节。Card 列需要 D1–D4、D8–D10、D12、D13、D15–D17（液态玻璃另加 D18）；
-Item supplier 列需要 D2、D3、D4，单元测试不能代替。上表部分需要硬件或读屏，作为已接受的限制。D12 的「减弱动态效果」与超大字号、
-D15 的硬件键盘、E9 的指针悬停与 D17 录屏都可在模拟器上运行，不属于限制，目前尚无记录。
 
 Before this change no platform had a long-press popup in the library; long press was a callback, and demos showed their
 own popups.

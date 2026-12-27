@@ -317,7 +317,7 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
 - Tab identity: the stable identity of a tab is its position in the app's tab order, ignoring the PlusButton slot (iOS:
   `cyl_selectedIndexIgnoringPlusButton`, and the equivalent on each platform; on Android, after a user reorder this member
-  reports the place shown, see [More sheet](More-Sheet.md#saving-and-applying) 用户重排后 Android 的该成员报告显示位置). Keeping it when a tab folds is a design
+  reports the place shown, see [More sheet](More-Sheet.md#saving-and-applying)). Keeping it when a tab folds is a design
   target. With false, a tab tapped in UIKit's "More" reports nothing: on master `selectedViewController` stays the "More"
   controller and the app index is `NSNotFound` ([measured](#measured-on-master-ios-simulator-2026-12-22)).
 - Raw positions that include the slot (UIKit's `viewControllers` and `selectedIndex` on iOS) may move when the slot
@@ -332,7 +332,7 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
   contents, same PlusButton index) keeps its order and raw indexes with true. Slot widths and item insets change only
   where they are not already mirrored.
 - No PlusButton, or a return of false: no difference from the previous release, except the fixes named under "What
-  changes for existing apps". 没有 PlusButton 或返回 false 时与上一个版本没有区别，“What changes for existing apps” 中列出的修复除外。
+  changes for existing apps".
 - While the PlusButton page is selected, iOS returns `NSNotFound` from `cyl_selectedIndexIgnoringPlusButton` and Android
   keeps the previous tab. This is an existing difference, unchanged: each platform keeps its behavior.
 - A "More" **created by symmetric folding** counts as one item and shows a dot while any folded tab has a badge. It has
@@ -368,7 +368,7 @@ and E23 on 25 Dec 2026, and E4 and E24 on 27 Dec 2026; E9 is partly done.
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | accepted by the owner, 25 Dec 2026 |
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted by the owner, 25 Dec 2026 |
 | E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted by the owner, 25 Dec 2026 |
-| E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape--iphone-横屏) | accepted by the owner, 27 Dec 2026, Q8: the PlusButton stays lined up with its title |
+| E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape) | accepted by the owner, 27 Dec 2026, Q8: the PlusButton stays lined up with its title |
 | E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted by the owner; E19 open; E21 documented there |
 
 ### Centering
@@ -393,7 +393,7 @@ With true, the center of the PlusButton equals the center of the tab bar.
   centred button; a title wider than the others widens its button even when every title fits, and the PlusButton follows its slot
   off the center (measured 27 Dec 2026, [runs](#runs-of-2026-12-27-fixes-on-ios)). The PlusButton stays on its slot: E4, accepted by the owner,
   27 Dec 2026. In landscape on an iPhone it is on neither the slot's nor the bar's center: E24, accepted by the owner, 27 Dec 2026
-  ([runs](#iphone-in-landscape--iphone-横屏)).
+  ([runs](#iphone-in-landscape)).
 - Android: mirror `cyl_itemWidthWeights` (`CYLTabBar.kt:1372-1382`) and one-sided item insets inside the bar. The safe
   area padding that narrows the whole bar (`CYLTabBarController.kt:113`) moves the bar itself: the measure is against the
   bar, not the screen.
@@ -422,7 +422,7 @@ PlusButton center; what was measured on iOS is in the last column (E5), the othe
 |:---|:---|:---|
 | iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covered the PlusButton on iPad iOS 26.1 (fixed on 27 Dec 2026) | Liquid Glass on an iPadOS 27.2 simulator: `C` = 4, the PlusButton centred in portrait and landscape ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)); on 26 Dec 2026 the glass covered it ([run](#runs-of-2026-12-26-ipad-liquid-glass-plusbutton-cover-check)), since 27 Dec 2026 it is drawn above the glass ([runs](#runs-of-2026-12-27-fixes-on-ios)). FlatDesign: every tab, no "More", PlusButton centred |
 | iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified | iPadOS 27.2 simulator: the bar stayed at the bottom, also with `mode = .tabSidebar`; no top bar and no sidebar was shown ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
-| iPhone, landscape | centred on the slot, then on its tab title's center line (issue #636) | Liquid Glass on an iOS 27.2 simulator: not centred, 1.67 pt right with 4 tabs and 2.00 pt left with 8 ([runs](#iphone-in-landscape--iphone-横屏)); E24, accepted |
+| iPhone, landscape | centred on the slot, then on its tab title's center line (issue #636) | Liquid Glass on an iOS 27.2 simulator: not centred, 1.67 pt right with 4 tabs and 2.00 pt left with 8 ([runs](#iphone-in-landscape)); E24, accepted |
 | iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | iPhone Duo simulator, iOS 27.1: the library's "More" after a fix of 27 Dec 2026, the PlusButton centred on its slot ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
 | Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measurable here: the simulator minimized neither this bar nor a plain `UITabBarController` ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
 | HarmonyOS collapsed glass capsule | not read | not measured |
@@ -501,35 +501,29 @@ Release note wording. The method returns true by default, so an app with a PlusB
   folding adds a placeholder, so `viewControllers.count` and the control's index change. Use
   `cyl_selectedIndexIgnoringPlusButton` to identify a tab.
 
-These Android changes apply also with false and without a PlusButton / 以下 Android 改动在返回 false 与没有 PlusButton 时同样生效:
+These Android changes apply also with false and without a PlusButton:
 
-- A tab chosen after a login is selected where it is then; the same holds after the delegate was asked. 登录后（以及询问代理后）按所选 Tab 当时的位置选中。
-- The list of "More" goes away when "More" does. 「更多」消失时其列表一并消失。
-- A skin manager set before the first tabs keeps their titles and icons; before, the next skin emptied them. 在首批 Tab
-  之前设置的皮肤管理器保留其标题与图标；此前下一次换肤会将其清空。
+- A tab chosen after a login is selected where it is then; the same holds after the delegate was asked.
+- The list of "More" goes away when "More" does.
+- A skin manager set before the first tabs keeps their titles and icons; before, the next skin emptied them.
 - The list of "More" loads again by itself when its tabs change; before, it did when its page was built and on a tap on
-  "More". 「更多」的列表在 Tab 变化时自行重新加载；此前只在页面创建时与点击「更多」时加载。
-- A swipe on a tab and the built-in page swipe pass over a disabled tab. Tab 上的滑动与内置翻页滑动越过禁用的 Tab。
-- A `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page. 用 `cyl_setupWithViewPager2`
-  绑定的 `ViewPager2` 从禁用 Tab 的页面弹回。
-- A disabled tab stays disabled through a skin change or an item update. 换肤或修改 item 后禁用的 Tab 保持禁用。
+  "More".
+- A swipe on a tab and the built-in page swipe pass over a disabled tab.
+- A `ViewPager2` bound with `cyl_setupWithViewPager2` bounces back from a disabled tab's page.
+- A disabled tab stays disabled through a skin change or an item update.
 - A disabled tab's row in that list is dimmed and read as not enabled ([More sheet](More-Sheet.md#choosing-a-row)).
-  该列表中禁用 Tab 的行变暗，读屏读作不可用。
-- A badge style set on a tab goes to its rebuilt button, with or without a badge showing. 设置在 Tab 上的角标样式随之交给
-  重建的按钮，无论角标是否正在显示。
-- The PlusButton gets its own title and images back when the next skin does not give them. 下一个皮肤不提供标题与图片时，
-  PlusButton 恢复自己的标题与图片。
+- A badge style set on a tab goes to its rebuilt button, with or without a badge showing.
+- The PlusButton gets its own title and images back when the next skin does not give them.
 - With a long press listener or supplier set, a screen reader's long press and a held D-pad centre or Enter on a tab run
-  it. 设置了长按监听或行提供方法时，读屏的长按操作以及在 Tab 上按住方向键中心键或回车键同样触发。任何代理都算作监听（Any delegate counts as a listener, so a held key then selects nothing；因此按住按键不再选中）。
+  it. Any delegate counts as a
+  listener, so a held key then selects nothing.
 
 On a symmetric bar whose tabs the user reordered, an icon from a URL that arrives late goes to its tab, and is dropped
-when the tab is gone. 在用户重排过 Tab 的对称栏上，迟到的 URL 图标交给它的 Tab；该 Tab 已离开时丢弃。
+when the tab is gone.
 
 A PlusButton with a page of its own also changes its look on Android, with false too: when selected it shows its selected
 image on Liquid Glass as in the other styles, and its title takes its selected title color (else the selected tab title
-color or the tint) in every style ([PlusButton](PlusButton.md)). 带自己页面的 PlusButton 在 Android 上的外观也有变化
-（返回 false 时同样如此）：选中后液态玻璃样式与其他样式一样显示选中图片；所有样式下标题使用它的选中标题颜色（没有则为
-选中 Tab 的标题颜色或着色）。
+color or the tint) in every style ([PlusButton](PlusButton.md)).
 
 Apart from these, return false from `keepsTabBarItemsSymmetric`, or set the key to false, to restore the previous release's behavior.
 
@@ -720,20 +714,20 @@ its rows; the components' rows property and event are not written yet.
 | `ios-liquidGlass/default` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
 | `ios-liquidGlass/system` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
 | `ios-liquidGlass/liquidGlass` | iOS | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) | implemented, run on the iOS 27.2 simulator ([record](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)) |
-| `ios-classic-page/default` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
-| `ios-classic-page/system` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
-| `ios-classic-page/liquidGlass` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
-| `ios-classic-noPage/default` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
-| `ios-classic-noPage/system` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
-| `ios-classic-noPage/liquidGlass` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic--经典样式)) |
-| `ios-systemTabBar-page/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
-| `ios-systemTabBar-page/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
-| `ios-systemTabBar-page/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
-| `ios-systemTabBar-noPage/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
-| `ios-systemTabBar-noPage/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
-| `ios-systemTabBar-noPage/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行) |
-| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
-| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host--公开-api-无法构造宿主的行)) |
+| `ios-classic-page/default` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
+| `ios-classic-page/system` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
+| `ios-classic-page/liquidGlass` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
+| `ios-classic-noPage/default` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
+| `ios-classic-noPage/system` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
+| `ios-classic-noPage/liquidGlass` | iOS | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) | implemented, run on the iOS 26.5 simulator in compatibility design ([record](#classic)) |
+| `ios-systemTabBar-page/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-page/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-page/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-noPage/default` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-noPage/system` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-systemTabBar-noPage/liquidGlass` | iOS | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) | not applicable: no public API reaches a plain tab bar (accepted by the owner, 27 Dec 2026), [record](#rows-without-a-public-api-host) |
+| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)) |
+| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)) | run on 28 Dec 2026, **partly failing**: with the tabs set again after the switch the bar has only the PlusButton; without that it works on iOS 27.2 and 17.5 ([record](#rows-without-a-public-api-host)) |
 | `android-page/default` | Android | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator | implemented, run on the API 37 emulator |
 | `android-page/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
 | `android-page/flatDesign` | Android | implemented, run on the API 37 emulator | implemented, unverified | implemented, unverified |
@@ -784,7 +778,7 @@ The invariant and every acceptance criterion are checked once for each row of th
 
 ### Runs of 2026-12-26: iOS unit tests on iPad and iPhone simulators
 
-[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52). Two new simulators: iPad Pro 11-inch (M5) (`iPad17,2`), iPadOS 27.2 (24B8117), and iPhone 16e (`iPhone17,5`), iOS 27.2 (24B8117). One build, then one run per device:
+Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52). Two new simulators: iPad Pro 11-inch (M5) (`iPad17,2`), iPadOS 27.2 (24B8117), and iPhone 16e (`iPhone17,5`), iOS 27.2 (24B8117). One build, then one run per device:
 
 ```sh
 xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
@@ -796,83 +790,65 @@ xcodebuild test-without-building -xctestrun <built .xctestrun> -destination 'id=
   -only-testing:CYLTabBarControllerTests/CYLMoreSheetOrderTests
 ```
 
-[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4（26D5036l），Xcode 27.2（27B52）。两台新建模拟器：iPad Pro 11 英寸（M5）（`iPad17,2`），iPadOS 27.2（24B8117）；iPhone 16e（`iPhone17,5`），iOS 27.2（24B8117）。构建一次，每台设备运行一次，命令同上。
-
 | Device | Start | Load average (1, 5, 15 min); other `xcodebuild` processes | `CYLPlusSymmetryTests` | `CYLMoreSheetTests` | `CYLMoreSheetOrderTests` |
 |:---|:---|:---|:---|:---|:---|
 | iPad Pro 11-inch (M5) | 22:25:50 | 571.58, 529.13, 605.58; 3 | 43 passed | 49 passed, 1 skipped | 6 passed |
 | iPhone 16e | 22:28:45 | 644.45, 605.72, 625.83; 3 | 43 passed | 49 passed, 1 skipped | 6 passed |
 
-[EN] On each device: 99 tests run, 1 skipped, 0 failures. The skipped case is
+On each device: 99 tests run, 1 skipped, 0 failures. The skipped case is
 `testARealPresentationFinishesOnce` ("the test host did not complete a presentation").
-[CN] 每台设备：运行 99 个用例，跳过 1 个，失败 0 个。跳过的是 `testARealPresentationFinishesOnce`（测试宿主没有完成一次弹出）。
 
-| Row id / `styleType` | What these tests asserted, the same on both devices / 两台设备上相同的断言 |
+| Row id / `styleType` | What these tests asserted, the same on both devices |
 |:---|:---|
-| `ios-liquidGlass/default` | `C` = 4 and the case table for `N` = 0 to 8 through a controller, with and without a PlusButton page / 经控制器：`C` = 4，`N` = 0 至 8 符合用例表，有无 PlusButton 页面 |
-| `ios-flatDesign/flatDesign` | the same; PlusButton centre within `1 / scale` pt of the bar centre (0.5 pt on the iPad, 1/3 pt on the iPhone) for 2, 4 and 6 tabs, also with a long first title and right to left / 同上；2、4、6 个 Tab 时 PlusButton 中心与栏中心之差不超过 `1 / scale` pt，长标题与从右到左也通过 |
-| `ios-classic-page/default`, `ios-classic-noPage/default` | the case table with the Liquid Glass override off (`C` = 4 and 5); PlusButton centre within `1 / scale` pt for 2 and 4 tabs, short titles / 关闭液态玻璃覆盖值后符合用例表；2、4 个 Tab 短标题时居中 |
-| `ios-systemTabBar-page/default`, `ios-systemTabBar-noPage/default`, `ios-flatDesignWithoutItsBar-page/flatDesign`, `ios-flatDesignWithoutItsBar-noPage/flatDesign` | the case table with a plain `UITabBar` stored as the bar, a stand-in and not a real host of that kind / 用例表，以普通 `UITabBar` 代替，并非真实的该类宿主 |
-| every `ios-*/system` and `ios-*/liquidGlass` row | these tests do not select that `styleType`: nothing recorded / 用例未选择该 `styleType`：无记录 |
+| `ios-liquidGlass/default` | `C` = 4 and the case table for `N` = 0 to 8 through a controller, with and without a PlusButton page |
+| `ios-flatDesign/flatDesign` | the same; PlusButton centre within `1 / scale` pt of the bar centre (0.5 pt on the iPad, 1/3 pt on the iPhone) for 2, 4 and 6 tabs, also with a long first title and right to left |
+| `ios-classic-page/default`, `ios-classic-noPage/default` | the case table with the Liquid Glass override off (`C` = 4 and 5); PlusButton centre within `1 / scale` pt for 2 and 4 tabs, short titles |
+| `ios-systemTabBar-page/default`, `ios-systemTabBar-noPage/default`, `ios-flatDesignWithoutItsBar-page/flatDesign`, `ios-flatDesignWithoutItsBar-noPage/flatDesign` | the case table with a plain `UITabBar` stored as the bar, a stand-in and not a real host of that kind |
+| every `ios-*/system` and `ios-*/liquidGlass` row | these tests do not select that `styleType`: nothing recorded |
 
-[EN] The values are pass or fail against the stated tolerance; the tests print no coordinates. The test bundle has no host
+The values are pass or fail against the stated tolerance; the tests print no coordinates. The test bundle has no host
 app and nothing was seen on a screen, so every row above stays "implemented, unverified". No case was skipped for a regular
 width, so the test windows had no regular horizontal size class: the iPad run shows nothing about the iPad regular-width
 layout, the top bar or the sidebar. Printed card removal times, iPad / iPhone, in seconds: escape 0.010 and 0.013 / 0.012
 and 0.012, space 0.171 / 0.166, return 0.169 / 0.164, push 0.300 / 0.204, pop 0.172 / 0.180, background 0.171 / 0.164,
 resize 0.169 / 0.169, presented page 0.176 / 0.180, hidden bar 0.176 / 0.173.
-[CN] 结果仅为是否在给定容差内通过，用例不打印坐标。测试包没有宿主 App，屏幕上没有看到任何内容，因此上表各行仍为「implemented,
-unverified」。没有用例因 regular 宽度而跳过，即测试窗口的水平尺寸类别不是 regular：iPad 上的运行不能说明 iPad 宽屏布局、顶部栏或侧边栏。
-卡片移除耗时见上面英文段落。
 
 ### Runs of 2026-12-26: iPad Liquid Glass PlusButton cover check
 
-[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), a new iPad Pro 11-inch (M5) simulator
+Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), a new iPad Pro 11-inch (M5) simulator
 (`iPad17,2`), iPadOS 27.2 (24B8117), 834 x 1210 pt at 2x, portrait, light mode, full screen. App: `Example-Swift`, which
 takes this checkout's library by a local path. Build started 22:32:27 (load average 429.11, 698.88, 669.12; 2 other
 `xcodebuild` processes) and succeeded at 22:33:53. Run started 22:34:15 (load average 408.90, 606.48, 636.23; 1 other).
-
-[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4（26D5036l），Xcode 27.2（27B52），新建的 iPad Pro 11 英寸（M5）模拟器
-（`iPad17,2`），iPadOS 27.2（24B8117），834 x 1210 pt @2x，竖屏，浅色，全屏。App 为 `Example-Swift`（以本地路径使用本检出的库）。
-构建 22:32:27 开始（负载 429.11、698.88、669.12；另有 2 个 `xcodebuild`），22:33:53 成功。运行 22:34:15 开始（负载 408.90、
-606.48、636.23；另有 1 个）。
 
 ```sh
 xcodebuild build -project Example-Swift/CYLTabBarController-Swift.xcodeproj -scheme CYLTabBarController-Swift \
   -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
 xcrun simctl launch <iPad> WeMadeCode.CYLTabBarController-Swift -CYLDemoStaticGradient YES
-axe describe-ui --udid <iPad>    # frames, in points / 坐标（pt）
+axe describe-ui --udid <iPad>    # frames, in points
 xcrun simctl io <iPad> screenshot <file>.png
 axe tap -x <x> -y <y> --udid <iPad>
 ```
 
-| Step / 步骤 | Measured / 实测 |
+| Step | Measured |
 |:---|:---|
-| Main tab bar, raised image PlusButton, 4 tabs, Home, after launch / 主 TabBar，凸起图片 PlusButton，4 个 Tab，首页 | tab bar frame `y` 1133, height 77; PlusButton frame 378, 1114.47, 78 x 56: centre `x` 417.0, the bar centre 417.0. The glass platter is drawn over the button: below the bar's top edge (18.5 pt of the 56 pt frame is above it) the button is seen only through the glass / 玻璃盖在按钮上：栏顶以上只有 56 pt 中的 18.5 pt，其下只能透过玻璃看到 |
-| The same on the Messages tab, again on Home, and after a relaunch and 60 s / 切到 Messages、回到首页、重启后 60 秒 | covered each time / 每次都被盖住 |
-| Tap at 417, 1150, on the covered part / 点击被盖住的部分 | the PlusButton page is selected and its badge goes from 1 to 2; while that page is selected the button is drawn in front of the glass / 选中 PlusButton 页面，角标 1 变 2；该页面选中期间按钮画在玻璃前面 |
-| Symmetric PlusButton demo, 5 tabs, index Middle, symmetric, no PlusButton page, symbol image / 对称演示，5 个 Tab，系统图标 | `T0`, `T1`, PlusButton slot, `T2`, "More": 2 items on each side, "More" counted (`C` = 4); slot centre `x` 417.0. The PlusButton is wholly behind the glass, only a faint green blur shows (screenshots 20 s and 50 s after it opened); the dump does not list its frame / 两侧各 2 项；PlusButton 完全在玻璃后面，只见淡绿色模糊；无障碍树中没有它的 frame |
-| Tap on "More" there / 点击「更多」 | the More sheet at the half-screen detent: `T0` pinned, `T1`, `T2`, then "Not in the bar" `T3`, `T4` / 弹出半屏面板 |
+| Main tab bar, raised image PlusButton, 4 tabs, Home, after launch | tab bar frame `y` 1133, height 77; PlusButton frame 378, 1114.47, 78 x 56: centre `x` 417.0, the bar centre 417.0. The glass platter is drawn over the button: below the bar's top edge (18.5 pt of the 56 pt frame is above it) the button is seen only through the glass |
+| The same on the Messages tab, again on Home, and after a relaunch and 60 s | covered each time |
+| Tap at 417, 1150, on the covered part | the PlusButton page is selected and its badge goes from 1 to 2; while that page is selected the button is drawn in front of the glass |
+| Symmetric PlusButton demo, 5 tabs, index Middle, symmetric, no PlusButton page, symbol image | `T0`, `T1`, PlusButton slot, `T2`, "More": 2 items on each side, "More" counted (`C` = 4); slot centre `x` 417.0. The PlusButton is wholly behind the glass, only a faint green blur shows (screenshots 20 s and 50 s after it opened); the dump does not list its frame |
+| Tap on "More" there | the More sheet at the half-screen detent: `T0` pinned, `T1`, `T2`, then "Not in the bar" `T3`, `T4` |
 
-[EN] Result: the Liquid Glass PlusButton is covered on this iPad. Nothing was changed. The screenshots were not added to the
+Result: the Liquid Glass PlusButton is covered on this iPad. Nothing was changed. The screenshots were not added to the
 image repository (nothing is pushed here). Not run: split view, landscape, the top bar or sidebar, FlatDesign on iPad, a
 device. These values were real; the cover is fixed since 27 Dec 2026 ([runs](#runs-of-2026-12-27-fixes-on-ios)).
-[CN] 结果：此 iPad 上液态玻璃盖住 PlusButton（当时的实测值属实；2026-12-27 已修复，见上述链接）。未做任何修改。截图未加入图片仓库（本次不推送）。未运行：分屏、横屏、顶部栏或侧边栏、
-iPad 上的扁平样式、真机。
 
 ### Runs of 2026-12-26: React Native on an iOS simulator
 
-[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), a new iPhone 16e simulator
+Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), a new iPhone 16e simulator
 (`iPhone17,5`), iOS 27.2 (24B8117), 390 x 844 pt at 3x, light mode. App: `CrossPlatform/react-native-cyltabbar/example`, built
 against this checkout's library (SwiftPM reports the local package overriding the mirror; the mirror was not downloaded).
 Two constants in the example's `App.tsx` set the number of tabs and the first `styleType`; that edit is not committed.
 Build started 22:42:02 (load average 369.73, 544.78, 611.11; 2 other `xcodebuild` processes), succeeded 22:44:37. Run started
 22:46:43 (load average 118.86, 308.02, 485.62; 1 other).
-
-[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4，Xcode 27.2，新建的 iPhone 16e 模拟器，iOS 27.2（24B8117），390 x 844 pt
-@3x，浅色。App 为 React Native 示例，使用本检出的库（本地包覆盖镜像，未下载镜像）。仅用示例 `App.tsx` 中两个常量设置 Tab 数量与初始
-`styleType`，该修改未提交。构建 22:42:02 开始（负载 369.73；另有 2 个 `xcodebuild`），22:44:37 成功；运行 22:46:43 开始（负载
-118.86；另有 1 个）。
 
 ```sh
 cd CrossPlatform/react-native-cyltabbar/example
@@ -883,25 +859,24 @@ npx react-native start --port 8088
 xcrun simctl spawn <iPhone> defaults write cyltabbar.example RCT_jsLocation localhost:8088
 xcrun simctl launch <iPhone> cyltabbar.example
 axe describe-ui --udid <iPhone>; axe tap -x <x> -y <y> --udid <iPhone>
-axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press / 长按
+axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press
 ```
 
-| `styleType` | Tabs | Measured, `x` centres in pt / 实测中心 `x`（pt） |
+| `styleType` | Tabs | Measured, `x` centres in pt |
 |:---|:---|:---|
-| `default`, `system`, `liquidGlass` (the same numbers and the same glass look / 数值与外观相同) | 4 | slots 66.27, 128.80, PlusButton 191.33, 257.53, 323.73; PlusButton 55 x 80, centre 191.23; bar centre 195.00, so **3.77 pt off**, more than `1 / scale` (1/3 pt). The `Messages` slot is 89.87 wide, the others 82.53 / 偏离栏中心 3.77 pt |
-| the same / 同上 | 3 | `Refresh` 109.00, PlusButton slot 195.00, "More" 281.00; PlusButton centre 195.17 (0.17 pt off) |
-| `flatDesign` | 4 | items 39, 117, PlusButton 195.00, 273, 351: centred. Its title "Post" is drawn white on the light bar and cannot be read / 标题为白色，看不清 |
+| `default`, `system`, `liquidGlass` (the same numbers and the same glass look | 4 | slots 66.27, 128.80, PlusButton 191.33, 257.53, 323.73; PlusButton 55 x 80, centre 191.23; bar centre 195.00, so **3.77 pt off**, more than `1 / scale` (1/3 pt). The `Messages` slot is 89.87 wide, the others 82.53 |
+| the same | 3 | `Refresh` 109.00, PlusButton slot 195.00, "More" 281.00; PlusButton centre 195.17 (0.17 pt off) |
+| `flatDesign` | 4 | items 39, 117, PlusButton 195.00, 273, 351: centred. Its title "Post" is drawn white on the light bar and cannot be read |
 | `flatDesign` | 3 | 65, PlusButton 195.00, "More" 325: centred |
-| all four / 四种 | 3 | a tap on "More" presents a plain list, `Nearby` and `Messages` with red dots and a done button, no drag handles; choosing `Nearby` leaves "More" selected with its dot / 点击「更多」弹出纯列表；选择后「更多」保持选中 |
-| all four / 四种 | 3 | a 1.2 s long press on "More" opens the card: `Nearby` with a check mark, `Messages` with a dot / 长按打开卡片 |
+| all four | 3 | a tap on "More" presents a plain list, `Nearby` and `Messages` with red dots and a done button, no drag handles; choosing `Nearby` leaves "More" selected with its dot |
+| all four | 3 | a 1.2 s long press on "More" opens the card: `Nearby` with a check mark, `Messages` with a dot |
 
-[EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript, a device.
+Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript, a device.
 Screenshots were not added to the image repository (nothing is pushed here).
-[CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、JavaScript 收到的 `onTabSelect`、真机。截图未加入图片仓库。
 
 ### Runs of 2026-12-26: Flutter on an iOS simulator
 
-[EN] Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), Flutter 3.47.9, a new iPhone 16e
+Code `0c3c47bec`, 26 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), Flutter 3.47.9, a new iPhone 16e
 simulator (`iPhone17,5`), iOS 27.2 (24B8117), 390 x 844 pt at 3x, light mode.
 
 The committed Flutter example resolves the released mirror `CYLTabBarController-Swift`, not this checkout's library, and
@@ -915,43 +890,34 @@ the copy's `main.dart`, 23:07:33 to 23:08:32 (load average 318.57, 325.56, 407.2
 the second. Runs: 23:08:45 to 23:25 and 23:39:09 to 23:43:56, load average from 7.51 to 950.57 at the launches; the number
 of other `xcodebuild` processes was not recorded for these runs.
 
-[CN] 代码 `0c3c47bec`，2026-12-26（NZDT），macOS 27.4，Xcode 27.2，Flutter 3.47.9，新建的 iPhone 16e 模拟器，iOS 27.2
-（24B8117），390 x 844 pt @3x，浅色。仓库中的 Flutter 示例解析的是已发布的镜像，而非本检出的库，且不修改仓库文件就无法指向本检出。
-本次运行使用仓库之外、未提交的插件与示例副本，其两个 `Package.swift` 指向本检出（二进制含 `CYLPlusSymmetry`，`Package.resolved`
-未固定镜像），副本的 `main.dart` 另从文件读取 Tab 数量与初始 `styleType`。未按原样运行仓库中的示例。构建两次均成功（负载
-410.11 与 318.57；各另有 2 个 `xcodebuild`），运行使用第二次构建。各次运行启动时的负载在 7.51 到 950.57 之间；这些运行未记录其他 `xcodebuild` 进程数量。
-
 ```sh
 cd <copy of CrossPlatform/flutter_cyltabbar>/example
 flutter build ios --simulator --debug
 xcrun simctl install <iPhone> build/ios/iphonesimulator/Runner.app
 xcrun simctl launch <iPhone> com.cyl.tabbar.flutterCyltabbarExample
 axe describe-ui --udid <iPhone>; axe tap -x <x> -y <y> --udid <iPhone>
-axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press / 长按
+axe touch -x <x> -y <y> --down --up --delay 1.2 --udid <iPhone>    # long press
 ```
 
-| `styleType` | Tabs | Measured, `x` centres in pt / 实测中心 `x`（pt） |
+| `styleType` | Tabs | Measured, `x` centres in pt |
 |:---|:---|:---|
-| `default`, `system`, `liquidGlass` (the same numbers and the same glass look / 数值与外观相同) | 4 | slots 66.27, 128.80, PlusButton 191.33, 257.53, 323.73; PlusButton 55 x 80, centre 191.23; bar centre 195.00, so **3.77 pt off**, more than `1 / scale` (1/3 pt) / 偏离栏中心 3.77 pt |
-| the same / 同上 | 3 | `Refresh` 109.00, PlusButton slot 195.00, "More" 281.00; PlusButton centre 195.17 (0.17 pt off) |
-| `flatDesign` | 4 | items 39, 117, PlusButton 195.00, 273, 351: centred. Its title "Post" is drawn white on the light bar and cannot be read / 标题为白色，看不清 |
+| `default`, `system`, `liquidGlass` (the same numbers and the same glass look | 4 | slots 66.27, 128.80, PlusButton 191.33, 257.53, 323.73; PlusButton 55 x 80, centre 191.23; bar centre 195.00, so **3.77 pt off**, more than `1 / scale` (1/3 pt) |
+| the same | 3 | `Refresh` 109.00, PlusButton slot 195.00, "More" 281.00; PlusButton centre 195.17 (0.17 pt off) |
+| `flatDesign` | 4 | items 39, 117, PlusButton 195.00, 273, 351: centred. Its title "Post" is drawn white on the light bar and cannot be read |
 | `flatDesign` | 3 | 65, PlusButton 195.00, "More" 325: centred |
-| all four / 四种 | 3 | a tap on "More" presents a plain list, `Nearby` and `Messages` with red dots and a done button, no drag handles; choosing `Nearby` leaves "More" selected with its dot / 点击「更多」弹出纯列表；选择后「更多」保持选中 |
-| all four / 四种 | 3 | a 1.2 s long press on "More" opens the card: `Nearby` with a check mark, `Messages` with a dot / 长按打开卡片 |
+| all four | 3 | a tap on "More" presents a plain list, `Nearby` and `Messages` with red dots and a done button, no drag handles; choosing `Nearby` leaves "More" selected with its dot |
+| all four | 3 | a 1.2 s long press on "More" opens the card: `Nearby` with a check mark, `Messages` with a dot |
 
-[EN] In the first `liquidGlass` run with 3 tabs (23:09:25) the tap on "More" opened no sheet; the run at 23:39:09 opened it, and its values are the ones above.
-[CN] `liquidGlass` 3 个 Tab 的第一次运行（23:09:25）中，点击「更多」未弹出面板；23:39:09 的运行弹出了，上表为该次数值。
+In the first `liquidGlass` run with 3 tabs (23:09:25) the tap on "More" opened no sheet; the run at 23:39:09 opened it, and its values are the ones above.
 
-[EN] Retried on 27 Dec 2026: the sheet opened in 10 of 10 fresh launches before the fixes and in 10 of 10 after them ([runs](#runs-of-2026-12-27-fixes-on-ios)).
-[CN] 2026-12-27 重试：修复前后各 10 次全新启动，面板全部弹出（见上述链接）。
+Retried on 27 Dec 2026: the sheet opened in 10 of 10 fresh launches before the fixes and in 10 of 10 after them ([runs](#runs-of-2026-12-27-fixes-on-ios)).
 
-[EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to Dart, a device.
+Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to Dart, a device.
 Screenshots were not added to the image repository (nothing is pushed here).
-[CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、Dart 收到的 `onTabSelect`、真机。截图未加入图片仓库。
 
 ### Runs of 2026-12-28: Flutter on iOS simulators
 
-[EN] Library code of `fe67b74c8`, 28 Dec 2026 (NZDT), macOS 27.4, Xcode 27.2, Flutter 3.47.9; an iPhone 16e on iOS 27.2
+Library code of `fe67b74c8`, 28 Dec 2026 (NZDT), macOS 27.4, Xcode 27.2, Flutter 3.47.9; an iPhone 16e on iOS 27.2
 (24B8117) and an iPhone 15 on iOS 17.5 (21F79). The committed example builds the released mirror
 `CYLTabBarController-Swift` 1.100.4 or newer, not this branch. These runs used an uncommitted copy of
 `CrossPlatform/flutter_cyltabbar` outside the repository whose plugin and Traits `Package.swift` point at this checkout;
@@ -973,27 +939,15 @@ come back, so whether the load causes it is not shown; the cause stays unknown.
 
 Not run: 4 tabs and other counts, right to left, dark mode, landscape, `onTabSelect` as reported to Dart, a device.
 
-[CN] 库代码 `fe67b74c8`，2026-12-28（NZDT），macOS 27.4，Xcode 27.2，Flutter 3.47.9（下表各次未记录其他 `xcodebuild`；40 次首点中
-36 次无其他 `xcodebuild`，4 次有 1 个）；iOS 27.2（24B8117）的 iPhone 16e 与
-iOS 17.5（21F79）的 iPhone 15。仓库中的示例按提交内容构建的是已发布镜像 `CYLTabBarController-Swift` 1.100.4 或更新版本，不是本
-分支。本次使用仓库之外、未提交的副本，其插件与 Traits 的 `Package.swift` 指向本检出；副本的 `main.dart` 从文件读取 Tab 数量与初始
-`styleType`，App delegate 记录触摸与弹出。四种样式、3 个 Tab，两个系统上：点击「更多」弹出含 `Nearby`、`Messages` 的面板，选择
-`Nearby` 后「更多」保持选中，长按打开卡片。27.2 上首次点击「更多」40 次全部弹出面板（点击时负载 153 至 473）；此前的漏弹未再出现，
-因此是否由负载引起仍无法证明，原因未知。未运行：4 个及其他 Tab 数量、从右到左、深色、横屏、Dart 收到的 `onTabSelect`、真机。
-
 ### Runs of 2026-12-27: fixes on iOS
 
-[EN] The runs of 26 Dec 2026 above measured the failing values (the PlusButton 3.77 pt off the center, a white title, a
+The runs of 26 Dec 2026 above measured the failing values (the PlusButton 3.77 pt off the center, a white title, a
 covered button, one tap on "More" without a sheet); they were real. These runs, 27 Dec 2026 (NZDT), use code `e6db38041`,
 with the two core fixes `4745b3e41` (FlatDesign title color) and `e6db38041` (PlusButton above the glass platter). macOS
 27.4 (26D5036l), Xcode 27.2 (27B52), iPhone 16e (`iPhone17,5`) on iOS 27.2 (24B8117) and iPad Pro 11-inch (M5)
 (`iPad17,2`) on iPadOS 27.2 (24B8117) simulators, light mode.
 
-[CN] 上面 2026-12-26 的运行测到了未通过的数值（PlusButton 偏离栏中心 3.77 pt、白色标题、按钮被盖住、一次点击「更多」未弹出面板），
-这些数值属实。本次运行（2026-12-27，NZDT）使用代码 `e6db38041`，包含核心层的两个修复 `4745b3e41`（扁平样式标题颜色）与
-`e6db38041`（PlusButton 位于玻璃 platter 之上）。环境见上。
-
-#### Unit tests / 单元测试
+#### Unit tests
 
 ```sh
 xcodebuild build-for-testing -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
@@ -1002,114 +956,93 @@ xcodebuild test-without-building -xctestrun <built .xctestrun> -destination 'id=
   -destination-timeout 900 -parallel-testing-enabled NO -only-testing:CYLTabBarControllerTests/<class>
 ```
 
-| Test / 测试 | Before the fix / 修复前 | After / 修复后 |
+| Test | Before the fix | After |
 |:---|:---|:---|
-| `testFlatDesignPlusButtonTitleTakesTheTabTitleColorsNotTheBadgeTextColor` (theme: titles red, selected green / 主题：标题红色，选中绿色) | title color white with 4 tabs, the selected green with 3 / 4 个 Tab 时为白色，3 个时为选中的绿色 | red, selected green / 红色，选中绿色 |
-| `testThePlusButtonIsDrawnAboveTheLiquidGlassPlatter` | PlusButton at subview index 0, the platter at 1; the hit test already passed / 按钮下标 0，platter 下标 1；点击测试原本就通过 | above the platter / 位于 platter 之上 |
+| `testFlatDesignPlusButtonTitleTakesTheTabTitleColorsNotTheBadgeTextColor` (theme: titles red, selected green | title color white with 4 tabs, the selected green with 3 | red, selected green |
+| `testThePlusButtonIsDrawnAboveTheLiquidGlassPlatter` | PlusButton at subview index 0, the platter at 1; the hit test already passed | above the platter |
 
-| Device / 设备 | Start / 开始 | Load average (1, 5, 15 min); other `xcodebuild` processes | Result / 结果 |
+| Device | Start | Load average (1, 5, 15 min); other `xcodebuild` processes | Result |
 |:---|:---|:---|:---|
 | iPhone 16e | 02:39:09 | 541.01, 622.16, 716.77; 2 | 0 failed: `CYLPlusSymmetryTests` 45, `CYLTabBarControllerTests` 35 (1 skipped), `CYLTabBarHostViewTests` 44, `CYLMoreSheetTests` 50 (1 skipped), `CYLFlatDesignTintTests` 23 |
 | iPad Pro 11-inch (M5) | 02:55:51 | 236.01, 405.76, 557.33; 1 | 0 failed: `CYLPlusSymmetryTests` 45 |
 
-#### PlusButton center with four tabs: cause, not changed / 4 个 Tab 时 PlusButton 偏离中心：原因，未修改
+#### PlusButton center with four tabs: cause, not changed
 
-[EN] The cause is neither the host view nor the tab count nor the style. UIKit's Liquid Glass bar makes a tab button wider
+The cause is neither the host view nor the tab count nor the style. UIKit's Liquid Glass bar makes a tab button wider
 when its title is wider, also when every title fits, and the library puts the PlusButton on its slot
 (`CYLTabBar+CYLImplementation.swift`, the "Long titles" rule). Measured with a temporary unit test, not committed, that
 laid out the host view 390 pt wide on the iPhone 16e (code `e43ae711b`; 26 Dec 23:59:35, load 180.08, 865.85, 836.36,
 1 other `xcodebuild`; a second one 27 Dec 00:01:55, load 891.62, 930.78, 869.19, none):
 
-[CN] 原因与宿主视图、Tab 数量、样式都无关：UIKit 的液态玻璃栏会为较宽的标题加宽 Tab 按钮，即使所有标题都放得下；而库把 PlusButton
-放在它的 slot 上（「长标题」规则）。用一个未提交的临时单元测试在 iPhone 16e 上以 390 pt 宽布局宿主视图实测（负载见上）：
-
-| Titles / 标题 | Tab button widths / Tab 按钮宽度 | PlusButton center (bar 195.00) / 按钮中心 |
+| Titles | Tab button widths | PlusButton center (bar 195.00) |
 |:---|:---|:---|
-| Home, Nearby, Messages, Me (4 or 5 tabs / 4 或 5 个) | 82.23; "Messages" 91.07 | 190.47 |
-| Short titles / 短标题 (4, 5) | 84.00 | 195.00 |
-| 3 tabs / 3 个 | 94.00 | 195.00 |
-| The long title on the mirrored slot too / 镜像 slot 也用长标题 | 80.6, 89.2, 80.6, 89.2, 80.6 | 195.05 |
-| `itemWidth`, centered positioning, stacked item width, fill, 8 pt title font / 宽度、定位与字体设置 | unchanged / 不变 | 190.47 |
+| Home, Nearby, Messages, Me (4 or 5 tabs | 82.23; "Messages" 91.07 | 190.47 |
+| Short titles | 84.00 | 195.00 |
+| 3 tabs | 94.00 | 195.00 |
+| The long title on the mirrored slot too | 80.6, 89.2, 80.6, 89.2, 80.6 | 195.05 |
+| `itemWidth`, centered positioning, stacked item width, fill, 8 pt title font | unchanged | 190.47 |
 
-[EN] Open for the owner (E4): (A) keep the slot rule and accept the offset; (B) center the PlusButton on the platter when
+Open for the owner (E4): (A) keep the slot rule and accept the offset; (B) center the PlusButton on the platter when
 its slot is only slightly off the center. With (B) the button stands a few points off the slot UIKit's lens uses, it
 contradicts `testLongTitlesNextToThePlusButtonKeepItOnItsSlot` unless it is bounded, and it changes the "Long titles" rule.
-[CN] 待所有者决定（E4）：（A）保留 slot 规则并接受偏移；（B）slot 只略偏时按钮居中于 platter。（B）会使按钮与系统放大镜所用的
-slot 相差几个 pt，若不设上限会与上述测试矛盾，并改变「长标题」规则。
 
-[EN] Answer: the owner chose (A) on 27 Dec 2026 (E4, question 3).
-[CN] 所有者于 2026-12-27 选择（A）（E4，问题 3）。
+Answer: the owner chose (A) on 27 Dec 2026 (E4, question 3).
 
-#### iPad Liquid Glass PlusButton cover check / iPad 液态玻璃按钮遮挡检查
+#### iPad Liquid Glass PlusButton cover check
 
-[EN] The same app and commands as on 26 Dec, rebuilt: build 02:42:59 (load 498.83, 537.00, 656.80; 4 other `xcodebuild`),
+The same app and commands as on 26 Dec, rebuilt: build 02:42:59 (load 498.83, 537.00, 656.80; 4 other `xcodebuild`),
 succeeded 02:44:28; checks 02:48 to 02:56, load average from 233.74 to 790.39 (other `xcodebuild` processes not recorded
 during the app checks). The lens drag is `axe swipe --start-x 261 --start-y 1164 --end-x 495 --end-y 1164 --duration 6`.
 
-[CN] 与 26 日相同的 App 与命令，重新构建：02:42:59 开始（负载 498.83；另有 4 个 `xcodebuild`），02:44:28 成功；检查在 02:48 至
-02:56，负载 233.74 到 790.39（应用检查期间未记录其他 `xcodebuild` 数量）。
-
-| Step / 步骤 | Measured / 实测 |
+| Step | Measured |
 |:---|:---|
-| Home after launch / 首页 | PlusButton frame 378, 1114.47, 78 x 56, center `x` 417.0 = the bar center; the whole button is drawn above the glass / 整个按钮画在玻璃之上 |
-| Messages, Home again, relaunch and 60 s / 消息页、回首页、重启后 60 秒 | above the glass each time / 每次都在玻璃之上 |
-| Tap at 417, 1150 / 点击原被盖部分 | the PlusButton page is selected, its badge goes from 1 to 2, one button is drawn / 选中其页面，角标 1 变 2，只画一个按钮 |
-| 5-tab symmetric demo, symbol image / 对称演示 | the PlusButton is drawn sharp above the glass (on 26 Dec only a faint blur showed) / 清晰画在玻璃之上 |
-| Drag the lens from Home to Messages / 拖动放大镜经过按钮 | while the finger is down, UIKit's lifted lens is drawn over the button as it passes the "Post" slot; not compared with the build before the fix. Not changed: a system effect / 手指按住时系统抬起的放大镜经过时画在按钮之上；未与修复前的构建对比。系统效果，未处理 |
+| Home after launch | PlusButton frame 378, 1114.47, 78 x 56, center `x` 417.0 = the bar center; the whole button is drawn above the glass |
+| Messages, Home again, relaunch and 60 s | above the glass each time |
+| Tap at 417, 1150 | the PlusButton page is selected, its badge goes from 1 to 2, one button is drawn |
+| 5-tab symmetric demo, symbol image | the PlusButton is drawn sharp above the glass (on 26 Dec only a faint blur showed) |
+| Drag the lens from Home to Messages | while the finger is down, UIKit's lifted lens is drawn over the button as it passes the "Post" slot; not compared with the build before the fix. Not changed: a system effect |
 
-[EN] Not run: split view, landscape, the top bar or sidebar, FlatDesign on iPad, a device.
-[CN] 未运行：分屏、横屏、顶部栏或侧边栏、iPad 上的扁平样式、真机。
+Not run: split view, landscape, the top bar or sidebar, FlatDesign on iPad, a device.
 
-#### React Native and Flutter rows / React Native 与 Flutter 各项
+#### React Native and Flutter rows
 
-[EN] The same apps and commands as on 26 Dec, rebuilt with this checkout; Flutter again with the uncommitted copy outside
+The same apps and commands as on 26 Dec, rebuilt with this checkout; Flutter again with the uncommitted copy outside
 the repository pointed at this checkout, not the committed example. Builds: Flutter 02:59:49 (load 481.36, 376.90, 501.67;
 1 other `xcodebuild`) to 03:03:16; React Native 03:03:36 (load 286.35, 345.92, 461.01; none) to 03:06:49. React Native runs
 03:08:51 to 03:14 (load at the launches 238.56 to 406.30; no other `xcodebuild`); Flutter runs 03:17:14 to 03:23 (load
 188.30 to 450.83; up to 2 others). Both gave the same numbers:
 
-[CN] 与 26 日相同的应用与命令，用本检出重新构建；Flutter 仍使用仓库之外、指向本检出的未提交副本，而非仓库中的示例。负载与时间见上。
-两者数值相同：
-
-| `styleType` | Tabs | Measured, `x` centres in pt / 实测中心 `x`（pt） |
+| `styleType` | Tabs | Measured, `x` centres in pt |
 |:---|:---|:---|
-| `default`, `system`, `liquidGlass` | 4 | PlusButton 191.23, bar 195.00 (3.77 pt off, unchanged, see the cause above); the button is drawn above the glass / 偏离未变（原因见上）；按钮画在玻璃之上 |
-| `default`, `system`, `liquidGlass` | 3 | PlusButton 195.17 (0.17 pt off); above the glass / 画在玻璃之上 |
-| `flatDesign` | 4 | PlusButton 195.00, items 39, 117, 273, 351; the title "Post" has the other titles' color (red in the example's theme) / 标题与其他 Tab 同色（示例主题为红色） |
-| `flatDesign` | 3 | PlusButton 195.00, 65 and 325; "Post" red as the other titles; selected, on Flutter, green as the theme's selected color / 「Post」与其他同色；Flutter 中选中后为主题的选中绿色 |
-| `default`, `system`, `liquidGlass`, `flatDesign`, Flutter only | 3 | a tap on "More" presents the list with `Nearby` and `Messages`, choosing `Nearby` leaves "More" selected, a 1.2 s long press opens the card (03:26:57 to 03:33; load at the launches 129.34 to 233.97; 1 other `xcodebuild`); React Native's "More" was not run again / 点击「更多」弹出列表，选择 `Nearby` 后「更多」保持选中，长按打开卡片；React Native 的「更多」未重跑 |
+| `default`, `system`, `liquidGlass` | 4 | PlusButton 191.23, bar 195.00 (3.77 pt off, unchanged, see the cause above); the button is drawn above the glass |
+| `default`, `system`, `liquidGlass` | 3 | PlusButton 195.17 (0.17 pt off); above the glass |
+| `flatDesign` | 4 | PlusButton 195.00, items 39, 117, 273, 351; the title "Post" has the other titles' color (red in the example's theme) |
+| `flatDesign` | 3 | PlusButton 195.00, 65 and 325; "Post" red as the other titles; selected, on Flutter, green as the theme's selected color |
+| `default`, `system`, `liquidGlass`, `flatDesign`, Flutter only | 3 | a tap on "More" presents the list with `Nearby` and `Messages`, choosing `Nearby` leaves "More" selected, a 1.2 s long press opens the card (03:26:57 to 03:33; load at the launches 129.34 to 233.97; 1 other `xcodebuild`); React Native's "More" was not run again |
 
-[EN] Flutter, first tap on "More": the one tap that opened no sheet (26 Dec 23:09:25) was not reproduced. In fresh
+Flutter, first tap on "More": the one tap that opened no sheet (26 Dec 23:09:25) was not reproduced. In fresh
 uninstall, install and launch cycles with `liquidGlass` and 3 tabs, one `axe tap --tap-style physical -x 281 -y 792` 30 s
 after the launch, the sheet opened 10 of 10 times on code `0c3c47bec` (27 Dec 00:09:32 to 00:31:24, load 321.64 to 906.56)
 and 10 of 10 times on code `e6db38041` (03:33:38 to 03:42:18, load 273.33 to 675.75). Other `xcodebuild` processes were not
 recorded for each try.
 
-[EN] A further 20 such cycles with the same app (built 27 Dec 03:03, before the later fixes of that day), a new iOS 27.2
+A further 20 such cycles with the same app (built 27 Dec 03:03, before the later fixes of that day), a new iOS 27.2
 iPhone 16e simulator, 08:09:43 to 08:34:29, load average 193 to 1003 (1 min), 4 other `xcodebuild` at the start and the end:
 19 opened the sheet and **1 did not** (try 18, tap 08:31:10, load 809): `axe` returned 0 and, more than 12 s later, the bar and
 the page were as before the tap. So the miss of 26 Dec is reproduced. Whether the touch reached the app is not known. Cause
 unknown; **open**, nothing was changed.
-[CN] Flutter 首次点击「更多」：26 日那次未弹出面板的情况未能复现。全新卸载、安装、启动后 30 秒点一次，修复前代码 10/10、修复后代码
-10/10 弹出面板（负载见上）。各次未记录其他 `xcodebuild` 进程数量。之后用同一 App 再做 20 次（08:09:43 至 08:34:29）：19 次弹出
-面板，1 次（第 18 次，08:31:10）点击 12 秒以后仍无面板，26 日的现象得到复现。触摸是否送达 App 未知；原因未知，**未解决**，
-未做修改。
 
-[EN] React Native's "More" and its selected FlatDesign title, run on 27 Dec 07:35 to 07:41 (load 550 to 780) on the
+React Native's "More" and its selected FlatDesign title, run on 27 Dec 07:35 to 07:41 (load 550 to 780) on the
 iOS 27.2 simulator with the app built at 03:06 (before the later fixes of that day), the example's items cut to three for
 the run: a tap on "More" presented the plain list with `Nearby` and `Messages`, choosing `Nearby` left "More" selected;
 on `flatDesign` "Post" was red as the other titles and green once selected. The long press was not repeated.
-[CN] React Native 的「更多」与扁平样式选中标题：27 日 07:35 至 07:41 在 iOS 27.2 模拟器上用 03:06 构建的应用运行（早于当天后续修复），
-示例临时减为三个 Tab：点击「更多」弹出含 `Nearby`、`Messages` 的列表，选择后「更多」保持选中；扁平样式下「Post」未选中时与其他标题
-同为红色，选中后为绿色。长按未重跑。
 
-[EN] Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript or Dart, a
+Not run: other tab counts, right to left, dark mode, landscape, `onTabSelect` as reported to JavaScript or Dart, a
 device. Screenshots were not added to the image repository (nothing is pushed here).
-[CN] 未运行：其他 Tab 数量、从右到左、深色、横屏、JavaScript 或 Dart 收到的 `onTabSelect`、真机。截图未加入图片仓库。
 
 ### Runs of 2026-12-27: iOS status rows with a throwaway app
 
-[EN] NZDT, macOS 27.4 (26D5036l), Xcode 27.2 (27B52). The unit test scheme did not run on a new iOS 26.5 simulator that
+NZDT, macOS 27.4 (26D5036l), Xcode 27.2 (27B52). The unit test scheme did not run on a new iOS 26.5 simulator that
 day (two times "The test runner timed out while preparing to run tests", load 524 to 921), so these rows were measured
 with a throwaway app and `simctl` only, without `xcodebuild`. The app is not in the repository. To repeat it:
 
@@ -1123,36 +1056,21 @@ with a throwaway app and `simctl` only, without `xcodebuild`. The app is not in 
 4. Per row: launch and read the frames; tap "More" with `axe tap --tap-style physical` and read them; launch again, hold
    `T1` with `axe touch --down --up --delay 1.5` and read them. A screenshot was looked at where noted; none is committed.
 
-[CN] NZDT，macOS 27.4（26D5036l），Xcode 27.2（27B52）。当天单元测试 scheme 未能在新建的 iOS 26.5 模拟器上运行（两次
-"The test runner timed out while preparing to run tests"，负载 524 至 921），因此这些行用一次性 App 与 `simctl` 测量，
-未用 `xcodebuild`。该 App 不入库。复现方法：
+#### Liquid Glass
 
-1. 用 `swiftc` 把一个 Swift 文件编译为模拟器程序，链接 `CYLTabBarController-Framework` 测试构建出的 framework
-   （开启优化）。本次为 `e6db38041` 的构建；之后的提交只改文档。
-2. 把 framework 嵌入 App 包，做 ad hoc 签名，`Info.plist` 声明 scene。
-3. 启动时按配置创建一个 `CYLTabBarController`：Tab `t0`、`t1`…，标题 `T0`、`T1`…，图标 `N.circle`；PlusButton "Post"
-   （`plus.circle.fill`），`cylPlusButtonKeepsItemsSymmetric` 为 true；样式由启动参数给出；卡片行 block 返回一行 "Row 1"。
-   每秒把各视图在窗口坐标中的 frame 写入文件。
-4. 每一行：启动并读取 frame；用 `axe tap --tap-style physical` 点击「更多」后读取；重新启动，用
-   `axe touch --down --up --delay 1.5` 按住 `T1` 后读取。注明处看过截图；截图不入库。
+iPhone 16e on iOS 27.2 (24B8117), portrait, 390 x 844 pt, 6 tabs, no PlusButton page, symmetric.
 
-#### Liquid Glass / 液态玻璃
-
-[EN] iPhone 16e on iOS 27.2 (24B8117), portrait, 390 x 844 pt, 6 tabs, no PlusButton page, symmetric.
-[CN] iPhone 16e，iOS 27.2（24B8117），竖屏，390 x 844 pt，6 个 Tab，无 PlusButton 页面，对称。
-
-| `styleType` | Start; load (1, 5, 15 min); other `xcodebuild` | Layout / 布局 | "More" / 「更多」 | Card / 卡片 |
+| `styleType` | Start; load (1, 5, 15 min); other `xcodebuild` | Layout | "More" | Card |
 |:---|:---|:---|:---|:---|
-| `default` | 04:42:20; 785, 778, 660; 3 | `T0`, `T1`, Post, `T2`, More; PlusButton 195.00, bar 195.00 / 偏差 0 | sheet at y 393.6, height 442.4; `selectedIndex` stays 0 / 面板弹出，选中不变 | card with "Row 1", `selectedIndex` 0 / 卡片显示，选中不变 |
-| `system` | 04:43:22; 702, 755, 659; 3 | same / 相同 | same / 相同 | same / 相同 |
-| `liquidGlass` | 04:44:30; 671, 737, 660; 3 | same / 相同 | same / 相同 | same / 相同 |
+| `default` | 04:42:20; 785, 778, 660; 3 | `T0`, `T1`, Post, `T2`, More; PlusButton 195.00, bar 195.00 | sheet at y 393.6, height 442.4; `selectedIndex` stays 0 | card with "Row 1", `selectedIndex` 0 |
+| `system` | 04:43:22; 702, 755, 659; 3 | same | same | same |
+| `liquidGlass` | 04:44:30; 671, 737, 660; 3 | same | same | same |
 
-[EN] Under this load the sheet needed more than 6 s to appear after the tap.
-[CN] 在该负载下，点击后面板出现超过 6 秒。
+Under this load the sheet needed more than 6 s to appear after the tap.
 
-#### FlatDesign: a crash on the first touch / 扁平样式：首次触摸崩溃
+#### FlatDesign: a crash on the first touch
 
-[EN] Failing, found 27 Dec 2026 with the same app and build, iPhone 16e on iOS 27.2 (Liquid Glass active), `flatDesign`.
+Failing, found 27 Dec 2026 with the same app and build, iPhone 16e on iOS 27.2 (Liquid Glass active), `flatDesign`.
 The process ends (`SIGBUS`, `EXC_BAD_ACCESS`) on the first touch of a tab that is not the PlusButton:
 
 | Tabs; card rows supplier | Touch | Result |
@@ -1162,53 +1080,36 @@ The process ends (`SIGBUS`, `EXC_BAD_ACCESS`) on the first touch of a tab that i
 | 6; no (the library "More" exists) | tap `T1` | the process ends |
 | 4; no | tap `T1` | `T1` selected, no crash |
 
-[EN] Debugger: `cylLiquidGlassReceivesTabTouches()` (`CYLTabBarController+CYLInteraction.swift:712`), called from the long
+Debugger: `cylLiquidGlassReceivesTabTouches()` (`CYLTabBarController+CYLInteraction.swift:712`), called from the long
 press recognizer's `shouldReceive`. Cause: `CYLTabBarController.tabBar` is typed `CYLTabBar` without a check
 (`unsafeBitCast`), so the optimized build drops the `as? CYLTabBar` that follows (the disassembly has no dynamic cast
 before the property call), and FlatDesign's bar is read as a `CYLTabBar`. The same lines are on `master` (`c55c475e6`). A
 build without optimization was not tried. Test: `testAFlatDesignTabBarIsNotTreatedAsACYLTabBarUnderLiquidGlass`.
 
-[CN] 未通过，2026-12-27 用同一 App 与构建发现，iPhone 16e，iOS 27.2（液态玻璃生效），`flatDesign`。首次触摸 PlusButton 以外的
-Tab 时进程结束（`SIGBUS`、`EXC_BAD_ACCESS`）：有卡片行提供者（6 个 Tab 点「更多」、4 个 Tab 点 `T1`），或存在库的「更多」时
-均崩溃；4 个 Tab 且无提供者时选中 `T1`，不崩溃。调试器定位在 `cylLiquidGlassReceivesTabTouches()`
-（`CYLTabBarController+CYLInteraction.swift:712`），由长按识别器的 `shouldReceive` 调用。原因：
-`CYLTabBarController.tabBar` 未经检查就标注为 `CYLTabBar`（`unsafeBitCast`），开启优化的构建因此去掉了随后的
-`as? CYLTabBar`（反汇编中属性调用前没有动态类型转换），扁平样式的栏被当作 `CYLTabBar` 读取。`master`（`c55c475e6`）上
-代码相同。未试过不开优化的构建。测试：`testAFlatDesignTabBarIsNotTreatedAsACYLTabBarUnderLiquidGlass`。
-
-[EN] Fixed the same day: the controller asks the object for its class (`isKind(of:)`) before it treats `tabBar` as a
+Fixed the same day: the controller asks the object for its class (`isKind(of:)`) before it treats `tabBar` as a
 `CYLTabBar`; no public name changed. With the rebuilt framework the disassembly shows that class check, a tap on "More"
 with 6 tabs leaves the process running, and a tap on `T1` with 4 tabs selects it (same simulator and app, load 449 to 509).
 
-[CN] 当天已修复：控制器在把 `tabBar` 当作 `CYLTabBar` 之前向对象询问它的类（`isKind(of:)`），公开名称未变。重新构建后，
-反汇编中可见该判断；6 个 Tab 时点击「更多」进程仍在运行，4 个 Tab 时点击 `T1` 即选中（同一模拟器与 App，负载 449 至 509）。
+#### FlatDesign
 
-#### FlatDesign / 扁平样式
-
-[EN] Framework with the crash fix above; iPhone 16e on iOS 27.2 (24B8117), 390 x 844 pt, `flatDesign`, 6 tabs, no
+Framework with the crash fix above; iPhone 16e on iOS 27.2 (24B8117), 390 x 844 pt, `flatDesign`, 6 tabs, no
 PlusButton page. Start 05:38:07, load 375, 542, 610; 3 other `xcodebuild`. Layout: `T0`, `T1`, Post, `T2`, More;
 PlusButton center 195.00, `CYLFlatDesignTabBar` center 195.00. "More": the sheet opens (y 393.6, height 442.4) and
 `selectedIndex` stays 0. Card: holding `T1` shows "Row 1", `selectedIndex` 0.
 
-[CN] 使用包含上述崩溃修复的 framework；iPhone 16e，iOS 27.2（24B8117），390 x 844 pt，`flatDesign`，6 个 Tab，无 PlusButton
-页面。05:38:07 开始，负载 375、542、610；其他 `xcodebuild` 3 个。布局：`T0`、`T1`、Post、`T2`、More；PlusButton 中心
-195.00，`CYLFlatDesignTabBar` 中心 195.00。「更多」：面板弹出（y 393.6，高 442.4），`selectedIndex` 保持 0。卡片：按住 `T1`
-显示 "Row 1"，`selectedIndex` 0。
+#### Rows without a public-API host
 
-#### Rows without a public-API host / 公开 API 无法构造宿主的行
-
-[EN] Since 27 Dec 2026 the six `ios-systemTabBar-*` rows are not applicable for this pull request
+Since 27 Dec 2026 the six `ios-systemTabBar-*` rows are not applicable for this pull request
 ([What counts as verified](#what-counts-as-verified)). The two `ios-flatDesignWithoutItsBar-*` rows stay.
-[CN] 自 2026-12-27 起，六个 `ios-systemTabBar-*` 行在本 PR 中标记为不适用；两个 `ios-flatDesignWithoutItsBar-*` 行保留。
 
-[EN] `ios-systemTabBar-*` (6 rows): the library installs `CYLTabBar` for every style but FlatDesign. The nearest public call,
+`ios-systemTabBar-*` (6 rows): the library installs `CYLTabBar` for every style but FlatDesign. The nearest public call,
 `cyl_setTabBar(_:)` with a plain `UITabBar` after the view loaded, changes the stored reference only: UIKit still draws the
 `CYLTabBar`, and `setViewControllers` then returns without setting up the tab items; it only runs
 `cylHandTabsToUIKitIfMoreThanFive()` (`CYLTabBarController+CYLTabSetup.swift:487-490`). Run for `default`, `system` and `liquidGlass`, with and without a page, 5
 tabs, 05:27 to 05:34: the screen kept the Liquid Glass layout from before the call (5 items, PlusButton 195.00, "More",
 sheet, card), so it shows nothing about these rows. Their capacity is covered by the unit test stand-in only.
 
-[EN] `ios-flatDesignWithoutItsBar-*` (2 rows): run on 28 Dec 2026 (NZDT) in a throwaway app that installs this checkout
+`ios-flatDesignWithoutItsBar-*` (2 rows): run on 28 Dec 2026 (NZDT) in a throwaway app that installs this checkout
 (library of `fe67b74c8` plus the guard fix named below) with CocoaPods, without the `CYLFlatDesignTabBar` subspec and
 without an animation subspec (`CYLFlatDesignTabBar` is not linked, read in the app). The build first failed in `CYLAnimatedItemView.swift`; it needed the class
 `CYLAnimatedItemDeferredBuilds` guarded with `CYL_ANIMATION_ENGINE_AVAILABLE` (a separate fix, not part of this change). macOS 27.4, Xcode 27.2;
@@ -1237,40 +1138,18 @@ To reproduce, in a CocoaPods install of this checkout without `CYLFlatDesignTabB
 controller.loadViewIfNeeded()
 let pages = (controller.viewControllers ?? []).filter { !$0.cyl_isPlaceholder }
 controller.tabBarStyleType = .flatDesign
-controller.viewControllers = pages   // the bar now has only the PlusButton / 此后标签栏只剩 PlusButton
+controller.viewControllers = pages   // the bar now has only the PlusButton
 ```
 
-[CN] `ios-systemTabBar-*`（6 行）：除扁平样式外，库对所有样式都安装 `CYLTabBar`。最接近的公开调用是在视图加载后用普通
-`UITabBar` 调用 `cyl_setTabBar(_:)`，它只改变保存的引用：UIKit 仍绘制 `CYLTabBar`，之后 `setViewControllers` 不配置 Tab 项目就返回，
-只执行 `cylHandTabsToUIKitIfMoreThanFive()`（`CYLTabBarController+CYLTabSetup.swift:487-490`）。对 `default`、`system`、`liquidGlass`（有无页面，5 个
-Tab）运行过（05:27 至 05:34）：屏幕保持调用前的液态玻璃布局，因此不能说明这些行的任何情况；其容量只由单元测试的替身覆盖。
+#### Classic
 
-[CN] `ios-flatDesignWithoutItsBar-*`（2 行）：2026-12-28（NZDT）在一次性 App 中运行，用 CocoaPods 安装本检出（`fe67b74c8` 的库代码加下述修复），不带
-`CYLFlatDesignTabBar` subspec 与任何动画 subspec（App 内读到未链接 `CYLFlatDesignTabBar`）。构建起初在
-`CYLAnimatedItemView.swift` 中失败；需要用 `CYL_ANIMATION_ENGINE_AVAILABLE` 保护类 `CYLAnimatedItemDeferredBuilds`（单独的修复，不在本改动内）。
-macOS 27.4，Xcode 27.2；iOS 27.2 的 iPhone 16e（液态玻璃）与 iOS 17.5 的 iPhone 15（经典样式）。视图加载后在代码中设置
-`.flatDesign`。结果见上表：切换后重新设置 Tab 时，两个系统上标签栏都只剩 PlusButton（**未通过**）；不重新设置时，27.2 上标签栏、
-面板与卡片可用（两个系统，无页面时仍保留切换前的 slot，不是矩阵行的 `C` = 5）；来自配置的 `flatDesign` 在 27.2 上退回默认样式，
-可用。时间与负载：17.5 重新设置 03:50–03:51（112 到 244）；27.2 全部 03:51–03:54（292 到 403）；17.5 不重新设置 04:04–04:06
-（228 到 297）。前两次未记录其他 `xcodebuild` 进程，最后一次之后为 0。最后一次在 04:06 因一次 `simctl terminate` 超过 60 秒而停止，
-17.5 的配置用例未运行，没有结果。
-该样式下 `-setViewControllers:` 只把 Tab 交给扁平样式子库（此处没有）。`master` 有同样的分支（读自 `bc06ced00` 的
-`CYLTabBarController+CYLTabSetup.swift:408-410`，未构建）。复现步骤见上方代码。未为此修改代码；它作为单独的缺陷跟踪。
-
-#### Classic / 经典样式
-
-[EN] Framework with the crash fix; iPhone 16e on iOS 26.5 (23F77), 390 x 844 pt. The throwaway app's `Info.plist` also set
+Framework with the crash fix; iPhone 16e on iOS 26.5 (23F77), 390 x 844 pt. The throwaway app's `Info.plist` also set
 `UIDesignRequiresCompatibility`, so Liquid Glass is not active (the app reads `CYLConstants.isLiquidGlassActive()` false).
 This is the compatibility design on iOS 26, not an iOS 17 or 18 system. 5 tabs, so `t0 t1 + t2 More(t3,t4)` is expected
 with and without a PlusButton page. The two kinds look the same on screen (a capacity of 4 and of 5 give the
 same rows); what differs, and was read, is the slot entry of `viewControllers`: the page `post`, or a placeholder.
 
-[CN] 使用包含崩溃修复的 framework；iPhone 16e，iOS 26.5（23F77），390 x 844 pt。一次性 App 的 `Info.plist` 另设了
-`UIDesignRequiresCompatibility`，因此液态玻璃未生效（App 读到 `CYLConstants.isLiquidGlassActive()` 为 false）。这是 iOS 26
-的兼容设计，并非 iOS 17 或 18 系统。5 个 Tab，因此有无 PlusButton 页面都应为 `t0 t1 + t2 More(t3,t4)`。两类在屏幕上相同（容量 4 与 5
-得到相同的行）；读到的差别是 `viewControllers` 中的 slot 项：页面 `post` 或占位控制器。
-
-| Row / 行 | `styleType` | Start; load (1, 5, 15 min); other `xcodebuild` |
+| Row | `styleType` | Start; load (1, 5, 15 min); other `xcodebuild` |
 |:---|:---|:---|
 | `ios-classic-page` | `default` | 05:43:15; 854, 662, 634; 3 |
 | `ios-classic-noPage` | `default` | 05:44:11; 802, 682, 643; 3 |
@@ -1279,13 +1158,9 @@ same rows); what differs, and was read, is the slot entry of `viewControllers`: 
 | `ios-classic-page` | `liquidGlass` | 05:46:53; 633, 644, 633; 4 |
 | `ios-classic-noPage` | `liquidGlass` | 05:47:39; 750, 676, 646; 3 |
 
-[EN] The same result in all six. Layout: `T0` 45.54, `T1` 136.62, PlusButton 195.00, `T2` 253.37, More 344.46; bar center
+The same result in all six. Layout: `T0` 45.54, `T1` 136.62, PlusButton 195.00, `T2` 253.37, More 344.46; bar center
 195.00. "More": the sheet opens (y 388.3, height 455.7) listing `T3` and `T4` below "Not in the bar", `selectedIndex` 0.
 Card: holding `T1` shows "Row 1", `selectedIndex` 0.
-
-[CN] 六次结果相同。布局：`T0` 45.54、`T1` 136.62、PlusButton 195.00、`T2` 253.37、「更多」344.46；栏中心 195.00。「更多」：面板
-弹出（y 388.3，高 455.7），"Not in the bar" 之下为 `T3`、`T4`，`selectedIndex` 为 0。卡片：按住 `T1` 显示 "Row 1"，
-`selectedIndex` 0。
 
 ### Runs of 2026-12-27: iOS wide screens with a throwaway app
 
@@ -1310,9 +1185,9 @@ what the public `viewControllers` getter answers. That was the app's full list a
 unit test without a host app did not reproduce it, because the trait that changes there is not public. A tap, the hinge
 and a rotation could not be driven on the Duo here (`axe` could not read its screens).
 
-#### iPhone in landscape / iPhone 横屏
+#### iPhone in landscape
 
-[EN] iPhone 16e simulator, iOS 27.2, the same throwaway app built against the framework of code `3b6b89563`, portrait then a
+iPhone 16e simulator, iOS 27.2, the same throwaway app built against the framework of code `3b6b89563`, portrait then a
 rotation asked for in code; default style, PlusButton without a page. Run 27 Dec 2026 08:02 to 08:04, load average about 960,
 690, 640 at the start; 3 other `xcodebuild`.
 
@@ -1333,24 +1208,16 @@ PlusButton's view also
 starts at y 289.83, about 17 pt above the bar's top (307); in portrait it is inside the bar (766.67 against 761). Note: this was
 not checked visually.
 
-[CN] iPhone 16e 模拟器（iOS 27.2）横屏时 PlusButton 不在栏中心：4 个 Tab 偏右 1.67 pt，8 个 Tab 偏左 2.00 pt；竖屏为 0。
-PlusButton 的图片与其 Tab 标题中心对齐（issue #636），而横屏时该标题比 slot 中心偏右 1.67 pt；8 个 Tab 时「More」更宽，slot
-左移。E4 的答复是按钮留在其 slot 上，而这里偏离了 slot，因此不适用，单独记为例外 E24。**owner 已于 2026-12-27
-接受（问题 8）：PlusButton 继续与其标题对齐，未做修改。** 备注：横屏时 PlusButton 视图顶部比栏顶
-高约 17 pt，未做目视检查。
-
 ### Runs of 2026-12-27: iOS unit test scheme, last run
 
-[EN] One run of the whole scheme on the code of this section, on a new iOS 27.2 iPhone 16e simulator, Xcode 27.2 (27B52):
-
-[CN] 对本节代码完整运行一次 scheme：新建的 iOS 27.2 iPhone 16e 模拟器，Xcode 27.2（27B52）：
+One run of the whole scheme on the code of this section, on a new iOS 27.2 iPhone 16e simulator, Xcode 27.2 (27B52):
 
 ```bash
 xcodebuild test -project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework \
   -destination 'id=<new simulator>' -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
 ```
 
-[EN] Started 07:41:37 (load average 408, 452, 555; 2 other `xcodebuild` processes), ended 07:48:32 (load 640, 643, 622; 2 other).
+Started 07:41:37 (load average 408, 452, 555; 2 other `xcodebuild` processes), ended 07:48:32 (load 640, 643, 622; 2 other).
 It did not time out: 637 tests executed, 4 skipped, 4 failures in 278.6 s. All 4 are assertions of one test,
 `CYLConfigurationBadgesTests.testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle`. **Open: this test fails on iOS 27.2 and
 nothing was changed for it.**
@@ -1371,39 +1238,27 @@ nothing was changed for it.**
 - A test without `xcodebuild`: `xcrun simctl spawn <udid> <Xcode>/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest -XCTest CYLTabBarControllerTests.<Class>/<test> <CYLTabBarControllerTests.xctest>`,
   with `SIMCTL_CHILD_DYLD_FRAMEWORK_PATH` and `SIMCTL_CHILD_DYLD_LIBRARY_PATH` set to the build's product folders.
 
-[EN] An app did not show it on iOS 27.2. A throwaway app (not in the repository), built with `swiftc` against the same test
+An app did not show it on iOS 27.2. A throwaway app (not in the repository), built with `swiftc` against the same test
 build: two tabs with images, badge "1" with color `#FF0000` and offset (1, 1) on the first, badge "2" on the second; with and
 without the two skins of the test; in a window of its scene and in a `UIWindow(frame:)` without a scene; read after 1.2 s
 and 6 s. In all four cases each tab button had one badge view with its text, at offsets (1, 1) and (3, 4) with the skins,
 (1, 1) and (0, 0) without. The badge color was not read. This covers these cases only.
 
-[CN] 2026-12-27 07:41:37 开始（负载 408、452、555；另有 2 个 `xcodebuild`），07:48:32 结束（负载 640、643、622；另有 2 个）。
-未超时：执行 637 个测试，跳过 4 个，4 个失败，用时 278.6 秒。4 个失败都是同一个测试的断言。**未解决：该测试在 iOS 27.2
-上失败，未为它做任何修改。** 同一测试构建在 iOS 26.5 上通过；本轮第一个提交之前的测试构建在 27.2 上同样失败；该分支较早
-提交 `0c3c47bec` 的 GitHub CI 通过。皮肤切换后颜色与偏移的断言通过，角标文字为 nil。推测（未验证）：首次显示角标后 Tab 按钮
-被替换。在 iOS 27.2 上，一次性 App（两个 Tab、有无皮肤、有无 scene 的窗口四种情况）中每个 Tab 按钮都有一个带文字的角标，偏移
-正确；未读取角标颜色，结论仅限这些情况。
-
 ### Runs of 2026-12-27: unit tests on iOS 17.5 and 27.2
 
-[EN] Code `1111ca64c`, 27 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), one clean `build-for-testing`
+Code `1111ca64c`, 27 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), one clean `build-for-testing`
 (16:15:02 to 16:18:12, load average 687.98, 931.54, 845.40 at the start, 5 other `xcodebuild` processes). The test bundle ran
 without a host app (`xcrun simctl spawn <simulator> <xctest> -XCTest <class> <bundle>`), on an iPhone 15 simulator with
 iOS 17.5 (21F79) and an iPhone 16e simulator with iOS 27.2 (24B8117). Load average at the class starts: 291.93 to 983.77
 on iOS 17.5 (3 or 4 other `xcodebuild`), 779.30 to 908.52 on iOS 27.2 (2 or 3 others).
 
-[CN] 代码 `1111ca64c`，2026-12-27（NZDT），macOS 27.4，Xcode 27.2，一次干净的 `build-for-testing`（16:15:02 至 16:18:12，
-开始时负载 687.98、931.54、845.40，另有 5 个 `xcodebuild`）。测试包不带宿主 App 运行，设备为 iOS 17.5（21F79）的 iPhone 15
-模拟器与 iOS 27.2（24B8117）的 iPhone 16e 模拟器。各类开始时的负载：iOS 17.5 为 291.93 至 983.77（另有 3 或 4 个
-`xcodebuild`），iOS 27.2 为 779.30 至 908.52（另有 2 或 3 个）。
-
-| Test class / 测试类 | iOS 17.5 | iOS 27.2 |
+| Test class | iOS 17.5 | iOS 27.2 |
 |:---|:---|:---|
 | `CYLConfigurationClosureTests` | 5 run, 0 failures | 5 run, 0 failures |
 | `CYLPlusSymmetryTests` | 49 run, 1 skipped, 0 failures | 49 run, 1 skipped, 0 failures |
 | `CYLTabBarHostViewTests` | 44 run, **2 tests fail** | 44 run, 0 failures |
 
-[EN] The two that fail on iOS 17.5 are `testATapAsUIKitRunsItReportsTheTappedTab` (no tap is reported) and
+The two that fail on iOS 17.5 are `testATapAsUIKitRunsItReportsTheTappedTab` (no tap is reported) and
 `testHostBadgeAttributesReachTheTabButton` (the badge keeps the maximum 99 and the white text, not 50 and green). Each was
 then run alone 3 times:
 
@@ -1417,49 +1272,23 @@ On iOS 17.5, `263122246` builds no tab bar in the host view, so its runs compare
 same two failures without the later tests and iOS 17 fixes (`8ff2faf25`, `f15e5d8ed`, `46cd740a0`). Whether an earlier
 commit of that day with a library change, `4dcb83c1f`, has a part in them is not known. Nothing was changed for them.
 
-[CN] 在 iOS 17.5 上失败的两个是 `testATapAsUIKitRunsItReportsTheTappedTab`（未上报点击）与
-`testHostBadgeAttributesReachTheTabButton`（角标仍为最大值 99 与白色文字，而非 50 与绿色）。随后两者各单独运行 3 次：
-
-| 代码，iOS 17.5 | 点击测试 | 角标测试 | 开始时负载 |
-|:---|:---|:---|:---|
-| `1111ca64c` | 3 次均失败 | 3 次均失败 | 167 至 983 |
-| `890eb77f8`，即 `263122246` 加上 Swift 闭包修复 | 3 次均失败，信息相同 | 3 次均失败，信息相同 | 498 至 652 |
-| `263122246`，不含该修复 | 3 次均在 30 秒后超时 | 3 次均在 30 秒后超时 | 195 至 934 |
-
-在 iOS 17.5 上，`263122246` 的宿主视图不生成标签栏，因此它的运行无法用于比较。`890eb77f8` 的运行表明，没有之后的测试与 iOS 17 修复
-（`8ff2faf25`、`f15e5d8ed`、`46cd740a0`）时这两个失败同样存在。当天更早且改动了库代码的提交 `4dcb83c1f` 是否与之有关尚不清楚。
-未为它们做任何修改。
-
-[EN] Failing first, on iOS 17.5 only: `CYLConfigurationClosureTests` with `CYLTabBarController+CYLConfiguration.swift` and
+Failing first, on iOS 17.5 only: `CYLConfigurationClosureTests` with `CYLTabBarController+CYLConfiguration.swift` and
 `CYLTabBarHostView.swift` as they were before the fix for Swift closures (code `46cd740a0` otherwise, 16:14:01, load
 average 841.01, 818.01, 801.57): 5 run, 7 failures; the page resolver built no page and the PlusButton's action did not
 run.
 
-[EN] The two iOS 17 fixes, of the selected page and of the focus back to "More", failing first: code `1111ca64c` with
+The two iOS 17 fixes, of the selected page and of the focus back to "More", failing first: code `1111ca64c` with
 `CYLTabBarController+CYLTabSetup.swift`, `CYLTabBarController+CYLPlusSlot.swift` and `CYLTabCard.swift` as at `8ff2faf25`
 (the commit with their tests, before both fixes), iOS 17.5, 20:03, load average 695 to 744 (1 minute):
 `testTheSameTabsAssignedAgainKeepTheSelectedTab`, `testANewAssignmentKeepsTheLibraryMore` and
 `testTheSourceIsExpandedWhileTheCardIsOpenAndFocusedAfter` each fail; the selected index is 0, not 1. The three pass in the
 `CYLPlusSymmetryTests` run of the table above.
 
-[CN] 修复前的失败运行仅在 iOS 17.5 上进行：`CYLConfigurationClosureTests`，其中 `CYLTabBarController+CYLConfiguration.swift`
-与 `CYLTabBarHostView.swift` 为 Swift 闭包修复之前的版本（其余为 `46cd740a0`）：执行 5 个测试，7 处失败；页面解析闭包未生成
-页面，PlusButton 的操作未执行。
-
-[CN] 另外两个 iOS 17 修复（选中页面、焦点回到「更多」）的修复前失败运行：代码 `1111ca64c`，其中
-`CYLTabBarController+CYLTabSetup.swift`、`CYLTabBarController+CYLPlusSlot.swift` 与 `CYLTabCard.swift` 为 `8ff2faf25`（包含其测试、
-早于两个修复的提交）的版本，iOS 17.5，20:03，负载（1 分钟）695 至 744：`testTheSameTabsAssignedAgainKeepTheSelectedTab`、
-`testANewAssignmentKeepsTheLibraryMore` 与 `testTheSourceIsExpandedWhileTheCardIsOpenAndFocusedAfter` 均失败；选中下标为 0 而非 1。
-这三个测试在上表的 `CYLPlusSymmetryTests` 运行中通过。
-
 ### Commit check of 2026-12-28
 
-[EN] 14 commits are flagged, each merge commit for its two parents: `bf17816d3` (merge master into branch, allowed by the
+14 commits are flagged, each merge commit for its two parents: `bf17816d3` (merge master into branch, allowed by the
 repository rules) and `b91ae9abd` (plain merge of the lint commit on the pull request branch); the 12 in the pushed
 history stay as they are (no force push).
-
-[CN] 有 14 个提交被标出，合并提交因有两个父提交被标出：`bf17816d3`（将 master 合并到分支，仓库规则允许）与 `b91ae9abd`（普通合并
-PR 分支上的 lint 提交）；已推送历史中的 12 个保持原样（不做强制推送）。
 
 ## Test plan
 
@@ -1521,7 +1350,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 
 ## What counts as verified
 
-[EN] The owner set this on 27 Dec 2026, for this pull request only.
+The owner set this on 27 Dec 2026, for this pull request only.
 
 1. A platform row is verified when its steps ran on a simulator, an emulator or the WeChat DevTools simulator, passed,
    and the record names the OS or API version and the commit.
@@ -1532,14 +1361,9 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 A failed step is still a failure. None of the three covers E2, E21, the vertical-bar question of E5 (`C` stays 4) or a
 second finger on Android.
 
-[CN] 所有者于 2026-12-27 作出此规定，仅适用于本 PR：（1）某平台行的步骤在模拟器、仿真器或微信开发者工具模拟器上运行并通过，
-且记录写明系统或 API 版本与提交号，即为已验证；（2）必须使用实体手机、VoiceOver 或 TalkBack 的步骤作为已接受的限制，按步骤编号
-列出；（3）六个 `ios-systemTabBar-*` 行不适用：没有公开 API 能构造纯系统 Tab 栏。步骤失败仍算失败；以上不涵盖 E2、E21、E5 的
-垂直栏问题（`C` 仍为 4）与 Android 第二根手指。
-
 ### Which steps fill a status cell
 
-[EN] One line per group of rows of [Platform status](#platform-status). "Layout checks": on that row, a run records the
+One line per group of rows of [Platform status](#platform-status). "Layout checks": on that row, a run records the
 items on each side of the PlusButton, its center against the bar center, the tab count and whether the PlusButton has a
 page (no numbered step exists). "More checks": the library "More" line of the [Test plan](#test-plan) (one item, every
 folded tab reachable, selected state, badge dot of a folded tab, right to left, a PlusButton tap). The numbered sheet
@@ -1557,13 +1381,9 @@ unit test never makes a cell verified.
 | React Native and Flutter on iOS | layout checks | More checks and M11 | the card steps above, the supplier's rows reported to JavaScript or Dart included |
 | React Native and Flutter on Android | layout checks | More checks and M11 | the card steps above, the supplier's rows reported to JavaScript or Dart included |
 
-[CN] 上表为状态表每组行对应的步骤。「Layout checks」：在该行上运行一次，记录 PlusButton 两侧的项数、其中心与栏中心的位置、
-Tab 数量以及 PlusButton 是否有页面（无编号步骤）。「More checks」：测试计划中关于库的「更多」的一条。面板的编号步骤按平台在
-More 面板的状态表中计一次，不在本表每行重复。单元测试不能使任何单元格成为已验证。
-
 ### Which checks prove each criterion
 
-[EN] One line per point of [Acceptance criteria](#acceptance-criteria), in order. A unit test counts where the
+One line per point of [Acceptance criteria](#acceptance-criteria), in order. A unit test counts where the
 [Test plan](#test-plan) names one.
 
 | Criterion | Unit tests and scripts | Run on a row |
@@ -1581,8 +1401,6 @@ More 面板的状态表中计一次，不在本表每行重复。单元测试不
 | Same interface, API maps | API map checks | none |
 | English documents and pull request | none | read |
 | No public API removed, no new warnings | build | read |
-
-[CN] 上表按顺序对应每条验收标准：单元测试仅在测试计划写明处计入；「read」表示靠阅读核对。
 
 ## Scoring rubric
 
@@ -1629,7 +1447,7 @@ Each is proved by the test named in the [Test plan](#test-plan) or by a D step o
 - While the method returns true, no custom index acts, through any reader, configuration or manifest path.
 - Method not implemented, no provider, key absent or key value invalid: true.
 - False equals the previous release. No PlusButton gives no difference. Except the fixes named under "What changes for
-  existing apps". “What changes for existing apps” 中列出的修复除外。
+  existing apps".
 - Every folded tab is reachable and reports its app index through `cyl_selectedIndexIgnoringPlusButton` or the
   platform's equivalent (UIKit's "More", with false only: as the previous release).
 - "More" created by folding: counted as one item, selected state, badge dot, right to left, PlusButton tap.
