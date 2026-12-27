@@ -75,6 +75,9 @@ file is 200 lines or less
 
 - **Before any example operation, read [docs/instructions/examples.md](docs/instructions/examples.md) in full, then do
   the example work** (owner, 2026-12-09).
+- iOS (added 2026-12-27, owner): an iOS example must have no `Podfile` or `Podfile.lock` and no Objective-C code (new or
+  ported code is Swift), and use Swift Package Manager in every Xcode project and workspace, a workspace only where
+  SwiftPM needs it; the exceptions the owner has to confirm are in the full text.
 
 ## Git (tag: `git`)
 
