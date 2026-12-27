@@ -53,7 +53,9 @@ test('the glass bar has a bright rim inside an edge that a light page does not s
 
 test('the lens is 4 px inside the capsule and darker than a dark bar', () => {
   assert.match(read(LENS), /:host \{[^}]*top: 4px;[^}]*bottom: 4px;/)
-  assert.match(lensFill(true), /^rgba\(0, 0, 0,/)
+  // [EN] The iOS dark selected capsule is #0E0E0E (docs/iOS-Liquid-Glass-Look.md at fe07a6200, line 118), opaque.
+  // [CN] iOS 深色选中胶囊为 #0E0E0E（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 118 行），不透明。
+  assert.equal(lensFill(true).toUpperCase(), '#0E0E0E')
 })
 
 test('a glass tab title has the label color, the selected one stays blue', () => {
@@ -126,6 +128,11 @@ const fill = (dark) => computed(BAR, dark ? ['cyl-style-liquidGlass', 'cyl-dark'
 // [EN] The lens fill is var(--cyl-lens-fill, FALLBACK): the resting value is the fallback. [CN] 透镜底色为 var(--cyl-lens-fill, 回退值)：静止时为回退值。
 const unwrap = (value) => (/^var\(--[\w-]+, (.*)\)$/.exec(value) || [, value])[1]
 const lensFill = (dark) => unwrap(computed(LENS, dark ? ['cyl-glass-lens', 'cyl-glass-lens-dark'] : ['cyl-glass-lens'], [], 'background-color'))
+// [EN] An opaque hex fill paints the same colour over any backdrop; otherwise `over` composites it. [CN] 不透明的十六进制底色在任何背景上颜色相同；否则用 `over` 叠加。
+const paint = (value, under) => {
+  const hex = /^#([0-9a-f]{6})$/i.exec(value)
+  return hex ? [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)) : over(value, under)
+}
 
 test('the glass bar fill composites to the iOS bar colors', () => {
   near(over(fill(false), [249, 249, 250]), [246, 246, 248], 2, 'light bar')
@@ -136,7 +143,8 @@ test('the glass bar fill composites to the iOS bar colors', () => {
 
 test('the lens composites to the iOS selected capsule colors', () => {
   near(over(lensFill(false), over(fill(false), [249, 249, 250])), [227, 227, 229], 2, 'light capsule')
-  near(over(lensFill(true), [43, 43, 43]), [19, 19, 19], 2, 'dark capsule (pixels of the reference lens on its bar)')
+  near(paint(lensFill(true), [43, 43, 43]), [14, 14, 14], 0, 'dark capsule over the #2B2B2B bar (iOS line 118)')
+  near(paint(lensFill(true), [0, 0, 0]), [14, 14, 14], 0, 'dark capsule over the black page (iOS line 118)')
 })
 
 test('the dark rim is as bright as on iOS at the top and faint at the bottom', () => {

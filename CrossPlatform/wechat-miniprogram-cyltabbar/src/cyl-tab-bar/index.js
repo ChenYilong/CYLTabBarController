@@ -14,7 +14,7 @@
 const { cylReadConfiguration } = require('./cyl_configuration');
 const { cylBadgeAnimationClass } = require('./cyl_debug');
 const { cylBadgeBoxStyle, cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
-const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle, CYL_GLASS_TITLE_TOP_SHIFT } = require('./cyl_tab_bar_item_style');
+const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } = require('./cyl_tab_bar_item_style');
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
@@ -41,9 +41,14 @@ const CYL_PLUS_TITLE_HEIGHT = 14;
 
 /**
  * [EN] The line of the tab titles, from the first tab: its icon height (animation or image size, else 28 px, as
- *      cyl-tab-bar-item draws it) and the vertical offset of its title (CYLTabBarItemTitlePositionAdjustment).
+ *      cyl-tab-bar-item draws it) and the vertical offset of its title (CYLTabBarItemTitlePositionAdjustment). The glass
+ *      shift of the tab titles (CYL_GLASS_TITLE_TOP_SHIFT) is left out on purpose: on glass the PlusButton image keeps
+ *      iOS's place, 23.3 pt above the bar top (docs/iOS-Liquid-Glass-Look.md at fe07a6200, line 108), so there its title
+ *      sits |CYL_GLASS_TITLE_TOP_SHIFT| (5.3) px below the tab titles.
  * [CN] Tab 标题所在的行，取自第一个 Tab：其图标高度（动画或图片尺寸，否则 28 px，与 cyl-tab-bar-item 的绘制一致）与其
- *      标题的垂直偏移（CYLTabBarItemTitlePositionAdjustment）。
+ *      标题的垂直偏移（CYLTabBarItemTitlePositionAdjustment）。有意不计入 Tab 标题在玻璃上的位移（CYL_GLASS_TITLE_TOP_SHIFT）：
+ *      玻璃上 PlusButton 图片保持 iOS 的位置，高出栏顶 23.3 pt（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 108 行），
+ *      因此此处 PlusButton 标题比 Tab 标题低 CYL_GLASS_TITLE_TOP_SHIFT 的绝对值（5.3 px）。
  */
 /**
  * [EN] The classic bar's height: `tabBarHeight` when the app sets one (more than 0), else the system tab bar's 48 px.
@@ -54,17 +59,14 @@ function cylBarHeight(tabBarHeight) {
   return Number.isFinite(value) && value > 0 ? value : CYL_BAR_HEIGHT;
 }
 
-function cylTitleLine(slots, glass = false) {
+function cylTitleLine(slots) {
   const slot = slots.find((candidate) => candidate.item);
   const size = slot ? (slot.item.animationSize || slot.item.imageSize) : null;
   const match = /,\s*([\d.]+)\s*\}/.exec(size || '');
   const offset = slot?.item.titlePositionAdjustment ? Number(slot.item.titlePositionAdjustment.vertical) : 0;
-  // [EN] On glass the tab titles sit CYL_GLASS_TITLE_TOP_SHIFT px higher (cyl-tab-bar-item's CSS); the plus title follows them.
-  // [CN] 玻璃上 Tab 标题高出 CYL_GLASS_TITLE_TOP_SHIFT px（cyl-tab-bar-item 的 CSS）；PlusButton 标题跟随它们。
-  const shift = glass ? CYL_GLASS_TITLE_TOP_SHIFT : 0;
   return {
     iconHeight: match ? Number(match[1]) : CYL_ITEM_ICON_HEIGHT,
-    titleOffset: (Number.isFinite(offset) ? offset : 0) + shift,
+    titleOffset: Number.isFinite(offset) ? offset : 0,
   };
 }
 
@@ -685,7 +687,7 @@ Component({
         const glass = this.cylTabBarItemStyle(model) === 'liquidGlass';
         slots.splice(model.plusButton.index, 0, this.cylPlusSlot(model.plusButton, selected,
           glass ? CYL_LIQUID_GLASS_BAR_HEIGHT : cylBarHeight(this.data.tabBarHeight),
-          cylTitleLine(slots, glass)));
+          cylTitleLine(slots)));
       }
       slots.forEach((slot, index) => {
         if (slot.item) {
@@ -950,6 +952,8 @@ Component({
       // [CN] CYLPlusButtonAlignsTitle（默认：有标题且没有背景图）：标题与 Tab 标题在同一行。Tab 的图标与标题在 TabBar
       //      中居中，因此其标题底边位于 TabBar 中线下方（图标 + 标题）的一半处，再加上其标题偏移；PlusButton 标题底边位于其图片下方
       //      CYL_PLUS_TITLE_HEIGHT。
+      // [EN] On glass the image keeps iOS's place, so this title sits below the tab titles (see cylTitleLine).
+      // [CN] 玻璃上图片保持 iOS 的位置，因此此标题低于 Tab 标题（见 cylTitleLine）。
       const alignedTop = barHeight / 2 + (titleLine.iconHeight + CYL_ITEM_TITLE_HEIGHT) / 2 + titleLine.titleOffset
         - CYL_PLUS_TITLE_HEIGHT - shownImageHeight;
       const top = plus.alignsTitle && titleHeight ? alignedTop : centerY - imageHeight / 2;

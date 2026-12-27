@@ -45,10 +45,12 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
-/* [EN] In the dark the iOS lens is darker than the bar: #131313 over the #2B2B2B bar of the reference (pixels), so 0.56 black.
- * [CN] 深色下 iOS 透镜比 TabBar 更暗：在参考的 #2B2B2B TabBar 上为 #131313（像素取值），因此为 0.56 的黑色。 */
+/* [EN] The iOS dark selected capsule is #0E0E0E (docs/iOS-Liquid-Glass-Look.md at fe07a6200, line 118). It is opaque, so it is the
+ *      same over the #2B2B2B bar and over black. A translucent 0.56 black gave #222-#232 in DevTools, not the #131313 it computes on #2B2B2B.
+ * [CN] iOS 深色选中胶囊为 #0E0E0E（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 118 行）。不透明，因此在 #2B2B2B 栏上与在黑色上颜色相同。
+ *      半透明的 0.56 黑色在微信开发者工具中得到 #222-#232，而非按 #2B2B2B 计算的 #131313。 */
 .cyl-glass-lens-dark {
-  background-color: var(--cyl-lens-fill, rgba(0, 0, 0, 0.56));
+  background-color: var(--cyl-lens-fill, #0E0E0E);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 

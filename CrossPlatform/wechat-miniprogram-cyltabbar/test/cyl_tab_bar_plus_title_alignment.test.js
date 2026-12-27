@@ -47,18 +47,38 @@ test('the image shown while the plus page is selected decides', () => {
   assert.equal(topOf(only, 'plus'), topOf({}, 'plus'))
 })
 
-// [EN] On glass the tab titles sit CYL_GLASS_TITLE_TOP_SHIFT px higher (cyl-tab-bar-item CSS; the iOS title top is 35.7 pt). The plus title
-//      follows the same shift, so the two stay on one line: the bar passes the glass flag to cylTitleLine, and the shift matches the CSS.
-// [CN] 玻璃上 Tab 标题高出 CYL_GLASS_TITLE_TOP_SHIFT px（cyl-tab-bar-item 的 CSS；iOS 标题顶部为 35.7 pt）。PlusButton 标题以同样的位移跟随，
-//      两者保持在同一行：TabBar 把玻璃标记传给 cylTitleLine，且位移与 CSS 一致。
-test('on glass the plus title moves up with the tab titles, by the same shift', () => {
-  const source = fs.readFileSync(path.join(DIR, 'index.js'), 'utf8')
-  assert.match(source, /const glass = this\.cylTabBarItemStyle\(model\) === 'liquidGlass'/)
-  assert.match(source, /cylTitleLine\(slots, glass\)/)
+// [EN] On glass the PlusButton image sits 23.3 pt above the bar top, as iOS draws it (docs/iOS-Liquid-Glass-Look.md at fe07a6200, line 108:
+//      55 × 55, top 23.3 above the bar top). The glass shift of the tab titles (CYL_GLASS_TITLE_TOP_SHIFT) does not reach the plus line: with
+//      the demo's 62 pt bar, 22 pt Lottie icons and -3.5 pt title offset the image is at -23.5 (with the shift it was -28.8, 5.5 pt above iOS).
+// [CN] 玻璃上 PlusButton 图片位于栏顶上方 23.3 pt，与 iOS 绘制相同（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 108 行：55 × 55，顶部高出栏顶 23.3）。
+//      Tab 标题在玻璃上的位移（CYL_GLASS_TITLE_TOP_SHIFT）不作用于 PlusButton 所在的行：示例的 62 pt 栏、22 pt Lottie 图标与 −3.5 pt 标题偏移得到 −23.5
+//      （计入位移时为 −28.8，比 iOS 高 5.5 pt）。
+test('on glass the plus image is 23.3 pt above the bar top, as iOS draws it (fe07a6200 line 108)', () => {
+  const bar = cylBar()
+  bar.cylTabBarItemStyle = () => 'liquidGlass'
+  bar.cylSlot = (item) => ({ key: item.key, item: { animationSize: '{22, 22}', titlePositionAdjustment: { vertical: -3.5 } } })
+  const slots = bar.cylBuildSlots({
+    items: [{ key: 'home' }, { key: 'city' }, { key: 'message' }, { key: 'me' }],
+    plusButton: { ...PLUS, index: 2, width: 55, height: 55, imageWidth: 55, imageHeight: 55, image: 'plus.png', selectedImage: 'plus.png' },
+  }, 'home')
+  const top = Number(/top: (-?[\d.]+)px/.exec(slots.find((slot) => slot.isPlusButton).buttonStyle)[1])
+  assert.ok(Math.abs(top + 23.3) <= 0.5, `plus image top ${top} is not -23.3 (iOS line 108)`)
+})
+
+// [EN] The glass shift of the tab titles itself stays: they sit CYL_GLASS_TITLE_TOP_SHIFT px higher on glass (cyl-tab-bar-item CSS).
+// [CN] 玻璃上 Tab 标题的位移本身保持不变：它们在玻璃上高出 CYL_GLASS_TITLE_TOP_SHIFT px（cyl-tab-bar-item 的 CSS）。
+test('the glass shift of the tab titles is unchanged', () => {
   assert.equal(CYL_GLASS_TITLE_TOP_SHIFT, -5.3)
   const itemCss = fs.readFileSync(path.join(DIR, '..', 'cyl-tab-bar-item', 'index.wxss'), 'utf8')
   assert.match(itemCss, /\.cyl-item-style-liquidGlass \.cyl-item-title \{\s*top: -5\.3px;/)
-  const withGlass = cylBar().cylPlusSlot({ ...PLUS, image: 'plus.png', selectedImage: 'plus.png' }, 'home', 48,
-    { iconHeight: 30, titleOffset: -2 + CYL_GLASS_TITLE_TOP_SHIFT })
-  assert.equal(Number(/top: (-?[\d.]+)px/.exec(withGlass.buttonStyle)[1]), 24 + 22 - 2 + CYL_GLASS_TITLE_TOP_SHIFT - 14 - 56)
+})
+
+// [EN] Which demo keys move the plus image: with the title aligned (the demo) CYLPlusButtonCenterYMultiplier and Offset do nothing; with the
+//      alignment off they place it. [CN] 哪些示例键会移动 PlusButton 图片：标题对齐开启时（示例），CYLPlusButtonCenterYMultiplier 与 Offset 无效；
+//      关闭对齐后它们决定图片位置。
+test('the demo multiplier and offset do nothing while the title is aligned, and place the image when it is not', () => {
+  const at = (plus) => Number(/top: (-?[\d.]+)px/.exec(cylBar().cylPlusSlot({ ...PLUS, image: 'plus.png', selectedImage: 'plus.png', ...plus }, 'home', 62,
+    { iconHeight: 22, titleOffset: -3.5 }).buttonStyle)[1])
+  assert.equal(at({ centerYMultiplier: 0.5, centerYOffset: -14 }), at({ centerYMultiplier: 0.3, centerYOffset: -10 }))
+  assert.notEqual(at({ alignsTitle: false, centerYMultiplier: 0.5, centerYOffset: -14 }), at({ alignsTitle: false, centerYMultiplier: 0.3, centerYOffset: -10 }))
 })
