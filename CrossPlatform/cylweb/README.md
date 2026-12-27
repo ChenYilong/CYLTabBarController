@@ -18,9 +18,9 @@
 
 ## Differences from iOS / 与 iOS 的差异
 
-[EN] The press motion (swell to 1.08, 1.04 on hover, light, pull) is ported from the upstream glass button, not iOS-matched: iOS has no press motion on this item. There is no drag (iOS has `isDragEnabled`), and no `clear` glass style.
+[EN] The press motion (swell to 1.08, 1.04 on hover, light, pull) is ported from `glass-layer.tsx` of the upstream (rendered by its `glass-button.tsx`), not iOS-matched: iOS has no press motion on this item. There is no drag (iOS has `isDragEnabled`), and no `clear` glass style.
 
-[CN] 按压动效（鼓起到 1.08、悬停 1.04、按压光、拉动）移植自上游玻璃按钮，不是对齐 iOS：iOS 的该条目没有按压动效。没有拖拽（iOS 有 `isDragEnabled`），也没有 `clear` 玻璃样式。
+[CN] 按压动效（鼓起到 1.08、悬停 1.04、按压光、拉动）移植自上游的 `glass-layer.tsx`（由其 `glass-button.tsx` 渲染），不是对齐 iOS：iOS 的该条目没有按压动效。没有拖拽（iOS 有 `isDragEnabled`），也没有 `clear` 玻璃样式。
 
 ## Not included / 未包含
 
