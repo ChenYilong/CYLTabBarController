@@ -493,6 +493,6 @@ final class CYLFlatDesignTintTests: XCTestCase {
         components.host = "example.com"
         components.path = "/a.gif"
         components.percentEncodedQuery = "tint=title"
-        XCTAssertEqual(CYLTabBarAnimationOptionsFromURL(try XCTUnwrap(components.url)) as? [String: String], [:])
+        XCTAssertEqual(cylTabBarAnimationOptionsFromURLEntryPoint(try XCTUnwrap(components.url) as NSURL) as? [String: String], [:])
     }
 }
