@@ -49,7 +49,7 @@ This is the only rubric of PR 899. The follow-up task of 26 Dec 2026 ([task entr
 | 13 | CI green, SonarCloud gate passed with no open issue, no conflict with `master`, body counts match the branch | 17 |
 |  | **Total** | **100** |
 
-State on 26 Dec 2026, by the author of the change:
+State on 27 Dec 2026, by the author of the change:
 
 | Rows | State |
 |:---|:---|
@@ -57,8 +57,9 @@ State on 26 Dec 2026, by the author of the change:
 | 3 | Closed: this file |
 | 5 | Closed in the repository; the PR body is checked at each push |
 | 12 | Closed: both review threads answered and resolved |
-| 2 | Open: `startCountdown()` without a value, `appendItem`, a new resting progress on a playing item and `showsLastFrameWhenSelected` at launch have no `ohosTest` case |
-| 4, 6, 9 | Open: need an emulator run (the two anchor tests, `cylAnimatedItemCornerShift`, a kept log or picture, rows 57 and 59) |
+| 2 | Open: the `ohosTest` cases for `startCountdown()` without a value, `appendItem`, a new resting progress on a playing item and `showsLastFrameWhenSelected` at launch are written (`PendingParity.test`, `ParityBatch5.test`, `LaunchTabRest.test`), not built or run |
+| 4, 6 | Open: need an emulator run (the two anchor tests, `cylAnimatedItemCornerShift`, a kept log or picture) |
+| 9 | Closed: rows 57 and 59 link the emulator picture of `53b79032b` |
 | 7, 8 | Open: need a real device, an API 12 to 20 image, and a screen reader |
 | 10, 11 | Open: the black capture and the hand join with #895 need an emulator to check |
 | 13 | Open until CI and SonarCloud finish on the head |
@@ -88,7 +89,7 @@ State on 26 Dec 2026, by the author of the change:
 | 13 | CI 通过、SonarCloud 质量门通过且无未处理问题、与 `master` 无冲突、正文数字与分支一致 | 17 |
 |  | **合计** | **100** |
 
-2026-12-26 的状态，由本次改动的作者填写：
+2026-12-27 的状态，由本次改动的作者填写：
 
 | 行 | 状态 |
 |:---|:---|
@@ -96,8 +97,9 @@ State on 26 Dec 2026, by the author of the change:
 | 3 | 已关闭：即本文件 |
 | 5 | 仓库内已关闭；PR 正文在每次推送时核对 |
 | 12 | 已关闭：两个评审会话均已回复并解决 |
-| 2 | 未关闭：不带值的 `startCountdown()`、`appendItem`、给正在播放的条目设置新的静止进度、启动时的 `showsLastFrameWhenSelected` 没有 `ohosTest` 用例 |
-| 4、6、9 | 未关闭：需要模拟器运行（两个锚点测试、`cylAnimatedItemCornerShift`、留存的日志或图片、第 57 与 59 行） |
+| 2 | 未关闭：不带值的 `startCountdown()`、`appendItem`、给正在播放的条目设置新的静止进度、启动时的 `showsLastFrameWhenSelected` 的 `ohosTest` 用例已编写（`PendingParity.test`、`ParityBatch5.test`、`LaunchTabRest.test`），尚未编译运行 |
+| 4、6 | 未关闭：需要模拟器运行（两个锚点测试、`cylAnimatedItemCornerShift`、留存的日志或图片） |
+| 9 | 已关闭：第 57、59 行链接了 `53b79032b` 的模拟器画面 |
 | 7、8 | 未关闭：需要真机、API 12 至 20 的镜像和屏幕朗读 |
 | 10、11 | 未关闭：黑屏截图与同 #895 的手动合并需要模拟器检查 |
 | 13 | head 上的 CI 与 SonarCloud 完成之前未关闭 |
