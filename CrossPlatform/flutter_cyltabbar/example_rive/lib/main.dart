@@ -10,6 +10,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
+import 'playback_controls.dart';
+
 final bool _chinese = PlatformDispatcher.instance.locale.languageCode == 'zh';
 
 // MARK: - Course styles (Styles/CustomFont.swift; the app is dark: Assets.xcassets/Colors) 课程样式
@@ -381,12 +383,13 @@ class _OnboardingPageState extends State<_OnboardingPage> {
 // MARK: - Bell: menu_button.riv (RiveMenuButtonDemoView.swift) above the settings list
 
 class _BellPage extends StatefulWidget {
-  const _BellPage({required this.styleIndex, required this.onStyle, required this.iconSource, required this.onIconSource});
+  const _BellPage({required this.styleIndex, required this.onStyle, required this.iconSource, required this.onIconSource, required this.playback});
 
   final int styleIndex;
   final VoidCallback onStyle;
   final int iconSource;
   final VoidCallback onIconSource;
+  final Widget playback;
 
   @override
   State<_BellPage> createState() => _BellPageState();
@@ -452,6 +455,7 @@ class _BellPageState extends State<_BellPage> {
                   ),
                 ),
               ),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: widget.playback),
               Padding(
                 padding: const EdgeInsets.fromLTRB(32, 24, 32, 8),
                 child: Text(_chinese ? 'TabBar 外观' : 'Tab bar appearance',
@@ -611,6 +615,9 @@ class _RiveDemoState extends State<RiveDemo> {
   int _styleIndex = 0;
   int _plusBadge = 0;
   int _iconSource = 0;
+  double _speed = 1;
+  bool _loops = false;
+  int _playAllRequest = 0;
   List<CYLTabBarItem> _tabItems = _items(0);
   Timer? _timer;
 
@@ -642,6 +649,15 @@ class _RiveDemoState extends State<RiveDemo> {
             _iconSource = (_iconSource + 1) % _iconSources.length;
             _tabItems = _items(_iconSource);
           }),
+          playback: PlaybackControls(
+            chinese: _chinese,
+            dark: true,
+            speed: _speed,
+            loops: _loops,
+            onPlayAll: () => setState(() => _playAllRequest++),
+            onSpeed: (speed) => setState(() => _speed = speed),
+            onLoops: (loops) => setState(() => _loops = loops),
+          ),
         );
       case 'user':
         return const _SignInPage();
@@ -679,8 +695,12 @@ class _RiveDemoState extends State<RiveDemo> {
               index: 2,
               identifier: 'plus',
               pageIdentifier: 'timer',
+              centerYOffset: -14,
             ),
             selectedIndex: index,
+            playbackSpeed: _speed,
+            playbackLoops: _loops,
+            playAllRequest: _playAllRequest,
             plusButtonBadgeValue: _plusBadge > 0 ? '$_plusBadge' : '',
             badgeAnimation: CYLTabBarBadgeAnimation.bounce,
             onTabSelect: (index, identifier) => setState(() => _selected = index < 0 ? 'plus' : identifier),

@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Alert, Image, NativeModules, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsetsTop } from './safeArea';
+import { PlaybackControls, type Playback } from './PlaybackControls';
 import { CYLTabBar, type CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
 
 // MARK: - Texts (CYLTabBarController.bundle's translations of the native demo) 文本（原生 Demo 在 CYLTabBarController.bundle 中的翻译）
@@ -37,8 +38,10 @@ const BACKGROUND_IMAGE = 'https://fc3tn.baidu.com/it/u=3025909226,1763324618&fm=
 
 // MARK: - The tab bar (TabBarCommon.swift, RootTabBarController.swift, CYLPlusButtonSubclass.swift)
 
-const STYLES = ['default', 'flatDesign'] as const;
+const STYLES = ['liquidGlass', 'flatDesign'] as const;
 
+// [EN] The tab items and the plus button are built in code, not read from a configuration file: this example has none.
+// [CN] Tab 与 PlusButton 在代码中创建，不从配置文件读取：本示例没有配置文件。
 function tabItems(): CYLTabBarItem[] {
   const tab = (title: string, identifier: string, image: string, animation: string): CYLTabBarItem => ({
     title,
@@ -84,14 +87,14 @@ const childPage: Page = {
   render: () => <Image source={{ uri: BACKGROUND_IMAGE }} style={styles.fill} resizeMode="cover" />,
 };
 
-function MePage({ styleIndex, onStyle, badges, onBadges }: Readonly<{ styleIndex: number; onStyle: () => void; badges: boolean; onBadges: (on: boolean) => void }>) {
+function MePage({ styleIndex, onStyle, badges, onBadges, playback }: Readonly<{ styleIndex: number; onStyle: () => void; badges: boolean; onBadges: (on: boolean) => void; playback: Playback }>) {
   return (
     <ScrollView style={styles.fillWhite} contentContainerStyle={styles.list}>
       <Text style={styles.sectionTitle}>{chinese ? 'TabBar 外观' : 'Tab bar appearance'}</Text>
       <View style={styles.card}>
         <Pressable style={styles.row} onPress={onStyle}>
           <Text style={styles.rowTitle}>{chinese ? '样式' : 'Style'}</Text>
-          <Text style={styles.rowDetail}>{STYLES[styleIndex] === 'flatDesign' ? 'FlatDesign' : 'Liquid Glass / Classic'}</Text>
+          <Text style={styles.rowDetail}>{STYLES[styleIndex] === 'flatDesign' ? 'FlatDesign' : 'Liquid Glass'}</Text>
         </Pressable>
         <View style={styles.separator} />
         <View style={styles.row}>
@@ -99,6 +102,7 @@ function MePage({ styleIndex, onStyle, badges, onBadges }: Readonly<{ styleIndex
           <Switch value={badges} onValueChange={onBadges} />
         </View>
       </View>
+      <PlaybackControls {...playback} chinese={chinese} />
     </ScrollView>
   );
 }
@@ -144,6 +148,9 @@ export default function App() {
   const [styleIndex, setStyleIndex] = useState(0);
   const [plusBadge, setPlusBadge] = useState(0);
   const [tabBadges, setTabBadges] = useState(false);
+  const [speed, setSpeed] = useState(1.5);
+  const [loops, setLoops] = useState(false);
+  const [playAllRequest, setPlayAllRequest] = useState(0);
   const items = useMemo(tabItems, []);
 
   // demoShowPlusButtonBadgeAfterLayout(): 1 after launch. 启动后显示 1。
@@ -165,11 +172,12 @@ export default function App() {
             onStyle={() => setStyleIndex((index) => (index + 1) % STYLES.length)}
             badges={tabBadges}
             onBadges={setTabBadges}
+            playback={{ speed, loops, onSpeed: setSpeed, onLoops: setLoops, onPlayAll: () => setPlayAllRequest((request) => request + 1) }}
           />
         ),
       },
     ],
-    [styleIndex, tabBadges]
+    [styleIndex, tabBadges, speed, loops]
   );
   const menuPage: Page = useMemo(() => ({ title: T.menu, render: () => <ColorPage color="orange" /> }), []);
   const page = selected === 'plus' ? menuPage : pages[selected]!;
@@ -182,6 +190,9 @@ export default function App() {
         items={items}
         styleType={STYLES[styleIndex]}
         animationSpeed={1.5}
+        playbackSpeed={speed}
+        playbackLoops={loops}
+        playAllRequest={playAllRequest}
         tapAnimation="bounce"
         swipeToSwitchTab
         configuration={THEMES}

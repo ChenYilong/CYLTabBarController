@@ -95,7 +95,10 @@ final Future<List<CYLDemoSection>> demoSections = rootBundle
             ),
         ]),
       );
-      sections.first.rows.insert(0, CYLDemoRow.custom(id: 'badgeTags', title: 'CYLAnimationView badges', subtitle: 'badgeValue · badgeAttributes'));
+      // [EN] It heads the last section (Badges), not the first: a new demo row does not go into the Objective-C example's
+      //      first section.
+      // [CN] 放在最后一节（角标）开头，不放第一节：新增的演示行不进入 Objective-C 示例的第一节。
+      sections.last.rows.insert(0, CYLDemoRow.custom(id: 'badgeTags', title: 'CYLAnimationView badges', subtitle: 'badgeValue · badgeAttributes'));
       return sections;
     });
 

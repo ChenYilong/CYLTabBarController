@@ -25,6 +25,7 @@ import {
 } from 'react-native';
 import { CYLAnimationView, CYLTabBar, type CYLAnimationViewHandle, type CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
 import { useSafeAreaInsetsTop } from './safeArea';
+import { PlaybackControls, type Playback } from './PlaybackControls';
 
 const locale: string =
   (Platform.OS === 'ios'
@@ -359,7 +360,7 @@ function EngineApiRow() {
   );
 }
 
-function BellPage({ styleIndex, onStyle, iconSource, onIconSource }: Readonly<{ styleIndex: number; onStyle: () => void; iconSource: number; onIconSource: () => void }>) {
+function BellPage({ styleIndex, onStyle, iconSource, onIconSource, playback }: Readonly<{ styleIndex: number; onStyle: () => void; iconSource: number; onIconSource: () => void; playback: Playback }>) {
   const [open, setOpen] = useState(false);
   const [svgaPlaying, setSVGAPlaying] = useState(false);
   const source = ICON_SOURCES[iconSource]!;
@@ -388,6 +389,7 @@ function BellPage({ styleIndex, onStyle, iconSource, onIconSource }: Readonly<{ 
           </Pressable>
         </View>
         <EngineApiRow />
+        <PlaybackControls {...playback} chinese={chinese} dark />
         <Text style={styles.sectionTitle}>{chinese ? 'TabBar 外观' : 'Tab bar appearance'}</Text>
         <View style={styles.card}>
           <Pressable style={styles.row} onPress={onStyle}>
@@ -482,6 +484,9 @@ export default function App() {
   const [styleIndex, setStyleIndex] = useState(0);
   const [plusBadge, setPlusBadge] = useState(0);
   const [iconSource, setIconSource] = useState(0);
+  const [speed, setSpeed] = useState(1);
+  const [loops, setLoops] = useState(false);
+  const [playAllRequest, setPlayAllRequest] = useState(0);
   const items = useMemo(() => tabItems(iconSource), [iconSource]);
   const usesConfigurationFile = iconSource === 2;
 
@@ -507,6 +512,7 @@ export default function App() {
           onStyle={() => setStyleIndex((value) => (value + 1) % STYLES.length)}
           iconSource={iconSource}
           onIconSource={() => setIconSource((value) => (value + 1) % ICON_SOURCES.length)}
+          playback={{ speed, loops, onSpeed: setSpeed, onLoops: setLoops, onPlayAll: () => setPlayAllRequest((request) => request + 1) }}
         />
       );
       break;
@@ -532,8 +538,11 @@ export default function App() {
         tapAnimation="bounce"
         swipeToSwitchTab
         configuration={THEMES}
-        plusButton={{ image: require('./assets/rive_plus.png'), title: 'Start', index: 2, identifier: 'plus', pageIdentifier: 'timer' }}
+        plusButton={{ image: require('./assets/rive_plus.png'), title: 'Start', index: 2, identifier: 'plus', pageIdentifier: 'timer', centerYOffset: -14 }}
         selectedIndex={index}
+        playbackSpeed={speed}
+        playbackLoops={loops}
+        playAllRequest={playAllRequest}
         plusButtonBadgeValue={plusBadge > 0 ? String(plusBadge) : ''}
         badgeAnimation="bounce"
         onTabSelect={(i, identifier) => setSelected(i < 0 ? 'plus' : identifier)}

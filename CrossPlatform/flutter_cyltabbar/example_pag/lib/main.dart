@@ -13,6 +13,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
+import 'playback_controls.dart';
+
 // MARK: - Texts (CYLTabBarController.bundle's translations of the native demo) 文本
 
 final bool _chinese = PlatformDispatcher.instance.locale.languageCode == 'zh';
@@ -27,12 +29,14 @@ String get _cancel => _chinese ? '取消' : 'Cancel';
 
 const Color _blue = Color(0xFF3A57ED);
 const String _backgroundImage = 'https://fc3tn.baidu.com/it/u=3025909226,1763324618&fm=202&src=bqdata';
-const List<String> _styles = ['default', 'flatDesign'];
+const List<String> _styles = ['liquidGlass', 'flatDesign'];
 
 void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: PAGDemo()));
 
 // MARK: - The tab bar (TabBarCommon.swift, RootTabBarController.swift, CYLPlusButtonSubclass.swift)
 
+// [EN] The tab items and the plus button are built in code, not read from a configuration file: this example has none.
+// [CN] Tab 与 PlusButton 在代码中创建，不从配置文件读取：本示例没有配置文件。
 List<CYLTabBarItem> _items() {
   CYLTabBarItem tab(String title, String identifier, String image, String animation, [Map<String, Object?> extra = const {}]) =>
       CYLTabBarItem(
@@ -121,12 +125,13 @@ class _ChildPage extends StatelessWidget {
 }
 
 class _MePage extends StatelessWidget {
-  const _MePage({required this.styleIndex, required this.onStyle, required this.badges, required this.onBadges});
+  const _MePage({required this.styleIndex, required this.onStyle, required this.badges, required this.onBadges, required this.playback});
 
   final int styleIndex;
   final VoidCallback onStyle;
   final bool badges;
   final ValueChanged<bool> onBadges;
+  final Widget playback;
 
   @override
   Widget build(BuildContext context) => _BlueNavigator(
@@ -144,7 +149,7 @@ class _MePage extends StatelessWidget {
               child: Column(children: [
                 ListTile(
                   title: Text(_chinese ? '样式' : 'Style'),
-                  trailing: Text(_styles[styleIndex] == 'flatDesign' ? 'FlatDesign' : 'Liquid Glass / Classic',
+                  trailing: Text(_styles[styleIndex] == 'flatDesign' ? 'FlatDesign' : 'Liquid Glass',
                       style: const TextStyle(color: Color(0xFF8E8E93))),
                   onTap: onStyle,
                 ),
@@ -152,6 +157,7 @@ class _MePage extends StatelessWidget {
                 SwitchListTile(title: Text(_chinese ? 'Tab 角标' : 'Tab badges'), value: badges, onChanged: onBadges),
               ]),
             ),
+            playback,
           ],
         ),
       );
@@ -172,6 +178,9 @@ class _PAGDemoState extends State<PAGDemo> {
   int _styleIndex = 0;
   int _plusBadge = 0;
   bool _tabBadges = false;
+  double _speed = 1.5;
+  bool _loops = false;
+  int _playAllRequest = 0;
   final List<CYLTabBarItem> _tabs = _items();
   Timer? _timer;
 
@@ -204,6 +213,14 @@ class _PAGDemoState extends State<PAGDemo> {
           onStyle: () => setState(() => _styleIndex = (_styleIndex + 1) % _styles.length),
           badges: _tabBadges,
           onBadges: (on) => setState(() => _tabBadges = on),
+          playback: PlaybackControls(
+            chinese: _chinese,
+            speed: _speed,
+            loops: _loops,
+            onPlayAll: () => setState(() => _playAllRequest++),
+            onSpeed: (speed) => setState(() => _speed = speed),
+            onLoops: (loops) => setState(() => _loops = loops),
+          ),
         );
     }
   }
@@ -221,6 +238,9 @@ class _PAGDemoState extends State<PAGDemo> {
           items: _tabs,
           styleType: _styles[_styleIndex],
           animationSpeed: 1.5,
+          playbackSpeed: _speed,
+          playbackLoops: _loops,
+          playAllRequest: _playAllRequest,
           tapAnimation: 'bounce',
           swipeToSwitchTab: true,
           configuration: _themes,

@@ -120,9 +120,12 @@ export function CYLDemoList({ colors, tint, values, switches, currentSkin, badge
   ];
 
   // [EN] React Native only: the badge tag page (docs/Animated-Item-Badge-CrossPlatform.md, step R5). [CN] 仅 React Native：角标 Tag 页（步骤 R5）。
-  sections[0]!.data = [
+  // [EN] It heads the last section (Badges), not the first: a new demo row does not go into the Objective-C example's first section.
+  // [CN] 放在最后一节（角标）开头，不放第一节：新增的演示行不进入 Objective-C 示例的第一节。
+  const badgeSection = sections[sections.length - 1]!;
+  badgeSection.data = [
     { id: 'badgeTags', icon: null, title: 'CYLAnimationView badges', subtitle: 'badgeValue · badgeAttributes', accessory: 'chevron' },
-    ...sections[0]!.data,
+    ...badgeSection.data,
   ];
 
   const icon = (row: CYLDemoRow) => {
