@@ -8,7 +8,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, cardTap } = require('./helpers/cyl_bar_harness')
 
 const ITEMS = [{ identifier: 'first', title: 'First item' }]
 const withRows = () => ({ ...configuration(5, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(5, (i) => (i === 1 ? { longPressItems: ITEMS } : {})) })

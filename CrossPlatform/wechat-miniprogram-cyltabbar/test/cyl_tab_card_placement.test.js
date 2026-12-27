@@ -14,7 +14,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const { cardLoad, cardMount } = require('./helpers/cyl_card_harness')
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, cardTap } = require('./helpers/cyl_bar_harness')
 const { wireCard } = require('./helpers/cyl_card_wiring')
 
 const CASES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'PlusButton-Symmetry-Cases.json'), 'utf8')).card.cases
