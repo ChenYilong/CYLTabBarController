@@ -70,6 +70,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS status rows with a throwaway app](#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS wide screens with a throwaway app](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS unit test scheme, last run](#runs-of-2026-12-27-ios-unit-test-scheme-last-run) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: iOS unit test scheme, last run](#runs-of-2026-12-27-ios-unit-test-scheme-last-run) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: unit tests on iOS 17.5 and 27.2](#runs-of-2026-12-27-unit-tests-on-ios-175-and-272) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runs of 2026-12-27: unit tests on iOS 17.5 and 27.2](#runs-of-2026-12-27-unit-tests-on-ios-175-and-272) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [What counts as verified](#what-counts-as-verified) | [What counts as verified](#what-counts-as-verified) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which steps fill a status cell](#which-steps-fill-a-status-cell) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which steps fill a status cell](#which-steps-fill-a-status-cell) |
@@ -1318,6 +1319,43 @@ and 6 s. In all four cases each tab button had one badge view with its text, at 
 提交 `0c3c47bec` 的 GitHub CI 通过。皮肤切换后颜色与偏移的断言通过，角标文字为 nil。推测（未验证）：首次显示角标后 Tab 按钮
 被替换。在 iOS 27.2 上，一次性 App（两个 Tab、有无皮肤、有无 scene 的窗口四种情况）中每个 Tab 按钮都有一个带文字的角标，偏移
 正确；未读取角标颜色，结论仅限这些情况。
+
+### Runs of 2026-12-27: unit tests on iOS 17.5 and 27.2
+
+[EN] Code `1111ca64c`, 27 Dec 2026 (NZDT), macOS 27.4 (26D5036l), Xcode 27.2 (27B52), one clean `build-for-testing`
+(16:15:02 to 16:18:12, load average 687.98, 931.54, 845.40 at the start, 5 other `xcodebuild` processes). The test bundle ran
+without a host app (`xcrun simctl spawn <simulator> <xctest> -XCTest <class> <bundle>`), on an iPhone 15 simulator with
+iOS 17.5 (21F79) and an iPhone 16e simulator with iOS 27.2 (24B8117). Load average at the class starts: 291.93 to 983.77
+on iOS 17.5 (3 or 4 other `xcodebuild`), 779.30 to 908.52 on iOS 27.2 (2 or 3 others).
+
+[CN] 代码 `1111ca64c`，2026-12-27（NZDT），macOS 27.4，Xcode 27.2，一次干净的 `build-for-testing`（16:15:02 至 16:18:12，
+开始时负载 687.98、931.54、845.40，另有 5 个 `xcodebuild`）。测试包不带宿主 App 运行，设备为 iOS 17.5（21F79）的 iPhone 15
+模拟器与 iOS 27.2（24B8117）的 iPhone 16e 模拟器。各类开始时的负载：iOS 17.5 为 291.93 至 983.77（另有 3 或 4 个
+`xcodebuild`），iOS 27.2 为 779.30 至 908.52（另有 2 或 3 个）。
+
+| Test class / 测试类 | iOS 17.5 | iOS 27.2 |
+|:---|:---|:---|
+| `CYLConfigurationClosureTests` | 5 run, 0 failures | 5 run, 0 failures |
+| `CYLPlusSymmetryTests` | 49 run, 1 skipped, 0 failures | 49 run, 1 skipped, 0 failures |
+| `CYLTabBarHostViewTests` | 44 run, **2 tests fail** | 44 run, 0 failures |
+
+[EN] The two that fail on iOS 17.5 are `testATapAsUIKitRunsItReportsTheTappedTab` (no tap is reported) and
+`testHostBadgeAttributesReachTheTabButton` (the badge keeps the maximum 99 and the white text, not 50 and green). Neither
+was run alone, or at the commit before this branch's changes of 27 Dec 2026, so whether these changes cause them is not
+known. Nothing was changed for them.
+
+[CN] 在 iOS 17.5 上失败的两个是 `testATapAsUIKitRunsItReportsTheTappedTab`（未上报点击）与
+`testHostBadgeAttributesReachTheTabButton`（角标仍为最大值 99 与白色文字，而非 50 与绿色）。两者都未单独运行，也未在本分支
+2026-12-27 的改动之前的提交上运行，因此是否由这些改动引起尚不清楚。未为它们做任何修改。
+
+[EN] Failing first, on iOS 17.5 only: `CYLConfigurationClosureTests` with `CYLTabBarController+CYLConfiguration.swift` and
+`CYLTabBarHostView.swift` as they were before the fix for Swift closures (code `46cd740a0` otherwise, 16:14:01, load
+average 841.01, 818.01, 801.57): 5 run, 7 failures; the page resolver built no page and the PlusButton's action did not
+run. Not run: the same kind of failing run for the two iOS 17 fixes of the selected page and of the focus back to "More".
+
+[CN] 修复前的失败运行仅在 iOS 17.5 上进行：`CYLConfigurationClosureTests`，其中 `CYLTabBarController+CYLConfiguration.swift`
+与 `CYLTabBarHostView.swift` 为 Swift 闭包修复之前的版本（其余为 `46cd740a0`）：执行 5 个测试，7 处失败；页面解析闭包未生成
+页面，PlusButton 的操作未执行。未运行：另外两个 iOS 17 修复（选中页面、焦点回到「更多」）的同类失败运行。
 
 ## Test plan
 
