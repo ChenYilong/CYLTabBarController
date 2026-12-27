@@ -44,10 +44,13 @@ open class CYLBaseNavigationController: UINavigationController {
 
     private func cylChangeStack(showing page: UIViewController?, animated: Bool, _ change: () -> Void) {
         if animated, Self.cylHasDisabledAnimations {
-            // [EN] An animated change made from a callback of the change below keeps its animation: animations stay on from here
-            //      until that outer change returns, because UIKit starts this transition only after this call has returned.
-            // [CN] 从下面那次变化的回调中发起的带动画变化保留动画：动画从这里起保持开启直到外层变化返回，因为 UIKit 在本调用返回之后才开始
-            //      这次转场。
+            // [EN] An animated change of this class made from a callback of the change below turns animations on again, until that
+            //      outer change returns, because UIKit starts this transition only after this call has returned. Measured only from
+            //      `viewDidAppear`. From an earlier callback the outer page's sizing could then animate, and the growth of issue
+            //      #906 could return (not measured).
+            // [CN] 从下面那次变化的回调中发起的本类带动画变化会重新开启动画，直到外层变化返回，因为 UIKit 在本调用返回之后才开始这次转场。
+            //      只实测过从 `viewDidAppear` 发起的情况。从更早的回调发起时，外层页面的尺寸设置可能因此带动画，issue #906 的放大可能
+            //      再次出现（未实测）。
             UIView.setAnimationsEnabled(true)
             change()
         } else if UIView.areAnimationsEnabled, cylCanGrowOnScreen(page, animated: animated) {
