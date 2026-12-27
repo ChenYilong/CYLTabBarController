@@ -5,10 +5,8 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = fileURLToPath(new URL('..', import.meta.url));
+import { join } from 'node:path';
+import { cylStaticFiles } from '../example/serve.mjs';
 
 export function cylBrowserPath() {
   return [process.env.CYL_BROWSER,
@@ -19,6 +17,7 @@ export function cylBrowserPath() {
 }
 
 export async function cylOpenBrowser(body) {
+  const files = await cylStaticFiles();
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, 'http://x').pathname;
     if (path === '/') {
@@ -27,9 +26,11 @@ export async function cylOpenBrowser(body) {
       return;
     }
     try {
-      const file = await readFile(join(root, normalize(path)));
+      const file = files.get(path);
+      if (file === undefined) throw new Error('not served');
+      const bytes = await readFile(file);
       response.setHeader('content-type', path.endsWith('.js') ? 'text/javascript' : path.endsWith('.html') ? 'text/html' : 'application/octet-stream');
-      response.end(file);
+      response.end(bytes);
     } catch {
       response.statusCode = 404;
       response.end();
