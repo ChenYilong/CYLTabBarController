@@ -154,3 +154,15 @@ test('accessibility: a button named by its title, disabled and current states', 
   await page.run(`document.getElementById('glass').selected = true`);
   assert.equal(await attribute('glass', 'aria-current'), 'true');
 });
+
+test('icon to title spacing is 4 px, horizontal and vertical, as iOS', { skip }, async () => {
+  const gaps = await page.run(`['horizontal', 'vertical'].map((axis) => {
+    const item = document.getElementById('glass');
+    item.image = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>';
+    item.axis = axis;
+    const image = item.shadowRoot.querySelector('img').getBoundingClientRect();
+    const title = item.shadowRoot.querySelector('.cyl-title').getBoundingClientRect();
+    return Math.round(axis === 'vertical' ? title.top - image.bottom : title.left - image.right);
+  })`);
+  assert.deepEqual(gaps, [4, 4]);
+});

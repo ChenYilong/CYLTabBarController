@@ -48,7 +48,7 @@ const STYLE = `
 img { position: relative; width: var(--cyl-icon-size, 24px); height: var(--cyl-icon-size, 24px); object-fit: contain; }
 .cyl-title { position: relative; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 img + .cyl-title { margin-inline-start: 4px; }
-:host([axis="vertical"]) img + .cyl-title { margin-inline-start: 0; margin-top: 2px; }
+:host([axis="vertical"]) img + .cyl-title { margin-inline-start: 0; margin-top: 4px; }
 `;
 
 /**
