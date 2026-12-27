@@ -48,7 +48,7 @@ file is 200 lines or less
 ## Code rules, iOS (tag: `code`)
 
 - The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner); Objective-C only where Swift
-  cannot do the job, with the reason. Full text: [docs/instructions/code.md](docs/instructions/code.md).
+  cannot do the job, with the reason; native iOS examples take no Objective-C at all (tag `examples`). Full text: [docs/instructions/code.md](docs/instructions/code.md).
 
 ## Sessions (tag: `task-workflow`)
 
@@ -71,7 +71,16 @@ file is 200 lines or less
   `cyl_x86_64_debug_engines.json` and the device's x86_64 ABI remain the guards (`cylanimateditem/README.md` section 5).
 - Full text: [docs/instructions/windows-harmonyos.md](docs/instructions/windows-harmonyos.md), "From instructions.md".
 
+## Examples and demos (tag: `examples`)
+
+- **Before any example operation, read [docs/instructions/examples.md](docs/instructions/examples.md) in full, then do
+  the example work** (owner, 2026-12-09).
+- iOS (added 2026-12-27, owner): a native iOS example must have no `Podfile` or `Podfile.lock` and no Objective-C code
+  (new or ported code is Swift), and use Swift Package Manager in every Xcode project and workspace, a workspace only
+  where SwiftPM needs it. The scope, the named Objective-C files and the exception to confirm are in the full text.
+- React Native and Flutter iOS hosts (added 2026-12-28), under `CrossPlatform/`: Swift wherever Swift can do the job.
+
 ## Git (tag: `git`)
 
 - Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read
-  [docs/instructions/git.md](docs/instructions/git.md) in full, then run the git command (added 2026-11-22, owner).
+  [docs/instructions/git.md](docs/instructions/git.md) in full, then run the git command (added 2026-11-22, owner). The same holds for example operations (heading `examples`).

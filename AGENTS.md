@@ -81,7 +81,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Examples and demos (tag: `examples`)
 
-- iOS examples, CI and README demos take dependencies through SwiftPM versions, with no Podfile (owner, 2026-12-06). Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example. Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+- iOS examples, CI and README demos take dependencies through SwiftPM versions, with no Podfile (owner, 2026-12-06). Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example. **Superseded 2026-12-27 (owner):** that is the root example `Example/`, in whatever language it is written; native iOS examples must have no `Podfile.lock` either and no Objective-C code, and use SwiftPM in every project and workspace (a workspace only where SwiftPM needs it). React Native and Flutter iOS hosts (added 2026-12-28): Swift wherever Swift can do the job (scope, named files and the exception to confirm: tag `examples`). Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
 - Tag lists and CYLTabBarController show Liquid Glass first, with a tap control to switch to flat; pages behind the bar have a waving gradient: `#A6FFE8` → `#B8B8C9` in light mode, `#00033F` → `#005B6B` in dark mode (the owner's iTerm2 colors on a light or dark base).
 - Principle: in light mode an example page has a light background, in dark mode a dark one, clearly different, so components are tested over both.
 - The first tab's cover is the example app's own icon, round and 37 pt, with a light and a dark image: on iOS the resources `home_select_cover_light` and `home_select_cover_dark` (`home_select_cover` keeps the light one), the image files named `home_select_cover_ios_light` / `_ios_dark` / `_android_light` / `_android_dark`; no third-party mark without the owner's go; record where the image comes from.
@@ -102,7 +102,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## iOS, macOS only: Xcode, simulator, local builds (tag: `macos`)
 
-- Xcode projects keep the Objective-C example's format (`objectVersion = 46`); dependencies are Swift packages (no Podfile); app icon and launch screen from the ObjC example; no copied sources.
+- Xcode projects keep the Objective-C example's format (`objectVersion = 46`); dependencies are Swift packages (no Podfile); app icon and launch screen from the ObjC example; no copied sources. **Superseded 2026-12-27 (owner):** "the ObjC example" is the root example `Example/`, in whatever language it is written; the format, icon and launch screen rules stay.
 - Clean before every build (new derived data folder); run `scripts/free-ram.sh` before the simulator; details in `cyl-verify` and `cyl-xcode-compat`.
 - **Before you run a simulator you must read the simulator run rules** ([docs/instructions/macos.md](docs/instructions/macos.md#simulator-run-rules-added-2026-11-25), or the `cyl-verify` skill, "Running the simulator"), or this text: After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done.
 - Full rule: at reference of this tag (not required; do not read by default).
@@ -145,7 +145,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Git, commits and pull requests (tag: `git`)
 
-- **Before any git operation, read the `git` reference doc in full, then run the git command.**
+- **Before any git operation, read the `git` reference doc in full, then run the git command.** The same holds for examples: before any example operation, read the `examples` reference doc in full (heading `examples`).
 - `touch .git/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body.
 - On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first; pull over HTTP/1.1 before HTTP/2 (`git -c http.version=HTTP/1.1 fetch|pull|clone`; HTTP/2 streams were cancelled on the large repository; also rule 12 of tag `ci-cd`).
 - Never commit `._*` or `*.lock` files; check `docs/` for stale `TODO` / `Linux` notes before every commit.
