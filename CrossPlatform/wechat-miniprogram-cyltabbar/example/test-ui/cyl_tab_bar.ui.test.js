@@ -221,12 +221,8 @@ test('the plus button title lines up with the tab titles (default and Liquid Gla
     assert.equal(rects.plus.length, 1, `plus title (${itemStyle || 'default'})`);
     assert.ok(rects.tabs.length >= 4, `tab titles (${itemStyle || 'default'})`);
     rects.tabs.forEach((tab) => {
-      // [EN] Round 4 (2026-12-28): on Liquid Glass the plus image keeps iOS's place, so its title sits 5.3 px below the tab titles
-      //      (their bottoms 4.3 px apart: the plus title box is 1 px shorter). docs/WeChat-Mini-Program.md, TODO item 9. '' is glass too.
-      // [CN] 第 4 轮（2026-12-28）：玻璃上 PlusButton 图片保持 iOS 的位置，因此其标题在 Tab 标题下方 5.3 px（底边相距 4.3 px，PlusButton 标题框矮 1 px）。
-      //      docs/WeChat-Mini-Program.md 的 TODO 第 9 项。'' 也是玻璃（示例的样式类型）。
-      assert.ok(Math.abs((rects.plus[0].top - tab.top) - 5.3) <= 1, `top ${tab.top} vs plus ${rects.plus[0].top} (${itemStyle || 'default'})`);
-      assert.ok(Math.abs((rects.plus[0].bottom - tab.bottom) - 4.3) <= 1, `bottom ${tab.bottom} vs plus ${rects.plus[0].bottom} (${itemStyle || 'default'})`);
+      assert.ok(Math.abs(tab.top - rects.plus[0].top) <= 1, `top ${tab.top} vs plus ${rects.plus[0].top} (${itemStyle || 'default'})`);
+      assert.ok(Math.abs(tab.bottom - rects.plus[0].bottom) <= 1, `bottom ${tab.bottom} vs plus ${rects.plus[0].bottom} (${itemStyle || 'default'})`);
     });
   }
   await cylSetState({ itemStyle: '' });
@@ -317,12 +313,8 @@ test('the plus button title lines up with the tab titles with default sizes (PR 
       assert.equal(rects.plus.length, 1, `plus title, ${label}`);
       assert.ok(rects.tabs.length >= 4, `tab titles, ${label}`);
       rects.tabs.forEach((tab) => {
-        // [EN] Round 4 (2026-12-28): on Liquid Glass the plus image keeps iOS's place, so its title sits 5.3 px below the tab titles
-        //      (their bottoms 4.3 px apart: the plus title box is 1 px shorter). docs/WeChat-Mini-Program.md, TODO item 9. '' is glass too.
-        // [CN] 第 4 轮（2026-12-28）：玻璃上 PlusButton 图片保持 iOS 的位置，因此其标题在 Tab 标题下方 5.3 px（底边相距 4.3 px，PlusButton 标题框矮 1 px）。
-        //      docs/WeChat-Mini-Program.md 的 TODO 第 9 项。'' 也是玻璃（示例的样式类型）。
-        assert.ok(Math.abs((rects.plus[0].top - tab.top) - 5.3) <= 1, `top ${tab.top} vs plus ${rects.plus[0].top}, ${label}`);
-        assert.ok(Math.abs((rects.plus[0].bottom - tab.bottom) - 4.3) <= 1, `bottom ${tab.bottom} vs plus ${rects.plus[0].bottom}, ${label}`);
+        assert.ok(Math.abs(tab.top - rects.plus[0].top) <= 1, `top ${tab.top} vs plus ${rects.plus[0].top}, ${label}`);
+        assert.ok(Math.abs(tab.bottom - rects.plus[0].bottom) <= 1, `bottom ${tab.bottom} vs plus ${rects.plus[0].bottom}, ${label}`);
       });
     }
   }
