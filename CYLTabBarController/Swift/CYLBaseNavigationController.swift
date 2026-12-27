@@ -53,11 +53,15 @@ open class CYLBaseNavigationController: UINavigationController {
             Self.cylApplyFinalPushLayout(for: viewController, in: self)
         }
         CATransaction.commit()
-        transitionCoordinator?.animate(alongsideTransition: { _ in
+        transitionCoordinator?.animate(alongsideTransition: { [weak self] _ in
+            guard let self, self.topViewController === viewController else { return }
             Self.cylApplyFinalPushLayoutWithoutAnimation(for: viewController, in: self)
         }, completion: nil)
         DispatchQueue.main.async { [weak self, weak viewController] in
-            guard let self, let viewController else { return }
+            guard let self, let viewController,
+                  self.topViewController === viewController,
+                  viewController.isViewLoaded,
+                  viewController.view.superview != nil else { return }
             Self.cylApplyFinalPushLayoutWithoutAnimation(for: viewController, in: self)
         }
     }
@@ -86,23 +90,32 @@ open class CYLBaseNavigationController: UINavigationController {
         pushedView.layoutIfNeeded()
         navigationController.view.setNeedsLayout()
         navigationController.view.layoutIfNeeded()
-        if let tabBarControllerView = navigationController.tabBarController?.view {
-            // [EN] A 1 pt frame nudge forces UIKit to recompute safe-area geometry after the tab bar is hidden.
-            // [CN] 1 pt 的 frame 轻推迫使 UIKit 在 TabBar 隐藏后重新计算安全区域几何。
-            let frame = tabBarControllerView.frame
-            tabBarControllerView.frame = frame.insetBy(dx: 0, dy: 0.5)
-            tabBarControllerView.frame = frame
-            tabBarControllerView.setNeedsLayout()
-            tabBarControllerView.layoutIfNeeded()
-            cylRemoveFrameAnimations(in: tabBarControllerView)
-        }
+        // [EN] Only nudge when the tab bar is actually hidden for this push; otherwise the 0.5 pt frame toggle
+        //      forces unnecessary safe-area churn across the whole tab hierarchy.
+        // [CN] 仅在本次 push 真正隐藏 TabBar 时才轻推；否则 0.5 pt 的 frame 切换会在整个 Tab 层级上造成多余的安全区域抖动。
+        guard viewController.hidesBottomBarWhenPushed,
+              let tabBarControllerView = navigationController.tabBarController?.view else { return }
+        // [EN] A 1 pt frame nudge forces UIKit to recompute safe-area geometry after the tab bar is hidden.
+        // [CN] 1 pt 的 frame 轻推迫使 UIKit 在 TabBar 隐藏后重新计算安全区域几何。
+        let frame = tabBarControllerView.frame
+        tabBarControllerView.frame = frame.insetBy(dx: 0, dy: 0.5)
+        tabBarControllerView.frame = frame
+        tabBarControllerView.setNeedsLayout()
+        tabBarControllerView.layoutIfNeeded()
+        cylRemoveFrameAnimations(in: tabBarControllerView)
     }
 
+    /// [EN] Removes only geometry animations so badge / spinner / tab-bar transitions keep running.
+    /// [CN] 只移除几何动画，避免打断角标 / 转圈 / TabBar 转场等无关动画。
     private static func cylRemoveFrameAnimations(in view: UIView) {
-        view.layer.removeAllAnimations()
-        view.layer.sublayers?.forEach { $0.removeAllAnimations() }
+        let keys = ["bounds", "position", "bounds.size", "bounds.origin", "frame"]
+        func strip(_ layer: CALayer) {
+            keys.forEach { layer.removeAnimation(forKey: $0) }
+        }
+        strip(view.layer)
+        view.layer.sublayers?.forEach(strip)
         for subview in view.subviews {
-            subview.layer.removeAllAnimations()
+            strip(subview.layer)
         }
     }
 
