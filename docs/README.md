@@ -425,9 +425,13 @@ docs/
 │   │   ├── final-white-light-resting.png
 │   │   └── travel-midflight-slowed-20s.png
 │   └── 20261228/
+│       ├── icons-isolation-lottie30-light-liquid.png
 │       ├── layout-390-baseline-liquid-light.png
 │       ├── layout-402-forced-bar360-liquid-light.png
 │       ├── lottie-22-light-liquid.png
+│       ├── plus-candidate-title0-light-liquid.png
+│       ├── plus-isolation-control-head-light-liquid.png
+│       ├── plus-isolation-lottie30-light-liquid.png
 │       ├── plus-objc-0.5-minus14-light-liquid.png
 │       └── plus-swift-0.3-minus10-light-liquid.png
 └── wip-patches/
