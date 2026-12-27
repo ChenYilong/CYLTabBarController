@@ -224,20 +224,31 @@
 
 | 中文 | English |
 |:---|:---|
-| `CYLTabBarItemStyle` `liquidGlass` 的取值按 iOS 截图测量（`ios-dark-skin-liquidglass-27.2.png`、`ios-default-tab-bar-height-liquid-glass.png`）；层次参考 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT），按压曲线近似其按压弹簧（源自 unzoid/liquid-glass，MIT），未复制代码。小程序做不到：WebGL 折射透镜与色散；拖动手指让透镜跟随、速度越快越细长；选中项之间透镜滑动（每个页面有自己的 TabBar）；整条 TabBar 在按压下膨胀与拉伸。`regular` 透镜的浅色仍为接近不透明的参考色。 | The values of `CYLTabBarItemStyle` `liquidGlass` are measured on the iOS screenshots (`ios-dark-skin-liquidglass-27.2.png`, `ios-default-tab-bar-height-liquid-glass.png`); the layers follow [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT) and the press curves approximate its press springs (from unzoid/liquid-glass, MIT); no code copied. Not possible or not done in a mini program: the WebGL refraction lens and dispersion; a lens that follows a dragging finger and thins with speed; the lens sliding between tabs (each page has its own tab bar); the whole bar swelling and stretching under a press. The light `regular` lens keeps its nearly opaque reference color. |
+| `CYLTabBarItemStyle` `liquidGlass` 按 Mac 的 iOS 参考取值：分支 `docs/ios-liquid-glass-reference`（`6770c659d`）的 [iOS-Liquid-Glass-Look.md](https://github.com/ChenYilong/CYLTabBarController/blob/6770c659d9a67f959326cd459125edea3666c3d7/docs/iOS-Liquid-Glass-Look.md)。其图片是较早模拟器截图的重新裁剪，只测量了 402 pt 宽。小程序数值在微信开发者工具（iPhone 12/13 Pro，390 pt）中用 `boundingClientRect` 测得，颜色为样式表叠加后的计算值，未逐像素对比。层次参考 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT），未复制代码。做不到：WebGL 折射与色散、透镜跟随拖动的手指、透镜在 Tab 间滑动、整条 TabBar 随按压拉伸。 | `CYLTabBarItemStyle` `liquidGlass` takes its values from the Mac's iOS reference, [iOS-Liquid-Glass-Look.md](https://github.com/ChenYilong/CYLTabBarController/blob/6770c659d9a67f959326cd459125edea3666c3d7/docs/iOS-Liquid-Glass-Look.md) on the branch `docs/ios-liquid-glass-reference` (`6770c659d`). Its pictures are re-crops of earlier simulator screenshots, and only 402 pt was measured. The Mini Program sizes were read with `boundingClientRect` in WeChat DevTools (iPhone 12/13 Pro, 390 pt); the colors are computed from the stylesheet layers, not compared pixel by pixel. The layers follow [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT); no code copied. Not possible in a mini program: the WebGL refraction and dispersion, a lens that follows a dragging finger or slides between tabs, the whole bar stretching under a press. |
 
-| [CN] 属性 | [EN] Property | 改动前 / before | 改动后 / after | iOS |
+| 项 / Item | 微信小程序 / Mini Program | iOS | 结论 / Verdict | 代码 / Code |
 |:---|:---|:---|:---|:---|
-| 胶囊 | Capsule | 距两侧与底边 21 px、高 62 px / 21 px from sides and bottom, 62 px high | 不变 / unchanged | 21 pt, 62 pt |
-| 浅色填充 | Light fill | `rgba(250,250,250,0.72)` | `rgba(255,255,255,0.6)` | 取样 / sampled `232,244,247` 于页面 / over `175,220,217`（约 / about 0.7）；`226,237,246` 于 / over `200,221,227`（约 / about 0.47） |
-| 深色填充 | Dark fill | `rgba(28,28,30,0.72)` | `rgba(28,28,30,0.5)` | 透出页面颜色并压暗 / takes the page color and darkens it: `20,104,136`，胶囊正下方卡片 / the card just below `67,141,169` |
-| 模糊 | Blur | 20 px, saturate 180% | 8 px, saturate 180% | 后面的文字隐约可见 / text behind faintly visible |
-| 边缘 | Edge | 1rpx 白色 / white | 1rpx 深色细线 + 上下内侧亮边 / dark hairline + inner top and bottom highlight | 浅色：外侧细线 `227`（页面 `252`），内侧亮边 `255` / light: outer hairline `227` on a `252` page, inner highlight `255`；深色下边 / dark bottom rim `173,252,252` 对 / against `42,138,162` |
-| 透镜上下内缩 | Lens top and bottom inset | 5 px | 4 px | 实测 / measured 4 pt |
-| 深色透镜 | Dark lens | 白 0.14 / white 0.14 | 黑 0.28 / black 0.28 | `2,68,119` 对 TabBar / against the bar `20,104,136` |
-| 未选中标题（未配置颜色） | Unselected title (no color configured) | `#8E8E93` | 黑 `#1C1C1E`，深色下白 / black, white in the dark | 黑 / 白 (black / white) |
-| 透镜宽度 | Lens width | 占满槽位 / fills its slot | 不变 / unchanged | 约 85 pt，比 Tab 间距约 68 pt 宽（未做）/ about 85 pt, wider than the tab spacing of about 68 pt (not done) |
-| 按下 | Press | 缩小到 0.92 / shrinks to 0.92 | 放大到 1.08 / swells to 1.08 | 放大 / swells |
+| 胶囊宽度 / Bar width | 屏宽 − 42（348）/ window − 42 (348) | 屏宽 − 42（360）/ window − 42 (360) | 规则相同；390 pt 未测 / same rule; 390 pt not measured on iOS | `cyl-tab-bar/index.wxss` `.cyl-style-liquidGlass` |
+| 胶囊高度、圆角 / Bar height, radius | 62, 31 | 62, 31 | 相同 / same | 同上 / same rule |
+| 侧边距 / Side margin | 21 | 21 | 相同 / same | 同上 / same rule |
+| 底边距 / Bottom margin | 21（安全区 34 时；公式 `max(8px, inset − 13px)`）/ 21 with a 34 pt safe area | 21 | 相同 / same | 同上 / same rule |
+| 透镜高度、上下内缩 / Capsule height, inset | 54, 4 | 54, 4 | 相同 / same | `cyl-glass-lens/index.wxss` `:host`; `> .cyl-tab` |
+| 透镜圆角 / Capsule radius | 27（`999px`） | 27 | 相同 / same | `cyl-glass-lens/index.wxss` `.cyl-glass-lens` |
+| Tab 中心间距 / Tab pitch | 66（390 pt，5 个槽位；402 pt 时计算值 68.6）/ 68.6 computed at 402 pt | 68.6（402 pt） | 计算相同；402 pt 未截图 / same by calculation; not captured at 402 pt | `.cyl-style-liquidGlass` `padding` |
+| 透镜宽度、两端内缩 / Capsule width, end inset | 74（间距 + 8）, 4.5 | 77（间距 + 8.4）, 4 | 相同（0.5 以内）/ same within 0.5 | `:host` `left` / `right` |
+| 图标 / Icon | 框 30，中心距顶 24 / 30 box, centre 24 below the top | 图形 20–24，中心 23.7 / glyph 20–24, centre 23.7 | 位置相同；大小取决于素材 / position same; size depends on the art | `cyl-tab-bar-item` |
+| 标题字号 / Title size | 10px | 10 pt | 相同 / same | `cyl-tab-bar-item/index.wxss` |
+| 标题位置 / Title position | 文本框距顶 37.5、高 12 / box 37.5 below the top, 12 high | 大写顶 41.7，基线 48.7 / cap top 41.7, baseline 48.7 | 未验证（测的量不同）/ not verified (different quantities) | `cyl-tab-bar-item/index.wxss` |
+| PlusButton 圆与偏移 / Plus circle, offset | 图片框 55，高出 19.5 / 55 image box, 19.5 above | 直径 44，高出 9 / 44 diameter, 9 above | 不同；由示例素材与配置决定，未改 / different; set by the example's art and configuration, unchanged | `configuration` |
+| 浅色胶囊填充 / Light bar | `rgba(244,244,247,0.55)` → `#F6F6F8`（`#F9F9FA` 上）/ over `#F9F9FA` | `#F6F6F8` | 相同；紫色页面上近似 / same; approximate over the purple page | `.cyl-style-liquidGlass` |
+| 深色胶囊填充 / Dark bar | `rgba(255,255,255,0.125)` → `#202020`（黑色上）/ over black | `#202020`; `#323D5C` 于 / over `#17203A` | 黑色上相同；蓝色上近似（`#343C53`）。深色主题配浅色页面时白色标题难辨 / same over black; approximate over blue (`#343C53`). White titles are hard to read if a dark theme sits on a light page | `.cyl-style-liquidGlass.cyl-dark` |
+| 浅 / 深色透镜 / Capsule fill, light / dark | → `#E3E3E5` / `#0A0A0A` | `#E3E3E5` / `#0A0A0A` | 相同 / same | `cyl-glass-lens/index.wxss` |
+| 选中色 / Selected color | `#0088FF` / `#0091FF` | `#0088FF` / `#0091FF` | 相同（未配置颜色时）/ same when not configured | `cyl-tab-bar/index.js` `cylSlot`, `*.wxss` |
+| 未选中色 / Unselected color | `#000000` / `#FFFFFF`（含动画图标着色）/ animated icon tint too | `#000000` / `#FFFFFF` | 相同（未配置颜色时）/ same when not configured | 同上 / same |
+| 边缘高光 / Rim | 深色上 `#5A5A5A` 下 `#2B2B2B`；浅色白色内边 + 深色外细线 / dark `#5A5A5A` to `#2B2B2B`; light: white inner rim plus a dark outer hairline | 深色 `#5A5A5A`→`#2B2B2B`；浅色约 1 pt 白 / light: about 1 pt white | 深色相同；浅色不同（多外细线）/ dark same; light different (the extra hairline) | `box-shadow`, `border` |
+| 拖动时的透镜 / Lens while dragging | 按住时 88.8×70.2（1.2×1.3），不跟随手指 / 88.8×70.2 while held; does not follow the finger | 约 93×71 / about 93×71 | 大小接近；跟随不同 / size close; following different | `cyl-tab-bar-item/index.wxss` `.cyl-item-pressed` |
+| 按下时图标 / Icon under the press | 不缩放 / not scaled | 不缩放 / not scaled | 相同 / same | 同上 / same |
+| 时长与弹簧、模糊与折射、圆角曲线、字重、滚动、其他宽度 / Durations and springs, blur and refraction, corner curve, font weight, scrolling, other widths | 模糊 8px；曲线为近似 / blur 8px; curves approximate | 未测量 / not measured | 未验证 / not verified | |
 
 ## [CN]动画方案评估
 ## [EN]Animation approach evaluation

@@ -767,6 +767,13 @@ Component({
       //      unselected title color; 'original' never tints; the selected icon keeps its own colors.
       // [CN] 扁平样式（负责人决定 D2，2026-11-27，与 iOS、Android、鸿蒙一致）：没有图标颜色的未选中静态图标取未选中标题颜色；'original' 从不着色；选中图标保持自身颜色。
       const iconTint = cylFlatUnselectedIconTint(item, this.cylModel && this.cylModel.styleType);
+      // [EN] The iOS Liquid Glass colors (docs/iOS-Liquid-Glass-Look.md) are written inline, because the animated icons are tinted
+      //      with the title colors; flat keeps its own. [CN] 液态玻璃写入 iOS 的颜色（docs/iOS-Liquid-Glass-Look.md），因为动画图标
+      //      用标题颜色着色；扁平样式保持原值。
+      const glass = Boolean(this.cylModel) && this.cylTabBarItemStyle(this.cylModel) === 'liquidGlass';
+      const normalColor = glass ? (isDarkBar ? '#FFFFFF' : '#000000') : '#8E8E93';
+      let selectedColor = isDarkBar ? '#0A84FF' : '#007AFF';
+      if (glass) selectedColor = isDarkBar ? '#0091FF' : '#0088FF';
       // [EN] The tab is drawn by cyl-tab-bar-item, with the iOS CYLFlatDesignTabBarItem property names.
       // [CN] Tab 由 cyl-tab-bar-item 绘制，使用 iOS CYLFlatDesignTabBarItem 的属性名。
       const itemProperties = {
@@ -784,9 +791,8 @@ Component({
         backgroundColor: item.backgroundColor,
         selectedBackgroundColor: item.selectedBackgroundColor,
         titleTextAttributes: {
-          // [EN] On Liquid Glass the stylesheet gives the label color (black, white in the dark), so no default is written inline. [CN] 液态玻璃下标签色（黑色，深色下白色）由样式表给出，因此不写入内联默认值。
-          normal: { color: item.titleColor || (this.cylModel && this.cylTabBarItemStyle(this.cylModel) === 'liquidGlass' ? '' : '#8E8E93'), font: cylTitleFont(item.titleFontStyle) },
-          selected: { color: item.selectedTitleColor || (isDarkBar ? '#0A84FF' : '#007AFF'), font: cylTitleFont(item.selectedTitleFontStyle) },
+          normal: { color: item.titleColor || normalColor, font: cylTitleFont(item.titleFontStyle) },
+          selected: { color: item.selectedTitleColor || selectedColor, font: cylTitleFont(item.selectedTitleFontStyle) },
         },
       };
       return {

@@ -74,7 +74,7 @@
  * [EN] CYLTabBarItemStyle "flat": the rules above, unchanged (the item as it always was).
  *      CYLTabBarItemStyle "liquidGlass": the selected item sits on a frosted glass lens, a translucent tint with blur
  *      and saturation and an inner top highlight, sized and colored like the iOS lens. The lens
- *      springs in when the tab becomes selected, and any glass item swells on touch. Design ideas from
+ *      springs in when the tab becomes selected, and grows while its item is pressed. Design ideas from
  *      tyfuser/chatnote-miniprogram (layered glass tokens), Akenaiai/sports-checkin-miniprogram (spring easing
  *      cubic-bezier(0.19, 1, 0.22, 1), scale-in); size and colors measured on the iOS example. No code copied.
  * [CN] CYLTabBarItemStyle "flat"：上面的规则，不变（Item 原有的样子）。
@@ -83,22 +83,29 @@
  *      tyfuser/chatnote-miniprogram（分层玻璃变量）、Akenaiai/sports-checkin-miniprogram（弹性曲线
  *      cubic-bezier(0.19, 1, 0.22, 1)、缩放进入）；尺寸与颜色按 iOS 示例测量。未复制代码。
  */
-/* [EN] As on iOS, a pressed item swells: it rises without bounce and springs back with a small overshoot (CSS curves that
- *      approximate the press springs in bilalgursen/liquid-glass, from unzoid/liquid-glass, both MIT).
- * [CN] 与 iOS 一致，按下的 Item 放大：放大时不回弹，松开时略微过冲后回位（用 CSS 曲线近似 bilalgursen/liquid-glass 中的按压弹簧，源自 unzoid/liquid-glass，均为 MIT）。 */
+/* [EN] As on iOS, a press grows the lens (measured while dragging: about 1.2 times wide, 1.3 times high) and leaves the icon
+ *      its size. Duration and curve were not measured; they approximate the press springs in bilalgursen/liquid-glass, from
+ *      unzoid/liquid-glass (both MIT).
+ * [CN] 与 iOS 一致，按下时透镜放大（拖动时测得：宽约 1.2 倍、高约 1.3 倍），图标尺寸不变。时长与曲线未测量，近似
+ *      bilalgursen/liquid-glass 中源自 unzoid/liquid-glass 的按压弹簧（均为 MIT）。 */
 .cyl-item-style-liquidGlass {
   position: relative;
+}
+/* [EN] The grown lens reaches over both neighbors, not only the one drawn before. [CN] 放大的透镜伸到两侧相邻 Tab 之上，而不仅是先绘制的一侧。 */
+.cyl-item-style-liquidGlass.cyl-item-pressed {
+  z-index: 1;
+}
+.cyl-item-style-liquidGlass .cyl-item-glass-lens {
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
-.cyl-item-style-liquidGlass.cyl-item-pressed {
-  transform: scale(1.08);
+.cyl-item-style-liquidGlass.cyl-item-pressed .cyl-item-glass-lens {
+  transform: scale(1.2, 1.3);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* [EN] Titles on glass (see cyl-tab-bar). [CN] 玻璃上的标题（见 cyl-tab-bar）。 */
 .cyl-item-style-liquidGlass .cyl-item-title {
-  color: #1c1c1e;
+  color: #000000;
 }
 
 .cyl-item-style-liquidGlass.cyl-item-dark .cyl-item-title {
@@ -106,11 +113,11 @@
 }
 
 .cyl-item-style-liquidGlass.cyl-item-selected .cyl-item-title {
-  color: #007aff;
+  color: #0088ff;
 }
 
 .cyl-item-style-liquidGlass.cyl-item-dark.cyl-item-selected .cyl-item-title {
-  color: #0a84ff;
+  color: #0091ff;
 }
 
 .cyl-item-style-liquidGlass .cyl-item-icon-box,
