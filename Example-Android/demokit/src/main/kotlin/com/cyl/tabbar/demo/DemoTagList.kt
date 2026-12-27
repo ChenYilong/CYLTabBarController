@@ -51,17 +51,20 @@ object DemoTagList {
         return stripped to (listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }) + notes).joinToString(" · ")
     }
 
-    /** [EN] The tag list configuration of `sections` (the order of the sections and rows is kept). [CN] `sections` 的 TagList 配置（保持分组与行的顺序）。 */
-    fun configuration(sections: List<DemoSection>, subtitleOf: (DemoRow) -> String?): Map<String, Any?> = mapOf(
+    /**
+     * [EN] The tag list configuration of `sections` (the order of the sections and rows is kept); `glass` picks Liquid Glass or flat.
+     * [CN] `sections` 的 TagList 配置（保持分组与行的顺序）；`glass` 选择液态玻璃或扁平样式。
+     */
+    fun configuration(sections: List<DemoSection>, glass: Boolean, subtitleOf: (DemoRow) -> String?): Map<String, Any?> = mapOf(
         // [EN] `none`: a tap selects nothing but still reports the item, so the host runs the row's action. [CN] `none`：点击不选中，仍回调条目，由宿主执行该行的动作。
         CYLTagListViewSelectionMode to "none",
         CYLTagListViewScrollEnabled to false,
         CYLTagListViewLongPressAction to "callout",
         CYLTagListViewDefaultVisibleRows to VISIBLE_ROWS,
         CYLTagListViewFoldControl to mapOf(CYLMenuFoldControlKeyPosition to "tail", CYLMenuFoldControlKeyContent to "icon"),
-        // [EN] Liquid Glass tags (docs/instructions/examples.md). [CN] 液态玻璃样式的 Tag（docs/instructions/examples.md）。
+        // [EN] Liquid Glass tags and section cards, or flat ones, as the tab bar style chosen (docs/instructions/examples.md). [CN] Tag 与分组卡片随所选 TabBar 样式使用液态玻璃或扁平样式（docs/instructions/examples.md）。
         // [EN] The list sits on the page's own background: its default white would hide the (dark mode) header texts. [CN] 列表位于页面自己的背景之上：默认的白色会遮住（深色模式下的）标题文字。
-        CYLTagListViewStyle to mapOf(CYLMenuStyleTitleMaxLines to TITLE_MAX_LINES, CYLMenuStyleBackgroundStyle to "liquidGlass", CYLMenuStyleBackgroundColor to "#00000000", CYLMenuStyleSectionBackgroundStyle to "liquidGlass"),
+        CYLTagListViewStyle to mapOf(CYLMenuStyleTitleMaxLines to TITLE_MAX_LINES, CYLMenuStyleBackgroundStyle to if (glass) "liquidGlass" else "flat", CYLMenuStyleBackgroundColor to "#00000000", CYLMenuStyleSectionBackgroundStyle to if (glass) "liquidGlass" else "flat"),
         CYLTagListViewSections to sections.mapIndexed { sectionIndex, section ->
             mapOf(
                 CYLTagSectionTitle to section.title,
@@ -80,7 +83,11 @@ object DemoTagList {
      *      tap), and the sections the user expanded stay expanded.
      * [CN] 一页的 TagList。行的标题或副标题变化（如点击后显示当前皮肤）时 `update` 重新配置，用户已展开的分组保持展开。
      */
-    class Holder(context: Context, private val onTap: (DemoRow) -> Unit) {
+    class Holder(
+        context: Context,
+        private val isGlass: () -> Boolean = { DemoTabBarStyle.isGlass(context) },
+        private val onTap: (DemoRow) -> Unit,
+    ) {
         val view = CYLTagListView(context)
         private var signature: String? = null
         private var rows: List<List<DemoRow>> = emptyList()
@@ -94,14 +101,15 @@ object DemoTagList {
         }
 
         fun update(sections: List<DemoSection>, subtitleOf: (DemoRow) -> String?) {
-            val newSignature = sections.joinToString("||") { section ->
+            val glass = isGlass()
+            val newSignature = "$glass||" + sections.joinToString("||") { section ->
                 section.title + "|" + section.rows.joinToString("|") { it.title + "-" + (subtitleOf(it) ?: "") }
             }
             if (newSignature == signature) return
             val expanded = sections.indices.filter { signature != null && view.isSectionExpanded(it) }
             signature = newSignature
             rows = sections.map { it.rows }
-            view.applyConfiguration(configuration(sections, subtitleOf))
+            view.applyConfiguration(configuration(sections, glass, subtitleOf))
             expanded.forEach { view.setExpanded(true, it, false) }
         }
     }

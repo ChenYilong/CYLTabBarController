@@ -18,6 +18,7 @@ import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarCoverImageView
 import com.cyl.tabbar.CYLTabBarIndicator
 import com.cyl.tabbar.CYLTabBarScrollMode
+import com.cyl.tabbar.CYLThemeManager
 import com.cyl.animateditem.CYLOffset
 import com.cyl.tabbar.CYLLocalizedString
 import com.cyl.tabbar.cyl_coverTabImageViewOrTabButton
@@ -154,8 +155,9 @@ class MainActivity : AppCompatActivity() {
         DemoTheme.registerOnce()
         logNotificationsOnce()
         CYLPlusButton.registerPlusButton(DemoPlusButton.Provider)
-        // [EN] A light / dark switch recreates the activity; the style chosen from the action bar stays, as on iOS. [CN] 切换深浅色会重建 Activity；ActionBar 中选择的样式保持不变，与 iOS 一致。
-        showTabBar(savedInstanceState?.getString(STATE_STYLE)?.let { CYLEnums.CYLTabBarStyleType.valueOf(it) } ?: CYLEnums.CYLTabBarStyleType.Default)
+        // [EN] Liquid Glass until another style is chosen from the action bar; the choice is kept, as on iOS. [CN] 默认液态玻璃，直到在 ActionBar 中选择其他样式；选择会保存，与 iOS 一致。
+        showTabBar(DemoTabBarStyle.styleType(this))
+        CYLThemeManager.defaultManager.addListener(skinListener)
         // [EN] Back pops the pages pushed on the selected tab first (`cyl_pushViewController`). [CN] 返回键先弹出选中 Tab 上 push 的页面（`cyl_pushViewController`）。
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -165,9 +167,18 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        controller?.let { outState.putString(STATE_STYLE, it.tabBarStyleType.name) }
+    /**
+     * [EN] A new skin replaces the tab icons, so the cover is added again once they are in (docs/instructions/examples.md). The listener
+     *      covers both ways to a skin, the action bar menu and the list rows.
+     * [CN] 换肤会替换 Tab 图标，因此在新图标到位后重新添加封面（docs/instructions/examples.md）。监听器覆盖两种换肤途径：ActionBar 菜单与列表行。
+     */
+    private val skinListener = CYLThemeManager.Listener { _, _, _ ->
+        controller?.let { it.view.postDelayed({ showFirstTabCover(it) }, COVER_DELAY_MS) }
+    }
+
+    override fun onDestroy() {
+        CYLThemeManager.defaultManager.removeListener(skinListener)
+        super.onDestroy()
     }
 
     /** [EN] Creates the tab bar controller from the shared file, in `style` (the iOS "FlatDesign" / "LiquidGlass" buttons). [CN] 由共用文件以 `style` 样式创建 TabBarController（对应 iOS 的 "FlatDesign" / "LiquidGlass" 按钮）。 */
@@ -248,8 +259,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when {
-            item.itemId == MENU_FLAT -> showTabBar(CYLEnums.CYLTabBarStyleType.FlatDesign)
-            item.itemId == MENU_GLASS -> showTabBar(CYLEnums.CYLTabBarStyleType.LiquidGlass)
+            item.itemId == MENU_FLAT -> chooseStyle(CYLEnums.CYLTabBarStyleType.FlatDesign)
+            item.itemId == MENU_GLASS -> chooseStyle(CYLEnums.CYLTabBarStyleType.LiquidGlass)
             item.itemId == MENU_EXTRAS -> {
                 androidExtras = !androidExtras
                 item.isChecked = androidExtras
@@ -261,6 +272,12 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    /** [EN] Keeps the style (the tag lists read it too), then creates the tab bar in it. [CN] 保存样式（TagList 也读取它），再以该样式创建 TabBar。 */
+    private fun chooseStyle(style: CYLEnums.CYLTabBarStyleType) {
+        DemoTabBarStyle.save(this, style)
+        showTabBar(style)
+    }
+
     private companion object {
         const val MENU_FLAT = 1
         const val MENU_GLASS = 2
@@ -268,6 +285,5 @@ class MainActivity : AppCompatActivity() {
         const val MENU_EXTRAS = 4
         const val MENU_SKIN = 100
         const val COVER_DELAY_MS = 1500L
-        const val STATE_STYLE = "com.cyl.tabbar.demo.tabBarStyle"
     }
 }

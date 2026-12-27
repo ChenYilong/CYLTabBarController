@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.cyl.tabbar.demo.DemoRow
 import com.cyl.tabbar.demo.DemoSection
+import com.cyl.tabbar.demo.DemoTabBarStyle
 import com.cyl.tabbar.demo.DemoTagList
 
 /**
@@ -45,7 +46,8 @@ class SkinPageFragment : Fragment() {
             FakeRemoteConfigBackend.publish(context, skin, store.publishFollows)
             activity.listeners.toList().forEach { it() }
         }
-        val holder = DemoTagList.Holder(context) { tapped -> actions[tapped]?.invoke() }
+        // [EN] This demo's bar is glass unless FlatDesign is chosen (`MainActivity`), and so are the tags. [CN] 本演示除扁平样式外 TabBar 均为液态玻璃（`MainActivity`），Tag 也一样。
+        val holder = DemoTagList.Holder(context, isGlass = { !DemoTabBarStyle.isFlatDesign(context) }) { tapped -> actions[tapped]?.invoke() }
         val title = TextView(context).apply { textSize = 26f; setTypeface(typeface, Typeface.BOLD) }
         val status = TextView(context).apply { textSize = 12f }
         val gap = TextView(context).apply { textSize = 12f }

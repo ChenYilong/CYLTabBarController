@@ -13,11 +13,11 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import com.cyl.tabbar.demo.cylDemoPlate
 import androidx.lifecycle.Lifecycle
 import com.cyl.tabbar.CYLEnums
 import com.cyl.tabbar.demo.DemoAssets
@@ -51,11 +51,11 @@ abstract class NavigationPage(@StringRes private val navigationTitle: Int, priva
     }
 }
 
-/** [EN] A page with a title and a color (iOS `HealthyVC`, `FriendsVC`, `WisdomVC`). [CN] 带标题与颜色的页面（iOS `HealthyVC`、`FriendsVC`、`WisdomVC`）。 */
+/** [EN] A page with a title over the gradient plate (iOS `HealthyVC`, `FriendsVC`, `WisdomVC`). [CN] 渐变背景板上带标题的页面（iOS `HealthyVC`、`FriendsVC`、`WisdomVC`）。 */
 class ColorPage : NavigationPage(0) {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         View(inflater.context).apply {
-            setBackgroundColor(requireArguments().getInt(COLOR))
+            background = cylDemoPlate(context)
             isClickable = true
         }
 
@@ -71,8 +71,7 @@ class ColorPage : NavigationPage(0) {
 
     companion object {
         private const val TITLE = "title"
-        private const val COLOR = "color"
-        fun newInstance(@StringRes title: Int, @ColorInt color: Int) = ColorPage().apply { arguments = bundleOf(TITLE to title, COLOR to color) }
+        fun newInstance(@StringRes title: Int) = ColorPage().apply { arguments = bundleOf(TITLE to title) }
     }
 }
 

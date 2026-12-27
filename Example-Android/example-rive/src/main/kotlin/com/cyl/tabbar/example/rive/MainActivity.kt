@@ -82,9 +82,11 @@ object CourseAppearance {
 /**
  * [EN] The Android port of Example-Rive (iOS `SceneDelegate` + `RiveTabBarController` + `CourseTabBarController`): a dark
  *      tab bar with white tints, Rive tab icons, the "Start" plus button, the shared plus button badge, and the Grapefruit
- *      skin swapping the icons of "Chat" and "User" in place (#216).
+ *      skin swapping the icons of "Chat" and "User" in place (#216). With the Rive icons and the SVGA keys the tab items are
+ *      built in code; only the SVGA configuration mode reads a configuration file (SVGATabIcons.kt).
  * [CN] Example-Rive 的 Android 版（iOS `SceneDelegate` + `RiveTabBarController` + `CourseTabBarController`）：白色强调色的深色 TabBar、Rive Tab
- *      图标、"Start" PlusButton、共用的 PlusButton 角标，以及西柚皮肤原地互换 "Chat" 与 "User" 的图标（#216）。
+ *      图标、"Start" PlusButton、共用的 PlusButton 角标，以及西柚皮肤原地互换 "Chat" 与 "User" 的图标（#216）。使用 Rive 图标与 SVGA key 时
+ *      Tab item 在代码中创建；只有 SVGA 配置文件模式读取配置文件（SVGATabIcons.kt）。
  */
 class MainActivity : DemoTabBarActivity() {
 

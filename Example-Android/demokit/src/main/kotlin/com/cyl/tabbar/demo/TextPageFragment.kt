@@ -45,7 +45,9 @@ class TextPageFragment : Fragment() {
                 setOnClickListener { startActivity(Intent(context, TwoTabBarsActivity::class.java)) }
             })
         }
-        arguments.getInt(BACKGROUND, 0).takeIf { it != 0 }?.let(layout::setBackgroundColor)
+        // [EN] The gradient plate behind the tab bar; a page told apart by a color of its own keeps it. [CN] TabBar 背后为渐变背景板；靠自身颜色区分的页面保留该颜色。
+        val color = arguments.getInt(BACKGROUND, 0)
+        if (color != 0) layout.setBackgroundColor(color) else layout.background = cylDemoPlate(context)
         return layout
     }
 

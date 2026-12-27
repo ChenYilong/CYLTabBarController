@@ -15,10 +15,12 @@ import com.cyl.tabbar.demo.DemoTabBarActivity
  * [EN] The Android port of Example-PAG (issue #604): four PAG tab icons played by libpag (`CYLTabBarAnimationFilePath`, the
  *      ".pag" extension picks PAG; 33 dp, 1.5x speed), a plus button drawn as a title on a background image whose page is
  *      "Menu", a guide on first launch, and the Grapefruit skin swapping two tabs' animations in place (#216). Without
- *      the PAG files (downloaded by scripts/fetch-animation-resources.py) the tabs show their images.
+ *      the PAG files (downloaded by scripts/fetch-animation-resources.py) the tabs show their images. The tab items are built
+ *      in code (no configuration file), as the iOS demo's `TabBarCommon`.
  * [CN] Example-PAG 的 Android 版（issue #604）：由 libpag 播放的四个 PAG Tab 图标（`CYLTabBarAnimationFilePath`，".pag" 扩展名选择 PAG；
  *      33 dp，1.5 倍速），标题画在背景图上的 PlusButton（页面为 "菜单"），首次启动的引导页，以及西柚皮肤原地互换两个 Tab 的动画（#216）。
- *      没有 PAG 文件（由 scripts/fetch-animation-resources.py 下载）时 Tab 显示其图片。
+ *      没有 PAG 文件（由 scripts/fetch-animation-resources.py 下载）时 Tab 显示其图片。Tab item 在代码中创建（不使用配置文件），
+ *      与 iOS 演示的 `TabBarCommon` 相同。
  */
 class MainActivity : DemoTabBarActivity() {
 
@@ -65,8 +67,8 @@ class MainActivity : DemoTabBarActivity() {
         }
         val pages = listOf(
             HomePage(),
-            ColorPage.newInstance(R.string.tab_health, Color.BLUE),
-            ColorPage.newInstance(R.string.contacts, Color.rgb(128, 0, 128)),
+            ColorPage.newInstance(R.string.tab_health),
+            ColorPage.newInstance(R.string.contacts),
             MePage(),
         )
         return CYLTabBarController(this, pages, items, style, MenuPlusButton.CONTEXT).apply {
