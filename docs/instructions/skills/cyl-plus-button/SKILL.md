@@ -46,6 +46,7 @@ With YES on Liquid Glass the title moves into the tab item under the button (#63
 
 ## Other limits
 
+- Title in a rounded corner (iOS 26+, issue 904): when the title box of a plus button with a `UIButtonConfiguration` leaves the rounded rectangle of its content view, the core turns that view's clip off, and on again once the box fits. While it is off the image is not trimmed by the rounded corners either (a square opaque image shows square corners). With no title, nothing is checked. See the bug record in [PlusButton](../../../docs/PlusButton.md).
 - iOS 27.1 vertical bar (`allowsVerticalBar`, unfolded iPhone Duo): the Y offset methods are ignored, because the button is centered in the bar.
 - Taps and `tabBarController:didSelectControl:`: use `plusButton.reportsTapsToDelegate` (default YES; NO keeps the plus button's taps out). ⚠️ `cyl_userInteractionDisabled` / `cyl_shouldNotSelect` are deprecated: they were also the library's selection lock, so the plus button stopped reporting once its page was selected. Do not decide reporting from the layout at creation. See [docs/PlusButton-Badge.md](../../../PlusButton-Badge.md).
 - Touchable area on Liquid Glass: points above the bar reach the plus button through `CYLTabBarOverflowTouchView` (iOS 26+), but a point in a neighboring tab's column goes to the system tab bar's gesture, not the plus button. Do not override `-touchableRect` to return `frame`: it disables `touchableAreaOutsets` and `touchableAreaScale`.

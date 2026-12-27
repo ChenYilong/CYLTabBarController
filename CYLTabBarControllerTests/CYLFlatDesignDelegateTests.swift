@@ -65,34 +65,35 @@ final class CYLFlatDesignDelegateTests: XCTestCase {
     }
 }
 
+#if compiler(>=6.2)
 /**
- [EN] Issue 904: the title of a raised FlatDesign plus button made from a configuration, almost as wide as the button, was cut
-      along the rounded bottom corners of the button's content view. The test reads what is drawn: every view between the title
-      and the plus button that clips must show the four corners of the title, its rounded corners included.
- [CN] Issue 904：由配置生成的扁平样式凸起 PlusButton，标题几乎与按钮同宽时，会沿按钮内容视图底部的圆角被裁掉。测试检查实际绘制结果：标题与
-      PlusButton 之间每个会裁剪的视图都必须显示标题的四个角（包括它的圆角区域）。
+ [EN] Issue 904: the title of a raised FlatDesign plus button made from a configuration was cut along the rounded bottom corners
+      of the button's content view. The tests compare geometry, not pixels: a title corner is cut when a clipping view between the
+      title and the plus button has it outside a rounded corner, taken here as a circle with that corner's effective radius.
+ [CN] Issue 904：由配置生成的扁平样式凸起 PlusButton，标题沿按钮内容视图底部的圆角被裁掉。测试比较几何关系而非像素：标题与 PlusButton 之间某个
+      会裁剪的视图使标题的某个角落在其圆角之外时，即为被裁；这里把圆角视为以该角有效半径为半径的圆弧。
  */
+@available(iOS 26.0, *)
 final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
     private var window: UIWindow?
+    private var context = ""
 
     override func tearDown() {
         window?.isHidden = true
         window = nil
+        CYLPlusButton.remove(forTabBarContext: context)
         super.tearDown()
     }
 
-    func testAPlusButtonTitleAsWideAsTheButtonIsShownWhole() throws {
-        guard #available(iOS 26.0, *) else {
-            throw XCTSkip("The rounded content view comes from cornerConfiguration, iOS 26")
-        }
-        let plusButton = try laidOutPlusButton(title: "Search bar")
-        let titleLabel = try XCTUnwrap(plusButton.titleLabel)
-        // [EN] Preconditions: without them a pass would prove nothing. [CN] 前置条件：不满足时即使通过也说明不了问题。
-        XCTAssertGreaterThan(titleLabel.bounds.width, plusButton.bounds.width - 4, "the title is almost as wide as the button")
-        let content = try XCTUnwrap(titleLabel.superview)
-        XCTAssertGreaterThan(content.effectiveRadius(corner: .bottomLeft), 0, "the content view has rounded corners")
+    func testAPlusButtonTitleInTheRoundedCornersIsShownWhole() throws {
+        let plusButton = try shownPlusButton(title: "Search bar")
+        let content = try contentView(of: plusButton)
+        // [EN] Precondition, or a pass would prove nothing. [CN] 前置条件：不满足时即使通过也说明不了问题。
+        XCTAssertTrue(isTitleBoxOutsideARoundedCorner(plusButton), "a title corner is outside a rounded corner")
+        // [EN] First, as the button was first shown: no layout forced. [CN] 先检查首次显示的结果：不强制布局。
+        XCTAssertFalse(content.clipsToBounds, "as first shown")
+        assertTitleIsShownWhole(plusButton, "as first shown")
 
-        assertTitleIsShownWhole(plusButton, "at first")
         plusButton.isSelected = true
         layOut(plusButton)
         assertTitleIsShownWhole(plusButton, "selected")
@@ -106,33 +107,61 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
     }
 
     func testAPlusButtonTitleThatIsNotAlignedIsShownWholeToo() throws {
-        guard #available(iOS 26.0, *) else {
-            throw XCTSkip("The rounded content view comes from cornerConfiguration, iOS 26")
-        }
-        let plusButton = try laidOutPlusButton(title: "Search bar", alignsTitle: false)
-        let titleLabel = try XCTUnwrap(plusButton.titleLabel)
-        XCTAssertGreaterThan(titleLabel.bounds.width, plusButton.bounds.width - 4, "the title is almost as wide as the button")
-        XCTAssertGreaterThan(try XCTUnwrap(titleLabel.superview).effectiveRadius(corner: .bottomLeft), 0,
-                             "the content view has rounded corners")
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        XCTAssertTrue(isTitleBoxOutsideARoundedCorner(plusButton), "a title corner is outside a rounded corner")
+        XCTAssertFalse(try contentView(of: plusButton).clipsToBounds, "as first shown")
         assertTitleIsShownWhole(plusButton, "not aligned")
     }
 
     func testAShortPlusButtonTitleKeepsTheContentViewClipping() throws {
-        guard #available(iOS 26.0, *) else {
-            throw XCTSkip("The rounded content view comes from cornerConfiguration, iOS 26")
-        }
-        let plusButton = try laidOutPlusButton(title: "Go")
-        let content = try XCTUnwrap(plusButton.titleLabel?.superview)
-        XCTAssertTrue(content !== plusButton, "the title sits in the configuration's content view")
-        XCTAssertTrue(content.clipsToBounds, "nothing is cut, so the clip stays")
-        assertTitleIsShownWhole(plusButton, "short title")
+        let plusButton = try shownPlusButton(title: "Go")
+        let content = try contentView(of: plusButton)
+        XCTAssertFalse(isTitleBoxOutsideARoundedCorner(plusButton), "nothing is cut")
+        XCTAssertTrue(content.clipsToBounds, "as first shown")
+        layOut(plusButton)
+        XCTAssertTrue(content.clipsToBounds, "after more layouts")
     }
 
-    private func laidOutPlusButton(title: String, alignsTitle: Bool = true) throws -> UIButton {
+    func testAWideTitleClearOfTheCornersKeepsTheContentViewClipping() throws {
+        let plusButton = try shownPlusButton(title: "Search")
+        let content = try contentView(of: plusButton)
+        XCTAssertGreaterThan(plusButton.titleLabel?.bounds.width ?? 0, plusButton.bounds.width / 2, "a wide title")
+        XCTAssertFalse(isTitleBoxOutsideARoundedCorner(plusButton), "clear of the corners")
+        XCTAssertTrue(content.clipsToBounds, "as first shown")
+        layOut(plusButton)
+        XCTAssertTrue(content.clipsToBounds, "after more layouts")
+    }
+
+    func testTheClipComesBackWithATitleThatIsNotCutAndGoesAgain() throws {
+        // [EN] Not aligned: the title stays where UIKit puts it, near the bottom, whatever the tab bar's title line.
+        // [CN] 不对齐：标题停留在 UIKit 放置的位置（靠近底部），与 TabBar 的标题线无关。
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        let content = try contentView(of: plusButton)
+        XCTAssertTrue(isTitleBoxOutsideARoundedCorner(plusButton), "a title corner is outside a rounded corner")
+        XCTAssertFalse(content.clipsToBounds, "a long title")
+        plusButton.cyl_updateTitle("Go", image: nil, selectedImage: nil)
+        layOut(plusButton)
+        XCTAssertTrue(content.clipsToBounds, "a short title: clipping again")
+        plusButton.cyl_updateTitle("Search bar", image: nil, selectedImage: nil)
+        layOut(plusButton)
+        XCTAssertFalse(content.clipsToBounds, "a long title again")
+        assertTitleIsShownWhole(plusButton, "a long title again")
+    }
+
+    func testAClipTheLibraryDidNotTurnOffStaysOff() throws {
+        let plusButton = try shownPlusButton(title: "Go")
+        let content = try contentView(of: plusButton)
+        content.clipsToBounds = false
+        layOut(plusButton)
+        XCTAssertFalse(content.clipsToBounds, "set by the app, not turned on by the library")
+    }
+
+    /** [EN] The button as a window first lays it out; no layout is forced on it. [CN] 窗口首次布局出的按钮；不对其强制布局。 */
+    private func shownPlusButton(title: String, alignsTitle: Bool = true) throws -> CYLPlusButton {
         guard NSClassFromString("CYLFlatDesignTabBar") != nil else {
             throw XCTSkip("FlatDesign is not compiled into this target")
         }
-        let context = UUID().uuidString
+        context = UUID().uuidString
         CYLPlusButton.cyl_register(attributes: [cylTabBarItemTitle: title, cylTabBarItemImage: image(side: 55),
                                                 cylPlusButtonImageSize: "{55, 55}", cylPlusButtonAlignsTitle: alignsTitle],
                                    action: nil, context: context)
@@ -146,18 +175,25 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         window.rootViewController = controller
         window.isHidden = false
         self.window = window
-        controller.view.setNeedsLayout()
-        controller.view.layoutIfNeeded()
+        window.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         var queue: [UIView] = [controller.view]
         while !queue.isEmpty {
             let next = queue.removeFirst()
             if let plusButton = next as? CYLPlusButton {
-                layOut(plusButton)
                 return plusButton
             }
             queue.append(contentsOf: next.subviews)
         }
-        return try XCTUnwrap(nil as UIButton?, "the bar shows the registered plus button")
+        return try XCTUnwrap(nil as CYLPlusButton?, "the bar shows the registered plus button")
+    }
+
+    /** [EN] The configuration's content view: rounded and, by itself, clipping. [CN] configuration 的内容视图：带圆角，默认裁剪。 */
+    private func contentView(of plusButton: UIButton) throws -> UIView {
+        let content = try XCTUnwrap(plusButton.titleLabel?.superview)
+        XCTAssertTrue(content !== plusButton, "the title sits in the configuration's content view")
+        XCTAssertGreaterThan(content.effectiveRadius(corner: .bottomLeft), 0, "the content view has rounded corners")
+        return content
     }
 
     /** [EN] Two passes with the run loop between them: the title is aligned after the tab titles are laid out. [CN] 布局两次，中间运行一次 run loop。 */
@@ -171,25 +207,40 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         }
     }
 
-    @available(iOS 26.0, *)
+    /** [EN] Whether a corner of the title box is outside a rounded corner of `container`, clipping or not. [CN] 标题框的某个角是否在 `container` 的圆角之外。 */
+    private func isTitleBox(_ titleLabel: UILabel, outsideACornerOf container: UIView) -> Bool {
+        let bounds = container.bounds
+        let frame = titleLabel.convert(titleLabel.bounds, to: container).insetBy(dx: 0.25, dy: 0.25)
+        let corners: [(UIRectCorner, CGPoint, CGFloat, CGFloat)] = [
+            (.topLeft, CGPoint(x: frame.minX, y: frame.minY), 1, 1),
+            (.topRight, CGPoint(x: frame.maxX, y: frame.minY), -1, 1),
+            (.bottomLeft, CGPoint(x: frame.minX, y: frame.maxY), 1, -1),
+            (.bottomRight, CGPoint(x: frame.maxX, y: frame.maxY), -1, -1),
+        ]
+        return corners.contains { corner, point, inwardX, inwardY in
+            let radius = max(container.layer.cornerRadius, container.effectiveRadius(corner: corner))
+            let center = CGPoint(x: (inwardX > 0 ? bounds.minX : bounds.maxX) + inwardX * radius,
+                                 y: (inwardY > 0 ? bounds.minY : bounds.maxY) + inwardY * radius)
+            let beyond = CGPoint(x: (center.x - point.x) * inwardX, y: (center.y - point.y) * inwardY)
+            return !bounds.contains(point) || (beyond.x > 0 && beyond.y > 0 && hypot(beyond.x, beyond.y) > radius)
+        }
+    }
+
+    private func isTitleBoxOutsideARoundedCorner(_ plusButton: UIButton) -> Bool {
+        guard let titleLabel = plusButton.titleLabel, let content = titleLabel.superview else { return false }
+        return isTitleBox(titleLabel, outsideACornerOf: content)
+    }
+
     private func assertTitleIsShownWhole(_ plusButton: UIButton, _ moment: String, file: StaticString = #filePath, line: UInt = #line) {
         guard let titleLabel = plusButton.titleLabel, !(titleLabel.text ?? "").isEmpty else {
             return XCTFail("the plus button shows its title (\(moment))", file: file, line: line)
         }
         var view = titleLabel.superview
         while let container = view {
-            if container.clipsToBounds || container.layer.mask != nil {
-                XCTAssertNil(container.layer.mask, "no mask expected (\(moment))", file: file, line: line)
-                let frame = titleLabel.convert(titleLabel.bounds, to: container).insetBy(dx: 0.25, dy: 0.25)
-                let radius = max(container.layer.cornerRadius, container.effectiveRadius(corner: .bottomLeft),
-                                 container.effectiveRadius(corner: .bottomRight))
-                let shown = UIBezierPath(roundedRect: container.bounds, cornerRadius: radius)
-                for point in [CGPoint(x: frame.minX, y: frame.minY), CGPoint(x: frame.maxX, y: frame.minY),
-                              CGPoint(x: frame.minX, y: frame.maxY), CGPoint(x: frame.maxX, y: frame.maxY)] {
-                    XCTAssertTrue(shown.contains(point),
-                                  "title corner \(point) is cut by \(type(of: container)) \(container.bounds), radius \(radius) (\(moment))",
-                                  file: file, line: line)
-                }
+            XCTAssertNil(container.layer.mask, "no mask expected (\(moment))", file: file, line: line)
+            if container.clipsToBounds {
+                XCTAssertFalse(isTitleBox(titleLabel, outsideACornerOf: container),
+                               "title is cut by \(type(of: container)) \(container.bounds) (\(moment))", file: file, line: line)
             }
             if container === plusButton {
                 break
@@ -205,6 +256,7 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         }
     }
 }
+#endif
 
 /**
  [EN] Issue 855: on Liquid Glass UIKit ignores `UITabBar.unselectedItemTintColor`, so the unselected titles stayed black. `CYLTabBar` writes
