@@ -152,11 +152,17 @@ test('the glass buttons are content-sized: the capsule is the button, 4 pt from 
   assert.equal(1 + Number(side), 4, 'inset')
   // [EN] Adjacent buttons overlap by 20 pt. [CN] 相邻按钮重叠 20 pt。
   assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab + .cyl-tab').declarations['margin-left'], '-20px')
-  // [EN] A button is its title plus 24.2 pt per side: the Messages title (45.3 pt, Medium, 10 px in the demo) gives the iOS 93.73 pt button.
-  // [CN] 按钮为标题加每侧 24.2 pt：消息标题（示例 10 px Medium 中为 45.3 pt）得到 iOS 的 93.73 pt 按钮。
-  const sidePadding = 24.2
-  assert.equal(rules(ITEM).find((rule) => rule.selector === '.cyl-item-style-liquidGlass').declarations.padding, `0 ${sidePadding}px`)
-  assert.ok(Math.abs(45.3 + 2 * sidePadding - 93.73) <= 0.1)
+  // [EN] A button is its title plus the side padding. The padding comes from the iOS Messages reference: the button is 93.73 pt and its title
+  //      47.7 pt (143 px at 3 px per pt), so (93.73 - 47.7) / 2 = 23.0 pt (13.0 pt slot padding + 10 pt overlap per side).
+  // [CN] 按钮为标题加侧边距。侧边距取自 iOS 消息参考：按钮 93.73 pt，标题 47.7 pt（3 px/pt 下为 143 px），故 (93.73 - 47.7) / 2 = 23.0 pt
+  //      （每侧 13.0 pt 槽位边距 + 10 pt 重叠）。
+  const iosMessagesTitle = 143 / 3
+  const sidePadding = (93.73 - iosMessagesTitle) / 2
+  assert.ok(Math.abs(sidePadding - 23) <= 0.05, `side padding ${sidePadding}`)
+  assert.equal(rules(ITEM).find((rule) => rule.selector === '.cyl-item-style-liquidGlass').declarations.padding, '0 23px')
+  // [EN] The demo's Medium title (45.3 pt) is 2.4 pt narrower than the iOS title, so its button is 91.3 pt.
+  // [CN] 示例 Medium 标题（45.3 pt）比 iOS 标题窄 2.4 pt，因此其按钮为 91.3 pt。
+  assert.equal(Math.round((45.3 + 2 * 23) * 10) / 10, 91.3)
   // [EN] The lens is the button's width (the button is the capsule) and 4 pt from the top and bottom. [CN] 透镜与按钮等宽（按钮即胶囊），上下各距 4 pt。
   assert.match(read(LENS), /:host \{[^}]*left: 0;[^}]*right: 0;/)
   assert.match(read(LENS), /:host \{[^}]*top: 4px;[^}]*bottom: 4px;/)
