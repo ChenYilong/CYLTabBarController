@@ -183,7 +183,7 @@ class CYLTintDeviceRunner : Instrumentation() {
         val decoded = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         // [EN] The Flutter loader sets the density of a 3x image (3 x 160). [CN] Flutter 加载器为 3 倍图片设置 density（3 x 160）。
         if (flutter) decoded.density = 480
-        return BitmapDrawable(resources, decoded)
+        return BitmapDrawable(targetContext.resources, decoded)
     }
 
     /** [EN] One host tab bar with two tabs, each with the wrapper's image; `tint` null means original. [CN] 宿主 TabBar（两个 Tab，各用封装的图片）；`tint` 为 null 表示原图。 */
