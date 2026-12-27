@@ -363,7 +363,7 @@ and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E24 is open, a proposed exception
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted by the owner, 25 Dec 2026 |
 | E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted by the owner, 25 Dec 2026 |
 | E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape--iphone-横屏) | open, proposed exception, waits for the owner ([question 8](#open-questions-for-the-owner)); not changed |
-| E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted by the owner; E19 open; E21 open, not tested after a reset |
+| E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted; E19 open; E21 open, not tested after a reset |
 
 ### Centering
 
@@ -778,7 +778,7 @@ above is verified by them:
 
 - Android: `b9e6202e1`, API 37 emulator, debug build ([record](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets/pr895-android-steps-b98798d93)).
 - HarmonyOS: `e127c4fde`, HarmonyOS 6 (API 21) emulator ([record](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets/pr895-harmony-emulator)).
-- Mini Program: `b98798d93`, WeChat DevTools 2.02.0 on Windows, base library 3.18.1, simulated WeChat 8.0.5
+- Mini Program: `b98798d93`, simulator version 2.02.0 on Windows, base library 3.18.1, simulated app version 8.0.5
   ([record](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets/pr895-mp-steps-b98798d93)).
 
 Tests on a computer, no emulator or device. Android unit tests, the More sheet classes included: passed on `fb1ab1681` in
