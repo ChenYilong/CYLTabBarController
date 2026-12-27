@@ -211,4 +211,5 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       include `ready_for_review`.
     - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job besides `changes`
       succeeded, so a run skipped for a draft never makes an untested head look green (rule 13).
-    - **TODO.** The workflow files have no such guard yet; each gets it when it is next modified.
+    - **TODO.** `wrappers.yml` (pull request 895) and `lint.yml` (pull request 908) are not on `master` yet; each needs the guard
+      in its own pull request (the `lint summary` job runs with `if: always()`, so it gets the guard itself).
