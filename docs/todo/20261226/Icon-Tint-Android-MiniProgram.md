@@ -319,3 +319,33 @@ The harness is not changed here, so this row is open.
 
 [CN] 注意：修复后唯一失败的行是 `路径无模式 F6` 的中心取样（48 px 的 (24,24)，3 倍时为 72 px）。该点位于红绿分界线上，设备读到 `(127,127,0)`。
 同一行在 JVM 上通过。原因尚未确认，很可能是 harness 的文件位图 density（`file()` 没有设置 density，取样点因此移动）。此处未修改 harness，该行待定。
+
+## RN and Flutter proxy rows on Android, 2026-12-28 · RN 与 Flutter 代理行（Android），2026-12-28
+
+[EN] Option B: the same six icons through `CYLTabBarHostView` with the wrappers' loader output (a PNG decoded from bytes, as both
+`CyltabbarStillImage.load` and `CYLFlutterStillImage.load` return it; Flutter's 3x density set to 480). These are **proxy rows, not
+app rows**: no RN or Flutter example was built. Medium_Phone_API_37.0 (API 37), debug, instrumentation `CYLTintDeviceRunner`.
+Failing rows out of 67: before `740ca280a` 16, before `08b3ac1b5` 12, fixed HEAD `8f9c31580` (library source the same as `81711a112`) 1.
+
+[CN] 方案 B：六张测试图经 `CYLTabBarHostView`，图片为封装加载器的输出（与 `CyltabbarStillImage.load`、`CYLFlutterStillImage.load`
+返回值相同的 PNG 字节解码；Flutter 的 3 倍图 density 设为 480）。这些是**代理行，不是 App 行**：没有构建 RN 或 Flutter 示例。
+Medium_Phone_API_37.0（API 37），debug，instrumentation `CYLTintDeviceRunner`。67 行中的失败行：修复前 `740ca280a` 16，
+`08b3ac1b5` 12，修复后 HEAD `8f9c31580`（库源码与 `81711a112` 相同）1。
+
+| Row · 行 | `740ca280a` | `08b3ac1b5` | HEAD `8f9c31580` |
+|:---|:---|:---|:---|
+| RN, template red, F1 to F6 · RN 模板红 | fail on F5 (alpha 255, expected 128) · F5 失败 | pass · 通过 | pass · 通过 |
+| Flutter, template red, F1 to F6 · Flutter 模板红 | fail on F5 · F5 失败 | pass · 通过 | pass · 通过 |
+| RN and Flutter, original, F1 to F6 · 原图 | pass · 通过 | pass · 通过 | pass · 通过 |
+| RN and Flutter, automatic, F1 to F6 · automatic | pass · 通过 | pass · 通过 | pass · 通过 |
+
+[EN] Open: the native row `path, no mode, F6` centre (24,24) still reads `(127,127,0)` on the fixed head, on the red / green seam.
+The same F6 through the wrapper proxy passes, so the seam sample looks specific to the library's path loader (`CYLTabBarConfiguration.drawable`). Not yet explained; still open.
+
+[CN] 未决：原生行 `路径无模式 F6` 的中心 (24,24) 在修复后仍为 `(127,127,0)`，位于红绿分界线上。同一张 F6 经封装代理通过，因此这个取样点
+问题似乎与库的路径加载器（`CYLTabBarConfiguration.drawable`）有关。原因尚未确认，仍未决。
+
+[EN] HarmonyOS: not run in this pass. The existing `ohosTest` cases check logic, not pixels, so a pixel harness would have to be written first,
+then built with `scripts/harmonyos-build.sh --ohos-test` and run on Mate 70 Pro (port 5555) under the lock.
+
+[CN] 鸿蒙：本次未运行。现有 `ohosTest` 用例检查逻辑而非像素，需先写像素 harness，再用 `scripts/harmonyos-build.sh --ohos-test` 构建，并在持有 lock 时于 Mate 70 Pro（端口 5555）运行。
