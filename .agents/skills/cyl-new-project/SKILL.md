@@ -72,7 +72,7 @@ func scene(_ scene: UIScene, willConnectTo _: UISceneSession, options _: UIScene
 - `viewControllers` and `tabBarItemsAttributes` have the same count; the plus button is in neither.
 - Pass image names (`NSString`), not `UIImage`: names render as original and find their Dark images. Details in `README.md`, step 2.
 - Subclassing in Swift has two traps (override both initializers; `init(nibName:bundle:)` forwards only to super): [Swift-Guide](../../../docs/Swift-Guide.md), section 3. Never return another instance from `-init` (#404).
-- Objective-C: `README.md`, steps 2 to 4, and `Example/SceneDelegate.m`. SwiftUI: [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md).
+- Objective-C: `README.md`, steps 2 to 4, and the root demo's scene delegate (in `Example/`). SwiftUI: [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md).
 - Plus button: `cyl-plus-button`. Animated icons: `cyl-tab-animation` and [Tab-Icon-Animation-Quick-Start](../../../docs/Tab-Icon-Animation-Quick-Start.md); suggest running the matching demo first. Skins: `cyl-theme`.
 
 ### How a project depends on CYLTabBarController
@@ -91,7 +91,7 @@ SwiftPM, by release tag (`from:`); inside this repository by the local package (
 8. Localization: a project must have at least two different macros that read the localized files of two different layers.
    The library's own texts come from the **core** macro (`CYLLocalizedString`, `CYLTabBarController.bundle`); the demo's own
    texts come from the **example** macro (iOS: `CYLDemoLocalizedString`, in Swift `cylDemoLocalizedString`, reading `Example-Shared/CYLDemo.bundle`). In a demo
-   project add `Example-Shared/CYLDemoLocalization.swift` (Swift) or `.m` + `.h` (Objective-C) and `CYLDemo.bundle` to the app
+   project add `Example-Shared/CYLDemoLocalization.swift` and `CYLDemo.bundle` to the app
    target (file references with `SOURCE_ROOT`, as the other demos do), and call the example macro for every demo-only text.
    Never read the core bundle with `NSLocalizedString` / `NSBundle` calls of your own, and never leave loose `.lproj` folders.
    Check with `python3 scripts/check-localization-macros.py`. Other platforms: the same two layers in their own package form
@@ -130,7 +130,7 @@ Every example page that shows tab icon animations, on every platform, offers "Pl
 
 ## Swift first on iOS (added 2026-11-19)
 
-- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
+- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. For examples: native iOS examples must have no Objective-C at all (owner, 2026-12-27); the React Native and Flutter iOS hosts use Objective-C or Objective-C++ only where the framework needs it, in the files named in `docs/instructions/examples.md`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
 ## Liquid Glass first, a flat switch, over a moving day / night gradient (added 2026-11-30)
 

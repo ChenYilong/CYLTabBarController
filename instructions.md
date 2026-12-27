@@ -48,7 +48,7 @@ file is 200 lines or less
 ## Code rules, iOS (tag: `code`)
 
 - The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner); Objective-C only where Swift
-  cannot do the job, with the reason. Full text: [docs/instructions/code.md](docs/instructions/code.md).
+  cannot do the job, with the reason; native iOS examples take no Objective-C at all (tag `examples`). Full text: [docs/instructions/code.md](docs/instructions/code.md).
 
 ## Sessions (tag: `task-workflow`)
 
@@ -75,10 +75,10 @@ file is 200 lines or less
 
 - **Before any example operation, read [docs/instructions/examples.md](docs/instructions/examples.md) in full, then do
   the example work** (owner, 2026-12-09).
-- iOS (added 2026-12-27, owner): a native iOS example (not the React Native and Flutter hosts under `CrossPlatform/`)
-  must have no `Podfile` or `Podfile.lock` and no Objective-C code (new or ported code is Swift), and use Swift Package
-  Manager in every Xcode project and workspace, a workspace only where SwiftPM needs it; the scope and the exceptions the
-  owner has to confirm are in the full text.
+- iOS (added 2026-12-27, owner): a native iOS example must have no `Podfile` or `Podfile.lock` and no Objective-C code
+  (new or ported code is Swift), and use Swift Package Manager in every Xcode project and workspace, a workspace only
+  where SwiftPM needs it. The React Native and Flutter hosts under `CrossPlatform/` use Swift wherever Swift can do the
+  job. The scope, the named Objective-C files and the exception to confirm are in the full text.
 
 ## Git (tag: `git`)
 
