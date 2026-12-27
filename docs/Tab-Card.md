@@ -321,7 +321,7 @@ on the state at press time.
 | Component property (React Native, Flutter) | (proposed, not written) `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
 | Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (implemented, unit tests only) |
 | Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (implemented, unverified) |
-| Event, React Native and Flutter | (proposed, not written) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
+| Event, React Native and Flutter | (name approved; the iOS native code sends it, not run in an app) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
 | React Native codegen (iOS emitter written, not built; it needs this spec, which is not in this change) | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
 | Flutter method channel (iOS sends it, checked for syntax only; the Dart handler is not written) | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
 | Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` |
