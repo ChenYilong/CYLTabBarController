@@ -146,6 +146,12 @@ test('the dark rim is as bright as on iOS at the top and faint at the bottom', (
 })
 
 // [EN] 360 pt bar, 5 tabs: pitch 68.6, capsule 77, ends inset 4. [CN] 360 pt 宽、5 个 Tab：间距 68.6，胶囊 77，两端内缩 4。
+test('the glass item fills its slot, so the lens is the button width (iOS: equal buttons, Messages at its content width)', () => {
+  // [EN] The slot is a flex item of the bar (`.cyl-tab`); a block item with `width: auto` shrinks to its content and leaves the lens narrower than the button. [CN] 槽位是 TabBar 的弹性项（`.cyl-tab`）；`width: auto` 的块级 Item 会收缩到内容宽，使透镜比按钮窄。
+  assert.match(read(BAR), /\.cyl-style-liquidGlass \.cyl-tab:not\(\.cyl-plus-slot\) \.cyl-tab-item \{[^}]*width: 100%;/)
+  assert.doesNotMatch(read(BAR), /\.cyl-style-liquidGlass \.cyl-tab:not\(\.cyl-plus-slot\) \.cyl-tab-item \{[^}]*width: auto;/)
+})
+
 test('the glass buttons are content-sized: the capsule is the button, 4 pt from the bar edge, each button starts 20 pt before the previous one ends (iOS; checked for the demo titles only)', () => {
   // [EN] The 1 px border plus the 3 px bar padding give the 4 pt inset. [CN] 1 px 边框加上 3 px 的 TabBar 内边距，得到 4 pt 的内缩。
   const [, side] = /^0 (\d+)px$/.exec(computed(BAR, ['cyl-style-liquidGlass'], [], 'padding'))
