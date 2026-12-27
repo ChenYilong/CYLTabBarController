@@ -26,6 +26,7 @@
 | [运行与使用](#cn运行与使用) | [Run and use](#enrun-and-use) |
 | [cyl-tab-bar-controller-miniprogram API](#cncyl-tab-bar-controller-miniprogram-api) | [cyl-tab-bar-controller-miniprogram API](#encyl-tab-bar-controller-miniprogram-api) |
 | [cyl-tab-bar-item 与 CYLFlatDesignTabBarItem](#cncyl-tab-bar-item-与-cylflatdesigntabbaritem) | [cyl-tab-bar-item and CYLFlatDesignTabBarItem](#encyl-tab-bar-item-and-cylflatdesigntabbaritem) |
+| [液态玻璃外观](#cn液态玻璃外观) | [Liquid Glass look](#enliquid-glass-look) |
 | [动画方案评估](#cn动画方案评估) | [Animation approach evaluation](#enanimation-approach-evaluation) |
 | [Example 截图](#cnexample-截图) | [Example screenshots](#enexample-screenshots) |
 | [截图（63 / 100 时）](#cn截图63--100-时) | [Screenshots (at 63 / 100)](#enscreenshots-at-63--100) |
@@ -217,6 +218,25 @@
 | `lottieSizeValue` | ✅ `lottieSizeValue`（16：Lottie 36 × 36） |
 | `-actualBadgeSuperView` | ✅ `cylActualBadgeSuperView()` → `{component, selector: ".cyl-item-icon-box"}`（evaluate） |
 | `CYLFlatDesignTabBarItemDidChange`（通知 / notification） | ✅ `change` 事件 / event（evaluate：修改 `title` 后收到 / received after changing `title`） |
+
+## [CN]液态玻璃外观
+## [EN]Liquid Glass look
+
+| 中文 | English |
+|:---|:---|
+| `CYLTabBarItemStyle` `liquidGlass` 的取值按 iOS 截图测量（`ios-dark-skin-liquidglass-27.2.png`、`ios-default-tab-bar-height-liquid-glass.png`）；层次与按压弹簧参考 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（MIT），未复制代码。小程序做不到：WebGL 折射透镜与色散；拖动手指让透镜跟随、速度越快越细长；选中项之间透镜滑动（每个页面有自己的 TabBar）；整条 TabBar 在按压下膨胀与拉伸。`regular` 透镜的浅色仍为接近不透明的参考色。 | The values of `CYLTabBarItemStyle` `liquidGlass` are measured on the iOS screenshots (`ios-dark-skin-liquidglass-27.2.png`, `ios-default-tab-bar-height-liquid-glass.png`); the layers and press springs follow [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT), no code copied. Not possible or not done in a mini program: the WebGL refraction lens and dispersion; a lens that follows a dragging finger and thins with speed; the lens sliding between tabs (each page has its own tab bar); the whole bar swelling and stretching under a press. The light `regular` lens keeps its nearly opaque reference color. |
+
+| [CN] 属性 | [EN] Property | 改动前 / before | 改动后 / after | iOS |
+|:---|:---|:---|:---|:---|
+| 胶囊 | Capsule | 距两侧与底边 21 px、高 62 px / 21 px from sides and bottom, 62 px high | 不变 / unchanged | 21 pt, 62 pt |
+| 浅色填充 | Light fill | `rgba(250,250,250,0.72)` | `rgba(255,255,255,0.6)` | 约 0.5–0.7 白色 / about 0.5 to 0.7 white |
+| 深色填充 | Dark fill | `rgba(28,28,30,0.72)` | `rgba(28,28,30,0.5)` | 透出页面颜色 / takes the page color |
+| 模糊 | Blur | 20 px, saturate 180% | 8 px, saturate 180% | 后面的文字隐约可见 / text behind faintly visible |
+| 边缘 | Edge | 1rpx 白色 / white | 1rpx 深色细线 + 上下内侧亮边 / dark hairline + inner top and bottom highlight | 亮边 / bright rim |
+| 透镜上下内缩 | Lens top and bottom inset | 5 px | 4 px | 4 pt |
+| 深色透镜 | Dark lens | 白 0.14 / white 0.14 | 黑 0.28 / black 0.28 | 比 TabBar 暗 / darker than the bar |
+| 未选中标题（未配置颜色） | Unselected title (no color configured) | `#8E8E93` | 黑 `#1C1C1E`，深色下白 / black, white in the dark | 黑 / 白 (black / white) |
+| 按下 | Press | 缩小到 0.92 / shrinks to 0.92 | 放大到 1.08 / swells to 1.08 | 放大 / swells |
 
 ## [CN]动画方案评估
 ## [EN]Animation approach evaluation

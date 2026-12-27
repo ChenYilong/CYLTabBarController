@@ -784,7 +784,8 @@ Component({
         backgroundColor: item.backgroundColor,
         selectedBackgroundColor: item.selectedBackgroundColor,
         titleTextAttributes: {
-          normal: { color: item.titleColor || '#8E8E93', font: cylTitleFont(item.titleFontStyle) },
+          // [EN] On Liquid Glass the stylesheet gives the label color (black, white in the dark), so no default is written inline. [CN] 液态玻璃下标签色（黑色，深色下白色）由样式表给出，因此不写入内联默认值。
+          normal: { color: item.titleColor || (this.cylModel && this.cylTabBarItemStyle(this.cylModel) === 'liquidGlass' ? '' : '#8E8E93'), font: cylTitleFont(item.titleFontStyle) },
           selected: { color: item.selectedTitleColor || (isDarkBar ? '#0A84FF' : '#007AFF'), font: cylTitleFont(item.selectedTitleFontStyle) },
         },
       };
