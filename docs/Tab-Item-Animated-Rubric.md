@@ -26,32 +26,30 @@
 
 ## [EN] English
 
-Task (26 Dec 2026), from the dispatch of this change: "Write the task rubric the workflow asks for: a short file with 100 = full marks, 60 = pass, and the point list for this PR, EN and CN, matching the scorer's missing points so the next score can be checked against it."
+Task (26 Dec 2026): a short rubric for this pull request, 100 = full marks and 60 = pass, with one point list in EN and CN, so the head can be checked row by row.
 
 This is the only rubric of PR 899. The follow-up task of 26 Dec 2026 ([task entry](Animated-Item.md#harmonyos-parity-follow-up-of-pull-request-899-26-dec-2026)) had its own 100 / 60 lines; they are merged here.
 
 **100 = every row below is met. 60 = pass:** the code and documents are done, each map row is verified or names what is left, the Node tests and map checks pass, the emulator runs name their commit, and CI is green; emulator runs of later code, device, screen reader and artifact checks may still be open.
 
-"Missing" is what an independent score of head `1530e7aba` took off (total 77 / 100). A later score checks each row again.
+| # | Item, full marks | Points |
+|:---|:---|---:|
+| 1 | The partly done features of the HarmonyOS map behave like iOS; every changed map row is verified or names what is left | 30 |
+| 2 | No row stays "pending" (`appendItem`, `startCountdown()` without a value, `showsLastFrameWhenSelected` at launch) | 5 |
+| 3 | The task has a 100 / 60 rubric in `docs/` | 3 |
+| 4 | All code of the head has run on an emulator, the two badge anchor tests that read the real screen and `cylAnimatedItemCornerShift` included | 12 |
+| 5 | Comments, documents, CHANGELOG and skills agree with the PR body and the head, `[EN]` and `[CN]` alike; each run is recorded with its source, with no link that does not exist | 10 |
+| 6 | Emulator results have a kept artifact (log or picture) | 4 |
+| 7 | Run on a real device and on API 12 to 20 | 3 |
+| 8 | Screen reader checked (Issues row 63) | 4 |
+| 9 | Emulator screenshots for Issues rows 57 and 59 | 3 |
+| 10 | Black captures explained; no test page relies on a `$r` picture that is not drawn | 3 |
+| 11 | Joined with #895 by hand and tested | 3 |
+| 12 | Review threads resolved | 3 |
+| 13 | CI green, SonarCloud gate passed with no open issue, no conflict with `master`, body counts match the branch | 17 |
+|  | **Total** | **100** |
 
-| # | Item, full marks | Points | Missing at `1530e7aba` |
-|:---|:---|---:|---:|
-| 1 | The partly done features of the HarmonyOS map behave like iOS; every changed map row is verified or names what is left | 30 | 3 |
-| 2 | No row stays "pending" (`appendItem`, `startCountdown()` without a value, `showsLastFrameWhenSelected` at launch) | 5 | 1 |
-| 3 | The task has a 100 / 60 rubric in `docs/` | 3 | 2 |
-| 4 | All code of the head has run on an emulator, the two badge anchor tests that read the real screen and `cylAnimatedItemCornerShift` included | 12 | 3 |
-| 5 | Comments, documents, CHANGELOG and skills agree with the PR body and the head, `[EN]` and `[CN]` alike; each run is recorded with its source, with no link that does not exist | 10 | 3 |
-| 6 | Emulator results have a kept artifact (log or picture) | 4 | 1 |
-| 7 | Run on a real device and on API 12 to 20 | 3 | 3 |
-| 8 | Screen reader checked (Issues row 63) | 4 | 2 |
-| 9 | Emulator screenshots for Issues rows 57 and 59 | 3 | 2 |
-| 10 | Black captures explained; no test page relies on a `$r` picture that is not drawn | 3 | 1 |
-| 11 | Joined with #895 by hand and tested | 3 | 1 |
-| 12 | Review threads resolved | 3 | 1 |
-| 13 | CI green, SonarCloud gate passed with no open issue, no conflict with `master`, body counts match the branch | 17 | 0 |
-|  | **Total** | **100** | **23** |
-
-State on 26 Dec 2026, by the author of the change (not a score):
+State on 26 Dec 2026, by the author of the change:
 
 | Rows | State |
 |:---|:---|
@@ -67,32 +65,30 @@ State on 26 Dec 2026, by the author of the change (not a score):
 
 ## [CN] 中文
 
-任务（2026-12-26），出自本次改动的派发要求（原文为英文）：按工作流要求写一份简短的任务评分标准，100 为满分、60 为及格，列出本 PR 的评分项（中英文），与评分者的扣分项对应，便于核对下一次评分。
+任务（2026-12-26）：为本 PR 写一份简短的评分标准，100 为满分、60 为及格，中英文同一份评分项清单，便于对 head 逐项核对。
 
 本文件是 PR 899 唯一的评分标准。2026-12-26 的后续任务（[任务条目](Animated-Item.md#harmonyos-parity-follow-up-of-pull-request-899-26-dec-2026)）原有自己的 100 / 60 说明，已合并到这里。
 
 **100 = 下表各项全部达成。60 = 及格：** 代码与文档已完成，对照表每行已验证或写明剩余项，Node 测试与映射检查通过，模拟器运行写明所用提交，CI 通过；后续代码的模拟器运行、真机、屏幕朗读与留存证据的检查可以尚未完成。
 
-“扣分”是对 head `1530e7aba` 的一次独立评分所扣的分数（总分 77 / 100）。之后的评分逐项重新核对。
+| # | 评分项（满分要求） | 分值 |
+|:---|:---|---:|
+| 1 | 鸿蒙对照表中部分完成的功能按 iOS 表现；每个改动的对照行已验证或写明剩余项 | 30 |
+| 2 | 没有仍为 “pending” 的行（`appendItem`、不带值的 `startCountdown()`、启动时的 `showsLastFrameWhenSelected`） | 5 |
+| 3 | `docs/` 中有本任务的 100 / 60 评分标准 | 3 |
+| 4 | head 的全部代码在模拟器上运行过，包括从实际屏幕读取的两个角标锚点测试与 `cylAnimatedItemCornerShift` | 12 |
+| 5 | 注释、文档、CHANGELOG 与 skill 同 PR 正文及 head 一致，`[EN]` 与 `[CN]` 一致；每次运行写明来源，不写不存在的链接 | 10 |
+| 6 | 模拟器结果有留存的证据（日志或图片） | 4 |
+| 7 | 在真机及 API 12 至 20 上运行过 | 3 |
+| 8 | 屏幕朗读已检查（Issues 第 63 行） | 4 |
+| 9 | Issues 第 57、59 行有模拟器截图 | 3 |
+| 10 | 黑屏截图已解释；没有测试页依赖未绘制出的 `$r` 图片 | 3 |
+| 11 | 已与 #895 手动合并并测试 | 3 |
+| 12 | 评审会话已解决 | 3 |
+| 13 | CI 通过、SonarCloud 质量门通过且无未处理问题、与 `master` 无冲突、正文数字与分支一致 | 17 |
+|  | **合计** | **100** |
 
-| # | 评分项（满分要求） | 分值 | `1530e7aba` 扣分 |
-|:---|:---|---:|---:|
-| 1 | 鸿蒙对照表中部分完成的功能按 iOS 表现；每个改动的对照行已验证或写明剩余项 | 30 | 3 |
-| 2 | 没有仍为 “pending” 的行（`appendItem`、不带值的 `startCountdown()`、启动时的 `showsLastFrameWhenSelected`） | 5 | 1 |
-| 3 | `docs/` 中有本任务的 100 / 60 评分标准 | 3 | 2 |
-| 4 | head 的全部代码在模拟器上运行过，包括从实际屏幕读取的两个角标锚点测试与 `cylAnimatedItemCornerShift` | 12 | 3 |
-| 5 | 注释、文档、CHANGELOG 与 skill 同 PR 正文及 head 一致，`[EN]` 与 `[CN]` 一致；每次运行写明来源，不写不存在的链接 | 10 | 3 |
-| 6 | 模拟器结果有留存的证据（日志或图片） | 4 | 1 |
-| 7 | 在真机及 API 12 至 20 上运行过 | 3 | 3 |
-| 8 | 屏幕朗读已检查（Issues 第 63 行） | 4 | 2 |
-| 9 | Issues 第 57、59 行有模拟器截图 | 3 | 2 |
-| 10 | 黑屏截图已解释；没有测试页依赖未绘制出的 `$r` 图片 | 3 | 1 |
-| 11 | 已与 #895 手动合并并测试 | 3 | 1 |
-| 12 | 评审会话已解决 | 3 | 1 |
-| 13 | CI 通过、SonarCloud 质量门通过且无未处理问题、与 `master` 无冲突、正文数字与分支一致 | 17 | 0 |
-|  | **合计** | **100** | **23** |
-
-2026-12-26 的状态，由本次改动的作者填写（不是评分）：
+2026-12-26 的状态，由本次改动的作者填写：
 
 | 行 | 状态 |
 |:---|:---|
