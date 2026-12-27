@@ -22,6 +22,8 @@ import parityBatch5Test from './ParityBatch5.test';
 import cylCountdownRoundUpTest from './CYLCountdownRoundUp.test';
 import cylTagListFirstMeasureTest from './CYLTagListFirstMeasure.test';
 import cylAnimatedItemStackTapsTest from './CYLAnimatedItemStackTaps.test';
+import pendingParityTest from './PendingParity.test';
+import launchTabRestTest from './LaunchTabRest.test';
 
 export default function testsuite() {
   // [EN] A run that died in a right-to-left case leaves the app in Arabic. [CN] 在从右到左用例中中断的运行会使应用停留在阿拉伯语。
@@ -43,12 +45,14 @@ export default function testsuite() {
   cylPlusButtonTitleBadgeAnchorTest();
   cylSkinUserInterfaceStyleTest();
   cylTabSlotWidthsTest();
-  // [EN] Last: these seven suites replace the test window's page (testability/pages/Index) with fixture pages; the UI tests above read that page. [CN] 最后运行：这七个套件会把测试窗口的页面（testability/pages/Index）替换为夹具页面；上面的 UI 测试读取的是该页面。
+  // [EN] Last: these nine suites replace the test window's page (testability/pages/Index) with fixture pages; the UI tests above read that page. [CN] 最后运行：这九个套件会把测试窗口的页面（testability/pages/Index）替换为夹具页面；上面的 UI 测试读取的是该页面。
   parityBatch2Test();
   parityBatch3Test();
   parityBatch4Test();
   parityBatch5Test();
   cylAnimatedItemStackTapsTest();
   cylCountdownRoundUpTest();
+  pendingParityTest();
+  launchTabRestTest();
   cylTagListFirstMeasureTest();
 }

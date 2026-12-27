@@ -327,7 +327,7 @@ interface CYLP3Shot {
 }
 
 /** [EN] A picture of the whole screen, four bytes (RGBA) a pixel. [CN] 整个屏幕的截图，每像素四字节（RGBA）。 */
-interface CYLP3Screen {
+export interface CYLP3Screen {
   width: number;
   height: number;
   bytes: Uint8Array;
@@ -337,7 +337,7 @@ interface CYLP3Screen {
  * [EN] Captures the whole screen. The old file goes first: a capture writes over it without cutting it, and one that wrote nothing would show the old picture.
  * [CN] 截取整个屏幕。先删除旧文件：截图会直接覆盖写入而不截断，若什么都没写入，则会读到旧画面。
  */
-async function cylCapture(driver: Driver): Promise<CYLP3Screen> {
+export async function cylCapture(driver: Driver): Promise<CYLP3Screen> {
   try {
     const path = `${AppStorage.get<UIContext>('cylTestUIContext')!.getHostContext()!.cacheDir}/cyl-p3-screen.png`;
     if (fileIo.accessSync(path)) {

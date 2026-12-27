@@ -481,6 +481,44 @@ export default function parityBatch5Test() {
       done();
     });
 
+    // [EN] Added on 2026-12-27, not built or run on an emulator yet. [CN] 2026-12-27 添加，尚未编译，也未在模拟器上运行。
+    // [EN] A new resting progress waits while the item plays. Fails when it stops the pass at once (playing false) or is forgotten (the later Stop
+    //      then shows the old 0.5, not 0.2).
+    // [CN] 播放期间新的静止进度只等待生效。立即停住这一遍（不再播放）或被遗忘（之后的 Stop 显示旧值 0.5 而不是 0.2）时失败。
+    it('a selected playing item plays on after a new resting progress and stops on it later', 0, async (done: Function) => {
+      const driver = await cylShowProbe('moved');
+      await cylPressProbe(driver, 'moved', 'restart');
+      const read = await cylPressProbe(driver, 'moved', 'rest');
+      cylExpect('plays on', read[1] === 'true', `playing ${read[1]}`);
+      const later = await cylReadMoved(driver, 'cyl-p5-moved-progress', read[0], 1500);
+      cylExpect('the progress still moves', Number.isFinite(later) && later !== read[0], `progress ${read[0]} -> ${later}`);
+      cylExpectHeld('stop uses the new resting progress', await cylPressProbe(driver, 'moved', 'stop'), 0.2);
+      done();
+    });
+
+    // [EN] The same for an unselected item that plays after a restart: an implementation that moves every unselected item to the new value fails.
+    // [CN] 重播后正在播放的未选中条目同理：把所有未选中条目都移到新值的实现会失败。
+    it('an unselected item playing after a restart plays on after a new resting progress', 0, async (done: Function) => {
+      const driver = await cylShowProbe('rest');
+      const restarted = await cylPressProbe(driver, 'rest', 'restart');
+      cylExpect('playing after restartAnimation()', restarted[1] === 'true', `playing ${restarted[1]}`);
+      const read = await cylPressProbe(driver, 'rest', 'rest');
+      cylExpect('plays on', read[1] === 'true', `playing ${read[1]}`);
+      cylExpectHeld('stop uses the new resting progress', await cylPressProbe(driver, 'rest', 'stop'), 0.8);
+      done();
+    });
+
+    // [EN] The exception: with `showsLastFrameWhenSelected` the built-in engine stops that item on the new value. Fails when it plays on.
+    // [CN] 例外：设置了 `showsLastFrameWhenSelected` 时，内置引擎让该条目停在新值上。继续播放时失败。
+    it('with the last-frame flag a new resting progress stops an unselected playing item', 0, async (done: Function) => {
+      const driver = await cylShowProbe('rest');
+      await cylPressProbe(driver, 'rest', 'flag');
+      const restarted = await cylPressProbe(driver, 'rest', 'restart');
+      cylExpect('playing after restartAnimation()', restarted[1] === 'true', `playing ${restarted[1]}`);
+      cylExpectHeld('stopped on the new resting progress', await cylPressProbe(driver, 'rest', 'rest'), 0.8);
+      done();
+    });
+
     it('an item that takes over its player rests it without playing', 0, async (done: Function) => {
       const driver = await cylShowProbe('adopt');
       cylExpectHeld('host stops its player', await cylPressProbe(driver, 'adopt', 'player-stop'), 0);
