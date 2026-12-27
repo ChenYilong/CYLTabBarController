@@ -10,9 +10,10 @@
  * - Interactions: bounce on tap, swipe to switch, a long press alert (demoSetUpInteractions()).
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Alert, Image, NativeModules, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Image, NativeModules, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsetsTop } from './safeArea';
 import { PlaybackControls, type Playback } from './PlaybackControls';
+import { GradientPage } from './GradientPage';
 import { CYLTabBar, type CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
 
 // MARK: - Texts (CYLTabBarController.bundle's translations of the native demo) 文本（原生 Demo 在 CYLTabBarController.bundle 中的翻译）
@@ -76,11 +77,7 @@ const THEMES = {
 
 type Page = { title: string; render: (push: (page: Page) => void) => ReactNode; right?: { label: string; page: Page } };
 
-function ColorPage({ color }: Readonly<{ color: string }>) {
-  return <View style={[styles.fill, { backgroundColor: color }]} />;
-}
-
-const nextPage: Page = { title: '', render: () => <View style={styles.fillWhite} /> };
+const nextPage: Page = { title: '', render: () => <GradientPage /> };
 const childPage: Page = {
   title: '',
   right: { label: 'next', page: nextPage },
@@ -88,22 +85,27 @@ const childPage: Page = {
 };
 
 function MePage({ styleIndex, onStyle, badges, onBadges, playback }: Readonly<{ styleIndex: number; onStyle: () => void; badges: boolean; onBadges: (on: boolean) => void; playback: Playback }>) {
+  // [EN] The title stands on the gradient, so it follows the mode; the cards keep their own light fill.
+  // [CN] 标题直接位于渐变上，随深浅模式变化；卡片保留自己的浅色底。
+  const dark = useColorScheme() === 'dark';
   return (
-    <ScrollView style={styles.fillWhite} contentContainerStyle={styles.list}>
-      <Text style={styles.sectionTitle}>{chinese ? 'TabBar 外观' : 'Tab bar appearance'}</Text>
-      <View style={styles.card}>
-        <Pressable style={styles.row} onPress={onStyle}>
-          <Text style={styles.rowTitle}>{chinese ? '样式' : 'Style'}</Text>
-          <Text style={styles.rowDetail}>{STYLES[styleIndex] === 'flatDesign' ? 'FlatDesign' : 'Liquid Glass'}</Text>
-        </Pressable>
-        <View style={styles.separator} />
-        <View style={styles.row}>
-          <Text style={styles.rowTitle}>{chinese ? 'Tab 角标' : 'Tab badges'}</Text>
-          <Switch value={badges} onValueChange={onBadges} />
+    <GradientPage>
+      <ScrollView style={styles.fill} contentContainerStyle={styles.list}>
+        <Text style={[styles.sectionTitle, dark && styles.sectionTitleDark]}>{chinese ? 'TabBar 外观' : 'Tab bar appearance'}</Text>
+        <View style={styles.card}>
+          <Pressable style={styles.row} onPress={onStyle}>
+            <Text style={styles.rowTitle}>{chinese ? '样式' : 'Style'}</Text>
+            <Text style={styles.rowDetail}>{STYLES[styleIndex] === 'flatDesign' ? 'FlatDesign' : 'Liquid Glass'}</Text>
+          </Pressable>
+          <View style={styles.separator} />
+          <View style={styles.row}>
+            <Text style={styles.rowTitle}>{chinese ? 'Tab 角标' : 'Tab badges'}</Text>
+            <Switch value={badges} onValueChange={onBadges} />
+          </View>
         </View>
-      </View>
-      <PlaybackControls {...playback} chinese={chinese} />
-    </ScrollView>
+        <PlaybackControls {...playback} chinese={chinese} />
+      </ScrollView>
+    </GradientPage>
   );
 }
 
@@ -161,9 +163,9 @@ export default function App() {
 
   const pages: Page[] = useMemo(
     () => [
-      { title: T.home, right: { label: '⤢', page: childPage }, render: () => <ColorPage color="red" /> },
-      { title: T.health, render: () => <ColorPage color="blue" /> },
-      { title: T.contacts, render: () => <ColorPage color="purple" /> },
+      { title: T.home, right: { label: '⤢', page: childPage }, render: () => <GradientPage /> },
+      { title: T.health, render: () => <GradientPage /> },
+      { title: T.contacts, render: () => <GradientPage /> },
       {
         title: T.me,
         render: () => (
@@ -179,7 +181,7 @@ export default function App() {
     ],
     [styleIndex, tabBadges, speed, loops]
   );
-  const menuPage: Page = useMemo(() => ({ title: T.menu, render: () => <ColorPage color="orange" /> }), []);
+  const menuPage: Page = useMemo(() => ({ title: T.menu, render: () => <GradientPage /> }), []);
   const page = selected === 'plus' ? menuPage : pages[selected]!;
 
   return (
@@ -236,5 +238,6 @@ const styles = StyleSheet.create({
   row: { minHeight: 52, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowTitle: { fontSize: 16, color: '#000000' },
   rowDetail: { fontSize: 14, color: '#8E8E93' },
+  sectionTitleDark: { color: '#FFFFFF' },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: '#C6C6C8', marginLeft: 16 },
 });
