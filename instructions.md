@@ -71,7 +71,12 @@ file is 200 lines or less
   `cyl_x86_64_debug_engines.json` and the device's x86_64 ABI remain the guards (`cylanimateditem/README.md` section 5).
 - Full text: [docs/instructions/windows-harmonyos.md](docs/instructions/windows-harmonyos.md), "From instructions.md".
 
+## Examples and demos (tag: `examples`)
+
+- **Before any example operation, read [docs/instructions/examples.md](docs/instructions/examples.md) in full, then do
+  the example work** (owner, 2026-12-09).
+
 ## Git (tag: `git`)
 
 - Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read
-  [docs/instructions/git.md](docs/instructions/git.md) in full, then run the git command (added 2026-11-22, owner).
+  [docs/instructions/git.md](docs/instructions/git.md) in full, then run the git command (added 2026-11-22, owner). The same holds for example operations (heading `examples`).
