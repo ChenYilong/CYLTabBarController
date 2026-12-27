@@ -257,3 +257,261 @@ final class CYLTabCoverAppearanceTests: XCTestCase {
         check { cover(tinted) }
     }
 }
+
+/// [EN] A table page, the shape of the gallery in the report: records how UIKit takes it into the stack (issue #906).
+/// [CN] 表格页面（与报告中的图库页面形态一致）：记录 UIKit 把它加入栈时的状态（issue #906）。
+private final class CYLPushRecordingPage: UITableViewController {
+    private(set) var animationsEnabledWhenAdded: Bool?
+    private(set) var animationsEnabledAtViewWillAppear: Bool?
+    private(set) var animationsEnabledAtViewDidLayoutSubviews: Bool?
+    private(set) var animationKeysStartedInViewWillAppear: Int?
+    private(set) var hadControllersAtViewDidLoad: Bool?
+    /// [EN] Runs once, inside `viewDidAppear`. [CN] 在 `viewDidAppear` 中执行一次。
+    var whenAppeared: (() -> Void)?
+    private let box = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+
+    override func willMove(toParent parent: UIViewController?) {
+        super.willMove(toParent: parent)
+        if parent != nil, animationsEnabledWhenAdded == nil { animationsEnabledWhenAdded = UIView.areAnimationsEnabled }
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        hadControllersAtViewDidLoad = navigationController != nil && tabBarController != nil
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard animationsEnabledAtViewWillAppear == nil else { return }
+        animationsEnabledAtViewWillAppear = UIView.areAnimationsEnabled
+        view.addSubview(box)
+        UIView.animate(withDuration: 5) { self.box.alpha = 0.5 }
+        animationKeysStartedInViewWillAppear = box.layer.animationKeys()?.count ?? 0
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        let action = whenAppeared
+        whenAppeared = nil
+        action?()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if animationsEnabledAtViewDidLayoutSubviews == nil { animationsEnabledAtViewDidLayoutSubviews = UIView.areAnimationsEnabled }
+    }
+}
+
+/**
+ [EN] Issue #906: when a push is not animated and hides the tab bar, UIKit can grow the page on screen from the top left corner,
+      unless the push runs with animations disabled. The growth needs a window scene, which this test bundle does not have, so the
+      tests pin what prevents it, and the one visible change: an animation started while the page appears does not run. Every
+      other push keeps animations enabled, one test for each condition of the guard.
+ [CN] Issue #906：当 push 不带动画且会隐藏 TabBar 时，UIKit 可能让页面在屏幕上从左上角放大，除非 push 在禁用动画的状态下执行。
+      放大现象需要 window scene，而本测试包没有，因此这里固定的是阻止它的条件，以及唯一的可见变化：页面出现时启动的动画不会执行。
+      其他 push 保持动画开启，守卫的每个条件各有一个测试。
+ */
+@MainActor
+final class CYLNonAnimatedPushTests: XCTestCase {
+
+    /// [EN] The growth was measured from iOS 27.0, and the library changes nothing below it.
+    /// [CN] 放大现象从 iOS 27.0 起测到，本库在更低版本上不做任何改变。
+    private func skipBelowIOS27() throws {
+        if #available(iOS 27.0, *) { return }
+        throw XCTSkip("the push is unchanged below iOS 27")
+    }
+
+    private func spin(_ seconds: TimeInterval) {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
+    }
+
+    private func makeTabBarController(with navigation: UINavigationController,
+                                      second: UIViewController = UIViewController()) -> CYLTabBarController {
+        CYLTabBarController(viewControllers: [navigation, second],
+                            tabBarItemsAttributes: [[cylTabBarItemTitle: "First"], [cylTabBarItemTitle: "Second"]],
+                            styleType: .default, context: "push-\(UUID().uuidString)")
+    }
+
+    private func show(_ root: UIViewController, _ body: () -> Void) {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        spin(0.5)
+        body()
+    }
+
+    private func withTabbedNavigation(_ body: (CYLTabBarController, CYLBaseNavigationController) -> Void) {
+        let navigation = CYLBaseNavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        show(controller) { body(controller, navigation) }
+    }
+
+    @discardableResult
+    private func push(_ navigation: UINavigationController, animated: Bool) -> CYLPushRecordingPage {
+        let page = CYLPushRecordingPage(style: .insetGrouped)
+        navigation.pushViewController(page, animated: animated)
+        XCTAssertTrue(UIView.areAnimationsEnabled, "the push restores animations")
+        spin(1)
+        return page
+    }
+
+    func testNonAnimatedPushThatHidesTheTabBarRunsATablePageWithoutAnimations() throws {
+        try skipBelowIOS27()
+        withTabbedNavigation { _, navigation in
+            let page = push(navigation, animated: false)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, false)
+            XCTAssertEqual(page.animationsEnabledAtViewWillAppear, false)
+            XCTAssertEqual(page.animationsEnabledAtViewDidLayoutSubviews, false)
+        }
+    }
+
+    /// [EN] The one visible change. [CN] 唯一的可见变化。
+    func testAnimationStartedWhileSuchAPageAppearsDoesNotRun() throws {
+        try skipBelowIOS27()
+        withTabbedNavigation { _, navigation in
+            XCTAssertEqual(push(navigation, animated: false).animationKeysStartedInViewWillAppear, 0)
+        }
+    }
+
+    func testNonAnimatedPushBelowIOS27KeepsAnimations() throws {
+        if #available(iOS 27.0, *) { throw XCTSkip("from iOS 27 this push runs without animations") }
+        withTabbedNavigation { _, navigation in
+            XCTAssertEqual(push(navigation, animated: false).animationsEnabledWhenAdded, true)
+        }
+    }
+
+    /// [EN] The second tab's page is not in a window yet. [CN] 第二个 Tab 的页面尚未进入 window。
+    func testNonAnimatedPushRightAfterSwitchingTabRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let second = CYLBaseNavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: CYLBaseNavigationController(rootViewController: UIViewController()),
+                                              second: second)
+        show(controller) {
+            controller.selectedIndex = 1
+            XCTAssertNil(second.topViewController?.viewIfLoaded?.window)
+            XCTAssertEqual(push(second, animated: false).animationsEnabledWhenAdded, false)
+        }
+    }
+
+    private func setStack(_ navigation: UINavigationController, hidingTheBar: Bool) -> CYLPushRecordingPage {
+        let page = CYLPushRecordingPage(style: .insetGrouped)
+        page.hidesBottomBarWhenPushed = hidingTheBar
+        navigation.setViewControllers([navigation.viewControllers[0], page], animated: false)
+        XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+        spin(1)
+        return page
+    }
+
+    /// [EN] A deep link: the app sets the flag itself. [CN] 深链接场景：App 自行设置该属性。
+    func testNonAnimatedSetViewControllersThatHidesTheTabBarRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        withTabbedNavigation { _, navigation in
+            XCTAssertEqual(setStack(navigation, hidingTheBar: true).animationsEnabledWhenAdded, false)
+        }
+    }
+
+    /// [EN] The library sets the flag only after the call. [CN] 本库在调用之后才设置该属性。
+    func testNonAnimatedSetViewControllersWithoutTheAppsFlagKeepsAnimations() {
+        withTabbedNavigation { _, navigation in
+            XCTAssertEqual(setStack(navigation, hidingTheBar: false).animationsEnabledWhenAdded, true)
+        }
+    }
+
+    private struct NestedPush {
+        let nested = CYLPushRecordingPage(style: .insetGrouped)
+        var enabledBefore: Bool?
+        var enabledAfterwards: Bool?
+    }
+
+    /// [EN] Pushes a page without animation that pushes another one with animation once it has appeared.
+    /// [CN] 不带动画 push 一个页面，它出现后再带动画 push 另一个页面。
+    private func pushTwoNested(_ navigation: UINavigationController) -> NestedPush {
+        var result = NestedPush()
+        let page = CYLPushRecordingPage(style: .insetGrouped)
+        page.whenAppeared = { [weak navigation] in
+            result.enabledBefore = UIView.areAnimationsEnabled
+            navigation?.pushViewController(result.nested, animated: true)
+            result.enabledAfterwards = UIView.areAnimationsEnabled
+        }
+        navigation.pushViewController(page, animated: false)
+        spin(1)
+        return result
+    }
+
+    func testAnimatedPushMadeInsideSuchAPushKeepsItsAnimations() throws {
+        try skipBelowIOS27()
+        withTabbedNavigation { _, navigation in
+            let result = pushTwoNested(navigation)
+            XCTAssertEqual(result.enabledBefore, false, "made while the library has animations off")
+            XCTAssertEqual(result.nested.animationsEnabledWhenAdded, true)
+            XCTAssertEqual(result.enabledAfterwards, true, "on until the outer push returns")
+            XCTAssertTrue(UIView.areAnimationsEnabled)
+        }
+    }
+
+    func testAnimationsSwitchedOffByTheAppStayOffInANestedPush() {
+        withTabbedNavigation { _, navigation in
+            UIView.setAnimationsEnabled(false)
+            defer { UIView.setAnimationsEnabled(true) }
+            let result = pushTwoNested(navigation)
+            XCTAssertEqual(result.nested.animationsEnabledWhenAdded, false)
+            XCTAssertFalse(UIView.areAnimationsEnabled)
+        }
+    }
+
+    func testViewDidLoadOfSuchAPushHasBothControllers() {
+        withTabbedNavigation { _, navigation in
+            XCTAssertEqual(push(navigation, animated: false).hadControllersAtViewDidLoad, true)
+        }
+    }
+
+    func testAnimatedPushKeepsAnimations() {
+        withTabbedNavigation { _, navigation in
+            let page = push(navigation, animated: true)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, true)
+            XCTAssertGreaterThan(page.animationKeysStartedInViewWillAppear ?? 0, 0)
+        }
+    }
+
+    /// [EN] The page does not hide the bar (a deeper one), and the bar is visible. [CN] 页面不隐藏 TabBar（更深层页面），且 TabBar 可见。
+    func testNonAnimatedPushThatDoesNotHideTheTabBarKeepsAnimations() {
+        withTabbedNavigation { controller, navigation in
+            push(navigation, animated: false)
+            controller.tabBar.isHidden = false
+            let page = push(navigation, animated: false)
+            XCTAssertFalse(page.hidesBottomBarWhenPushed)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, true)
+        }
+    }
+
+    func testNonAnimatedPushWithTheTabBarAlreadyHiddenKeepsAnimations() {
+        withTabbedNavigation { controller, navigation in
+            controller.tabBar.isHidden = true
+            let page = push(navigation, animated: false)
+            XCTAssertTrue(page.hidesBottomBarWhenPushed)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, true)
+        }
+    }
+
+    func testNonAnimatedPushWithoutATabBarControllerKeepsAnimations() {
+        let navigation = CYLBaseNavigationController(rootViewController: UIViewController())
+        show(navigation) {
+            let page = push(navigation, animated: false)
+            XCTAssertTrue(page.hidesBottomBarWhenPushed)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, true)
+        }
+    }
+
+    func testNonAnimatedPushOutsideAWindowKeepsAnimations() {
+        let navigation = CYLBaseNavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        controller.loadViewIfNeeded()
+        navigation.topViewController?.loadViewIfNeeded()
+        XCTAssertNil(navigation.topViewController?.view.window)
+        XCTAssertNotNil(navigation.tabBarController)
+        let page = push(navigation, animated: false)
+        XCTAssertTrue(page.hidesBottomBarWhenPushed)
+        XCTAssertEqual(page.animationsEnabledWhenAdded, true)
+    }
+}
