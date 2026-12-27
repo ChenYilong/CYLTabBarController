@@ -28,10 +28,10 @@ of 340 to 354 ms and of 447 to 499 ms are covered by unit tests only. Not run: t
 or a loaded machine adds flaky failures. The Close button could not be measured there, and the simulator gave no answer
 to a selector query inside the card, so the UI test reads the card from its data.
 
-Tags: **[M]** measured from the owner's screenshots, **[E]** estimated from their pixels, **[I]** inferred, to confirm on
-a device. The screenshots are private and are not in the repository. They show one 390 x 844 pt window, in light mode, at
-one text size, and all three cards are pushed against a side margin. Three tolerances: 0.6 pt for a measurement from the
-pictures, 1 pt for a platform against these numbers (dp, vp, logical px; rpx converted), 0.1 pt for the case file's own
+Tags: **[M]** a measured design value, **[E]** estimated from pixels, **[I]** inferred, to confirm on
+a device. The design values come from one 390 x 844 pt window, in light mode, at
+one text size, and with all three cards pushed against a side margin. Three tolerances: 0.6 pt for a measurement from the
+design values, 1 pt for a platform against these numbers (dp, vp, logical px; rpx converted), 0.1 pt for the case file's own
 rounding. A pixel is the smallest tolerance any check can use.
 
 ## 目录 / Contents
@@ -66,7 +66,7 @@ rounding. A pixel is the smallest tolerance any check can use.
 
 ## Requirement
 
-The owner's requirement. Where an implementation or a platform differs from the description, the description wins.
+The requirement. Where an implementation or a platform differs from the description, the description wins.
 
 1. A long press on a tab shows this card; on the library's "More" its rows are the folded tabs.
 2. "More" does not reuse the card: a tap on it presents the [More sheet](More-Sheet.md) (the earlier rule is reversed).
@@ -79,8 +79,8 @@ The owner's requirement. Where an implementation or a platform differs from the 
 
 | Part | Value | Tag |
 |:---|:---|:---|
-| Width | `min(300, safe width - 40)` pt, never below 0; the outer edge, border inside. The pictures measure 301.2 to 301.3 at the outer edge, so 300 is about 1.3 pt under: a departure accepted by the owner, 25 Dec 2026 (Q10) | [M]; the 300 cap and the `- 40` branch [I] |
-| Side margin | 20 pt inside the safe area (the pictures measure 19.4 to the outer edge, Q10) | [M] [I] |
+| Width | `min(300, safe width - 40)` pt, never below 0; the outer edge, border inside. The design measures 301.2 to 301.3 at the outer edge, so 300 is about 1.3 pt under: a departure, accepted 25 Dec 2026 (Q10) | [M]; the 300 cap and the `- 40` branch [I] |
+| Side margin | 20 pt inside the safe area (the design measures 19.4 to the outer edge, Q10) | [M] [I] |
 | Horizontal position | centered on the pressed control, then clamped into `[safe left + 20, window - safe right - 20 - width]` | [I] |
 | Vertical position | above the bar; bottom edge 10 pt above the top of the pressed control's frame. Measured 9.05 to 9.97 above the glass highlight capsule (72.5 x 48.15): outer edge 9.05 to 9.29, stroke center 9.40 to 9.63, inner edge 9.76 to 9.97 | [I] |
 | Row height | at least 63.3 pt at the measured text size; grows as `max(63.3, title line height + 16)` | [M]; the floor at other text sizes [I] |
@@ -88,10 +88,10 @@ The owner's requirement. Where an implementation or a platform differs from the 
 | Height | `17 + 63.3 x rows`: 333.5 pt for 5 rows, 143.6 for 2, 80.3 for 1 | [M] |
 | Corner radius | 40 pt, continuous curve; `min(40, height / 2)`, so one row is almost a capsule. A circle fit reads about 36.4: a platform with circular corners only uses 36 pt, `min(36, height / 2)` (the case file's `radiusCircular`) | [M] [I] |
 | Room | at most `bottom edge - safe top - 8` pt, never below 0; a taller card scrolls, with no bounce and no scroll bar, and opens scrolled to the top. With no room at all (a bar at the top) no card opens; any room above 0 opens one, so a very low room gives a sliver: there is no minimum (Q10) | [I] |
-| Border | 0.5 pt, at least one device pixel, one uniform color. The pictures show darker sides than top and bottom; that is not implemented (Q10) | [M] width, [E] color |
-| Shadow | black at 18 %, offset 0 by 4 pt down, blur radius 10 pt (Core Animation `shadowRadius`; CSS `box-shadow` blur 20 px; Android elevation about 8 dp). The pictures differ from each other and look softer | [E] |
+| Border | 0.5 pt, at least one device pixel, one uniform color. The design shows darker sides than top and bottom; that is not implemented (Q10) | [M] width, [E] color |
+| Shadow | black at 18 %, offset 0 by 4 pt down, blur radius 10 pt (Core Animation `shadowRadius`; CSS `box-shadow` blur 20 px; Android elevation about 8 dp). The measured shadows differ between cards and look softer | [E] |
 | Fill | the design: the surface color at 78 % over a Gaussian blur of the backdrop, sigma 15 pt (UIKit `UIVisualEffectView`, Android `RenderEffect`, ArkUI `backgroundBlurStyle`, CSS `backdrop-filter`, Flutter `BackdropFilter`). Without blur, and on every platform until the fill question is answered: the opaque surface color | [E] |
-| Separators | none between rows | [M] in the three long-press pictures |
+| Separators | none between rows | [M] in the three long-press cards |
 | Arrow | none | [M] |
 
 Safe insets: iOS, the window's safe area; Android, the system bar and display cutout insets; HarmonyOS, the avoid area;
@@ -155,17 +155,17 @@ not change the card.
 
 | Role | Light | Dark | iOS | Material | ArkUI |
 |:---|:---|:---|:---|:---|:---|
-| Card fill | `#FFFFFF` (pictures: `#FDFDFD`) | `#1C1C1E` | `secondarySystemGroupedBackground` | `surfaceContainerLowest` | `comp_background_primary` |
-| Title, check mark, create icon | `#000000` (pictures: `#161616`) | `#FFFFFF` | `label` | `onSurface` | `font_primary` |
+| Card fill | `#FFFFFF` (measured: `#FDFDFD`) | `#1C1C1E` | `secondarySystemGroupedBackground` | `surfaceContainerLowest` | `comp_background_primary` |
+| Title, check mark, create icon | `#000000` (measured: `#161616`) | `#FFFFFF` | `label` | `onSurface` | `font_primary` |
 | Row icon | `#616161`, the title color at 62 % over the card fill | `#A9A9AA` | `label` at 62 % | `onSurfaceVariant` | `font_secondary` |
-| Unread dot | the app's tint; in the pictures `#257DDF` | the app's tint | the window's `tintColor` | `primary` | `brand` |
+| Unread dot | the app's tint; measured `#257DDF` | the app's tint | the window's `tintColor` | `primary` | `brand` |
 | Border | `#C6C6C8` | `#38383A` | `opaqueSeparator` | `outlineVariant` | `comp_divider` |
 | Shadow | black 18 % | black 18 % | the layer shadow | elevation | `shadow` |
 | Veil | `#FFFFFF` 76 % | `#000000` 76 % | `systemBackground` at 76 % | `surface` at 76 % | `background_primary` at 76 % |
 | Pressed row | `rgba(120,120,128,0.20)` | `rgba(120,120,128,0.36)` | `systemFill` | that value | that value |
 | Divider | none | none | | | |
 
-Sources. "pictures" values are [M], the veil's 75 to 77 % [E], the dot [E] (the mean of three dots), and the pressed row
+Sources. "measured" values are [M], the veil's 75 to 77 % [E], the dot [E] (the mean of three dots), and the pressed row
 fill was resolved from UIKit. Every other hex value, all dark values included, is a proposal [I]: the commonly published
 iOS values of those roles, not resolved or measured here, because a Mac resolves these roles differently from an iPhone.
 Steps D9 (dark) and D16 (light) confirm them. The hex values are what a platform must show. The iOS, Material and ArkUI
@@ -407,7 +407,7 @@ and the Mini Program never select after a long press on a tab. The HarmonyOS Plu
 ### The pressed tab
 
 A long press does not select the pressed tab, and the library adds no highlight to it (default; open question). All three
-pictures press the **current** tab, so they cannot tell a highlight from the selection of a tab that is not current. [I]
+measured cards press the **current** tab, so they cannot tell a highlight from the selection of a tab that is not current. [I]
 
 ### While the card is open
 
@@ -455,7 +455,7 @@ such setting and uses no `prefers-reduced-motion` rule); Android follows the ani
 iOS cancels the pressed tab's touch and resets its pressed look; Android resets the pressed look of the tab and keeps
 the touch, so the lift selects nothing and the bar does not scroll; on Liquid Glass the bubble stays enlarged until the
 finger lifts (Android 立即复原按下外观但保留该触摸，抬手不选中，TabBar 不滚动；液态玻璃下气泡在手指抬起前保持放大). The finger that made the long press highlights
-no row when it slides onto the card. [I] (the pictures show end states only)
+no row when it slides onto the card. [I] (the measured cards show end states only)
 
 ## Accessibility
 
@@ -557,20 +557,20 @@ own popups.
 ## Open questions for the owner
 
 Each keeps its default until answered. The merge blockers are listed in one place,
-[Merge blockers](PlusButton-Symmetry.md#merge-blockers): the open exceptions. The owner answered Q8, Q9 and Q10 here and question 7 there on 25 Dec 2026.
+[Merge blockers](PlusButton-Symmetry.md#merge-blockers): the open exceptions. Q8, Q9 and Q10 here and question 7 there were answered on 25 Dec 2026.
 
 | No. | Question | Default | Other option |
 |:---|:---|:---|:---|
 | Q1 | Scope: must every platform have the card and "More" before this pull request merges? | yes, the merge rule as written | merge per platform, default true only where finished |
-| Q2 | The pictures show the pressed tab highlighted and its page shown, on the current tab. Does a long press select or highlight another tab? | neither: the library's rule stays, no highlight is added | highlight while open, or select |
-| Q3 | Check mark on the current folded tab (not in the pictures)? | yes, in place of the dot | no mark |
-| Q4 | Long press on "More"? | answered by the owner: it opens the card of the folded tabs | no card |
+| Q2 | The design shows the pressed tab highlighted and its page shown, on the current tab. Does a long press select or highlight another tab? | neither: the library's rule stays, no highlight is added | highlight while open, or select |
+| Q3 | Check mark on the current folded tab (not in the design)? | yes, in place of the dot | no mark |
+| Q4 | Long press on "More"? | answered: it opens the card of the folded tabs | no card |
 | Q5 | A card on the Android PlusButton? | yes: add its long-press wiring, installed only when a rows block or a delegate is set (Requirement 3) | none until asked, as an exception to Requirement 3 |
-| Q6 | Separators between rows? The long-press pictures have none | none | a one-device-pixel line in the separator color between rows |
+| Q6 | Separators between rows? The long-press design has none | none | a one-device-pixel line in the separator color between rows |
 | Q7 | The names outside iOS, `longpressitem` included (the iOS names are written) | as proposed | rename |
-| Q8 | With the app's own delegate object, iOS selects "More" before the sheet is presented. This departs from requirement 4, and so from the description, which wins | keep the limit as an exception: accepted by the owner, 25 Dec 2026 | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
-| Q9 | Card fill: opaque in the first version, or frosted now? | opaque on every platform in this version: accepted by the owner, 25 Dec 2026 | the frosted design in Layout |
-| Q10 | Departures from the pictures, and so from the description, which wins unless the owner accepts them: width 300 (measured 301.2 to 301.3), side margin 20 (19.4), gap 10 above the control (9.05 to 9.29 above the highlight capsule), title `#000000` (`#161616`), one border color (darker sides), a sharper shadow, radius 40 (circle fit 36.4), no minimum height | accept 300 pt and the rest as built: accepted by the owner, 25 Dec 2026 | adopt the measured values in code, this document and the case file |
+| Q8 | With the app's own delegate object, iOS selects "More" before the sheet is presented. This departs from requirement 4, and so from the description, which wins | keep the limit as an exception: accepted, 25 Dec 2026 | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
+| Q9 | Card fill: opaque in the first version, or frosted now? | opaque on every platform in this version: accepted, 25 Dec 2026 | the frosted design in Layout |
+| Q10 | Departures from the measured design, and so from the description, which wins unless they are accepted: width 300 (measured 301.2 to 301.3), side margin 20 (19.4), gap 10 above the control (9.05 to 9.29 above the highlight capsule), title `#000000` (`#161616`), one border color (darker sides), a sharper shadow, radius 40 (circle fit 36.4), no minimum height | accept 300 pt and the rest as built: accepted, 25 Dec 2026 | adopt the measured values in code, this document and the case file |
 
 ## Acceptance criteria
 
