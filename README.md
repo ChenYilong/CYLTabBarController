@@ -447,6 +447,7 @@ PlusButton.register()
 | 深色模式、本地化、横竖屏 / Dark Mode, localization, orientation | [使用指南](docs/Usage-Guide.md) |
 | 换肤 / Skins | [换肤](docs/Theme-Switching.md) |
 | 滚动时缩小或隐藏 TabBar / Minimize or hide the bar on scroll | [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md) |
+| iOS 27+ 不带动画且会隐藏可见 TabBar 的 push / `setViewControllers`（`CYLBaseNavigationController`）禁用动画执行：回调中启动的 `UIView` 动画立即生效，嵌套的带动画 push 保留动画（`viewDidLoad` 中两个控制器均已设置）；普通 `UINavigationController` 与 pop 不在范围内 / On iOS 27+, a push or `setViewControllers` without animation that hides a visible bar runs with animations disabled: `UIView` animations started by its callbacks apply at once, a nested animated push keeps its animation (both controllers are set in `viewDidLoad`); a plain `UINavigationController` and pops are not covered | [说明 / note](docs/Subclassing-In-Swift.md) |
 | 全部文档 / Every document | 见上方「文档索引」/ see the documentation index above |
 
 ## [CN]跨平台

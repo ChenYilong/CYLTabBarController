@@ -106,6 +106,7 @@ Read the document for the feature before using its API. The public API is in the
 | Example-level texts (not library API): `CYLDemoLocalizedString` (Objective-C macro; the Swift function is `cylDemoLocalizedString`) reading `Example-Shared/CYLDemo.bundle`; the library's own texts use `CYLLocalizedString`; a project needs both layers, checked by `scripts/check-localization-macros.py` | [AGENTS.md, Localization file structure](../../../AGENTS.md) |
 | Hide or minimize on scroll | [TabBar-Minimize-On-Scroll](../../../docs/TabBar-Minimize-On-Scroll.md) |
 | Push from anywhere | [Push-From-Anywhere](../../../docs/Push-From-Anywhere.md) |
+| A `pushViewController` or `setViewControllers` with `animated: false` that hides a visible tab bar (`CYLBaseNavigationController`, iOS 27+, #906): it runs with animations disabled, so `UIView` animations started in `viewDidLoad` (both controllers set), `viewWillAppear`, `viewDidAppear`, the leaving page and delegate callbacks apply at once; a nested animated library push keeps its animation; not covered: a plain `UINavigationController`, pops, a `setViewControllers` page that does not set the flag itself | [Subclassing-In-Swift](../../../docs/Subclassing-In-Swift.md) |
 | Accessibility identifiers, XCUITest | [Tab-Accessibility](../../../docs/Tab-Accessibility.md) |
 | Hit testing | [TabBar-HitTest-Super-Fallback](../../../docs/TabBar-HitTest-Super-Fallback.md) |
 | Adding animated tab icons: steps, notes, demos | [Tab-Icon-Animation-Quick-Start](../../../docs/Tab-Icon-Animation-Quick-Start.md) |

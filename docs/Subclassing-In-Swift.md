@@ -31,6 +31,7 @@
 | [为什么](#cn为什么) | [Why](#enwhy) |
 | [需要修改什么](#cn需要修改什么) | [What to change](#enwhat-to-change) |
 | [示例](#cn示例) | [Examples](#enexamples) |
+| [`CYLBaseNavigationController`：不带动画的 push](#cncylbasenavigationcontroller不带动画的-push) | [`CYLBaseNavigationController`: a push without animation](#encylbasenavigationcontroller-a-push-without-animation) |
 | [发布说明（TODO）](#cn发布说明todo) | [Release notes (TODO)](#enrelease-notes-todo) |
 
 <!-- navigation:end -->
@@ -118,6 +119,25 @@ class CYLPlusButtonSubclass: CYLPlusButton, CYLPlusButtonSubclassing {
 | 中文 | English |
 |:---|:---|
 | 本仓库自己的 Objective-C 子类（Objective-C 示例的 `MainTabBarController`、`CYLFlatDesignMainTabBarController`、`CYLPlusButtonSubclass` 及其子类、首页 / 消息 / 我的 / 同城 / 详情控制器，库中的 `CYLConfigurationPlusButton`，测试中的 `CYLTestPlusButton`、`CYLSuperCallingTabBarController`）按本文的步骤逐个改写，可作为参考（Swift-Migration.md 第 107 步起）。 | This repository's own Objective-C subclasses (the Objective-C example's `MainTabBarController`, `CYLFlatDesignMainTabBarController`, `CYLPlusButtonSubclass` and its subclasses, the home / message / mine / same-city / details view controllers, the library's `CYLConfigurationPlusButton`, and the tests' `CYLTestPlusButton` and `CYLSuperCallingTabBarController`) are ported with these steps, one by one, and serve as references (Swift-Migration.md, from step 107). |
+
+## [CN]`CYLBaseNavigationController`：不带动画的 push
+## [EN]`CYLBaseNavigationController`: a push without animation
+
+| 中文 | English |
+|:---|:---|
+| `CYLBaseNavigationController` 在以下条件全部成立时，在禁用动画的状态下执行 `pushViewController` 或 `setViewControllers`（[#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)）：iOS 27 及以上；`animated` 为 `false`；页面（被 push 的，或 `setViewControllers` 的最后一个）在调用前已设置 `hidesBottomBarWhenPushed`；TabBar 可见；TabBarController 的 view 在 window 中；调用时动画处于开启状态。子类重写这两个方法时请调用 `super`。 | `CYLBaseNavigationController` runs `pushViewController` or `setViewControllers` with animations disabled when all of this is true ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)): iOS 27 or later; `animated` is `false`; the page (pushed, or the last one of `setViewControllers`) has `hidesBottomBarWhenPushed` before the call; the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call. A subclass that overrides either method calls `super`. |
+| 仅这一次变化中，在 `viewDidLoad`、`viewWillAppear`、`viewDidAppear`、离开页面的 `viewWillDisappear`、`viewDidDisappear`、导航代理与 TabBar 回调中启动的 `UIView` 动画立即生效；`.repeat`、`.autoreverse` 或 property animator 动画永远不会执行，视图停在目标值上。 | For that one change, `UIView` animations started in `viewDidLoad`, `viewWillAppear`, `viewDidAppear`, the leaving page's `viewWillDisappear` and `viewDidDisappear`, and the navigation delegate and tab bar callbacks apply at once; a `.repeat`, `.autoreverse` or property animator animation never runs, and the view keeps its target value. |
+| 嵌套发起的本类带动画 `pushViewController` 或 `setViewControllers` 保留动画（例如 `Example` 的 `-CYLDemoGalleryScene 9.6`），且从该处到外层调用返回之前动画重新开启。从其中 present 的弹窗仍会上滑。 | A nested animated `pushViewController` or `setViewControllers` of this class keeps its animation (for example `Example` with `-CYLDemoGalleryScene 9.6`), and animations are on again from there until the outer call returns. A sheet presented from there still slid up. |
+| 保留：显式的 `CABasicAnimation`，以及其他视图上已在运行的动画。`viewDidLoad` 中两个控制器均已设置；`viewWillAppear` 中 `tabBar.isHidden` 已为 `true`。 | Kept: an explicit `CABasicAnimation`, and an animation already running on another view. Both controllers are set in `viewDidLoad`; `tabBar.isHidden` is already `true` in `viewWillAppear`. |
+| 不在范围内：普通 `UINavigationController`（可自行用 `UIView.performWithoutAnimation` 包裹调用）、pop、带动画的调用，以及 iOS 26 及更早版本。 | Not covered: a plain `UINavigationController` (wrap its own call in `UIView.performWithoutAnimation`), pops, animated calls, and iOS 26 and earlier. |
+
+| 缺陷记录（iOS） | 现象与复现 | 原因 | 修复前的证据 | 修复 |
+|:---|:---|:---|:---|:---|
+| [#906](https://github.com/ChenYilong/CYLTabBarController/issues/906) | 从 Tab 首页以 `animated: false` push 表格页面，页面在屏幕上从左上角放大。复现：iOS 27 上运行 `Example`，加启动参数 `-CYLDemoGalleryScene 99.99` | UIKit 在隐藏 TabBar 的动画内设置尚无尺寸页面的尺寸 | 模拟器上逐帧测得的屏幕尺寸。iOS 27.2 表格页面：30 毫秒 8×19，80 毫秒 146×317，300 毫秒 395×860（完整为 402×874）。27.0、27.1 同样放大；26.1、26.5 不放大 | iOS 27 及以上在禁用动画的状态下执行这种 push 与 `setViewControllers`；测试 `CYLNonAnimatedPushTests` |
+
+| Bug log (iOS) | Seen and how to reproduce | Cause | Evidence before the fix | Fix |
+|:---|:---|:---|:---|:---|
+| [#906](https://github.com/ChenYilong/CYLTabBarController/issues/906) | A table page pushed with `animated: false` from the first page of a tab grows on screen from the top left corner. Reproduce: run `Example` on iOS 27 with the launch argument `-CYLDemoGalleryScene 99.99` | UIKit sizes a page that has no size yet inside the animation that hides the tab bar | Sizes on screen, sampled in the simulator. iOS 27.2, table page: 8×19 at 30 ms, 146×317 at 80 ms, 395×860 at 300 ms (full 402×874). It also grows on 27.0 and 27.1, and not on 26.1 or 26.5 | On iOS 27 and later such a push and such a `setViewControllers` run with animations disabled; test `CYLNonAnimatedPushTests` |
 
 ## [CN]发布说明（TODO）
 ## [EN]Release notes (TODO)
