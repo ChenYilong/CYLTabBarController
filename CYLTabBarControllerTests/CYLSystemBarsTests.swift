@@ -1078,7 +1078,6 @@ final class CYLReplacedTabsTests: XCTestCase {
                 spin(controller)
                 let shown = views(controller.tabBar).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "5" && !$0.isHidden }
                 let button = try XCTUnwrap(page.tabBarItem.cyl_tabButton, name)
-                print("CYLID \(name): same badge view \(page.tabBarItem.cyl_badge === before), shown \(shown.count)")
                 XCTAssertEqual(shown.count, 1, "\(name): badges on the bar")
                 XCTAssertTrue(shown.first === page.tabBarItem.cyl_badge, "\(name): the badge on the bar is not the item's badge")
                 XCTAssertTrue(shown.first?.isDescendant(of: button) == true, "\(name): the badge is not on the tab's button")
