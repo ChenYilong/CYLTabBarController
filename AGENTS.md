@@ -102,7 +102,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## iOS, macOS only: Xcode, simulator, local builds (tag: `macos`)
 
-- Xcode projects keep the Objective-C example's format (`objectVersion = 46`); dependencies are Swift packages (no Podfile); app icon and launch screen from the ObjC example; no copied sources.
+- Xcode projects keep the Objective-C example's format (`objectVersion = 46`); dependencies are Swift packages (no Podfile); app icon and launch screen from the ObjC example; no copied sources. **Superseded 2026-12-27 (owner):** "the ObjC example" is the root example `Example/`, in whatever language it is written; the format, icon and launch screen rules stay.
 - Clean before every build (new derived data folder); run `scripts/free-ram.sh` before the simulator; details in `cyl-verify` and `cyl-xcode-compat`.
 - **Before you run a simulator you must read the simulator run rules** ([docs/instructions/macos.md](docs/instructions/macos.md#simulator-run-rules-added-2026-11-25), or the `cyl-verify` skill, "Running the simulator"), or this text: After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done.
 - Full rule: at reference of this tag (not required; do not read by default).

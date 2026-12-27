@@ -5,6 +5,10 @@ description: "Xcode and iOS version compatibility of CYLTabBarController: projec
 
 # Xcode and iOS compatibility
 
+**Superseded 2026-12-27 (owner):** iOS examples must be Swift only. Where this skill says "the ObjC example" without
+naming a project file, read the root example `Example/`, in whatever language it is written. The project format, app
+icon and launch screen rules stay.
+
 CI vs local: GitHub CI/CD for iOS runs on macOS 26 by default (read `.github/workflows/ios.yml` on master first; the
 `MACOS_RUNNER` variable can change it), so CI builds with that runner's Xcode. Locally (directly on this Mac, not through
 GitHub CI/CD) the default is macOS 27 with Xcode 27. AGENTS.md, tags `testing` and `ci-cd` (`docs/instructions/testing.md`, `docs/instructions/ci-cd.md`).

@@ -5,6 +5,10 @@ description: "Create a new app or a new demo with CYLTabBarController: choose th
 
 # New project or demo with CYLTabBarController
 
+**Superseded 2026-12-27 (owner):** iOS examples must have no `Podfile` and no Objective-C code; a new demo is Swift with
+Swift Package Manager. Where this skill says "Objective-C demo" or "ObjC example", read the root example `Example/`, in
+whatever language it is written. Full rule: `docs/instructions/examples.md`.
+
 Every new demo in this repository is created with this skill. Source of truth: code, then `docs/`, then `README.md`. If they disagree, fix the wrong one first (usually `README.md`), then this skill.
 
 > Animated tab icons: enable the package trait `Lottie` (default), `PAG`, `Rive` or `SVGA`; GIF is built in. Without a tab bar, depend on the product `CYLAnimatedItem`.
