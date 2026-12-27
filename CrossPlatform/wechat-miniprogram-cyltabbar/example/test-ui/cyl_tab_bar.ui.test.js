@@ -210,6 +210,23 @@ test('the plus button title lines up with the tab titles (default and Liquid Gla
   await cylSetState({ itemStyle: '' });
 });
 
+// [EN] The selection lens against the glass capsule: 4 px inside its top, bottom and (first tab) leading edge, plus the hairline border.
+// [CN] 选中透镜与玻璃胶囊：上、下与（第一个 Tab 的）起始边均内缩 4 px，另加细边框。
+test('the Liquid Glass lens sits 4 px inside the capsule', async () => {
+  await cylSetState({ itemStyle: 'liquidGlass' });
+  const [bar, lens] = await miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').createSelectorQuery()
+      .select('.cyl-tab-bar').boundingClientRect()
+      .select('.cyl-tab-item >>> .cyl-item-glass-lens').boundingClientRect()
+      .exec(resolve);
+  }));
+  for (const [edge, inset] of [['top', lens.top - bar.top], ['bottom', bar.bottom - lens.bottom], ['left', lens.left - bar.left]]) {
+    assert.ok(inset >= 4 && inset <= 5.5, `${edge} inset ${inset}`);
+  }
+  await cylSetState({ itemStyle: '' });
+});
+
 /**
  * [EN] A plus button with only a title, an image and identifiers, as the Search example's iOS configuration has it: none
  *      of its size, image size or center keys (the keys of the example's own button set to undefined), also with the

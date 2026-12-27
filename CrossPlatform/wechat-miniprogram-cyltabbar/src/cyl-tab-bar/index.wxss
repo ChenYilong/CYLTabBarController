@@ -203,8 +203,9 @@
   color: #0a84ff;
 }
 
+/* [EN] Stretched to the capsule inside its border: a fixed 62 px overflowed it, and the lens sat low. [CN] 在边框内拉伸到胶囊高度：固定 62 px 会超出胶囊，使透镜偏下。 */
 .cyl-style-liquidGlass .cyl-tab {
-  height: 62px;
+  height: auto;
 }
 
 /* [EN] The item fills its slot, so its lens can span the bar's height as on iOS. [CN] Item 填满其位置，透镜才能像 iOS 一样占满 TabBar 的高度。 */
