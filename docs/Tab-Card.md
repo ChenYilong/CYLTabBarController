@@ -34,10 +34,10 @@ of 340 to 354 ms and of 447 to 499 ms are covered by unit tests only. Not run: t
 or a loaded machine adds flaky failures. The Close button could not be measured there, and the simulator gave no answer
 to a selector query inside the card, so the UI test reads the card from its data.
 
-Tags: **[M]** measured from the owner's screenshots, **[E]** estimated from their pixels, **[I]** inferred, to confirm on
-a device. The screenshots are private and are not in the repository. They show one 390 x 844 pt window, in light mode, at
-one text size, and all three cards are pushed against a side margin. Three tolerances: 0.6 pt for a measurement from the
-pictures, 1 pt for a platform against these numbers (dp, vp, logical px; rpx converted), 0.1 pt for the case file's own
+Tags: **[M]** a design value measured on the iOS reference (pixel distances in its pictures, divided by the display
+scale), **[E]** a design value estimated from the pixels of those pictures, **[I]** inferred, to confirm on a device. The
+pictures are not in the repository. They show one 390 x 844 pt window, in light mode, at one text size, and all three
+cards are pushed against a side margin. Three tolerances: 0.6 pt for a measurement from the pictures, 1 pt for a platform against these numbers (dp, vp, logical px; rpx converted), 0.1 pt for the case file's own
 rounding. A pixel is the smallest tolerance any check can use.
 
 ## 目录 / Contents

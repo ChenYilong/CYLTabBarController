@@ -357,7 +357,7 @@ and no field gets a cursor that had none; "More" takes the input focus only when
 
 ## Exceptions
 
-Departures from the design reference, accepted by the owner: the sheet covers the tab bar, and the grip is the table's
+Departures from the design values, accepted by the owner: the sheet covers the tab bar, and the grip is the table's
 own.
 
 Departures stated here: the divider is drawn at its place again after each drop; the locked row takes one of the bar's
@@ -380,7 +380,7 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 ## Open questions for the owner
 
 Each keeps its default until answered. "Closed by option A" means the choice of a system sheet removed the question; it
-does not mean the behaviour of the design reference was built.
+does not mean the behaviour seen on the iOS reference was built.
 
 | No. | Question | Default or state |
 |:---|:---|:---|
@@ -491,8 +491,7 @@ was changed.
 
 100 points. 60 passes. Ready and merge at an independent score of 90 (a session that wrote none of the code), with no
 [merge blocker](PlusButton-Symmetry.md#merge-blockers) left. The total is capped at 89 while any acceptance criterion
-fails or any platform row is not verified, and at 59 while repository text carries anything from the owner's private
-source.
+fails or any platform row is not verified, and at 59 while repository text carries anything that must stay private.
 
 | Item | Points | Full points | 60 percent |
 |:---|:---|:---|:---|
@@ -519,7 +518,7 @@ source.
    badge. A relaunch shows the order in the first frame.
 7. Without explicit identifiers, or with reordering off, the sheet is the plain list and storage is not touched.
 8. A row chosen closes the sheet, then selects the tab.
-9. Documents are in English, no public API is removed, nothing from the private source is in the repository.
+9. Documents are in English, no public API is removed, no private material is in the repository.
 
 Which numbered steps prove each criterion on a device, a simulator or DevTools:
 
