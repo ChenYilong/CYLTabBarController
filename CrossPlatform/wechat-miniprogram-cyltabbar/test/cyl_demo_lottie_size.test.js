@@ -8,20 +8,10 @@
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
-
-function demoConfiguration() {
-  global.wx = {
-    getAppBaseInfo: () => ({ language: 'en' }),
-    getSystemInfoSync: () => ({ language: 'en' }),
-    getFileSystemManager: () => ({ accessSync: () => {} }),
-  }
-  const file = require.resolve('../example/miniprogram/utils/cyl_demo_configuration')
-  delete require.cache[file]
-  return require(file)
-}
+const { loadDemoConfiguration } = require('./cyl_demo_loader')
 
 test('the Lottie icons of the example bar are 22 x 22, as the Swift example', () => {
-  const { cylDemoConfiguration } = demoConfiguration()
+  const { cylDemoConfiguration } = loadDemoConfiguration()
   const config = cylDemoConfiguration({}, undefined)
   const items = config.CYLTabBarControllerTabBarItemsAttributes || []
   const lottie = items.filter((item) => item.CYLTabBarLottieURL)
