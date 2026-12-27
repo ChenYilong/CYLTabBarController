@@ -354,16 +354,19 @@ final class CYLPlusSymmetryTests: XCTestCase {
         defer { window.isHidden = true }
         func setWidth(_ sizeClass: UIUserInterfaceSizeClass) {
             controller.traitOverrides.horizontalSizeClass = sizeClass
+            controller.updateTraitsIfNeeded()
             window.layoutIfNeeded()
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
         }
 
         setWidth(.regular)
+        XCTAssertEqual(controller.traitCollection.horizontalSizeClass, .regular, "setup: the width override did not apply")
         controller.viewControllers = controller.cylViewControllersIgnoringPlusButton()
         XCTAssertNil(controller.cylSymmetricPlusCapacity(), "a regular width has no item limit")
         XCTAssertNil(controller.cylLibraryMore, "every tab is shown")
 
         setWidth(.compact)
+        XCTAssertEqual(controller.traitCollection.horizontalSizeClass, .compact, "setup: the width override did not apply")
         let layout = try XCTUnwrap(controller.cylSymmetricPlusLayout(forTabCount: 6))
         XCTAssertEqual(layout.more, [3, 4, 5])
         XCTAssertNotNil(controller.cylLibraryMore, "the last three tabs fold into the library More")
