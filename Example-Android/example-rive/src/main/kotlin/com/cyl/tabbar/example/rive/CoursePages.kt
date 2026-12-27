@@ -253,7 +253,8 @@ class SideMenuPage : TitledPage("Search") {
             addView(SwitchCompat(context).apply { setOnCheckedChangeListener { _, on -> if (on) darkIcon.play() else darkIcon.stop() } })
         })
         return FrameLayout(context).apply {
-            setBackgroundColor(background2)
+            // [EN] The gradient around the menu, which keeps its own dark card (iOS `SideMenu`, 288 wide). [CN] 菜单周围为渐变背景，菜单保留自身的深色卡片（iOS `SideMenu`，宽 288）。
+            background = cylDemoPlate(context)
             addView(ScrollView(context).apply {
                 isFillViewport = true
                 addView(menu)
