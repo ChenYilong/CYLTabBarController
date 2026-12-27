@@ -185,6 +185,25 @@ test('a plain list neither reads nor writes storage: reordering off, and tabs wi
   }
 })
 
+// [EN] An app that sets the tabs again in the order shown makes the user's order its own: a reset then has no other order to show.
+// [CN] App 按显示顺序再次设置 Tab 后，用户的顺序成为 App 自己的顺序：此后还原没有别的顺序可显示。
+test('tabs set again in the order shown: the bar keeps it, and a reset shows that same order', () => {
+  const b = mount()
+  openSheet(b)
+  reorder(b, 1, 4)
+  done(b)
+  assert.deepEqual(shape(b), MOVED)
+  const again = configuration(5, {})
+  const own = again.CYLTabBarControllerTabBarItemsAttributes
+  again.CYLTabBarControllerTabBarItemsAttributes = MOVED_IDS.map((id) => own.find((tab) => tab.CYLTabBarItemIdentifier === id))
+  b.setData({ configuration: again })
+  assert.deepEqual(shape(b), MOVED, 'the tabs set again: the order stays')
+  assert.equal(b.resetTabOrder(), true)
+  assert.deepEqual(shape(b), MOVED, 'the order shown is now the order of the app')
+  assert.equal(store().stored.has(KEY), false)
+  assert.deepEqual(reports(b).at(-1).detail.identifiers, MOVED_IDS)
+})
+
 test('resetTabOrder reports once when a saved order existed, clears it and shows the app order; again it reports nothing', () => {
   const definition = cylLoad()
   seed(KEY, MOVED_IDS)
