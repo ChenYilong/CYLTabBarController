@@ -30,6 +30,7 @@
 | [替身的创建时机与布局 block](#cn替身的创建时机与布局-block) | [When the stand-in is made, and the layout blocks](#enwhen-the-stand-in-is-made-and-the-layout-blocks) |
 | [液态玻璃下的换肤](#cn液态玻璃下的换肤) | [Theming on Liquid Glass](#entheming-on-liquid-glass) |
 | [测试](#cn测试) | [Testing](#entesting) |
+| [问题记录：标题被内容视图的圆角裁掉](#cn问题记录标题被内容视图的圆角裁掉) | [Bug record: a title cut by the content view's rounded corners](#enbug-record-a-title-cut-by-the-content-views-rounded-corners) |
 | [为什么按图标对齐](#cn为什么按图标对齐) | [Why by icon](#enwhy-by-icon) |
 
 <!-- navigation:end -->
@@ -117,6 +118,16 @@
 | 方法与场景见 [Plus-Child-Theme-Switching-Test.md](Plus-Child-Theme-Switching-Test.md)：选中第 2 个 Tab（PlusButton 子控制器），切换主题，对比前后 PlusButton 图标是否完整、清晰。Demo 的网络皮肤特意传入两张不同的图片，用来验证替身只使用普通状态的图片。 | For the method and scenarios, see [Plus-Child-Theme-Switching-Test.md](Plus-Child-Theme-Switching-Test.md): select tab 2 (the plus child), switch the theme, and compare the plus button's icon before and after: whole and sharp. The demo's network skin passes two different images on purpose, to check that the stand-in uses only the normal image. |
 | 单元测试 `testAPlusButtonOutsideAGlassPlusChildKeepsItsSelectedImage` 覆盖“此场景之外保留选中图片”。替身本身依赖真实的 TabBar 层级，由上面的脚本在模拟器上检查：替身与真实按钮当前显示的图片都必须等于普通状态的图片。 | The unit test `testAPlusButtonOutsideAGlassPlusChildKeepsItsSelectedImage` covers "outside this scenario the selected image stays". The stand-in needs a real tab bar hierarchy, so the script above checks it on a simulator: the stand-in's image and the real button's current image must both be the normal image. |
 | 验证（2026-11-06，iPhone 17 Pro，iOS 26.5 模拟器，全新编译）：`Spring Festival>Network`、`Default>Christmas`、`Christmas>Pink Rose` 三个场景的检查全部 PASS，换肤前后替身与真实按钮的图标屏幕位置偏差均为 0。未在真机上验证。 | Verified (2026-11-06, iPhone 17 Pro, iOS 26.5 simulator, a clean build): the checks of `Spring Festival>Network`, `Default>Christmas` and `Christmas>Pink Rose` all pass, and the icons of the stand-in and the real button are at the same place on screen before and after the theme change. Not checked on a device. |
+
+## [CN]问题记录：标题被内容视图的圆角裁掉
+## [EN]Bug record: a title cut by the content view's rounded corners
+
+| 中文 | English |
+|:---|:---|
+| **现象**（[issue 904](https://github.com/ChenYilong/CYLTabBarController/issues/904)）：扁平样式下，由配置生成、带标题、`CYLPlusButtonImageSize` 为 `{55, 55}` 的凸起 PlusButton，标题 “Search bar” 首尾字母沿一条曲线缺掉一部分，浅色与深色都如此。报告环境：iPhone 17 模拟器，iOS 26.5，Xcode 27.2，库版本 1.101.2。 | **Seen** ([issue 904](https://github.com/ChenYilong/CYLTabBarController/issues/904)): FlatDesign, a raised plus button from a configuration with a title and `CYLPlusButtonImageSize` `{55, 55}`: the title "Search bar" loses part of its first and last letter, along a curve, in light and dark. Reported on the iPhone 17 simulator, iOS 26.5, Xcode 27.2, library 1.101.2. |
+| **原因**：`UIButtonConfiguration` 按钮的背景视图及其裁剪内容视图通过 `cornerConfiguration` 设置圆角（本例为 17 pt），`layer.cornerRadius` 读到 0。标题仍在内容视图矩形之内，但伸入了底部圆角，而库只在标题超出矩形时关闭裁剪。 | **Cause**: the background view of a `UIButtonConfiguration` button and its clipping content view are rounded through `cornerConfiguration` (17 pt here), while `layer.cornerRadius` reads 0. The title stays inside the content view's rectangle but reaches into its bottom corners, and the library turned the clip off only when the title left the rectangle. |
+| **修复**：`CYLPlusButton+CYLImplementation.swift` 的 `cylShowWholeTitleIfNeeded`：标题超出矩形或伸入圆角时关闭该容器的裁剪，无论标题是否对齐。此时图片也不再被圆角修剪。 | **Fix**: `cylShowWholeTitleIfNeeded` in `CYLPlusButton+CYLImplementation.swift`: a container stops clipping when the title leaves its rectangle or reaches into a rounded corner, with the title aligned or not. The image is then no longer trimmed by the rounded corners either. |
+| **测试**：`CYLFlatDesignPlusButtonTitleClipTests`（`CYLFlatDesignDelegateTests.swift`）。**TODO（2026-12-28）**：在模拟器上运行该测试，并补充修复前后截图。 | **Tests**: `CYLFlatDesignPlusButtonTitleClipTests` (`CYLFlatDesignDelegateTests.swift`). **TODO (2026-12-28)**: run it on a simulator and add before / after screenshots. |
 
 ## [CN]为什么按图标对齐
 ## [EN]Why by icon

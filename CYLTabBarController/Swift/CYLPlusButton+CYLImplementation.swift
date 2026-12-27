@@ -748,7 +748,10 @@ extension CYLPlusButton {
     /** [EN] Called by `-layoutSublayersOfLayer:` for the button's own layer, after super. [CN] 由 `-layoutSublayersOfLayer:` 在 super 之后为按钮自身图层调用。 */
     @objc(cyl_plusButtonLayoutSublayers)
     func cylPlusButtonLayoutSublayers() {
-        cylLayOutContentOnce { cylAlignTitleWithTabBarItemTitlesIfNeeded() }
+        cylLayOutContentOnce {
+            cylAlignTitleWithTabBarItemTitlesIfNeeded()
+            cylShowWholeTitleIfNeeded()
+        }
     }
 
     /**
@@ -1347,16 +1350,57 @@ extension CYLPlusButton {
             return
         }
         titleLabel.center = CGPoint(x: titleCenter.x, y: itemTitleCenter.y)
-        // [EN] With UIButtonConfiguration the title sits in a container that clips to the button: let those containers show it.
-        // [CN] 使用 UIButtonConfiguration 时标题位于裁剪到按钮的容器中：让这些容器显示它。
+    }
+
+    /**
+     * FIX: issue #904
+     * [EN] With `UIButtonConfiguration` the title sits in a container that clips to the button: a container that hides part of the
+     *      title stops clipping. After the alignment, and also without it, since a title that stays where UIKit put it can be cut too.
+     * [CN] 使用 `UIButtonConfiguration` 时标题位于裁剪到按钮的容器中：遮住标题任何部分的容器停止裁剪。在对齐之后执行，未对齐时也执行，
+     *      因为停留在 UIKit 原位置的标题同样可能被裁剪。
+     */
+    private func cylShowWholeTitleIfNeeded() {
+        guard configuration != nil, let titleLabel, !(titleLabel.text ?? "").isEmpty, let titleSuperview = titleLabel.superview,
+              cylIsVisibleView(titleLabel, upTo: self) else {
+            return
+        }
         var view: UIView? = titleSuperview
         while let container = view, container !== self {
             let titleFrame = titleSuperview.convert(titleLabel.frame, to: container)
-            if container.clipsToBounds && !container.bounds.contains(titleFrame) {
+            if container.clipsToBounds && cylHidesPart(of: titleFrame, in: container) {
                 container.clipsToBounds = false
             }
             view = container.superview
         }
+    }
+
+    /**
+     * FIX: issue #904
+     * [EN] Whether `container`, which clips, hides part of `frame` (in its coordinates): `frame` leaves its rectangle, or reaches
+     *      into one of its rounded corners. On iOS 26 the views of a `UIButtonConfiguration` button are rounded through
+     *      `cornerConfiguration`, so their `layer.cornerRadius` reads 0 while they still cut.
+     * [CN] 会裁剪的 `container` 是否遮住了 `frame`（其坐标系）的一部分：`frame` 超出其矩形，或伸入其某个圆角。iOS 26 上 `UIButtonConfiguration`
+     *      按钮的视图通过 `cornerConfiguration` 设置圆角，因此 `layer.cornerRadius` 读到 0，但仍然会裁剪。
+     */
+    private func cylHidesPart(of frame: CGRect, in container: UIView) -> Bool {
+        if !container.bounds.contains(frame) {
+            return true
+        }
+        var radius = container.layer.cornerRadius
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            for corner: UIRectCorner in [.topLeft, .topRight, .bottomLeft, .bottomRight] {
+                radius = max(radius, container.effectiveRadius(corner: corner))
+            }
+        }
+        #endif
+        guard radius > 0 else { return false }
+        let shown = UIBezierPath(roundedRect: container.bounds, cornerRadius: radius)
+        // [EN] A quarter point inside, so a corner on the edge of the path does not count as hidden.
+        // [CN] 向内缩 0.25pt，使恰好落在路径边缘上的角不算被遮住。
+        let inner = frame.insetBy(dx: 0.25, dy: 0.25)
+        return [CGPoint(x: inner.minX, y: inner.minY), CGPoint(x: inner.maxX, y: inner.minY),
+                CGPoint(x: inner.minX, y: inner.maxY), CGPoint(x: inner.maxX, y: inner.maxY)].contains { !shown.contains($0) }
     }
 
     /**

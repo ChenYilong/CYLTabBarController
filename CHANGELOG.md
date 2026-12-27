@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a raised plus button title almost as wide as the button was cut by the rounded corners / 修复：iOS 与按钮几乎同宽的凸起 PlusButton 标题被圆角裁掉
+
+- **[EN]** A plus button made with `UIButtonConfiguration` (every plus button from a configuration with a title and no background image, FlatDesign for one) lost part of the first and last letters of a title almost as wide as the button, along the rounded bottom corners (issue 904). The library turned the content view's clip off only when the title left its rectangle; it now also does so when the title reaches into a rounded corner (`cornerConfiguration` on iOS 26, where `layer.cornerRadius` reads 0), with the title aligned or not. A title that is not cut keeps the clip. **Visible change:** where the clip is now off, the image is no longer trimmed by the rounded corners either; a square opaque image as wide as the button shows square corners.
+- **[CN]** 使用 `UIButtonConfiguration` 的 PlusButton（配置生成的、有标题且无背景图的 PlusButton 都是，例如扁平样式）在标题几乎与按钮同宽时，首尾字母会沿底部圆角缺掉一部分（issue 904）。核心库此前仅在标题超出内容视图矩形时才关闭其裁剪；现在标题伸入圆角（iOS 26 上为 `cornerConfiguration`，此时 `layer.cornerRadius` 读到 0）时也会关闭，无论标题是否对齐。未被裁剪的标题保持原有裁剪设置。**可见变化：**裁剪被关闭的地方，图片也不再被圆角修剪；与按钮同宽的不透明方形图片会露出直角。
+
 ### Fixed: a page pushed with `animated: false` grew on screen from the top left corner ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)) / 修复：以 `animated: false` push 的页面在屏幕上从左上角放大
 
 - **[EN]** Cause: from iOS 27, when a push without animation hides the tab bar, UIKit can size the pushed page on screen with an animation (seen with a table page on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5). Fix: `CYLBaseNavigationController` runs a change with animations disabled when all of this is true: iOS 27 or later; `animated` is `false`; the page (pushed, or the last one of `setViewControllers`) has `hidesBottomBarWhenPushed` before the call reaches UIKit; the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call. Every iOS 27 or later device takes this path for such a change, whether or not UIKit would have grown that page, and there is no switch to turn it off. Outside such a change, every other push takes the same path as before.

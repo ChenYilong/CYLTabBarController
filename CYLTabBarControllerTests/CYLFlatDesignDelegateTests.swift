@@ -66,6 +66,147 @@ final class CYLFlatDesignDelegateTests: XCTestCase {
 }
 
 /**
+ [EN] Issue 904: the title of a raised FlatDesign plus button made from a configuration, almost as wide as the button, was cut
+      along the rounded bottom corners of the button's content view. The test reads what is drawn: every view between the title
+      and the plus button that clips must show the four corners of the title, its rounded corners included.
+ [CN] Issue 904：由配置生成的扁平样式凸起 PlusButton，标题几乎与按钮同宽时，会沿按钮内容视图底部的圆角被裁掉。测试检查实际绘制结果：标题与
+      PlusButton 之间每个会裁剪的视图都必须显示标题的四个角（包括它的圆角区域）。
+ */
+final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
+    private var window: UIWindow?
+
+    override func tearDown() {
+        window?.isHidden = true
+        window = nil
+        super.tearDown()
+    }
+
+    func testAPlusButtonTitleAsWideAsTheButtonIsShownWhole() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The rounded content view comes from cornerConfiguration, iOS 26")
+        }
+        let plusButton = try laidOutPlusButton(title: "Search bar")
+        let titleLabel = try XCTUnwrap(plusButton.titleLabel)
+        // [EN] Preconditions: without them a pass would prove nothing. [CN] 前置条件：不满足时即使通过也说明不了问题。
+        XCTAssertGreaterThan(titleLabel.bounds.width, plusButton.bounds.width - 4, "the title is almost as wide as the button")
+        let content = try XCTUnwrap(titleLabel.superview)
+        XCTAssertGreaterThan(content.effectiveRadius(corner: .bottomLeft), 0, "the content view has rounded corners")
+
+        assertTitleIsShownWhole(plusButton, "at first")
+        plusButton.isSelected = true
+        layOut(plusButton)
+        assertTitleIsShownWhole(plusButton, "selected")
+        plusButton.isSelected = false
+        layOut(plusButton)
+        assertTitleIsShownWhole(plusButton, "unselected again")
+        // [EN] The check runs on every layout, not only when the title moves. [CN] 每次布局都检查，而不只是在标题移动时。
+        content.clipsToBounds = true
+        layOut(plusButton)
+        assertTitleIsShownWhole(plusButton, "after the clip was turned on again")
+    }
+
+    func testAPlusButtonTitleThatIsNotAlignedIsShownWholeToo() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The rounded content view comes from cornerConfiguration, iOS 26")
+        }
+        let plusButton = try laidOutPlusButton(title: "Search bar", alignsTitle: false)
+        let titleLabel = try XCTUnwrap(plusButton.titleLabel)
+        XCTAssertGreaterThan(titleLabel.bounds.width, plusButton.bounds.width - 4, "the title is almost as wide as the button")
+        XCTAssertGreaterThan(try XCTUnwrap(titleLabel.superview).effectiveRadius(corner: .bottomLeft), 0,
+                             "the content view has rounded corners")
+        assertTitleIsShownWhole(plusButton, "not aligned")
+    }
+
+    func testAShortPlusButtonTitleKeepsTheContentViewClipping() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The rounded content view comes from cornerConfiguration, iOS 26")
+        }
+        let plusButton = try laidOutPlusButton(title: "Go")
+        let content = try XCTUnwrap(plusButton.titleLabel?.superview)
+        XCTAssertTrue(content !== plusButton, "the title sits in the configuration's content view")
+        XCTAssertTrue(content.clipsToBounds, "nothing is cut, so the clip stays")
+        assertTitleIsShownWhole(plusButton, "short title")
+    }
+
+    private func laidOutPlusButton(title: String, alignsTitle: Bool = true) throws -> UIButton {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else {
+            throw XCTSkip("FlatDesign is not compiled into this target")
+        }
+        let context = UUID().uuidString
+        CYLPlusButton.cyl_register(attributes: [cylTabBarItemTitle: title, cylTabBarItemImage: image(side: 55),
+                                                cylPlusButtonImageSize: "{55, 55}", cylPlusButtonAlignsTitle: alignsTitle],
+                                   action: nil, context: context)
+        let attributes: [[AnyHashable: Any]] = [
+            [cylTabBarItemTitle: "A", cylTabBarItemImage: image(side: 24)],
+            [cylTabBarItemTitle: "B", cylTabBarItemImage: image(side: 24)],
+        ]
+        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
+                                             tabBarItemsAttributes: attributes, styleType: .flatDesign, context: context)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        self.window = window
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        var queue: [UIView] = [controller.view]
+        while !queue.isEmpty {
+            let next = queue.removeFirst()
+            if let plusButton = next as? CYLPlusButton {
+                layOut(plusButton)
+                return plusButton
+            }
+            queue.append(contentsOf: next.subviews)
+        }
+        return try XCTUnwrap(nil as UIButton?, "the bar shows the registered plus button")
+    }
+
+    /** [EN] Two passes with the run loop between them: the title is aligned after the tab titles are laid out. [CN] 布局两次，中间运行一次 run loop。 */
+    private func layOut(_ plusButton: UIButton) {
+        for _ in 0..<2 {
+            plusButton.setNeedsLayout()
+            plusButton.layer.setNeedsLayout()
+            window?.layoutIfNeeded()
+            plusButton.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
+    }
+
+    @available(iOS 26.0, *)
+    private func assertTitleIsShownWhole(_ plusButton: UIButton, _ moment: String, file: StaticString = #filePath, line: UInt = #line) {
+        guard let titleLabel = plusButton.titleLabel, !(titleLabel.text ?? "").isEmpty else {
+            return XCTFail("the plus button shows its title (\(moment))", file: file, line: line)
+        }
+        var view = titleLabel.superview
+        while let container = view {
+            if container.clipsToBounds || container.layer.mask != nil {
+                XCTAssertNil(container.layer.mask, "no mask expected (\(moment))", file: file, line: line)
+                let frame = titleLabel.convert(titleLabel.bounds, to: container).insetBy(dx: 0.25, dy: 0.25)
+                let radius = max(container.layer.cornerRadius, container.effectiveRadius(corner: .bottomLeft),
+                                 container.effectiveRadius(corner: .bottomRight))
+                let shown = UIBezierPath(roundedRect: container.bounds, cornerRadius: radius)
+                for point in [CGPoint(x: frame.minX, y: frame.minY), CGPoint(x: frame.maxX, y: frame.minY),
+                              CGPoint(x: frame.minX, y: frame.maxY), CGPoint(x: frame.maxX, y: frame.maxY)] {
+                    XCTAssertTrue(shown.contains(point),
+                                  "title corner \(point) is cut by \(type(of: container)) \(container.bounds), radius \(radius) (\(moment))",
+                                  file: file, line: line)
+                }
+            }
+            if container === plusButton {
+                break
+            }
+            view = container.superview
+        }
+    }
+
+    private func image(side: CGFloat) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+            UIColor.blue.setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: side, height: side))
+        }
+    }
+}
+
+/**
  [EN] Issue 855: on Liquid Glass UIKit ignores `UITabBar.unselectedItemTintColor`, so the unselected titles stayed black. `CYLTabBar` writes
       that color (and only that one) into the item appearances on glass too; before glass it writes all the classic styles.
  [CN] Issue 855：液态玻璃下 UIKit 会忽略 `UITabBar.unselectedItemTintColor`，未选中标题一直是黑色。`CYLTabBar` 在玻璃下也把该颜色（且只写该颜色）
