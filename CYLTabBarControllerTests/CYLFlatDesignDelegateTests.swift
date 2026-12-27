@@ -130,17 +130,21 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         // [EN] First, as the button was first shown: no layout forced. [CN] 先检查首次显示的结果：不强制布局。
         XCTAssertFalse(content.clipsToBounds, "as first shown")
         assertTitleIsShownWhole(plusButton, "as first shown")
+        assertImageKeepsTheContentCorners(plusButton, "as first shown")
 
         plusButton.isSelected = true
         layOut(plusButton)
         assertTitleIsShownWhole(plusButton, "selected")
+        assertImageKeepsTheContentCorners(plusButton, "selected")
         plusButton.isSelected = false
         layOut(plusButton)
         assertTitleIsShownWhole(plusButton, "unselected again")
+        assertImageKeepsTheContentCorners(plusButton, "unselected again")
         // [EN] The check runs on every layout, not only when the title moves. [CN] 每次布局都检查，而不只是在标题移动时。
         content.clipsToBounds = true
         layOut(plusButton)
         assertTitleIsShownWhole(plusButton, "after the clip was turned on again")
+        assertImageKeepsTheContentCorners(plusButton, "after the clip was turned on again")
     }
 
     func testAPlusButtonTitleThatIsNotAlignedIsShownWholeToo() throws {
@@ -148,6 +152,7 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         XCTAssertTrue(isTitleBoxOutsideARoundedCorner(plusButton), "a title corner is outside a rounded corner")
         XCTAssertFalse(try contentView(of: plusButton).clipsToBounds, "as first shown")
         assertTitleIsShownWhole(plusButton, "not aligned")
+        assertImageKeepsTheContentCorners(plusButton, "not aligned")
     }
 
     func testAShortPlusButtonTitleKeepsTheContentViewClipping() throws {
@@ -157,6 +162,7 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         XCTAssertTrue(content.clipsToBounds, "as first shown")
         layOut(plusButton)
         XCTAssertTrue(content.clipsToBounds, "after more layouts")
+        XCTAssertNil(plusButton.imageView?.layer.mask, "the clip is on: the image needs no mask")
     }
 
     func testAWideTitleClearOfTheCornersKeepsTheContentViewClipping() throws {
@@ -182,10 +188,12 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         plusButton.cyl_updateTitle("Go", image: nil, selectedImage: nil)
         layOut(plusButton)
         XCTAssertTrue(content.clipsToBounds, "a short title: clipping again")
+        XCTAssertNil(plusButton.imageView?.layer.mask, "and the mask is gone")
         plusButton.cyl_updateTitle("Search bar", image: nil, selectedImage: nil)
         layOut(plusButton)
         XCTAssertFalse(content.clipsToBounds, "a long title again")
         assertTitleIsShownWhole(plusButton, "a long title again")
+        assertImageKeepsTheContentCorners(plusButton, "a long title again")
     }
 
     func testAClipTheLibraryDidNotTurnOffStaysOff() throws {
@@ -194,6 +202,38 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         content.clipsToBounds = false
         layOut(plusButton)
         XCTAssertFalse(content.clipsToBounds, "set by the app, not turned on by the library")
+        XCTAssertNil(plusButton.imageView?.layer.mask, "and the image is not masked for it")
+    }
+
+    func testAMaskTheAppSetOnTheImageViewIsKept() throws {
+        // [EN] Not aligned: the long title is cut for certain, so the library would mask the image. [CN] 不对齐：长标题必然被裁，库会给图片加遮罩。
+        let plusButton = try shownPlusButton(title: "Go", alignsTitle: false)
+        let imageView = try XCTUnwrap(plusButton.imageView)
+        let mask = CALayer()
+        mask.backgroundColor = UIColor.black.cgColor
+        mask.frame = imageView.bounds
+        imageView.layer.mask = mask
+        plusButton.cyl_updateTitle("Search bar", image: nil, selectedImage: nil)
+        layOut(plusButton)
+        XCTAssertFalse(try contentView(of: plusButton).clipsToBounds, "a long title")
+        XCTAssertTrue(imageView.layer.mask === mask, "the app's mask, not replaced")
+        plusButton.cyl_updateTitle("Go", image: nil, selectedImage: nil)
+        layOut(plusButton)
+        XCTAssertTrue(imageView.layer.mask === mask, "and not removed")
+    }
+
+    func testTheImageKeepsItsCornersWhenTheTitleGoes() throws {
+        // [EN] With no title nothing is checked, so the clip stays off, while the image moves: the mask has to follow it.
+        // [CN] 没有标题时不做检查，裁剪保持关闭，而图片会移动：遮罩必须跟随。
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        let content = try contentView(of: plusButton)
+        XCTAssertFalse(content.clipsToBounds, "a long title")
+        plusButton.setTitle("", for: .normal)
+        plusButton.configuration?.title = nil
+        plusButton.configuration?.attributedTitle = nil
+        layOut(plusButton)
+        XCTAssertFalse(content.clipsToBounds, "without a title the clip stays off")
+        assertImageKeepsTheContentCorners(plusButton, "without a title", in: content)
     }
 
     /** [EN] The button as a window first lays it out; no layout is forced on it. [CN] 窗口首次布局出的按钮；不对其强制布局。 */
@@ -321,6 +361,32 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
             }
             view = container.superview
         }
+    }
+
+    /**
+     [EN] The image is trimmed by the content view's rounded rectangle: by that view's clip, or, with the clip off, by a mask on
+          the image view with the same rectangle, radius and curve.
+     [CN] 图片被内容视图的圆角矩形修剪：由该视图的裁剪完成；裁剪关闭时，由图片视图上矩形、半径与曲线相同的遮罩完成。
+     */
+    private func assertImageKeepsTheContentCorners(_ plusButton: UIButton, _ moment: String, in contentView: UIView? = nil,
+                                                   file: StaticString = #filePath, line: UInt = #line) {
+        guard let imageView = plusButton.imageView, let content = contentView ?? plusButton.titleLabel?.superview else {
+            return XCTFail("the plus button shows its image (\(moment))", file: file, line: line)
+        }
+        if content.clipsToBounds {
+            return
+        }
+        guard let mask = imageView.layer.mask else {
+            return XCTFail("the image keeps the content view's rounded corners (\(moment))", file: file, line: line)
+        }
+        let frame = imageView.convert(mask.frame, to: content)
+        XCTAssertEqual(frame.minX, content.bounds.minX, accuracy: 0.5, "mask left (\(moment))", file: file, line: line)
+        XCTAssertEqual(frame.minY, content.bounds.minY, accuracy: 0.5, "mask top (\(moment))", file: file, line: line)
+        XCTAssertEqual(frame.width, content.bounds.width, accuracy: 0.5, "mask width (\(moment))", file: file, line: line)
+        XCTAssertEqual(frame.height, content.bounds.height, accuracy: 0.5, "mask height (\(moment))", file: file, line: line)
+        XCTAssertEqual(mask.cornerRadius, radius(of: content, .topLeft), accuracy: 0.5, "mask radius (\(moment))", file: file, line: line)
+        XCTAssertEqual(mask.cornerCurve, content.layer.cornerCurve, "mask curve (\(moment))", file: file, line: line)
+        XCTAssertNil(plusButton.titleLabel?.layer.mask, "the title is not masked (\(moment))", file: file, line: line)
     }
 
     private func image(side: CGFloat) -> UIImage {

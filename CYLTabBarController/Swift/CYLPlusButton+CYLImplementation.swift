@@ -95,6 +95,8 @@ private let cylPlusButtonImageToTitleSpacing: CGFloat = 2
 
 /** [EN] The name of the lens mask layer. [CN] 放大镜遮罩图层的名称。 */
 private let cylPlusButtonLensMaskName = "CYLPlusButtonLensMask"
+/** [EN] See `cylKeepImageCornersOfUnclippedViews`. [CN] 见 `cylKeepImageCornersOfUnclippedViews`。 */
+private let cylPlusButtonImageCornersMaskName = "CYLPlusButtonImageCornersMask"
 
 // MARK: - Registry: context -> plus button
 
@@ -370,7 +372,11 @@ final class CYLPlusButtonStorage: NSObject {
 private enum CYLPlusButtonImplementationKeys {
     static var storage: UInt8 = 0
     static var binding: UInt8 = 0
-    /** [EN] On a view whose clip `cylShowWholeTitleIfNeeded` turned off. [CN] 标记被 `cylShowWholeTitleIfNeeded` 关闭裁剪的视图。 */
+    /**
+     * [EN] On a view whose clip `cylShowWholeTitleIfNeeded` turned off; the value says whether the image keeps the view's
+     *      rounded corners.
+     * [CN] 标记被 `cylShowWholeTitleIfNeeded` 关闭裁剪的视图；值表示图片是否保留该视图的圆角。
+     */
     static var unclippedForTitle: UInt8 = 0
 }
 
@@ -753,6 +759,7 @@ extension CYLPlusButton {
         cylLayOutContentOnce {
             cylAlignTitleWithTabBarItemTitlesIfNeeded()
             cylShowWholeTitleIfNeeded()
+            cylKeepImageCornersOfUnclippedViews()
         }
     }
 
@@ -1387,10 +1394,12 @@ extension CYLPlusButton {
      * [EN] iOS 26 and later, `UIButtonConfiguration`: the title sits in a container that clips and can have rounded corners. A
      *      container that hides part of the title box stops clipping, and clips again once a later layout, with a visible,
      *      non-empty title, finds the whole box shown; only a clip this method turned off is turned on again. Aligned or not: a
-     *      title left where UIKit put it can be cut too. A view that is not laid out yet (empty bounds) is not judged.
+     *      title left where UIKit put it can be cut too. A view that is not laid out yet (empty bounds) is not judged. The image in that
+     *      container keeps its corners: `cylKeepImageCornersOfUnclippedViews`.
      * [CN] iOS 26 及以上、使用 `UIButtonConfiguration` 时：标题位于一个会裁剪且可能带圆角的容器中。遮住标题框任何部分的容器停止裁剪，之后的
      *      带可见、非空标题的布局发现整个标题框可见时恢复裁剪；只恢复本方法关闭的裁剪。无论是否对齐都处理：停留在 UIKit 原位置的标题
-     *      同样可能被裁剪。尚未布局的视图（bounds 为空）不做判断。
+     *      同样可能被裁剪。尚未布局的视图（bounds 为空）不做判断。同一容器中的图片保留
+     *      圆角：见 `cylKeepImageCornersOfUnclippedViews`。
      */
     private func cylShowWholeTitleIfNeeded() {
         #if compiler(>=6.2)
@@ -1414,17 +1423,65 @@ extension CYLPlusButton {
             if container.bounds.isEmpty {
                 return
             }
-            let hides = cylHidesPart(of: titleSuperview.convert(titleLabel.frame, to: container), in: container)
-            if hides && container.clipsToBounds {
+            let titleFrame = titleSuperview.convert(titleLabel.frame, to: container)
+            let hides = cylHidesPart(of: titleFrame, in: container)
+            let turnedOff = objc_getAssociatedObject(container, &CYLPlusButtonImplementationKeys.unclippedForTitle) != nil
+            if hides && (container.clipsToBounds || turnedOff) {
                 container.clipsToBounds = false
-                objc_setAssociatedObject(container, &CYLPlusButtonImplementationKeys.unclippedForTitle, true,
+                // [EN] An aligned title outside the rectangle turned the clip off before this check existed, image included.
+                // [CN] 对齐后超出矩形的标题，在本判断之前就会关闭裁剪，图片也随之不再被裁剪。
+                let keepsImageCorners = !(cylAlignsTitleWithTabBarItemTitles() && !container.bounds.contains(titleFrame))
+                objc_setAssociatedObject(container, &CYLPlusButtonImplementationKeys.unclippedForTitle, keepsImageCorners,
                                          .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            } else if !hides, objc_getAssociatedObject(container, &CYLPlusButtonImplementationKeys.unclippedForTitle) != nil {
+            } else if !hides && turnedOff {
                 container.clipsToBounds = true
                 objc_setAssociatedObject(container, &CYLPlusButtonImplementationKeys.unclippedForTitle, nil,
                                          .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             }
             view = container.superview
+        }
+        #endif
+    }
+
+    /**
+     * FIX: issue #904
+     * [EN] The image view sits beside the title in the container whose clip `cylShowWholeTitleIfNeeded` turned off: a mask on
+     *      the image view alone, with the container's rectangle, rounded corners and curve, goes on trimming the image as that
+     *      clip did, so the title is shown whole and the image keeps its shape. Removed once the clip is back. Also when the
+     *      title is gone and the clip stays off. A mask the app set on the image view is kept, and then nothing trims the image
+     *      at the corners.
+     * [CN] 图片视图与标题同在被 `cylShowWholeTitleIfNeeded` 关闭裁剪的容器中：只给图片视图加一个与容器矩形、圆角及曲线相同的遮罩，像原裁剪
+     *      一样继续修剪图片，使标题完整显示而图片外形不变。裁剪恢复后移除；标题消失而裁剪仍关闭时同样保留。App 在图片视图上设置的遮罩保持不变，
+     *      此时圆角处不再修剪图片。
+     */
+    private func cylKeepImageCornersOfUnclippedViews() {
+        #if compiler(>=6.2)
+        guard #available(iOS 26.0, *), configuration != nil, cylHasImage(), let imageView else { return }
+        let ownsMask = imageView.layer.mask?.name == cylPlusButtonImageCornersMaskName
+        var view = imageView.superview
+        while let container = view, container !== self {
+            if objc_getAssociatedObject(container, &CYLPlusButtonImplementationKeys.unclippedForTitle) as? Bool == true,
+               !container.bounds.isEmpty {
+                guard ownsMask || imageView.layer.mask == nil else { return }
+                let mask = imageView.layer.mask ?? CALayer()
+                let corners: [UIRectCorner] = [.topLeft, .topRight, .bottomLeft, .bottomRight]
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                mask.name = cylPlusButtonImageCornersMaskName
+                mask.backgroundColor = UIColor.black.cgColor
+                mask.frame = container.convert(container.bounds, to: imageView)
+                mask.cornerCurve = container.layer.cornerCurve
+                mask.maskedCorners = container.layer.maskedCorners
+                // [EN] One radius: the configuration rounds every corner of the view alike. [CN] 只用一个半径：configuration 对各角一视同仁。
+                mask.cornerRadius = corners.reduce(container.layer.cornerRadius) { max($0, container.effectiveRadius(corner: $1)) }
+                imageView.layer.mask = mask
+                CATransaction.commit()
+                return
+            }
+            view = container.superview
+        }
+        if ownsMask {
+            imageView.layer.mask = nil
         }
         #endif
     }
