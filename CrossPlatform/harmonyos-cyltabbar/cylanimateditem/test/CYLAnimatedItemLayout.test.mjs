@@ -269,7 +269,7 @@ test('a badge wider than the icon adds no size', () => {
 
 test('a title without an icon lies under its TopTrailing accessory and the badge lies over both, as iOS', () => {
   assert.match(part('  cylGroup() {', '  cylContent() {'), /if \(this\.cylTitleHoldsCorner\(\)\) \{\s*this\.cylCornerTitle\(\)\s*\} else \{/);
-  // zIndex orders only the children of one container.
+  // [EN] zIndex orders only the children of one container. [CN] zIndex 只对同一容器内的子组件排序。
   assert.match(view, /return !this\.cylShowsIconAtRest\(\) && this\.cylHasAccessory\(\) &&\s*this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing;/);
   const box = part('  cylCornerTitle() {', '  cylCornerTitleParts() {');
   assert.match(box, /Column\(\) \{\s*this\.cylCornerTitleParts\(\)\s*\}\s*\.alignItems\(this\.cylPlacement\(\)\.crossAtStart \? HorizontalAlign\.Start : HorizontalAlign\.Center\)/);
@@ -280,7 +280,8 @@ test('a title without an icon lies under its TopTrailing accessory and the badge
 });
 
 test('a countdown button takes the same way and its accessory is built once', () => {
-  // The gate reads nothing that start, a second or the end changes: an empty idle or finished title and `countdownImage` included.
+  // [EN] The gate reads nothing that start, a second or the end changes: an empty idle or finished title and `countdownImage` included.
+  // [CN] 该判断不读取开始、走秒或结束会改变的任何值：包括空的待机或结束标题与 `countdownImage`。
   const gate = part('private cylTitleHoldsCorner()', '\n  }\n');
   assert.doesNotMatch(gate, /cylIsCountdown|cylIsRunning|cylTitleText|cylShowsIcon\(\)|countdown[A-Z]|cylBadge/);
   assert.match(part('private cylShowsIconAtRest()', 'cylNests()'), /return !this\.cylIsEmpty\(this\.cylRestingImage\(\)\) \|\| this\.cylMakesAnimation\(\) \|\|\s*\(this\.animationUrl\.length > 0 && !this\.cylIsEmpty\(this\.placeholderImage\)\);/);
@@ -290,7 +291,8 @@ test('a countdown button takes the same way and its accessory is built once', ()
   assert.match(part('  cylStaticImage(): ResourceStr {', 'private cylRestingImage()'), /this\.cylIsRunning\(\) && !this\.cylIsEmpty\(this\.countdownImage\)[\s\S]*return this\.countdownImage;\s*\}\s*return this\.cylRestingImage\(\);/);
 });
 
-// The `if` conditions around each `this.<call>(` in one builder, outermost first; an `else` keeps the condition of its `if`.
+// [EN] The `if` conditions around each `this.<call>(` in one builder, outermost first; an `else` keeps the condition of its `if`.
+// [CN] 一个 builder 中包住每个 `this.<call>(` 的 `if` 条件，从最外层起；`else` 保留其 `if` 的条件。
 function guards(builder, call) {
   const body = part(`\n  ${builder}() {\n`, '\n  }\n').replace(/\/\/.*$/gm, '');
   const tokens = /\bif \(|\belse\b|\{|\}|this\.(\w+)\(/g;
@@ -321,7 +323,7 @@ function guards(builder, call) {
 }
 
 test('no `if` on the way to the corner accessory reads what a badge or a countdown changes', () => {
-  // None of these changes with a badge, a countdown start, a second or the end.
+  // [EN] None of these changes with a badge, a countdown start, a second or the end. [CN] 角标、倒计时开始、走秒或结束都不会改变这些值。
   const fixed = ['cylInternalDivider', 'cylNests', 'cylTitleHoldsCorner', 'axis', 'cylHasAccessory', 'accessoryPlacement'];
   const check = (builder, call, count, allowed) => {
     const found = guards(builder, call);
@@ -338,7 +340,7 @@ test('no `if` on the way to the corner accessory reads what a badge or a countdo
   check('cylCornerTitle', 'cylCornerTitleParts', 2, fixed);
   check('cylCornerTitleParts', 'cylCornerIcon', 1, fixed);
   check('cylCornerIcon', 'cylAccessory', 1, fixed);
-  // The accessory's own builder does not branch on them either.
+  // [EN] The accessory's own builder does not branch on them either. [CN] 附件自己的 builder 也不按这些值分支。
   const own = [...part('\n  cylAccessory() {\n', '\n  }\n').matchAll(/\bif \((.*)\) \{$/gm)];
   assert.equal(own.length, 3);
   for (const [, condition] of own) {
@@ -346,6 +348,7 @@ test('no `if` on the way to the corner accessory reads what a badge or a countdo
       assert.ok(['cylIsEmpty', 'accessoryImage', 'accessoryText', 'isItemEnabled', 'onAccessoryTap'].includes(name), `cylAccessory depends on ${name}`);
     }
   }
-  // An item with its own icon gets there from `cylGroup`; its icon stays while a countdown shows another picture.
+  // [EN] An item with its own icon gets there from `cylGroup`; its icon stays while a countdown shows another picture.
+  // [CN] 带自身图标的条目从 `cylGroup` 到达该处；倒计时显示另一张图片时它的图标仍保留。
   check('cylGroup', 'cylCornerIcon', 1, [...fixed, 'cylShowsIcon']);
 });
