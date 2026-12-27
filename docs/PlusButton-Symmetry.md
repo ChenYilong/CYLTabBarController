@@ -50,7 +50,7 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Exceptions](#exceptions) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Exceptions](#exceptions) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Centering](#centering) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Centering](#centering) |
 | [Wide screens and vertical bars](#wide-screens-and-vertical-bars) | [Wide screens and vertical bars](#wide-screens-and-vertical-bars) |
-| [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
+| [Open questions](#open-questions) | [Open questions](#open-questions) |
 | [More sheet](#more-sheet) | [More sheet](#more-sheet) |
 | [What changes for existing apps](#what-changes-for-existing-apps) | [What changes for existing apps](#what-changes-for-existing-apps) |
 | [Work each platform needs](#work-each-platform-needs) | [Work each platform needs](#work-each-platform-needs) |
@@ -110,7 +110,7 @@ symmetry and no folding (E2).
 - **R10.** Every platform has the same card interface; a platform that lacks a feature it needs gets it. With nothing
   supplied there is no card, and the long-press callbacks behave exactly as before.
 - **R11.** A tap on "More" selects nothing on every path; presenting and dismissing the sheet without a choice change no
-  selection and send no delegate report. (Except E6, accepted, 25 Dec 2026, [Q8](Tab-Card.md#open-questions-for-the-owner).)
+  selection and send no delegate report. (Except E6, accepted, 25 Dec 2026, [Q8](Tab-Card.md#open-questions).)
 
 For R8 to R11 the description wins over an implementation or a platform that differs; the only departures are
 the ones listed under [Exceptions](#exceptions), whose State column says which are accepted or decided and which
@@ -355,14 +355,14 @@ and E23 on 25 Dec 2026, and E4 on 27 Dec 2026; E24 is open, a proposed exception
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted, 25 Dec 2026 |
 | E4 | iOS Liquid Glass with titles of different widths, long ones included | UIKit's glass bar widens a tab button with a wider title even when all titles fit, and the library keeps the PlusButton on its slot. Measured with four tabs: 191.23 pt against the bar center 195.00 (3.77 pt) on the simulator, 190.47 pt in a host view 390 pt wide without a host app ([runs](#runs-of-2026-12-27-fixes-on-ios)) | accepted, 27 Dec 2026, Q3 |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | measured in part on 27 Dec 2026, see [Wide screens and vertical bars](#wide-screens-and-vertical-bars); whether a vertical bar should take more than `C` = 4 items is not decided | not measured |
-| E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
+| E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the design | accepted, 25 Dec 2026, Q9 |
 | E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the design values; no minimum height | accepted, 25 Dec 2026, Q10 |
 | E9 | iOS card input and accessibility | written: "expanded" while the card is open (iOS 18), focus returns after a close, arrow keys, Return, Space, Escape, hover fill and a focus ring (keys not while a text input is editing) | written; VoiceOver, a hardware keyboard and a pointer not tried |
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | accepted, 25 Dec 2026 |
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | accepted, 25 Dec 2026 |
 | E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | accepted, 25 Dec 2026 |
-| E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape--iphone-横屏) | open, proposed exception, awaits a decision ([question 8](#open-questions-for-the-owner)); not changed |
+| E24 | iOS Liquid Glass, iPhone in landscape | the PlusButton's image stays on the center line of its tab's title, which UIKit puts 1.67 pt right of the slot: 1.67 pt right of the bar center with 4 equal tabs, 2.00 pt left with 8. The top of its view is about 17 pt above the bar's top (not checked visually). Measured 27 Dec 2026, [runs](#iphone-in-landscape--iphone-横屏) | open, proposed exception, awaits a decision ([question 8](#open-questions)); not changed |
 | E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | E11, E13 to E16, E18 and E20 accepted; E19 open; E21 documented there |
 
 ### Centering
@@ -421,7 +421,7 @@ PlusButton center; what was measured on iOS is in the last column (E5), the othe
 | Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measurable here: the simulator minimized neither this bar nor a plain `UITabBarController` ([runs](#runs-of-2026-12-27-ios-wide-screens-with-a-throwaway-app)) |
 | HarmonyOS collapsed glass capsule | not read | not measured |
 
-## Open questions for the owner
+## Open questions
 
 1. E5: these layouts may be unable to show a centered PlusButton. A run on each decides.
 2. E3, Android scroll mode: accepted, 25 Dec 2026.
@@ -432,7 +432,7 @@ PlusButton center; what was measured on iOS is in the last column (E5), the othe
    change on glass.
 5. Not a separate merge blocker (the rubric cap already needs verified rows). iOS uses design (A) ([iOS notes](#ios-notes)), unverified on Liquid Glass. Decision needed: may default true ship before the
    simulator run? It turns every three-tab bar with a PlusButton into one tab, the PlusButton and "More" of two. The card has its own
-   [open questions](Tab-Card.md#open-questions-for-the-owner).
+   [open questions](Tab-Card.md#open-questions).
 6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not a merge blocker.
 7. R7: may generated blocks and files the repository keeps bilingual stay bilingual? Default: yes; the new card
    documents stay English only. Answer: yes, generated blocks and files the repository keeps bilingual stay bilingual, and
@@ -531,7 +531,7 @@ Apart from these, return false from `keepsTabBarItemsSymmetric`, or set the key 
 **Merge rule:** this pull request does not merge, and default true ships on no platform, until every row of
 [Platform status](#platform-status) has its layout, its "More" presenting the More sheet and its long press showing the card, and
 both host views do the same. The work of every platform lands in this pull request
-([Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q1).
+([Tab-Card](Tab-Card.md#open-questions) Q1).
 
 - iOS: left to do are the device steps, and the host view's card supplier and static rows. The library "More"
   ([design A](#more-on-ios-liquid-glass)) and the card are implemented, unverified; the [More sheet](More-Sheet.md) is
@@ -1253,7 +1253,7 @@ rotation asked for in code; default style, PlusButton without a page. Run 27 Dec
 on the center line of its tab's title (issue #636), and that title is 1.67 pt right of its slot's center there. With 8 tabs
 "More" is also wider than the other tabs (73.67 against 66.00), which moves the slot left. E4 is about titles of different
 widths, where the button stays on its slot; with 4 tabs all slots are 66.00 wide and the button is 1.67 pt off its slot,
-so the E4 answer does not cover this case. Listed as E24, open ([question 8](#open-questions-for-the-owner)); the
+so the E4 answer does not cover this case. Listed as E24, open ([question 8](#open-questions)); the
 recommendation is to keep the button lined up with its title. In landscape the PlusButton's view also
 starts at y 289.83, about 17 pt above the bar's top (307); in portrait it is inside the bar (766.67 against 761). Note: this was
 not checked visually.
@@ -1370,7 +1370,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 
 ### Merge blockers
 
-This list is the only one; [Tab-Card](Tab-Card.md#open-questions-for-the-owner) links to it.
+This list is the only one; [Tab-Card](Tab-Card.md#open-questions) links to it.
 
 - [More sheet](More-Sheet.md#exceptions): its exceptions that are neither decided nor measured: today E19, and
   E21, which is documented only.

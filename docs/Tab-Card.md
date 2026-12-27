@@ -59,7 +59,7 @@ rounding. A pixel is the smallest tolerance any check can use.
 | [Limits of the iOS code](#limits-of-the-ios-code) | [Limits of the iOS code](#limits-of-the-ios-code) |
 | [Limits of the Mini Program code](#limits-of-the-mini-program-code) | [Limits of the Mini Program code](#limits-of-the-mini-program-code) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
-| [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
+| [Open questions](#open-questions) | [Open questions](#open-questions) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 
 <!-- navigation:end -->
@@ -554,7 +554,7 @@ decision. The device steps D1 to D18 and VoiceOver are not run.
 Before this change no platform had a long-press popup in the library; long press was a callback, and demos showed their
 own popups.
 
-## Open questions for the owner
+## Open questions
 
 Each keeps its default until answered. The merge blockers are listed in one place,
 [Merge blockers](PlusButton-Symmetry.md#merge-blockers): the open exceptions. Q8, Q9 and Q10 here and question 7 there were answered on 25 Dec 2026.
