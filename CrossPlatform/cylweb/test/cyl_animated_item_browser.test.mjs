@@ -99,9 +99,14 @@ test('a pressed glass button stays still, as iOS: no swell past the hover, no li
   await page.mouse('mousePressed', at.x, at.y);
   await wait(900);
   const held = await rect('glass');
-  assert.equal(held.w, hovered.w, 'the width does not grow with the press');
-  assert.equal(centre(held).x, centre(hovered).x, 'the glass is not pulled');
+  // [EN] 1 px tolerance: the hover spring may still sit a fraction of a pixel off 1.04; a press swell is 4 px or more. [CN] 容差 1 像素：悬停弹簧可能仍差零点几像素；按下放大至少 4 像素。
+  assert.ok(Math.abs(held.w - hovered.w) < 1, 'the width does not grow with the press');
+  assert.ok(Math.abs(centre(held).x - centre(hovered).x) < 0.5, 'the glass is not pulled on press');
   assert.equal(await page.run(`!!document.getElementById('glass').shadowRoot.querySelector('.cyl-light')`), false, 'no light layer');
+  // [EN] Drag the held pointer past the glass edge: a pull would move the centre. [CN] 按住指针拖出玻璃边缘：若有拉动，中心会移动。
+  await page.mouse('mouseMoved', at.x + 300, at.y);
+  await wait(900);
+  assert.ok(Math.abs(centre(await rect('glass')).x - centre(held).x) < 0.5, 'the glass is not pulled by a held pointer');
   await release(at);
 });
 
