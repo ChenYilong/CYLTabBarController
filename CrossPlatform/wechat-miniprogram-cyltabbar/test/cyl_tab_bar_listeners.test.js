@@ -10,7 +10,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, cardTap } = require('./helpers/cyl_bar_harness')
 
 const PAIRS = ['ThemeChange', 'MemoryWarning', 'AppHide', 'AppRoute', 'WindowResize']
 function stubAll() {

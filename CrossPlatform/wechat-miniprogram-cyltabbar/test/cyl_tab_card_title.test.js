@@ -11,7 +11,7 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 
 const { cardLoad, cardMount, DIR } = require('./helpers/cyl_card_harness')
-const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, cardTap } = require('./helpers/cyl_bar_harness')
 const { declarations } = require('./helpers/wxss')
 
 const CSS = path.join(DIR, 'index.wxss')

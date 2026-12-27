@@ -8,7 +8,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, cardTap } = require('./helpers/cyl_bar_harness')
 const { cardLayout } = require('../src/cyl-tab-card/cyl_tab_card')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }]

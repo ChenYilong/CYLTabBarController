@@ -12,7 +12,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey, moreSlot, DIR, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, moreSlot, DIR, cardTap } = require('./helpers/cyl_bar_harness')
 const { cardLoad, cardMount, DIR: CARD_DIR } = require('./helpers/cyl_card_harness')
 const wxml = require('./helpers/wxml')
 const { declarations } = require('./helpers/wxss')
@@ -22,7 +22,6 @@ const cardTree = wxml.readTemplate(path.join(CARD_DIR, 'index.wxml'))
 const itemTree = wxml.readTemplate(path.join(DIR, '..', 'cyl-tab-bar-item', 'index.wxml'))
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }]
 const moreBar = () => cylMount(cylLoad(), configuration(5, {}), undefined, { defer: true })
-const pressBar = () => cylMount(cylLoad(), { ...configuration(4, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(4, (i) => (i === 1 ? { longPressItems: ITEMS() } : {})) }, undefined, { defer: true })
 
 test('aria-expanded is the open state of the card: true while it is open, false from the first moment of the fade, and only More has it', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })

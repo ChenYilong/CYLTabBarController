@@ -898,7 +898,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private val cyl_tabOrderStore by lazy {
         val preferences = activity.getSharedPreferences("cyl_tab_order", android.content.Context.MODE_PRIVATE)
         // [EN] A value of another type under the key is no saved order, as on iOS. [CN] 键下是其他类型的值时视为没有存储的顺序，与 iOS 一致。
-        val read = { key: String -> try { preferences.getString(key, null) } catch (e: ClassCastException) { null } }
+        val read = { key: String -> try { preferences.getString(key, null) } catch (ignored: ClassCastException) { null } }
         CYLTabOrderStore(read, { key, text -> preferences.edit().putString(key, text).apply() })
     }
 

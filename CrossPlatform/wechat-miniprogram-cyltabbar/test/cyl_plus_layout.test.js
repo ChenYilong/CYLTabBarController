@@ -46,7 +46,11 @@ test('our own capacity equals the case table: the Mini Program draws every tab (
 
 test('layout(n, capacity) is every row of the case table, for each capacity', () => {
   for (const row of CASES.expected) {
-    const { capacity, n, exemptFromSymmetry, ...want } = row
+    const { capacity, n } = row
+    const want = { ...row }
+    delete want.capacity
+    delete want.n
+    delete want.exemptFromSymmetry
     assert.deepEqual(layout(n, capacity), want, `capacity ${capacity}, n ${n}`)
   }
   for (const n of CASES.inputs.n) {
@@ -73,7 +77,10 @@ test('resolvePlusLayout: true and notImplemented give the expected row, whatever
       for (const n of CASES.inputs.n) {
         for (const name of CASES.inputs.requestedIndex) {
           for (const symmetric of [true, 'notImplemented']) {
-            const { capacity: unused, n: unusedN, exemptFromSymmetry, ...want } = expectedRow(style.capacity, n)
+            const want = { ...expectedRow(style.capacity, n) }
+            delete want.capacity
+            delete want.n
+            delete want.exemptFromSymmetry
             assert.deepEqual(resolvePlusLayout(n, style, plusPage, requestedValue(name, n), symmetric), want, `${style.id} page ${plusPage} n ${n} ${name} ${symmetric}`)
           }
         }
