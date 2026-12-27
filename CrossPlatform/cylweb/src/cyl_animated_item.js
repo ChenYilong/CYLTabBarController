@@ -46,7 +46,7 @@ const STYLE = `
 .cyl-background, .cyl-light { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-sizing: border-box; }
 .cyl-light { opacity: 0; }
 img { position: relative; width: var(--cyl-icon-size, 24px); height: var(--cyl-icon-size, 24px); object-fit: contain; }
-.cyl-title { position: relative; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cyl-title { position: relative; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 img + .cyl-title { margin-inline-start: 4px; }
 :host([axis="vertical"]) img + .cyl-title { margin-inline-start: 0; margin-top: 4px; }
 `;
@@ -121,7 +121,9 @@ class CYLAnimatedItemView extends HTMLElement {
     const dark = this.#isDark();
     const radius = this.itemCornerRadius >= 0 ? this.itemCornerRadius : glass ? 1000 : 0;
     const inset = this.itemContentHorizontalInset >= 0 ? this.itemContentHorizontalInset : glass ? 14 : 0;
-    host.textContent = `:host { border-radius: ${radius}px; --cyl-item-inset: ${inset}px; --cyl-icon-size: ${this.iconSize}px; }`;
+    // [EN] iOS label colour, and its blue while selected; a page's own colour wins over `:host`. [CN] iOS 的标签颜色，选中时为系统蓝；页面自己的颜色优先于 `:host`。
+    const text = this.selected ? (dark ? '#0091ff' : '#0088ff') : (dark ? '#fff' : '#000');
+    host.textContent = `:host { color: ${text}; border-radius: ${radius}px; --cyl-item-inset: ${inset}px; --cyl-icon-size: ${this.iconSize}px; }`;
 
     if (!this.enabled) this.#held = null;
     const pressed = this.#held && this.itemHighlightedBackgroundColor;

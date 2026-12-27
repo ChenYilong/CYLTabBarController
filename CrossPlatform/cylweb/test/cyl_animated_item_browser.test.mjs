@@ -184,3 +184,13 @@ test('Space clicks a flat item', { skip }, async () => {
   await page.key(' ');
   assert.equal(await page.run('window.spaces'), 1);
 });
+
+test('title 15 px, label colour, blue while selected, as iOS; a page colour wins', { skip }, async () => {
+  const look = () => page.run(`(() => { const s = getComputedStyle(document.getElementById('wide').shadowRoot.querySelector('.cyl-title')); return [s.fontSize, s.color]; })()`);
+  assert.deepEqual(await look(), ['15px', 'rgb(0, 0, 0)']);
+  await page.run(`document.getElementById('wide').selected = true`);
+  assert.deepEqual(await look(), ['15px', 'rgb(0, 136, 255)']);
+  await page.run(`document.getElementById('wide').style.color = 'rgb(1, 2, 3)'`);
+  assert.deepEqual(await look(), ['15px', 'rgb(1, 2, 3)']);
+  await page.run(`const w = document.getElementById('wide'); w.style.color = ''; w.selected = false`);
+});
