@@ -30,6 +30,22 @@ let miniProgram;
 const cylSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
+ * [EN] Reads the state with `read` until `ready` accepts it, at most `timeoutMs` (checked every 200 ms), and returns the last state read.
+ *      A fixed wait after a tap can end before the simulator has applied it on a slow machine; the poll ends as soon as the state is right.
+ * [CN] 用 `read` 读取状态，直到 `ready` 接受为止，最多 `timeoutMs`（每 200 毫秒检查一次），返回最后读到的状态。在较慢的机器上，点击后的
+ *      固定等待可能早于模拟器应用该点击结束；轮询在状态正确时立即结束。
+ */
+async function cylUntil(read, ready, timeoutMs = 6000) {
+  const end = Date.now() + timeoutMs;
+  let value = await read();
+  while (!ready(value) && Date.now() < end) {
+    await cylSleep(200);
+    value = await read();
+  }
+  return value;
+}
+
+/**
  * [EN] A screenshot of the simulator (base64 PNG). On a slow machine (seen on Windows) DevTools sometimes answers
  *      "timeout waiting for automator response" to one screenshot; try again up to twice.
  * [CN] 模拟器截图（base64 PNG）。在较慢的机器上（Windows 上出现过），开发者工具偶尔对某次截图返回
@@ -805,7 +821,7 @@ test('the tabs and the launch sequence match the Objective-C example (docs/ObjC-
   // [EN] Item 55: on Liquid Glass a tap that selects a tab turns its badge into a dot of the same color.
   // [CN] 第 55 项：液态玻璃下选中 Tab 的点击把其角标变为同色红点。
   await cylTap('city');
-  state = await bar();
+  state = await cylUntil(bar, (value) => value.slots.some((slot) => slot.key === 'city' && slot.badge === '•'));
   assert.equal(byKey('city').selected, true);
   assert.deepEqual([byKey('city').badge, byKey('city').badgeItem.color], ['•', '#AF52DE']);
 

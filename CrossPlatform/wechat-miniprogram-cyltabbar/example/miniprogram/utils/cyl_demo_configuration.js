@@ -244,7 +244,9 @@ function cylDemoLottieItems(items) {
       ...attributes,
       CYLTabBarLottieURL: `${name}.json`,
       CYLTabBarLottieDarkURL: `${name}_dark.json`,
-      CYLTabBarLottieSize: '{30, 30}',
+      // [EN] 22 x 22 as the Swift example's bar (no Lottie size there; the normal image's 22 x 22 applies).
+      // [CN] 与 Swift 示例栏一致为 22 x 22（该处没有 Lottie 尺寸，取普通图片的 22 x 22）。
+      CYLTabBarLottieSize: '{22, 22}',
       ...(colors ? { CYLTabBarAnimationColors: colors } : {}),
     } : attributes;
   });
