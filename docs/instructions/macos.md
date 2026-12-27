@@ -5,7 +5,7 @@ read this file when a task touches the tag. Moved verbatim from AGENTS.md on 202
 by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 **Superseded 2026-12-27 (owner):** where this file says "the ObjC example", read the root example `Example/`, in whatever
-language it is written; the project format, app icon and launch screen rules stay. native iOS examples must have no
+language it is written; the project format, app icon and launch screen rules stay. Native iOS examples must have no
 Objective-C code and no `Podfile` ([examples.md](examples.md)).
 
 - **Xcode project files** keep the ObjC example's format (`objectVersion = 46`, `compatibilityVersion = "Xcode 3.2"`, no folder sync, deployment target below 27), or CI on Xcode 26 fails. Check before committing any `.xcodeproj` change. Full rules: the `cyl-xcode-compat` skill.
