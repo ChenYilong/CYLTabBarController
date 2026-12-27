@@ -1,6 +1,6 @@
-# Plus button (tag: `plus-button`)
+# Plus button, iOS (tag: `plus-button`)
 
-Full text of the `plus-button` rules. [AGENTS.md](../../AGENTS.md#plus-button-tag-plus-button) keeps the summary of this tag;
+Full text of the `plus-button` rules. [AGENTS.md](../../AGENTS.md#plus-button-ios-tag-plus-button) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 

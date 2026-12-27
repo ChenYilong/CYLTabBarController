@@ -68,7 +68,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Run `python3 scripts/check-resource-parity.py`.
 - Full rule: at reference of this tag (not required; do not read by default).
 
-## Plus button (tag: `plus-button`)
+## Plus button, iOS (tag: `plus-button`)
 
 - Read `docs/PlusButton.md` before changing plus button images, its stand-in, or theming (Liquid Glass stand-in shows only the normal image).
 - `-[CYLPlusButton cyl_updateLiquidGlassMask]` and the title-keeps-lens switch are known sources of plus button bugs: turn them off first on any plus button bug.
@@ -100,7 +100,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Upstream projects used for a port: bring in their open pull requests and list their open issues with a score.
 - Full rule: at reference of this tag (not required; do not read by default).
 
-## macOS only: Xcode, simulator, local builds (tag: `macos`)
+## iOS, macOS only: Xcode, simulator, local builds (tag: `macos`)
 
 - Xcode projects keep the Objective-C example's format (`objectVersion = 46`); dependencies are Swift packages (no Podfile); app icon and launch screen from the ObjC example; no copied sources.
 - Clean before every build (new derived data folder); run `scripts/free-ram.sh` before the simulator; details in `cyl-verify` and `cyl-xcode-compat`.
@@ -182,18 +182,18 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `accessibility-localization` | Accessibility and localization | [reference](docs/instructions/accessibility-localization.md) (not required; do not read by default) |
 | `animation` | Animated items and optional components | [reference](docs/instructions/animation.md) (not required; do not read by default) |
 | `resources` | Resource files | [reference](docs/instructions/resources.md) (not required; do not read by default) |
-| `plus-button` | Plus button | [reference](docs/instructions/plus-button.md) (not required; do not read by default) |
+| `plus-button` | Plus button, iOS | [reference](docs/instructions/plus-button.md) (not required; do not read by default) |
 | `badges` | Badge debugging | [reference](docs/instructions/badges.md) (not required; do not read by default) |
 | `examples` | Examples and demos | [reference](docs/instructions/examples.md) (required in full before any example operation) |
 | `cross-platform` | React Native and Flutter | [reference](docs/instructions/cross-platform.md) (not required; do not read by default) |
 | `dependencies` | Dependencies and upstream ports | [reference](docs/instructions/dependencies.md) (not required; do not read by default) |
-| `macos` | macOS only: Xcode, simulator, local builds | [reference](docs/instructions/macos.md) (not required; do not read by default) |
+| `macos` | iOS, macOS only: Xcode, simulator, local builds | [reference](docs/instructions/macos.md) (not required; do not read by default) |
 | `windows-harmonyos` | Windows and HarmonyOS | [reference](docs/instructions/windows-harmonyos.md) (not required; do not read by default) |
 | `testing` | Testing, CI and commands | [reference](docs/instructions/testing.md) (not required; do not read by default) |
 | `ci-cd` | Waiting for CI and local verification | [reference](docs/instructions/ci-cd.md) (required in full before any CI/CD operation) |
 | `screenshots` | Screenshots | [reference](docs/instructions/screenshots.md) (not required; do not read by default) |
 | `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
-| `git` | Git, commits and pull requests | [reference](docs/instructions/git.md) (not required; do not read by default) |
+| `git` | Git, commits and pull requests | [reference](docs/instructions/git.md) (required in full before any git operation) |
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
 | `instructions` | How this file is organized | [reference](docs/instructions/instructions.md) (not required; do not read by default) |

@@ -1,6 +1,6 @@
-# macOS only: Xcode, simulator, local builds (tag: `macos`)
+# iOS, macOS only: Xcode, simulator, local builds (tag: `macos`)
 
-Full text of the `macos` rules. [AGENTS.md](../../AGENTS.md#macos-only-xcode-simulator-local-builds-tag-macos) keeps the summary of this tag;
+Full text of the `macos` rules. [AGENTS.md](../../AGENTS.md#ios-macos-only-xcode-simulator-local-builds-tag-macos) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 

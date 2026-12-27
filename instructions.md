@@ -43,7 +43,7 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 - Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`).
 - Full text: [docs/instructions/assets.md](docs/instructions/assets.md).
 
-## Code rules (tag: `code`)
+## Code rules, iOS (tag: `code`)
 
 - The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner); Objective-C only where Swift
   cannot do the job, with the reason. Full text: [docs/instructions/code.md](docs/instructions/code.md).
@@ -71,5 +71,5 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 
 ## Git (tag: `git`)
 
-- Before any git operation (commit, push, pull, rebase, merge, branch, pull request), read
+- Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read
   [docs/instructions/git.md](docs/instructions/git.md) in full, then run the git command (added 2026-11-22, owner).
