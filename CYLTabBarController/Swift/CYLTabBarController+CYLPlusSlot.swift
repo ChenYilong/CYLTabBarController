@@ -156,7 +156,9 @@ extension CYLTabBarController {
         cylLogTabsMovedToMore(tabs, slotIndex: slotIndex)
         var aligned = tabs
         aligned.insert(slot, at: slotIndex)
-        cylAddChildViewController(slot)
+        if !cylSetsUpTabItemsOnly {
+            cylAddChildViewController(slot)
+        }
         plusButton?.cyl_tabBarItemVisibleIndex = slotIndex
         // [EN] As the tab bars set it on layout: the slot's index, placeholder or not. [CN] 与 TabBar 布局时一致：slot 的下标，无论是否为占位。
         plusButton?.cyl_tabBarChildViewControllerIndex = slotIndex
