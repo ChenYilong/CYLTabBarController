@@ -19,16 +19,29 @@ import CYLTabBarController
 @MainActor
 final class CYLFlatDesignHookInstallTests: XCTestCase {
 
-    /// [EN] Whether `pushViewController` and `popViewController` of UINavigationController still run UIKit's own code.
-    /// [CN] UINavigationController 的 `pushViewController` 与 `popViewController` 是否仍执行 UIKit 自身的实现。
-    private func systemPushAndPopRun() -> Bool {
+    /// [EN] The binary image that holds the code at `pointer`. [CN] `pointer` 处代码所在的二进制镜像。
+    private func image(at pointer: UnsafeRawPointer) -> String {
+        var info = Dl_info()
+        guard dladdr(pointer, &info) != 0, let name = info.dli_fname else { return "" }
+        return String(cString: name)
+    }
+
+    /// [EN] The images of the code `pushViewController` and `popViewController` of UINavigationController run now.
+    /// [CN] UINavigationController 的 `pushViewController` 与 `popViewController` 当前执行的代码所在的镜像。
+    private func pushAndPopImages() -> [String] {
         [#selector(UINavigationController.pushViewController(_:animated:)),
-         #selector(UINavigationController.popViewController(animated:))].allSatisfy { selector in
-            guard let method = class_getInstanceMethod(UINavigationController.self, selector) else { return false }
-            var info = Dl_info()
-            guard dladdr(UnsafeRawPointer(method_getImplementation(method)), &info) != 0, let image = info.dli_fname else { return false }
-            return String(cString: image).hasSuffix("/UIKitCore")
+         #selector(UINavigationController.popViewController(animated:))].map { selector in
+            guard let method = class_getInstanceMethod(UINavigationController.self, selector) else { return "" }
+            return image(at: UnsafeRawPointer(method_getImplementation(method)))
         }
+    }
+
+    /// [EN] Whether neither of them runs code of this library, so no hook of it is in place.
+    /// [CN] 两者是否都没有执行本库的代码，即本库没有安装 hook。
+    private func pushAndPopAreNotHooked() -> Bool {
+        let library = image(at: UnsafeRawPointer(Unmanaged.passUnretained(CYLTabBarController.self as AnyObject).toOpaque()))
+        XCTAssertFalse(library.isEmpty, "the image of the library is found")
+        return !pushAndPopImages().contains(library)
     }
 
     /// [EN] Sets up a tab bar controller of `style` in a window, then pushes and pops in its first tab.
@@ -59,19 +72,19 @@ final class CYLFlatDesignHookInstallTests: XCTestCase {
         guard let flatTabBar = NSClassFromString("CYLFlatDesignTabBar") as? UIView.Type else {
             throw XCTSkip("FlatDesign is not compiled into this target")
         }
-        guard systemPushAndPopRun() else {
-            throw XCTSkip("push and pop were hooked earlier in this process; run this class alone")
+        guard pushAndPopAreNotHooked() else {
+            throw XCTSkip("push and pop were hooked earlier in this process; run this class alone: \(pushAndPopImages())")
         }
 
         pushAndPop(style: .system)
-        XCTAssertTrue(systemPushAndPopRun(), "the classic style leaves push and pop alone")
+        XCTAssertTrue(pushAndPopAreNotHooked(), "the classic style leaves push and pop alone")
         pushAndPop(style: .liquidGlass)
-        XCTAssertTrue(systemPushAndPopRun(), "Liquid Glass leaves push and pop alone")
+        XCTAssertTrue(pushAndPopAreNotHooked(), "Liquid Glass leaves push and pop alone")
 
         _ = flatTabBar.init(frame: CGRect(x: 0, y: 0, width: 390, height: 83))
-        XCTAssertTrue(systemPushAndPopRun(), "a FlatDesign tab bar created on its own leaves push and pop alone")
+        XCTAssertTrue(pushAndPopAreNotHooked(), "a FlatDesign tab bar created on its own leaves push and pop alone")
 
         pushAndPop(style: .flatDesign)
-        XCTAssertFalse(systemPushAndPopRun(), "the FlatDesign style hooks push and pop")
+        XCTAssertFalse(pushAndPopAreNotHooked(), "the FlatDesign style hooks push and pop")
     }
 }
