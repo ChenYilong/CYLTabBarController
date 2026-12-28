@@ -35,6 +35,10 @@ class CYLTintProbeActivity : FragmentActivity()
 class CYLTintDeviceRunner : Instrumentation() {
     class Page : Fragment()
 
+    private companion object {
+        const val TINT_CONTEXT = "tint-device"
+    }
+
     private val report = StringBuilder()
     private var failed = 0
     private var rows = 0
@@ -179,20 +183,20 @@ class CYLTintDeviceRunner : Instrumentation() {
             CYLPlusButton.registerPlusButton(object : CYLPlusButtonSubclassing {
                 override fun plusButton(context: Context) = CYLPlusButton(context).apply { setImageDrawable(activity.drawable("F6")) }
                 override fun indexOfPlusButtonInTabBar() = 1
-                override fun tabBarContext() = "tint-device"
+                override fun tabBarContext() = TINT_CONTEXT
             })
             val tabs = listOf("A", "B").map {
                 mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIconRenderingMode to "template",
                     CYLConstants.CYLTabBarItemIconColor to Color.RED)
             }
-            controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, "tint-device")
+            controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, TINT_CONTEXT)
             activity.setContentView(controller.view)
         }
         waitForIdleSync()
         runOnMainSync {
             val view = controller.tabBar.plusButton?.imageView
             problem = if (view == null) "no plus button" else check(view, fixtures.getValue("F6"), null)
-            CYLPlusButton.removePlusButtonForTabBarContext("tint-device")
+            CYLPlusButton.removePlusButtonForTabBarContext(TINT_CONTEXT)
         }
         row("plus-button", "F6", problem)
         close(activity)

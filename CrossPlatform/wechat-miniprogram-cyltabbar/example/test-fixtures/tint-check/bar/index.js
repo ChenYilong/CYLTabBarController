@@ -39,7 +39,7 @@ Page({
   },
 
   onLoad(options) {
-    const parsed = Number(options && options.selected);
+    const parsed = Number(options?.selected);
     const selectedIndex = Number.isInteger(parsed) ? Math.min(5, Math.max(0, parsed)) : 0;
     this.setData({ selectedIndex });
   },

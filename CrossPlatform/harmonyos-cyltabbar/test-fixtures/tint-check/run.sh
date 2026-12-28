@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # [EN] One HarmonyOS icon tint run. Run: run.sh <app dir> <scratch dir> <snapshot.jpeg>
+#      <app dir> is inside this repository; <scratch dir> is inside the temporary directory (TMPDIR; an ASCII path for hvigor).
 #      1. prepare-scratch.py copies the app to the scratch dir and adds the TintCheck page and route there (the shipped tree is not changed).
 #      2. ohpm and hvigor build the HAP as scripts/harmonyos-build.sh does.
 #      3. The HAP is installed on the device, the tint-check route is launched, and a snapshot is taken and copied to the snapshot path.
@@ -10,6 +11,7 @@
 #      HDC (hdc binary, default under DEVECO_HOME), PY (default "py -3").
 #      The caller holds the heavy lock and checks the DispatchKeyEvent count first (docs/Icon-Tint-Android-MiniProgram.md).
 # [CN] 一次 HarmonyOS 图标着色运行。用法：run.sh <应用目录> <临时目录> <快照.jpeg>
+#      <应用目录> 在本仓库内；<临时目录> 在系统临时目录内（TMPDIR；hvigor 需要 ASCII 路径）。
 #      1. prepare-scratch.py 把应用复制到临时目录，并在那里加入 TintCheck 页面与路由（发布的目录不变）。
 #      2. ohpm 与 hvigor 按 scripts/harmonyos-build.sh 的方式构建 HAP。
 #      3. 把 HAP 装到设备上，启动 tint-check 路由，截图并复制到快照路径。

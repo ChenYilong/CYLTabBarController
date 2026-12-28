@@ -6,19 +6,34 @@
 #      top-level json5 files and hvigorfile.ts), skipping oh_modules, build, .preview and macOS "._" files. Then it adds this
 #      folder's TintCheck.ets and F1.png to F6.png to the copy's entry, adds the tint-check branch to the copy's Index.ets, and
 #      adds pages/TintCheck to the copy's main_pages.json. Each edit must match exactly once, or the script stops.
+#      <app dir> must be inside this repository, and <scratch dir> inside the temporary directory (set TMPDIR to choose it).
 # [CN] 把 HarmonyOS 应用复制到临时目录，并为一次运行加入 TintCheck 页面。发布的 entry 目录从不含该页面：本脚本只改副本，
 #      与小程序运行器在运行时注册路由的做法一致。
 #      用法：py -3 CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/prepare-scratch.py <应用目录> <临时目录>
 #      复制方式与 scripts/harmonyos-build.sh 相同（AppScope、entry、hvigor 与 cyl* 模块，以及顶层 json5 文件和 hvigorfile.ts），
 #      跳过 oh_modules、build、.preview 与 macOS 的 "._" 文件。然后把本目录的 TintCheck.ets 与 F1.png 至 F6.png 加入副本的 entry，
 #      在副本的 Index.ets 中加入 tint-check 分支，并在副本的 main_pages.json 中加入 pages/TintCheck。每处修改必须恰好匹配一次，否则停止。
+#      <应用目录> 必须位于本仓库内，<临时目录> 必须位于系统临时目录内（用 TMPDIR 指定）。
 import json
 import os
 import shutil
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC, DST = sys.argv[1], sys.argv[2]
+
+
+def inside(path, root):
+    """[EN] `path` resolved, or stop when it is not inside `root`. [CN] 解析后的 `path`；不在 `root` 内则停止。"""
+    base = os.path.realpath(root)
+    resolved = os.path.realpath(path)
+    if not resolved.startswith(base + os.sep):
+        sys.exit(f'{resolved} is not inside {base}')
+    return resolved
+
+
+SRC = inside(sys.argv[1], os.path.join(HERE, '..', '..', '..', '..'))
+DST = inside(sys.argv[2], tempfile.gettempdir())
 SKIP = {'oh_modules', 'build', '.preview'}
 
 ROUTE = (
