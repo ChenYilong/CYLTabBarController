@@ -402,13 +402,13 @@ final class CYLTabBarSwipeTests: XCTestCase {
                 controller.selectedIndex = 1
                 settle(controller)
                 UIView.setAnimationsEnabled(true)
+                defer { UIView.setAnimationsEnabled(false) }
                 XCTAssertTrue(controller.cyl_switchToAdjacentTab(withStep: 1, animated: true), message)
                 let leaving = try XCTUnwrap(controller.view.subviews.first { $0.transform.tx != 0 }, message)
                 XCTAssertEqual(leaving.transform.tx > 0, isRightToLeft, message)
                 wait { !controller.cylInteraction.isSwitchingToAdjacentTab }
                 XCTAssertFalse(controller.cylInteraction.isSwitchingToAdjacentTab, message)
                 XCTAssertNil(leaving.superview, message)
-                UIView.setAnimationsEnabled(false)
                 NSLog("swipe test: %@ ran", message)
             }
         }
