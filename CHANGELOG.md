@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed: Android `AlwaysOriginal` leaves a static image untinted, even with an explicit icon colour / 变更：Android 的 `AlwaysOriginal` 即使设置了显式图标颜色，静态图片也不着色
+
+- **[EN]** Visible change in the Android animated item view (`CYLAnimatedItemView`) only: a static image with the original rendering mode (`AlwaysOriginal`) and an explicit icon colour is now drawn in its own colours. Before, the explicit colour tinted it. Apps that never set a rendering mode are not affected: the mode defaults to `Automatic`, where an explicit colour tints as before. Lottie, GIF, PAG and Rive are not part of this change; their tint rules are unchanged.
+- **[CN]** 仅对 Android 动画条目视图（`CYLAnimatedItemView`）的可见变化：静态图片设为原图渲染方式（`AlwaysOriginal`）并设置显式图标颜色时，现在按图片自身颜色绘制，不再着色。之前显式颜色会给它着色。从未设置渲染方式的应用不受影响：渲染方式默认为 `Automatic`，其中显式颜色的着色与之前相同。Lottie、GIF、PAG 与 Rive 不在本次变化范围内，它们的着色规则不变。
+
 ### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
 
 - **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and a tap on tab index 1 was refused, so it was not reported. This is the likely cause of an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`. Now each such host gets a unique context, and its plus button is removed when it is freed.
