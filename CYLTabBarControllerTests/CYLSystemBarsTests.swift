@@ -578,19 +578,25 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Each callback the documents name: no `UIView` animation starts there during such a push; an explicit
-    ///      `CABasicAnimation` stays.
-    /// [CN] 文档列出的每个回调：在这样的 push 中不会启动 `UIView` 动画；显式的 `CABasicAnimation` 保留。
+    /// [EN] Each callback the documents name: no `UIView` animation starts there during such a push. An explicit
+    ///      `CABasicAnimation`, and an animation already running on another view, stay.
+    /// [CN] 文档列出的每个回调：在这样的 push 中不会启动 `UIView` 动画；显式的 `CABasicAnimation` 与其他视图上已在运行的动画保留。
     func testAnimationsStartedInEachCallbackOfSuchAPushApplyAtOnce() throws {
         try skipBelowIOS27()
         let root = CYLPushAnimatingPage()
         let navigation = CYLBaseNavigationController(rootViewController: root)
         let delegate = CYLPushAnimatingDelegate()
-        show(makeTabBarController(with: navigation)) {
+        let controller = makeTabBarController(with: navigation)
+        show(controller) {
             navigation.delegate = delegate
+            let other = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+            controller.view.addSubview(other)
+            UIView.animate(withDuration: 30) { other.alpha = 0.5 }
+            XCTAssertFalse((other.layer.animationKeys() ?? []).isEmpty, "running before the push")
             let page = CYLPushAnimatingPage()
             navigation.pushViewController(page, animated: false)
             spin(1)
+            XCTAssertFalse((other.layer.animationKeys() ?? []).isEmpty, "still running after the push")
             for site in ["viewDidLoad", "viewWillAppear", "viewDidAppear", "willShow", "didShow", "repeat", "property animator"] {
                 XCTAssertEqual(page.animationKeys[site], [], site)
             }
