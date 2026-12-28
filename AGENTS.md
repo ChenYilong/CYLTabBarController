@@ -15,7 +15,7 @@ When code and `docs/` disagree, code wins, then `docs/`. Fix the wrong one in th
 
 ## Instruction format
 
-Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference`. Four of these files are required in full: `behavioral` (before any task), `examples` (before any example operation), `ci-cd` (before any CI/CD operation) and `git` (before any git operation). The others are by reference only, opened when a task touches the tag (a keyword of the tag appears in the task): `file-scope`, `task-workflow`, `documentation`, `code`, `accessibility-localization`, `animation`, `resources`, `plus-button`, `badges`, `cross-platform`, `dependencies`, `macos`, `windows-harmonyos`, `testing`, `screenshots`, `assets`, `docs-lookup`, `reply-greeting`, `instructions` (the simulator run rules in `macos` are read before a simulator run). An agent file (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) is 200 lines or less; what does not fit goes where it fits: rules into `docs/instructions/`, how-to into the `cyl-*` skills, the code map and background into `docs/learn-codebase/`. Except for the final table, no other part of this file may contain links.
+Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference`. Four of these files are required in full: `behavioral` (before any task), `examples` (before any example operation), `ci-cd` (before any CI/CD operation) and `git` (before any git operation). The others are by reference only, opened when a task touches the tag (a keyword of the tag appears in the task): `file-scope`, `task-workflow`, `documentation`, `code`, `accessibility-localization`, `animation`, `resources`, `plus-button`, `badges`, `cross-platform`, `dependencies`, `macos`, `windows-harmonyos`, `testing`, `screenshots`, `assets`, `docs-lookup`, `reply-greeting`, `instructions` (the simulator run rules in `macos` are read before a simulator run). An agent file (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) is 200 lines or less; what does not fit goes where it fits: rules into `docs/instructions/`, how-to into the `cyl-*` skills, the code map and background into `docs/instructions/learn-codebase/`. Except for the final table, no other part of this file may contain links.
 
 ## File access scope (tag: `file-scope`)
 
@@ -35,7 +35,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Documentation and skills (tag: `documentation`)
 
-- Skills live in `.agents/skills` (`.claude/skills` points there); use the `cyl-*` skills; third-party skills only through `scripts/sync-agent-skills.py`.
+- Skills live in `docs/instructions/skills` (`.agents/skills` and `.claude/skills` link there); use the `cyl-*` skills; third-party skills only through `scripts/sync-agent-skills.py`.
 - Every new API, feature, limit, or demo updates its `docs/` file, `README.md`, and the `cyl-*` skills (at least a `cyl-api-map` row) in the same change.
 - Docs and comments are bilingual: read the `[EN]` part, skip `[CN]`; write both. Run `python3 scripts/update-docs-navigation.py` after doc changes; never edit generated blocks.
 - Full rule: at reference of this tag (not required; do not read by default).

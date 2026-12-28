@@ -6,7 +6,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 
 ## Skills
 
-`.agents/skills` holds the skills; `.claude/skills` only points there.
+`docs/instructions/skills` holds the skills; `.agents/skills` and `.claude/skills` only point there.
 
 TODO: please install following docs 开发者工具 Skills
  https://developers.weixin.qq.com/miniprogram/dev/devtools/Skills.html
