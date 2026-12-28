@@ -1,0 +1,7 @@
+<!-- [EN] Columns: plain name, URL, template, "system:". Each style is two rows, unselected then selected (large: one style, the states side by side).
+     [CN] 列依次为名称、URL、模板、"system:"。每种样式占两行：未选中、选中（大图：一种样式，两种状态并排）。 -->
+<view class="appearance-page" aria-label="Tint check, standardAppearance">
+  <view wx:for="{{cells}}" wx:key="id" class="appearance-cell" style="{{item.position}}" aria-label="{{item.id}}">
+    <cyl-tab-bar-item id="{{item.id}}" class="appearance-item" index="0" title="" image="{{item.image}}" selected-image="{{item.selectedImage}}" selected="{{item.selected}}" image-size="{{item.size}}" icon-tint="{{item.iconTint}}" selected-icon-tint="{{item.selectedIconTint}}" item-style="{{item.itemStyle}}" standard-appearance="{{appearance}}" />
+  </view>
+</view>
