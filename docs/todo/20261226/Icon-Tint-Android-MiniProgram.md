@@ -440,14 +440,9 @@ points, their pixels equal the table's straight RGBA values in original mode.
 
 [CN] 测试图：`images/F1.png` 至 `F6.png`，48 px，按表中的几何以 4 × 4 超采样绘制。读回五个取样点的像素，在原图模式下与表中的直通 RGBA 值一致。
 
-[EN] Scale, measured: the automator reports `pixelRatio` 3 and a 402 × 874 pt window, but its screenshot is 314 × 682 px, that is 0.78 px per
-point. The 61.54 pt box is therefore 48 px in the screenshot, the same size as the table's 1× drawing, so the table's grid maps onto the box with
-no scaling of the fixture. At 0.78 px per point the 144 px (3×) case cannot be resolved here, and it was not run. Every box was found at a
-whole pixel within ±2 px of its expected position.
+[EN] Scale, measured: the automator reports `pixelRatio` 3 and a 402 × 874 pt window, but the screenshot is 314 × 682 px, so the scale is 314/402 = 0.781 px per pt horizontally and 682/874 = 0.780 px per pt vertically. The icon box is set to 61.54 pt and lays out at 61.53 pt; on the screenshot that is 48.06 px wide and 48.02 px high, so the 48 px fixture is drawn at very nearly 1:1, not exactly. The `pixelRatio` 3 from `systemInfo` does not appear in the screenshots. The 3× (144 px) case cannot be resolved at this scale and was not run. Every box origin was found at a whole pixel within ±2 px of its expected position.
 
-[CN] 截图比例（已测）：自动化工具报告 `pixelRatio` 为 3，窗口为 402 × 874 pt，但截图为 314 × 682 px，即每点 0.78 px。因此 61.54 pt 的图标框在截图中
-为 48 px，与表的 1 倍绘制尺寸相同，表的网格映射到图标框时测试图未经缩放。在 0.78 px/pt 下无法分辨 144 px（3 倍）的细节，本次也未运行。每个框都在
-期望位置 ±2 px 内找到整数像素。
+[CN] 截图比例（已测）：自动化工具报告 `pixelRatio` 为 3，窗口为 402 × 874 pt，但截图为 314 × 682 px，因此比例水平方向为 314/402 = 0.781 px/pt，垂直方向为 682/874 = 0.780 px/pt。图标框设为 61.54 pt，布局为 61.53 pt；在截图中宽 48.06 px、高 48.02 px，因此 48 px 测试图几乎但不完全按 1:1 绘制。`systemInfo` 报告的 `pixelRatio` 3 并未出现在截图中。在该比例下无法分辨 144 px（3 倍）的细节，本次未运行。每个框的原点都在期望位置 ±2 px 内找到整数像素。
 
 [EN] Method: for each box, the 48 × 48 region is matched within ±2 px against its expected image (the fixture under the iOS rule, over white)
 to find the origin. The table's five points are then read at their own pixels, in this order: left (14,24), right (34,24), ring (24,6),
@@ -491,10 +486,10 @@ match. The page was then restored byte for byte and run again.
 
 [EN] F6 seam: the table's centre pixel (24,24) reads (2,255,0), a clean green. The pixel to its left (column 23) reads (224,87,18), a one-pixel
 transition on the red side whose cause is not established; the fixture's own pixel there is pure red. That pixel is not sampled. The left point
-(14,24) reads (255,0,0).
+(14,24) reads (255,0,0). This is consistent with resampling the fixture into a box about 48.0 px wide; that was not tested.
 
 [CN] F6 分界线：表中的中心像素 (24,24) 读作 (2,255,0)，为干净的绿色。其左侧像素（第 23 列）读作 (224,87,18)，是红侧的一像素过渡，原因未确定；
-测试图在该处的像素为纯红。该像素未取样。左点 (14,24) 读作 (255,0,0)。
+测试图在该处的像素为纯红。该像素未取样。左点 (14,24) 读作 (255,0,0)。这与把测试图重采样到约 48.0 px 宽的框中的结果一致，但未经测试。
 
 [EN] Not run: the selected state (`selectedIconTint`); dark mode; the real tab bar (the page calls the same `cylReadConfiguration` as the bar,
 with its own fixed environment, and the bar itself was not rendered); animated icons (Lottie, GIF); the points inside (24,13) and the corner
@@ -504,6 +499,10 @@ reason above.
 [CN] 未运行：选中状态（`selectedIconTint`）；深色模式；真实的 TabBar（页面调用与 TabBar 相同的 `cylReadConfiguration`，但使用自己固定的环境，
 且未渲染 TabBar 本身）；动画图标（Lottie、GIF）；内部点 (24,13) 与角点 (1,1)；液态玻璃样式；真机（DevTools 模拟器为 iPhone 17，402 × 874 pt）；
 鸿蒙；以及 3 倍（144 px）情形（原因见上）。
+
+[EN] Repo checks on the page: `scripts/check-localization-macros.py` and `scripts/check-resource-parity.py` pass; the root `npm test` passes (393 pass, 0 fail, 1 skipped). The example's `npm run check` fails on the code-package size (2.32 MB against the 2 MB limit), and it fails without this page too (2.31 MiB without it). `npm run test-ui` and `test-ui-all` were not run.
+
+[CN] 页面的仓库检查：`scripts/check-localization-macros.py` 与 `scripts/check-resource-parity.py` 通过；根目录 `npm test` 通过（393 项通过，0 项失败，1 项跳过）。示例的 `npm run check` 因代码包大小失败（2.32 MB，超过 2 MB 限制），去掉本页后仍然失败（去掉后为 2.31 MiB）。`npm run test-ui` 与 `test-ui-all` 未运行。
 
 [EN] Environment: WeChat DevTools with `cli auto` (automator port 9420), SDK 3.18.1, the example from `npm run setup`. After each file change I
 closed and re-opened the DevTools automation session, because the local automator notes record that a file write reloads the simulator. No emulator was started and no device build was run, so the heavy lock was not taken. Screenshots and analysis scripts are local and
