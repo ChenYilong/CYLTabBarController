@@ -274,12 +274,30 @@ class CYLTabIconTintTest {
     /** [EN] The app's own bitmap of the same size and color is still a drawable object. [CN] App 自己的同尺寸同颜色位图仍按 drawable 对象处理。 */
     @Test
     fun anAppBitmapStillFollowsTheDrawableRule() = withActivity { activity ->
-        assertNotNull(CYLImages.cyl_imageWithColor(Color.RED, 24, 24))
         val bitmap = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
         val images = listOf<Any>(CYLImages.cyl_getImageFromImageInfo(activity, bitmap)!!, BitmapDrawable(activity.resources, bitmap))
+        val recorded = CYLImages.cyl_imageWithColor(Color.RED, 24, 24)!!
         forEachBar(activity, images) { style, label, filters ->
             if (style == CYLEnums.CYLTabBarStyleType.FlatDesign) assertEquals(label, listOf(null, null), filters)
             else filters.forEach { assertNotNull(label, it) }
+        }
+        // [EN] The library's bitmap of the same size and color stays recorded until here. [CN] 同尺寸同颜色的库内位图在此之前一直有记录。
+        java.lang.ref.Reference.reachabilityFence(recorded)
+    }
+
+    /** [EN] An animation that cannot play, with no image: the placeholder is a template, FlatDesign too. [CN] 无法播放且没有图片的动画：占位图为模板，扁平样式也一样。 */
+    @Test
+    fun thePlaceholderOfAnUnplayableAnimationIsATemplate() = withActivity { activity ->
+        val styles = listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass, CYLEnums.CYLTabBarStyleType.FlatDesign)
+        for (style in styles) {
+            val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarPAGURL to "file:///android_asset/home.pag") }
+            val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
+            activity.setContentView(controller.view)
+            idle()
+            controller.tabBar.tabBarButtonArray.forEach {
+                assertNotNull("$style: the placeholder", it.iconView.drawable)
+                assertNotNull("$style: tinted", it.iconView.colorFilter)
+            }
         }
     }
 

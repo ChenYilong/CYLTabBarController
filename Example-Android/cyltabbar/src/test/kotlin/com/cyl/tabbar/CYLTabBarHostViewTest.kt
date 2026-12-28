@@ -307,6 +307,24 @@ class CYLTabBarHostViewTest {
         assertEquals(0 to "home", selected)
     }
 
+    /** [EN] A host view's images are names or URLs on the app's side: original under "automatic", even with an icon color. [CN] 宿主图片在 App 侧是名称或 URL："automatic" 下保持原图，设了图标颜色也是。 */
+    @Test
+    fun hostImagesStayOriginalUnderAutomatic() = withActivity { activity ->
+        val host = hostView(activity)
+        host.imageResolver = { value -> if (value == "custom:icon") image(activity) else null }
+        host.configuration = mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to listOf("a", "b").map {
+            mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it, CYLConstants.CYLTabBarItemImage to "custom:icon",
+                CYLConstants.CYLTabBarItemIconColor to "#007AFF", CYLConstants.CYLTabBarItemSelectedIconColor to "#007AFF")
+        })
+        val buttons = waitForController(host).tabBar.tabBarButtonArray
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(2, buttons.size)
+        buttons.forEach {
+            assertNotNull("the host's image", it.iconView.drawable)
+            assertNull("original", it.iconView.colorFilter)
+        }
+    }
+
     @Test
     fun imageResolverTurnsValuesIntoDrawables() = withActivity { activity ->
         val host = hostView(activity)
