@@ -167,6 +167,32 @@ class CYLTabBarActionBarInsetsTest : CYLRobolectricTestCase() {
         assertEquals(first, second)
     }
 
+    /** [EN] A known limit: below API 30 with a stable layout, AppCompat keeps a hidden bar's inset for the first controller only. [CN] 已知限制：API 30 以下使用稳定布局时，AppCompat 只为第一个控制器保留已隐藏 ActionBar 的 inset。 */
+    @Test
+    @Config(sdk = [29])
+    fun belowApi30OnlyTheFirstControllerKeepsAHiddenActionBarsInset() = withScreen { activity ->
+        idle()
+        val height = activity.window.decorView.findViewById<View>(androidx.appcompat.R.id.action_bar_container).height
+        assertTrue("the action bar is laid out", height > 0)
+        activity.supportActionBar!!.hide()
+        idle()
+        val (first, second) = tops(activity)
+        assertEquals("the first controller's pages stay one bar lower", height, first)
+        assertEquals("the replacement's start at the top", 0, second)
+    }
+
+    /** [EN] From API 30 both start at the top. [CN] API 30 起两者都从顶部开始。 */
+    @Test
+    @Config(sdk = [30])
+    fun fromApi30AHiddenActionBarAddsNothing() = withScreen { activity ->
+        idle()
+        activity.supportActionBar!!.hide()
+        idle()
+        val (first, second) = tops(activity)
+        assertEquals("the first controller's pages", 0, first)
+        assertEquals("the replacement's", 0, second)
+    }
+
     private companion object {
         const val STATUS_BAR = 63
         var themeRes = 0
