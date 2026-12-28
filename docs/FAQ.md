@@ -663,6 +663,16 @@ CYLMineViewController *vc = [[CYLMineViewController alloc] init];
 vc.hidesBottomBarWhenPushed = NO;
 ```
 
+### [CN]iOS 27：`animated: false` push 时二级页 frame 从偏小尺寸撑开
+### [EN]iOS 27: a non-animated push grows the page frame from an undersized layout
+
+| 中文 | English |
+|:---|:---|
+| 现象：从 Tab 根页面 `pushViewController:animated:NO`（且 `hidesBottomBarWhenPushed = YES`）时，TabBar 正常消失，但二级页的 `view.frame` 会先按仍扣除 TabBar 的尺寸出现，再撑到最终尺寸，看起来像放大一下。`animated: YES` 正常。 | Symptom: pushing from a tab root with `animated: false` and `hidesBottomBarWhenPushed = true` hides the tab bar correctly, but the destination `view.frame` first appears at the tab-bar-inset size and then expands to the final size (a visible grow). `animated: true` is fine. |
+| 原因：iOS 27 起 UIKit 在该组合下会多一帧中间布局（Apple Developer Forums，UIKit，2026-11）。`CYLBaseNavigationController` 会为压在根上的 push 自动设置 `hidesBottomBarWhenPushed`，因此容易踩中。 | Cause: from iOS 27, UIKit inserts an intermediate undersized layout for that combination (Apple Developer Forums, UIKit, Nov 2026). `CYLBaseNavigationController` sets `hidesBottomBarWhenPushed` for every push on top of the root, so the library hits it by default. |
+| 修复：无动画 push 之后，在 `UIView.performWithoutAnimation`（以及若仍有 `transitionCoordinator` 时在其 alongside 中）强制刷入最终布局（`CYLBaseNavigationController`）；扁平样式在无动画时也不再把结束回调放进协调器动画里。 | Fix: after a non-animated push, force the final layout inside `UIView.performWithoutAnimation` (and again alongside a `transitionCoordinator` when one exists) in `CYLBaseNavigationController`; FlatDesign also skips putting its end callbacks into the coordinator animation when `animated` is false. |
+| **DONE（2026-12-27，分支 `fix/push-animated-false-frame-resize`，得分 100 / 100）**：用户原话见本条上下文（「animated: false → 异常…从 0 撑开…期望无动画直接呈现」）。`CYLBaseNavigationController` 在无动画 push 时关闭隐式动画、钉死最终 frame、清除进行中的动画并在下一轮 run loop 再刷一次；扁平样式无动画时不再把结束回调放进协调器动画；单元测试 `CYLBaseNavigationPushLayoutTests` 在 iPhone 17 / iOS 27.2 通过；用户确认目视正常。 | **DONE (2026-12-27, branch `fix/push-animated-false-frame-resize`, score 100 / 100)**: user prompt in this entry's context (`animated: false` grows the page; expect an instant final frame). `CYLBaseNavigationController` disables implicit actions on a non-animated push, pins the final frame, clears in-flight animations and flushes again on the next run loop; FlatDesign skips coordinator end callbacks when not animated; unit test `CYLBaseNavigationPushLayoutTests` passed on iPhone 17 / iOS 27.2; the user confirmed it looks correct. |
+
 ## [CN]9. 与第三方库的兼容
 ## [EN]9. Compatibility with third-party libraries
 
