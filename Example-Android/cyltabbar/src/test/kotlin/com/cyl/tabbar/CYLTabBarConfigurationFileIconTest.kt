@@ -1,6 +1,8 @@
 package com.cyl.tabbar
 
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -26,18 +28,27 @@ class CYLTabBarConfigurationFileIconTest {
 
     @Test
     @Config(qualifiers = "xhdpi")
-    fun aFileIconIsAsLargeAsTheNamedIconAtDensity2() = assertSameSize(2)
+    fun aFileIconIsAsLargeAsTheNamedIconAtDensity2() = assertSameSize(2, "file_icon@3x.png", 480)
 
     @Test
     @Config(qualifiers = "xxhdpi")
-    fun aFileIconIsAsLargeAsTheNamedIconAtDensity3() = assertSameSize(3)
+    fun aFileIconIsAsLargeAsTheNamedIconAtDensity3() = assertSameSize(3, "file_icon@3x.png", 480)
 
-    private fun assertSameSize(scale: Int) {
-        assertEquals(scale.toFloat(), context.resources.displayMetrics.density, 0f)
+    @Test
+    @Config(qualifiers = "xhdpi")
+    fun aFileIconWithoutASuffixCountsAs1x() = assertSameSize(2, "file_icon.png", 160)
+
+    // [EN] `fileDpi` picks the appcompat file that is copied to `fileName`. [CN] `fileDpi` 决定复制到 `fileName` 的是哪个密度的文件。
+    private fun assertSameSize(scale: Int, fileName: String, fileDpi: Int) {
         @Suppress("DiscouragedApi")
         val id = context.resources.getIdentifier(name, "drawable", context.packageName)
-        val file = File(context.cacheDir, "file_icon@${scale}x.png")
-        context.resources.openRawResource(id).use { input -> file.outputStream().use { input.copyTo(it) } }
+        val configuration = Configuration(context.resources.configuration).apply { densityDpi = fileDpi }
+        val file = File(context.cacheDir, fileName)
+        context.createConfigurationContext(configuration).resources.openRawResource(id).use { input -> file.outputStream().use { input.copyTo(it) } }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        assertEquals(32 * fileDpi / 160, bounds.outWidth)
+        assertEquals(scale.toFloat(), context.resources.displayMetrics.density, 0f)
 
         val named = CYLTabBarConfiguration.drawable(context, name)!!
         val fromFile = CYLTabBarConfiguration.drawable(context, file.absolutePath)!!
