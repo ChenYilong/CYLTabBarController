@@ -2452,9 +2452,13 @@ export function cylIconRenderingMode(mode: string | undefined): string {
 /**
  * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's
  *      selected / unselected title color), 'automatic' the explicit icon color only ('' without one: the image keeps its colors), except with
- *      `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
+ *      `fallsBackWhenUnset`: then `fallback` too. The tab bar does not call this function: its rule is `cylBarStaticIconTintColor`, where an
+ *      'automatic' image that is not a template keeps its colors even with an icon color, as iOS loads image names `alwaysOriginal`
+ *      (`UIImage+CYLTabBarControllerExtention.swift:662`).
  * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中标题色），
- *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色）。
+ *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色），`fallsBackWhenUnset` 时也用 `fallback`。TabBar 不调用本函数：它的规则在
+ *      `cylBarStaticIconTintColor`，'automatic' 下非模板图片即使有图标颜色也保持原色，与 iOS 按 `alwaysOriginal` 加载名称图片一致
+ *      （`UIImage+CYLTabBarControllerExtention.swift:662`）。
  */
 /**
  * [EN] The classic bar's background: `color` when set (not ''), else '#F8F8F8' light / '#1C1C1E' dark (owner decision D3, 2026-11-27, as Android).
