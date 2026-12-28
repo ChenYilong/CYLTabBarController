@@ -42,18 +42,39 @@ templates.
 ## 4. HarmonyOS · 鸿蒙
 
 [EN] Tab images there are `ResourceStr` (name, path, URL, `$r`), with no drawable objects, so the Mini Program rule
-applies: "automatic" tints "system:" images only, URL icons never, D2 removed. Tests `6957579e7` (not run). One limit:
-a "system:" tab loaded from a configuration file is given `iconRenderingMode = 'template'`, so a controller-level
-`iconRenderingMode` set in code does not override it. `cylStaticIconTintColor` is exported: its fourth parameter now
-means "template image" (a behavior change for outside callers; nothing removed).
+applies: "automatic" tints "system:" images only, URL icons never, D2 removed. The iOS rule it follows, in the iOS source:
 
-[EN] An `http(s)` string given as the tab image is not tinted either, as in the Mini Program (static test
-`test/cyl_icon_tint.static.test.js`, run with `node --test`).
+- Image names are loaded `alwaysOriginal`: `CYLTabBarController/Swift/UIImage+CYLTabBarControllerExtention.swift:662`.
+- "system:<name>" becomes `UIImage(systemName:)` with no rendering mode, so it stays a template:
+  `CYLTabBarController/Swift/CYLTabBarController+CYLConfiguration.swift:276`.
+- Only "template" and "original" change an image's rendering mode; otherwise it is kept:
+  `CYLTabBarController/Swift/CYLTabBarController+CYLTabBarItemUpdate.swift:150-158`.
+- Icons set with `setTabBarItemIcon`, downloaded URL icons included, are drawn `alwaysOriginal`:
+  `CYLTabBarController/Swift/CYLTabBarController+CYLTabBarItemIconViews.swift:378-379`.
 
-[CN] 作为 Tab 图片给出的 `http(s)` 字符串同样不着色，与小程序一致（静态测试 `test/cyl_icon_tint.static.test.js`，用 `node --test`
-运行）。
+An `http(s)` string given as the tab image itself is not tinted either, as in the Mini Program; the iOS lines above cover
+downloaded URL icons, not this form. One limit: a "system:" tab loaded from a configuration file is given
+`iconRenderingMode = 'template'`, so a controller-level `iconRenderingMode` set in code does not override it. The
+exported `cylStaticIconTintColor` keeps its released meaning (its fourth parameter is `fallsBackWhenUnset`); the tab bar
+uses the non-exported `cylBarStaticIconTintColor`.
+
+[EN] Tests: `test/cyl_icon_tint.static.test.js` and `test/cyl_icon_tint_rules.static.test.js`, run with `node --test` on
+2026-12-29 (6 of 6 pass). The `ohosTest` file is as on master (the change of `6957579e7` was reverted) and was not run.
 
 [CN] 鸿蒙的 Tab 图片是 `ResourceStr`（名称、路径、URL、`$r`），没有 drawable 对象，因此采用小程序的规则："automatic" 只给
-"system:" 图片着色，网络图标从不着色，取消 D2。测试 `6957579e7`（未运行）。一个限制：从配置文件加载的 "system:" Tab 会被设为
-`iconRenderingMode = 'template'`，代码中控制器级的 `iconRenderingMode` 不会覆盖它。`cylStaticIconTintColor` 是导出函数：第四个参数现在表示“模板图片”（对外部
-调用者是行为变化；没有删除接口）。
+"system:" 图片着色，网络图标从不着色，取消 D2。它所依据的 iOS 规则在 iOS 源码中的位置：
+
+- 图片名称按 `alwaysOriginal` 加载：`CYLTabBarController/Swift/UIImage+CYLTabBarControllerExtention.swift:662`。
+- "system:<名称>" 生成 `UIImage(systemName:)`，不设置渲染模式，因此保持模板：
+  `CYLTabBarController/Swift/CYLTabBarController+CYLConfiguration.swift:276`。
+- 只有 "template" 与 "original" 改变图片的渲染模式，其他情况保持原样：
+  `CYLTabBarController/Swift/CYLTabBarController+CYLTabBarItemUpdate.swift:150-158`。
+- 用 `setTabBarItemIcon` 设置的图标（含下载的网络图标）按 `alwaysOriginal` 绘制：
+  `CYLTabBarController/Swift/CYLTabBarController+CYLTabBarItemIconViews.swift:378-379`。
+
+直接作为 Tab 图片给出的 `http(s)` 字符串同样不着色，与小程序一致；上述 iOS 代码行针对下载的网络图标，不涵盖这种写法。一个限制：从配置文件
+加载的 "system:" Tab 会被设为 `iconRenderingMode = 'template'`，代码中控制器级的 `iconRenderingMode` 不会覆盖它。导出函数
+`cylStaticIconTintColor` 保持已发布的含义（第四个参数是 `fallsBackWhenUnset`）；TabBar 使用未导出的 `cylBarStaticIconTintColor`。
+
+[CN] 测试：`test/cyl_icon_tint.static.test.js` 与 `test/cyl_icon_tint_rules.static.test.js`，2026-12-29 用 `node --test` 运行
+（6 项全部通过）。`ohosTest` 文件与 master 一致（`6957579e7` 的改动已撤回），未运行。

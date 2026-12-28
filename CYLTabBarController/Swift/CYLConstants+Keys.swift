@@ -849,8 +849,10 @@ public let cylTabBarItemSelectedIconColor = "CYLTabBarItemSelectedIconColor"
  *        "template": the icon is tinted, so one image serves both states (no selected image needed): unselected with
  *        `CYLTabBarItemIconColor`, selected with `CYLTabBarItemSelectedIconColor`, else the tab bar's tint colors.
  *        "original": the icon keeps its own colors, even when an icon color is set (the fix for gray icons, #465 / #588).
- *        "automatic" (default): as before: on iOS image names keep their colors and template images (SF Symbols) are
- *        tinted; on Android an icon is tinted when it has an icon color.
+ *        "automatic" (default): on iOS image names keep their colors and template images (SF Symbols) are tinted. On
+ *        Android it goes by where the image came from: a name, path or URL keeps its colors, even with an icon color; a
+ *        "system:" name is a template; a drawable passed as an object is a template on Default and Liquid Glass and keeps
+ *        its colors in FlatDesign. An icon set with `setTabBarItemIcon` is never tinted.
  *      - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`: the icon colors of every tab without its
  *        own ("#RRGGBB" in a file, or a UIColor), like Kongzue Tabbar's `normalColor` / `focusColor` for icons.
  *      iOS and Android (`CYLConstants`, same keys); React Native and Flutter are a TODO in docs/Tab-Item-Colors.md.
@@ -858,7 +860,9 @@ public let cylTabBarItemSelectedIconColor = "CYLTabBarItemSelectedIconColor"
  *      - `CYLTabBarItemIconRenderingMode`（单个 Tab）/ `CYLTabBarControllerIconRenderingMode`（没有单独设置的所有 Tab）：
  *        "template"：图标被着色，因此一张图即可用于两种状态（无需选中图片）：未选中使用 `CYLTabBarItemIconColor`，选中使用
  *        `CYLTabBarItemSelectedIconColor`，否则使用 TabBar 的着色。"original"：图标保持原色，即使设置了图标颜色（解决图标变灰，#465 / #588）。
- *        "automatic"（默认）：与之前相同：iOS 上图片名保持原色、模板图片（SF Symbols）被着色；Android 上有图标颜色时着色。
+ *        "automatic"（默认）：iOS 上图片名保持原色、模板图片（SF Symbols）被着色。Android 上按图片来源决定：名称、路径、URL 保持原色，
+ *        即使设置了图标颜色；"system:" 名称为模板；以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式保持原色。
+ *        用 `setTabBarItemIcon` 设置的图标从不着色。
  *      - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`：没有单独设置的所有 Tab 的图标颜色（文件中为 "#RRGGBB"，
  *        或 UIColor），相当于 Kongzue Tabbar 中用于图标的 `normalColor` / `focusColor`。
  *      iOS 与 Android（`CYLConstants`，键相同）已支持；React Native 与 Flutter 见 docs/Tab-Item-Colors.md 的 TODO。
