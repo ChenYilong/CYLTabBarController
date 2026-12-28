@@ -1,9 +1,13 @@
 # Icon tint: follow-up on item 58 · 图标着色：第 58 项后续
 
-[EN] 2026-12-27. **Nothing on Android or HarmonyOS was compiled or run.** Item 58 stays open until Android is built and
-tested under the C: gate and the heavy lock.
+[EN] Written 2026-12-27 from the code; nothing on Android or HarmonyOS had been compiled or run then. Since then Android was
+compiled and tested (JVM unit tests and lint, on a Windows computer and in the CI Gradle job, 2026-12-29), and the HarmonyOS
+icon tint harness was built and run on an emulator (2026-12-28 and 2026-12-29). The ArkTS code changed after those HarmonyOS
+runs and has not been built since.
 
-[CN] 2026-12-27。**Android 与鸿蒙均未编译或运行。** 在 C: 空间与 heavy lock 条件下编译、测试 Android 之前，第 58 项保持未关闭。
+[CN] 2026-12-27 按代码写成；当时 Android 与鸿蒙均未编译或运行。此后 Android 已编译并测试（JVM 单元测试与 lint，在一台
+Windows 电脑与 CI 的 Gradle 任务上，2026-12-29），鸿蒙图标着色 harness 已构建并在模拟器上运行（2026-12-28 与 2026-12-29）。
+这些鸿蒙运行之后 ArkTS 代码又有改动，此后未再构建。
 
 ## 1. "system:" names · "system:" 名称
 
