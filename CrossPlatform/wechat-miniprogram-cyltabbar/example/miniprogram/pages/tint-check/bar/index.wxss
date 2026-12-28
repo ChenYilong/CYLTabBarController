@@ -1,0 +1,18 @@
+/* [EN] A white page. The fixed bar takes this frame as its containing block (transform), so the frame must hold the whole bar: 80 px tab plus the safe-area padding (about 34 px), so 140 px. [CN] 白色页面。固定定位的 TabBar 以本框为包含块（因 transform），因此框须容纳整个 TabBar：80 px 的 Tab 加安全区内边距（约 34 px），即 140 px。 */
+.bar-page {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.bar-frame {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 140px;
+  transform: translateZ(0);
+  overflow: hidden;
+}
