@@ -481,6 +481,11 @@ final class CYLMoreSheetTests: XCTestCase {
             if onScreen {
                 XCTAssertNotNil(more.view.window, "precondition")
                 more.showList()
+                // [EN] The window finished the first appearance: begin another one and leave it unfinished.
+                // [CN] 首次显示已由窗口完成：再开始一次显示过渡并保持未完成。
+                more.beginAppearanceTransition(false, animated: false)
+                more.endAppearanceTransition()
+                more.beginAppearanceTransition(true, animated: false)
             } else {
                 more.loadViewIfNeeded()
                 more.viewWillAppear(false)
