@@ -669,10 +669,17 @@ vc.hidesBottomBarWhenPushed = NO;
 | 中文 | English |
 |:---|:---|
 | 现象：从 Tab 根页面以 `animated: false` push 一个隐藏 TabBar 的页面时，页面在屏幕上从很小的尺寸放大到最终尺寸。`animated: true` 正常（[#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)）。 | Symptom: a page that hides the tab bar, pushed from a tab root with `animated: false`, grows on screen from a tiny size to its final size. `animated: true` is fine ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)). |
-| 原因：从 iOS 27 起，UIKit 可能在隐藏 TabBar 的动画内设置被 push 页面的尺寸。在 iOS 27.0、27.1、27.2 模拟器上观察到，普通 `UITabBarController` 同样如此；26.1 与 26.5 上没有。 | Cause: from iOS 27, UIKit can size the pushed page inside the animation that hides the tab bar. Seen on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5. |
+| 原因：从 iOS 27 起，UIKit 可能在隐藏 TabBar 的动画内设置被 push 页面的尺寸。在 iOS 27.0、27.1、27.2 模拟器上观察到，普通 `UITabBarController` 同样如此；26.1 与 26.5 上没有。在不链接本库的纯 UIKit Mac Catalyst 应用中（macOS 27.4，底部 TabBar）也能复现。与是否引入 `CYLFlatDesignTabBar` 子库无关。 | Cause: from iOS 27, UIKit can size the pushed page inside the animation that hides the tab bar. Seen on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5. Also reproduced in a plain UIKit Mac Catalyst app that does not link this library (macOS 27.4, bottom tab bar). It does not depend on the `CYLFlatDesignTabBar` subspec. |
 | 修复：当这次 push 或 `setViewControllers` 会遇到上述情况时，`CYLBaseNavigationController` 在禁用动画的状态下执行它；条件与限制见 [Subclassing-In-Swift.md](Subclassing-In-Swift.md)。扁平样式下，从 iOS 27 起，不带动画的 push、pop 与 `setViewControllers` 也不再把转场结束时的步骤放进协调器动画里。 | Fix: `CYLBaseNavigationController` runs such a push or `setViewControllers` with animations disabled; the conditions and limits are in [Subclassing-In-Swift.md](Subclassing-In-Swift.md). With the FlatDesign tab bar, a non-animated push, pop or `setViewControllers` also no longer puts its end-of-transition steps into the coordinator animation from iOS 27. |
 | 扁平样式的 push / pop hook（[issue #671](https://github.com/ChenYilong/CYLTabBarController/issues/671)，所有 iOS 版本）：只在扁平样式的控制器安装 TabBar 时安装，仅引入 `CYLFlatDesignTabBar` 子库不会安装；安装后不撤销，因此各 hook 方法只在所在的 TabBarController 当前使用扁平样式时生效，液态玻璃与经典样式下只调用系统原实现。 | FlatDesign push / pop hooks ([issue #671](https://github.com/ChenYilong/CYLTabBarController/issues/671), every iOS version): installed only when a controller with the FlatDesign style installs its tab bar, not by linking the `CYLFlatDesignTabBar` subspec alone; they stay once installed, so each hooked method acts only while its tab bar controller uses the FlatDesign style, and with Liquid Glass or the classic style only calls the system method. |
-| 普通 `UINavigationController`：自行用 `UIView.performWithoutAnimation` 包裹调用。 | A plain `UINavigationController`: wrap your own call in `UIView.performWithoutAnimation`. |
+| 上述修复只在 `CYLBaseNavigationController` 中，使用它或它的子类即可生效。普通 `UINavigationController` 或其他导航控制器：自行用 `UIView.performWithoutAnimation` 包裹调用。 | The fix is only in `CYLBaseNavigationController`; use it or a subclass of it. A plain `UINavigationController` or another navigation controller: wrap your own call in `UIView.performWithoutAnimation`. |
+
+```swift
+page.hidesBottomBarWhenPushed = true
+UIView.performWithoutAnimation {
+    navigationController?.pushViewController(page, animated: false)
+}
+```
 
 ## [CN]9. 与第三方库的兼容
 ## [EN]9. Compatibility with third-party libraries
