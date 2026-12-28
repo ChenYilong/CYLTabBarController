@@ -56,7 +56,7 @@ two places**:
 - **Debugging screenshots** that show the feature working (no bugs visible) are kept: save them in `docs/assets/` and
   embed them in the feature's `docs/` file.
 - **Final screenshots** of the finished feature also go into `README.md`.
-- **Screenshot layout** (updated 2026-11-18, [Screenshot-Guidelines](../../../Screenshot-Guidelines.md) wins over this
+- **Screenshot layout** (updated 2026-11-18, [docs/Screenshot-Guidelines.md](../../../Screenshot-Guidelines.md) wins over this
   summary): one column with several rows, top to bottom, first, the same element lined up vertically; two columns with
   several rows only when the one-column image would be taller than one phone screen (height above about 2.17 times the
   width); a matrix (e.g. styles × libraries) stays a grid. Crop each screenshot to the same region and width. Every

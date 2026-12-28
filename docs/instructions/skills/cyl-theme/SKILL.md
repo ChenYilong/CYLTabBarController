@@ -5,7 +5,7 @@ description: "Theme switching (skins) in CYLTabBarController: CYLThemeManager, C
 
 # Themes
 
-Main document: [Theme-Switching](../../../Theme-Switching.md). In-place updates: [Update-Tab-Bar-Items-In-Place](../../../Update-Tab-Bar-Items-In-Place.md). Source of truth: code, then `docs/`, then `README.md`. If they disagree, fix the wrong one first (usually `README.md`), then this skill.
+Main document: [docs/Theme-Switching.md](../../../Theme-Switching.md). In-place updates: [docs/Update-Tab-Bar-Items-In-Place.md](../../../Update-Tab-Bar-Items-In-Place.md). Source of truth: code, then `docs/`, then `README.md`. If they disagree, fix the wrong one first (usually `README.md`), then this skill.
 
 ## Use
 
@@ -23,7 +23,7 @@ Main document: [Theme-Switching](../../../Theme-Switching.md). In-place updates:
 
 ## Check
 
-`scripts/plus-child-theme-test.sh` and `STYLE=FlatDesign scripts/theme-screenshots.sh`; see [Plus-Child-Theme-Switching-Test](../../../Plus-Child-Theme-Switching-Test.md).
+`scripts/plus-child-theme-test.sh` and `STYLE=FlatDesign scripts/theme-screenshots.sh`; see [docs/Plus-Child-Theme-Switching-Test.md](../../../Plus-Child-Theme-Switching-Test.md).
 
 ## Android: theme values (Android only)
 
