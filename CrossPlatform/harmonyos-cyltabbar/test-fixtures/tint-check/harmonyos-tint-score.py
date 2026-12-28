@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # [EN] Scores the six icon rows of the HarmonyOS TintCheck page (test-fixtures/tint-check/TintCheck.ets, a test fixture: prepare-scratch.py adds it to a scratch copy) from one snapshot.
-#      Usage: py -3 CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/harmonyos-tint-score.py <snapshot.jpeg> <fixture dir>   (needs Pillow)
+#      Run: py -3 CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/harmonyos-tint-score.py <snapshot.jpeg> <fixture dir>   (needs Pillow)
 #      The snapshot is `snapshot_display -f <path>.jpeg` on the emulator (1316x2832 on the Mate 70 Pro). The tab rects are fixed
 #      for that device: rows at y 2538..2734, one 219 px wide tab per row (x 0, 219, 439, 658, 877, 1097).
 #      Pass rule (five-point read, replaces the two-fraction rule of 2026-12-28, which could not see alpha): for each tab the icon

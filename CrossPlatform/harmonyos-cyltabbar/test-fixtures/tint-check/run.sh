@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# [EN] One HarmonyOS icon tint run. Usage: run.sh <app dir> <scratch dir> <snapshot.jpeg>
+# [EN] One HarmonyOS icon tint run. Run: run.sh <app dir> <scratch dir> <snapshot.jpeg>
 #      1. prepare-scratch.py copies the app to the scratch dir and adds the TintCheck page and route there (the shipped tree is not changed).
 #      2. ohpm and hvigor build the HAP as scripts/harmonyos-build.sh does.
 #      3. The HAP is installed on the device, the tint-check route is launched, and a snapshot is taken and copied to the snapshot path.

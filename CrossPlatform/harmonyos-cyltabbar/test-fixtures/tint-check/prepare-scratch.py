@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # [EN] Copies the HarmonyOS app to a scratch folder and adds the TintCheck page for one run. The shipped entry tree never holds
 #      the page: this script changes only the copy, as the Mini Program runner registers its routes at run time.
-#      Usage: py -3 CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/prepare-scratch.py <app dir> <scratch dir>
+#      Run: py -3 CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/prepare-scratch.py <app dir> <scratch dir>
 #      It copies the app folders the way scripts/harmonyos-build.sh does (AppScope, entry, hvigor and the cyl* modules, plus the
 #      top-level json5 files and hvigorfile.ts), skipping oh_modules, build, .preview and macOS "._" files. Then it adds this
 #      folder's TintCheck.ets and F1.png to F6.png to the copy's entry, adds the tint-check branch to the copy's Index.ets, and
