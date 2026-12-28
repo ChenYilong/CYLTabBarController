@@ -83,8 +83,8 @@
 - [CN] iOS：创建时为空的控制器会丢失在自己的 `viewDidLoad` 中赋的 Tab，或在 `reloadTabBarItems(withAttributes:)` 时移除它们。属性中带页面 ID 的 reload，以及由页面 ID 创建的控制器，行为不变。
 - [EN] iOS: a page that UIKit replaces while it is under "More" no longer keeps the tab bar controller as its `parent`.
 - [CN] iOS：收在「More」下的页面被 UIKit 替换后，不再以 TabBarController 作为 `parent`。
-- [EN] iOS, classic style, the badge of a tab that stays after new tabs: a badge of an earlier tab button moves to the current one before a call that changes it (through the view controller or the tab bar item); a clear also reaches the view that showed the badge before the tabs changed, and a clear sent to the tab button moves the badge first.
-- [CN] iOS 经典样式，新 Tab 之后仍保留的 Tab 的角标：在改变角标的调用（经视图控制器或 TabBarItem）之前，先把旧按钮上的角标移到当前按钮；清除操作也会作用于换 Tab 之前显示角标的视图；发给 Tab 按钮的清除会先移动角标。
+- [EN] iOS, classic style, the badge of a tab that stays after new tabs: a badge of an earlier tab button moves to the current one before the view controller's badge calls, the tab bar item's badge calls and option setters, and a clear sent to the tab button, but not before setting the item's `cyl_badge` value (a custom badge view or text through `UITabBarItem.cyl_badge`): that call still lands on the new, empty host before the move, and the move then writes the old options over it (by reading, not run). A clear also reaches the view that showed the badge before the tabs changed.
+- [CN] iOS 经典样式，新 Tab 之后仍保留的 Tab 的角标：在视图控制器的角标调用、TabBarItem 的角标调用与选项 setter、以及发给 Tab 按钮的清除之前，先把旧按钮上的角标移到当前按钮；但设置 item 的 `cyl_badge` 值（通过 `UITabBarItem.cyl_badge` 设置自定义角标视图或文字）之前不移动：该调用仍在移动之前落到新的空宿主上，随后移动会用旧设置覆盖它（阅读代码得出，未运行）。清除操作也会作用于换 Tab 之前显示角标的视图。
 
 ### Known limits of these fixes / 这些修复的已知限制
 
@@ -92,6 +92,8 @@
 - [CN] 为角标移动而记录的视图由 TabBarItem 强引用，直到下一次移动或经 item 的清除。只有标题的 Tab 上的角标跟随标题的 `bounds` 与 `position`；标题上层视图移动而两者不变时，角标不会跟随（未复现）。
 - [EN] While the new tab button is not laid out yet, a pending badge move waits for the next run loop and can still overwrite a change made then (by reading, not run). A badge setting sent to the tab button itself, other than a clear, does not move the badge first.
 - [CN] 新 Tab 按钮尚未布局时，待执行的角标移动会等到下一个 runloop，仍可能覆盖此时的改动（阅读代码得出，未运行）。直接发给 Tab 按钮的角标设置（清除除外）不会先移动角标。
+- [EN] Setting the item's `cyl_badge` value (`UITabBarItem.cyl_badge`) does not move a pending badge first: it lands on the new, empty host, and the move then writes the old options over it (by reading, not run).
+- [CN] 设置 item 的 `cyl_badge` 值（`UITabBarItem.cyl_badge`）不会先移动待移动的角标：它落到新的空宿主上，随后移动会用旧设置覆盖它（阅读代码得出，未运行）。
 
 ### Deprecated: Swift names renamed to lowerCamelCase / Swift 名称改为 lowerCamelCase
 
