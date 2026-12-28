@@ -1,0 +1,13 @@
+<!-- [EN] Six fixtures, each drawn as original and as template at 48 pt. A magenta marker calibrates the screenshot scale.
+     [CN] 六张测试图，各以原图与模板两种方式绘制为 48 pt。洋红色标记用于校准截图比例。 -->
+<view class="tint-page" aria-label="Tint check">
+  <view class="tint-marker" aria-hidden="true"></view>
+  <text class="tint-head" style="left: 120px; top: 90px;" aria-hidden="true">original</text>
+  <text class="tint-head" style="left: 240px; top: 90px;" aria-hidden="true">template</text>
+  <block wx:for="{{rows}}" wx:key="fixture">
+    <text class="tint-label" style="left: 12px; top: {{item.top + 16}}px;" aria-hidden="true">{{item.fixture}}</text>
+    <view wx:for="{{item.cells}}" wx:for-item="cell" wx:key="id" class="tint-cell" style="left: {{cell.left}}px; top: {{cell.top}}px;" aria-label="{{cell.id}}">
+      <cyl-tab-bar-item id="{{cell.id}}" class="tint-item" index="0" title="" image="{{cell.image}}" selected-image="{{cell.selectedImage}}" selected="{{false}}" image-size="{{cell.size}}" icon-tint="{{cell.iconTint}}" />
+    </view>
+  </block>
+</view>

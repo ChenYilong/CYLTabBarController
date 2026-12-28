@@ -414,16 +414,97 @@ stale copy of the `asset-3x` frame (byte-identical), so it is not used.
 [CN] 截图（未发布；仓库是公开的）。每个用例保持显示时，用 `adb exec-out screencap` 抓取了五张整屏截图。其 TabBar 中的图标尺寸与 `SIZE` 行
 相差在 2 px 内（path 45，name 64，60 dp 的 name 110 px）。`path-icon60` 截图与 `asset-3x` 截图逐字节相同，是陈旧画面，不予采用。
 
-[EN] Mini Program: not run. DevTools automator screenshots work on this machine (pixel ratio 3, window 402 by 874 pt). The example's
-home page did not show the fixtures (its demo icons and badges stayed after the tint override), the icon box is 22 pt, and the capture is
-0.78 px per point. So no 1:1 source-pixel sample is possible yet. The example needed `npm run setup` and `npm install` first (the
-generated files are git-ignored). The iOS table is still needed before any comparison.
+[EN] Mini Program: run on a dedicated page on 2026-12-28. The section at the end of this document has the rows, and it corrects the
+screenshot scale given here: the screenshot is 0.78 px per point (the simulator reports pixel ratio 3, the image does not).
 
-[CN] 小程序：未运行。本机上 DevTools automator 截图可用（像素比 3，窗口 402 × 874 pt）。示例首页没有显示测试图（着色覆盖后仍是演示图标与角标），
-图标区域为 22 pt，截图为每点 0.78 px。因此还不能做 1:1 的源像素取样。示例需要先运行 `npm run setup` 与 `npm install`（生成文件均被 git 忽略）。
-比较前仍需要 iOS 表。
+[CN] 小程序：2026-12-28 在专用页上运行。各行结果见本文末尾一节，该节更正了此处的截图比例：截图为每点 0.78 px（模拟器报告像素比 3，但图像并非如此）。
 
 [EN] Still open: the owner's choice of how the path loader sizes its bitmap (Option A, device density). Not implemented; no library change.
 Item 58 stays open.
 
 [CN] 仍未决：文件路径加载器如何设定位图尺寸（方案 A，按设备 density）由 owner 决定，未实现，库未改动。事项 58 保持未决。
+
+## Mini Program pixel check on a dedicated page, 2026-12-28 · 小程序专用页像素检查，2026-12-28
+
+[EN] Page: `CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/tint-check/` (route `pages/tint-check/index`, listed in
+`app.json`). It is not the home page: the demo tab bar there ignored the tint override. Each icon is one `cyl-tab-bar-item` on a white page;
+its attributes go through the library's own `cylReadConfiguration`, so the mode decision (`CYLTabBarItemIconRenderingMode`,
+`CYLTabBarItemIconColor`) is the one the bar makes. Tint `#0000FF`. The icon box is 61.54 pt.
+
+[CN] 页面：`CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/tint-check/`（路由 `pages/tint-check/index`，已列入
+`app.json`）。它不是首页：首页的演示 TabBar 忽略了着色覆盖。每个图标是白色页面上的一个 `cyl-tab-bar-item`；其属性经库自身的
+`cylReadConfiguration` 处理，因此模式决定（`CYLTabBarItemIconRenderingMode`、`CYLTabBarItemIconColor`）与 TabBar 相同。着色 `#0000FF`，
+图标框为 61.54 pt。
+
+[EN] Fixtures: `images/F1.png` to `F6.png`, 48 px, drawn from the table's geometry with 4 × 4 supersampling. Read back at the five sample
+points, their pixels equal the table's straight RGBA values in original mode.
+
+[CN] 测试图：`images/F1.png` 至 `F6.png`，48 px，按表中的几何以 4 × 4 超采样绘制。读回五个取样点的像素，在原图模式下与表中的直通 RGBA 值一致。
+
+[EN] Scale, measured: the automator reports `pixelRatio` 3 and a 402 × 874 pt window, but its screenshot is 314 × 682 px, that is 0.78 px per
+point. So the 3× case (144 px) cannot be produced from these screenshots. The box is 61.54 pt, which is 48 device px, so the table's 1× pixels
+map one to one onto the screenshot. Every box was found at a whole pixel within ±2 px of its expected position.
+
+[CN] 截图比例（已测）：自动化工具报告 `pixelRatio` 为 3，窗口为 402 × 874 pt，但截图为 314 × 682 px，即每点 0.78 px。因此 3 倍（144 px）
+情形无法由这些截图得到。图标框为 61.54 pt，即 48 个设备像素，所以表中的 1 倍像素与截图一一对应。每个框都在期望位置 ±2 px 内找到整数像素。
+
+[EN] Method: for each box, the 48 × 48 region is matched within ±2 px against its expected image (the fixture under the iOS rule, over white)
+to find the origin. The table's five points are then read at their own pixels, in this order: left (14,24), right (34,24), ring (24,6),
+outside (6,6), centre (24,24) last. A point matches when each channel is within ±3 of the expected colour: the table letter composited over
+the white page (`T` and `t` use `#0000FF`; `t` and `H` are 50 % alpha).
+
+[CN] 方法：每个框的 48 × 48 区域在 ±2 px 内与其期望图像（表中的测试图按 iOS 规则合成于白底）匹配，以定位原点。然后按此顺序在各自像素上读取表中
+的五个点：左 (14,24)、右 (34,24)、环 (24,6)、外 (6,6)，中心 (24,24) 最后。每个通道在期望色 ±3 内即为匹配；期望色为表中字母合成于白底
+（`T` 与 `t` 用 `#0000FF`；`t` 与 `H` 为 50% 透明度）。
+
+[EN] Per row: the expected and the measured colour at each point, with the match mark. Mean err is the whole-box mean absolute channel error
+over the 48 × 48 box (0 to 255).
+
+[CN] 每行：各取样点的期望色与测得色，附匹配标记。平均误差为整个 48 × 48 框的通道平均绝对误差（0 至 255）。
+
+| Icon · 图标 | Mode · 模式 | Box px, found · 框 (px) | Mean err · 平均误差 | left (14,24) | right (34,24) | ring (24,6) | outside (6,6) | centre (24,24) | Row · 行 |
+|:---|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| F1 | original | 94, 125 | 7.2 | . (255,255,255) → (255,255,255) ✓ | . (255,255,255) → (255,255,255) ✓ | K (0,0,0) → (0,0,0) ✓ | . (255,255,255) → (255,255,255) ✓ | . (255,255,255) → (255,255,255) ✓ | match |
+| F1 | template | 187, 125 | 5.72 | . (255,255,255) → (255,255,255) ✓ | . (255,255,255) → (255,255,255) ✓ | T (0,0,255) → (0,0,255) ✓ | . (255,255,255) → (255,255,255) ✓ | . (255,255,255) → (255,255,255) ✓ | match |
+| F2 | original | 94, 203 | 4.34 | K (0,0,0) → (0,0,0) ✓ | K (0,0,0) → (0,0,0) ✓ | K (0,0,0) → (0,0,0) ✓ | . (255,255,255) → (255,255,255) ✓ | K (0,0,0) → (0,0,0) ✓ | match |
+| F2 | template | 187, 203 | 3.29 | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | . (255,255,255) → (255,255,255) ✓ | T (0,0,255) → (0,0,255) ✓ | match |
+| F3 | original | 94, 281 | 5.38 | K (0,0,0) → (0,0,0) ✓ | K (0,0,0) → (0,0,0) ✓ | K (0,0,0) → (0,0,0) ✓ | . (255,255,255) → (255,255,255) ✓ | . (255,255,255) → (255,255,255) ✓ | match |
+| F3 | template | 187, 281 | 4.33 | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | . (255,255,255) → (255,255,255) ✓ | . (255,255,255) → (255,255,255) ✓ | match |
+| F4 | original | 94, 359 | 1.79 | K (0,0,0) → (0,0,0) ✓ | K (0,0,0) → (0,0,0) ✓ | W (255,255,255) → (255,255,255) ✓ | W (255,255,255) → (255,255,255) ✓ | K (0,0,0) → (0,0,0) ✓ | match |
+| F4 | template | 187, 359 | 1.28 | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | match |
+| F5 | original | 94, 437 | 2.17 | H (127,127,127) → (127,127,127) ✓ | H (127,127,127) → (127,127,127) ✓ | H (127,127,127) → (127,127,127) ✓ | . (255,255,255) → (255,255,255) ✓ | H (127,127,127) → (127,127,127) ✓ | match |
+| F5 | template | 187, 437 | 1.65 | t (127,127,255) → (127,127,255) ✓ | t (127,127,255) → (127,127,255) ✓ | t (127,127,255) → (127,127,255) ✓ | . (255,255,255) → (255,255,255) ✓ | t (127,127,255) → (127,127,255) ✓ | match |
+| F6 | original | 94, 515 | 3.36 | R (255,0,0) → (255,0,0) ✓ | G (0,255,0) → (2,255,0) ✓ | G (0,255,0) → (2,255,0) ✓ | . (255,255,255) → (255,255,255) ✓ | G (0,255,0) → (2,255,0) ✓ | match |
+| F6 | template | 187, 515 | 3.29 | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | . (255,255,255) → (255,255,255) ✓ | T (0,0,255) → (0,0,255) ✓ | match |
+
+[EN] Result: all 12 rows match, on run 5 (after the restore) and on run 2 (before the control). Whole-box mean error is 1.28 to 7.2.
+
+[CN] 结果：12 行全部匹配，第 5 次运行（恢复后）与第 2 次运行（对照之前）结果一致。整框平均误差为 1.28 至 7.2。
+
+[EN] Control: with every row forced to `original` (tint reverted), the six template rows fail (whole-box mean error 22.9 to 152.8; their points
+show the fixture's own colours, for example F6 left red, not the tint), and the six original rows still match. The page was then restored byte for
+byte and run again.
+
+[CN] 对照：把每行强制设为 `original`（撤销着色）后，六个模板行失败（整框平均误差 22.9 至 152.8；取样点显示的是测试图本身的颜色，例如 F6 左侧为红，
+而非着色），六个原图行仍然匹配。随后页面按字节恢复并重新运行。
+
+[EN] F6 seam: the table's centre pixel (24,24) reads (2,255,0), a clean green. The pixel to its left (column 23) reads (224,87,18), a one-pixel
+blend on the red side. That is a rendering artifact at the seam and is not sampled; the left point (14,24) reads (255,0,0).
+
+[CN] F6 分界线：表中的中心像素 (24,24) 读作 (2,255,0)，为干净的绿色。其左侧像素（第 23 列）读作 (224,87,18)，是红侧的一像素过渡，属于分界线的
+渲染现象，未取样；左点 (14,24) 读作 (255,0,0)。
+
+[EN] Not run: the selected state (`selectedIconTint`); dark mode; the real tab bar (the page uses the same item and reader, not the bar itself);
+animated icons (Lottie, GIF); the points inside (24,13) and the corner (1,1); the Liquid Glass style; real devices (the DevTools simulator is
+iPhone 17, 402 × 874 pt); HarmonyOS; and the 3× (144 px) case, for the reason above.
+
+[CN] 未运行：选中状态（`selectedIconTint`）；深色模式；真实的 TabBar（本页使用相同的条目与读取器，而非 TabBar 本身）；动画图标（Lottie、GIF）；
+内部点 (24,13) 与角点 (1,1)；液态玻璃样式；真机（DevTools 模拟器为 iPhone 17，402 × 874 pt）；鸿蒙；以及 3 倍（144 px）情形（原因见上）。
+
+[EN] Environment: WeChat DevTools with `cli auto` (automator port 9420), SDK 3.18.1, the example from `npm run setup`. The DevTools session was
+closed and opened again after each file change, as the automator requires. No emulator and no device build, so the heavy lock was not taken and
+the Android emulator was not touched. Screenshots and analysis scripts are local and untracked (`example/.tint-check/`); nothing is pushed.
+
+[CN] 环境：微信开发者工具，`cli auto`（自动化端口 9420），SDK 3.18.1，示例来自 `npm run setup`。每次改动文件后关闭并重新打开开发者工具会话，
+这是自动化所要求的。没有模拟器，也没有设备构建，因此未持有重锁，未触碰 Android 模拟器。截图与分析脚本只在本地，未纳入版本库
+（`example/.tint-check/`）；未推送。
