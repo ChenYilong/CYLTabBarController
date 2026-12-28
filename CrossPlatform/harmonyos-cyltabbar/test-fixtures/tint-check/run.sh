@@ -4,6 +4,8 @@
 #      2. ohpm and hvigor build the HAP as scripts/harmonyos-build.sh does.
 #      3. The HAP is installed on the device, the tint-check route is launched, and a snapshot is taken and copied to the snapshot path.
 #      4. harmonyos-tint-score.py scores the snapshot with the five-point read.
+#      <snapshot.jpeg> must be a Windows path (cygpath -w): hdc resolves the receive path itself; a Git Bash /c/ path or a
+#      forward-slash drive path is taken as relative to the scratch dir and the receive fails.
 #      Env: HDC_TARGET (device, for example 127.0.0.1:5555), DEVECO_HOME (default "/c/Program Files/Huawei/DevEco Studio"),
 #      HDC (hdc binary, default under DEVECO_HOME), PY (default "py -3").
 #      The caller holds the heavy lock and checks the DispatchKeyEvent count first (docs/Icon-Tint-Android-MiniProgram.md).
@@ -34,13 +36,17 @@ export PATH="$DEVECO/jbr/bin:$DEVECO/tools/node:$DEVECO/tools/ohpm/bin:$PATH"
 cd "$DST" || exit 1
 ohpm install --all >/dev/null 2>&1 || ohpm install --all
 LOG="$DST/build.log"
-node "$DEVECO/tools/hvigor/bin/hvigorw.js" --mode module -p product=default assembleHap --no-daemon >"$LOG" 2>&1
+# [EN] module=entry@emulator: the x86_64 emulator needs the emulator target, which leaves the arm64-v8a .so files out (entry/build-profile.json5).
+# [CN] module=entry@emulator：x86_64 模拟器需要 emulator target，它不含 arm64-v8a 的 .so 文件（entry/build-profile.json5）。
+node "$DEVECO/tools/hvigor/bin/hvigorw.js" --mode module -p module=entry@emulator -p product=default assembleHap --no-daemon >"$LOG" 2>&1
 grep -E "ERROR|Error Message|At File|BUILD" "$LOG" | sed 's/\x1b\[[0-9;]*m//g' | head -20
 if ! grep -q "BUILD SUCCESSFUL" "$LOG"; then
   echo "build failed, see $LOG" >&2
   exit 1
 fi
-HAP="$(find "$DST/entry/build" -name '*.hap' | head -1)"
+# [EN] The emulator target writes outputs/emulator/ (no arm64-v8a .so); the default HAP carries them and the x86_64 emulator refuses it.
+# [CN] emulator target 写入 outputs/emulator/（不含 arm64-v8a .so）；默认 HAP 含有它们，x86_64 模拟器会拒绝安装。
+HAP="$(find "$DST/entry/build" -path '*/outputs/emulator/*' -name '*.hap' | head -1)"
 echo "hap: $HAP"
 # [EN] Relative path from the build folder (B22 in harmonyos-build.sh: hdc exits 0 even when an install fails, so the output is checked).
 # [CN] 从构建目录用相对路径（harmonyos-build.sh 中的 B22：hdc 安装失败时退出码仍为 0，因此检查输出）。
