@@ -13,14 +13,14 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
    `scripts/ci-spm-products.sh`, `scripts/release.sh`). Read a script before running it; use only this session's simulators, by UDID.
 4. **When CI fails.** Read the log of the failing job (`mcp__github__get_job_logs`, or `gh run view --log-failed` if it is allowed),
    reproduce the failure locally with the job's own command, fix it, and run the same command locally until it passes. Then push
-   **once**: a push starts a new run and, does not cancel the running CI of the previous head since 2026-12-02 (rule 10: a newer push cancels nothing; only the stop job of a failed job cancels its run; a newer pending job replaces an older pending one), so batch the fixes. Never put a skip marker in a commit.
+   **once**: a push starts a new run and, does not cancel the running CI of the previous head since 2026-12-02 (rule 10: a newer push never cancels a running job, although its pending job replaces an older pending one; the only other automatic cancel is the stop job of a failed job), so batch the fixes. Never put a skip marker in a commit.
 5. **Debugging order.** Local first, another session second, GitHub CI last (see testing.md). If the failure only happens on the runner
    (macOS 26 on CI, macOS 27 locally), say so and compare the two environments before changing code.
 6. **Reading results.** Ask for the runs of the full head SHA (`mcp__github__actions_list`); an eight-character SHA matches nothing.
    Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head, but `cancelled` alone
    does not mean superseded: a failed job that has a stop job (13 jobs of `ios.yml` and `remote-config-example.yml`) cancels its
    run (rule 10). No stop job: the five matrix jobs (`language`, `test`, `self-test`, `screenshots`, `examples`),
-   `publish-platforms.yml`, the one-job workflows (`release`, `docs-navigation`, `android`, `animation-tests`, `harmonyos`) and
+   `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `android.yml`, `animation-tests.yml`, `harmonyos.yml`) and
    `wechat-miniprogram.yml`. The failed job reads `failure`; read the job results before judging a cancelled run.
 7. **Stuck queue.** If jobs stay queued for a long time, the local results stand in for them; say so in the report and keep checking.
 8. **Report.** Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version), with the result line.
@@ -37,7 +37,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     - **Decision (`scripts/ci-changes.sh`).** `code=false` only when every file changed since a **reference commit** is a document **and** that reference has a completed successful run of the same workflow. The reference is the nearest commit before the head whose run of this workflow succeeded: `before`, then the pull request's base (compared from the merge base when the base moved on; the base's own run must then be green), then up to 50 first-parent commits. So an unfinished or cancelled `before` (the macOS queue keeps it unfinished for hours) no longer forces the full CI: the walk goes back to the last green commit and checks that only documents changed since. `workflow_dispatch` always runs the CI.
     - **Job-level `if`.** Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job, never only on its steps: a job skipped by its job-level `if` needs no runner and reports success. The `stop-<job>` jobs are different: each needs only its one job and runs only when that job failed. One more exception, on purpose (added 2026-12-27): the `lint summary` job of `lint.yml` runs with `if: always()`, so that a check that branch protection requires is never skipped.
     - **No workflow-level `concurrency`.** A workflow-level group keeps a whole new run, `changes` included, pending behind an older run (seen on 2026-12-02: new runs `pending` behind a queued head). Concurrency is on each gated job: `group: ${{ needs.changes.outputs.code == 'true' && format('<workflow>-{0}-<job>', github.ref) || format('<workflow>-skip-{0}-<job>', github.run_id) }}` (matrix jobs add the matrix value), `cancel-in-progress: false`, so a skipped job has a group of its own run.
-    - **One cancel only: a failed watched job cancels its run, through a separate job.** Nobody cancels another run, another branch or a
+    - **A newer push never cancels a running job, although its pending job replaces an older pending one; the only other automatic cancel is the stop job of a failed job.** Nobody cancels another run, another branch or a
       head's run by hand, and never a documents-only run (the one exception: the useless runs of rule 14). A watched job `<job>`
       has a second job `stop-<job>` (`needs: <job>`, `if: failure()` and the result of that job being `failure`, permissions
       `actions: write` only, no checkout) that runs `gh run cancel "$GITHUB_RUN_ID"`. Watched: `ios.yml` (`shellcheck`, `lint`,
@@ -254,8 +254,9 @@ step; how long GitHub allows for them is not verified).
 - The step in progress in another job is stopped midway, and its later steps without a status function do not run.
 - A failed run now reads `cancelled`, so anything keyed on `failure` (notifications for failed runs only, scripts) may miss it.
   Whether GitHub sends a failed-run notification for such a run is not verified: look at the first failed `master` run.
-- A working stop job reads `cancelled` (it cancels its own run). If it reads `success`, the cancel did not happen
-  (`continue-on-error: true` hides the failed call, for example on a read-only token).
+- A working stop job reads `cancelled` (it cancels its own run). If it reads `success`, check whether the run and
+  the other jobs read `cancelled` before concluding that the cancel failed (`continue-on-error: true` hides a failed call, for
+  example on a read-only token).
 - `ios.yml`: a demo cancelled by another job's stop job has no `build/summary.md`, so its summary row may show as failed.
 - `remote-config-example.yml`: one failed platform stops the tests of the others. Publishing the template is a step of the
   `android` job, so a quick failure of another job can cancel it first (a manual run with `publish`, or the first template).
