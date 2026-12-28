@@ -1383,6 +1383,16 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
         if ([delegate respondsToSelector:@selector(tabBarController:didSelectViewController:)]) {
             [delegate tabBarController:tabBarController didSelectViewController:second];
         }
+        // [EN] The controller's actions on the button (none on Liquid Glass), run here after the selection: they assume UIKit
+        //      selected the tab first and report nothing otherwise (issue #232). Called directly, as
+        //      `sendActionsForControlEvents:` delivers nothing without a `UIApplication`.
+        // [CN] 按钮上由 controller 添加的事件（液态玻璃下没有），这里在选中之后执行：它们假定 UIKit 已先选中该 Tab，否则什么也不上报
+        //      （issue #232）。直接调用，因为没有 `UIApplication` 时 `sendActionsForControlEvents:` 什么也不派发。
+        UIControl *button = second.cyl_tabButton;
+        for (NSString *action in [button actionsForTarget:tabBarController forControlEvent:UIControlEventTouchUpInside]) {
+            SEL selector = NSSelectorFromString(action);
+            ((void (*)(id, SEL, id))[tabBarController methodForSelector:selector])(tabBarController, selector, button);
+        }
     }
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
     XCTAssertEqual(tabBarController.selectedIndex, 1u, @"view controllers: %@", tabBarController.viewControllers);
