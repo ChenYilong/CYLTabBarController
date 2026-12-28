@@ -153,6 +153,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      *      content and is given to it as a top inset, which the window's system bars do not include.
      * [CN] 本视图所在窗口中 AppCompat ActionBar 的底边位置，没有可见的 ActionBar 时为 0。edge-to-edge 下 ActionBar 覆盖在内容之上，并以顶部
      *      inset 传给内容，而窗口系统栏的 insets 不包含它。
+     *
+     * [EN] Known limits: the position includes the bar's `translationY`, so a partly scrolled-away overlay bar (hide on content scroll) gives less
+     *      than its full height, which AppCompat keeps as the content's inset. Below API 30, with stable layout (`setDecorFitsSystemWindows(false)`),
+     *      AppCompat also keeps that inset for a hidden bar, while this returns 0.
+     * [CN] 已知限制：位置包含 ActionBar 的 `translationY`，因此部分滚出的覆盖式 ActionBar（内容滚动时隐藏）返回值小于其完整高度，而 AppCompat
+     *      仍以完整高度作为内容的 inset。API 30 以下且使用稳定布局（`setDecorFitsSystemWindows(false)`）时，AppCompat 对隐藏的 ActionBar 也保留该
+     *      inset，而此处返回 0。
      */
     private fun cyl_actionBarBottomInWindow(): Int {
         val bar = view.rootView.findViewById<View>(androidx.appcompat.R.id.action_bar_container) ?: return 0

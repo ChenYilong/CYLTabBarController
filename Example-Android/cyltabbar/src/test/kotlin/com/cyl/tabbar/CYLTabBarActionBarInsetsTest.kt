@@ -2,9 +2,12 @@ package com.cyl.tabbar
 
 import android.os.Bundle
 import android.view.View
+import android.view.WindowInsets
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -13,6 +16,8 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 /**
  * [EN] A controller shown in place of another one (`setContentView` again, e.g. to switch styles) gets no insets from AppCompat's action bar
@@ -29,7 +34,7 @@ class CYLTabBarActionBarInsetsTest : CYLRobolectricTestCase() {
         lateinit var first: CYLTabBarController
 
         override fun onCreate(savedInstanceState: Bundle?) {
-            setTheme(theme_)
+            setTheme(themeRes)
             if (overlay) supportRequestWindowFeature(androidx.appcompat.app.AppCompatDelegate.FEATURE_SUPPORT_ACTION_BAR_OVERLAY)
             super.onCreate(savedInstanceState)
             WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -41,7 +46,7 @@ class CYLTabBarActionBarInsetsTest : CYLRobolectricTestCase() {
     }
 
     private fun withScreen(theme: Int = androidx.appcompat.R.style.Theme_AppCompat_Light, actionBarOverlay: Boolean = false, block: (Screen) -> Unit) {
-        theme_ = theme
+        themeRes = theme
         overlay = actionBarOverlay
         val controller = Robolectric.buildActivity(Screen::class.java).setup()
         try {
@@ -66,13 +71,30 @@ class CYLTabBarActionBarInsetsTest : CYLRobolectricTestCase() {
         return location[1] + bar.height
     }
 
+    /**
+     * [EN] Robolectric has no status bar: one is added to the insets the window reads, which then reach every view as on a device.
+     * [CN] Robolectric 没有状态栏：向窗口读取的 insets 中添加一个，之后与真机一样传给各视图。
+     */
+    private fun showStatusBar(activity: Screen, height: Int) {
+        val viewRoot: Any = activity.window.decorView.parent
+        val insetsController = ReflectionHelpers.getField<Any>(viewRoot, "mInsetsController")
+        val state = ReflectionHelpers.callInstanceMethod<Any>(insetsController, "getState")
+        val int = Int::class.javaPrimitiveType!!
+        val source = ReflectionHelpers.callInstanceMethod<Any>(state, "getOrCreateSource",
+            ClassParameter.from(int, 1), ClassParameter.from(int, WindowInsets.Type.statusBars()))
+        ReflectionHelpers.callInstanceMethod<Any>(source, "setFrame", ClassParameter.from(int, 0), ClassParameter.from(int, 0),
+            ClassParameter.from(int, activity.window.decorView.width), ClassParameter.from(int, height))
+        ReflectionHelpers.callInstanceMethod<Any>(source, "setVisible", ClassParameter.from(Boolean::class.javaPrimitiveType!!, true))
+        ReflectionHelpers.setField(viewRoot, "mLastWindowInsets", null)
+        activity.window.decorView.requestApplyInsets()
+        idle()
+    }
+
     /** [EN] The pages' top of a first controller and of the one that replaces it. [CN] 第一个控制器与替换它的控制器的页面顶部位置。 */
     private fun tops(activity: Screen): Pair<Int, Int> {
         idle()
         val first = pagesTop(activity.first)
         val second = pagesTop(controllerWith(activity, "Home", "Me"))
-        println("system bars ${androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())}")
-        println("pages top: first $first, second $second, action bar bottom ${actionBarBottom(activity)}")
         return first to second
     }
 
@@ -87,7 +109,23 @@ class CYLTabBarActionBarInsetsTest : CYLRobolectricTestCase() {
     @Test
     fun aReplacementControllerStartsBelowAnOverlayActionBar() = withScreen(actionBarOverlay = true) { activity ->
         val (first, second) = tops(activity)
-        assertEquals(first, second)
+        assertTrue("the pages are not at the window's top", first > 0)
+        assertEquals("the first controller's pages are below the action bar", actionBarBottom(activity), first)
+        assertEquals("and so are the replacement's", first, second)
+    }
+
+    /** [EN] The action bar lies below the status bar, so its bottom already holds it: the two are not added. [CN] ActionBar 位于状态栏下方，其底边已包含状态栏高度：两者不相加。 */
+    @Test
+    fun aStatusBarAboveTheActionBarIsCountedOnce() = withScreen { activity ->
+        idle()
+        showStatusBar(activity, STATUS_BAR)
+        val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)!!
+        assertEquals("the window has a status bar", STATUS_BAR, insets.getInsets(WindowInsetsCompat.Type.statusBars()).top)
+        val bar = activity.window.decorView.findViewById<View>(androidx.appcompat.R.id.action_bar_container)
+        assertEquals("the action bar is below it", STATUS_BAR + bar.height, actionBarBottom(activity))
+        val (first, second) = tops(activity)
+        assertEquals("the first controller's pages", STATUS_BAR + bar.height, first)
+        assertEquals("the replacement's", STATUS_BAR + bar.height, second)
     }
 
     /** [EN] The worked out safe area does not stay: hiding and showing the action bar moves the replacement's pages. [CN] 计算出的安全区不会固定不变：隐藏与显示 ActionBar 时，替换控制器的页面随之移动。 */
@@ -130,7 +168,8 @@ class CYLTabBarActionBarInsetsTest : CYLRobolectricTestCase() {
     }
 
     private companion object {
-        var theme_ = 0
+        const val STATUS_BAR = 63
+        var themeRes = 0
         var overlay = false
     }
 }
