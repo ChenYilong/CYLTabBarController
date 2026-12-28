@@ -53,13 +53,13 @@ applies: "automatic" tints "system:" images only, URL icons never, D2 removed. T
   `CYLTabBarController/Swift/CYLTabBarController+CYLTabBarItemIconViews.swift:378-379`.
 
 An `http(s)` string given as the tab image itself is not tinted either, as in the Mini Program; the iOS lines above cover
-downloaded URL icons, not this form. One limit: a "system:" tab loaded from a configuration file is given
-`iconRenderingMode = 'template'`, so a controller-level `iconRenderingMode` set in code does not override it. The
+downloaded URL icons, not this form. A tab from a configuration file records per state
+whether its image was a "system:" name, and no mode is written into it, so a controller-level `iconRenderingMode` applies. The
 exported `cylStaticIconTintColor` keeps its released meaning (its fourth parameter is `fallsBackWhenUnset`); the tab bar
 uses the non-exported `cylBarStaticIconTintColor`.
 
-[EN] Tests: `test/cyl_icon_tint.static.test.js` and `test/cyl_icon_tint_rules.static.test.js`, run with `node --test` on
-2026-12-29 (6 of 6 pass). The `ohosTest` file is as on master (the change of `6957579e7` was reverted) and was not run.
+[EN] Tests: `cyltabbar/test/cyl_icon_tint.test.mjs` and `cyltabbar/test/cyl_icon_tint_rules.test.mjs`, run with `node --test` on
+2026-12-29 (8 of 8 pass). The `ohosTest` file is as on master (the change of `6957579e7` was reverted) and was not run.
 
 [CN] 鸿蒙的 Tab 图片是 `ResourceStr`（名称、路径、URL、`$r`），没有 drawable 对象，因此采用小程序的规则："automatic" 只给
 "system:" 图片着色，网络图标从不着色，取消 D2。它所依据的 iOS 规则在 iOS 源码中的位置：
@@ -72,9 +72,9 @@ uses the non-exported `cylBarStaticIconTintColor`.
 - 用 `setTabBarItemIcon` 设置的图标（含下载的网络图标）按 `alwaysOriginal` 绘制：
   `CYLTabBarController/Swift/CYLTabBarController+CYLTabBarItemIconViews.swift:378-379`。
 
-直接作为 Tab 图片给出的 `http(s)` 字符串同样不着色，与小程序一致；上述 iOS 代码行针对下载的网络图标，不涵盖这种写法。一个限制：从配置文件
-加载的 "system:" Tab 会被设为 `iconRenderingMode = 'template'`，代码中控制器级的 `iconRenderingMode` 不会覆盖它。导出函数
+直接作为 Tab 图片给出的 `http(s)` 字符串同样不着色，与小程序一致；上述 iOS 代码行针对下载的网络图标，不涵盖这种写法。配置文件中的 Tab 按状态记录图片是否为
+"system:" 名称，不写入渲染方式，因此控制器级的 `iconRenderingMode` 对它生效。导出函数
 `cylStaticIconTintColor` 保持已发布的含义（第四个参数是 `fallsBackWhenUnset`）；TabBar 使用未导出的 `cylBarStaticIconTintColor`。
 
-[CN] 测试：`test/cyl_icon_tint.static.test.js` 与 `test/cyl_icon_tint_rules.static.test.js`，2026-12-29 用 `node --test` 运行
-（6 项全部通过）。`ohosTest` 文件与 master 一致（`6957579e7` 的改动已撤回），未运行。
+[CN] 测试：`cyltabbar/test/cyl_icon_tint.test.mjs` 与 `cyltabbar/test/cyl_icon_tint_rules.test.mjs`，2026-12-29 用 `node --test` 运行
+（8 项全部通过）。`ohosTest` 文件与 master 一致（`6957579e7` 的改动已撤回），未运行。

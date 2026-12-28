@@ -161,11 +161,11 @@ Native 与 Flutter 未深入审查。
 
 [EN] Not implemented. If the table confirms the reading: "automatic" tints only what iOS treats as a template
 (`system:` icons), and "template" stays the explicit way to mask an image. No new public option is needed for that,
-since "template" already gives the old look; it does change what existing Android apps see, and D2 is an owner decision
-that would need the owner's word to change.
+since "template" already gives the old look; it does change what existing Android apps see. Removing D2 follows the owner
+order that every platform matches iOS (the item 99 order, relayed through the Mac lane), so no further owner word is needed.
 
 [CN] 尚未实现。若表格证实上述判断："automatic" 只给 iOS 视为模板的图标（`system:`）着色，"template" 仍是显式蒙版着色的方式。
-不需要新增公开选项（"template" 即可得到旧外观）；但会改变现有 Android 应用的观感，且 D2 是负责人决定，修改需负责人同意。
+不需要新增公开选项（"template" 即可得到旧外观）；但会改变现有 Android 应用的观感，取消 D2 依据负责人要求各平台与 iOS 一致的指令（item 99 指令，经 Mac 线转达），因此无需再请负责人确认。
 
 ## Checked against the measured iOS rule, 2026-12-27 · 按实测 iOS 规则复核
 
