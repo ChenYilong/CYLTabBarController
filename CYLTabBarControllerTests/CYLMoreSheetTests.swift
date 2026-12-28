@@ -473,14 +473,19 @@ final class CYLMoreSheetTests: XCTestCase {
         // [CN] 「更多」显示过程中添加的页面在显示完成前被移除：为它开始的过渡要结束。「更多」不在屏幕上与在屏幕上各运行一次
         //      （测试包没有宿主 App，显示过渡不会完成）。
         for onScreen in [false, true] {
-            let controller = shownController(tabCount: 8)
+            // [EN] On screen: a folded tab (6) is selected before the window shows, else no view of "More" is placed on iOS 26.5.
+            // [CN] 在屏幕上：在窗口显示前选中一个折叠的 Tab（6），否则在 iOS 26.5 上「更多」的视图不会被放置。
+            let controller = shownController(tabCount: 8, selected: onScreen ? 6 : nil)
             let more = try XCTUnwrap(controller.cylLibraryMore)
             let page = try XCTUnwrap(more.tabs.last as? CountingViewController)
             if onScreen {
-                controller.selectedViewController = more.tabs.first
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
                 XCTAssertNotNil(more.view.window, "precondition")
                 more.showList()
+                // [EN] The window finished the first appearance: begin another one and leave it unfinished.
+                // [CN] 首次显示已由窗口完成：再开始一次显示过渡并保持未完成。
+                more.beginAppearanceTransition(false, animated: false)
+                more.endAppearanceTransition()
+                more.beginAppearanceTransition(true, animated: false)
             } else {
                 more.loadViewIfNeeded()
                 more.viewWillAppear(false)
