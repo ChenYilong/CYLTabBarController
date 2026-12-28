@@ -116,12 +116,12 @@ class CYLFlatDesignTabBarDemoViewController: UIViewController, UITableViewDelega
             tabBar.tintColor = .cyl_randomColor
             uitabBar.tintColor = tabBar.tintColor
         } else if indexPath.row == 4 {
-            var items = tabBar.items
-            items?.removeLast()
-            tabBar.items = items
-            var uitabBarItems = uitabBar.items
-            uitabBarItems?.removeLast()
-            uitabBar.items = uitabBarItems
+            if let items = tabBar.items, !items.isEmpty {
+                tabBar.items = Array(items.dropLast())
+            }
+            if let uitabBarItems = uitabBar.items, !uitabBarItems.isEmpty {
+                uitabBar.items = Array(uitabBarItems.dropLast())
+            }
         } else if indexPath.row == 5 {
             tabBar.backgroundImage = nil
             tabBar.shadowImage = nil
