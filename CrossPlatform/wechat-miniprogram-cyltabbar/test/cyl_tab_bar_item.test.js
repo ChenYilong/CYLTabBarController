@@ -64,7 +64,8 @@ test('standardAppearance while selected, tint, accessibility label, helpers', ()
   const appearance = { stackedLayoutAppearance: { selected: { iconColor: '#AF52DE', titleTextAttributes: { color: '#AF52DE' },
     badgeBackgroundColor: '#AF52DE' } } };
   const model = cylItemModel({ title: 'A', image: 'a', selected: true, standardAppearance: appearance, badgeValue: '2' });
-  assert.equal(model.iconTint, '#AF52DE');
+  assert.equal(model.iconTint, '', 'a plain name stays original');
+  assert.equal(cylItemModel({ image: 'a', iconTint: '#111111', selected: true, standardAppearance: appearance }).iconTint, '#AF52DE');
   assert.match(model.titleStyle, /color: #AF52DE;/);
   assert.match(model.badgeStyle, /background-color: #AF52DE;/);
   assert.equal(cylItemModel({ title: 'A', standardAppearance: appearance }).iconTint, '');

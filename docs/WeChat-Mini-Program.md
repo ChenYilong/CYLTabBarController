@@ -198,7 +198,7 @@
 | `badgeColor` | ✅ `badgeColor`（16：Badge） |
 | `cylflatdesign_tabBarController` | ✅ `cylTabBarController()`：所属的 `cyl-tab-bar`，单独使用时为 null / the owning `cyl-tab-bar`, null alone（evaluate） |
 | `titlePositionAdjustment` | ✅ `titlePositionAdjustment`（16：Offset） |
-| `standardAppearance` | ✅ `standardAppearance`（`stackedLayoutAppearance.normal/selected` 的 / its `iconColor`、`titleTextAttributes`、`badgeBackgroundColor`、`badgeTextAttributes`；16：Appear） |
+| `standardAppearance` | ✅ `standardAppearance`（`stackedLayoutAppearance.normal/selected` 的 / its `iconColor`、`titleTextAttributes`、`badgeBackgroundColor`、`badgeTextAttributes`；16：Appear）。同 iOS，`iconColor` 不给原图（名称、URL）着色，只替换已有的图标颜色 / as on iOS, `iconColor` never tints an original image (name, URL); it only replaces an icon color the item already has |
 | `-setTitleTextAttributes:forState:` | ✅ `titleTextAttributes` 属性 / property + `cylSetTitleTextAttributes(attributes, state)`（16：Styled，evaluate） |
 | `-titleTextAttributesForState:` | ✅ `cylTitleTextAttributesForState(state)`（evaluate） |
 | `-setBadgeTextAttributes:forState:` | ✅ `badgeTextAttributes` + `cylSetBadgeTextAttributes(attributes, state)`（16：Inset） |

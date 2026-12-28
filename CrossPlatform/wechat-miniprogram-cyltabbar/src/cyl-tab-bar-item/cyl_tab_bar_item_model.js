@@ -140,13 +140,17 @@ function cylBadgeStyleParts(p, appearance, badge) {
 
 /**
  * [EN] The icon tint of one state (appearance color first, then the item's own), so cyl-animated-item can keep both static
- *      images mounted, each with its own tint, and a selection change only toggles which one is visible.
+ *      images mounted, each with its own tint, and a selection change only toggles which one is visible. As on iOS, an
+ *      appearance color never tints an original image (a plain name or URL): it only replaces an icon color the item
+ *      already has (cyl-tab-bar gives one to template icons only; the selected state counts `iconTint` too).
  * [CN] 某一状态下的图标着色（先取 appearance 颜色，再取 Item 自己的），使 cyl-animated-item 可以同时保持两张静态图片挂载、各用
- *      自己的着色，选中变化只切换哪一张可见。
+ *      自己的着色，选中变化只切换哪一张可见。与 iOS 一致，appearance 颜色从不给原图（名称或 URL）着色：它只替换 Item 已有的
+ *      图标颜色（cyl-tab-bar 只给模板图标设置颜色；选中状态也计入 `iconTint`）。
  */
 function cylStateIconTint(p, selected) {
-  return reader.cylColor(cylAppearanceState(p.standardAppearance, selected).iconColor)
-    || reader.cylColor(selected ? p.selectedIconTint : p.iconTint);
+  const own = reader.cylColor(selected ? p.selectedIconTint : p.iconTint);
+  const tinted = own || (selected && reader.cylColor(p.iconTint));
+  return (tinted && reader.cylColor(cylAppearanceState(p.standardAppearance, selected).iconColor)) || own;
 }
 
 /**
@@ -190,7 +194,7 @@ function cylItemModel(p) {
   const iconBox = animationSize || imageSize || { width: 28, height: 28 };
   const imageMoveX = imageOffset.horizontal + (imageInsets.left - imageInsets.right) / 2;
   const imageMoveY = imageOffset.vertical + (imageInsets.top - imageInsets.bottom) / 2;
-  const iconTint = reader.cylColor(appearance.iconColor) || reader.cylColor(selected ? p.selectedIconTint : p.iconTint);
+  const iconTint = cylStateIconTint(p, selected);
   const titleAttributes = cylStateAttributes(p.titleTextAttributes, stateKey, selected);
   const badgeAttributes = cylStateAttributes(p.badgeTextAttributes, stateKey, selected);
   const badgeValue = cylItemText(p.badgeValue);
