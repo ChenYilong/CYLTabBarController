@@ -4,6 +4,11 @@
 * Changed: with a plus button and `keepsItemsSymmetric` true, an odd number of tabs, three or more, now folds into "More".
 * Release: raise the native pins by hand: iOS `Package.swift` takes `CYLTabBarController-Swift` from 1.100.4, and Android `cylAndroidVersion` is 1.101.1.
 
+## 1.110.0
+
+* A configuration change made before the native view is created is now applied once the view exists.
+* Released with CYLTabBarController 1.110.0.
+
 ## 1.101.2
 
 * No Flutter change. Released with the HarmonyOS fix: `cyltabbar` imports the GIF timing file from the renamed `cyl-animated-item` package

@@ -80,7 +80,10 @@ final class CYLConfigurationClosureTests: XCTestCase {
 
     func testSwiftClosuresAreNormalizedToObjectiveCBlocks() throws {
         let resolver: CYLTabBarPageProvider = { _, _ in nil }
-        let action: (CYLPlusButton) -> Void = { _ in }
+        let action: (CYLPlusButton) -> Void = { _ in
+            // [EN] Empty on purpose: the test checks that it becomes a block and never calls it.
+            // [CN] 有意留空：本测试只检查它被转换为 block，不会调用它。
+        }
         var configuration = configuration(resolver: resolver)
         configuration[cylTabBarControllerPlusButtonAction] = action
         let normalized = CYLTabBarController.cyl_normalizedConfiguration(configuration)
