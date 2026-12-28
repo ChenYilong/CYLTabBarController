@@ -286,17 +286,19 @@ class CYLTabIconTintTest {
     }
 
     /** [EN] An animation that cannot play, with no image: the placeholder is a template, FlatDesign too. [CN] 无法播放且没有图片的动画：占位图为模板，扁平样式也一样。 */
+    // [EN] "original" mode too: iOS returns the placeholder `alwaysTemplate`. [CN] "original" 模式也一样：iOS 以 `alwaysTemplate` 返回占位图。
     @Test
     fun thePlaceholderOfAnUnplayableAnimationIsATemplate() = withActivity { activity ->
         val styles = listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass, CYLEnums.CYLTabBarStyleType.FlatDesign)
-        for (style in styles) {
-            val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarPAGURL to "file:///android_asset/home.pag") }
+        for (style in styles) for (mode in listOf(null, "template", "original")) {
+            val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarPAGURL to "file:///android_asset/home.pag",
+                CYLConstants.CYLTabBarItemIconRenderingMode to mode) }
             val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
             activity.setContentView(controller.view)
             idle()
             controller.tabBar.tabBarButtonArray.forEach {
-                assertNotNull("$style: the placeholder", it.iconView.drawable)
-                assertNotNull("$style: tinted", it.iconView.colorFilter)
+                assertNotNull("$style $mode: the placeholder", it.iconView.drawable)
+                assertNotNull("$style $mode: tinted", it.iconView.colorFilter)
             }
         }
     }
