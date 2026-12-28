@@ -80,7 +80,7 @@ open class CYLBaseNavigationController: UINavigationController {
     /// [CN] 将被 push 的页面钉在容器上，清掉进行中的 frame 动画，并布局整个层级。
     private static func cylApplyFinalPushLayout(for viewController: UIViewController,
                                                  in navigationController: UINavigationController) {
-        let pushedView = viewController.view!
+        guard let pushedView = viewController.view else { return }
         if let container = pushedView.superview {
             pushedView.frame = container.bounds
             cylRemoveFrameAnimations(in: container)
