@@ -42,6 +42,11 @@ final class CYLBaseNavigationPushLayoutTests: XCTestCase {
         super.tearDown()
     }
 
+    private func skipBelowIOS27() throws {
+        if #available(iOS 27.0, *) { return }
+        throw XCTSkip("the push is unchanged below iOS 27")
+    }
+
     private func makeHostedNavigation() -> (CYLBaseNavigationController, CYLTabBarController) {
         let root = UIViewController()
         let navigation = CYLBaseNavigationController(rootViewController: root)
@@ -58,7 +63,8 @@ final class CYLBaseNavigationPushLayoutTests: XCTestCase {
         return (navigation, tabBarController)
     }
 
-    func testNonAnimatedPushUsesFinalHeightImmediately() {
+    func testNonAnimatedPushUsesFinalHeightImmediately() throws {
+        try skipBelowIOS27()
         let (navigation, tabBarController) = makeHostedNavigation()
         let pushed = CYLFrameRecordingViewController()
         navigation.pushViewController(pushed, animated: false)
@@ -73,7 +79,8 @@ final class CYLBaseNavigationPushLayoutTests: XCTestCase {
                              "must not remain at the tab-bar-inset intermediate height")
     }
 
-    func testNonAnimatedPushPresentationLayerMatchesFinalHeight() {
+    func testNonAnimatedPushPresentationLayerMatchesFinalHeight() throws {
+        try skipBelowIOS27()
         let (navigation, _) = makeHostedNavigation()
         let pushed = CYLFrameRecordingViewController()
         navigation.pushViewController(pushed, animated: false)

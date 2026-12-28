@@ -253,10 +253,12 @@ extension UINavigationController {
                                                                       operation: operation, cancelled: false)
         }
         // FIX: issue #906
-        // [EN] A non-animated push / pop can still have a transition coordinator. FlatDesign's end callbacks are not put into
-        //      that coordinator's animation: they run at once, on every iOS version.
-        // [CN] 不带动画的 push / pop 仍可能带有转场协调器。扁平样式的结束回调不放进协调器的动画里，而是立即执行（所有 iOS 版本）。
-        guard animated else {
+        // [EN] A non-animated push / pop can still have a transition coordinator. From iOS 27, where a pushed page can grow,
+        //      FlatDesign's end callbacks are not put into that coordinator's animation: they run at once. Older systems
+        //      keep the previous order.
+        // [CN] 不带动画的 push / pop 仍可能带有转场协调器。在会出现页面放大的 iOS 27+ 上，扁平样式的结束回调不放进协调器的动画里，
+        //      而是立即执行；更早的系统保持原来的顺序。
+        if #available(iOS 27.0, *), !animated {
             willEnd()
             didEnd()
             return
@@ -271,6 +273,11 @@ extension UINavigationController {
                 self.cylflatdesignExtensionDelegate?.navigationController?(self, didEndTransitionFrom: fromVC, to: toVC,
                                                                           operation: operation, cancelled: context.isCancelled)
             })
+            return
+        }
+        guard animated else {
+            willEnd()
+            didEnd()
             return
         }
         // [EN] The keyboard's curve (7 << 16), as the system transition. [CN] 键盘曲线（7 << 16），与系统转场一致。
