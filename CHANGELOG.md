@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: Android the pages of a rebuilt controller start below the AppCompat action bar / 修复：Android 重建的控制器页面位于 AppCompat ActionBar 下方
+
+- **[EN]** A controller shown in place of another one (`setContentView` again, e.g. a tab bar style switch) could put its pages under a visible AppCompat action bar, which hid their headers; its top inset now reaches the bar's bottom. Known limits: (1) below API 30 with a stable layout (`setDecorFitsSystemWindows(false)`) and a hidden action bar, the first controller starts its pages lower than a replacement does; (2) for a hide-on-scroll overlay bar that is partly scrolled away, the replacement starts its pages higher than the first controller does, so the bar can cover their top.
+- **[CN]** 替换另一个控制器显示的控制器（再次 `setContentView`，例如切换 TabBar 样式）可能把页面放在可见的 AppCompat ActionBar 之下，使页面标题被遮住；现在其顶部 inset 延伸到 ActionBar 底边。已知限制：(1) API 30 以下使用稳定布局（`setDecorFitsSystemWindows(false)`）且 ActionBar 隐藏时，第一个控制器的页面起点比替换控制器的低；(2) 内容滚动时隐藏的覆盖式 ActionBar 部分滚出时，替换控制器的页面起点比第一个控制器的高，因此 ActionBar 可能遮住页面顶部。
+
 ### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
 
 - **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and a tap on tab index 1 was refused, so it was not reported. This is the likely cause of an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`. Now each such host gets a unique context, and its plus button is removed when it is freed.
