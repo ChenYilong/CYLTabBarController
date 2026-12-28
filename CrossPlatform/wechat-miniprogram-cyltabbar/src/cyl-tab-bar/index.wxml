@@ -26,7 +26,7 @@
   bind:close="cylCloseMore"
   bind:closed="cylOnCardClosed"
 />
-<!-- [EN] The More sheet (docs/More-Sheet.md): a tap on "More" opens it; it covers the bar. A sibling of the bar and the card. Run in the WeChat DevTools simulator, unverified on a device. [CN] More 面板（docs/More-Sheet.md）：点击「More」打开，覆盖 TabBar。与 TabBar、卡片同级。已在微信开发者工具模拟器中运行，尚未在真机上验证。 -->
+<!-- [EN] The More sheet (docs/More-Sheet.md): a tap on "More" opens it; it covers the bar. A sibling of the bar and the card. Run in the Mini Program simulator, unverified on a device. [CN] More 面板（docs/More-Sheet.md）：点击「More」打开，覆盖 TabBar。与 TabBar、卡片同级。已在小程序模拟器中运行，尚未在真机上验证。 -->
 <cyl-more-sheet
   id="cyl-more-sheet"
   open="{{cylSheetOpen && !tabBarHidden}}"

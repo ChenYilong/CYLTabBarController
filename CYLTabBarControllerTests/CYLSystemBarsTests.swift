@@ -285,7 +285,7 @@ final class CYLTabHandOverTests: XCTestCase {
 
     func testViewControllersIsNotNilWhileUIKitTakesTheTabs() {
         let pages = { (count: Int) in (0..<count).map { _ in UIViewController() } }
-        let attributes = (0..<8).map { [CYLTabBarItemTitle: "T\($0)"] as [String: Any] }
+        let attributes = (0..<8).map { [cylTabBarItemTitle: "T\($0)"] as [String: Any] }
         for (before, after) in [(3, 8), (8, 8), (8, 6)] {
             let controller = CYLTabListReads(viewControllers: pages(before),
                                              tabBarItemsAttributes: Array(attributes.prefix(before)))
@@ -318,7 +318,7 @@ final class CYLReplacedTabsTests: XCTestCase {
 
     private func pages(_ count: Int) -> [UIViewController] { (0..<count).map { _ in UIViewController() } }
 
-    private func attributes(_ count: Int) -> [[String: Any]] { (0..<count).map { [CYLTabBarItemTitle: "T\($0)"] } }
+    private func attributes(_ count: Int) -> [[String: Any]] { (0..<count).map { [cylTabBarItemTitle: "T\($0)"] } }
 
     private func spin(_ controller: UIViewController) {
         controller.view.setNeedsLayout()

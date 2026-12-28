@@ -3,10 +3,10 @@
  *      content, so a long title that cannot break (`Notifications` at 320 px) widened its slot and moved the plus button by 5 px (32 px
  *      with three long titles). The slots get `min-width: 0` and every title is one line with an ellipsis. These are the rules that
  *      guarantee equal widths; the measured result (plus centre against bar centre, within 1 px) is in example/test-ui and was measured in
- *      the DevTools simulator (docs/PlusButton-Symmetry.md "Centering").
+ *      the simulator (docs/PlusButton-Symmetry.md "Centering").
  * [CN] 只有当 PlusButton 槽位两侧宽度相同时，它才位于 TabBar 中心。flex 项不会缩小到其内容以下，所以无法折行的长标题（320 px 下的
  *      `Notifications`）会撑宽自己的槽位，使 PlusButton 偏移 5 px（三个长标题时 32 px）。槽位设置 `min-width: 0`，所有标题单行省略。
- *      这些是保证等宽的规则；实测结果（PlusButton 中心与 TabBar 中心相差不超过 1 px）见 example/test-ui，并已在开发者工具模拟器中测量。
+ *      这些是保证等宽的规则；实测结果（PlusButton 中心与 TabBar 中心相差不超过 1 px）见 example/test-ui，并已在模拟器中测量。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')

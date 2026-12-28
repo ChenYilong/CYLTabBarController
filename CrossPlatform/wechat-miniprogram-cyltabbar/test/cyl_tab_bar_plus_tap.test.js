@@ -10,7 +10,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey, choose, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, choose, cardTap } = require('./helpers/cyl_bar_harness')
 
 const COLORS = { CYLTabBarItemTitleColor: '#111111', CYLTabBarItemSelectedTitleColor: '#ff0000' }
 const names = (b) => b.events.map((event) => event.name)

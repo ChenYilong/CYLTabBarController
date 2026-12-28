@@ -10,7 +10,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, cardTap } = require('./helpers/cyl_bar_harness')
 
 const window = (extra) => ({ windowWidth: 390, windowHeight: 753, screenWidth: 390, screenHeight: 844, safeArea: { left: 0, right: 390, top: 47, bottom: 810 }, ...extra })
 function open(info, rect) {

@@ -253,7 +253,7 @@ test('the template draws the one card for both sources', () => {
   const tree = wxml.readTemplate(path.join(DIR, 'index.wxml'))
   const card = wxml.find(tree, (node) => node.tag === 'cyl-tab-card')
   assert.equal(card.attrs.open, '{{(cylMoreOpen || cylPressOpen) && !tabBarHidden}}')
-  // [EN] No ternary here: WeChat DevTools 2.02 / base library 3.18.1 handed the card an empty list for `a === 'b' ? rows : other`, so the bar picks the rows itself. [CN] 这里不用三元表达式：微信开发者工具 2.02 / 基础库 3.18.1 对 `a === 'b' ? rows : other` 给卡片传的是空列表，所以由 TabBar 自己选择行。
+  // [EN] No ternary here: simulator version 2.02 / base library 3.18.1 handed the card an empty list for `a === 'b' ? rows : other`, so the bar picks the rows itself. [CN] 这里不用三元表达式：模拟器版本 2.02 / 基础库 3.18.1 对 `a === 'b' ? rows : other` 给卡片传的是空列表，所以由 TabBar 自己选择行。
   assert.equal(card.attrs.items, '{{cylCardRows}}')
   assert.equal(card.attrs['bind:close'], 'cylCloseMore')
 })

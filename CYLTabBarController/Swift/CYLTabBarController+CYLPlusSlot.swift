@@ -371,6 +371,13 @@ extension CYLTabBarController {
         }
         if shown {
             cylSetMoreLooksSelected(true)
+            // [EN] The classic bar replaces the button for the new look: the card holds the live one.
+            // [CN] 经典 TabBar 会为新样式替换按钮：卡片持有当前的按钮。
+            cylPresentedTabCard?.liveSource = { [weak self] in
+                self?.tabBar.layoutIfNeeded()
+                return self?.cylLibraryMore?.cyl_tabButton
+            }
+            cylPresentedTabCard?.refreshSource()
         }
     }
 
@@ -489,6 +496,8 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
     private var didOfferSheet = false
     /// [EN] After `viewWillAppear`, until it ends or is left. [CN] `viewWillAppear` 之后，直到显示完成或开始离开。
     private var isAppearing = false
+    /// [EN] The page whose appearance `show` began itself. [CN] 由 `show` 自己开始显示过渡的页面。
+    private weak var pageBegunByShow: UIViewController?
 
     init(foldedTabs: [UIViewController], owner: CYLTabBarController) {
         tabs = foldedTabs
@@ -568,6 +577,9 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        // [EN] A cancelled appearance may end here, with no `viewDidAppear` or `viewWillDisappear` before it.
+        // [CN] 被取消的显示过渡可能直接在此结束，之前没有 `viewDidAppear` 或 `viewWillDisappear`。
+        isAppearing = false
         // [EN] Only leaving "More" allows the next offer: a push inside its navigation stack also ends this appearance.
         // [CN] 只有离开「更多」才允许下次弹出：其导航栈内的 push 也会结束本次显示。
         DispatchQueue.main.async { [weak self] in
@@ -586,16 +598,25 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         if isViewLoaded { embed(tab) }
         // [EN] A child added while "More" is appearing gets no `viewWillAppear` from UIKit, which still ends its transition.
         // [CN] 「更多」正在显示时添加的子控制器收不到 UIKit 的 `viewWillAppear`，但 UIKit 仍会结束其过渡。
-        if isAppearing { tab.beginAppearanceTransition(true, animated: false) }
+        if isAppearing {
+            tab.beginAppearanceTransition(true, animated: false)
+            pageBegunByShow = tab
+        }
     }
 
     /// [EN] Removes the shown page. [CN] 移除正在显示的页面。
     func showList() {
         guard let tab = shownTab else { return }
         shownTab = nil
+        // [EN] UIKit ends a transition begun by `show` only while the page is still a child: removed before that, end it here.
+        // [CN] `show` 开始的过渡只有页面仍是子控制器时 UIKit 才会结束：在此之前移除时，在这里结束。
+        let isLeftAppearing = isAppearing && pageBegunByShow === tab
+        pageBegunByShow = nil
+        if isLeftAppearing { tab.beginAppearanceTransition(false, animated: false) }
         tab.willMove(toParent: nil)
         tab.viewIfLoaded?.removeFromSuperview()
         tab.removeFromParent()
+        if isLeftAppearing { tab.endAppearanceTransition() }
         if isViewLoaded {
             showsList(true)
             tableView.reloadData()

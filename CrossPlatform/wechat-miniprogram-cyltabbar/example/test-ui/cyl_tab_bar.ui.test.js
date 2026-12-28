@@ -1133,9 +1133,9 @@ test('the language row: five languages and Follow system, Arabic right to left (
 /**
  * [EN] The plus button against the bar's centre in pixels (docs/PlusButton-Symmetry.md "Centering": within 1 px), with the example's
  *      titles and with long titles that cannot break (a slot may not widen for its title), with and without a "More", and right to left
- *      (every slot mirrored, "More" leftmost). Needs WeChat DevTools: docs/PlusButton-Symmetry.md "Centering" records the runs.
+ *      (every slot mirrored, "More" leftmost). Needs the Mini Program simulator: docs/PlusButton-Symmetry.md "Centering" records the runs.
  * [CN] PlusButton 与 TabBar 中心的像素差（docs/PlusButton-Symmetry.md「Centering」：不超过 1 px），分别使用示例的标题和无法折行的长标题，
- *      带与不带「More」，以及从右到左（每个槽位镜像，「More」在最左侧）。需要微信开发者工具：运行记录见 docs/PlusButton-Symmetry.md「Centering」。
+ *      带与不带「More」，以及从右到左（每个槽位镜像，「More」在最左侧）。需要小程序模拟器：运行记录见 docs/PlusButton-Symmetry.md「Centering」。
  */
 test('the plus button is at the bar centre within 1 px, also with long titles and with a More (docs/PlusButton-Symmetry.md Centering)', async () => {
   await miniProgram.switchTab('/pages/home/index');

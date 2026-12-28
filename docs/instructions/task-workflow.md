@@ -2,7 +2,7 @@
 
 Full text of the `task-workflow` rules. [AGENTS.md](../../AGENTS.md#task-workflow-and-sessions-tag-task-workflow) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 - **Record every task in `docs/` before starting it (added 2026-11-12)**: before any task, find the most relevant existing document in `docs/` (create one only when none fits) and add a `TODO` entry with the task's full context, the user's requirements, and the user's prompt quoted verbatim. Then start the work. When the task is finished, change that entry to `DONE` with the result and its evidence (commits, tests, screenshots). Purpose: if the work is interrupted, the next session can find the context again.
 - **Start every task with other sessions, a TODO header, a task document and a score (added 2026-11-18)**: this extends the rule above. Full steps: the `cyl-task-workflow` skill.

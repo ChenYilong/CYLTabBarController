@@ -11,7 +11,7 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 
 const { cardLoad, cardMount, DIR } = require('./helpers/cyl_card_harness')
-const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, cardTap } = require('./helpers/cyl_bar_harness')
 const { declarations } = require('./helpers/wxss')
 
 const CSS = path.join(DIR, 'index.wxss')
@@ -87,7 +87,7 @@ test('the standard text size is 17 on iOS and 16 on every other platform (the el
   assert.equal(scale(16, 'ios'), 16 / 17, 'a step below the standard on iOS')
   assert.equal(scale(16, 'android'), 1)
   assert.equal(scale(17, 'android'), 1.0625)
-  assert.equal(scale(16, 'devtools'), 1, 'the DevTools count as 16')
+  assert.equal(scale(16, 'devtools'), 1, 'the simulator counts as 16')
   assert.equal(scale(16, 'windows'), 1)
   assert.equal(scale(20, 'none'), 1.25, 'without getDeviceInfo and without a platform in the system info: 16')
   assert.equal(scale(20, 'throws'), 1.25, 'a device query that fails: 16')

@@ -3,10 +3,10 @@
  *      tab, the current tab, More, the plus button, a tab that needs login) only closes the sheet, by its one finishing step, and selects nothing: the selected tab is unchanged
  *      and no `select`, `reselect`, `plustap` or `loginrequired` is sent; a tap on More does not open the sheet again. In sort mode the same tap closes it: the order of the moves
  *      already dropped stays saved (once), and a drag that was not dropped is not saved. Taps inside the sheet and on its veil are as before, and the reader closes the sheet with
- *      Done. Nothing here ran in DevTools or on a device. Run: `npm test`.
+ *      Done. Nothing here ran in the simulator or on a device. Run: `npm test`.
  * [CN] More 面板打开时点击 TabBar。以前，TabBar 对到达它的点击毫无反应，所以面板保持打开。现在每一次这样的点击（另一个 Tab、当前 Tab、More、PlusButton、需要登录的 Tab）都只通过其
  *      唯一的收尾步骤关闭面板，不选中任何项：选中的 Tab 不变，不发出 `select`、`reselect`、`plustap` 或 `loginrequired`；点击 More 不会再次打开面板。在排序模式下同一次点击同样关闭面板：
- *      已放下的移动所得顺序保持保存（一次），没有放下的拖动不保存。面板内部与遮罩上的点击与以前相同，读屏用户通过「完成」关闭面板。这里没有任何内容在开发者工具或真机上运行。运行：`npm test`。
+ *      已放下的移动所得顺序保持保存（一次），没有放下的拖动不保存。面板内部与遮罩上的点击与以前相同，读屏用户通过「完成」关闭面板。这里没有任何内容在模拟器或真机上运行。运行：`npm test`。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')

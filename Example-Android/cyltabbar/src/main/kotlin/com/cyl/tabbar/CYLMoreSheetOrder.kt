@@ -82,9 +82,9 @@ internal object CYLMoreSheetOrder {
                 reader.endArray()
                 if (reader.peek() == JsonToken.END_DOCUMENT) entries else null
             }
-        } catch (e: IOException) {
+        } catch (ignored: IOException) {
             null
-        } catch (e: RuntimeException) {
+        } catch (ignored: RuntimeException) {
             // [EN] The reader also throws NumberFormatException (a bad \u escape) and index errors (a trailing "/").
             // [CN] 读取器还会抛出 NumberFormatException（错误的 \u 转义）与下标越界（末尾的 "/"）。
             null

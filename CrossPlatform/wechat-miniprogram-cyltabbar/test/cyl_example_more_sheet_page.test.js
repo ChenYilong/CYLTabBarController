@@ -1,8 +1,8 @@
 /**
- * [EN] The example's More sheet demo page (`pages/more-sheet`, docs/More-Sheet.md; steps MP3, MP10 and MP15: run in the WeChat DevTools simulator, unverified on a device): a page with its own
+ * [EN] The example's More sheet demo page (`pages/more-sheet`, docs/More-Sheet.md; steps MP3, MP10 and MP15: run in the Mini Program simulator, unverified on a device): a page with its own
  *      cyl-tab-bar of Tab A to Tab H (each with an explicit identifier) and a plus button in the middle, with controls for the number of tabs, the reordering switch, saving the
  *      order and a reset button. The data functions (`utils/cyl_more_sheet_demo.js`) build the configuration; the page's source runs here with stubs. Titles are generic. Run: `npm test`.
- * [CN] 示例的 More 面板演示页（`pages/more-sheet`，docs/More-Sheet.md；步骤 MP3、MP10、MP15：已在微信开发者工具模拟器中运行，尚未在真机上验证）：带有自己 cyl-tab-bar 的页面，有 Tab A 到 Tab H（各有显式标识）
+ * [CN] 示例的 More 面板演示页（`pages/more-sheet`，docs/More-Sheet.md；步骤 MP3、MP10、MP15：已在小程序模拟器中运行，尚未在真机上验证）：带有自己 cyl-tab-bar 的页面，有 Tab A 到 Tab H（各有显式标识）
  *      和位于中间的 PlusButton，控件有 Tab 数量、排序开关、是否保存顺序以及重置按钮。数据函数（`utils/cyl_more_sheet_demo.js`）生成配置；页面源码在这里以桩运行。标题都是通用的。运行：`npm test`。
  */
 const test = require('node:test')

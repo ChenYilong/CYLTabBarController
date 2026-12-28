@@ -7,7 +7,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, cardTap } = require('./helpers/cyl_bar_harness')
 
 const SWIPE = { CYLTabBarControllerSwipeToSwitchTab: true }
 const mount = () => cylMount(cylLoad(), configuration(5, {}, SWIPE), undefined, { defer: true })
