@@ -60,9 +60,19 @@ object CYLTabBarConfiguration {
         val id = context.resources.getIdentifier(resourceName, "drawable", context.packageName)
         when {
             id != 0 -> ContextCompat.getDrawable(context, id)
-            File(name).exists() -> Drawable.createFromPath(name)
+            File(name).exists() -> fileDrawable(context, name)
             else -> null
         }
+    }
+
+    // [EN] Scaled to the device density from the @2x / @3x suffix, as an asset image. [CN] 与 asset 图片一样，按 @2x / @3x 后缀缩放到设备密度。
+    private fun fileDrawable(context: Context, path: String): Drawable? {
+        val options = android.graphics.BitmapFactory.Options().apply {
+            inDensity = densityOfImageName(path)
+            inTargetDensity = context.resources.displayMetrics.densityDpi
+            inScaled = true
+        }
+        return android.graphics.BitmapFactory.decodeFile(path, options)?.let { android.graphics.drawable.BitmapDrawable(context.resources, it) }
     }
 
     /**
