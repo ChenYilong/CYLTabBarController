@@ -52,7 +52,7 @@ echo "hap: $HAP"
 # [CN] 从构建目录用相对路径（harmonyos-build.sh 中的 B22：hdc 安装失败时退出码仍为 0，因此检查输出）。
 INSTALL_OUT="$("$HDC_BIN" "${HDC_ARGS[@]}" install -r "${HAP#"$DST"/}" 2>&1)"
 echo "$INSTALL_OUT"
-echo "$INSTALL_OUT" | grep -q "install bundle successfully" || { echo "install failed" >&2; exit 1; }
+grep -q "install bundle successfully" <<< "$INSTALL_OUT" || { echo "install failed" >&2; exit 1; }
 # [EN] MSYS_NO_PATHCONV inline per call: Git Bash must not turn /data/... into a Windows path for hdc.
 # [CN] MSYS_NO_PATHCONV 逐条调用内联设置：Git Bash 不得把 /data/... 转为 Windows 路径。
 MSYS_NO_PATHCONV=1 "$HDC_BIN" "${HDC_ARGS[@]}" shell aa start -b com.cyl.tabbar.harmony -a EntryAbility --ps cylScreen tint-check
