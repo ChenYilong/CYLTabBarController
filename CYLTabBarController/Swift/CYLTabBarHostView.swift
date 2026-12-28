@@ -589,19 +589,13 @@ open class CYLTabBarHostView: UIView {
 
     // MARK: State
 
-    // FIX: the context was made from the host's address. A plus button registration stayed after its host view was released,
-    //      so a later host view at the same address showed that plus button.
-    // [EN] The context of a configuration that gives none: one per host view, kept across its rebuilds.
-    // [CN] 配置未给出 context 时使用的 context：每个宿主视图一个，重建时保持不变。以前用宿主视图的地址生成：PlusButton 的注册在宿主视图释放后仍然
-    //      保留，之后分配在同一地址的宿主视图会显示那个 PlusButton。
-    // [EN] What this host view registered under it is taken back before each build and on release.
-    // [CN] 宿主视图在此 context 下注册的内容，会在每次创建前与释放时收回。
-    private let defaultContext = "CYLTabBarHostView-\(UUID().uuidString)"
-
     /// [EN] Bumped by every new configuration, so a slow image load of an older one is dropped. [CN] 每份新配置加一，较早配置的慢速图片加载结果会被丢弃。
     private var generation = 0
     /// [EN] The configuration with its images loaded, waiting for a window and a width. [CN] 已加载图片、等待 window 与宽度的配置。
     private var pendingConfiguration: [String: Any]?
+    /// [EN] The context this host gave its tab bar when the configuration names none; its plus button is removed with the host.
+    /// [CN] 配置未指定 context 时，本宿主为其 TabBar 生成的 context；其 PlusButton 随宿主一起移除。
+    private var generatedTabBarContext: String?
     /// [EN] The app's own configuration; the manifest's configuration is under it. [CN] App 自己的配置；清单的配置在它之下。
     private var appConfiguration: [String: Any]?
     /// [EN] The configuration of the manifest that was downloaded. [CN] 已下载清单的配置。
@@ -636,7 +630,11 @@ open class CYLTabBarHostView: UIView {
         let prefix = relayKeyPrefix
         for name in Self.relayNames { CYLLifecycleCenter.cancelCallback(key: prefix + name) }
         removeTabBarController()
-        CYLPlusButton.remove(forTabBarContext: defaultContext)
+        // [EN] The registration stays in a global registry; without this, a later host with the same context takes over its plus button.
+        // [CN] 登记保存在全局注册表中；不移除的话，之后使用同一 context 的宿主会接管它的 PlusButton。
+        if let generatedTabBarContext {
+            CYLPlusButton.remove(forTabBarContext: generatedTabBarContext)
+        }
     }
 
     // MARK: Images
@@ -719,15 +717,14 @@ open class CYLTabBarHostView: UIView {
         guard var configuration = pendingConfiguration, window != nil, bounds.width > 0 else { return }
         pendingConfiguration = nil
         removeTabBarController()
-        // FIX: a configuration without a plus button kept showing the earlier one's.
-        // [EN] A configuration with a plus button registers it again below. A context the configuration gives is the app's: its
-        //      registration stays.
-        // [CN] 带 PlusButton 的配置会在下面重新注册。配置给出的 context 属于 App，其注册保持不变。
-        CYLPlusButton.remove(forTabBarContext: defaultContext)
         // [EN] Every tab bar keeps its own plus button: a context of its own unless the configuration gives one.
         // [CN] 每个 TabBar 保留自己的 PlusButton：配置没有给出 context 时使用自己的 context。
         if !(configuration[cylTabBarControllerContext] is String) {
-            configuration[cylTabBarControllerContext] = defaultContext
+            // [EN] Unique, not the host's address: a freed host's address is reused, and the new host would take its plus button.
+            // [CN] 使用唯一值而不是宿主地址：已释放宿主的地址会被复用，新宿主会取到它的 PlusButton。
+            let context = generatedTabBarContext ?? "CYLTabBarHostView-\(UUID().uuidString)"
+            generatedTabBarContext = context
+            configuration[cylTabBarControllerContext] = context
         }
         // [EN] The pages belong to the host: each tab gets an empty, transparent one. [CN] 页面由宿主绘制：每个 Tab 得到一个透明的空页面。
         // FIX: on iOS 17.5 the host view added no tab bar: the resolver was dropped, so every tab was skipped.
