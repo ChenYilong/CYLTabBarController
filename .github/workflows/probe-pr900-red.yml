@@ -1,0 +1,122 @@
+# [EN] Throwaway probe: shows that the tests of two fixes fail without their fix and pass with it. Not for merging.
+# [CN] 一次性探针：证明两处修复的测试在去掉修复后失败、保留修复时通过。不合并。
+name: Probe red proof
+
+on:
+  push:
+    branches: [ probe/pr900-red-proof ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probe-pr900-red
+  cancel-in-progress: false
+
+jobs:
+  red-proof:
+    name: Red and green runs
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    env:
+      FILE: CYLTabBarController/Swift/CYLTabBarController+CYLTabSetup.swift
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator and build for testing
+        run: |
+          # [EN] The device choice of scripts/unit-tests.sh. [CN] 与 scripts/unit-tests.sh 的模拟器选择相同。
+          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          name = sys.argv[1]
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for device in devices[runtime]:
+                  if (name and device["name"] == name) or (not name and device["name"].startswith("iPhone")):
+                      print(device["udid"]); sys.exit(0)
+          sys.exit(1)' "") || { echo "No iPhone simulator"; xcrun simctl list devices available; exit 1; }
+          echo "Simulator: $DEVICE_ID"
+          xcodebuild -version
+          mkdir -p build
+          export DEVICE_ID DERIVED_DATA="$RUNNER_TEMP/dd"
+          {
+            echo "DEVICE_ID=$DEVICE_ID"
+            echo "DERIVED_DATA=$DERIVED_DATA"
+          } >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/probe.sh" <<'SCRIPT'
+          # call: probe.sh build|test <marker> [test ids]
+          set +e
+          action=$1; marker=$2; shift 2
+          common=(-project CYLTabBarController.xcodeproj -scheme CYLTabBarController-Framework -destination "id=$DEVICE_ID" -derivedDataPath "$DERIVED_DATA" CODE_SIGNING_ALLOWED=NO)
+          if [ "$action" = build ]; then
+            xcodebuild build-for-testing "${common[@]}" > "build/$marker-build.log" 2>&1
+            status=$?
+            echo "$marker build exit $status"
+            [ "$status" -eq 0 ] || grep -E "error:|BUILD" "build/$marker-build.log" | head -20
+          else
+            only=()
+            for t in "$@"; do only+=("-only-testing:CYLTabBarControllerTests/$t"); done
+            xcodebuild test-without-building "${common[@]}" "${only[@]}" > "build/$marker.log" 2>&1
+            status=$?
+            echo "===== $marker: xcodebuild exit $status ====="
+            grep -E "^Test Case .*(passed|failed|skipped)|Executed [0-9]+ test|Restarting after|Fatal error|Crash:" "build/$marker.log"
+            echo "===== $marker failures ====="
+            grep -E "error: -\[" "build/$marker.log" | cut -c1-500 | head -30
+            echo "${marker//-/_}=$status" >> "$GITHUB_ENV"
+          fi
+          exit "$status"
+          SCRIPT
+          set +e
+          bash "$RUNNER_TEMP/probe.sh" build TIP
+          exit 0
+      - name: RED-A, without the plus page fix
+        run: |
+          set +e
+          git apply .github/probe-pr900/revert-a.patch && git diff --stat && bash "$RUNNER_TEMP/probe.sh" build RED-A &&
+            bash "$RUNNER_TEMP/probe.sh" test RED-A \
+              CYLReplacedTabsTests/testAPlusButtonPageOnTheFirstPlaceKeepsEachTabsEntry \
+              CYLReplacedTabsTests/testAOneTabBarWithAPlusButtonPageKeepsItsEntry
+          git checkout -- "$FILE"
+          exit 0
+      - name: RED-B, without the reassign fix
+        run: |
+          set +e
+          git apply .github/probe-pr900/revert-b.patch && git diff --stat && bash "$RUNNER_TEMP/probe.sh" build RED-B &&
+            bash "$RUNNER_TEMP/probe.sh" test RED-B \
+              CYLReplacedTabsTests/testNewPagesAreOnTheBarAndKeepTheIndex \
+              CYLReplacedTabsTests/testTheSamePagesAssignedAgainKeepTheSelectedPage \
+              CYLReplacedTabsTests/testAssigningAgainDoesNotShowTheFirstPage \
+              CYLReplacedTabsTests/testAKeptPageThatMovesStaysSelected \
+              CYLReplacedTabsTests/testEveryTabCanBeTappedAfterNewTabs \
+              CYLReplacedTabsTests/testReplacedTabsMatchAPlainController \
+              CYLReplacedTabsTests/testNewPagesWithAPlusButtonPageAreOnTheBar \
+              CYLReplacedTabsTests/testNewPagesWithAPlusButtonAreOnTheBar
+          git checkout -- "$FILE"
+          exit 0
+      - name: GREEN, with every fix
+        run: |
+          set +e
+          git status --short
+          bash "$RUNNER_TEMP/probe.sh" build GREEN &&
+            bash "$RUNNER_TEMP/probe.sh" test GREEN \
+              CYLReplacedTabsTests/testAPlusButtonPageOnTheFirstPlaceKeepsEachTabsEntry \
+              CYLReplacedTabsTests/testAOneTabBarWithAPlusButtonPageKeepsItsEntry \
+              CYLReplacedTabsTests/testNewPagesAreOnTheBarAndKeepTheIndex \
+              CYLReplacedTabsTests/testTheSamePagesAssignedAgainKeepTheSelectedPage \
+              CYLReplacedTabsTests/testAssigningAgainDoesNotShowTheFirstPage \
+              CYLReplacedTabsTests/testAKeptPageThatMovesStaysSelected \
+              CYLReplacedTabsTests/testEveryTabCanBeTappedAfterNewTabs \
+              CYLReplacedTabsTests/testReplacedTabsMatchAPlainController \
+              CYLReplacedTabsTests/testNewPagesWithAPlusButtonPageAreOnTheBar \
+              CYLReplacedTabsTests/testNewPagesWithAPlusButtonAreOnTheBar \
+              CYLTitleOnlyTabBadgeTests
+          exit 0
+      - name: Summary
+        if: always()
+        run: |
+          # [EN] A missing value means the run did not happen. [CN] 缺少值表示该次运行未执行。
+          echo "RED-A xcodebuild exit: ${RED_A:-not run} (expected: not 0)"
+          echo "RED-B xcodebuild exit: ${RED_B:-not run} (expected: not 0)"
+          echo "GREEN xcodebuild exit: ${GREEN:-not run} (expected: 0)"
+          [ "${GREEN:-1}" = 0 ] && [ -n "${RED_A:-}" ] && [ "$RED_A" != 0 ] && [ -n "${RED_B:-}" ] && [ "$RED_B" != 0 ]
