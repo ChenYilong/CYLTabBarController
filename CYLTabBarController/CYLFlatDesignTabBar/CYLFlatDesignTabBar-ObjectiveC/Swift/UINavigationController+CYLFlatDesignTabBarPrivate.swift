@@ -252,9 +252,10 @@ extension UINavigationController {
             self.cylflatdesignExtensionDelegate?.navigationController?(self, didEndTransitionFrom: fromVC, to: toVC,
                                                                       operation: operation, cancelled: false)
         }
-        // FIX: iOS 27+ — a non-animated push / pop can still expose a transition coordinator; do not run FlatDesign's
-        //      end callbacks inside that coordinator's animation, or the page frame animates from an undersized layout.
-        // [CN] FIX：iOS 27+ 无动画 push / pop 仍可能带有转场协调器；不要在其动画里执行扁平样式的结束回调，否则页面 frame 会从偏小布局做过渡动画。
+        // FIX: issue #906
+        // [EN] A non-animated push / pop can still have a transition coordinator. FlatDesign's end callbacks are not put into
+        //      that coordinator's animation: they run at once, on every iOS version.
+        // [CN] 不带动画的 push / pop 仍可能带有转场协调器。扁平样式的结束回调不放进协调器的动画里，而是立即执行（所有 iOS 版本）。
         guard animated else {
             willEnd()
             didEnd()
