@@ -103,5 +103,5 @@
 
 ### Fixed: iOS 27 loses the badges of a configuration with skins / 修复：iOS 27 下带皮肤的配置丢失角标
 
-- **[EN]** On iOS 27 the tab buttons first exist 54 x 0 points outside a window. The badges of a configuration with skins were shown on them and lost. `perform(whenTabBarItemsReady:)` now waits until the buttons have a height. `-reloadBadgesWithBlock:` and the event `cyl.core.tabBarItemsReady` wait on the same check, so they are later too.
-- **[CN]** iOS 27 下 Tab 按钮最初在窗口外以 54 x 0 存在。带皮肤的配置的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到按钮有高度后才执行。`-reloadBadgesWithBlock:` 与事件 `cyl.core.tabBarItemsReady` 使用同一判断，也相应推后。
+- **[EN]** On iOS 27, in a configuration with a skin, the tab buttons first exist 54 x 0 points outside a window. The badges of the tabs were shown on those buttons and lost. `perform(whenTabBarItemsReady:)` now waits until the badge host of a tab has a height. `-reloadBadgesWithBlock:` and the event `cyl.core.tabBarItemsReady` wait on the same check, so they are later too.
+- **[CN]** iOS 27 下，带皮肤的配置的 Tab 按钮最初在窗口外以 54 x 0 存在。Tab 的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到 Tab 的角标宿主有高度后才执行。`-reloadBadgesWithBlock:` 与事件 `cyl.core.tabBarItemsReady` 使用同一判断，也相应推后。
