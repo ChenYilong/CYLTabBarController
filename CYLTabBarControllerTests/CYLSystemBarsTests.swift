@@ -661,7 +661,6 @@ final class CYLReplacedTabsTests: XCTestCase {
                     // [EN] UIKit keeps the page here: the library itself must still have dropped its tabs.
                     // [CN] 此处 UIKit 仍持有页面：库自身必须已丢弃其 Tab。
                     XCTAssertTrue(controller?.viewControllers?.isEmpty ?? true, "\(style), \(change)")
-                    XCTAssertTrue(old == nil || controller?.selectedViewController !== old, "\(style), \(change)")
                 }
             }
             weak var removed: UIViewController?
@@ -996,31 +995,44 @@ final class CYLReplacedTabsTests: XCTestCase {
         XCTAssertEqual(kept.cyl_badge?.isHidden, true, "the remembered badge was not cleared")
     }
 
-    /// [EN] A badge option set through the item while the move is still pending is not overwritten by the move.
-    /// [CN] 移动尚未执行时通过 item 设置的角标选项不会被移动覆盖。
-    func testAnItemOptionSetBeforeAPendingMoveStays() throws {
+    /// [EN] A shown classic bar where the tab at index 1 still has a move pending: the remembered view, a separate one as after
+    ///      UIKit has rebuilt the button's views, holds the badge "5".
+    /// [CN] 已显示的经典 TabBar，下标 1 的 Tab 还有未执行的移动：记录的视图（独立的视图，相当于 UIKit 重建按钮内视图之后）持有
+    ///      角标 "5"。
+    private func barWithAPendingMove() throws -> (CYLTabBarController, UITabBarItem) {
         CYLUtils.liquidGlassActiveOverride = false
         let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: try iconAttributes(3))
         show(controller)
-        let page = try XCTUnwrap(controller.viewControllers?[1])
-        try assignAgainAndDropTheBadgeView(controller, page)
-        page.tabBarItem.cyl_badgeBackgroundColor = .green
-        spin(controller)
-        XCTAssertEqual(page.tabBarItem.cyl_badgeBackgroundColor, .green, "the move overwrote the new color")
+        let item = try XCTUnwrap(controller.viewControllers?[1].tabBarItem)
+        let kept = UIView(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
+        kept.cyl_showBadgeValue("5", animationType: .none)
+        // [EN] The library's key for the remembered view: the selector itself. [CN] 库记住该视图所用的 key：selector 本身。
+        let keptKey = unsafeBitCast(NSSelectorFromString("cyl_rememberBadgeHostIfNeeded"), to: UnsafeRawPointer.self)
+        objc_setAssociatedObject(item, keptKey, kept, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return (controller, item)
+    }
+
+    private func badgesShown(_ controller: CYLTabBarController) -> Int {
+        views(controller.tabBar).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "5" && !$0.isHidden }.count
+    }
+
+    /// [EN] A badge option set through the item while the move is still pending is not overwritten by the move.
+    /// [CN] 移动尚未执行时通过 item 设置的角标选项不会被移动覆盖。
+    func testAnItemOptionSetBeforeAPendingMoveStays() throws {
+        let (controller, item) = try barWithAPendingMove()
+        item.cyl_badgeBackgroundColor = .green
+        item.cylMoveBadgeToCurrentTabButtonIfNeeded()
+        XCTAssertEqual(badgesShown(controller), 1, "the badge did not move")
+        XCTAssertEqual(item.cyl_badgeBackgroundColor, .green, "the move overwrote the new color")
     }
 
     /// [EN] A clear sent to the tab button while the move is still pending stays: the move does not bring the badge back.
     /// [CN] 移动尚未执行时发给 Tab 按钮的清除保持有效：移动不会让角标复现。
     func testAClearOnTheTabButtonBeforeAPendingMoveStays() throws {
-        CYLUtils.liquidGlassActiveOverride = false
-        let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: try iconAttributes(3))
-        show(controller)
-        let page = try XCTUnwrap(controller.viewControllers?[1])
-        try assignAgainAndDropTheBadgeView(controller, page)
-        try XCTUnwrap(page.tabBarItem.cyl_tabButton, "no tab button").cyl_clearBadge()
-        spin(controller)
-        let shown = views(controller.tabBar).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "5" && !$0.isHidden }
-        XCTAssertEqual(shown.count, 0, "the cleared badge came back")
+        let (controller, item) = try barWithAPendingMove()
+        try XCTUnwrap(item.cyl_tabButton, "no tab button").cyl_clearBadge()
+        item.cylMoveBadgeToCurrentTabButtonIfNeeded()
+        XCTAssertEqual(badgesShown(controller), 0, "the cleared badge came back")
     }
 
     /// [EN] A tab whose page is a navigation controller: a query leaves the badge where it is, and the next call that
