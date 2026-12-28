@@ -369,6 +369,21 @@ class CYLTabIconTintTest {
         assertNotNull("tinted as its own", button.iconView.colorFilter)
     }
 
+    /** [EN] A "system:" name in a code theme that the resolver knows shows that image, as on master, untinted (iOS keeps the tab's own icon). [CN] 代码主题中解析器认识的 "system:" 名称显示该图片（与 master 一致），不着色（iOS 保留 Tab 自身图标）。 */
+    @Test
+    fun aResolvedCodeThemeSystemNameShowsThatImageUntinted() = withActivity { activity ->
+        val own = asset(255)
+        val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to own) }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
+        activity.setContentView(controller.view)
+        idle()
+        controller.cyl_applyTabBarTheme(themeOf(mapOf(CYLConstants.CYLTabBarItemImage to "system:cyl_tab_more")))
+        idle()
+        val image = controller.tabBarItems[0].image
+        assertTrue("the resolved image", image != null && image !== own)
+        assertNull("untinted", controller.tabBar.tabBarButtonArray[0].iconView.colorFilter)
+    }
+
     /** [EN] As iOS: a normal theme icon that does not load restores both states; a selected one that does not load shows the theme's normal one. [CN] 与 iOS 一致：普通状态主题图标加载失败时两种状态都恢复；选中图标加载失败时显示主题的普通图标。 */
     @Test
     fun aFailedThemeIconFallsBackAsOnIos() = withActivity { activity ->

@@ -812,7 +812,7 @@ closed and re-opened the DevTools automation session, because the local automato
 | "system:" name · "system:" 名称 | iOS | Android head | Test |
 |:--|:--|:--|:--|
 | (a) File theme · 文件主题 | normalized to an SF Symbol, ends original | untinted (changed here; the head tinted it) | `TT` `aFileThemeSystemNameIsNotTintedAndAnAttributeOneIs` |
-| (b) Code theme, literal "system:x" · 代码主题中的字面值 | not normalized: does not load, the tab's own icon is restored (`CYLTheme.swift:508-509`) | does not load: the tab's own icon (changed here; before, no icon). **Differs when `imageResolver` resolves the name** (the default resolver looks up a drawable "x"): that image shows, untinted | `TT` `aThemeIconThatDoesNotLoadKeepsTheTabsOwn` (the not-loading case only) |
+| (b) Code theme, literal "system:x" · 代码主题中的字面值 | not normalized: does not load, the tab's own icon is restored (`CYLTheme.swift:508-509`) | **Known difference.** Resolved by `imageResolver` (the default one looks up a drawable "x"): that image shows, as on master, untinted. Unresolved: the tab's own icon (the iOS fallback; before, no icon) | `TT` `aResolvedCodeThemeSystemNameShowsThatImageUntinted`, `aThemeIconThatDoesNotLoadKeepsTheTabsOwn` |
 | (c) Tab attribute (row 7) · Tab 属性 | tinted | tinted, unchanged | `TT` `aFileThemeSystemNameIsNotTintedAndAnAttributeOneIs` |
 
 [EN] Still different, not changed: a theme that gives only the normal icon leaves the tab's own selected icon on Android (and, in night mode, its own dark icon), while iOS shows the theme icon in both states.
