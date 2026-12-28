@@ -673,3 +673,35 @@ closed and re-opened the DevTools automation session, because the local automato
 [EN] Not run: the iOS comparison. The iOS table with its five-point RGBA values is the Mac's and is not committed here, so the "match the iOS table" statement in commit `2717efcc3` cannot be checked from this repository. The scratch evidence (screenshots, run outputs and scripts) is local and not committed.
 
 [CN] 未运行：与 iOS 的比对。含五个取样点 RGBA 值的 iOS 表格属于 Mac，未纳入本仓库，因此提交 `2717efcc3` 中「与 iOS 表格匹配」的说法无法在本仓库中核对。临时证据（截图、运行输出与脚本）仅在本地，未提交。
+
+## Real tab bar rows against the plain control, 2026-12-28 · 真实 TabBar 行与普通图片对照，2026-12-28
+
+[EN] Step 2, items B and C. The real-bar rows above compare with a fixture's expected value. Under the pass rule the bar must match a plain image with no library, at the same position, in the same capture. These rows use the saved captures `both9440`, `both9440b` and `both9440c` (390 pt simulator, 0.8 px per pt; run by `diag-both.js`, scored by `diag-both-score.py`); for B the pixels were also read directly from the PNG. No new DevTools run and no code change.
+
+[CN] 步骤 2 的事项 B 与 C。上文的真实 TabBar 行与测试图的期望值比较。按通过规则，TabBar 必须与同一次截图中、同一位置上的无库普通图片匹配。本节使用已保存的截图 `both9440`、`both9440b`、`both9440c`（390 pt 模拟器，每 pt 0.8 px；由 `diag-both.js` 运行，`diag-both-score.py` 评分）；B 行另直接读取了 PNG 的像素。未重新运行开发者工具，未改代码。
+
+| Row · 行 | Bar state · TabBar 状态 | Origin, bar / plain (px) · 原点，TabBar / 普通图（px） | Expected, L R Ring Out C · 期望 | Bar read · TabBar 读数 | Plain read, same capture · 同次普通图读数 | Result · 结果 |
+|:---|:---|:---|:---|:---|:---|:---|
+| B: F5 template, red · F5 模板，红 | selected, item 0, css x 2.5 · 选中，第 0 项，css x 2.5 | (2, 592) / (2, 304) | (255,127,127) at L, R, Ring, C; Out white · 四个内部点 (255,127,127)，外部白色 | (255,147,141) at L, R, Ring, C; Out (255,255,255) · (255,147,141)，外部 (255,255,255) | (255,147,141) at L, R, Ring, C · (255,147,141) | Differs from expected by (0, +20, +14); equals the control: pass rule · 与期望相差 (0, +20, +14)，与普通图一致：按通过规则通过 |
+| C: F6 original · F6 原图 | unselected, item 4, css x 262.5 · 未选中，第 4 项，css x 262.5 | (210, 592) / (210, 400) | (255,0,0), (0,255,0), (0,255,0), white, (0,255,0) · 红、绿、绿、白、绿 | (255,0,0), (2,255,0), (162,171,26), white, (162,171,26) · 同左 | identical at all five points · 五点完全相同 | Ring and centre differ from expected; equal the control: pass rule · 环与中心与期望不同，与普通图一致：按通过规则通过 |
+| C: F6 original · F6 原图 | selected, item 0, css x 2.5 · 选中，第 0 项，css x 2.5 | (2, 592) / (2, 400) | as above · 同上 | as above · 同上 | identical at all five points · 五点完全相同 | as above · 同上 |
+
+[EN] Sample points, from the box origin: in the 48 px box left (14,24), right (34,24), ring (24,6), outside (6,6), centre (24,24). On the bar, item 0 (origin (2,592)): left (16,616), right (36,616), ring (26,598), outside (8,598), centre (26,616). The control of row B is at origin (2,304): left (16,328), centre (26,328); the PNG read of those six pixels gives (255,147,141) on the bar and on the control.
+
+[CN] 取样点（相对框原点）：48 px 框中，左 (14,24)、右 (34,24)、环 (24,6)、外 (6,6)、中心 (24,24)。TabBar 第 0 项（原点 (2,592)）上：左 (16,616)、右 (36,616)、环 (26,598)、外 (8,598)、中心 (26,616)。B 行的普通图对照原点为 (2,304)：左 (16,328)、中心 (26,328)；直接读取这六个像素，TabBar 与对照均为 (255,147,141)。
+
+[EN] Reading of row B. The bar and a plain alpha-128 red image in the same capture read the same at each point, so the library draws the fixture as the plain image does. The difference from the alpha-mask value, (0, +20, +14), comes from how the simulator composites semi-transparent saturated red; a plain image reproduces it. Its exact mechanism is not identified, and it is not checked on a phone.
+
+[CN] B 行的读数说明。同次截图中，TabBar 与 alpha 128 的普通红色图片在每个点上读数相同，因此库绘制测试图的方式与普通图片一致。与 alpha 蒙版期望值的差 (0, +20, +14)，来自模拟器对半透明饱和红色的合成方式；普通图片同样重现。具体机制未确定，也未在真机上核对。
+
+[EN] Reading of row C. The bar matches the plain image at all five points. Ring (24,6) and centre (24,24) sit on column 24, the red / green seam column of F6. The seam blend (162,171,26) appears in the plain image too, so it comes from how the simulator resamples the seam at this scale, not from the library. Not confirmed on a phone.
+
+[CN] C 行的读数说明。TabBar 在五个点上都与普通图片一致。环 (24,6) 与中心 (24,24) 位于第 24 列，即 F6 的红绿分界列。普通图片同样出现接缝混合色 (162,171,26)，因此它来自模拟器在此比例下对接缝的重采样，而不是库。未在真机上核对。
+
+[EN] The Mac's reading of row B, that a selected template image shows the tint on the outline only, does not describe F5. Its fill is 50 % alpha in the fixture (the `t` and `H` rows of the table), so the template rule tints the whole fill at half opacity. The outline-only look belongs to opaque-fill icons such as `*_highlight` (see the Cause section). Which fixture the Mac means is not settled here; the Mac is asked to name it.
+
+[CN] Mac 对 B 行的读法“选中的模板图只在轮廓上显示着色”不适用于 F5。测试图中 F5 的填充为 50% alpha（表中 `t` 与 `H` 两行），因此模板规则会以半透明度给整个填充着色。只在轮廓上着色的样子属于不透明填充的图标，例如 `*_highlight`（见“原因”一节）。此处无法确定 Mac 指的是哪一张测试图，请 Mac 说明。
+
+[EN] Status: row B fails the table's expected value and passes the pass rule; rows C pass the pass rule at both states. The expected-value differences are recorded, not removed. The Mac's outline reading is open.
+
+[CN] 状态：B 行未通过表中期望值，但通过通过规则；C 行的两个状态均通过通过规则。与期望值的差异如实记录，未消除。Mac 的轮廓读法仍未解决。
