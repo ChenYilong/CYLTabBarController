@@ -515,6 +515,56 @@ class CYLTabIconTintTest {
         }
     }
 
+    /** [EN] `setTabBarItemIcon` on one tab leaves the same drawable tinted on another. [CN] 在一个 Tab 上 `setTabBarItemIcon`，另一个 Tab 上的同一 drawable 仍着色。 */
+    @Test
+    fun setTabBarItemIconOnOneTabKeepsTheSharedDrawableTintedOnAnother() = withActivity { activity ->
+        val shared = asset(255)
+        val tabs = listOf(shared, asset(255)).map {
+            mapOf(CYLConstants.CYLTabBarItemTitle to "T", CYLConstants.CYLTabBarItemImage to it, CYLConstants.CYLTabBarItemIconRenderingMode to "template")
+        }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.FlatDesign, null)
+        activity.setContentView(controller.view)
+        idle()
+        controller.tabBar.selectedTintColor = selectedTint
+        controller.tabBar.unselectedTintColor = unselectedTint
+        controller.setTabBarItemIcon(shared, null, null, 1)
+        idle()
+        assertEquals("tab 0 keeps the bar tint", tint(selectedTint), controller.tabBar.tabBarButtonArray[0].iconView.colorFilter)
+        assertNull("the icon set in place stays original", controller.tabBar.tabBarButtonArray[1].iconView.colorFilter)
+    }
+
+    /** [EN] A bar used on its own is flat: a drawable object stays original. [CN] 单独使用的 TabBar 为扁平样式：drawable 对象保持原图。 */
+    @Test
+    fun aStandaloneBarDrawsADrawableObjectOriginal() = withActivity { activity ->
+        val bar = CYLTabBar(activity)
+        bar.items = listOf("A", "B").map { CYLTabBarItem(mapOf(CYLConstants.CYLTabBarItemTitle to it)).apply { image = asset(255) } }
+        activity.setContentView(bar)
+        idle()
+        assertEquals(2, bar.tabBarButtonArray.size)
+        bar.tabBarButtonArray.forEach {
+            assertNotNull(it.iconView.drawable)
+            assertNull(it.iconView.colorFilter)
+        }
+    }
+
+    /** [EN] The view of `setTabBarItemIconViewProvider` is never tinted, template mode too. [CN] `setTabBarItemIconViewProvider` 的视图从不着色，template 模式也一样。 */
+    @Test
+    fun theViewOfAnIconViewProviderIsNeverTinted() = withActivity { activity ->
+        val controller = controller(activity, 255, mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "template"))
+        val views = mutableListOf<android.widget.ImageView>()
+        controller.setTabBarItemIconViewProvider({ _ -> android.widget.ImageView(activity).apply { setImageDrawable(asset(255)) }.also { views += it } }, 0)
+        idle()
+        controller.tabBar.tabBarButtonArray[1].performClick()
+        idle()
+        controller.tabBar.tabBarButtonArray[0].performClick()
+        idle()
+        assertTrue("asked for each selection state", views.size > 1)
+        views.forEach {
+            it.viewTreeObserver.dispatchOnPreDraw()
+            assertNull(it.colorFilter)
+        }
+    }
+
     @Test
     fun theMoreIconTakesTheBarTints() = withActivity { activity ->
         val titles = listOf("A", "B", "C", "D", "E", "F", "G")

@@ -28,6 +28,10 @@ class CYLTabBarItem(attributes: Map<String, Any?> = emptyMap()) {
     var selectedImage: Drawable? = null
     // [EN] The images a skin gave this tab (by instance): never tinted. [CN] 皮肤给该 Tab 的图片（按实例）：从不着色。
     internal var cyl_themeIcons: List<Drawable> = emptyList()
+    // [EN] The images `setTabBarItemIcon` gave this tab (by instance): never tinted here. Kept per item, not on the drawable, which the
+    //      app may share with other tabs.
+    // [CN] `setTabBarItemIcon` 给本 Tab 的图片（按实例）：在本 Tab 从不着色。记录在 item 上而非 drawable 上，因为 App 可能与其他 Tab 共用该 drawable。
+    internal val cyl_setInPlaceIcons: MutableSet<Drawable> = java.util.Collections.newSetFromMap(java.util.WeakHashMap<Drawable, Boolean>())
     /**
      * [EN] `UITabBarItem.badgeValue`: shown on the tab button; null hides the badge. A new value plays the tab's
      *      badge-changed animation (`CYLTabButtonAnimation`).

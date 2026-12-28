@@ -541,7 +541,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         }
         val image = if (selected) item.selectedImage ?: item.image else item.image
         val kind = image?.let { CYLIconSource.kindOf(it) }
-        if (kind == CYLIconSource.Kind.SET_IN_PLACE || item.cyl_themeIcons.any { it === image }) return null
+        if (image != null && (image in item.cyl_setInPlaceIcons || item.cyl_themeIcons.any { it === image })) return null
         return when (item.cyl_iconRenderingMode) {
             CYLTabBarConfiguration.ICON_RENDERING_ORIGINAL -> null
             CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> templateColor

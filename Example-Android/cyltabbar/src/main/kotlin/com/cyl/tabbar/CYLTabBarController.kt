@@ -1287,8 +1287,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val item = tabBarItems.getOrNull(index) ?: return
         if (icon == null && selectedIcon == null) return
         // [EN] iOS draws these `alwaysOriginal` (`-setTabBarItemIcon:selectedIcon:size:atIndex:`). [CN] iOS 按 `alwaysOriginal` 绘制。
-        CYLIconSource.markSetInPlace(icon)
-        CYLIconSource.markSetInPlace(selectedIcon)
+        listOfNotNull(icon, selectedIcon).forEach { item.cyl_setInPlaceIcons.add(it) }
         item.image = icon ?: item.image
         item.selectedImage = selectedIcon ?: icon ?: item.selectedImage
         size?.let { item.cyl_iconSize = it }
