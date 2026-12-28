@@ -1766,9 +1766,13 @@ export struct CYLTabBarController {
         }
       } catch (error) {
         // [EN] Frames decoded before the failure are not kept. [CN] 失败前已解码的帧不保留。
-        frames.forEach((frame: image.PixelMap) => {
-          frame.release();
-        });
+        for (const frame of frames) {
+          try {
+            await frame.release();
+          } catch (releaseError) {
+            // [EN] Best effort: keep releasing the rest. [CN] 尽力释放：继续释放其余帧。
+          }
+        }
         throw error as Error;
       }
       if (frames.length > 0) {

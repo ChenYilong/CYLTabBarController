@@ -487,6 +487,16 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         super.traitCollectionDidChange(previousTraitCollection)
         isHandingTabsToUIKit = wasHanding
         cylTraitCollectionDidChange(from: previousTraitCollection)
+        // [EN] Tabs set at a regular width have no library "More": set them again once the width is compact, so that they
+        //      fold. An installed "More" is left as it is.
+        // [CN] 常规宽度下设置的 Tab 没有库的「更多」：宽度变为紧凑后重新设置，使其折叠。已安装的「更多」保持不变。
+        if cylLibraryMore == nil, previousTraitCollection?.horizontalSizeClass == .regular,
+           traitCollection.horizontalSizeClass == .compact {
+            let tabs = cylViewControllersByRemovingPlusSlot(viewControllers)
+            if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
+                viewControllers = tabs
+            }
+        }
     }
 
     // MARK: - Properties with logic

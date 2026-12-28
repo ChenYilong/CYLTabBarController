@@ -541,7 +541,10 @@ final class CYLPlusSymmetryTests: XCTestCase {
     }
 
     private func rgb(_ color: UIColor?) -> String {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
         _ = color?.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
         return String(format: "%.2f %.2f %.2f %.2f", red, green, blue, alpha)
     }
@@ -1396,12 +1399,14 @@ final class CYLPlusSymmetryTests: XCTestCase {
             },
             cylTabBarControllerPageResolver: resolver,
         ])
-        let window = show(controller)
-        defer { window.isHidden = true }
         let pages = controller.viewControllers ?? []
         XCTAssertEqual(pages.count, 4)
+        // [EN] Selected before the window shows: without a host app iOS 26.5 places no other tab's view afterwards.
+        // [CN] 在窗口显示前选中：没有宿主 App 时，iOS 26.5 之后不会放置其他 Tab 的视图。
         controller.selectedViewController = pages[1]
-        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        let window = show(controller)
+        defer { window.isHidden = true }
+        XCTAssertNotNil(pages[1].viewIfLoaded?.window, "precondition")
         controller.viewControllers = pages
         window.layoutIfNeeded()
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
