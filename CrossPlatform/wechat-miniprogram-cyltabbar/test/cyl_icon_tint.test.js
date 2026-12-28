@@ -7,7 +7,8 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const reader = require('../src/cyl-tab-bar/cyl_configuration')
-const { cylAnimatedItemModel } = require('../src/cyl-animated-item/cyl_animated_item_model')
+const { cylAnimatedItemModel, CYL_ANIMATED_ITEM_PLACEHOLDER } = require('../src/cyl-animated-item/cyl_animated_item_model')
+const { cylItemModel } = require('../src/cyl-tab-bar-item/cyl_tab_bar_item_model')
 const { cylRuntime } = require('./cyl_tab_bar_runtime')
 
 const environment = { symbols: { house: '/h.png' } }
@@ -74,24 +75,61 @@ test('alwaysOriginal is not tinted by an explicit icon color', () => {
   assert.equal(cylAnimatedItemModel({ ...base, animationRenderingMode: '' }).iconTint, '#111111')
 })
 
-// [EN] A tab with only an animation file shows the placeholder image while the file cannot play; this is the tint it is drawn with.
-// [CN] 只有动画文件的 Tab 在文件无法播放时显示占位图；这是它绘制时的着色。
+// [EN] A tab with only an animation file shows the placeholder image while the file cannot play. The placeholder is a template in every
+//      style and rendering mode (as iOS): the state's icon color, else the state's title color.
+// [CN] 只有动画文件的 Tab 在文件无法播放时显示占位图。占位图在任何样式、任何渲染模式下都是模板图（与 iOS 一致）：取该状态的图标颜色，没有时取该状态的标题颜色。
 const animationOnly = { CYLTabBarAnimationFilePath: '/a/b.pag', ...titles }
 
-test('flatDesign: the unselected placeholder of an animation-only tab keeps the title color in automatic', () => {
-  assert.deepEqual(drawn('flatDesign', animationOnly), ['#333333', ''])
+// [EN] What cyl-animated-item draws for each tab, fed as cyl-tab-bar-item/index.wxml feeds it: `[unselected, selected]`.
+// [CN] cyl-animated-item 为每个 Tab 绘制的内容，按 cyl-tab-bar-item/index.wxml 的方式传入：`[未选中, 选中]`。
+function animatedModels(styleType, attributes, state) {
+  const tab = (identifier) => ({ CYLTabBarItemIdentifier: identifier, CYLTabBarItemTitle: identifier, ...attributes })
+  const { mount } = cylRuntime()
+  const bar = mount({ configuration: { CYLTabBarControllerStyleType: styleType, CYLTabBarControllerTabBarItemsAttributes: [tab('a'), tab('b')] }, itemStyle: '' })
+  const [selected, unselected] = bar.data.cylSlots
+  return [unselected, selected].map((slot) => {
+    const item = cylItemModel(slot.item)
+    return cylAnimatedItemModel({
+      image: item.normalImage, selectedImage: item.selectedStillImage, selected: item.selected,
+      iconTint: item.normalStillTint, selectedIconTint: item.selectedStillTint,
+      animationUrl: item.animationPath, animationTint: item.animationTint, animationDarkTint: item.animationDarkTint,
+      animationRenderingMode: item.animationRenderingMode,
+      animationIconTint: item.animationIconTint, animationSelectedIconTint: item.animationSelectedIconTint,
+      ...state,
+    })
+  })
+}
+
+for (const styleType of ['default', 'flatDesign', 'liquidGlass']) {
+  for (const mode of ['template', 'automatic', 'original']) {
+    for (const [name, iconColors, expected] of [['with icon colors', colors, ['#111111', '#222222']], ['without icon colors', {}, ['#333333', '#444444']]]) {
+      for (const [index, state] of ['unselected', 'selected'].entries()) {
+        test(`placeholder: ${styleType}, ${mode}, ${state}, ${name}`, () => {
+          const attributes = { ...animationOnly, ...iconColors, CYLTabBarItemIconRenderingMode: mode }
+          const drawnModel = animatedModels(styleType, attributes, { animationFailed: true })[index]
+          assert.equal(drawnModel.fallbackImage, CYL_ANIMATED_ITEM_PLACEHOLDER)
+          assert.equal(drawnModel.iconTint, expected[index])
+        })
+      }
+    }
+  }
+}
+
+test('the animation rendering mode alwaysOriginal does not switch off the placeholder tint', () => {
+  const attributes = { ...animationOnly, ...colors, CYLTabBarAnimationFilePath: '/a/b.pag#renderingMode=alwaysOriginal' }
+  const models = animatedModels('default', attributes, { animationFailed: true })
+  assert.deepEqual(models.map((model) => model.iconTint), ['#111111', '#222222'])
 })
 
-test('flatDesign: in automatic an icon color leaves that placeholder in the title color', () => {
-  assert.deepEqual(drawn('flatDesign', { ...animationOnly, ...colors }), ['#333333', ''])
+test('a playing animation takes no placeholder tint: it keeps the title color, not the icon color', () => {
+  const attributes = { ...animationOnly, ...colors, CYLTabBarAnimationFilePath: '/a/b.riv#renderingMode=alwaysTemplate' }
+  const models = animatedModels('default', attributes, { animationLoaded: true })
+  assert.deepEqual(models.map((model) => model.fallbackImage), ['', ''])
+  assert.deepEqual(models.map((model) => model.animationTint), ['#333333', '#444444'])
 })
 
-test('the placeholder of an animation-only tab is untinted in original, and in automatic outside flatDesign', () => {
-  for (const styleType of ['default', 'flatDesign', 'liquidGlass']) {
-    assert.deepEqual(drawn(styleType, { ...animationOnly, ...colors, CYLTabBarItemIconRenderingMode: 'original' }), ['', ''], styleType)
-  }
-  for (const styleType of ['default', 'liquidGlass']) {
-    assert.deepEqual(drawn(styleType, { ...animationOnly, ...colors }), ['', ''], styleType)
-  }
-  assert.deepEqual(drawn('flatDesign', { ...animationOnly, CYLTabBarItemImage: 'a.png' }), ['', ''], 'a static image stays original')
+test('a state that shows a static image is not tinted as the placeholder', () => {
+  const template = { ...animationOnly, ...colors }
+  assert.deepEqual(drawn('flatDesign', { ...template, CYLTabBarItemImage: 'a.png' }), ['', ''])
+  assert.deepEqual(drawn('default', { ...template, CYLTabBarItemSelectedImage: 'b.png' }), ['#111111', ''])
 })

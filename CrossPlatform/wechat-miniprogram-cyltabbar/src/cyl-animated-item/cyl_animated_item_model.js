@@ -325,8 +325,9 @@ function cylAnimatedItemStillLayers(p, fallbackImage, fallbackHidden, adapt) {
   const normal = p.image || ''
   const selected = p.selectedImage || ''
   const adaptTint = adapt || ((c) => c)
-  // [EN] 'alwaysOriginal' never tints, not even with an explicit icon color. [CN] 'alwaysOriginal' 从不着色，即使设置了显式图标颜色。
-  const original = String(p.animationRenderingMode || '').trim().toLowerCase() === 'alwaysoriginal'
+  // [EN] 'alwaysOriginal' never tints an image, not even with an explicit icon color. The built-in placeholder stays a template (as iOS).
+  // [CN] 'alwaysOriginal' 从不给图片着色，即使设置了显式图标颜色。内置占位图仍是模板图（与 iOS 一致）。
+  const original = String(p.animationRenderingMode || '').trim().toLowerCase() === 'alwaysoriginal' && fallbackImage !== CYL_ANIMATED_ITEM_PLACEHOLDER
   const tintNormal = original ? '' : adaptTint(p.iconTint || '')
   const tintSelected = original || p.selectedIconTint === null || p.selectedIconTint === undefined ? tintNormal : adaptTint(p.selectedIconTint)
   const layered = !!normal && !!selected && normal !== selected && !!fallbackImage && !cylIsGIFImagePath(normal) && !cylIsGIFImagePath(selected)

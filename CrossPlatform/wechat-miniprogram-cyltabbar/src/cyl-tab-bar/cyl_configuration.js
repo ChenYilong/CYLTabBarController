@@ -709,6 +709,9 @@ function cylIconTint(attributes, environment, theme, defaults) {
     // [EN] As iOS: without a selected color the selected state takes the bar tint, not the unselected color.
     // [CN] 与 iOS 一致：没有选中颜色时，选中状态取 TabBar 着色，而不是未选中的颜色。
     selectedIconTint: selectedTemplateIcon ? selectedIconColor : '',
+    // [EN] The icon colors in every rendering mode, for the placeholder. [CN] 任何渲染模式下的图标颜色，供占位图使用。
+    placeholderTint: iconColor,
+    selectedPlaceholderTint: selectedIconColor,
   };
 }
 

@@ -244,18 +244,22 @@ function cylKeyOfIdentifier(model, identifier) {
  * [EN] The bar's style type: the item style decides the glass capsule too. [CN] TabBar 的样式类型：Item 样式同时决定玻璃胶囊。
  */
 /**
- * [EN] The static icon tint of one state: the tab's icon color; a template icon without one takes the bar tint (the state's title color), as on iOS.
- *      Originals get ''. One exception, as before: in FlatDesign the unselected placeholder of an animation-only tab (not 'original') takes
- *      the title color. [CN] 某一状态的静态图标着色：Tab 的图标颜色；没有颜色的模板图标取 TabBar 着色（该状态的标题颜色），与 iOS 一致。原图为 ''。一处沿用此前行为的例外：扁平样式下只有动画文件的 Tab（非 'original'），其未选中占位图取标题颜色。
+ * [EN] The static icon tint of one state. The placeholder (an animation tab that shows no static image in that state) is a template in every
+ *      style and rendering mode, as on iOS: the tab's icon color, else the bar tint (that state's title color). A static image keeps the tab's
+ *      icon color; a template without one takes the bar tint; an original gets ''.
+ * [CN] 某一状态的静态图标着色。占位图（该状态没有静态图片的动画 Tab）在任何样式、任何渲染模式下都是模板图，与 iOS 一致：取 Tab 的图标颜色，没有时取
+ *      TabBar 着色（该状态的标题颜色）。静态图片沿用 Tab 的图标颜色；没有颜色的模板图标取 TabBar 着色；原图为 ''。
  */
-function cylStateIconTint(item, selected, isDark, styleType) {
-  if (selected) {
-    if (item.selectedIconTint || !item.selectedTemplateIcon) return item.selectedIconTint;
-    return item.selectedTitleColor || (isDark ? '#0A84FF' : '#007AFF');
+function cylStateIconTint(item, selected, isDark) {
+  const image = selected ? item.gif || item.selectedImage || item.image : item.image;
+  const placeholder = Boolean(item.lottie) && !image;
+  const color = placeholder
+    ? (selected ? item.selectedPlaceholderTint : item.placeholderTint)
+    : (selected ? item.selectedIconTint : item.iconTint);
+  if (color || !(placeholder || (selected ? item.selectedTemplateIcon : item.templateIcon))) {
+    return color;
   }
-  const placeholder = styleType === 'flatDesign' && item.iconRenderingMode !== 'original' && !item.image && Boolean(item.lottie);
-  if (item.iconTint || !(item.templateIcon || placeholder)) return item.iconTint;
-  return item.titleColor || '#8E8E93';
+  return selected ? item.selectedTitleColor || (isDark ? '#0A84FF' : '#007AFF') : item.titleColor || '#8E8E93';
 }
 
 function cylBarStyleType(itemStyle, styleType) {
@@ -769,7 +773,7 @@ Component({
       const color = selected ? item.selectedTitleColor : item.titleColor;
       const lottie = item.lottie;
       const isDarkBar = this.cylModel ? this.cylModel.isDark : false;
-      const iconTint = cylStateIconTint(item, false, isDarkBar, this.cylModel && this.cylModel.styleType);
+      const iconTint = cylStateIconTint(item, false, isDarkBar);
       const selectedIconTint = cylStateIconTint(item, true, isDarkBar);
       // [EN] The tab is drawn by cyl-tab-bar-item, with the iOS CYLFlatDesignTabBarItem property names.
       // [CN] Tab 由 cyl-tab-bar-item 绘制，使用 iOS CYLFlatDesignTabBarItem 的属性名。
