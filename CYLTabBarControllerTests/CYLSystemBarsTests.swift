@@ -986,16 +986,22 @@ final class CYLReplacedTabsTests: XCTestCase {
         XCTAssertEqual(shown.count, 0, "the cleared badge came back")
     }
 
-    /// [EN] A tab whose page is a navigation controller: the badge moves before the next call reads it.
-    /// [CN] 页面是导航控制器的 Tab：下一次调用读取之前角标已移动。
-    func testTheBadgeOfANavigationTabMovesBeforeTheNextCall() throws {
+    /// [EN] A tab whose page is a navigation controller: a query leaves the badge where it is, and the next call that
+    ///      changes the badge moves it first.
+    /// [CN] 页面是导航控制器的 Tab：查询不移动角标，下一次改变角标的调用先移动它。
+    func testOnlyAChangeMovesTheBadgeOfANavigationTab() throws {
         CYLUtils.liquidGlassActiveOverride = false
         let navigation = (0..<3).map { _ in UINavigationController(rootViewController: UIViewController()) }
         let controller = CYLTabBarController(viewControllers: navigation, tabBarItemsAttributes: try iconAttributes(3))
         show(controller)
         let page = try XCTUnwrap(controller.viewControllers?[1])
         try assignAgainAndDropTheBadgeView(controller, page)
-        XCTAssertTrue(page.cyl_isShowBadge(), "the badge did not move")
+        let shown = { self.views(controller.tabBar).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "5" && !$0.isHidden }.count }
+        _ = page.cyl_isShowBadge()
+        _ = page.cyl_badgeFont
+        XCTAssertEqual(shown(), 0, "a query moved the badge")
+        page.cyl_resumeBadge()
+        XCTAssertEqual(shown(), 1, "the badge did not move")
     }
 
     /// [EN] A controller shown empty gets its first tabs later: they are on the bar and the first page is on screen.
