@@ -427,14 +427,13 @@ Item 58 stays open.
 ## Mini Program pixel check on a dedicated page, 2026-12-28 · 小程序专用页像素检查，2026-12-28
 
 [EN] Page: `CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/tint-check/` (route `pages/tint-check/index`, listed in
-`app.json`). It is not the home page: the demo tab bar there ignored the tint override. Each icon is one `cyl-tab-bar-item` on a white page;
-its attributes go through the library's own `cylReadConfiguration`, so the mode decision (`CYLTabBarItemIconRenderingMode`,
-`CYLTabBarItemIconColor`) is the one the bar makes. Tint `#0000FF`. The icon box is 61.54 pt.
+`app.json`). A task note reports that the home page's demo tab bar ignored the tint override (not checked here), so this page is separate. Each icon is one
+`cyl-tab-bar-item` on a white page; its attributes go through the library's `cylReadConfiguration`, the function the tab bar also calls, with
+the page's own fixed environment. Tint `#0000FF`. The icon box is 61.54 pt.
 
 [CN] 页面：`CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/tint-check/`（路由 `pages/tint-check/index`，已列入
-`app.json`）。它不是首页：首页的演示 TabBar 忽略了着色覆盖。每个图标是白色页面上的一个 `cyl-tab-bar-item`；其属性经库自身的
-`cylReadConfiguration` 处理，因此模式决定（`CYLTabBarItemIconRenderingMode`、`CYLTabBarItemIconColor`）与 TabBar 相同。着色 `#0000FF`，
-图标框为 61.54 pt。
+`app.json`）。一条任务记录称，首页的演示 TabBar 忽略了着色覆盖（本次未核对），因此本页与首页分开。每个图标是白色页面上的一个 `cyl-tab-bar-item`；其属性经库的
+`cylReadConfiguration` 处理（TabBar 也调用这个函数），环境为页面自己固定的值。着色 `#0000FF`，图标框为 61.54 pt。
 
 [EN] Fixtures: `images/F1.png` to `F6.png`, 48 px, drawn from the table's geometry with 4 × 4 supersampling. Read back at the five sample
 points, their pixels equal the table's straight RGBA values in original mode.
@@ -442,11 +441,13 @@ points, their pixels equal the table's straight RGBA values in original mode.
 [CN] 测试图：`images/F1.png` 至 `F6.png`，48 px，按表中的几何以 4 × 4 超采样绘制。读回五个取样点的像素，在原图模式下与表中的直通 RGBA 值一致。
 
 [EN] Scale, measured: the automator reports `pixelRatio` 3 and a 402 × 874 pt window, but its screenshot is 314 × 682 px, that is 0.78 px per
-point. So the 3× case (144 px) cannot be produced from these screenshots. The box is 61.54 pt, which is 48 device px, so the table's 1× pixels
-map one to one onto the screenshot. Every box was found at a whole pixel within ±2 px of its expected position.
+point. The 61.54 pt box is therefore 48 px in the screenshot, the same size as the table's 1× drawing, so the table's grid maps onto the box with
+no scaling of the fixture. At 0.78 px per point the 144 px (3×) case cannot be resolved here, and it was not run. Every box was found at a
+whole pixel within ±2 px of its expected position.
 
-[CN] 截图比例（已测）：自动化工具报告 `pixelRatio` 为 3，窗口为 402 × 874 pt，但截图为 314 × 682 px，即每点 0.78 px。因此 3 倍（144 px）
-情形无法由这些截图得到。图标框为 61.54 pt，即 48 个设备像素，所以表中的 1 倍像素与截图一一对应。每个框都在期望位置 ±2 px 内找到整数像素。
+[CN] 截图比例（已测）：自动化工具报告 `pixelRatio` 为 3，窗口为 402 × 874 pt，但截图为 314 × 682 px，即每点 0.78 px。因此 61.54 pt 的图标框在截图中
+为 48 px，与表的 1 倍绘制尺寸相同，表的网格映射到图标框时测试图未经缩放。在 0.78 px/pt 下无法分辨 144 px（3 倍）的细节，本次也未运行。每个框都在
+期望位置 ±2 px 内找到整数像素。
 
 [EN] Method: for each box, the 48 × 48 region is matched within ±2 px against its expected image (the fixture under the iOS rule, over white)
 to find the origin. The table's five points are then read at their own pixels, in this order: left (14,24), right (34,24), ring (24,6),
@@ -477,34 +478,37 @@ over the 48 × 48 box (0 to 255).
 | F6 | original | 94, 515 | 3.36 | R (255,0,0) → (255,0,0) ✓ | G (0,255,0) → (2,255,0) ✓ | G (0,255,0) → (2,255,0) ✓ | . (255,255,255) → (255,255,255) ✓ | G (0,255,0) → (2,255,0) ✓ | match |
 | F6 | template | 187, 515 | 3.29 | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | T (0,0,255) → (0,0,255) ✓ | . (255,255,255) → (255,255,255) ✓ | T (0,0,255) → (0,0,255) ✓ | match |
 
-[EN] Result: all 12 rows match, on run 5 (after the restore) and on run 2 (before the control). Whole-box mean error is 1.28 to 7.2.
+[EN] Result: all 12 rows match in both runs, one before the control and one after the restore. Whole-box mean error is 1.28 to 7.2.
 
-[CN] 结果：12 行全部匹配，第 5 次运行（恢复后）与第 2 次运行（对照之前）结果一致。整框平均误差为 1.28 至 7.2。
+[CN] 结果：12 行在两次运行中全部匹配，一次在对照之前，一次在恢复之后。整框平均误差为 1.28 至 7.2。
 
-[EN] Control: with every row forced to `original` (tint reverted), the six template rows fail (whole-box mean error 22.9 to 152.8; their points
-show the fixture's own colours, for example F6 left red, not the tint), and the six original rows still match. The page was then restored byte for
-byte and run again.
+[EN] Control: with every row forced to `original` (tint reverted), the six template rows fail (whole-box mean error 22.9 to 152.8). Most of
+their points then show the fixture's own colours (for example F6 left red) instead of the tint; three are blends. The six original rows still
+match. The page was then restored byte for byte and run again.
 
-[CN] 对照：把每行强制设为 `original`（撤销着色）后，六个模板行失败（整框平均误差 22.9 至 152.8；取样点显示的是测试图本身的颜色，例如 F6 左侧为红，
-而非着色），六个原图行仍然匹配。随后页面按字节恢复并重新运行。
+[CN] 对照：把每行强制设为 `original`（撤销着色）后，六个模板行失败（整框平均误差 22.9 至 152.8）。其中多数取样点显示的是测试图本身的颜色
+（例如 F6 左侧为红），而非着色，另有三个为混合色。六个原图行仍然匹配。随后页面按字节恢复并重新运行。
 
 [EN] F6 seam: the table's centre pixel (24,24) reads (2,255,0), a clean green. The pixel to its left (column 23) reads (224,87,18), a one-pixel
-blend on the red side. That is a rendering artifact at the seam and is not sampled; the left point (14,24) reads (255,0,0).
+transition on the red side whose cause is not established; the fixture's own pixel there is pure red. That pixel is not sampled. The left point
+(14,24) reads (255,0,0).
 
-[CN] F6 分界线：表中的中心像素 (24,24) 读作 (2,255,0)，为干净的绿色。其左侧像素（第 23 列）读作 (224,87,18)，是红侧的一像素过渡，属于分界线的
-渲染现象，未取样；左点 (14,24) 读作 (255,0,0)。
+[CN] F6 分界线：表中的中心像素 (24,24) 读作 (2,255,0)，为干净的绿色。其左侧像素（第 23 列）读作 (224,87,18)，是红侧的一像素过渡，原因未确定；
+测试图在该处的像素为纯红。该像素未取样。左点 (14,24) 读作 (255,0,0)。
 
-[EN] Not run: the selected state (`selectedIconTint`); dark mode; the real tab bar (the page uses the same item and reader, not the bar itself);
-animated icons (Lottie, GIF); the points inside (24,13) and the corner (1,1); the Liquid Glass style; real devices (the DevTools simulator is
-iPhone 17, 402 × 874 pt); HarmonyOS; and the 3× (144 px) case, for the reason above.
+[EN] Not run: the selected state (`selectedIconTint`); dark mode; the real tab bar (the page calls the same `cylReadConfiguration` as the bar,
+with its own fixed environment, and the bar itself was not rendered); animated icons (Lottie, GIF); the points inside (24,13) and the corner
+(1,1); the Liquid Glass style; real devices (the DevTools simulator is iPhone 17, 402 × 874 pt); HarmonyOS; and the 3× (144 px) case, for the
+reason above.
 
-[CN] 未运行：选中状态（`selectedIconTint`）；深色模式；真实的 TabBar（本页使用相同的条目与读取器，而非 TabBar 本身）；动画图标（Lottie、GIF）；
-内部点 (24,13) 与角点 (1,1)；液态玻璃样式；真机（DevTools 模拟器为 iPhone 17，402 × 874 pt）；鸿蒙；以及 3 倍（144 px）情形（原因见上）。
+[CN] 未运行：选中状态（`selectedIconTint`）；深色模式；真实的 TabBar（页面调用与 TabBar 相同的 `cylReadConfiguration`，但使用自己固定的环境，
+且未渲染 TabBar 本身）；动画图标（Lottie、GIF）；内部点 (24,13) 与角点 (1,1)；液态玻璃样式；真机（DevTools 模拟器为 iPhone 17，402 × 874 pt）；
+鸿蒙；以及 3 倍（144 px）情形（原因见上）。
 
-[EN] Environment: WeChat DevTools with `cli auto` (automator port 9420), SDK 3.18.1, the example from `npm run setup`. The DevTools session was
-closed and opened again after each file change, as the automator requires. No emulator and no device build, so the heavy lock was not taken and
-the Android emulator was not touched. Screenshots and analysis scripts are local and untracked (`example/.tint-check/`); nothing is pushed.
+[EN] Environment: WeChat DevTools with `cli auto` (automator port 9420), SDK 3.18.1, the example from `npm run setup`. After each file change I
+closed and re-opened the DevTools automation session, because the local automator notes record that a file write reloads the simulator. No emulator was started and no device build was run, so the heavy lock was not taken. Screenshots and analysis scripts are local and
+untracked (`example/.tint-check/`); nothing is pushed.
 
-[CN] 环境：微信开发者工具，`cli auto`（自动化端口 9420），SDK 3.18.1，示例来自 `npm run setup`。每次改动文件后关闭并重新打开开发者工具会话，
-这是自动化所要求的。没有模拟器，也没有设备构建，因此未持有重锁，未触碰 Android 模拟器。截图与分析脚本只在本地，未纳入版本库
-（`example/.tint-check/`）；未推送。
+[CN] 环境：微信开发者工具，`cli auto`（自动化端口 9420），SDK 3.18.1，示例来自 `npm run setup`。每次改动文件后，我都关闭并重新打开开发者工具的
+自动化会话，因为本地的自动化笔记记录，写入文件会重载模拟器。本次没有启动模拟器，也没有设备构建，因此未持有重锁。截图与分析脚本只在
+本地，未纳入版本库（`example/.tint-check/`）；未推送。
