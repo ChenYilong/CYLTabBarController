@@ -659,9 +659,9 @@ with and without a PlusButton, with the same results. The runs:
 
 | Case | `master` (`ab62e07fb`) | Before the fixes | After the fixes |
 |:---|:---|:---|:---|
-| 4 tabs, first tab selected | no callbacks; 0 bar items, no page on screen | second page: `willAppear`, `willDisappear`, `didDisappear`; first page shown again | first page only: `willDisappear`, `willAppear`, `didAppear` |
-| 4 tabs, third tab selected | no callbacks; 0 bar items, no page on screen | first page: `willAppear`, `willDisappear`, `didDisappear`; third page shown again | third page only: `willDisappear`, `willAppear`, `didAppear` |
-| 8 tabs, no PlusButton, a selected page under "More" | the selection falls back to the first page: `willAppear`, `didAppear` | first page: `willAppear`, `willDisappear`, `didDisappear` | selected page only: `willAppear`, `didAppear`; "More" highlighted |
+| 4 tabs, first tab selected | no callbacks; 0 bar items, no page on screen | second page: `willAppear`, `willDisappear`, `didDisappear`; first page shown again | first page only: `willDisappear`, `willAppear`, `didAppear` (before `master` `7ad0ec51b` was merged, see below) |
+| 4 tabs, third tab selected | no callbacks; 0 bar items, no page on screen | first page: `willAppear`, `willDisappear`, `didDisappear`; third page shown again | third page only: `willDisappear`, `willAppear`, `didAppear` (before `master` `7ad0ec51b` was merged, see below) |
+| 8 tabs, no PlusButton, a selected page under "More" | the selection falls back to the first page: `willAppear`, `didAppear` | first page: `willAppear`, `willDisappear`, `didDisappear` | selected page only: `willAppear`, `didAppear`; "More" highlighted (before `master` `7ad0ec51b` was merged, see below) |
 | 8 tabs, a PlusButton, a selected page under "More" | a symmetric PlusButton: not applicable, `master` has none. With a plain PlusButton and UIKit's "More": the selection falls back to the first page: `willAppear`, `didAppear` | symmetric PlusButton: first page: `willAppear`, `willDisappear`, `didDisappear` | symmetric PlusButton: selected page only: `willDisappear`, `willAppear`, `didDisappear`, `didAppear`; "More" highlighted |
 
 In the first three cases the extra callbacks came from selecting another tab for a moment to show the selected page
@@ -677,4 +677,11 @@ Unit tests, failing against the library before the two fixes, on iOS 26.5 and 27
 selected page under the library "More" the order differs beyond that: the unit test receives `willDisappear`,
 `didDisappear`, `willAppear`, the app run `willDisappear`, `willAppear`, `didDisappear`, `didAppear`. The difference is not
 explained. The unit test pins what its bundle receives, not the order in an app; that rests on the app runs above.
+
+29 Dec 2026, after `master` `7ad0ec51b` was merged: where the library "More" is not used (the 4 tab cases, and 8 tabs
+without a PlusButton under UIKit's "More"), UIKit now replaces the tabs with one call of its own setter, so the three rows
+marked above describe the path before the merge. In the unit test bundle (iOS 27.2 simulator) the selected page now
+receives no callback in those cases; the selection, the bar, the highlight and the page on screen are unchanged, and no
+other page is told anything. The 8 tab cases with a PlusButton keep their path and their results. TODO: the app run was
+not repeated after the merge; M7 is to be run again.
 
