@@ -3,11 +3,11 @@
  *      index, a "More" as the last slot when tabs fold), the dot, the selected state, the card (open, choose, close), the shared selection of the
  *      bars of other tab pages, and the same slots as the previous release with `CYLPlusButtonKeepsItemsSymmetric` false. In the fake runtime of
  *      the other bar tests: data and events, no layout (the widths: cyl_tab_bar_centering.test.js; the plus button against the bar's centre in pixels:
- *      example/test-ui, run in DevTools). Run: `npm test`.
+ *      example/test-ui, run in the simulator). Run: `npm test`.
  * [CN] 带 PlusButton 对称的 Mini Program TabBar（docs/PlusButton-Symmetry.md）：TabBar 的槽位（Tab、位于布局索引处的 PlusButton、Tab 折叠时
  *      作为最后一个槽位的「More」）、红点、选中状态、弹层（打开、选择、关闭）、其他 Tab 页面 TabBar 的共享选中，以及
  *      `CYLPlusButtonKeepsItemsSymmetric` 为 false 时与上一个版本相同的槽位。在其他 TabBar 测试使用的模拟运行时中：数据与事件，没有布局
- *      （槽位宽度见 cyl_tab_bar_centering.test.js；PlusButton 与 TabBar 中心的像素差见 example/test-ui，在开发者工具中运行）。运行：`npm test`。
+ *      （槽位宽度见 cyl_tab_bar_centering.test.js；PlusButton 与 TabBar 中心的像素差见 example/test-ui，在模拟器中运行）。运行：`npm test`。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')

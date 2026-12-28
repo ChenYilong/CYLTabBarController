@@ -23,10 +23,10 @@ permissions:
   contents: read
 
 jobs:
-  # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
+  # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (2026-12-02): a push that changed only
   #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also when no commit near the head has a successful run of this
   #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md, rule 10). Never use a skip marker in a commit message.
-  # [CN] 按每次推送（before 到 head）而不是按 PR 判断下面的 job 是否运行（所有者，2026-12-02）：只改文档的推送会跳过它们；其他情况都运行，
+  # [CN] 按每次推送（before 到 head）而不是按 PR 判断下面的 job 是否运行（2026-12-02）：只改文档的推送会跳过它们；其他情况都运行，
   #      head 附近没有任何提交在本工作流有成功运行时也运行。提交信息中不要使用跳过标记。
   changes:
     name: changes (documents only?)

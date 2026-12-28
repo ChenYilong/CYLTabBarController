@@ -1,12 +1,12 @@
 /**
- * [EN] The tab order of the More sheet on the bar (docs/More-Sheet.md "Saving and applying"; the sheet ran in the WeChat DevTools simulator, unverified on a device;
+ * [EN] The tab order of the More sheet on the bar (docs/More-Sheet.md "Saving and applying"; the sheet ran in the Mini Program simulator, unverified on a device;
  *      its storage key `cyl.tabOrder.cyl-tab-bar` and its event `reorder` are named in the README): the two properties and their live changes; the order saved as a JSON text of identifiers
  *      in `wx` storage (the app's own order is stored as nothing, a move that changes nothing saves and reports nothing, an empty key stores nothing); the saved
  *      order in the first frame of the bar, before any other render; the report once per finished change and never at attach or for a read; `resetTabOrder()`
  *      (reports once, only when a saved order existed or the bar showed another order, after the sheet when it is up); a plain list (reordering off, or tabs
  *      without explicit identifiers) that neither reads nor writes storage; two bars on one storage (each page has its own); a storage that throws.
  *      Run: `npm test`.
- * [CN] More 面板在 TabBar 上的 Tab 顺序（docs/More-Sheet.md「Saving and applying」；面板已在微信开发者工具模拟器中运行，尚未在真机上验证；其存储键 `cyl.tabOrder.cyl-tab-bar` 与事件 `reorder` 已写入 README）：
+ * [CN] More 面板在 TabBar 上的 Tab 顺序（docs/More-Sheet.md「Saving and applying」；面板已在小程序模拟器中运行，尚未在真机上验证；其存储键 `cyl.tabOrder.cyl-tab-bar` 与事件 `reorder` 已写入 README）：
  *      两个属性及其实时变化；顺序以标识的 JSON 文本保存在 `wx` 存储中（App 自己的顺序存为「无」，没有变化的移动既不保存也不报告，空键不存储）；TabBar 第一帧
  *      就是保存的顺序，早于任何其他渲染；每完成一次改变报告一次，attach 与读取从不报告；`resetTabOrder()`（只在存在已保存的顺序或栏上显示另一种顺序时报告一次，
  *      面板打开时在面板之后）；普通列表（关闭排序，或 Tab 没有显式标识）既不读取也不写入存储；两个 TabBar 共用一份存储（每个页面各有一个）；会抛出异常的存储。运行：`npm test`。
@@ -183,6 +183,25 @@ test('a plain list neither reads nor writes storage: reordering off, and tabs wi
     assert.equal(store().stored.has(KEY), false, `${name}: the saved text is cleared`)
     assert.equal(reports(b).length, properties !== undefined ? 1 : 0, name)
   }
+})
+
+// [EN] An app that sets the tabs again in the order shown makes the user's order its own: a reset then has no other order to show.
+// [CN] App 按显示顺序再次设置 Tab 后，用户的顺序成为 App 自己的顺序：此后还原没有别的顺序可显示。
+test('tabs set again in the order shown: the bar keeps it, and a reset shows that same order', () => {
+  const b = mount()
+  openSheet(b)
+  reorder(b, 1, 4)
+  done(b)
+  assert.deepEqual(shape(b), MOVED)
+  const again = configuration(5, {})
+  const own = again.CYLTabBarControllerTabBarItemsAttributes
+  again.CYLTabBarControllerTabBarItemsAttributes = MOVED_IDS.map((id) => own.find((tab) => tab.CYLTabBarItemIdentifier === id))
+  b.setData({ configuration: again })
+  assert.deepEqual(shape(b), MOVED, 'the tabs set again: the order stays')
+  assert.equal(b.resetTabOrder(), true)
+  assert.deepEqual(shape(b), MOVED, 'the order shown is now the order of the app')
+  assert.equal(store().stored.has(KEY), false)
+  assert.deepEqual(reports(b).at(-1).detail.identifiers, MOVED_IDS)
 })
 
 test('resetTabOrder reports once when a saved order existed, clears it and shows the app order; again it reports nothing', () => {

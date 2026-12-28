@@ -43,7 +43,7 @@ test('the README tells a host author what the recovery does and does not do, and
   // [EN] Each clause to its last word, so a changed sentence is a failing test. [CN] 每个从句都写到最后一个词，改动的句子会让测试失败。
   assert.ok(flat.includes('The recovery applies when `longpress` is bound on the bar or on an ancestor of it; a host\'s handler for it still gets the native `longpress` at about 350 ms (without an `identifier`), '
     + 'and then the recovered `select`, `reselect`, `plustap` or `loginrequired`, which cannot be told from the event of a tap; any `touchmove` cancels the recovery.'), 'the host author sentence')
-  assert.ok(flat.includes('The recovery keeps the state of one touch (a second finger replaces the first). It was run in the WeChat DevTools simulator only.'), 'single touch, simulator only')
+  assert.ok(flat.includes('The recovery keeps the state of one touch (a second finger replaces the first). It was run in the Mini Program simulator only.'), 'single touch, simulator only')
   assert.ok(flat.includes('a tap on it, wherever it lands (on a tab, the current tab, the plus button or More too), closes the card and goes no further, and so does a hold on it of 340 ms or more (the same recovery); a swipe, a double tap and a long press go no further either, '
     + 'so none of them selects, reselects, sends `plustap`, `longpress` or `longpressitem`, or opens a second card.'), 'the catcher sentence')
   assert.doesNotMatch(flat, /every other touch \([^)]*a long press/, 'a hold on the catcher closes the card, it does not stop there')

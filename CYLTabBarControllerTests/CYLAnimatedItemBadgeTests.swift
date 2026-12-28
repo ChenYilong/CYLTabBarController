@@ -754,7 +754,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
     func testThePlusButtonAndItsTabShowOneBadge() throws {
         let context = UUID().uuidString
         let page = UIViewController()
-        // [EN] `@convention(block)`: a plain Swift closure in the dictionary is not an Objective-C block for the controller. [CN] 字典中的普通 Swift 闭包对 controller 而言不是 Objective-C block。
+        // [EN] A `@convention(block)` closure; CYLConfigurationClosureTests covers the other forms. [CN] `@convention(block)` 闭包；其他写法见 CYLConfigurationClosureTests。
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { identifier, _ in identifier == "menu" ? page : UIViewController() }
         let controller = CYLTabBarController(configuration: [
             cylTabBarControllerContext: context,

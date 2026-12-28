@@ -288,6 +288,23 @@ final class CYLMoreSheetTests: XCTestCase {
         assertPaired(controller)
     }
 
+    /// [EN] An app that sets the displayed order back makes the user's order its own: a reset then shows that order.
+    /// [CN] App 把显示顺序重新设置回去后，用户的顺序成为 App 自己的顺序：重置后显示的就是该顺序。
+    func testSettingTheDisplayedOrderBackMakesItTheAppsOrder() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        var stored: String? = "[\"t0\",\"t7\"]"
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in stored }, write: { stored = $1 })
+        controller.viewControllers = tabs
+        let displayed = identifiers(of: controller)
+        XCTAssertEqual(displayed[1], "t7")
+        controller.viewControllers = controller.cylViewControllersIgnoringPlusButton()
+        controller.resetTabOrder()
+        XCTAssertNil(stored)
+        XCTAssertEqual(identifiers(of: controller), displayed)
+        assertPaired(controller)
+    }
+
     func testResetReportsOnlyAChange() throws {
         for explicit in [true, false] {
             let controller = shownController(tabCount: 8)
@@ -434,6 +451,45 @@ final class CYLMoreSheetTests: XCTestCase {
         // [EN] Without a host app no transition completes, so only the "will" callbacks arrive here.
         // [CN] 没有宿主 App 时过渡不会完成，这里只会收到「will」回调。
         XCTAssertEqual(page.events.last, "willAppear", page.events.joined(separator: ", "))
+    }
+
+    func testAnAppearanceOfMoreThatIsLeftDoesNotStartOneForALaterPage() throws {
+        // [EN] "More" is told it appears and then that it is gone, with no `viewDidAppear`: a page shown afterwards is not
+        //      told it appears, because nothing would end that transition.
+        // [CN] 「更多」收到即将出现后直接收到已经消失、没有 `viewDidAppear`：之后显示的页面不会收到即将出现，因为没有谁结束该过渡。
+        let controller = shownController(tabCount: 8)
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        let page = try XCTUnwrap(more.tabs.first as? CountingViewController)
+        more.viewWillAppear(false)
+        more.viewDidDisappear(false)
+        page.events = []
+        more.show(page)
+        XCTAssertFalse(page.events.contains("willAppear"), page.events.joined(separator: ", "))
+    }
+
+    func testAPageRemovedWhileMoreAppearsIsToldItDisappears() throws {
+        // [EN] A page added while "More" is appearing is removed before that ends: the transition begun for it is ended. Run
+        //      with "More" off screen and on screen (this bundle has no host app, so an appearance never completes).
+        // [CN] 「更多」显示过程中添加的页面在显示完成前被移除：为它开始的过渡要结束。「更多」不在屏幕上与在屏幕上各运行一次
+        //      （测试包没有宿主 App，显示过渡不会完成）。
+        for onScreen in [false, true] {
+            let controller = shownController(tabCount: 8)
+            let more = try XCTUnwrap(controller.cylLibraryMore)
+            let page = try XCTUnwrap(more.tabs.last as? CountingViewController)
+            if onScreen {
+                controller.selectedViewController = more.tabs.first
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+                XCTAssertNotNil(more.view.window, "precondition")
+                more.showList()
+            } else {
+                more.loadViewIfNeeded()
+                more.viewWillAppear(false)
+            }
+            page.events = []
+            more.show(page)
+            more.showList()
+            XCTAssertEqual(page.events, ["willAppear", "willDisappear", "didDisappear"], "on screen \(onScreen)")
+        }
     }
 
     func testSettingTheTabsAgainKeepsAFoldedPageShownByMore() throws {

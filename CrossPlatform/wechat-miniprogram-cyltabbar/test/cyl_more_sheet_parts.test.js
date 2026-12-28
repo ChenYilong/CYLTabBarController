@@ -1,9 +1,9 @@
 /**
- * [EN] The parts of the More sheet that came after its first draft (run in the WeChat DevTools simulator, unverified on a device; the spoken result of the reader steps could not be run there): the two heights (it opens medium; the grabber
+ * [EN] The parts of the More sheet that came after its first draft (run in the Mini Program simulator, unverified on a device; the spoken result of the reader steps could not be run there): the two heights (it opens medium; the grabber
  *      and a swipe on the head change it; a swipe down on the medium sheet dismisses), the lock of the first row, the two reader steps of each movable row (earlier and later,
  *      across the divider, refused where the model refuses), the debug line of a plain list (off in the source), and dark mode and right to left as read from the
  *      stylesheet and the template (no physical margin, padding or alignment; a dark blue and red). Run: `npm test`.
- * [CN] More 面板在初稿之后加入的部分（已在微信开发者工具模拟器中运行，尚未在真机上验证；读屏步进的朗读结果无法在该模拟器中运行）：两种高度（打开时为中；抓手与头部滑动可改变；在中等高度下滑则关闭）、第一行的锁、每个可移动行的两个读屏步进
+ * [CN] More 面板在初稿之后加入的部分（已在小程序模拟器中运行，尚未在真机上验证；读屏步进的朗读结果无法在该模拟器中运行）：两种高度（打开时为中；抓手与头部滑动可改变；在中等高度下滑则关闭）、第一行的锁、每个可移动行的两个读屏步进
  *      （前移与后移，可越过分隔行，模型拒绝之处同样拒绝）、普通列表的调试日志（源码中为关闭），以及从样式表与模板读出的深色模式与从右到左（没有物理的 margin、padding 或对齐；深色的蓝与红）。运行：`npm test`。
  */
 const test = require('node:test')

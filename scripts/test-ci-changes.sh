@@ -2,9 +2,13 @@
 # Usage: scripts/test-ci-changes.sh
 #
 # [EN] Tests scripts/ci-changes.sh in a throw-away repository, with a stand-in `gh` that reports the commits in GREEN_SHAS as successful.
+#      For the commits in SUMMARY_SHAS, LINTED_SHAS or NAMED_SHAS the stand-in answers with job lists and runs the script's own `jq`
+#      filter on them, so `jq` is required.
 #      The merge cases come from CYLSearchViewController pull request 24 (a merge hides the green pull request head).
 # [CN] 在一次性仓库中测试 scripts/ci-changes.sh，用替身 `gh` 把 GREEN_SHAS 中的提交报告为成功。合并用例来自 CYLSearchViewController PR 24。
+#      对 SUMMARY_SHAS、LINTED_SHAS、NAMED_SHAS 中的提交，替身返回 job 列表并用 `jq` 执行脚本本身的过滤表达式，因此需要 `jq`。
 set -u
+command -v jq > /dev/null || { echo "error: jq is required: the stand-in gh runs the job filter of ci-changes.sh with it" >&2; exit 2; }
 SRC="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d "${TMPDIR:-/tmp}/cyl-ci-test.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
@@ -14,7 +18,13 @@ cat > "$T/bin/gh" <<'EOG'
 [[ -n "${GH_FAIL:-}" ]] && exit 1
 case "$2" in
   *head_sha=*) c="${2#*head_sha=}"; c="${c%%&*}"; grep -qx "$c" <<<"${GREEN_SHAS:-}" && echo "$c" ;;
-  */jobs*) c="${2#*actions/runs/}"; c="${c%%/*}"; if grep -qx "$c" <<<"${SKIPPED_SHAS:-}"; then echo 0; else echo 1; fi ;;
+  */jobs*) c="${2#*actions/runs/}"; c="${c%%/*}"
+    if grep -qx "$c" <<<"${SUMMARY_SHAS:-}"$'\n'"${LINTED_SHAS:-}"; then
+      language=skipped; grep -qx "$c" <<<"${LINTED_SHAS:-}" && language=success
+      printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"lint swift","conclusion":"%s"},{"name":"lint summary","conclusion":"success"}]}' "$language" | jq "$4"
+    elif grep -qx "$c" <<<"${NAMED_SHAS:-}"; then
+      printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"%s","conclusion":"success"}]}' "$NAMED_JOB" | jq "$4"
+    elif grep -qx "$c" <<<"${SKIPPED_SHAS:-}"; then echo 0; else echo 1; fi ;;
 esac
 exit 0
 EOG
@@ -55,6 +65,17 @@ git checkout -q -b docs-on-red; echo s >> README.md; SK="$(commit skipped-docs)"
 git checkout -q red; git merge -q --no-ff -m merge-skipped docs-on-red; MSK="$(git rev-parse HEAD)"
 decide "a skip-only run is not a reference (merge of a docs PR onto untested code)" true HEAD_SHA="$MSK" BEFORE="$RED" GREEN_SHAS="$SK
 $TB" SKIPPED_SHAS="$SK"
+# [EN] The summary job `lint summary` of lint.yml also succeeds when every language job was skipped; it tests nothing. These two cases run the
+#      script's own jq filter. [CN] lint.yml 的汇总 job `lint summary` 在语言 job 全部跳过时同样成功，但什么都没测。这两个用例执行脚本本身的 jq 过滤。
+decide "a run where only the lint summary job succeeded is not a reference" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" SUMMARY_SHAS="$TB"
+decide "a run with a language job beside the summary job is a reference" false HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" LINTED_SHAS="$TB"
+# [EN] Both lists at once: the stand-in must still tell the two commits apart. [CN] 两个列表同时给出时替身仍须区分两个提交。
+decide "a summary-only commit stays no reference when another commit linted" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" SUMMARY_SHAS="$TB" LINTED_SHAS="$D1"
+# [EN] Only that exact name is left out: a job named `lint`, or `SwiftPM lint` (the job `lint` of ios.yml), counts as any other.
+# [CN] 只排除这个确切名称：名为 `lint` 或 `SwiftPM lint`（ios.yml 的 `lint` job）的 job 与其他 job 一样计入。
+for job in "lint" "SwiftPM lint"; do
+    decide "a run whose only success is the job '$job' is a reference" false HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" NAMED_SHAS="$TB" NAMED_JOB="$job"
+done
 # [EN] Each alone: stop at the first green commit, and an identical tree. [CN] 单独覆盖：停在第一个绿色提交；文件树相同。
 git checkout -q -b rv "$TB"; echo x >> Sources/A.swift; X="$(commit x)"; git revert --no-edit "$X" > /dev/null; echo z >> README.md; Z="$(commit docs-after-revert)"
 decide "an older green commit with the same code behind a newer green one with other code" false HEAD_SHA="$Z" GREEN_SHAS="$X

@@ -310,7 +310,7 @@
     "status": "DONE (harmonyos-verify-keyboard-fixed-tab-bar.png: CYLSearchViewController HarmonyOS example (KeyboardAvoidMode.RESIZE) built with cyltabbar 696efb5; with the keyboard up the tab bar stays behind it and the results fill up to the keyboard; after 取消 the bar is back at y 2563 px, unmoved; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
     "title": "The tab bar moves up with the keyboard (it sits right above the keyboard while typing); it must stay fixed at the bottom, as on iOS",
-    "evidence": "harmonyos-keyboard-moves-tab-bar-cylsearch.png cols. 2-3 (CYLSearchViewController HarmonyOS example on cyltabbar 3ddb96c, Mate 70 Pro emulator API 21, 2026-11-16 10:12; reported by the maintainer)",
+    "evidence": "harmonyos-keyboard-moves-tab-bar-cylsearch.png cols. 2-3 (CYLSearchViewController HarmonyOS example on cyltabbar 3ddb96c, Mate 70 Pro emulator API 21, 2026-11-16 10:12)",
     "cause": "The app resizes its page for the keyboard (KeyboardAvoidMode.RESIZE); the tab bar is the last child of the controller's column, so it is laid out at the new, higher bottom",
     "fix": "CYLTabBarController follows the window's keyboardHeightChange; while the keyboard is up and the avoid mode is not OFFSET, the tab bar container is Visibility.None (out of the layout), so it stays behind the keyboard and the content fills up to the keyboard; it comes back unmoved when the keyboard closes. In OFFSET mode the bar did not stay in place: see #63"
   },

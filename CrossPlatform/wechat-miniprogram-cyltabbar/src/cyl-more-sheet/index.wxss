@@ -1,4 +1,4 @@
-/* [EN] The More sheet. A page sheet at the bottom of the page: the veil at z-index 99 like the card's, the sheet at 101. Run in the WeChat DevTools simulator, unverified on a device. [CN] 「More」弹层：页面底部的弹层，遮罩 z-index 99（与卡片相同），弹层 101。已在微信开发者工具模拟器中运行，尚未在真机上验证。 */
+/* [EN] The More sheet. A page sheet at the bottom of the page: the veil at z-index 99 like the card's, the sheet at 101. Run in the Mini Program simulator, unverified on a device. [CN] 「More」弹层：页面底部的弹层，遮罩 z-index 99（与卡片相同），弹层 101。已在小程序模拟器中运行，尚未在真机上验证。 */
 .cyl-sheet-veil { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 99; background: rgba(0, 0, 0, 0.4); }
 .cyl-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 101; border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden; }
 /* [EN] The two heights: medium opens, large nearly fills the page. [CN] 两种高度：打开时为中，大几乎占满页面。 */

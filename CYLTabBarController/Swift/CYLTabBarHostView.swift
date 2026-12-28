@@ -577,6 +577,9 @@ open class CYLTabBarHostView: UIView {
     private var generation = 0
     /// [EN] The configuration with its images loaded, waiting for a window and a width. [CN] 已加载图片、等待 window 与宽度的配置。
     private var pendingConfiguration: [String: Any]?
+    /// [EN] The context this host gave its tab bar when the configuration names none; its plus button is removed with the host.
+    /// [CN] 配置未指定 context 时，本宿主为其 TabBar 生成的 context；其 PlusButton 随宿主一起移除。
+    private var generatedTabBarContext: String?
     /// [EN] The app's own configuration; the manifest's configuration is under it. [CN] App 自己的配置；清单的配置在它之下。
     private var appConfiguration: [String: Any]?
     /// [EN] The configuration of the manifest that was downloaded. [CN] 已下载清单的配置。
@@ -607,6 +610,11 @@ open class CYLTabBarHostView: UIView {
         let prefix = relayKeyPrefix
         for name in Self.relayNames { CYLLifecycleCenter.cancelCallback(key: prefix + name) }
         removeTabBarController()
+        // [EN] The registration stays in a global registry; without this, a later host with the same context takes over its plus button.
+        // [CN] 登记保存在全局注册表中；不移除的话，之后使用同一 context 的宿主会接管它的 PlusButton。
+        if let generatedTabBarContext {
+            CYLPlusButton.remove(forTabBarContext: generatedTabBarContext)
+        }
     }
 
     // MARK: Images
@@ -692,21 +700,26 @@ open class CYLTabBarHostView: UIView {
         // [EN] Every tab bar keeps its own plus button: a context of its own unless the configuration gives one.
         // [CN] 每个 TabBar 保留自己的 PlusButton：配置没有给出 context 时使用自己的 context。
         if !(configuration[cylTabBarControllerContext] is String) {
-            configuration[cylTabBarControllerContext] = "CYLTabBarHostView-\(Unmanaged.passUnretained(self).toOpaque())"
+            // [EN] Unique, not the host's address: a freed host's address is reused, and the new host would take its plus button.
+            // [CN] 使用唯一值而不是宿主地址：已释放宿主的地址会被复用，新宿主会取到它的 PlusButton。
+            let context = generatedTabBarContext ?? "CYLTabBarHostView-\(UUID().uuidString)"
+            generatedTabBarContext = context
+            configuration[cylTabBarControllerContext] = context
         }
         // [EN] The pages belong to the host: each tab gets an empty, transparent one. [CN] 页面由宿主绘制：每个 Tab 得到一个透明的空页面。
-        // [EN] `@convention(block)`: a plain Swift closure in a `[String: Any]` is not an Objective-C block for the controller.
-        // [CN] `@convention(block)`：`[String: Any]` 中的普通 Swift 闭包对 controller 而言不是 Objective-C block。
+        // FIX: on iOS 17.5 the host view added no tab bar: the resolver was dropped, so every tab was skipped.
+        // [EN] Both blocks are stored as the block objects: there a `@convention(block)` closure held as `Any` is not an `NSBlock`.
+        // [CN] 两个 block 都以 block 对象本身存入：在 iOS 17.5 上，以 `Any` 保存的 `@convention(block)` 闭包不是 `NSBlock`。
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in
             let page = UIViewController()
             page.view.backgroundColor = .clear
             return page
         }
-        configuration[cylTabBarControllerPageResolver] = resolver
+        configuration[cylTabBarControllerPageResolver] = unsafeBitCast(resolver, to: AnyObject.self)
         configuration[cylTabBarControllerPageLookupOrder] = [cylTabBarPageSourceResolver]
         if let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any] {
             let action: @convention(block) (CYLPlusButton) -> Void = { [weak self] _ in self?.didTapPlusButton?() }
-            configuration[cylTabBarControllerPlusButtonAction] = action
+            configuration[cylTabBarControllerPlusButtonAction] = unsafeBitCast(action, to: AnyObject.self)
             // [EN] Reported with index -1: `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`, as on Android.
             // [CN] 下标 -1 时报告的标识：`CYLTabBarItemIdentifier`，没有时为 `CYLTabBarItemPageIdentifier`，与 Android 相同。
             plusButtonIdentifier = [cylTabBarItemIdentifier, cylTabBarItemPageIdentifier]

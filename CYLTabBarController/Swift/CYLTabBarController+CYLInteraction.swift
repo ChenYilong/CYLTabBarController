@@ -292,8 +292,8 @@ private enum CYLTabButtonAnimationPlayer {
     }
 }
 
-/// [EN] Whether a long press on the library "More" opens the card of the folded tabs. On, by the owner's decision.
-/// [CN] 长按库的「更多」是否打开折叠 Tab 卡片。按仓库所有者的决定开启。
+/// [EN] Whether a long press on the library "More" opens the card of the folded tabs. On.
+/// [CN] 长按库的「更多」是否打开折叠 Tab 卡片。开启。
 private let cylLongPressOnMoreOpensCard = true
 
 extension CYLTabBarController {

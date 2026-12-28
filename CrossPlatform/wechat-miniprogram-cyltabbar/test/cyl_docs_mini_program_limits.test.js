@@ -24,7 +24,7 @@ const DOCS = path.join(__dirname, '..', '..', '..', 'docs')
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8').replace(/\r\n/g, '\n')
 const tabCard = read(DOCS, 'Tab-Card.md').replace(/\s+/g, ' ')
 const symmetry = read(DOCS, 'PlusButton-Symmetry.md').replace(/\s+/g, ' ')
-const rowOf = (id) => symmetry.slice(symmetry.indexOf(`| ${id} | Mini Program`), symmetry.indexOf(' pending the owner |', symmetry.indexOf(`| ${id} | Mini Program`)))
+const rowOf = (id) => symmetry.slice(symmetry.indexOf(`| ${id} | Mini Program`), symmetry.indexOf(' accepted, 25 Dec 2026 |', symmetry.indexOf(`| ${id} | Mini Program`)))
 const src = (...parts) => read(__dirname, '..', 'src', ...parts)
 const limits = tabCard.slice(tabCard.indexOf('## Limits of the Mini Program code'), tabCard.indexOf('## Platform status'))
 const rule = (file, selector) => new RegExp(`${selector.replace('.', '\\.')}\\s*\\{[^}]*\\}`).exec(read(__dirname, '..', 'src', file))[0]

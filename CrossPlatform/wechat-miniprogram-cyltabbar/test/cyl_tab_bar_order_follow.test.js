@@ -1,10 +1,10 @@
 /**
- * [EN] The tab order across bars and across changes of the tabs (docs/More-Sheet.md "Saving and applying"; run in the WeChat DevTools simulator, unverified on a device): the other live bars that
+ * [EN] The tab order across bars and across changes of the tabs (docs/More-Sheet.md "Saving and applying"; run in the Mini Program simulator, unverified on a device): the other live bars that
  *      save under the same key follow a reorder and a reset at once (each tab page has its own bar, and a move in one must not overwrite an earlier move in another); `resetTabOrder()` of a bar
  *      with no "More" reports the tabs it shows now (also one that waited for the sheet while the tabs changed), and a reset that waited is not lost when the bar goes; an empty key keeps the order
  *      shown; a tab that shares the plus button's identifier keeps its key when it crosses the plus button; a render that the app's own handler starts inside a pending reset wins; the sheet
  *      is read to the screen reader as a sheet (the bar behind it is hidden) and gets the user's text size. Run: `npm test`.
- * [CN] 跨 TabBar 与 Tab 变化时的 Tab 顺序（docs/More-Sheet.md「Saving and applying」；已在微信开发者工具模拟器中运行，尚未在真机上验证）：使用同一个键保存的其他存活 TabBar 立即跟随重新排序与还原
+ * [CN] 跨 TabBar 与 Tab 变化时的 Tab 顺序（docs/More-Sheet.md「Saving and applying」；已在小程序模拟器中运行，尚未在真机上验证）：使用同一个键保存的其他存活 TabBar 立即跟随重新排序与还原
  *      （每个 Tab 页面有自己的 TabBar，一个 TabBar 中的移动不能覆盖另一个 TabBar 中更早的移动）；没有「More」的 TabBar 的 `resetTabOrder()` 报告它现在显示的 Tab
  *      （也包括在 Tab 变化期间等待面板的还原），等待中的还原不会因 TabBar 消失而丢失；空键保持当前显示的顺序；与 PlusButton 同标识的 Tab 越过 PlusButton 时 key 不变；
  *      App 自己的处理函数在待执行的还原中引发的渲染优先；面板对读屏是弹层（其后的 TabBar 隐藏），并获得用户的文字大小。运行：`npm test`。
