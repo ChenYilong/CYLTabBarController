@@ -411,6 +411,24 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
+    /// [EN] Without `CYLBaseNavigationController`: the app wraps its own push, from a page of the stack.
+    /// [CN] 不使用 `CYLBaseNavigationController`：App 在栈中的页面上包裹自己的 push。
+    func testStackChangeOfAPlainNavigationControllerRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        show(controller) {
+            let page = CYLPushRecordingPage(style: .insetGrouped)
+            page.hidesBottomBarWhenPushed = true
+            navigation.viewControllers[0].cylPerformStackChange(showing: page, animated: false) {
+                navigation.pushViewController(page, animated: false)
+            }
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+            spin(1)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, false)
+        }
+    }
+
     /// [EN] The library sets the flag only after the call. [CN] 本库在调用之后才设置该属性。
     func testNonAnimatedSetViewControllersWithoutTheAppsFlagKeepsAnimations() {
         withTabbedNavigation { _, navigation in

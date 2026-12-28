@@ -587,6 +587,76 @@ extension UIViewController {
     }
 }
 
+// MARK: - UIViewController: a stack change without growth (issue #906)
+
+extension UIViewController {
+
+    // [EN] YES while `cylPerformStackChange` has animations switched off for a stack change.
+    // [CN] `cylPerformStackChange` 为某次栈变化关闭动画期间为 YES。
+    private static var cylHasDisabledAnimations = false
+
+    /**
+     * FIX: issue #906
+     * [EN] Runs `change`, a `pushViewController` or `setViewControllers` of a navigation controller, with animations disabled when
+     *      UIKit would otherwise grow `page` on screen from the top left corner: iOS 27 or later, a change without animation, a page that
+     *      hides a visible tab bar. Otherwise `change` runs as it is. With animations disabled, `UIView` animations your app starts
+     *      during the change (for example in `viewDidLoad` or `viewWillAppear`) apply at once.
+     *      `CYLBaseNavigationController` does this by itself; call it around your own change when you use another navigation
+     *      controller. Call it on a page of that stack or on the navigation controller. `page` is the pushed page, or the last one of
+     *      `setViewControllers`, with `hidesBottomBarWhenPushed` already set; `animated` is the value `change` passes to UIKit.
+     *      `change` runs once, before this method returns.
+     * [CN] 执行 `change`（某个导航控制器的 `pushViewController` 或 `setViewControllers`）；当 UIKit 会让 `page` 在屏幕上从左上角放大时（iOS 27 及以上、
+     *      不带动画的变化、页面隐藏一个可见的 TabBar），在禁用动画的状态下执行；否则原样执行。禁用动画时，App 在这次变化中启动的 `UIView`
+     *      动画（例如在 `viewDidLoad` 或 `viewWillAppear` 中）立即生效。`CYLBaseNavigationController` 自动完成；使用其他导航控制器时，用它包裹自己的调用。
+     *      在该导航栈中的页面或导航控制器上调用。`page` 为被 push 的页面，或 `setViewControllers` 的最后一个页面，且已设置
+     *      `hidesBottomBarWhenPushed`；`animated` 为 `change` 传给 UIKit 的值。`change` 在本方法返回前执行一次。
+     */
+    @objc(cyl_performStackChangeShowing:animated:change:)
+    public func cylPerformStackChange(showing page: UIViewController?, animated: Bool, change: () -> Void) {
+        if animated, Self.cylHasDisabledAnimations {
+            // [EN] An animated change through this method made from a callback of the change below turns animations on again, until that
+            //      outer change returns, because UIKit starts this transition only after this call has returned. Measured only from
+            //      `viewDidAppear`. From an earlier callback the outer page's sizing could then animate, and the growth of issue
+            //      #906 could return (not measured).
+            // [CN] 从下面那次变化的回调中发起的经本方法发起的带动画变化会重新开启动画，直到外层变化返回，因为 UIKit 在本调用返回之后才开始这次转场。
+            //      只实测过从 `viewDidAppear` 发起的情况。从更早的回调发起时，外层页面的尺寸设置可能因此带动画，issue #906 的放大可能
+            //      再次出现（未实测）。
+            UIView.setAnimationsEnabled(true)
+            change()
+        } else if UIView.areAnimationsEnabled, cylCanGrowOnScreen(page, animated: animated) {
+            let previous = Self.cylHasDisabledAnimations
+            Self.cylHasDisabledAnimations = true
+            UIView.performWithoutAnimation(change)
+            Self.cylHasDisabledAnimations = previous
+        } else {
+            change()
+        }
+    }
+
+    // FIX: issue #906
+    // [EN] From iOS 27, a page that hides the tab bar without animation can grow on screen from the top left corner: UIKit sizes it
+    //      inside the animation that hides the bar. So a change runs with animations disabled when all of this is true: iOS 27 or
+    //      later; `animated` is false; the page (pushed, or last of `setViewControllers`) already has `hidesBottomBarWhenPushed`;
+    //      the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call.
+    //      For that one change, `UIView` animations started in `viewDidLoad`, `viewWillAppear`, `viewDidAppear`, the leaving
+    //      page's disappear callbacks and the navigation delegate callbacks apply at once. A nested animated push through
+    //      this method keeps its animation (measured: from `viewDidAppear`); a nested `setViewControllers` takes the same branch (not
+    //      measured). An explicit `CABasicAnimation` and an animation already running on another view are kept.
+    // [CN] 从 iOS 27 起，不带动画且隐藏 TabBar 的页面可能在屏幕上从左上角放大：UIKit 在隐藏 TabBar 的动画内设置其尺寸。因此当以下条件全部
+    //      成立时，这次变化在禁用动画的状态下执行：iOS 27 及以上；`animated` 为 false；页面（被 push 的，或 `setViewControllers` 的最后一个）
+    //      已设置 `hidesBottomBarWhenPushed`；TabBar 可见；TabBarController 的 view 在 window 中；调用时动画处于开启状态。
+    //      仅这一次变化中，`viewDidLoad`、`viewWillAppear`、`viewDidAppear`、离开页面的消失回调、导航代理回调里启动的 `UIView`
+    //      动画会立即生效。嵌套发起的经本方法的带动画 push 保留动画（实测：从 `viewDidAppear` 中发起）；嵌套的 `setViewControllers` 走同一分支（未实测）。
+    //      显式的 `CABasicAnimation` 与其他视图上已在运行的动画保留。
+    private func cylCanGrowOnScreen(_ page: UIViewController?, animated: Bool) -> Bool {
+        if #available(iOS 27.0, *), !animated, page?.hidesBottomBarWhenPushed == true,
+           tabBarController?.tabBar.isHidden == false, tabBarController?.viewIfLoaded?.window != nil {
+            return true
+        }
+        return false
+    }
+}
+
 // MARK: - UIViewController (CYLTabBarControllerExtentionDeprecated)
 
 extension UIViewController {

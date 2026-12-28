@@ -70,7 +70,7 @@ func scene(_ scene: UIScene, willConnectTo _: UISceneSession, options _: UIScene
 ```
 
 - `viewControllers` and `tabBarItemsAttributes` have the same count; the plus button is in neither.
-- Give each tab a `CYLBaseNavigationController` or a subclass of it. From iOS 27, UIKit grows a page from the top left corner when it is pushed with `animated: false` and hides the tab bar (#906, seen with Liquid Glass; not with the FlatDesign tab bar). The workaround is in that class only. With another navigation controller, wrap the call yourself: [FAQ](../../../docs/FAQ.md), "iOS 27".
+- Navigation and the iOS 27 growth (#906): from iOS 27, UIKit grows a page from the top left corner when it is pushed with `animated: false` and hides the tab bar (seen with Liquid Glass; not with the FlatDesign tab bar). Pick one. Option 1: give each tab a `CYLBaseNavigationController` or a subclass; nothing else to do. Option 2: keep your own navigation controller and wrap your push or `setViewControllers` in `cylPerformStackChange(showing:animated:change:)`. Code for both: [FAQ](../../../docs/FAQ.md), "iOS 27".
 - Pass image names (`NSString`), not `UIImage`: names render as original and find their Dark images. Details in `README.md`, step 2.
 - Subclassing in Swift has two traps (override both initializers; `init(nibName:bundle:)` forwards only to super): [Swift-Guide](../../../docs/Swift-Guide.md), section 3. Never return another instance from `-init` (#404).
 - Objective-C: `README.md`, steps 2 to 4. SwiftUI: [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md).

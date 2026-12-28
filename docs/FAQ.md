@@ -672,12 +672,25 @@ vc.hidesBottomBarWhenPushed = NO;
 | 原因：从 iOS 27 起，UIKit 可能在隐藏 TabBar 的动画内设置被 push 页面的尺寸。在 iOS 27.0、27.1、27.2 模拟器上观察到，普通 `UITabBarController` 同样如此；26.1 与 26.5 上没有。在不链接本库的纯 UIKit Mac Catalyst 应用中（macOS 27.4，底部 TabBar）也能复现。与是否引入 `CYLFlatDesignTabBar` 子库无关。 | Cause: from iOS 27, UIKit can size the pushed page inside the animation that hides the tab bar. Seen on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5. Also reproduced in a plain UIKit Mac Catalyst app that does not link this library (macOS 27.4, bottom tab bar). It does not depend on the `CYLFlatDesignTabBar` subspec. |
 | 修复：当这次 push 或 `setViewControllers` 会遇到上述情况时，`CYLBaseNavigationController` 在禁用动画的状态下执行它；条件与限制见 [Subclassing-In-Swift.md](Subclassing-In-Swift.md)。扁平样式下，从 iOS 27 起，不带动画的 push、pop 与 `setViewControllers` 也不再把转场结束时的步骤放进协调器动画里。 | Fix: `CYLBaseNavigationController` runs such a push or `setViewControllers` with animations disabled; the conditions and limits are in [Subclassing-In-Swift.md](Subclassing-In-Swift.md). With the FlatDesign tab bar, a non-animated push, pop or `setViewControllers` also no longer puts its end-of-transition steps into the coordinator animation from iOS 27. |
 | 扁平样式的 push / pop hook（[issue #671](https://github.com/ChenYilong/CYLTabBarController/issues/671)，所有 iOS 版本）：只在扁平样式的控制器安装 TabBar 时安装，仅引入 `CYLFlatDesignTabBar` 子库不会安装；安装后不撤销，因此各 hook 方法只在所在的 TabBarController 当前使用扁平样式时生效，液态玻璃与经典样式下只调用系统原实现。 | FlatDesign push / pop hooks ([issue #671](https://github.com/ChenYilong/CYLTabBarController/issues/671), every iOS version): installed only when a controller with the FlatDesign style installs its tab bar, not by linking the `CYLFlatDesignTabBar` subspec alone; they stay once installed, so each hooked method acts only while its tab bar controller uses the FlatDesign style, and with Liquid Glass or the classic style only calls the system method. |
-| 上述修复只在 `CYLBaseNavigationController` 中，使用它或它的子类即可生效。普通 `UINavigationController` 或其他导航控制器：自行用 `UIView.performWithoutAnimation` 包裹调用。 | The fix is only in `CYLBaseNavigationController`; use it or a subclass of it. A plain `UINavigationController` or another navigation controller: wrap your own call in `UIView.performWithoutAnimation`. |
+| 有两种用法。方式一：使用 `CYLBaseNavigationController` 或它的子类，无需其他代码。 | There are two ways. Option 1: use `CYLBaseNavigationController` or a subclass of it; no other code is needed. |
+| 方式二：不使用该类时，用 `UIViewController` 的 `cylPerformStackChange(showing:animated:change:)`（Objective-C 为 `cyl_performStackChangeShowing:animated:change:`）包裹自己的 `pushViewController` 或 `setViewControllers`。在栈中的页面或导航控制器上调用；`showing` 传被 push 的页面（或 `setViewControllers` 的最后一个页面），并先设置它的 `hidesBottomBarWhenPushed`。iOS 版本等条件由该方法判断。 | Option 2: without that class, wrap your own `pushViewController` or `setViewControllers` in the `UIViewController` method `cylPerformStackChange(showing:animated:change:)` (Objective-C `cyl_performStackChangeShowing:animated:change:`). Call it on a page of the stack or on the navigation controller; pass the pushed page (or the last one of `setViewControllers`) as `showing`, with `hidesBottomBarWhenPushed` set first. The method checks the iOS version and the other conditions. |
 
 ```swift
-page.hidesBottomBarWhenPushed = true
-UIView.performWithoutAnimation {
-    navigationController?.pushViewController(page, animated: false)
+// Option 1
+let navigationController = CYLBaseNavigationController(rootViewController: page)
+
+// Option 2, from a page
+detail.hidesBottomBarWhenPushed = true
+cylPerformStackChange(showing: detail, animated: false) {
+    navigationController?.pushViewController(detail, animated: false)
+}
+
+// Option 2, in your own UINavigationController subclass
+override func pushViewController(_ viewController: UIViewController, animated: Bool) {
+    if !viewControllers.isEmpty { viewController.hidesBottomBarWhenPushed = true }
+    cylPerformStackChange(showing: viewController, animated: animated) {
+        super.pushViewController(viewController, animated: animated)
+    }
 }
 ```
 
