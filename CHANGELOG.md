@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-### Fixed: iOS 27 loses the badges of a configuration with skins / 修复：iOS 27 下带皮肤的配置丢失角标
+### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
 
-- **[EN]** On iOS 27 the tab buttons first exist 54 x 0 points outside a window. The badges of a configuration with skins were shown on them and lost. `perform(whenTabBarItemsReady:)` now waits until the buttons have a height. `-reloadBadgesWithBlock:` and the event `cyl.core.tabBarItemsReady` wait on the same check, so they are later too.
-- **[CN]** iOS 27 下 Tab 按钮最初在窗口外以 54 x 0 存在。带皮肤的配置的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到按钮有高度后才执行。`-reloadBadgesWithBlock:` 与事件 `cyl.core.tabBarItemsReady` 使用同一判断，也相应推后。
+- **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and a tap on tab index 1 was refused, so it was not reported. This is the likely cause of an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`. Now each such host gets a unique context, and its plus button is removed when it is freed.
+- **[CN]** 没有 `CYLTabBarControllerContext` 的 `CYLTabBarHostView` 以自己的地址作为 context，且从不把 PlusButton 从全局登记中移除。视图释放后，同一地址的新宿主会取到这个 PlusButton：它的 TabBar 多出一个占位 Tab，下标为 1 的 Tab 的点击被拒绝，因此未被上报。这很可能是 `testATapAsUIKitRunsItReportsTheTappedTab` 间歇失败的原因。现在这类宿主各自得到唯一的 context，释放时移除其 PlusButton。
 
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
@@ -100,3 +100,8 @@
 - **[EN]** `CYLTabBarController.podspec`, `CYLAnimatedItem.podspec` and `Package.swift` now require iOS 15.0 (they were iOS 12.0, with the LottieSwift and FlatDesign subspecs at 13.0 and Rive at 14.0). Apps that support iOS 12 to 14 stay on the previous release. The Example projects and their Podfiles are at 15.0 too. Reason: the Swift migration (docs/Swift-Migration.md) uses iOS 13+ UIKit types (`UITabBarItemAppearance`, `UITabBarItemStateAppearance`) without availability guards, which broke builds at deployment target 12.0 (CYLTableViewPlaceHolder's "iOS 12 runtime" job); current Xcode cannot build below iOS 15 anyway.
 - **[CN]** `CYLTabBarController.podspec`、`CYLAnimatedItem.podspec` 与 `Package.swift` 现在要求 iOS 15.0（此前为 iOS 12.0，LottieSwift 与 FlatDesign 子库为 13.0，Rive 为 14.0）。仍支持 iOS 12 到 14 的 App 请继续使用上一个版本。Example 工程及其 Podfile 同样为 15.0。原因：Swift 迁移（docs/Swift-Migration.md）使用了 iOS 13+ 的 UIKit 类型（`UITabBarItemAppearance`、`UITabBarItemStateAppearance`）且没有可用性判断，导致以部署目标 12.0 构建失败（CYLTableViewPlaceHolder 的「iOS 12 runtime」任务）；当前 Xcode 本来也无法构建 iOS 15 以下。
 - **TODO:** the podspec `version` is not bumped here; the maintainer picks the release number. Dead `#available(iOS 13...)` branches are removed in a separate cleanup step. / podspec 的 `version` 在这里没有修改，由维护者决定发布版本号；失效的 `#available(iOS 13...)` 分支在单独的清理步骤中移除。
+
+### Fixed: iOS 27 loses the badges of a configuration with skins / 修复：iOS 27 下带皮肤的配置丢失角标
+
+- **[EN]** On iOS 27 the tab buttons first exist 54 x 0 points outside a window. The badges of a configuration with skins were shown on them and lost. `perform(whenTabBarItemsReady:)` now waits until the buttons have a height. `-reloadBadgesWithBlock:` and the event `cyl.core.tabBarItemsReady` wait on the same check, so they are later too.
+- **[CN]** iOS 27 下 Tab 按钮最初在窗口外以 54 x 0 存在。带皮肤的配置的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到按钮有高度后才执行。`-reloadBadgesWithBlock:` 与事件 `cyl.core.tabBarItemsReady` 使用同一判断，也相应推后。

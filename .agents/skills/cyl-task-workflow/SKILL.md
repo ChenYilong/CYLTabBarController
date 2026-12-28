@@ -87,11 +87,11 @@ launch) stays hung until it is restarted. When one does not open at all, restart
 
 ## Swift first on iOS (added 2026-11-19)
 
-- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
+- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. For examples: native iOS examples must have no Objective-C at all (owner, 2026-12-27); the React Native and Flutter iOS hosts use Objective-C or Objective-C++ only where the framework needs it, in the files named in `docs/instructions/examples.md`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
 ## Instruction files: tags and the 200-line limit (added 2026-11-22, owner)
 
-The instruction files (`AGENTS.md`, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) are organized by tag: every rule has a tag (a keyword such as `testing`, `windows-harmonyos`, `macos`, `documentation`, `git`), each tag is a visible heading `## <Title> (tag: `<tag>`)` with a short summary, and no file goes above 200 lines; what does not fit moves verbatim to `docs/instructions/<tag>.md`, linked from the heading by a relative path, and is read only when a task touches the tag. A new rule goes under its tag (summary) and into the tag's file (full text). Full rule: `docs/instructions/instructions.md`.
+The instruction files (`AGENTS.md`, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) are organized by tag: every rule has a tag (a keyword such as `testing`, `windows-harmonyos`, `macos`, `documentation`, `git`), each tag is a visible heading `## <Title> (tag: `<tag>`)` with a short summary, and each is 200 lines or less; what does not fit goes where it fits (a rule moves verbatim to `docs/instructions/<tag>.md`, linked from the heading by a relative path; a how-to to a `cyl-*` skill; the code map and background to `docs/learn-codebase/`). A tag file is read when a task touches the tag, or in full before the work that requires it. A new rule goes under its tag (summary) and into the tag's file (full text). Full rule: `docs/instructions/instructions.md`.
 
 ## Read in full before any task (added 2026-11-22, owner)
 
@@ -100,6 +100,10 @@ Before any task in this repository, read `docs/instructions/behavioral.md` in fu
 ## Read the git tag file before any git operation (added 2026-11-22, owner)
 
 Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read `docs/instructions/git.md` in full, every line, then run the git command (`docs/instructions/instructions.md`, rule 6).
+
+## Read the ci-cd tag file before any CI or CD work (added 2026-12-07, owner)
+
+Before any CI or CD work, read `docs/instructions/ci-cd.md` in full, then operate (rule 15). A workflow file you modify must not run its jobs for a draft pull request; marking a draft ready starts the checks (added 2026-12-27, rule 24). A draft is made ready before it is merged, then its checks run; a skipped draft run is not a green result.
 
 ## Reading outside the repository (updated 2026-11-30, owner)
 

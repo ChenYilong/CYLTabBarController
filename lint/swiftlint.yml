@@ -1,0 +1,16 @@
+# [EN] The Swift profile (docs/Lint.md): only rules that point at a crash, a leak or a slip. All of them run without SourceKit,
+#      so CI uses Linux. Silence one line with `// swiftlint:disable:next <rule> - reason`.
+# [CN] Swift 规则集（docs/Lint.md）：只收指向崩溃、泄漏或笔误的规则；都不需要 SourceKit，CI 可在 Linux 上运行。
+#      单行忽略：`// swiftlint:disable:next <规则> - 原因`。
+only_rules:
+  - class_delegate_protocol
+  - discarded_notification_center_observer
+  - duplicate_conditions
+  - duplicated_key_in_dictionary_literal
+  - force_cast
+  - force_try
+  - force_unwrapping
+  - identical_operands
+  - notification_center_detachment
+  - unused_setter_value
+  - weak_delegate
