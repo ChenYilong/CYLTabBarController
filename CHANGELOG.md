@@ -4,8 +4,8 @@
 
 ### Fixed: Android `supportsSpeed` says whether the speed changes, and SVGA has speed / 修复：Android `supportsSpeed` 与实际是否变速一致，SVGA 支持倍速
 
-- **[EN]** `animationSpeed` now changes SVGA tab icons (their frames are stepped on a clock at any speed other than 1; audio in the file is not played then). `supportsSpeed` is now `false` for PAG and Rive, which never changed speed, and `true` for a GIF given with the animation keys, which already did. A resumed SVGA icon now goes on from its frame instead of the first one.
-- **[CN]** `animationSpeed` 现在对 SVGA Tab 图标生效（速度不为 1 时在帧时钟上逐帧推进，此时不播放文件中的声音）。PAG 与 Rive 从未变速，`supportsSpeed` 改为 `false`；动画 key 的 GIF 本来就按速度播放，改为 `true`。SVGA 图标恢复播放时从当前帧继续，而不是从第一帧开始。
+- **[EN]** `animationSpeed` now changes SVGA tab icons (their frames are stepped on a clock at any speed other than 1; audio in the file is not played then). `supportsSpeed` is now `false` for PAG and Rive, which never changed speed, and `true` for a GIF given with the animation keys, which already did. A paused SVGA icon now holds its frame, and resuming goes on from there: before, pausing at 1x showed the last frame and resuming started again from the first one. At 1x, SVGAPlayer draws the frame just before the paused one first.
+- **[CN]** `animationSpeed` 现在对 SVGA Tab 图标生效（速度不为 1 时在帧时钟上逐帧推进，此时不播放文件中的声音）。PAG 与 Rive 从未变速，`supportsSpeed` 改为 `false`；动画 key 的 GIF 本来就按速度播放，改为 `true`。SVGA 图标暂停时停在当前帧，恢复时从该帧继续；此前 1 倍速暂停会显示末帧，恢复时又从第一帧开始。1 倍速恢复时，SVGAPlayer 会先绘制暂停帧的前一帧。
 
 ### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
 
