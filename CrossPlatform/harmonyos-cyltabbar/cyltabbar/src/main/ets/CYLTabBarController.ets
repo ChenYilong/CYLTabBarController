@@ -3,6 +3,7 @@ import { CYLTabBarDefaultHeight } from './CYLConstants';
 import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassContainerModifier, CYLLiquidGlassCapsuleEdge } from './CYLLiquidGlass';
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
+import { CYLSymbolTabBarItemAttributes } from './CYLTabBarItemSymbolImages';
 import { CYLPlusButton, cyl_liquidGlassContentDy } from './CYLPlusButton';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
@@ -1779,9 +1780,15 @@ export struct CYLTabBarController {
     const selected = this.selectedIndex === index;
     const explicit = selected ? (item.selectedIconColor ?? this.selectedIconColor) : (item.iconColor ?? this.iconColor);
     const fallback = selected ? this.cylTabSelectedIconColor(index) : this.cylTabNormalIconColor(index);
-    const image = selected ? (item.selectedImage ?? item.image) : item.image;
-    const resolvedSystem = selected && item.selectedImage !== undefined ? item.cylSelectedImageIsSystem : item.cylImageIsSystem;
-    const isTemplateImage: boolean = resolvedSystem === true || (typeof image === 'string' && image.startsWith('system:'));
+    // [EN] Each state follows the image it shows: a dark image shown by `cylIcon` is judged by itself, as iOS keeps the rendering
+    //      mode of each appearance; the "system:" records belong to the light images only.
+    // [CN] 每种状态按其显示的图片判定：`cylIcon` 显示的深色图片按其自身判定（与 iOS 按外观分别保留渲染方式一致）；"system:" 记录只属于浅色图片。
+    const darkImage = this.cylIsDarkBar() ? (selected ? item.darkSelectedImage : item.darkImage) : undefined;
+    const image = darkImage ?? (selected ? (item.selectedImage ?? item.image) : item.image);
+    const symbols = item as CYLSymbolTabBarItemAttributes;
+    const recorded = selected && item.selectedImage !== undefined ? symbols.cylSelectedImageIsSystem : symbols.cylImageIsSystem;
+    const isTemplateImage: boolean = (darkImage === undefined && recorded === true)
+      || (typeof image === 'string' && image.startsWith('system:'));
     return cylBarStaticIconTintColor(item.iconRenderingMode ?? this.iconRenderingMode, explicit, fallback, isTemplateImage);
   }
 

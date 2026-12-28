@@ -2,6 +2,7 @@ import { util } from '@kit.ArkTS';
 import { i18n } from '@kit.LocalizationKit';
 import { CYLLocalizationLanguage } from './CYLLocalization';
 import { CYLTabBarItemAttributes } from './CYLTabBarItem';
+import { CYLSymbolTabBarItemAttributes } from './CYLTabBarItemSymbolImages';
 import { CYLOffset, CYLBadge, CYLBadgeAnimationType, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cyl-badge';
 import { CYLPlusButton } from './CYLPlusButton';
 import {
@@ -19,6 +20,10 @@ import {
 export interface CYLConfiguredTabBarItem extends CYLTabBarItemAttributes {
   pageIdentifier?: string;
   pageParameters?: Record<string, Object>;
+}
+
+// [EN] Internal: a configured tab with the "system:" records. [CN] 内部类型：带 "system:" 记录的配置 Tab。
+interface CYLSymbolConfiguredTabBarItem extends CYLConfiguredTabBarItem, CYLSymbolTabBarItemAttributes {
 }
 
 /**
@@ -412,7 +417,7 @@ export class CYLTabBarConfiguration {
         seen.push(identifier);
         const image = item['CYLTabBarItemImage'];
         const selectedImage = item['CYLTabBarItemSelectedImage'];
-        const configured: CYLConfiguredTabBarItem = {
+        const configured: CYLSymbolConfiguredTabBarItem = {
           title: typeof item['CYLTabBarItemTitle'] === 'string' ? item['CYLTabBarItemTitle'] as string : undefined,
           selectedTitle: typeof item['CYLTabBarItemSelectedTitle'] === 'string' ? item['CYLTabBarItemSelectedTitle'] as string : undefined,
           image: typeof image === 'string' ? CYLTabBarConfiguration.imageResolver(image) : undefined,

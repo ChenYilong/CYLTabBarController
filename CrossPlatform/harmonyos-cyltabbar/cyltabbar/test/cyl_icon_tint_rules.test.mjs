@@ -41,7 +41,7 @@ test('the animated item does not tint under "alwaysOriginal", own or stack mode'
   assert.equal(tint('alwaysTemplate', 'alwaysOriginal'), '#111111')
 })
 
-test('the configuration makes a "system:" image a template in "automatic" only', () => {
+test('the configuration records "system:" names per state and writes no rendering mode', () => {
   const source = read('cyltabbar/src/main/ets/CYLTabBarConfiguration.ets')
   const loop = block(source, 'items\\.forEach\\(\\(item: CYLConfiguredTabBarItem\\)', '    ', '}\\);')
   const run = new Function('items', 'iconRenderingMode', 'iconColor', 'selectedIconColor', stripTypeScriptTypes(loop))

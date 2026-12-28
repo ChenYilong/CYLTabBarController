@@ -94,3 +94,19 @@ test('"original" never tints a "system:" image, from the tab or the controller',
     assert.equal(tint(system, { selected, mode: 'original' }), '')
   }
 })
+
+test('in dark mode each state is judged by the dark image it shows', () => {
+  // [EN] A "system:" light image with a named dark one, and the reverse, per state. [CN] 浅色为 "system:"、深色为名称，以及相反，分状态。
+  const systemLight = { ...named, cylImageIsSystem: true, cylSelectedImageIsSystem: true, darkImage: { id: 3 }, darkSelectedImage: 'b.png' }
+  const systemDark = { ...named, darkImage: 'system:moon', darkSelectedImage: 'system:moon.fill' }
+  for (const selected of [false, true]) {
+    const color = selected ? '#222222' : '#111111'
+    assert.equal(tint(systemLight, { selected }), color)
+    assert.equal(tint(systemLight, { selected, dark: true }), '')
+    assert.equal(tint(systemDark, { selected }), '')
+    assert.equal(tint(systemDark, { selected, dark: true }), color)
+  }
+  // [EN] Without a dark image for a state, its light image and record stay. [CN] 某状态没有深色图片时，沿用浅色图片与记录。
+  const darkNormalOnly = { ...named, cylSelectedImageIsSystem: true, darkImage: 'c.png' }
+  assert.equal(tint(darkNormalOnly, { selected: true, dark: true }), '#222222')
+})
