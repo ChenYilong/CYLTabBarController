@@ -48,7 +48,13 @@ private class DemoPlate(private val context: Context, private val colors: IntArr
     private val paint = Paint()
     private val matrix = Matrix()
     private var shader: LinearGradient? = null
-    private val frame = Runnable { invalidateSelf() }
+    /** [EN] Whether the system setting allows animations. [CN] 系统设置是否允许动画。 */
+    private var moves = !still && readMoves()
+    // [EN] The system setting is read again with each scheduled frame, so a change of it is followed without a lookup in `draw`.
+    // [CN] 每个排定的帧重新读取系统设置，因此无需在 `draw` 中查询也能跟随其变化。
+    private val frame = Runnable { moves = readMoves(); invalidateSelf() }
+
+    private fun readMoves() = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
 
     override fun onBoundsChange(bounds: Rect) {
         // [EN] Mirrored, so a shift by twice the gradient's vector looks the same as none. [CN] 镜像平铺，因此平移两倍渐变向量与不平移看起来相同。
@@ -58,14 +64,15 @@ private class DemoPlate(private val context: Context, private val colors: IntArr
 
     override fun draw(canvas: Canvas) {
         if (!still) {
-            // [EN] The system setting is read again at each frame, so a change of it is followed. [CN] 每帧重新读取系统设置，因此能跟随其变化。
-            val moves = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
             val now = SystemClock.uptimeMillis()
             val phase = if (moves) (now % WAVE_PERIOD_MS) / WAVE_PERIOD_MS.toFloat() else 0f
             matrix.setTranslate(2 * bounds.width() * phase, 2 * bounds.height() * phase)
             shader?.setLocalMatrix(matrix)
             unscheduleSelf(frame)
-            scheduleSelf(frame, now + if (moves) FRAME_MS else STILL_CHECK_MS)
+            // [EN] On a fixed time grid: other redraws do not push the frame (and its read of the setting) further away.
+            // [CN] 按固定时间网格排定：其他重绘不会把该帧（及其对设置的读取）一再推迟。
+            val interval = if (moves) FRAME_MS else STILL_CHECK_MS
+            scheduleSelf(frame, now - now % interval + interval)
         }
         canvas.drawRect(bounds, paint)
     }
