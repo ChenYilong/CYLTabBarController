@@ -345,10 +345,28 @@ The same F6 through the wrapper proxy passes, so the seam sample looks specific 
 [CN] 未决：原生行 `路径无模式 F6` 的中心 (24,24) 在修复后仍为 `(127,127,0)`，位于红绿分界线上。同一张 F6 经封装代理通过，因此这个取样点
 问题似乎与库的路径加载器（`CYLTabBarConfiguration.drawable`）有关。原因尚未确认，仍未决。
 
-[EN] HarmonyOS: not run in this pass. The existing `ohosTest` cases check logic, not pixels, so a pixel harness would have to be written first,
-then built with `scripts/harmonyos-build.sh --ohos-test` and run on Mate 70 Pro (port 5555) under the lock.
+## HarmonyOS icon rows, 2026-12-28 · HarmonyOS 图标行，2026-12-28
 
-[CN] 鸿蒙：本次未运行。现有 `ohosTest` 用例检查逻辑而非像素，需先写像素 harness，再用 `scripts/harmonyos-build.sh --ohos-test` 构建，并在持有 lock 时于 Mate 70 Pro（端口 5555）运行。
+[EN] Mate 70 Pro emulator at `127.0.0.1:5555`: hdc lists only this target, and the only running `Emulator.exe` is `-hvd "Mate 70 Pro"`, so the brief's port 5557 did not appear and 5555 was used. TintCheck harness at `23d802516` (local, not pushed): six icon-only tabs, F1 selected, scored by `CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/harmonyos-tint-score.py` on a 1316×2832 snapshot. `DispatchKeyEvent failed` read 0, then 0, five seconds apart, before each block. During this step the scorer was edited once to check only each row's tint colour; that edit was reverted before the rows below were recorded, so every row uses the two-fraction rule in the script header.
+
+| Row · 行 | Fix in, `23d802516` · 修复在内 | Fix reverted (`a6afae358` and `71b2f7a3b` reverted on top) · 修复撤回 |
+|:---|:---|:---|
+| f1 selected, red tint · 选中，红色着色 | pass · 通过 (red 0.000 vs 0.000, MAE 43.5) | fail · 失败 (red 0.274 vs 0.000) |
+| f2 unselected, blue tint · 未选中，蓝色着色 | pass · 通过 (blue 0.000 vs 0.000, MAE 16.1) | fail · 失败 (blue 0.772 vs 0.000) |
+| f3 unselected, blue tint · 未选中，蓝色着色 | pass · 通过 (blue 0.000 vs 0.000, MAE 10.4) | fail · 失败 (blue 0.665 vs 0.000) |
+| f4 unselected, blue tint · 未选中，蓝色着色 | pass · 通过 (blue 0.000 vs 0.000, MAE 12.9) | fail · 失败 (blue 0.899 vs 0.000) |
+| f5 unselected, blue tint · 未选中，蓝色着色 | pass · 通过 (blue 0.000 vs 0.000, MAE 7.0) | fail · 失败 (blue 0.760 vs 0.000) |
+| f6 unselected, blue tint · 未选中，蓝色着色 | fail · 失败 (blue 0.000 vs 0.000, no tint; red 0.357 read vs 0.419 expected, MAE 22.7) | fail · 失败 (blue 0.742 vs 0.000; red 0.000 vs 0.419) |
+
+[EN] Read: the red run shows the scorer sees a tint, and the green run has no tint on any row. F6's red gap (0.357 read against 0.419 expected) sits on the fixture's red / green seam. It is not a tint, it is not explained, and under the rule as written it fails. Whether the plain-image control rule approved for Mini Program item C should also apply here is the coordinator's call. This harness has no control and the rule was not changed. F1's box is larger than the others (83×80 against about 77×78), the selected icon's geometry, which inflates its MAE. A two-fraction test cannot separate 50% alpha red from full red, so it does not test the template alpha; the exact-pixel method used for items B and C does.
+
+[EN] Not run: the `ohosTest` cases (they check logic, not pixels) and exact-pixel sampling on HarmonyOS. Open for the coordinator: the TintCheck page is in `CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/`, outside the shipped `entry` tree, and the run adds its route to a scratch copy, as the Mini Program harness does since `460974488`. Its six tabs are icon-only with empty titles, and the library reads the identifier as the accessibility label. The rows above were measured with the page in the shipped tree and identifiers `f1` to `f6`; the identifiers are now `fixture-1` to `fixture-6`, and the rerun from the new location is recorded later.
+
+[CN] Mate 70 Pro 模拟器位于 `127.0.0.1:5555`：hdc 只列出这一个目标，运行中的唯一 `Emulator.exe` 为 `-hvd "Mate 70 Pro"`，因此任务中的 5557 未出现，使用 5555。TintCheck harness 位于 `23d802516`（仅本地，未推送）：六个只有图标的 Tab，F1 为选中态，由 `CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/harmonyos-tint-score.py` 对 1316×2832 快照评分。每个区块前 `DispatchKeyEvent failed` 计数为 0、0，间隔五秒。本步骤中评分脚本曾改为只检查每行的着色颜色；该修改已在记录下表之前撤回，因此每行都按脚本头部的双占比规则判定。
+
+[CN] 判读：红色运行证明评分脚本能看到着色，绿色运行没有任何一行带着色。F6 的红色差距（读到 0.357，期望 0.419）位于素材的红绿分界线上，不是着色，原因未明，按现行规则不通过。本 harness 没有对照，是否把为小程序 C 批准的"原图对照"规则也用于此处，由负责人决定，本次未改规则。F1 的图标框比其他行大（83×80，其他约 77×78），这是选中图标的几何形状，使其 MAE 偏大。双占比测试无法区分 50% alpha 的红色与纯红，因此不能检验模板的 alpha；B、C 所用的逐像素方法可以。
+
+[CN] 未运行：`ohosTest` 用例（只检查逻辑，不检查像素）以及鸿蒙上的逐像素取样。待负责人确认：TintCheck 页面位于 `CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/`，不在发布的 `entry` 目录中，运行时由脚本把路由加入临时副本（与小程序 harness 自 `460974488` 起的做法相同）。其六个 Tab 只有图标、标题为空；库把标识读作无障碍标签。上方各行是在页面位于发布目录、标识为 `f1` 至 `f6` 时测得的；标识现为 `fixture-1` 至 `fixture-6`，从新位置的重跑见后文。
 
 ## Android re-run at bitmap size and icon size, 2026-12-28 · Android 按位图尺寸复测与图标尺寸，2026-12-28
 
