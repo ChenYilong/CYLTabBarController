@@ -40,16 +40,16 @@ final class CYLConfigurationClosureTests: XCTestCase {
         XCTAssertEqual(shown, pages, line: line)
     }
 
-    func testAPageResolverThatIsASwiftClosureBuildsItsPages() {
+    func testAPageResolverThatIsASwiftClosureBuildsItsPages() throws {
         let pages = ["a": UIViewController(), "b": UIViewController()]
         let resolver: CYLTabBarPageProvider = { identifier, _ in pages[identifier] }
-        assertPagesComeFrom(resolver, [pages["a"]!, pages["b"]!])
+        assertPagesComeFrom(resolver, [try XCTUnwrap(pages["a"]), try XCTUnwrap(pages["b"])])
     }
 
-    func testAPageResolverThatIsASwiftBlockBuildsItsPages() {
+    func testAPageResolverThatIsASwiftBlockBuildsItsPages() throws {
         let pages = ["a": UIViewController(), "b": UIViewController()]
         let resolver: PageBlock = { identifier, _ in pages[identifier] }
-        assertPagesComeFrom(resolver, [pages["a"]!, pages["b"]!])
+        assertPagesComeFrom(resolver, [try XCTUnwrap(pages["a"]), try XCTUnwrap(pages["b"])])
     }
 
     private func assertATapRuns(_ action: Any, taps: () -> Int, line: UInt = #line) throws {

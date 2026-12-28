@@ -13,25 +13,31 @@
 One card component per platform, shown by a long press on a tab, the library's "More" included. A tap on the library's "More" presents the
 [More sheet](More-Sheet.md) instead.
 
-**Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
-React Native and Flutter iOS host views have no long-press card yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
-the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
+**Status:** iOS: implemented, run in part on simulators on 27 Dec 2026 with throwaway apps: a long press on a tab opened
+the card (iOS 27.2, and iOS 26.5 in compatibility design,
+[record](PlusButton-Symmetry.md#runs-of-2026-12-27-ios-status-rows-with-a-throwaway-app)), and on "More" the card of the
+folded tabs ([steps M3 and M18](More-Sheet.md#test-plan); M18 also on iOS 17.5). Not run: the device steps D1 to D18,
+VoiceOver, any device. Unit tests run on CI and local simulators. The React Native and Flutter iOS host views show the
+card of the folded tabs on "More" (run on iOS simulators,
+[record](PlusButton-Symmetry.md#runs-of-2026-12-28-flutter-on-ios-simulators)) and have no card supplier for other tabs
+yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
+the long press card is implemented, unverified on a device, run in the simulator on `fb1ab1681` (record `320a708b4`): the static rows, D2, D4, D10, D13 (the card of "More"; the 340 to 499 ms hold on "More" not run), D15 (a disabled row; keyboard not run) and closing by outside tap, tab, PlusButton, row and reload passed; D1 geometry measured only; D3 callback order not checked; D9 dark card shown, colors not sampled; D8 (rotation, background, escape), D12, D16, D17 and D18 not run; D19 and D20 need a phone and a screen reader;
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
-PlusButton); a long press on "More" opens the card of the folded tabs (built, the steps of D13 not run). What ran in the
+PlusButton); a long press on "More" opens the card of the folded tabs (built, D13 as above). What ran in the
 simulator, on the build before the last changes to the tap recovery: the frames and colours of the card, its open and
 close, a dark skin, the demo page, the recovery of a held tap on the catcher, and 92 trials with holds of 355 to 446 ms
 on tabs (selected or not), the plus button and "More", with the card closed and open (none lost, none doubled); and the
 UI tests of the example (two fresh runs gave 16 passed, 3 skipped, 2 failed; the two that failed also fail on master).
 The last changes to the recovery (the window that keeps a tap, the abort of a held tap when the card closes) and holds
-of 340 to 354 ms and of 447 to 499 ms are covered by unit tests only. Not run: the D steps, any device. A reused session
+of 340 to 354 ms and of 447 to 499 ms are covered by unit tests only. Not run on any device. A reused session
 or a loaded machine adds flaky failures. The Close button could not be measured there, and the simulator gave no answer
 to a selector query inside the card, so the UI test reads the card from its data.
 
-Tags: **[M]** measured from the owner's screenshots, **[E]** estimated from their pixels, **[I]** inferred, to confirm on
-a device. The screenshots are private and are not in the repository. They show one 390 x 844 pt window, in light mode, at
-one text size, and all three cards are pushed against a side margin. Three tolerances: 0.6 pt for a measurement from the
-pictures, 1 pt for a platform against these numbers (dp, vp, logical px; rpx converted), 0.1 pt for the case file's own
+Tags: **[M]** a design value measured on a 390 x 844 pt window in light mode at one text size (pixel distances divided
+by the display scale), **[E]** a design value estimated from the pixels of that window, **[I]** inferred, to confirm on a
+device. In that window all three cards are pushed against a side margin. Three design tolerances: 0.6 pt for a measured
+value, 1 pt for a platform against these numbers (dp, vp, logical px; rpx converted), 0.1 pt for the case file's own
 rounding. A pixel is the smallest tolerance any check can use.
 
 ## 目录 / Contents
@@ -59,14 +65,15 @@ rounding. A pixel is the smallest tolerance any check can use.
 | [Limits of the iOS code](#limits-of-the-ios-code) | [Limits of the iOS code](#limits-of-the-ios-code) |
 | [Limits of the Mini Program code](#limits-of-the-mini-program-code) | [Limits of the Mini Program code](#limits-of-the-mini-program-code) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
-| [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Accepted limits](#accepted-limits) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Accepted limits](#accepted-limits) |
+| [Open questions](#open-questions) | [Open questions](#open-questions) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 
 <!-- navigation:end -->
 
 ## Requirement
 
-The owner's requirement. Where an implementation or a platform differs from the description, the description wins.
+The requirement. Where an implementation or a platform differs from the description, the description wins.
 
 1. A long press on a tab shows this card; on the library's "More" its rows are the folded tabs.
 2. "More" does not reuse the card: a tap on it presents the [More sheet](More-Sheet.md) (the earlier rule is reversed).
@@ -79,8 +86,8 @@ The owner's requirement. Where an implementation or a platform differs from the 
 
 | Part | Value | Tag |
 |:---|:---|:---|
-| Width | `min(300, safe width - 40)` pt, never below 0; the outer edge, border inside. The pictures measure 301.2 to 301.3 at the outer edge, so 300 is about 1.3 pt under: a departure accepted by the owner, 25 Dec 2026 (Q10) | [M]; the 300 cap and the `- 40` branch [I] |
-| Side margin | 20 pt inside the safe area (the pictures measure 19.4 to the outer edge, Q10) | [M] [I] |
+| Width | `min(300, safe width - 40)` pt, never below 0; the outer edge, border inside. The measured outer edge is 301.2 to 301.3, so 300 is about 1.3 pt under: a departure, accepted 25 Dec 2026 (Q10) | [M]; the 300 cap and the `- 40` branch [I] |
+| Side margin | 20 pt inside the safe area (measured 19.4 to the outer edge, Q10) | [M] [I] |
 | Horizontal position | centered on the pressed control, then clamped into `[safe left + 20, window - safe right - 20 - width]` | [I] |
 | Vertical position | above the bar; bottom edge 10 pt above the top of the pressed control's frame. Measured 9.05 to 9.97 above the glass highlight capsule (72.5 x 48.15): outer edge 9.05 to 9.29, stroke center 9.40 to 9.63, inner edge 9.76 to 9.97 | [I] |
 | Row height | at least 63.3 pt at the measured text size; grows as `max(63.3, title line height + 16)` | [M]; the floor at other text sizes [I] |
@@ -88,10 +95,10 @@ The owner's requirement. Where an implementation or a platform differs from the 
 | Height | `17 + 63.3 x rows`: 333.5 pt for 5 rows, 143.6 for 2, 80.3 for 1 | [M] |
 | Corner radius | 40 pt, continuous curve; `min(40, height / 2)`, so one row is almost a capsule. A circle fit reads about 36.4: a platform with circular corners only uses 36 pt, `min(36, height / 2)` (the case file's `radiusCircular`) | [M] [I] |
 | Room | at most `bottom edge - safe top - 8` pt, never below 0; a taller card scrolls, with no bounce and no scroll bar, and opens scrolled to the top. With no room at all (a bar at the top) no card opens; any room above 0 opens one, so a very low room gives a sliver: there is no minimum (Q10) | [I] |
-| Border | 0.5 pt, at least one device pixel, one uniform color. The pictures show darker sides than top and bottom; that is not implemented (Q10) | [M] width, [E] color |
-| Shadow | black at 18 %, offset 0 by 4 pt down, blur radius 10 pt (Core Animation `shadowRadius`; CSS `box-shadow` blur 20 px; Android elevation about 8 dp). The pictures differ from each other and look softer | [E] |
+| Border | 0.5 pt, at least one device pixel, one uniform color. The design has darker sides than top and bottom; that is not implemented (Q10) | [M] width, [E] color |
+| Shadow | black at 18 %, offset 0 by 4 pt down, blur radius 10 pt (Core Animation `shadowRadius`; CSS `box-shadow` blur 20 px; Android elevation about 8 dp). The measured shadows differ from card to card and look softer | [E] |
 | Fill | the design: the surface color at 78 % over a Gaussian blur of the backdrop, sigma 15 pt (UIKit `UIVisualEffectView`, Android `RenderEffect`, ArkUI `backgroundBlurStyle`, CSS `backdrop-filter`, Flutter `BackdropFilter`). Without blur, and on every platform until the fill question is answered: the opaque surface color | [E] |
-| Separators | none between rows | [M] in the three long-press pictures |
+| Separators | none between rows | [M] on the three cards measured |
 | Arrow | none | [M] |
 
 Safe insets: iOS, the window's safe area; Android, the system bar and display cutout insets; HarmonyOS, the avoid area;
@@ -155,17 +162,17 @@ not change the card.
 
 | Role | Light | Dark | iOS | Material | ArkUI |
 |:---|:---|:---|:---|:---|:---|
-| Card fill | `#FFFFFF` (pictures: `#FDFDFD`) | `#1C1C1E` | `secondarySystemGroupedBackground` | `surfaceContainerLowest` | `comp_background_primary` |
-| Title, check mark, create icon | `#000000` (pictures: `#161616`) | `#FFFFFF` | `label` | `onSurface` | `font_primary` |
+| Card fill | `#FFFFFF` (measured: `#FDFDFD`) | `#1C1C1E` | `secondarySystemGroupedBackground` | `surfaceContainerLowest` | `comp_background_primary` |
+| Title, check mark, create icon | `#000000` (measured: `#161616`) | `#FFFFFF` | `label` | `onSurface` | `font_primary` |
 | Row icon | `#616161`, the title color at 62 % over the card fill | `#A9A9AA` | `label` at 62 % | `onSurfaceVariant` | `font_secondary` |
-| Unread dot | the app's tint; in the pictures `#257DDF` | the app's tint | the window's `tintColor` | `primary` | `brand` |
+| Unread dot | the app's tint; measured `#257DDF` | the app's tint | the window's `tintColor` | `primary` | `brand` |
 | Border | `#C6C6C8` | `#38383A` | `opaqueSeparator` | `outlineVariant` | `comp_divider` |
 | Shadow | black 18 % | black 18 % | the layer shadow | elevation | `shadow` |
 | Veil | `#FFFFFF` 76 % | `#000000` 76 % | `systemBackground` at 76 % | `surface` at 76 % | `background_primary` at 76 % |
 | Pressed row | `rgba(120,120,128,0.20)` | `rgba(120,120,128,0.36)` | `systemFill` | that value | that value |
 | Divider | none | none | | | |
 
-Sources. "pictures" values are [M], the veil's 75 to 77 % [E], the dot [E] (the mean of three dots), and the pressed row
+Sources. Values marked measured are [M], the veil's 75 to 77 % [E], the dot [E] (the mean of three dots), and the pressed row
 fill was resolved from UIKit. Every other hex value, all dark values included, is a proposal [I]: the commonly published
 iOS values of those roles, not resolved or measured here, because a Mac resolves these roles differently from an iPhone.
 Steps D9 (dark) and D16 (light) confirm them. The hex values are what a platform must show. The iOS, Material and ArkUI
@@ -211,10 +218,10 @@ cut out of the veil is two plain rectangles: the visible bar, and the part of th
 | `action` | `((CYLTabCardItem) -> Void)?` / lambda / callback | none: the choice is reported as an event | none | runs after the card is gone |
 
 Element type of `longPressItems`: React Native `CYLTabCardItem` (a TypeScript type), Flutter `CYLTabCardItem` (a Dart
-class), Mini Program a plain object with the same keys. `identifier` and `title` are required; every other field is
+class), Mini Program a plain object with the same keys (the React Native and Flutter types are not written). `identifier` and `title` are required; every other field is
 optional and takes the default above.
 
-Construction, per platform (iOS built; Android and HarmonyOS: built, unverified on a device, the names wait for Q7; the others proposed; the Mini Program takes a plain object with the same keys):
+Construction, per platform (iOS built; Android and HarmonyOS: built, unverified on a device, names approved on 27 Dec 2026; the others not written; the Mini Program takes a plain object with the same keys):
 
 ```kotlin
 // Android (the enum goes into CYLEnums, as CYLEnums.CYLTabBarItemGesture does)
@@ -277,12 +284,11 @@ limit. "Current" (the check mark) is set by the library for "More" rows only and
 
 ## Proposed API
 
-Android and HarmonyOS: built, unverified on a device; the names wait for Q7. Except on iOS, Android, HarmonyOS and in the Mini Program, the names are proposals (open question on names). The Mini Program's names (the
-key `CYLTabBarItemLongPressItems` with its alias `longPressItems`, and the event `longpressitem`) are built and wait for
-Q7. The existing long-press callbacks (`cyl_didLongPressControlBlock`, `-tabBarController:didLongPressControl:`,
+The names of every platform were approved on 27 Dec 2026 (Q7). Android and HarmonyOS: built, unverified on a device.
+The Mini Program's names (the key `CYLTabBarItemLongPressItems` with its alias `longPressItems`, and the event
+`longpressitem`) are built. Other platforms than these and iOS: not written. The existing long-press callbacks (`cyl_didLongPressControlBlock`, `-tabBarController:didLongPressControl:`,
 `CYLTabBarItemGestureLongPress` and their equivalents) fire **first** and unchanged; the rows are asked for after them,
-except on the Android PlusButton with a delegate and no block, where the delegate is asked first (see PlusButton below;
-只有代理、没有 block 的 Android PlusButton 例外：先询问代理).
+except on the Android PlusButton with a delegate and no block, where the delegate is asked first (see PlusButton below).
 An empty list shows no card.
 
 **The supplier.** Each platform's supplier takes the same input as its `didLongPress` callback, with one difference on
@@ -291,8 +297,7 @@ iOS: for a control inside the PlusButton the callbacks get that control and the 
 return at once. An empty list shows no card; where the language allows it (ArkTS, JavaScript), `null` or `undefined` is
 an empty list. The library catches no exception from it. On every platform the block or property wins over the delegate
 method, also when it returns an empty list. "A supplier is set" matters for the iOS lift rule below: the block is set, or the delegate responds to
-the method. The Android PlusButton has its own rule: the block is set, or the delegate returns a list on the hold
-(Android PlusButton 的规则不同：设置了 block，或代理在按住时返回了列表). Duplicate identifiers are not checked; the event and the accessibility
+the method. The Android PlusButton has its own rule: the block is set, or the delegate returns a list on the hold. Duplicate identifiers are not checked; the event and the accessibility
 identifier then cannot tell those rows apart.
 
 | Platform | Signature | Where it is set |
@@ -305,14 +310,14 @@ identifier then cannot tell those rows apart.
 **Static rows** (Mini Program, React Native, Flutter, and configuration files read by the host views). They cannot depend
 on the state at press time.
 
-| What | Proposed name |
+| What | Name |
 |:---|:---|
 | Configuration key, on each tab's dictionary and on `CYLTabBarControllerPlusButton` | `CYLTabBarItemLongPressItems`: an array of row dictionaries |
 | Row dictionary keys | `identifier`, `title`, `image`, `showsUnreadDot`, `enabled`, `kind` |
-| Component property (React Native, Flutter) | (proposed, not written) `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
-| Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (proposed, not written) |
+| Component property (React Native, Flutter) | (not written) `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
+| Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (not written) |
 | Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (implemented, unverified) |
-| Event, React Native and Flutter | (proposed, not written) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
+| Event, React Native and Flutter | (not written) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
 | React Native codegen | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
 | Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
 | Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` |
@@ -323,13 +328,13 @@ change adds it to their key lists (iOS `CYLTabBarController+CYLConfiguration.swi
 itself adds the key to it, and it reads it now, with the alias `longPressItems`; the new key wins when both are set).
 Until then iOS keeps the unknown key and logs a warning in DEBUG. A row without an identifier or a title is dropped, an
 unknown `kind` is `normal`, and an image of the wrong type is no image. Built in the Mini Program; Android: built,
-unverified on a device, the names wait for Q7, and `image` of a static row is not read (Android 不读取静态行的 `image`);
-proposed elsewhere.
+unverified on a device, and `image` of a static row is not read;
+not written elsewhere.
 
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
 `onTabSelect`; the PlusButton is index -1. The card has no appearance keys.
 
-**Mini Program (built).** Run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device. The
+**Mini Program (built).** Unverified on a device; run in the simulator on `fb1ab1681` (record `320a708b4`): the static rows, D2, D4, D10, D13 (the card of "More"; the 340 to 499 ms hold on "More" not run), D15 (a disabled row; keyboard not run) and closing by outside tap, tab, PlusButton, row and reload passed; D1 geometry measured only; D3 callback order not checked; D9 dark card shown, colors not sampled; D8 (rotation, background, escape), D12, D16, D17 and D18 not run; D19 and D20 need a phone and a screen reader. The
 component (`CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js`) has one `configuration` object
 property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and the PlusButton in
 `configuration.CYLTabBarControllerPlusButton`, parsed by `cyl_configuration.js`. It has no `shouldSelect`, no
@@ -382,10 +387,6 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
   while iOS swallows the lift there. A list, also an empty one: the callbacks fire, the card shows the rows if there are
   any, and the lift does not click. On Android the delegate is asked before the callbacks for the PlusButton only; an app
   that builds its rows in the callback uses the block. With neither, a hold is no long press.
-  Android：设置了 rows block 或代理时接线。有 block：触发回调，询问 block 一次，抬起不点击 PlusButton（没有行时也是如此）。
-  只有代理、没有 block：按住时先询问代理一次。返回 null 表示不算长按：没有回调，抬起即点击 PlusButton，与上一个版本相同，
-  而 iOS 在此情况下仍吞掉抬起。返回列表（空列表也算）：触发回调，有行时显示卡片，抬起不点击。Android 上仅 PlusButton 在回调
-  之前询问代理；在回调中构造各行的 App 请使用 block。两者都没有时，按住不算长按。
   Unit tests on Android cover these cases.
 
 ### Selection when the finger lifts after a long press
@@ -407,7 +408,7 @@ and the Mini Program never select after a long press on a tab. The HarmonyOS Plu
 ### The pressed tab
 
 A long press does not select the pressed tab, and the library adds no highlight to it (default; open question). All three
-pictures press the **current** tab, so they cannot tell a highlight from the selection of a tab that is not current. [I]
+measured cards press the **current** tab, so they cannot tell a highlight from the selection of a tab that is not current. [I]
 
 ### While the card is open
 
@@ -419,11 +420,10 @@ pictures press the **current** tab, so they cannot tell a highlight from the sel
 | anywhere outside the card: the veil, "More", another tab, the current tab, the PlusButton | the card closes; the touch goes no further; the selection is unchanged |
 
 A tab's row that is disabled follows [the rule of every platform](More-Sheet.md#choosing-a-row). Android: under the card
-the pages take no swipe (a `ViewPager2` included), no wheel and no hover. Android：卡片之下的页面不响应滑动（包括
-`ViewPager2`）、滚轮与悬停。
+the pages take no swipe (a `ViewPager2` included), no wheel and no hover.
 
 Also closes on: Back and the back gesture (Android, HarmonyOS), the accessibility escape, rotation or resize, a change of
-the text size (iOS), the app going to the background, and a reload of the tabs (before the reload; on Android also a skin applied or turned off, also one that changes no tab; Android 上应用或关闭皮肤时同样先关闭，即使它不改变任何 Tab). The overlay keeps
+the text size (iOS), the app going to the background, and a reload of the tabs (before the reload; on Android also a skin applied or turned off, also one that changes no tab). The overlay keeps
 catching touches while it fades out. iOS also closes it on a push or pop in the selected tab, when the bar hides and
 when a page is presented on top; it looks once per frame while the card is up, and leaves the focus on the new page. A Mini Program component cannot intercept Back [I]:
 there the card closes when the page hides. A programmatic selection change does not close it. A second long press cannot
@@ -432,7 +432,6 @@ library's own icon and title colors, so colors an app set on that item are lost.
 
 HarmonyOS. The card was run on the API 21 emulator; the first two points below are read from the SDK and the public engine and were not run.
 Known limit: a Back within about 300 ms of the card opening does nothing; the next one closes it.
-[CN] 已知限制：卡片打开后约 300 ms 内的返回键不起作用，再按一次才关闭。
 
 - The card is a content cover, so opening and closing it sends `onHidden` and `onShown` to the visible NavDestinations of
   the app, although the page stays on screen. The library cannot turn this off; from API 21 the app can, with
@@ -440,7 +439,6 @@ Known limit: a Back within about 300 ms of the card opening does nothing; the ne
 - A `Navigation` push or pop closes the card (`navDestinationSwitch`); a router navigation removes its layer with the page.
 - A keyboard that comes up closes the card, as the bar it is anchored on is hidden then, and so does a scroll that hides
   the bar. No card opens while the keyboard is up or the bar is hidden.
-  [CN] 键盘弹出时卡片关闭（此时其锚定的 TabBar 已隐藏），滚动隐藏 TabBar 时同样关闭。键盘弹出或 TabBar 隐藏时不打开卡片。
 - The card's rows stay as they were when it opened. A row's GIF icon is its first frame; until that is decoded the row has
   no icon.
 
@@ -454,8 +452,8 @@ setting and always animates; the Mini Program card always animates (the componen
 such setting and uses no `prefers-reduced-motion` rule); Android follows the animator scale. When the card takes over,
 iOS cancels the pressed tab's touch and resets its pressed look; Android resets the pressed look of the tab and keeps
 the touch, so the lift selects nothing and the bar does not scroll; on Liquid Glass the bubble stays enlarged until the
-finger lifts (Android 立即复原按下外观但保留该触摸，抬手不选中，TabBar 不滚动；液态玻璃下气泡在手指抬起前保持放大). The finger that made the long press highlights
-no row when it slides onto the card. [I] (the pictures show end states only)
+finger lifts. The finger that made the long press highlights
+no row when it slides onto the card. [I] (only end states were measured)
 
 ## Accessibility
 
@@ -475,12 +473,11 @@ is not read in the Mini Program: put the state into the row's title. The card ha
 label of its own, and after a close the focus returns to the pressed control on iOS and Android only (iOS: screen reader, and keyboard where
 there is a focus system; not tried with either). Android: the screen reader's focus returns to the pressed control, the
 input focus to the view that had it when that view can still be seen whole, else to the pressed control, and no field
-gets a cursor that had none (输入焦点回到原先持有且仍能完整看到的视图，否则交给被按控件，原本没有光标的输入框不会出现光标). [I]
+gets a cursor that had none. [I]
 
 Android: while a long press applies, a tab button and "More" offer the long click action to a screen reader and take a
 held D-pad centre or Enter. Any delegate
-counts as a long press listener, so a held key then selects nothing. The PlusButton does not: its card opens by touch only. Android：长按适用时，Tab 按钮与「更多」
-向读屏提供长按操作，并响应按住方向键中心键或回车键；任何代理都算作长按监听，因此按住按键不再选中。PlusButton 不提供，其卡片只能触摸打开。
+counts as a long press listener, so a held key then selects nothing. The PlusButton does not: its card opens by touch only.
 
 ## The library "More"
 
@@ -499,6 +496,13 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 
 - iOS, unchecked without a device: on classic and Liquid Glass bars the previously selected tab may keep its selected
   look after a folded tab is chosen ([More sheet](More-Sheet.md#test-plan) M6).
+
+**Exceptions**:
+
+- The long-press item supplier for React Native and Flutter on iOS: not written; waits for the iOS code; not in this pull request; a later pull request. The iOS host
+  view has `didLongPressTab`, but no `itemsForLongPressTab`, and does not read the static rows key; the static rows of the host view: open, not decided.
+- The `longPressItems` property and the `onTabLongPressItemSelect` event on React Native and Flutter: not
+  written; not in this pull request; a later pull request.
 
 ## Limits of the iOS code
 
@@ -527,7 +531,7 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 - `data-id="cyl.tabCard"` is on the card surface only, not on the veil. The veil uses `bindtap`, so a tap on it also
   reaches host ancestors (the catcher uses `catchtap`). A reload of the tabs with unchanged data does not close the
   card.
-- With a host `bind:longpress` on the bar or an ancestor, WeChat sends its own longpress at about 350 ms and no tap
+- With a host `bind:longpress` on the bar or an ancestor, the app sends its own longpress at about 350 ms and no tap
   after it. The component recovers it: an unmoved hold of 340 ms or more that ends without a tap acts as the tap 60 ms
   after the lift (with the default long press duration of 0.5 s, a hold of 340 to 499 ms on "More" opens the More sheet, as a tap does, and a
   hold of 0.5 s or more on a tab is the long press itself: it opens the card of the tab if the tab has rows). The same
@@ -541,36 +545,56 @@ fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 
 | Platform | Card | Item supplier |
 |:---|:---|:---|
-| iOS | implemented, unverified | implemented, unverified |
-| React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
+| iOS | implemented, run in part on simulators; D steps not run | implemented, run in part on simulators (one row from a rows block); D steps not run |
+| React Native and Flutter on iOS | implemented, the card of "More" run on simulators | later pull request, not verified: not started (host view hook and static rows) |
 | Android | implemented, run on the API 37 emulator, parts again on API 34 | implemented, run on the API 37 emulator, parts again on API 34 (PlusButton long press included; the host view is unverified); `image` of a static row is not read |
 | HarmonyOS | implemented, run on the API 21 emulator only | implemented, run on the API 21 emulator only |
-| Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in the WeChat DevTools simulator, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
-| React Native and Flutter on Android | implemented, unverified | the Android host view's `itemsForLongPressTab` and static rows: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, so a chosen row is not reported to JavaScript or Dart |
+| Mini Program | long press card: implemented, unverified on a device; run in the simulator on `fb1ab1681` (record `320a708b4`, folder [`pr895-mp-steps-fb1ab1681`](https://github.com/ChenYilong/ChenYilong/tree/320a708b4/CYLTabBarController/docs/assets/pr895-mp-steps-fb1ab1681)): D4, D10, D13 (the card of "More"; the 340 to 499 ms hold on "More" not run), D15 (a disabled row; keyboard not run) and closing by outside tap, tab, PlusButton, row and reload passed; D1 geometry measured only; D3 callback order not checked; D9 dark card shown, colors not sampled; not run: D8 (rotation, background, escape), D12, D16, D17, D18; D19 and D20 need a phone and a screen reader; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, passed in the simulator on `fb1ab1681`, unverified on a device (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, passed in the simulator on `fb1ab1681` (long press with static rows, and D2, a tab without rows), unverified on a device |
+| React Native and Flutter on Android | implemented, unverified | later pull request, not verified. So far: the Android host view's `itemsForLongPressTab`, static rows (`CYLTabBarItemLongPressItems`, tabs and PlusButton) and `didSelectLongPressItem`: implemented, unverified; the components' `longPressItems` property and `onTabLongPressItemSelect` event are not written, and the components do not set `didSelectLongPressItem`, so a chosen row is not reported to JavaScript or Dart |
 
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
 decision. The device steps D1 to D18 and VoiceOver are not run.
 
+### Accepted limits
+
+For this pull request a row is verified as written under
+[What counts as verified](PlusButton-Symmetry.md#what-counts-as-verified). The Card column needs D1 to D4, D8 to D10, D12,
+D13 and D15 to D17 (D18 on Liquid Glass); the Item supplier column needs D2, D3 and D4 and its unit tests do not replace
+them (except the entries marked later pull request). The parts below need hardware or a screen reader and are accepted limits.
+
+| Step | Why a simulator cannot run it | Accepted |
+|:---|:---|:---|
+| D3, the haptic | no haptic engine | 27 Dec 2026 |
+| D12, VoiceOver on iOS | the iOS simulator has no VoiceOver | 27 Dec 2026 |
+| D12, TalkBack on Android | needs TalkBack | 27 Dec 2026 |
+| E9, the VoiceOver part ("expanded", focus return with a screen reader) | the iOS simulator has no VoiceOver | 27 Dec 2026 |
+| D19 | needs a phone: the simulator does not apply `catchtouchmove` to page scroll | 27 Dec 2026 |
+| D20 | needs a screen reader on a phone | 27 Dec 2026 |
+
+These run on a simulator and are not limits: D12 Reduce Motion and Accessibility XXXL text, D15 with a hardware keyboard,
+the pointer hover of E9 (an iPad simulator takes the Mac's pointer) and D17 (screen recording). None of them is recorded
+yet.
+
 Before this change no platform had a long-press popup in the library; long press was a callback, and demos showed their
 own popups.
 
-## Open questions for the owner
+## Open questions
 
 Each keeps its default until answered. The merge blockers are listed in one place,
-[Merge blockers](PlusButton-Symmetry.md#merge-blockers): the open exceptions. The owner answered Q8, Q9 and Q10 here and question 7 there on 25 Dec 2026.
+[Merge blockers](PlusButton-Symmetry.md#merge-blockers): the open exceptions. Q8, Q9 and Q10 here and question 7 there were answered on 25 Dec 2026, Q7 on 27 Dec 2026.
 
 | No. | Question | Default | Other option |
 |:---|:---|:---|:---|
 | Q1 | Scope: must every platform have the card and "More" before this pull request merges? | yes, the merge rule as written | merge per platform, default true only where finished |
-| Q2 | The pictures show the pressed tab highlighted and its page shown, on the current tab. Does a long press select or highlight another tab? | neither: the library's rule stays, no highlight is added | highlight while open, or select |
-| Q3 | Check mark on the current folded tab (not in the pictures)? | yes, in place of the dot | no mark |
-| Q4 | Long press on "More"? | answered by the owner: it opens the card of the folded tabs | no card |
+| Q2 | In the design the pressed tab is highlighted and its page shown, on the current tab. Does a long press select or highlight another tab? | neither: the library's rule stays, no highlight is added | highlight while open, or select |
+| Q3 | Check mark on the current folded tab (not in the design)? | yes, in place of the dot | no mark |
+| Q4 | Long press on "More"? | answered: it opens the card of the folded tabs | no card |
 | Q5 | A card on the Android PlusButton? | yes: add its long-press wiring, installed only when a rows block or a delegate is set (Requirement 3) | none until asked, as an exception to Requirement 3 |
-| Q6 | Separators between rows? The long-press pictures have none | none | a one-device-pixel line in the separator color between rows |
-| Q7 | The names outside iOS, `longpressitem` included (the iOS names are written) | as proposed | rename |
-| Q8 | With the app's own delegate object, iOS selects "More" before the sheet is presented. This departs from requirement 4, and so from the description, which wins | keep the limit as an exception: accepted by the owner, 25 Dec 2026 | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
-| Q9 | Card fill: opaque in the first version, or frosted now? | opaque on every platform in this version: accepted by the owner, 25 Dec 2026 | the frosted design in Layout |
-| Q10 | Departures from the pictures, and so from the description, which wins unless the owner accepts them: width 300 (measured 301.2 to 301.3), side margin 20 (19.4), gap 10 above the control (9.05 to 9.29 above the highlight capsule), title `#000000` (`#161616`), one border color (darker sides), a sharper shadow, radius 40 (circle fit 36.4), no minimum height | accept 300 pt and the rest as built: accepted by the owner, 25 Dec 2026 | adopt the measured values in code, this document and the case file |
+| Q6 | Separators between rows? The long-press design has none | none | a one-device-pixel line in the separator color between rows |
+| Q7 | The names outside iOS, `longpressitem` included (the iOS names are written) | answered: approved as proposed, 27 Dec 2026 | rename |
+| Q8 | With the app's own delegate object, iOS selects "More" before the sheet is presented. This departs from requirement 4, and so from the description, which wins | keep the limit as an exception: accepted, 25 Dec 2026 | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
+| Q9 | Card fill: opaque in the first version, or frosted now? | opaque on every platform in this version: accepted, 25 Dec 2026 | the frosted design in Layout |
+| Q10 | Departures from the design values, and so from the description, which wins unless they are accepted: width 300 (measured 301.2 to 301.3), side margin 20 (19.4), gap 10 above the control (9.05 to 9.29 above the highlight capsule), title `#000000` (`#161616`), one border color (darker sides), a sharper shadow, radius 40 (circle fit 36.4), no minimum height | accept 300 pt and the rest as built: accepted, 25 Dec 2026 | adopt the measured values in code, this document and the case file |
 
 ## Acceptance criteria
 
@@ -619,7 +643,7 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | The card on a long press of "More" | automated: `testALongPressOnMoreOpensTheCardAndSelectsNothing` (the report, no touch); D13, D18 |
 | Close paths | automated for escape, background and resize; D8 |
 | Host views | [More sheet](More-Sheet.md#test-plan) M11; `testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding` for the flag off |
-| Item API: the same fields and supplier on every platform that has the card | review of this document's item model and Proposed API; the API maps list the iOS symbols only, so they do not check other platforms' names |
+| Item API: the same fields and supplier on every platform that has the card (the React Native and Flutter supplier: later pull request) | review of this document's item model and Proposed API; the API maps list the iOS symbols only, so they do not check other platforms' names |
 | Accessibility and motion | D12, D3 (haptic) |
 
 Each platform that gets the card writes its own placement test, which reads the same `card` cases, and tests for the

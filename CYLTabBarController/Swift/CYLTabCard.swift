@@ -247,6 +247,9 @@ final class CYLTabCardView: UIView {
     /// [EN] The source's state before the card, as the raw value of `UIAccessibility.ExpandedStatus` (iOS 18).
     /// [CN] 打开卡片前控件的展开状态（iOS 18 `UIAccessibility.ExpandedStatus` 的原始值）。
     private var sourceStatus = 0
+    /// [EN] Finds the source again when the bar may replace it: the classic bar rebuilds "More" when its look changes.
+    /// [CN] TabBar 可能替换控件时重新查找：经典 TabBar 在「更多」样式变化时会重建其按钮。
+    var liveSource: (() -> UIView?)?
     private weak var previousResponder: UIView?
     /// [EN] Moves the VoiceOver focus; unit tests replace it, a posted notification cannot be read.
     /// [CN] 移动旁白焦点；单元测试会替换它，因为无法读取已发送的通知。
@@ -394,12 +397,23 @@ final class CYLTabCardView: UIView {
         view.isFirstResponder ? view : view.subviews.lazy.compactMap { firstResponder(in: $0) }.first
     }
 
+    /// [EN] Moves the card to the control `liveSource` finds, with its expanded state.
+    /// [CN] 将卡片改挂到 `liveSource` 找到的控件上，并带上展开状态。
+    func refreshSource() {
+        guard let live = liveSource?(), live !== source else { return }
+        if #available(iOS 18.0, *) {
+            live.accessibilityExpandedStatus = .expanded
+        }
+        source = live
+    }
+
     /// [EN] Undoes `open(from:)`, after every way of closing. [CN] 撤销 `open(from:)`，所有关闭途径之后执行。
     private func restoreSource() {
         if isFirstResponder {
             resignFirstResponder()
             previousResponder?.becomeFirstResponder()
         }
+        refreshSource()
         guard let source else { return }
         if #available(iOS 18.0, *) {
             source.accessibilityExpandedStatus = UIAccessibility.ExpandedStatus(rawValue: sourceStatus) ?? .unsupported
@@ -499,9 +513,10 @@ final class CYLTabCardView: UIView {
         // [EN] The overlay keeps catching touches while it fades; a second close or choice does nothing.
         // [CN] 淡出期间浮层仍拦截触摸；再次关闭或选择无效。
         UIView.animate(withDuration: 0.15, animations: { self.alpha = 0 }, completion: { _ in
+            // [EN] First, so that the focus goes to the control as `close` leaves it. [CN] 先执行，使焦点交给 `close` 之后的控件。
+            close()
             self.restoreSource()
             self.removeFromSuperview()
-            close()
             completion?()
         })
     }

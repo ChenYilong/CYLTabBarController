@@ -159,7 +159,7 @@ test('the rules: veil above the page and below the bar, the card above the bar, 
   const surface = declarations(css, '.cyl-card-surface')
   assert.equal(surface.position, 'fixed')
   assert.equal(surface['border-radius'], '36px')
-  assert.equal(surface.border, undefined, 'the hairline takes no room: a border would be drawn 1 px wide in DevTools and make the card 1 px taller and 2 px narrower')
+  assert.equal(surface.border, undefined, 'the hairline takes no room: a border would be drawn 1 px wide in the simulator and make the card 1 px taller and 2 px narrower')
   assert.match(surface['box-shadow'], /^inset 0 0 0 0\.5px var\(--cyl-card-border\), /, 'a hairline of about 0.5, inside the edge')
   assert.equal(declarations(css, '.cyl-card-rows').padding, '8.5px 0', '8.5 px above the first and below the last row: the card is 17 + 63.3 x rows high')
   const rowRule = declarations(css, '.cyl-card-row')

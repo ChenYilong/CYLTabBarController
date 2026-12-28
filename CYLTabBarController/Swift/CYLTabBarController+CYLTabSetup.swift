@@ -513,7 +513,7 @@ extension CYLTabBarController {
             }
             idx += 1
         }
-        cylHandTabsToUIKitIfMoreThanFive(replacingTabs: !oldTabs.isEmpty)
+        cylHandTabsToUIKitIfMoreThanFive(replacingTabs: !oldTabs.isEmpty, keeping: oldTabs.isEmpty ? nil : shownPage)
         // [EN] A kept page that the library "More" folds lost the selection with the old "More": select it again.
         // [CN] 仍保留且被库「更多」折叠的页面随旧的「更多」丢失了选中状态：重新选中。
         if !oldTabs.isEmpty, let shownPage, cylLibraryMore?.folds(shownPage) == true, selectedViewController !== shownPage {
@@ -527,10 +527,12 @@ extension CYLTabBarController {
 
     /**
      [EN] The page that was on screen and stays selected: UIKit skips a selection that does not change, which left the tab
-          without its highlight and the removed view off screen. Another tab is selected first (as in `-replaceViewController…`);
-          when there is no other tab the view is added back.
-     [CN] 原在屏幕上且仍被选中的页面：UIKit 忽略未改变的选中项，导致该 Tab 没有高亮、被移除的 view 不再显示。先选中另一个 Tab（与
-          `-replaceViewController…` 相同）；没有其他 Tab 时把 view 加回原处。
+          without its highlight and the removed view off screen. UIKit is handed a blank controller first, so that it lets
+          the page go, and then selects the page again: no other tab is selected, so no other page gets appearance callbacks.
+          Only a page with its item on the bar needs this: under either "More" UIKit shows the selection on its own.
+     [CN] 原在屏幕上且仍被选中的页面：UIKit 忽略未改变的选中项，导致该 Tab 没有高亮、被移除的 view 不再显示。先交给 UIKit 一个空白控制器，
+          使其放开该页面，再重新选中：不选中其他 Tab，因此其他页面收不到出现/消失回调。只有条目在栏上的页面需要这样做：位于任一「更多」
+          中时 UIKit 会自行显示选中项。
      */
     private func cylShowAgain(_ page: UIViewController, in container: UIView) {
         guard (viewControllers ?? []).contains(page) else { return }
@@ -538,11 +540,18 @@ extension CYLTabBarController {
         // [CN] 按 UIKit 自己的列表：使用库的「更多」时它更短，被折叠的页面由「更多」显示。
         let shown = cylRouteSelectionThroughLibraryMore(page).shownByUIKit
         let uiKitTabs = super.viewControllers ?? []
-        let plusChild = cylPrivate.cylContextPlusChildViewController()
-        if let index = uiKitTabs.firstIndex(of: shown),
-           let other = uiKitTabs.firstIndex(where: { $0 !== shown && $0 !== cylLibraryMore && !$0.cyl_isPlaceholder && $0 !== plusChild }) {
-            super.selectedIndex = other
-            super.selectedIndex = index
+        if uiKitTabs.contains(shown), shown !== cylLibraryMore, tabBar.items?.contains(where: { $0 === shown.tabBarItem }) == true {
+            let blank = UIViewController()
+            cylHandToUIKit([blank])
+            cylHandToUIKit([blank, shown])
+            super.selectedViewController = shown
+            cylHandToUIKit(uiKitTabs)
+            // [EN] iOS 17 keeps the selected index, not the controller, when the list is handed back, so the first tab was
+            //      selected: pick the page again.
+            // [CN] iOS 17 交还列表时保留的是选中下标而不是控制器，因而选中了第一个 Tab：重新选中该页面。
+            if super.selectedViewController !== shown {
+                selectedViewController = page
+            }
         }
         if page.viewIfLoaded?.superview == nil, cylLibraryMore?.folds(page) != true {
             container.addSubview(page.view)
@@ -559,8 +568,8 @@ extension CYLTabBarController {
           again, so tabs that replace earlier ones are handed over for any count.
      [CN] `replacingTabs`：清空 UIKit 的列表（#608）后 TabBar 没有 item，而 `addChild` 不会重新生成，因此替换 Tab 时无论数量都交给 UIKit。
      */
-    func cylHandTabsToUIKitIfMoreThanFive(replacingTabs: Bool = false) {
-        cylInstallLibraryMoreIfNeeded()
+    func cylHandTabsToUIKitIfMoreThanFive(replacingTabs: Bool = false, keeping selected: UIViewController? = nil) {
+        cylInstallLibraryMoreIfNeeded(keeping: selected)
         let tabs = viewControllers ?? []
         // [EN] With the library "More" UIKit already has its short list. [CN] 使用库的「更多」时 UIKit 已拿到较短的列表。
         guard cylLibraryMore == nil, !tabs.isEmpty, replacingTabs || tabs.count > 5 else { return }

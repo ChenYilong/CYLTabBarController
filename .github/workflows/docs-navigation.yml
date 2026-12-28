@@ -4,6 +4,9 @@ name: Docs navigation
 
 on:
   pull_request:
+    # [EN] A draft pull request runs no job (guard on the job `check`); marking it ready starts the checks (docs/instructions/ci-cd.md, rule 24).
+    # [CN] 草稿 PR 不运行任何 job（判断在 `check` job 上）；标记为 ready 后开始检查（docs/instructions/ci-cd.md，规则 24）。
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "README.md"
       - "docs/**"
@@ -62,6 +65,7 @@ permissions:
 
 jobs:
   check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

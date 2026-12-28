@@ -145,6 +145,27 @@ class CYLTabOrderRebuildTest {
         assertEquals("the app's order survived", names, controller.titles())
     }
 
+    /**
+     * [EN] `setViewControllers` with the shown list makes that list the app's order, so a reset after it leaves the bar as shown, with
+     *      a storage key and without one (docs/More-Sheet.md, E21).
+     * [CN] 用显示中的列表调用 `setViewControllers` 后，该列表即 App 的顺序，因此之后的重置保持栏上的顺序，无论有无存储键（docs/More-Sheet.md，E21）。
+     */
+    @Test
+    fun aResetAfterSettingTheShownListKeepsTheShownOrder() {
+        for (keyed in listOf(true, false)) {
+            if (!keyed) newActivity()
+            val controller = if (keyed) storedBar() else movedWithoutAKey()
+            val mode = if (keyed) "with a storage key" else "without a storage key"
+            assertEquals("$mode: the bar is reordered", userOrder, controller.titles())
+            controller.setViewControllers(controller.viewControllers, controller.tabBarItemsAttributes)
+            idle()
+            controller.cyl_resetTabOrder()
+            idle()
+            assertEquals("$mode: the order after the reset", userOrder, controller.titles())
+            assertEquals("$mode: every page under its title", names, pages.map { controller.titleOf(it) })
+        }
+    }
+
     @Test
     fun withoutAKeyAReplacedSelectedTabStaysSelected() {
         val controller = movedWithoutAKey()

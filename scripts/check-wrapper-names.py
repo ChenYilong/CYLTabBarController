@@ -67,7 +67,8 @@ for native, globs in NATIVE.items():
     for platform in PLATFORMS:
         failures += ['%s: the key "%s" is read by no %s source' % (platform, key, native) for key in sorted(keys(sources[platform]) - known)]
 for name, texts in FEATURES.items():
-    for platform, text in zip(PLATFORMS, texts):
+    # [EN] One text per platform; a row of another length is an error. [CN] 每个平台一项；长度不符的行是错误。
+    for platform, text in zip(PLATFORMS, texts, strict=True):
         if text is not None and text not in sources[platform]:
             failures.append("%s: %s is listed but `%s` is not in its source" % (platform, name, text))
         if text is None and re.search(r"\b%s\b" % re.escape(name.split()[0]), sources[platform]):

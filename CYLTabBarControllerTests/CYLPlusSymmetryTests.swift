@@ -342,6 +342,39 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertEqual(controller.cyl_selectedIndexIgnoringPlusButton, 4)
     }
 
+    /// [EN] An iPhone Plus or Max has a regular width in landscape: tabs set there are all shown. Back at a compact width the
+    ///      bar has to fold them again.
+    /// [CN] iPhone Plus 或 Max 横屏时为常规宽度：此时设置的 Tab 全部显示。回到紧凑宽度后栏应重新折叠。
+    func testTabsSetAtARegularWidthFoldAgainAtACompactWidth() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
+        // [EN] On iPad the library itself keeps the width compact. [CN] iPad 上库本身保持紧凑宽度。
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "an iPhone case")
+        let controller = makeController(tabCount: 6, requestedIndex: nil, symmetric: true)
+        let window = show(controller)
+        defer { window.isHidden = true }
+        func setWidth(_ sizeClass: UIUserInterfaceSizeClass) {
+            controller.traitOverrides.horizontalSizeClass = sizeClass
+            controller.updateTraitsIfNeeded()
+            window.layoutIfNeeded()
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        }
+
+        setWidth(.regular)
+        XCTAssertEqual(controller.traitCollection.horizontalSizeClass, .regular, "setup: the width override did not apply")
+        controller.viewControllers = controller.cylViewControllersIgnoringPlusButton()
+        XCTAssertNil(controller.cylSymmetricPlusCapacity(), "a regular width has no item limit")
+        XCTAssertNil(controller.cylLibraryMore, "every tab is shown")
+
+        setWidth(.compact)
+        XCTAssertEqual(controller.traitCollection.horizontalSizeClass, .compact, "setup: the width override did not apply")
+        let layout = try XCTUnwrap(controller.cylSymmetricPlusLayout(forTabCount: 6))
+        XCTAssertEqual(layout.more, [3, 4, 5])
+        XCTAssertNotNil(controller.cylLibraryMore, "the last three tabs fold into the library More")
+        // [EN] The shown tabs, "More" and the slot. [CN] 显示的 Tab、「更多」与 slot。
+        XCTAssertEqual(controller.tabBar.items?.count, layout.visible.count + 2)
+        XCTAssertEqual(controller.cylViewControllersIgnoringPlusButton().count, 6)
+    }
+
     /// [EN] Without symmetric folding the host view leaves UIKit's "More" as the previous release did.
     /// [CN] 未使用对称布局时，宿主视图对 UIKit 的「更多」保持上一版本的行为。
     func testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding() throws {
@@ -393,6 +426,124 @@ final class CYLPlusSymmetryTests: XCTestCase {
             XCTAssertEqual(controller.cylExplicitTabIdentifiers().compactMap { $0 }, (0..<6).map { "t\($0)" })
             XCTAssertEqual(UserDefaults.standard.string(forKey: key), saved)
         }
+    }
+
+    /// [EN] FlatDesign: the PlusButton's title takes the tab titles' colors, not the white of the badge texts.
+    /// [CN] 扁平样式：PlusButton 的标题取 Tab 标题的颜色，而不是角标文字的白色。
+    func testFlatDesignPlusButtonTitleTakesTheTabTitleColorsNotTheBadgeTextColor() throws {
+        let normal = UIColor(red: 1, green: 0, blue: 0, alpha: 1)
+        let selected = UIColor(red: 0x34 / 255.0, green: 0xC7 / 255.0, blue: 0x59 / 255.0, alpha: 1)
+        for badges in [["", "8", "99+", "NEW"], ["", "8", "99+"]] {
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            let root = UIViewController()
+            window.rootViewController = root
+            window.makeKeyAndVisible()
+            defer { window.isHidden = true }
+            let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+            root.view.addSubview(hostView)
+            let context = newContext("symmetry-flat-title-\(badges.count)")
+            hostView.configuration = [
+                cylTabBarControllerContext: context,
+                "CYLTabBarControllerStyleType": "flatDesign",
+                // [EN] A theme manager of this test's own: the default one keeps a theme for later tests.
+                // [CN] 本测试独用的主题管理器：默认管理器会把主题保留到之后的测试。
+                "CYLTabBarControllerThemeManagerName": "CYLPlusSymmetryTests.flatTitle",
+                "CYLTabBarControllerThemes": ["Default": ["CYLTabBarItemTitleColor": "#FF0000",
+                                                          "CYLTabBarItemSelectedTitleColor": "#34C759"]],
+                cylTabBarControllerTabBarItemsAttributes: badges.indices.map {
+                    [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)",
+                     cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+                },
+                cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                                cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
+                                                "CYLTabBarItemSelectedTitleColor": "#34C759",
+                                                "CYLPlusButtonAlignsTitle": true] as [String: Any],
+            ]
+            hostView.badgeValues = badges
+            let built = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                hostView.layoutIfNeeded()
+                return hostView.tabBarController != nil
+            }, object: nil)
+            wait(for: [built], timeout: 30)
+            for _ in 0..<5 {
+                hostView.tabBarController?.tabBar.setNeedsLayout()
+                hostView.layoutIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            }
+            let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+            let title = try XCTUnwrap(plusButton.titleLabel)
+            XCTAssertEqual(title.text, "Post")
+            XCTAssertEqual(rgb(title.textColor), rgb(normal), "shown, \(badges.count) tabs")
+            XCTAssertEqual(rgb(plusButton.titleColor(for: .selected)), rgb(selected), "selected, \(badges.count) tabs")
+        }
+    }
+
+    /// [EN] `tabBar` is typed `CYLTabBar` without a check, and in FlatDesign it is another class: the Liquid Glass paths must
+    ///      see that in an optimized build too, where `as? CYLTabBar` on it always succeeds (the first touch crashed).
+    /// [CN] `tabBar` 未经检查就标注为 `CYLTabBar`，扁平样式下它是另一个类：液态玻璃的代码路径在开启优化的构建中也必须能识别，
+    ///      否则对它做 `as? CYLTabBar` 总是成功（首次触摸即崩溃）。
+    func testAFlatDesignTabBarIsNotTreatedAsACYLTabBarUnderLiquidGlass() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        let controller = makeController(tabCount: 8, requestedIndex: nil, symmetric: true, style: "flatDesign")
+        controller.loadViewIfNeeded()
+        XCTAssertFalse((controller.tabBar as UIView).isKind(of: CYLTabBar.self))
+        XCTAssertFalse(controller.cylLiquidGlassReceivesTabTouches())
+        XCTAssertFalse(controller.tabBarController(controller, shouldShowPlatterLiquidLensViewFor: UIControl()))
+        controller.cylTabBarController(controller, beginShowPlatterLiquidLensViewFor: UIControl())
+    }
+
+    /// [EN] The Liquid Glass platter is a subview of the tab bar, and what is below it is seen through the glass (blurred on
+    ///      iPad): the raised PlusButton is above the platter, and a point anywhere on it hits it.
+    /// [CN] 液态玻璃 platter 是 TabBar 的子视图，位于其下方的内容要透过玻璃才能看到（iPad 上是模糊的）：凸起的 PlusButton 位于 platter
+    ///      之上，点击它任意位置都命中它。
+    func testThePlusButtonIsDrawnAboveTheLiquidGlassPlatter() throws {
+        try XCTSkipUnless(CYLConstants.isLiquidGlassActive(), "no platter without Liquid Glass")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+        root.view.addSubview(hostView)
+        let context = newContext("symmetry-above-platter")
+        hostView.configuration = [
+            cylTabBarControllerContext: context,
+            "CYLTabBarControllerStyleType": "liquidGlass",
+            cylTabBarControllerTabBarItemsAttributes: (0..<4).map {
+                [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)",
+                 cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+            },
+            cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                            cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()] as [String: Any],
+        ]
+        let built = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            hostView.layoutIfNeeded()
+            return hostView.tabBarController != nil
+        }, object: nil)
+        wait(for: [built], timeout: 30)
+        for _ in 0..<5 {
+            hostView.tabBarController?.tabBar.setNeedsLayout()
+            hostView.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        }
+        let tabBar = try XCTUnwrap(hostView.tabBarController?.tabBar)
+        let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+        let platter = try XCTUnwrap(tabBar.subviews.first { $0.cylIsPlatterView() })
+        XCTAssertGreaterThan(try XCTUnwrap(tabBar.subviews.firstIndex(of: plusButton)),
+                             try XCTUnwrap(tabBar.subviews.firstIndex(of: platter)), "the platter is drawn over the PlusButton")
+        let size = plusButton.bounds.size
+        for point in [CGPoint(x: size.width / 2, y: 2), CGPoint(x: size.width / 2, y: size.height / 2),
+                      CGPoint(x: size.width / 2, y: size.height - 2), CGPoint(x: 2, y: size.height / 2),
+                      CGPoint(x: size.width - 2, y: size.height / 2)] {
+            let hit = tabBar.hitTest(plusButton.convert(point, to: tabBar), with: nil)
+            XCTAssertTrue(hit?.isDescendant(of: plusButton) == true, "\(point) hits \(String(describing: hit))")
+        }
+    }
+
+    private func rgb(_ color: UIColor?) -> String {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        _ = color?.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return String(format: "%.2f %.2f %.2f %.2f", red, green, blue, alpha)
     }
 
     func testTabCardPlacementMatchesTheCaseTable() throws {
@@ -819,6 +970,86 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] On a host that draws the classic bar (iOS 18 or earlier): UIKit's own tab buttons mirror around the center and
+    ///      the PlusButton is on it, for 2, 4 and 6 tabs (6 folds into "More": five buttons, the middle one the empty slot under
+    ///      the PlusButton), with a long first title and with an inset on one side only.
+    /// [CN] 在绘制经典栏的宿主上（iOS 18 及更早）：UIKit 自己的 Tab 按钮关于中心对称，PlusButton 位于中心；覆盖 2、4、6 个 Tab
+    ///      （6 个时折叠到「更多」：五个按钮，中间一个是 PlusButton 下方的空位）、很长的第一个标题以及单侧空白。
+    func testUIKitsTabButtonsMirrorAroundThePlusButtonInTheClassicStyle() throws {
+        try XCTSkipIf(CYLConstants.isLiquidGlassActive(), "needs a host that draws the classic bar, iOS 18 or earlier")
+        let insets = [UIEdgeInsets.zero, UIEdgeInsets(top: 0, left: 40, bottom: 0, right: 0),
+                      UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 40)]
+        for (tabCount, buttonCount) in [(2, 2), (4, 4), (6, 5)] {
+            for title in ["T0", "A long first tab title"] {
+                for inset in insets {
+                    let what = "n \(tabCount), \(title), left \(inset.left), right \(inset.right)"
+                    let controller = makeController(tabCount: tabCount, requestedIndex: 0, symmetric: true,
+                                                    extras: .init(firstTitle: title))
+                    controller.tabBar.cylItemEdgeInsets = inset
+                    let window = show(controller)
+                    defer { window.isHidden = true }
+                    controller.tabBar.setNeedsLayout()
+                    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+                    window.layoutIfNeeded()
+                    let bar = controller.tabBar
+                    let middle = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: window).x
+                    let pixel = 1 / max(window.traitCollection.displayScale, 1)
+                    let buttons = bar.subviews.filter {
+                        String(describing: type(of: $0)) == "UITabBarButton" && !$0.isHidden && $0.alpha > 0.01
+                    }
+                    let centers = buttons.map { $0.convert(CGPoint(x: $0.bounds.midX, y: $0.bounds.midY), to: window).x }
+                        .sorted()
+                    XCTAssertEqual(centers.count, buttonCount, what)
+                    for (left, right) in zip(centers, centers.reversed()) {
+                        XCTAssertEqual((left + right) / 2, middle, accuracy: pixel + 0.001, what)
+                    }
+                    let plus = try XCTUnwrap(bar.plusButton, what)
+                    let plusCenter = plus.convert(CGPoint(x: plus.bounds.midX, y: plus.bounds.midY), to: window).x
+                    XCTAssertEqual(plusCenter, middle, accuracy: pixel + 0.001, what)
+                }
+            }
+        }
+    }
+
+    /// [EN] A chosen row of the "More" card asks `tabBarController(_:shouldSelect:)` with the folded tab: false leaves the
+    ///      selection and reports nothing, true selects it and reports `didSelect` once.
+    /// [CN] 「更多」卡片中被选的行以折叠的 Tab 询问 `tabBarController(_:shouldSelect:)`：返回 false 时选中项不变且不上报，
+    ///      返回 true 时选中它并上报一次 `didSelect`。
+    func testAChosenRowOfTheMoreCardAsksShouldSelect() throws {
+        let (controller, window) = shownController()
+        defer { window.isHidden = true }
+        let gate = SelectionGate()
+        controller.delegate = gate
+        let folded = try XCTUnwrap(controller.cylLibraryMore?.tabs.first)
+        let identifier = try XCTUnwrap(folded.cyl_tabBarItemIdentifier)
+        let before = controller.selectedViewController
+        for allowed in [false, true] {
+            gate.allows = allowed
+            gate.asked = []
+            gate.selected = []
+            controller.cylReportLongPress(on: try XCTUnwrap(controller.cylLibraryMore?.cyl_tabButton))
+            let card = try XCTUnwrap(controller.cylPresentedTabCard)
+            try tapRow(identifier, of: card)
+            waitUntilRemoved(card, "row")
+            XCTAssertEqual(gate.asked.count, 1, "allowed \(allowed)")
+            XCTAssertTrue(gate.asked.first === folded, "allowed \(allowed)")
+            XCTAssertEqual(gate.selected.count, allowed ? 1 : 0, "allowed \(allowed)")
+            XCTAssertTrue(controller.selectedViewController === (allowed ? folded : before), "allowed \(allowed)")
+        }
+    }
+
+    private func tapRow(_ identifier: String, of card: CYLTabCardView) throws {
+        let row = try XCTUnwrap(descendant(of: card, identifier: "cyl.tabCard.row.\(identifier)") as? UIControl)
+        row.sendActions(for: .touchUpInside)
+        guard !card.isClosing else { return }
+        // [EN] No app: actions are not delivered, so send the card's own action to it. [CN] 无宿主 App：直接把动作发给卡片。
+        for target in row.allTargets {
+            for action in row.actions(forTarget: target, forControlEvent: .touchUpInside) ?? [] {
+                _ = (target as AnyObject).perform(NSSelectorFromString(action), with: row)
+            }
+        }
+    }
+
     /// [EN] After every way of closing: the source is expanded only while the card is open, and gets the focus back.
     /// [CN] 每种关闭途径之后：仅在卡片打开时控件为展开状态，关闭后焦点返回该控件。
     func testTheSourceIsExpandedWhileTheCardIsOpenAndFocusedAfter() throws {
@@ -841,27 +1072,31 @@ final class CYLPlusSymmetryTests: XCTestCase {
                 card.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
                 card.layoutIfNeeded()
             }),
-            ("a row", { card in (self.descendant(of: card, identifier: "cyl.tabCard.row.a") as? UIControl).map {
+            ("a row", { card in _ = (self.descendant(of: card, identifier: "cyl.tabCard.row.a") as? UIControl).map {
                 card.perform(NSSelectorFromString("choose:"), with: $0)
             } }),
         ]
         for control in [tab, more] {
             for (name, route) in routes where control === tab || name != "a row" {
-                controller.cylReportLongPress(on: control)
+                // [EN] The classic bar may have replaced "More": ask for the button that is on the bar now.
+                // [CN] 经典 TabBar 可能已替换「更多」：取当前栏上的按钮。
+                let live = { control === tab ? tab : controller.cylLibraryMore?.cyl_tabButton }
+                controller.cylReportLongPress(on: try XCTUnwrap(live(), name))
                 let card = try XCTUnwrap(controller.cylPresentedTabCard, name)
                 card.layoutIfNeeded()
                 var focused: [UIView] = []
                 card.returnFocus = { focused.append($0) }
                 if #available(iOS 18.0, *) {
-                    XCTAssertEqual(control.accessibilityExpandedStatus, .expanded, name)
+                    XCTAssertEqual(live()?.accessibilityExpandedStatus, .expanded, name)
                 }
                 route(card)
                 waitUntilRemoved(card, name)
                 if #available(iOS 18.0, *) {
-                    XCTAssertEqual(control.accessibilityExpandedStatus, .unsupported, name)
+                    XCTAssertEqual(live()?.accessibilityExpandedStatus, .unsupported, name)
                 }
                 XCTAssertEqual(focused.count, 1, name)
-                XCTAssertTrue(focused.first === control, name)
+                XCTAssertTrue(focused.first === live(), name)
+                XCTAssertNotNil(focused.first?.window, name)
             }
         }
     }
@@ -1148,6 +1383,33 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] The page on screen stays selected when the same pages are assigned again, with no plus button and no "More":
+    ///      iOS 17 kept the index of UIKit's hand-over list instead, which selected the first tab.
+    /// [CN] 再次赋值相同页面时屏幕上的页面保持选中（无 PlusButton、无「更多」）：iOS 17 保留了交接列表的下标，从而选中第一个 Tab。
+    func testTheSameTabsAssignedAgainKeepTheSelectedTab() throws {
+        let image = try XCTUnwrap(UIImage(systemName: "house"))
+        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
+        let controller = CYLTabBarController(configuration: [
+            cylTabBarControllerContext: newContext(),
+            cylTabBarControllerTabBarItemsAttributes: (0..<4).map {
+                [cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)", cylTabBarItemImage: image]
+            },
+            cylTabBarControllerPageResolver: resolver,
+        ])
+        let window = show(controller)
+        defer { window.isHidden = true }
+        let pages = controller.viewControllers ?? []
+        XCTAssertEqual(pages.count, 4)
+        controller.selectedViewController = pages[1]
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        controller.viewControllers = pages
+        window.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertEqual(controller.selectedIndex, 1)
+        XCTAssertTrue(controller.selectedViewController === pages[1])
+        XCTAssertNotNil(pages[1].viewIfLoaded?.window)
+    }
+
     private func shownController() -> (CYLTabBarController, UIWindow) {
         let controller = makeController(tabCount: 3, requestedIndex: nil, symmetric: true)
         return (controller, show(controller))
@@ -1240,6 +1502,21 @@ private final class CYLOwnIndexPlusButton: CYLPlusButton, CYLPlusButtonSubclassi
     static func indexOfPlusButtonInTabBar() -> UInt { 0 }
 
     override class func index(forTabbarItemsCount _: UInt) -> UInt { 0 }
+}
+
+private final class SelectionGate: NSObject, CYLTabBarControllerDelegate {
+    var allows = true
+    var asked: [UIViewController] = []
+    var selected: [UIViewController] = []
+
+    func tabBarController(_: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+        asked.append(viewController)
+        return allows
+    }
+
+    func tabBarController(_: UITabBarController, didSelect viewController: UIViewController) {
+        selected.append(viewController)
+    }
 }
 
 private final class SelectionCounter: NSObject, CYLTabBarControllerDelegate {

@@ -223,7 +223,7 @@ function cylFontScale() {
     // [EN] Like the theme and the window: the app info, else the system info (it reports fontSizeSetting too). [CN] 与主题、窗口一样：先取应用信息，否则取系统信息（它同样报告 fontSizeSetting）。
     const info = typeof wx.getAppBaseInfo === 'function' ? wx.getAppBaseInfo() : wx.getSystemInfoSync();
     const setting = info ? info.fontSizeSetting : undefined;
-    // [EN] The standard is 17 on iOS and 16 elsewhere (also in the DevTools). [CN] 标准在 iOS 上为 17，其他平台为 16（开发者工具中同样如此）。
+    // [EN] The standard is 17 on iOS and 16 elsewhere (also in the simulator). [CN] 标准在 iOS 上为 17，其他平台为 16（模拟器中同样如此）。
     const device = cylReadDeviceInfo();
     const standard = device?.platform === 'ios' ? 17 : 16;
     return Number.isFinite(setting) && setting > 0 ? setting / standard : 1;
@@ -678,8 +678,8 @@ Component({
     cylPressRows: [],
     cylCardSource: 'more',
     // [EN] The one list the card draws: the More rows while More is the source, the long press rows while that is. Chosen here, not in the template: a
-    //      ternary binding handed the card an empty list in WeChat DevTools 2.02 (base library 3.18.1). [CN] 卡片绘制的唯一列表：来源是 More 时为 More 的行，来源是长按时为长按的行。
-    //      在此选择而不是在模板中：三元表达式绑定在微信开发者工具 2.02（基础库 3.18.1）中给卡片传了空列表。
+    //      ternary binding handed the card an empty list in simulator version 2.02 (base library 3.18.1). [CN] 卡片绘制的唯一列表：来源是 More 时为 More 的行，来源是长按时为长按的行。
+    //      在此选择而不是在模板中：三元表达式绑定在模拟器版本 2.02（基础库 3.18.1）中给卡片传了空列表。
     cylCardRows: [],
     // [EN] The More sheet (cyl-more-sheet, docs/More-Sheet.md): open or not, the list in the order being edited, the slots, whether it drags, whether
     //      Restore shows, and its texts. [CN] 「More」面板（cyl-more-sheet，docs/More-Sheet.md）：是否打开、按正在编辑的顺序排列的列表、栏位数、是否可拖动、
@@ -823,9 +823,9 @@ Component({
           }
         }, { key: 'cyl.core.appHideListener' });
       }
-      // [EN] A route change closes the card too: in a real custom-tab-bar the page's hide and show did not reach the bar (WeChat DevTools 2.02, base
+      // [EN] A route change closes the card too: in a real custom-tab-bar the page's hide and show did not reach the bar (simulator version 2.02, base
       //      library 3.18.1), while wx.onAppRoute fires for a switchTab. [CN] 路由变化同样关闭卡片：在真实的 custom-tab-bar 中，页面的 hide 与 show 没有传到
-      //      TabBar（微信开发者工具 2.02、基础库 3.18.1），而 wx.onAppRoute 会在 switchTab 时触发。
+      //      TabBar（模拟器版本 2.02、基础库 3.18.1），而 wx.onAppRoute 会在 switchTab 时触发。
       if (typeof wx.onAppRoute === 'function') {
         this.cylAppRouteListener = () => { this.cylAbortTouch(); this.cylCloseMore(); };
         wx.onAppRoute(this.cylAppRouteListener);

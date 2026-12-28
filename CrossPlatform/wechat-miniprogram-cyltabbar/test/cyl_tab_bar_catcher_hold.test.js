@@ -13,7 +13,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey, DIR, cardTap } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, DIR, cardTap } = require('./helpers/cyl_bar_harness')
 const wxml = require('./helpers/wxml')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }]

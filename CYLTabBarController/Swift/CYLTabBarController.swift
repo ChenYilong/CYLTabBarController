@@ -478,7 +478,14 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     }
 
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        // [EN] UIKit may set the tabs again in here, from `viewControllers` (seen on iPhone Duo): with the library "More" it
+        //      must get its own short list, or its own "More" replaces the library's.
+        // [CN] UIKit 可能在此按 `viewControllers` 重新设置 Tab（在 iPhone Duo 上出现）：使用库的「更多」时它应读到自己的短列表，
+        //      否则 UIKit 的「更多」会取代库的。
+        let wasHanding = isHandingTabsToUIKit
+        isHandingTabsToUIKit = wasHanding || cylLibraryMore != nil
         super.traitCollectionDidChange(previousTraitCollection)
+        isHandingTabsToUIKit = wasHanding
         cylTraitCollectionDidChange(from: previousTraitCollection)
     }
 

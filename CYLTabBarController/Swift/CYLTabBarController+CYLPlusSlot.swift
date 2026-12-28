@@ -373,6 +373,13 @@ extension CYLTabBarController {
         }
         if shown {
             cylSetMoreLooksSelected(true)
+            // [EN] The classic bar replaces the button for the new look: the card holds the live one.
+            // [CN] 经典 TabBar 会为新样式替换按钮：卡片持有当前的按钮。
+            cylPresentedTabCard?.liveSource = { [weak self] in
+                self?.tabBar.layoutIfNeeded()
+                return self?.cylLibraryMore?.cyl_tabButton
+            }
+            cylPresentedTabCard?.refreshSource()
         }
     }
 
@@ -492,6 +499,10 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
     private var badgeObservations: [NSKeyValueObservation] = []
     /// [EN] The sheet was already offered for this selection of "More". [CN] 本次选中「更多」已经弹出过面板。
     private var didOfferSheet = false
+    /// [EN] After `viewWillAppear`, until it ends or is left. [CN] `viewWillAppear` 之后，直到显示完成或开始离开。
+    private var isAppearing = false
+    /// [EN] The page whose appearance `show` began itself. [CN] 由 `show` 自己开始显示过渡的页面。
+    private weak var pageBegunByShow: UIViewController?
 
     init(foldedTabs: [UIViewController], owner: CYLTabBarController) {
         tabs = foldedTabs
@@ -547,11 +558,13 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        isAppearing = true
         tableView.reloadData()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        isAppearing = false
         // [EN] An app's own delegate let UIKit select "More": present the sheet over the list, after this appearance.
         // [CN] App 自己的代理让 UIKit 选中了「更多」：在本次显示完成后于列表之上弹出面板。
         DispatchQueue.main.async { [weak self] in
@@ -562,8 +575,16 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         }
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        isAppearing = false
+    }
+
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        // [EN] A cancelled appearance may end here, with no `viewDidAppear` or `viewWillDisappear` before it.
+        // [CN] 被取消的显示过渡可能直接在此结束，之前没有 `viewDidAppear` 或 `viewWillDisappear`。
+        isAppearing = false
         // [EN] Only leaving "More" allows the next offer: a push inside its navigation stack also ends this appearance.
         // [CN] 只有离开「更多」才允许下次弹出：其导航栈内的 push 也会结束本次显示。
         DispatchQueue.main.async { [weak self] in
@@ -580,15 +601,27 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         shownTab = tab
         addChild(tab)
         if isViewLoaded { embed(tab) }
+        // [EN] A child added while "More" is appearing gets no `viewWillAppear` from UIKit, which still ends its transition.
+        // [CN] 「更多」正在显示时添加的子控制器收不到 UIKit 的 `viewWillAppear`，但 UIKit 仍会结束其过渡。
+        if isAppearing {
+            tab.beginAppearanceTransition(true, animated: false)
+            pageBegunByShow = tab
+        }
     }
 
     /// [EN] Removes the shown page. [CN] 移除正在显示的页面。
     func showList() {
         guard let tab = shownTab else { return }
         shownTab = nil
+        // [EN] UIKit ends a transition begun by `show` only while the page is still a child: removed before that, end it here.
+        // [CN] `show` 开始的过渡只有页面仍是子控制器时 UIKit 才会结束：在此之前移除时，在这里结束。
+        let isLeftAppearing = isAppearing && pageBegunByShow === tab
+        pageBegunByShow = nil
+        if isLeftAppearing { tab.beginAppearanceTransition(false, animated: false) }
         tab.willMove(toParent: nil)
         tab.viewIfLoaded?.removeFromSuperview()
         tab.removeFromParent()
+        if isLeftAppearing { tab.endAppearanceTransition() }
         if isViewLoaded {
             showsList(true)
             tableView.reloadData()
@@ -663,7 +696,7 @@ extension CYLTabBarController {
 
     /// [EN] Installs the library "More" whenever symmetric folding applies: UIKit's "More" is never shown then.
     /// [CN] 只要对称布局需要折叠就安装库的「更多」：此时不显示 UIKit 的「更多」。
-    func cylInstallLibraryMoreIfNeeded() {
+    func cylInstallLibraryMoreIfNeeded(keeping selected: UIViewController? = nil) {
         guard cylLibraryMore == nil else { return }
         let all = viewControllers ?? []
         let appTabs = cylViewControllersByRemovingPlusSlot(all)
@@ -684,6 +717,12 @@ extension CYLTabBarController {
             tab.removeFromParent()
         }
         objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.libraryMore, more, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        // [EN] A selected page that moves under "More": UIKit gets "More" alone first, else it selects the first tab for a
+        //      moment and that page is told it appears. [CN] 选中页面位于「更多」中时先只交给 UIKit「更多」，否则它会先选中第一个
+        //      Tab，使该页面收到出现回调。
+        if let selected, more.folds(selected) {
+            cylHandToUIKit([more])
+        }
         // [EN] As the handover above five tabs: `viewControllers` answers UIKit's list meanwhile.
         // [CN] 与超过五个 Tab 时的移交相同：期间 `viewControllers` 返回 UIKit 的列表。
         cylHandToUIKit(shownByUIKit)

@@ -11,7 +11,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
-const { DIR, cylLoad, cylMount, configuration, tap, cardTap } = require('./helpers/cyl_bar_harness')
+const { DIR, cylLoad, cylMount, configuration, cardTap } = require('./helpers/cyl_bar_harness')
 const { wireCard, evaluate } = require('./helpers/cyl_card_wiring')
 const { cardLoad, cardMount, DIR: CARD_DIR } = require('./helpers/cyl_card_harness')
 const wxml = require('./helpers/wxml')

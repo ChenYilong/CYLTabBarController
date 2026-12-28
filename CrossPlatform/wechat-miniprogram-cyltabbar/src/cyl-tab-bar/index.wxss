@@ -277,9 +277,9 @@
 
 /*
  * [EN] "More" (PlusButton symmetry): the last slot, like every slot `flex: 1` (`.cyl-tab`: it sets no width or flex of its own, so the slots have
- *      equal widths; measured in the DevTools simulator: the plus button is within 1 px of the bar's centre). Three dots as the icon, the tab title below; a dot at the
+ *      equal widths; measured in the simulator: the plus button is within 1 px of the bar's centre). Three dots as the icon, the tab title below; a dot at the
  *      icon's top right while a folded tab has a badge; on Liquid Glass the selected "More" has the lens of a selected tab.
- * [CN] 「More」（PlusButton 对称）：最后一个槽位，与所有槽位一样 `flex: 1`（`.cyl-tab`：不设置自己的宽度或 flex，因此各槽位等宽；开发者工具模拟器中实测：
+ * [CN] 「More」（PlusButton 对称）：最后一个槽位，与所有槽位一样 `flex: 1`（`.cyl-tab`：不设置自己的宽度或 flex，因此各槽位等宽；模拟器中实测：
  *      PlusButton 与 TabBar 中心相差不超过 1 px）。图标为三个点，下方是 Tab 标题；折叠的 Tab 有角标时，图标右上角显示红点；液态玻璃下选中的「More」带有
  *      选中 Tab 的透镜。
  */

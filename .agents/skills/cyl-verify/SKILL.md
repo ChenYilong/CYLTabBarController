@@ -101,6 +101,8 @@ when the versions are unchanged and rewrites it when macOS or Xcode differs (Xco
 
 ```sh
 scripts/spm-lint.sh                                          # before every push 
+bash scripts/lint.sh --only <language>                       # the lint gate (docs/Lint.md): swift kotlin ts dart py sh yaml ps1 ast-grep
+bash scripts/lint.sh --self-test --only <language>           # prove that gate, as lint.yml does before the check
 scripts/unit-tests.sh "iPhone 17 Pro Max"                   # the unit tests (scheme CYLTabBarController-Framework)
 scripts/ci-build-example.sh <demo folder>                   # one demo, as CI builds it
 scripts/plus-child-theme-test.sh "iPhone 17 Pro Max"        # plus child + theme, on a simulator
@@ -128,7 +130,7 @@ ship `CYLDemo.bundle`); after adding a localized text or a demo project, run it,
 
 The `CYLTabBarController` scheme has no test action: use `scripts/unit-tests.sh`. Static analysis: `xcodebuild analyze` must report no warnings.
 
-Screenshots of the ObjC demo without driving the UI (it shows a splash ad for about 10 s first, so wait about 18 s):
+Screenshots of the root demo without driving the UI (it shows a splash ad for about 10 s first, so wait about 18 s):
 `xcrun simctl launch <udid> CYL.CYLTabBarController -CYLDemoGalleryScene 8.1` opens gallery scene 8.1 (section.row, as the
 list numbers it; docs/Tab-Bar-Gallery.md), and `-CYLDemoManifestTheme light|dark|christmas` builds the tab bar from the
 configuration manifest. Taps with axe are often swallowed under load: prefer these launch arguments.
@@ -147,7 +149,7 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 
 | Symptom | Cause | Fix |
 |:---|:---|:---|
-| The ObjC demo runs old code after a library fix | Xcode did not relink: the library lands in the app's binary | Build with a fresh `-derivedDataPath`; check with `nm <app>/<binary>` |
+| The root demo runs old code after a library fix | Xcode did not relink: the library lands in the app's binary | Build with a fresh `-derivedDataPath`; check with `nm <app>/<binary>` |
 | Simulator taps do nothing | The simulator's input is stuck | Shut it down, boot it, wait, try again |
 | Git errors about `._*` files on the exFAT volume | macOS AppleDouble files inside `.git` | `find .git -name '._*' -delete` |
 | `umbrella header for module 'CYLTabBarController' does not include header '._….h'` | Derived data on the exFAT volume: macOS writes `._*` files into the built framework's `Headers` | Build into a folder on the internal disk (`$TMPDIR`); `scripts/unit-tests.sh` does |
@@ -172,7 +174,7 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 ### Clean builds
 
 - **Before every build and run** (an app, `xcodebuild test`, a script that builds), start from an empty derived data
-  folder: `rm -rf <derived data>` or a new `-derivedDataPath`. The Objective-C demo does not relink after a change in the
+  folder: `rm -rf <derived data>` or a new `-derivedDataPath`. The root demo does not relink after a change in the
   library only, so an incremental build runs the old library code: a test or a screenshot from it proves nothing.
   `scripts/plus-child-theme-test.sh` deletes its build folder itself; `scripts/unit-tests.sh` builds into a new folder
   under `$TMPDIR` and deletes it afterwards.
@@ -271,7 +273,7 @@ so that they resume tasks paused because of it ("Hung emulator" in that skill).
 
 ## Swift first on iOS (added 2026-11-19)
 
-- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
+- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. For examples: native iOS examples must have no Objective-C at all (owner, 2026-12-27); the React Native and Flutter iOS hosts use Objective-C or Objective-C++ only where the framework needs it, in the files named in `docs/instructions/examples.md`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
 ## HarmonyOS x86_64 emulator and arm64-only engines (added 2026-11-22, owner)
 
