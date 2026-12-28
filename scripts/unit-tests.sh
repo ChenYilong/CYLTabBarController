@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage: scripts/unit-tests.sh [simulator name]     e.g. scripts/unit-tests.sh "iPhone 17"
+# Usage: scripts/unit-tests.sh [simulator name [xcodebuild test options]]     e.g. scripts/unit-tests.sh "iPhone 17"
 #        A UDID works as the name; arguments after it go to xcodebuild, e.g.
 #        scripts/unit-tests.sh <UDID> -only-testing:CYLTabBarControllerTests/CYLTabBarHostViewTests
 #
