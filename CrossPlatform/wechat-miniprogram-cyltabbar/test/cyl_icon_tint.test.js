@@ -10,6 +10,8 @@ const reader = require('../src/cyl-tab-bar/cyl_configuration')
 const { cylAnimatedItemModel, CYL_ANIMATED_ITEM_PLACEHOLDER } = require('../src/cyl-animated-item/cyl_animated_item_model')
 const { cylItemModel } = require('../src/cyl-tab-bar-item/cyl_tab_bar_item_model')
 const { cylRuntime } = require('./cyl_tab_bar_runtime')
+const { cylItemModel } = require('../src/cyl-tab-bar-item/cyl_tab_bar_item_model')
+const { cylTabBarItemStyleForStyleType } = require('../src/cyl-tab-bar/cyl_tab_bar_item_style')
 
 const environment = { symbols: { house: '/h.png' } }
 const colors = { CYLTabBarItemIconColor: '#111111', CYLTabBarItemSelectedIconColor: '#222222' }
@@ -154,4 +156,52 @@ test('the built-in placeholder keeps the icon color with the animationRenderingM
   const models = animatedModels('default', attributes, {})
   assert.deepEqual(models.map((model) => model.fallbackImage), [CYL_ANIMATED_ITEM_PLACEHOLDER, CYL_ANIMATED_ITEM_PLACEHOLDER])
   assert.deepEqual(models.map((model) => model.iconTint), ['#111111', '#222222'])
+})
+
+// [EN] A standardAppearance icon color, and the still tints `[unselected, selected]` a cyl-tab-bar-item draws under it.
+// [CN] standardAppearance 图标颜色，以及其下 cyl-tab-bar-item 实际绘制的静态着色 `[未选中, 选中]`。
+const standardAppearance = { stackedLayoutAppearance: { normal: { iconColor: '#AA0000' }, selected: { iconColor: '#BB0000' } } }
+function underAppearance(properties) {
+  const model = cylItemModel({ ...properties, standardAppearance })
+  const selected = cylItemModel({ ...properties, standardAppearance, selected: true })
+  assert.deepEqual([model.iconTint, selected.iconTint], [model.normalStillTint, selected.selectedStillTint])
+  return [model.normalStillTint, model.selectedStillTint]
+}
+
+for (const styleType of ['default', 'system', 'flatDesign', 'liquidGlass']) {
+  const itemStyle = cylTabBarItemStyleForStyleType(styleType)
+
+  test(`${styleType}: an appearance icon color leaves a plain name original`, () => {
+    assert.deepEqual(underAppearance({ image: 'home', itemStyle }), ['', ''])
+    assert.deepEqual(underAppearance({ image: 'home', selectedImage: 'home-s', itemStyle }), ['', ''])
+  })
+
+  test(`${styleType}: the bar leaves an automatic plain name original under icon colors`, () => {
+    assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'home', ...colors }), ['', ''])
+  })
+}
+
+test('an appearance icon color leaves a URL original', () => {
+  assert.deepEqual(underAppearance({ image: 'https://example.com/home.png' }), ['', ''])
+})
+
+test('an appearance icon color still replaces the tint of a template or system: icon', () => {
+  // [EN] The bar gives a template and a "system:" icon a tint of its own. [CN] TabBar 会给模板图标与 "system:" 图标自身的着色。
+  for (const attributes of [{ CYLTabBarItemImage: 'a.png', CYLTabBarItemIconRenderingMode: 'template' }, { CYLTabBarItemImage: 'system:house' }]) {
+    const [iconTint, selectedIconTint] = drawn('default', attributes)
+    assert.deepEqual(underAppearance({ image: '/h.png', iconTint, selectedIconTint }), ['#AA0000', '#BB0000'])
+  }
+})
+
+test('an appearance icon color still replaces an item icon color', () => {
+  assert.deepEqual(underAppearance({ image: 'a', iconTint: '#111111' }), ['#AA0000', '#BB0000'])
+})
+
+test('an appearance icon color tints only the state that has an icon color', () => {
+  assert.deepEqual(underAppearance({ image: 'a', selectedImage: 'a-s', selectedIconTint: '#222222' }), ['', '#BB0000'])
+})
+
+test('without an appearance icon color the item icon colors are unchanged', () => {
+  const model = cylItemModel({ image: 'home', iconTint: '#111111', selectedIconTint: '#222222' })
+  assert.deepEqual([model.normalStillTint, model.selectedStillTint], ['#111111', '#222222'])
 })
