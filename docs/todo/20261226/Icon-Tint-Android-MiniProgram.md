@@ -426,6 +426,10 @@ Item 58 stays open.
 
 ## Mini Program pixel check on a dedicated page, 2026-12-28 · 小程序专用页像素检查，2026-12-28
 
+[EN] Superseded in part by "Mini Program on a 390 pt device" below: the page moved out of `app.json`, the simulator and screenshot scale changed, and the 3× case was run. The 402 pt numbers in this section are kept as the record.
+
+[CN] 以下「390 pt 设备」一节部分取代本节：页面已移出 `app.json`，模拟器与截图比例已改变，3 倍情形已运行。本节的 402 pt 数值保留作为记录。
+
 [EN] Page: `CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/tint-check/` (route `pages/tint-check/index`, listed in
 `app.json`). A task note reports that the home page's demo tab bar ignored the tint override (not checked here), so this page is separate. Each icon is one
 `cyl-tab-bar-item` on a white page; its attributes go through the library's `cylReadConfiguration`, the function the tab bar also calls, with
@@ -511,3 +515,99 @@ untracked (`example/.tint-check/`); nothing is pushed.
 [CN] 环境：微信开发者工具，`cli auto`（自动化端口 9420），SDK 3.18.1，示例来自 `npm run setup`。每次改动文件后，我都关闭并重新打开开发者工具的
 自动化会话，因为本地的自动化笔记记录，写入文件会重载模拟器。本次没有启动模拟器，也没有设备构建，因此未持有重锁。截图与分析脚本只在
 本地，未纳入版本库（`example/.tint-check/`）；未推送。
+
+## Mini Program on a 390 pt device, exact geometry, 2026-12-28 · 小程序在 390 pt 设备上的精确几何，2026-12-28
+
+[EN] This replaces the scale and geometry of the section above. In a new DevTools session the simulator is a 390 × 844 pt device (`systemInfo`: model "iPhone 12/13 (Pro)", `pixelRatio` 3, `statusBarHeight` 47), and the screenshot is 312 × 676 px. The cause of the device change is not known. The scorer now reads the scale from each session (screenshot width ÷ `windowWidth`) and checks it against a calibration page.
+
+[CN] 本节取代上一节的比例与几何。在新的开发者工具会话中，模拟器为 390 × 844 pt 设备（`systemInfo`：机型 "iPhone 12/13 (Pro)"、`pixelRatio` 3、`statusBarHeight` 47），截图为 312 × 676 px。设备改变的原因未知。评分脚本现在从每次会话读取比例（截图宽 ÷ `windowWidth`），并与校准页核对。
+
+[EN] Scale, measured in this session: 312 / 390 = 0.8 px per pt horizontally. The calibration page's vertical bar (css y 60 to 800) covers screenshot rows 48 to 639, which is 592 px = 740 pt × 0.8 exactly, and its right edge (css 40) is at px 32. The height 676 is 844 × 0.8 = 675.2, rounded up.
+
+[CN] 本次测得的比例：水平方向 312 / 390 = 0.8 px/pt。校准页的竖条（css y 60 至 800）覆盖截图第 48 至 639 行，即 592 px = 740 pt × 0.8，恰好相等；其右边缘（css 40）位于第 32 px。高度 676 为 844 × 0.8 = 675.2 向上取整。
+
+[EN] Geometry: the cells box is 60 pt = 48 px, with origins at 100 and 250 pt and rows at 120 + 100 n pt. The 3× box is 180 pt = 144 px, with origins at 10 and 200 pt and rows at 120, 320 and 520 pt. Every origin is a multiple of 5 pt, so each box edge falls on a screenshot pixel boundary and each fixture pixel maps to one screenshot pixel (5 pt = 4 px = 15 device px). The real tab bar icons are 60 pt. The bar lays six 65 pt items across the screen, so each icon starts at 2.5 + 65 i pt: an integer number of screenshot pixels (2, 54, 106, 158, 210, 262), but half a device pixel.
+
+[CN] 几何：图标框 60 pt = 48 px，原点为 100 与 250 pt，行在 120 + 100n pt。3 倍框 180 pt = 144 px，原点为 10 与 200 pt，行在 120、320、520 pt。所有原点都是 5 pt 的倍数，因此每个框的边都落在截图像素边界上，每个测试图像素对应一个截图像素（5 pt = 4 px = 15 个设备像素）。真实 TabBar 的图标为 60 pt。TabBar 将六个 65 pt 的条目铺满屏幕，因此每个图标从 2.5 + 65i pt 开始：是整数个截图像素（2、54、106、158、210、262），但落在半个设备像素上。
+
+[EN] Method: `batch.js` runs one DevTools session through the runtime overlay (`example/.tint-check/`, untracked): calibration, the cells, the six real-bar runs (`selected` 0 to 5), then the 3× page. It stops unless `screenWidth` is 390. `score.py` maps each layout rect to the screenshot at the measured scale and compares each box with its expected image. The expected pixel is the fixture composited over white: original mode uses the fixture's own colour, template mode uses `#0000FF` (unselected) or `#FF0000` (selected) with the fixture's alpha. Five points are read at their own pixels: left (14,24), right (34,24), ring (24,6), outside (6,6), centre (24,24); on the 3× page, at the block centres. A point matches when each channel is within ±3 of the expected colour (the tolerance of the sections above, unchanged).
+
+[CN] 方法：`batch.js` 在一次开发者工具会话中，经运行时覆盖（`example/.tint-check/`，未纳入版本库）依次运行：校准、图标框、真实 TabBar 的六次运行（`selected` 为 0 至 5），然后是 3 倍页。若 `screenWidth` 不为 390 则停止。`score.py` 以测得的比例把每个布局矩形映射到截图上，并将每个框与期望图像比较。期望像素为测试图合成于白底：原图模式用测试图自身颜色；模板模式用测试图的 alpha 配合 `#0000FF`（未选中）或 `#FF0000`（选中）。五个取样点在各自像素上读取：左 (14,24)、右 (34,24)、环 (24,6)、外 (6,6)、中心 (24,24)；3 倍页取块中心。每个通道在期望色 ±3 内即为匹配（与上文各节的容差相同）。
+
+[EN] Cells (48 px), 12 rows: all twelve match at the five points. Whole-box mean error is 3.5 to 15.9. Every off-tolerance pixel sits next to a colour change in the fixture (edge blur from resampling), except the top row of F4 template (below).
+
+[CN] 图标框（48 px），12 行：十二行在五个取样点上全部匹配。整框平均误差为 3.5 至 15.9。超出容差的像素都位于测试图颜色变化的相邻处（重采样造成的边缘模糊），F4 模板的顶行除外（见下）。
+
+| Icon · 图标 | Mode · 模式 | Origin px · 原点 (px) | Mean err · 平均误差 | Five points · 五点 | Off-tolerance pixels · 超差像素 |
+|:---|:---|:---|:---:|:---:|:---|
+| F1 | original | 80, 96 | 15.94 | match · 匹配 | 344, all at colour edges · 均在颜色边缘 |
+| F1 | template | 200, 96 | 10.63 | match · 匹配 | 344, edges · 边缘 |
+| F2 | original | 80, 176 | 8.85 | match · 匹配 | 188, edges · 边缘 |
+| F2 | template | 200, 176 | 5.90 | match · 匹配 | 188, edges · 边缘 |
+| F3 | original | 80, 256 | 12.40 | match · 匹配 | 264, edges · 边缘 |
+| F3 | template | 200, 256 | 8.26 | match · 匹配 | 264, edges · 边缘 |
+| F4 | original | 80, 336 | 5.31 | match · 匹配 | 116, edges · 边缘 |
+| F4 | template | 200, 336 | 3.54 | match · 匹配 | 48, top row (below) · 顶行（见下） |
+| F5 | original | 80, 416 | 4.44 | match · 匹配 | 188, edges · 边缘 |
+| F5 | template | 200, 416 | 2.96 | match · 匹配 | 188, edges · 边缘 |
+| F6 | original | 80, 496 | 6.07 | match · 匹配 | 188, edges · 边缘 |
+| F6 | template | 200, 496 | 5.90 | match · 匹配 | 188, edges · 边缘 |
+
+[EN] F4 template: its tinted area spans layout rows 1 to 48, not 0 to 47. The row above the box (row 0) is white, and the row below it is tinted. The same one-pixel downward shift appears on the 3× page (its top row, 144 px) and on the real tab bar. The fixture's row 0 is fully opaque, and the five sample points lie inside the icon, so they still match. The cause is not diagnosed; the geometry is the page's, and the library is not changed.
+
+[CN] F4 模板：其着色区域跨越布局的第 1 至 48 行，而非第 0 至 47 行。框上方一行（第 0 行）为白色，框下方一行为着色。3 倍页（顶行，144 px）与真实 TabBar 中也出现同样的一像素向下偏移。测试图第 0 行完全不透明，五个取样点位于图标内部，因此仍然匹配。原因未确定；几何属于页面，库未改动。
+
+[EN] 3× (144 px), six rows, all match at the five points; whole-box mean error 0.99 to 2.61: original F4 1.77, template F4 1.18, original F5 1.48, template F5 0.99, original F6 2.61, template F6 1.97. The F4 template top-row shift is the only off-tolerance edge in that page's boxes apart from colour edges.
+
+[CN] 3 倍（144 px）六行，五个取样点全部匹配；整框平均误差为 0.99 至 2.61：原图 F4 1.77、模板 F4 1.18、原图 F5 1.48、模板 F5 0.99、原图 F6 2.61、模板 F6 1.97。除颜色边缘外，该页框中唯一超差的边缘即 F4 模板的顶行偏移。
+
+[EN] Real tab bar (48 px icons; `selectedIconTint` `#FF0000`, unselected tint `#0000FF`; `selected` 0 to 5, one run each; 390 pt device, same five points):
+
+[CN] 真实 TabBar（48 px 图标；`selectedIconTint` 为 `#FF0000`，未选中着色为 `#0000FF`；`selected` 为 0 至 5，各运行一次；390 pt 设备，同样的五个取样点）：
+
+| Row · 行 | Unselected · 未选中 | Selected · 选中 |
+|:---|:---:|:---:|
+| F4 original | match · 匹配 | match · 匹配 |
+| F4 template | match · 匹配 | match · 匹配 |
+| F5 original | match · 匹配 | match · 匹配 |
+| F5 template | match · 匹配 | **no** · 不匹配：the four inner points read (255,147,141) where (255,127,127) is expected, the same in every run; not diagnosed · 内部四点读作 (255,147,141)，期望 (255,127,127)，各次运行相同；未确定原因 |
+| F6 original | **no** · 不匹配：ring and centre read (162,171,26) where (0,255,0) is expected, the same in every run · 环与中心读作 (162,171,26)，期望 (0,255,0)，各次运行相同 | **no** · 不匹配（同左） |
+| F6 template | match · 匹配 | match · 匹配 |
+
+[EN] The real-bar F6 original misses at the red/green seam: sample pixel 24 sits next to the boundary between columns 23 (red) and 24 (green), and it reads a red-green mix. The cells page, which has integer device-pixel origins, matches the same fixture at the same five points. Whole-box mean error on the bar is 3.3 to 8.9. Every bar icon origin is an integer screenshot pixel, so the exact-index rule holds there; the F6 failure is at a colour edge.
+
+[CN] 真实 TabBar 上 F6 原图在红绿分界处不匹配：取样像素 24 位于第 23 列（红）与第 24 列（绿）的分界旁，读作红绿混合色。图标框页的原点落在整数设备像素上，同一测试图在相同五点匹配。TabBar 上的整框平均误差为 3.3 至 8.9。TabBar 每个图标的原点都是整数截图像素，因此精确索引规则成立；F6 的失败位于颜色边缘。
+
+[EN] Test pages and shipping: the three pages moved to `example/test-fixtures/tint-check/`, outside `miniprogram/`, in commit 460974488. `app.json` is master's again. `git diff origin/master -- example/miniprogram` is empty. The runner copies the folder into a scratch copy and registers its routes at run time.
+
+[CN] 测试页与发布：三个页面已移至 `example/test-fixtures/tint-check/`（`miniprogram/` 之外），提交为 460974488。`app.json` 恢复为 master 的内容。`git diff origin/master -- example/miniprogram` 为空。运行器把该目录复制到临时副本中，并在运行时注册其路由。
+
+[EN] Skipped test replaced (commit 0543759ef): the stub in `test/cyl_icon_tint_ios_pixels.test.js` waited for an iOS pixel table, which is absent from every ref. It is now a test that decodes the six fixtures with zlib (48 × 48 RGBA, visible content, distinct images). The iOS comparison is still to do. Root `npm test`: 406 pass, 0 fail, 0 skipped.
+
+[CN] 已替换的跳过测试（提交 0543759ef）：`test/cyl_icon_tint_ios_pixels.test.js` 中的占位测试等待一份在所有引用中都不存在的 iOS 像素表。现改为用 zlib 解码六张测试图的测试（48 × 48 RGBA、含可见像素、图像互不相同）；与 iOS 的比对仍待完成。根目录 `npm test`：406 项通过，0 项失败，0 项跳过。
+
+[EN] Package size (`npm run setup`, then `npm run check`, lottie; full archives of each ref in scratch copies; the check counts the bytes of `miniprogram/` without `._` files and `.map` files):
+
+[CN] 包大小（`npm run setup`，再 `npm run check`，lottie；各引用的完整归档放在临时副本中；检查统计 `miniprogram/` 中不含 `._` 文件与 `.map` 文件的字节数）：
+
+| Ref · 引用 | Bytes · 字节 | MiB | `npm run check` |
+|:---|---:|---:|:---|
+| origin/master | 2,419,931 | 2.31 | exit 1 · 退出码 1 |
+| this branch (460974488 and 0543759ef) · 本分支 | 2,420,428 | 2.31 | exit 1 · 退出码 1 |
+| 9176b6f03 (previous, pages in the shipped tree) · 上一提交（页面在发布树中） | 2,432,001 | 2.32 | exit 1 · 退出码 1 |
+
+[EN] The limit is 2 MB (2,097,152 bytes). The branch is 497 bytes over master: the library source changes already on this branch (`src/`, copied into `miniprogram_npm`). The check already fails on master, so the overrun is not caused by the tint pages, which are now out of the package. Whether it blocks the push is the owner's call; it is not fixed here.
+
+[CN] 限制为 2 MB（2,097,152 字节）。本分支比 master 多 497 字节：这是本分支上已有的库源码修改（`src/`，复制进 `miniprogram_npm`）。master 本身的检查已经失败，因此超限并非着色页造成；着色页现已移出代码包。是否阻止推送由所有者决定，此处未修复。
+
+[EN] Repo checks after the move: `scripts/check-localization-macros.py` passes; `scripts/check-resource-parity.py` passes (4 iOS images, 10 copies); `scripts/update-docs-navigation.py` changed nothing. `npm run test-ui` and `test-ui-all` were not run.
+
+[CN] 移动之后的仓库检查：`scripts/check-localization-macros.py` 通过；`scripts/check-resource-parity.py` 通过（4 张 iOS 图片，10 份副本）；`scripts/update-docs-navigation.py` 未改动任何内容。`npm run test-ui` 与 `test-ui-all` 未运行。
+
+[EN] Not run: the 402 pt device again (the section above stays the record); the selected state on the cells page (the cells are unselected); dark mode; animated icons; Liquid Glass; real devices; HarmonyOS; the iOS comparison.
+
+[CN] 未运行：再次在 402 pt 设备上运行（上一节保留为记录）；图标框页的选中状态（图标框为未选中）；深色模式；动画图标；液态玻璃；真机；鸿蒙；与 iOS 的比对。
+
+[EN] Environment: WeChat DevTools; `cli auto` on automator port 9430. Port 9420 is still held by an earlier automator of this run (pid 32800), and the DevTools main process (pid 68172, started 6:39 pm) is still running; neither is closed. No emulator, no device build, no heavy lock. Nothing is pushed.
+
+[CN] 环境：微信开发者工具；`cli auto` 的自动化端口为 9430。端口 9420 仍被本次运行较早的自动化会话占用（pid 32800），开发者工具主进程（pid 68172，下午 6:39 启动）仍在运行；两者均未关闭。未启动模拟器，未做设备构建，未持有重锁。未推送。
