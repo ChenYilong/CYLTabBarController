@@ -203,11 +203,6 @@ jobs:
           path: build/unit-tests.log
           if-no-files-found: ignore
 
-  # [EN] Carthage: the XCFramework a release attaches for Carthage's binary spec (docs/Carthage.md), built as the
-  #      Release workflow builds it (`scripts/release.sh xcframework`, from a copy without CrossPlatform/), then a check
-  #      that the binary spec is valid JSON.
-  # [CN] Carthage：发布时附在 Release 上、供 Carthage 二进制规格使用的 XCFramework（docs/Carthage.md），构建方式与 Release workflow
-  #      相同（`scripts/release.sh xcframework`，从去掉 CrossPlatform/ 的副本构建），随后检查二进制规格是合法的 JSON。
   # [EN] The classic tab bar of the system: the runners' newest runtimes draw Liquid Glass, where the tests that need the
   #      classic bar skip.
   # [CN] 系统的经典 TabBar：runner 上最新的运行时绘制液态玻璃，需要经典 TabBar 的测试在那里会跳过。
@@ -241,6 +236,11 @@ jobs:
           path: build/unit-tests.log
           if-no-files-found: ignore
 
+  # [EN] Carthage: the XCFramework a release attaches for Carthage's binary spec (docs/Carthage.md), built as the
+  #      Release workflow builds it (`scripts/release.sh xcframework`, from a copy without CrossPlatform/), then a check
+  #      that the binary spec is valid JSON.
+  # [CN] Carthage：发布时附在 Release 上、供 Carthage 二进制规格使用的 XCFramework（docs/Carthage.md），构建方式与 Release workflow
+  #      相同（`scripts/release.sh xcframework`，从去掉 CrossPlatform/ 的副本构建），随后检查二进制规格是合法的 JSON。
   carthage:
     name: Carthage
     needs: changes
