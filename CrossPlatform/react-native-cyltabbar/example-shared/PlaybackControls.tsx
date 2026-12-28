@@ -27,19 +27,16 @@ export type PlaybackControlsProps = Playback & Readonly<{ chinese: boolean; dark
 export function PlaybackControlsCard({ speed, loops, onSpeed, onLoops, onPlayAll, chinese, dark = false, marginHorizontal }: PlaybackControlsProps & Readonly<{ marginHorizontal: number }>) {
   // [EN] The slider's left edge (from the touch that lands on it) and width. [CN] 滑块左边缘（取自落点触摸）与宽度。
   const frame = useRef({ left: 0, width: 1 });
+  // [EN] Where the touch landed, to tell a tap from a drag. [CN] 落点位置，用于区分点按与拖动。
+  const down = useRef({ x: 0, y: 0 });
   const change = useRef(onSpeed);
   change.current = onSpeed;
   const touch = (pageX: number) => change.current(clamped(MINIMUM + ((pageX - frame.current.left) / frame.current.width) * (MAXIMUM - MINIMUM)));
+  // [EN] Claimed only for a horizontal drag, so that a vertical one scrolls the page. 仅横向拖动时接管，纵向拖动仍滚动页面。
   const responder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderTerminationRequest: () => false,
-      // The track and the thumb take no touches, so locationX is measured from the slider. 轨道与滑块不接收触摸，locationX 以滑块为原点。
-      onPanResponderGrant: (event) => {
-        frame.current.left = event.nativeEvent.pageX - event.nativeEvent.locationX;
-        touch(event.nativeEvent.pageX);
-      },
+      onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dx) > 5 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
+      onPanResponderGrant: (event) => touch(event.nativeEvent.pageX),
       onPanResponderMove: (event) => touch(event.nativeEvent.pageX),
     }),
   ).current;
@@ -67,6 +64,15 @@ export function PlaybackControlsCard({ speed, loops, onSpeed, onLoops, onPlayAll
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={(event) => onSpeed(clamped(speed + (event.nativeEvent.actionName === 'increment' ? 0.25 : -0.25)))}
           {...responder.panHandlers}
+          // [EN] The track and the thumb take no touches, so locationX is measured from the slider. 轨道与滑块不接收触摸，locationX 以滑块为原点。
+          onTouchStart={({ nativeEvent: { pageX, pageY, locationX } }) => {
+            frame.current.left = pageX - locationX;
+            down.current = { x: pageX, y: pageY };
+          }}
+          // [EN] A tap sets the speed; a scroll cancels the touch instead of ending it. 点按设置倍速；滚动页面时触摸被取消，不会走到这里。
+          onTouchEnd={({ nativeEvent: { pageX, pageY } }) => {
+            if (Math.abs(pageX - down.current.x) <= 5 && Math.abs(pageY - down.current.y) <= 5) touch(pageX);
+          }}
         >
           <View pointerEvents="none" style={styles.track} />
           <View pointerEvents="none" style={[styles.thumb, { left: `${fraction * 100}%` }]} />
