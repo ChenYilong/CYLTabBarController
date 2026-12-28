@@ -130,7 +130,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private var lastPagesBottomInset = -1
 
     /**
-     * [EN] The part of the window's system bars that overlaps this view on screen. [CN] 窗口系统栏与本视图在屏幕上重叠的部分。
+     * [EN] The part of the window's system bars, and of a visible AppCompat action bar, that overlaps this view on screen. [CN] 窗口系统栏与可见的 AppCompat ActionBar 在屏幕上与本视图重叠的部分。
      */
     private fun applySafeAreaFromWindow() {
         val window = ViewCompat.getRootWindowInsets(view) ?: return
@@ -140,12 +140,26 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val root = view.rootView
         val bars = Insets.of(
             maxOf(0, raw.left - location[0]),
-            maxOf(0, raw.top - location[1]),
+            maxOf(0, raw.top - location[1], cyl_actionBarBottomInWindow() - location[1]),
             maxOf(0, location[0] + view.width - (root.width - raw.right)),
             maxOf(0, location[1] + view.height - (root.height - raw.bottom)),
         )
         applySafeArea(bars)
         ViewCompat.dispatchApplyWindowInsets(pagesContainer, WindowInsetsCompat.Builder(window).setInsets(SYSTEM_BAR_TYPES, Insets.of(0, 0, 0, pagesBottomInset())).build())
+    }
+
+    /**
+     * [EN] The bottom of the AppCompat action bar in this view's window, 0 without a visible one. Edge-to-edge, the bar lies over the
+     *      content and is given to it as a top inset, which the window's system bars do not include.
+     * [CN] 本视图所在窗口中 AppCompat ActionBar 的底边位置，没有可见的 ActionBar 时为 0。edge-to-edge 下 ActionBar 覆盖在内容之上，并以顶部
+     *      inset 传给内容，而窗口系统栏的 insets 不包含它。
+     */
+    private fun cyl_actionBarBottomInWindow(): Int {
+        val bar = view.rootView.findViewById<View>(androidx.appcompat.R.id.action_bar_container) ?: return 0
+        if (!bar.isShown) return 0
+        val location = IntArray(2)
+        bar.getLocationInWindow(location)
+        return location[1] + bar.height
     }
 
     /**
