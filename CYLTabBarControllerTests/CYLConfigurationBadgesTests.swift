@@ -326,12 +326,43 @@ final class CYLConfigurationBadgesTests: XCTestCase {
             window.rootViewController = controller
             window.isHidden = false
             windows.append(window)
-            settle(controller, until: { !sizes.isEmpty }, timeout: 3)
+            settle(controller, until: { !sizes.isEmpty })
             settle(controller, 0.3)
             XCTAssertEqual(sizes.count, 1, "\(name): on screen")
             XCTAssertEqual(sizes.first?.count, 2, "\(name): one host per tab")
             XCTAssertTrue(sizes.first?.allSatisfy { $0.width > 10 && $0.height > 0 } == true, "\(name): \(sizes)")
         }
+    }
+
+    /// [EN] A badge host with a width and no height is not a placed tab button (iOS 27 shows this state, 54 x 0, outside a
+    ///      window). Built on any iOS version with `cyl_replacementTabButton`: the block waits, and runs once the host has a
+    ///      height.
+    /// [CN] 有宽度没有高度的角标宿主不是已放置的 Tab 按钮（iOS 27 在窗口外出现这种状态：54 x 0）。用 `cyl_replacementTabButton` 可在任何
+    ///      iOS 版本上构造该状态：block 等待，宿主有高度后才执行。
+    func testAReadyBlockWaitsWhileTheBadgeHostHasNoHeight() {
+        let controller = CYLTabBarController(configuration: [
+            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerViewControllers: [UIViewController(), UIViewController()],
+            cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")],
+        ])
+        controller.loadViewIfNeeded()
+        let pages = controller.viewControllers ?? []
+        let buttons = pages.map { page -> UIControl in
+            let button = UIControl(frame: CGRect(x: 0, y: 0, width: 54, height: 0))
+            page.tabBarItem.cyl_replacementTabButton = button
+            return button
+        }
+        XCTAssertEqual(controller.tabBar.items?.count, 2)
+        XCTAssertEqual(pages.compactMap { host($0)?.bounds.size }, Array(repeating: CGSize(width: 54, height: 0), count: 2))
+        var runs = 0
+        controller.perform(whenTabBarItemsReady: { _ in runs += 1 })
+        XCTAssertEqual(runs, 0, "54 x 0 hosts")
+        for button in buttons {
+            button.frame.size.height = 49
+            button.layoutIfNeeded()
+        }
+        controller.perform(whenTabBarItemsReady: { _ in runs += 1 })
+        XCTAssertEqual(runs, 2, "54 x 49 hosts: the waiting block and the new one")
     }
 
     func testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle() throws {
