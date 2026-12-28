@@ -72,6 +72,26 @@ public let cylTabBarItemSelectedImage = "CYLTabBarItemSelectedImage"
  * [CN] 可选的深色图片，对应 `CYLTabBarItemImage` / `CYLTabBarItemSelectedImage`，可为图片名或 UIImage。界面风格为深色时
  *      （系统设置或 `overrideUserInterfaceStyle`）Tab 显示这些图片，并自动切换。图片在 Asset Catalog 中自带 Dark 外观或存在
  *      「<图片名>_dark」（`UIImage.cyl_darkImageNameSuffix`）时无需设置；设置后优先于它们。
+ *      [EN] A UIImage keeps its own rendering mode.
+ *      An `Automatic` one is tinted as a template on Default and Liquid Glass.
+ *      `cyl_imageWithLightImage:darkImage:` keeps the mode of each image.
+ *      A name given to these keys is loaded as original.
+ *      `cyl_imageWithImageInfo:darkImageInfo:` loads its names as original too.
+ *      `CYLTabBarItemIconRenderingMode` can override the mode of a tab's images.
+ *      `cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:` with both names loads them as their assets are.
+ *      With the light name only, it forces `Automatic`, so an Original asset gets tinted.
+ *      `cyl_assetImageName:userInterfaceStyle:` loads an asset as it is.
+ *      The theme's `imageForName:` loads an asset name as it is too.
+ *      [CN] UIImage 保持自身的渲染模式。
+ *      `Automatic` 图片在默认样式与液态玻璃样式下按模板图着色。
+ *      `cyl_imageWithLightImage:darkImage:` 保持每张图片的渲染模式。
+ *      传给这些键的图片名按原图加载。
+ *      `cyl_imageWithImageInfo:darkImageInfo:` 的图片名同样按原图加载。
+ *      `CYLTabBarItemIconRenderingMode` 可以覆盖 Tab 图片的渲染模式。
+ *      `cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:` 传两个名称时，按资源本身的设置加载。
+ *      只传浅色名称时，它强制使用 `Automatic`，因此 Original 资源会被着色。
+ *      `cyl_assetImageName:userInterfaceStyle:` 按资源本身的设置加载。
+ *      主题的 `imageForName:` 对资源名同样按资源本身的设置加载。
  */
 public let cylTabBarItemDarkImage = "CYLTabBarItemDarkImage"
 
