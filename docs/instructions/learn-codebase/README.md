@@ -13,7 +13,7 @@ Run this check **before the first file is read**. The notes only reach claude-me
 The field is `CLAUDE_MEM_MEMORY_WATCH_ROOTS`: a **string** that holds a JSON array, one entry per project on this computer. It must contain an entry for this repository, and an entry for another project does not count. Example with placeholders (paths and names are yours; this repository's entry is the second one):
 
 ```json
-"CLAUDE_MEM_MEMORY_WATCH_ROOTS": "[{\"path\":\"<other-repo>/docs/instructions/learn-codebase\",\"project\":\"<other-project>\"},{\"path\":\"<repo>/docs/instructions/learn-codebase\",\"project\":\"CYLTabBarController\"}]"
+"CLAUDE_MEM_MEMORY_WATCH_ROOTS": "[{\"path\":\"<other-repo>/docs/learn-codebase\",\"project\":\"<other-project>\"},{\"path\":\"<repo>/docs/instructions/learn-codebase\",\"project\":\"CYLTabBarController\"}]"
 ```
 
 An entry belongs to this repository when **both** hold:
@@ -155,7 +155,7 @@ Save this as a temporary file outside the repository (for example `add_watch_roo
 import json, os, pathlib, re, subprocess, sys, time
 
 repo = pathlib.Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True, encoding="utf-8").strip())
-folder = repo / "docs" / "learn-codebase"
+folder = repo / "docs" / "instructions" / "learn-codebase"
 project = sys.argv[1] if len(sys.argv) > 1 else repo.name
 data_dir = pathlib.Path(os.environ.get("CLAUDE_MEM_DATA_DIR") or pathlib.Path.home() / ".claude-mem")
 settings = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else data_dir / "settings.json"
@@ -298,7 +298,7 @@ The plan is a run every week and one more before every release, which is 50+ run
 | Repository size | About 320 KB of notes per run, so about 17 MB a year in a public repository | About 320 KB, changing only where code changed |
 | claude-mem search | Every run adds about 14 new records with the same file names; a search returns several runs of the same note, and old runs claim things the code no longer does | A file whose content did not change adds nothing; a changed file adds one revision, so the newest content is easy to find |
 | Trust | The reader must pick the newest folder; an agent that opens an old one reads stale claims | One path, always the newest; the header names the commit |
-| History | Kept in the folder names | Kept by git (`git log -p -- docs/instructions/learn-codebase/notes`) and by `CHANGES.md` |
+| History | Kept in the folder names | Kept by git (`git log -p -- docs/instructions/learn-codebase/notes docs/learn-codebase/notes`) and by `CHANGES.md` |
 | Review cost | The owner reviews the full set again every week | The diff shows only what changed |
 | Cost to the owner, the agents and the search results | Every weekly run adds a full set to review, index and search | One set to review; the diff shows what changed |
 
@@ -356,7 +356,7 @@ Rules:
 
 The skills integrators use are read from the **mirror repository**, not from the source repository. The mirror is named after the project plus `-Swift`: for `CYLTabBarController` it is `ChenYilong/CYLTabBarController-Swift` (it exists, its default branch is `master`, checked 2026-12-16 with `gh api`; the owner released it for this on 2026-12-02, see `scripts/sync-spm-mirror.sh`).
 
-- **Where the skills are:** edited in `docs/instructions/skills/` of the source repository (`.agents/skills` links there) (`SKILLS_DIR`, section 8); published at `https://github.com/ChenYilong/CYLTabBarController-Swift/tree/<branch>/.agents/skills` in the mirror. Any link, path or instruction written for integrators points at the mirror, never at the source repository.
+- **Where the skills are:** edited in `docs/instructions/skills/` of the source repository (`SKILLS_DIR`, section 8; `.agents/skills` links there); published at `https://github.com/ChenYilong/CYLTabBarController-Swift/tree/<branch>/.agents/skills` in the mirror. Any link, path or instruction written for integrators points at the mirror, never at the source repository.
 - **How they get there:** `scripts/sync-spm-mirror.sh <branch>` copies the skills (into the mirror's `.agents/skills/`) and `.claude-plugin/` (each only when the commit has it) together with `Package.swift`, `CYLTabBarController/` and `LICENSE`; `.github/workflows/release.yml` runs `scripts/sync-spm-mirror.sh --release <version>` for every release, so **every release now pushes the skills too** (about 6.6 MB more than before; check the mirror's size after the first sync). The script **replaces everything** in the mirror except `.git` (`rsync --delete`), so never edit the mirror by hand and never copy files into it: the next sync deletes them.
 - **After a `learn-codebase` run:**
   1. Open the pull request with the skill edits and get it merged into the source branch (the script only syncs a branch that is already pushed to `origin`).
