@@ -693,6 +693,8 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
 - iPad: Liquid Glass reports a compact width, folds, and covers the PlusButton. FlatDesign reports a regular width and shows
   every tab without "More". This branch applies no item limit when the width is known to be regular while the tabs are
   set; before the controller is in a window it may not be known. Treat FlatDesign on iPad as a known limit until a run.
+  On iOS, tabs set at a regular width are set again when the width turns compact, so that they fold; an installed
+  library "More" is left as it is. TODO: this has not been run yet.
 
 ## Index notes for Android and HarmonyOS
 
