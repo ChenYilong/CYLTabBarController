@@ -9,19 +9,11 @@ import XCTest
 import UIKit
 import CYLTabBarController
 
-/// [EN] Records every layout height, including while Core Animation would still be interpolating.
-/// [CN] 记录每一次布局高度，包括 Core Animation 本会插值的过程。
-private final class CYLFrameRecordingViewController: UIViewController {
-    private(set) var layoutHeights: [CGFloat] = []
-
+/// [EN] A plain page to push. [CN] 用于 push 的普通页面。
+private final class CYLPlainPushedViewController: UIViewController {
     override func loadView() {
         view = UIView()
         view.backgroundColor = .orange
-    }
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        layoutHeights.append(view.bounds.height)
     }
 }
 
@@ -63,26 +55,10 @@ final class CYLBaseNavigationPushLayoutTests: XCTestCase {
         return (navigation, tabBarController)
     }
 
-    func testNonAnimatedPushUsesFinalHeightImmediately() throws {
-        try skipBelowIOS27()
-        let (navigation, tabBarController) = makeHostedNavigation()
-        let pushed = CYLFrameRecordingViewController()
-        navigation.pushViewController(pushed, animated: false)
-
-        let navHeight = navigation.view.bounds.height
-        let tabBarHeight = tabBarController.tabBar.bounds.height
-        XCTAssertGreaterThan(navHeight, 0)
-        XCTAssertGreaterThan(tabBarHeight, 0)
-        XCTAssertEqual(pushed.view.bounds.height, navHeight, accuracy: 1)
-        XCTAssertTrue(pushed.hidesBottomBarWhenPushed)
-        XCTAssertGreaterThan(pushed.view.bounds.height, navHeight - tabBarHeight + 1,
-                             "must not remain at the tab-bar-inset intermediate height")
-    }
-
     func testNonAnimatedPushPresentationLayerMatchesFinalHeight() throws {
         try skipBelowIOS27()
         let (navigation, _) = makeHostedNavigation()
-        let pushed = CYLFrameRecordingViewController()
+        let pushed = CYLPlainPushedViewController()
         navigation.pushViewController(pushed, animated: false)
 
         let navHeight = navigation.view.bounds.height

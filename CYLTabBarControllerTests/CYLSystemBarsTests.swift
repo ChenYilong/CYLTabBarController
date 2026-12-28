@@ -429,6 +429,24 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
+    /// [EN] The same for `setViewControllers`, called on the navigation controller itself.
+    /// [CN] `setViewControllers` 同样如此，这次在导航控制器自身上调用。
+    func testStackChangeSettingAPlainStackRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        show(controller) {
+            let page = CYLPushRecordingPage(style: .insetGrouped)
+            page.hidesBottomBarWhenPushed = true
+            navigation.cylPerformStackChange(showing: page, animated: false) {
+                navigation.setViewControllers([navigation.viewControllers[0], page], animated: false)
+            }
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+            spin(1)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, false)
+        }
+    }
+
     /// [EN] The library sets the flag only after the call. [CN] 本库在调用之后才设置该属性。
     func testNonAnimatedSetViewControllersWithoutTheAppsFlagKeepsAnimations() {
         withTabbedNavigation { _, navigation in
