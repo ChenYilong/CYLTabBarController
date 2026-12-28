@@ -16,6 +16,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -377,7 +378,44 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         val animationShows = cyl_isTabBarItemAnimationReady() && !CYLTabBarItemAnimationFailure.isLoading(cyl_tabBarItemAnimationView)
         if (item.image != null || item.selectedImage != null || animationShows) return null
         if (CYLTabBarItemAnimationURLOfAttributes(item.attributes).isNullOrBlank()) return null
-        return com.cyl.animateditem.CYLAnimatedItemView.defaultPlaceholderImage(context)?.mutate()
+        return com.cyl.animateditem.CYLAnimatedItemView.defaultPlaceholderImage(context)?.mutate()?.also { ownIcons.add(it) }
+    }
+
+    // [EN] The images that are the tab's own (the ones apply() shows, and the placeholder). Anything else on the icon view (a tap
+    //      animation frame, a theme `src`) is someone else's image and keeps the tint it always had. Weak: nothing is kept alive.
+    // [CN] 属于本 Tab 自身的图片（apply() 显示的图片与占位图）。图标视图上的其他图片（点击动画帧、主题 `src`）不是本 Tab 的，沿用原有着色。弱引用。
+    private val ownIcons: MutableSet<Drawable> = java.util.Collections.newSetFromMap(java.util.WeakHashMap<Drawable, Boolean>())
+    private var tintedIcon: Drawable? = null
+
+    // [EN] Frames and theme values set the image directly on the view, so the tint is checked before each draw.
+    // [CN] 动画帧与主题值直接给视图设置图片，因此在每次绘制前检查着色。
+    private val followShownIcon = ViewTreeObserver.OnPreDrawListener {
+        val shown = iconView.drawable
+        val tabBar = parent as? CYLTabBar
+        // [EN] Only on a change of image: a new filter on every draw would redraw forever, and would undo a swipe blend.
+        // [CN] 仅在图片变化时处理：每次绘制都设置新滤镜会无限重绘，并覆盖滑动渐变。
+        if (shown !== tintedIcon && tabBar != null) {
+            tintedIcon = shown
+            applyIconTint(iconColor(isSelected, tabBar, showsOwnIcon()))
+        }
+        true
+    }
+
+    private fun showsOwnIcon(): Boolean = iconView.drawable.let { it == null || it in ownIcons }
+
+    // [EN] As an iOS template image: the tint through the icon's own alpha (source-in). [CN] 与 iOS 模板图片相同：按图标自身 alpha 合成着色（source-in）。
+    private fun applyIconTint(color: Int?) {
+        if (color != null) iconView.setColorFilter(color, PorterDuff.Mode.SRC_IN) else iconView.clearColorFilter()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnPreDrawListener(followShownIcon)
+    }
+
+    override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnPreDrawListener(followShownIcon)
+        super.onDetachedFromWindow()
     }
 
     /**
@@ -429,7 +467,9 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         titleLabel.text = if (selected) item.cyl_selectedTitle ?: item.title ?: "" else item.title ?: ""
         val iconColor = iconColor(selected, tabBar)
         val icon = (if (selected) item.selectedImage ?: item.image else item.image)?.let { if (iconColor != null) tintCopy(it) else it.mutate() }
+        icon?.let { ownIcons.add(it) }
         iconView.setImageDrawable(icon ?: cyl_animationPlaceholder())
+        tintedIcon = iconView.drawable
         cyl_warnMissingAnimationEngine()
         val controller = tabBar.tabBarController
         titleLabel.setTextColor(titleColor(selected, tabBar))
@@ -441,8 +481,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
             titleLabel.textSize = font.size
             titleLabel.typeface = font.typeface ?: if (font.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
-        // [EN] As an iOS template image: the tint through the icon's own alpha (source-in). [CN] 与 iOS 模板图片相同：按图标自身 alpha 合成着色（source-in）。
-        if (iconColor != null) iconView.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN) else iconView.clearColorFilter()
+        applyIconTint(iconColor)
         val background = if (selected) item.cyl_selectedBackgroundColor else item.cyl_backgroundColor
         setBackgroundColor(background ?: Color.TRANSPARENT)
         contentDescription = item.accessibilityLabel ?: titleLabel.text
@@ -478,6 +517,8 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      *      A name given as the tab image with an icon color is therefore NOT tinted in "automatic": intended, iOS loads those names `alwaysOriginal`
      *      (`UIImage+CYLTabBarControllerExtention.swift`, `cylGetImage`; the host view too). Set "template" to tint it. The helpers above are different:
      *      iOS loads their names `.automatic`, so they are tinted as objects.
+     *      All of this is for the tab's own image; while the icon view shows anything else (a tap animation frame, a theme `src`),
+     *      only the rendering mode, the icon color and the FlatDesign unselected tint count (`own` false).
      * [CN] 按 iOS 规则返回图标的着色；null 表示按原图绘制。由 `setTabBarItemIcon` 设置的图标（含网络图标）从不着色。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的
      *      着色。"automatic" 取决于图片来源（`CYLIconSource`）：按名称、路径或 URL 给出的图片保持原图，即使设置了图标颜色；"system:" 名称为模板；
      *      App 以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式为原图。无法播放的动画的占位图为模板。
@@ -485,11 +526,19 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      *      `cyl_lightOrDarkModeImageWithOwner`（按名称）、`cyl_assetImageName` 与 `imageForName`（普通名称）得到的图片按对象处理。
      *      因此 "automatic" 下作为 Tab 图片给出的名称即使设置了图标颜色也不着色：这是有意为之，iOS 按 `alwaysOriginal` 加载这类名称（宿主视图同样）。需要着色时设为
      *      "template"。上述辅助方法不同：iOS 按 `.automatic` 加载其名称，因此按对象着色。
+     *      以上仅针对本 Tab 自身的图片；图标视图显示其他内容（点击动画帧、主题 `src`）时，只看渲染模式、图标颜色与扁平样式的未选中着色（`own` 为 false）。
      */
-    private fun iconColor(selected: Boolean, tabBar: CYLTabBar): Int? {
+    private fun iconColor(selected: Boolean, tabBar: CYLTabBar, own: Boolean = true): Int? {
         val controller = tabBar.tabBarController
         val color = if (selected) item.cyl_selectedIconColor ?: controller?.cyl_tabBarItemSelectedImageColor else item.cyl_iconColor ?: controller?.cyl_tabBarItemImageColor
         val templateColor = color ?: if (selected) tabBar.selectedTintColor else tabBar.unselectedTintColor
+        // [EN] Not the tab's own image on screen: the rule from before the image sources were told apart.
+        // [CN] 屏幕上不是本 Tab 自身的图片：沿用区分图片来源之前的规则。
+        if (!own) return when (item.cyl_iconRenderingMode) {
+            CYLTabBarConfiguration.ICON_RENDERING_ORIGINAL -> null
+            CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> templateColor
+            else -> color ?: if (!selected && tabBar.styleRenderer is CYLFlatDesignTabBarStyle) tabBar.unselectedTintColor else null
+        }
         val image = if (selected) item.selectedImage ?: item.image else item.image
         val kind = image?.let { CYLIconSource.kindOf(it) }
         if (kind == CYLIconSource.Kind.SET_IN_PLACE || item.cyl_themeIcons.any { it === image }) return null
@@ -510,8 +559,9 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      */
     internal fun cyl_setSelectionFraction(fraction: Float, tabBar: CYLTabBar) {
         titleLabel.setTextColor(CYLTabBarIndicator.blend(titleColor(false, tabBar), titleColor(true, tabBar), fraction))
-        val normal = iconColor(false, tabBar)
-        val selected = iconColor(true, tabBar)
+        val own = showsOwnIcon()
+        val normal = iconColor(false, tabBar, own)
+        val selected = iconColor(true, tabBar, own)
         if (normal != null && selected != null) iconView.setColorFilter(CYLTabBarIndicator.blend(normal, selected, fraction), PorterDuff.Mode.SRC_IN)
     }
 

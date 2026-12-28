@@ -422,6 +422,99 @@ class CYLTabIconTintTest {
      * [EN] The "More" button's own glyph takes the bar's tints: selected while its list shows, unselected otherwise (it stayed black before).
      * [CN] 「更多」按钮自带的图标使用 TabBar 的着色：其列表显示时为选中色，否则为未选中色（以前一直是黑色）。
      */
+    private val frameIcons = listOf(android.graphics.drawable.ColorDrawable(Color.RED), android.graphics.drawable.ColorDrawable(Color.BLUE))
+
+    /** [EN] A Default bar (an object icon is a template there) with a frame tap animation. [CN] 带帧点击动画的 Default 样式 TabBar（对象图标在此为模板）。 */
+    private fun framed(activity: androidx.fragment.app.FragmentActivity, style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default,
+                       extra: Map<String, Any?> = mapOf(CYLConstants.CYLTabBarItemImage to asset(255))): CYLTabBarController {
+        val tabs = listOf("A", "B").map { mapOf<String, Any?>(CYLConstants.CYLTabBarItemTitle to it) + extra }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
+        activity.setContentView(controller.view)
+        idle()
+        controller.tabBar.selectedTintColor = selectedTint
+        controller.tabBar.unselectedTintColor = unselectedTint
+        controller.cyl_defaultTabButtonAnimation = CYLTabButtonFrameAnimation().apply { images = frameIcons }
+        idle()
+        return controller
+    }
+
+    private fun drawn(button: CYLTabBarItemButton): android.graphics.ColorFilter? {
+        button.iconView.viewTreeObserver.dispatchOnPreDraw()
+        return button.iconView.colorFilter
+    }
+
+    private fun finishAnimations() = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
+
+    @Test
+    fun aShownTapFrameIsUntintedAndTheTabsIconIsTintedAgainAfterIt() = withActivity { activity ->
+        val buttons = framed(activity).tabBar.tabBarButtonArray
+        val own = buttons[1].iconView.drawable
+        buttons[1].performClick()
+        idle()
+        assertTrue("a frame is shown", buttons[1].iconView.drawable in frameIcons)
+        assertNull(drawn(buttons[1]))
+        finishAnimations()
+        buttons[0].performClick()
+        finishAnimations()
+        org.junit.Assert.assertSame("the icon is back", own, buttons[1].iconView.drawable)
+        assertEquals(tint(unselectedTint), drawn(buttons[1]))
+    }
+
+    @Test
+    fun aSelectionChangedDuringAFrameAnimationLeavesNoStaleTint() = withActivity { activity ->
+        val buttons = framed(activity).tabBar.tabBarButtonArray
+        buttons[1].performClick()
+        idle()
+        assertNull(drawn(buttons[1]))
+        buttons[0].performClick()
+        assertEquals("the left tab at once", tint(unselectedTint), drawn(buttons[1]))
+        idle()
+        assertTrue(buttons[0].iconView.drawable in frameIcons)
+        assertNull(drawn(buttons[0]))
+        finishAnimations()
+        assertTrue(buttons[1].iconView.drawable !in frameIcons)
+        assertEquals(tint(unselectedTint), drawn(buttons[1]))
+        assertNull("the selected tab still shows the last frame", drawn(buttons[0]))
+    }
+
+    @Test
+    fun aThemeSrcOnTheIconViewIsUntintedUntilTheTabImageIsBack() = withActivity { activity ->
+        val buttons = framed(activity).tabBar.tabBarButtonArray
+        assertEquals(tint(selectedTint), drawn(buttons[0]))
+        val manager = CYLThemeManagerCenter.themeManagerWithName(java.util.UUID.randomUUID().toString())
+        manager.addThemeIdentifier("a", mapOf("pic" to android.graphics.drawable.ColorDrawable(Color.GREEN)))
+        manager.currentThemeIdentifier = "a"
+        val own = buttons[0].iconView.drawable
+        buttons[0].iconView.cyl_themeValueManager = manager
+        buttons[0].iconView.cyl_themeValue = "src:pic"
+        assertTrue("the theme image is shown", buttons[0].iconView.drawable !== own)
+        assertNull(drawn(buttons[0]))
+        buttons[1].performClick()
+        finishAnimations()
+        assertEquals(tint(unselectedTint), drawn(buttons[0]))
+    }
+
+    @Test
+    fun aTapFrameKeepsTheMasterTintWhenAnIconColorIsSet() = withActivity { activity ->
+        val buttons = framed(activity, CYLEnums.CYLTabBarStyleType.FlatDesign,
+            mapOf(CYLConstants.CYLTabBarItemImage to asset(255), CYLConstants.CYLTabBarItemSelectedIconColor to "#FF3B30")).tabBar.tabBarButtonArray
+        assertNull("the object itself is original in FlatDesign", drawn(buttons[0]))
+        buttons[1].performClick()
+        buttons[0].performClick()
+        idle()
+        assertTrue(buttons[0].iconView.drawable in frameIcons)
+        assertEquals(tint(0xFFFF3B30.toInt()), drawn(buttons[0]))
+    }
+
+    @Test
+    fun aForeignImageOnATabWithNoImageFollowsTheMasterRule() = withActivity { activity ->
+        val buttons = framed(activity, extra = emptyMap()).tabBar.tabBarButtonArray
+        buttons.forEach {
+            it.iconView.setImageDrawable(android.graphics.drawable.ColorDrawable(Color.GREEN))
+            assertNull(drawn(it))
+        }
+    }
+
     @Test
     fun theMoreIconTakesTheBarTints() = withActivity { activity ->
         val titles = listOf("A", "B", "C", "D", "E", "F", "G")
