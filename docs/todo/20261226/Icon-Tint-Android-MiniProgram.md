@@ -611,3 +611,31 @@ untracked (`example/.tint-check/`); nothing is pushed.
 [EN] Environment: WeChat DevTools; `cli auto` on automator port 9430. Port 9420 is still held by an earlier automator of this run (pid 32800), and the DevTools main process (pid 68172, started 6:39 pm) is still running; neither is closed. No emulator, no device build, no heavy lock. Nothing is pushed.
 
 [CN] 环境：微信开发者工具；`cli auto` 的自动化端口为 9430。端口 9420 仍被本次运行较早的自动化会话占用（pid 32800），开发者工具主进程（pid 68172，下午 6:39 启动）仍在运行；两者均未关闭。未启动模拟器，未做设备构建，未持有重锁。未推送。
+
+## Pass rule, the seam check and the limits, 2026-12-28 · 通过规则、接缝检查与限制，2026-12-28
+
+[EN] Pass rule (set by the coordinator on 2026-12-28, not by the owner): the bar must match a plain image with no library, in the same simulator at the same position, and both are measured in the same capture. Three captures (`both9440`, `both9440b`, `both9440c`, run by `diag-both.js`) give 26 of 26 pairs that agree at the four interior points (left, right, ring, centre): the F5 template red against an alpha-128 red image (the selected item at css 2.5 in the selected=0 run, and the unselected red items at css 67.5 and 197.5), and the F6 seam (original) at css 2.5 and 262.5, with the bar's translateZ(0) frame on and off.
+
+[CN] 通过规则（由协调者于 2026-12-28 设定，非 owner 决定）：TabBar 必须与同一模拟器、同一位置上的无库普通图片匹配，两者在同一次截图中测量。三次截图（`both9440`、`both9440b`、`both9440c`，由 `diag-both.js` 运行）共 26 组配对，在四个内部点（左、右、环、中心）全部一致：F5 模板红色对比 alpha 128 的红色图片（selected=0 运行中 css 2.5 处的选中项，以及 css 67.5 与 197.5 处未选中的红色项），以及 F6 接缝（原图）在 css 2.5 与 262.5 处，TabBar 的 translateZ(0) 框架开与关两种状态下均一致。
+
+[EN] Method note: a plain reference must not overlap another image. In one early capture a plain image overlapped a translateZ frame image on the seam, so the sampled pixels came from the frame image and gave a false reading. Those readings are not counted.
+
+[CN] 方法说明：普通参照图片不得与其他图片重叠。在一次较早的截图中，普通图片与 translateZ 框架中的图片在接缝处重叠，取样像素来自框架图片，读数有误。该组读数不计入。
+
+[EN] The translateZ layer at integer device pixels: a clean capture with no overlapping images (`clean9440`) reads the F6 seam at css 260 as 127,205,21 inside a translateZ(0) frame, as 2,255,0 (exact) in the same frame without a transform, and as 2,255,0 for a plain image with no frame. At css 262.5 (half a device pixel) the bar reads 162,171,26 with the frame and without it. So the frame changes the seam sample only at integer positions.
+
+[CN] translateZ 图层在整数设备像素上的影响：无重叠的干净截图（`clean9440`）显示，在 css 260 处，F6 接缝在 translateZ(0) 框架内读数为 127,205,21；同一框架去掉变换后为 2,255,0（精确）；无框架的普通图片为 2,255,0。在 css 262.5（半个设备像素）处，TabBar 无论有无框架都读数为 162,171,26。因此框架仅在整数位置改变接缝取样。
+
+[EN] Limits, recorded as stated (no library or harness change):
+- Semi-transparent red and green (255,147,141 and 166,255,155, where 255,127,127 and 127,255,127 are expected) also appear with a plain image and a plain CSS rgba view, with no library. They are not confirmed on a real phone.
+- The F4 top row sits one pixel low. In the cells page, row 0 of every box is empty at css y 120 to 575. A plain image at css y 620 has row 0 white and rows 1 and 48 painted, so it sits one pixel low. The first capture at css y 125 did not show it. This is a simulator placement effect.
+- The bar's translateZ(0) frame is kept. With the frame transform removed, the frame offset no longer reaches the icons: they stay at css 2.5 and 262.5 at any shift, so that run does not test the frame's offset.
+
+[CN] 限制，按原样记录（未改动库或测试工具）：
+- 半透明的红色与绿色（255,147,141 与 166,255,155，期望值为 255,127,127 与 127,255,127）在无库的普通图片与普通 CSS rgba 视图中同样出现。未在真机上确认。
+- F4 顶行偏低一个像素。在图标框页中，css y 120 至 575 的每个框第 0 行为空。css y 620 处的普通图片第 0 行为白色，第 1 行与第 48 行被绘制，因此偏低一个像素。第一次截图中 css y 125 未出现此现象。这是模拟器的放置效果。
+- TabBar 的 translateZ(0) 框架保留。去掉框架变换后，框架偏移不再作用于图标：无论偏移量为多少，图标都位于 css 2.5 与 262.5，因此该次运行不能检验框架偏移。
+
+[EN] Not run: the iOS comparison. Scratch evidence is under `example/.tint-check/` and is not committed.
+
+[CN] 未运行：与 iOS 的比对。临时证据位于 `example/.tint-check/`，未提交。
