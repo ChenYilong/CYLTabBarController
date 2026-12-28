@@ -245,14 +245,16 @@ function cylKeyOfIdentifier(model, identifier) {
  */
 /**
  * [EN] The static icon tint of one state: the tab's icon color; a template icon without one takes the bar tint (the state's title color), as on iOS.
- *      Originals get ''. [CN] 某一状态的静态图标着色：Tab 的图标颜色；没有颜色的模板图标取 TabBar 着色（该状态的标题颜色），与 iOS 一致。原图为 ''。
+ *      Originals get ''. One exception, as before: in FlatDesign the unselected placeholder of an animation-only tab (not 'original') takes
+ *      the title color. [CN] 某一状态的静态图标着色：Tab 的图标颜色；没有颜色的模板图标取 TabBar 着色（该状态的标题颜色），与 iOS 一致。原图为 ''。一处沿用此前行为的例外：扁平样式下只有动画文件的 Tab（非 'original'），其未选中占位图取标题颜色。
  */
-function cylStateIconTint(item, selected, isDark) {
+function cylStateIconTint(item, selected, isDark, styleType) {
   if (selected) {
     if (item.selectedIconTint || !item.selectedTemplateIcon) return item.selectedIconTint;
     return item.selectedTitleColor || (isDark ? '#0A84FF' : '#007AFF');
   }
-  if (item.iconTint || !item.templateIcon) return item.iconTint;
+  const placeholder = styleType === 'flatDesign' && item.iconRenderingMode !== 'original' && !item.image && Boolean(item.lottie);
+  if (item.iconTint || !(item.templateIcon || placeholder)) return item.iconTint;
   return item.titleColor || '#8E8E93';
 }
 
@@ -767,7 +769,7 @@ Component({
       const color = selected ? item.selectedTitleColor : item.titleColor;
       const lottie = item.lottie;
       const isDarkBar = this.cylModel ? this.cylModel.isDark : false;
-      const iconTint = cylStateIconTint(item, false, isDarkBar);
+      const iconTint = cylStateIconTint(item, false, isDarkBar, this.cylModel && this.cylModel.styleType);
       const selectedIconTint = cylStateIconTint(item, true, isDarkBar);
       // [EN] The tab is drawn by cyl-tab-bar-item, with the iOS CYLFlatDesignTabBarItem property names.
       // [CN] Tab 由 cyl-tab-bar-item 绘制，使用 iOS CYLFlatDesignTabBarItem 的属性名。

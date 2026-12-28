@@ -73,3 +73,25 @@ test('alwaysOriginal is not tinted by an explicit icon color', () => {
   }
   assert.equal(cylAnimatedItemModel({ ...base, animationRenderingMode: '' }).iconTint, '#111111')
 })
+
+// [EN] A tab with only an animation file shows the placeholder image while the file cannot play; this is the tint it is drawn with.
+// [CN] 只有动画文件的 Tab 在文件无法播放时显示占位图；这是它绘制时的着色。
+const animationOnly = { CYLTabBarAnimationFilePath: '/a/b.pag', ...titles }
+
+test('flatDesign: the unselected placeholder of an animation-only tab keeps the title color in automatic', () => {
+  assert.deepEqual(drawn('flatDesign', animationOnly), ['#333333', ''])
+})
+
+test('flatDesign: in automatic an icon color leaves that placeholder in the title color', () => {
+  assert.deepEqual(drawn('flatDesign', { ...animationOnly, ...colors }), ['#333333', ''])
+})
+
+test('the placeholder of an animation-only tab is untinted in original, and in automatic outside flatDesign', () => {
+  for (const styleType of ['default', 'flatDesign', 'liquidGlass']) {
+    assert.deepEqual(drawn(styleType, { ...animationOnly, ...colors, CYLTabBarItemIconRenderingMode: 'original' }), ['', ''], styleType)
+  }
+  for (const styleType of ['default', 'liquidGlass']) {
+    assert.deepEqual(drawn(styleType, { ...animationOnly, ...colors }), ['', ''], styleType)
+  }
+  assert.deepEqual(drawn('flatDesign', { ...animationOnly, CYLTabBarItemImage: 'a.png' }), ['', ''], 'a static image stays original')
+})
