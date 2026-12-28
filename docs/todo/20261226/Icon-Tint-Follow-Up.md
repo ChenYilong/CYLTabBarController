@@ -59,7 +59,7 @@ exported `cylStaticIconTintColor` keeps its released meaning (its fourth paramet
 uses the non-exported `cylBarStaticIconTintColor`.
 
 [EN] Tests: `cyltabbar/test/cyl_icon_tint.test.mjs` and `cyltabbar/test/cyl_icon_tint_rules.test.mjs`, run with `node --test` on
-2026-12-29 (8 of 8 pass). The `ohosTest` file is as on master (the change of `6957579e7` was reverted) and was not run.
+2026-12-29 (9 of 9 pass). The `ohosTest` file is as on master (the change of `6957579e7` was reverted) and was not run.
 
 [CN] 鸿蒙的 Tab 图片是 `ResourceStr`（名称、路径、URL、`$r`），没有 drawable 对象，因此采用小程序的规则："automatic" 只给
 "system:" 图片着色，网络图标从不着色，取消 D2。它所依据的 iOS 规则在 iOS 源码中的位置：
@@ -77,4 +77,4 @@ uses the non-exported `cylBarStaticIconTintColor`.
 `cylStaticIconTintColor` 保持已发布的含义（第四个参数是 `fallsBackWhenUnset`）；TabBar 使用未导出的 `cylBarStaticIconTintColor`。
 
 [CN] 测试：`cyltabbar/test/cyl_icon_tint.test.mjs` 与 `cyltabbar/test/cyl_icon_tint_rules.test.mjs`，2026-12-29 用 `node --test` 运行
-（8 项全部通过）。`ohosTest` 文件与 master 一致（`6957579e7` 的改动已撤回），未运行。
+（9 项全部通过）。`ohosTest` 文件与 master 一致（`6957579e7` 的改动已撤回），未运行。
