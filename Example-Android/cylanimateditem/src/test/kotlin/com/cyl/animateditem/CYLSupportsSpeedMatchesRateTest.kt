@@ -51,10 +51,11 @@ class CYLSupportsSpeedMatchesRateTest {
             private set(value) { field = value; (drawable as? FakeSVGADrawable)?.currentFrame = value }
         var isAnimating = false
             private set
-        fun stepToFrame(frame: Int, andPlay: Boolean) { this.frame = frame; isAnimating = andPlay }
+        fun stepToFrame(frame: Int, andPlay: Boolean) { pauseAnimation(); this.frame = frame; isAnimating = andPlay }
         fun stepToPercentage(percentage: Double, andPlay: Boolean) { stepToFrame((percentage * 20).toInt().coerceIn(0, 19), andPlay) }
         fun setLoops(loops: Int) { /* [EN] The library's own animator, not modelled. [CN] 库自身的 animator，未模拟。 */ }
-        fun pauseAnimation() { isAnimating = false }
+        /** [EN] As SVGAPlayer 2.6.1: cancelling a running animator ends it, which moves to the end frame. [CN] 与 SVGAPlayer 2.6.1 相同：取消运行中的 animator 会触发结束回调，跳到末帧。 */
+        fun pauseAnimation() { if (isAnimating) frame = 19; isAnimating = false }
     }
 
     private val activity: Activity by lazy { Robolectric.buildActivity(Activity::class.java).setup().get() }
@@ -134,6 +135,24 @@ class CYLSupportsSpeedMatchesRateTest {
         player.play()
         assertTrue(view.isAnimating)
         assertEquals(true, player.isPlaying)
+    }
+
+    @Test
+    fun svgaAtTheFilesOwnSpeedResumesFromThePausedFrame() {
+        val (view, player) = svga()
+        player.play()
+        view.stepToFrame(7, true)
+        player.pause()
+        assertEquals("paused on its frame", 7, view.frame)
+        assertEquals(false, player.isPlaying)
+        player.resume()
+        assertEquals(7, view.frame)
+        assertTrue(view.isAnimating)
+        // [EN] Resume on a playing view keeps the frame too. [CN] 在播放中的视图上恢复也保留当前帧。
+        view.stepToFrame(12, true)
+        player.resume()
+        assertEquals(12, view.frame)
+        assertTrue(view.isAnimating)
     }
 
     @Test

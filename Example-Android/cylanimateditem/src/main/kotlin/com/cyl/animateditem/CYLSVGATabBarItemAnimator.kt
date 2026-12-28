@@ -204,8 +204,7 @@ object CYLSVGATabBarItemAnimator : CYLTabBarItemAnimator {
             CYLReflection.call(view, "stepToFrame", 0, false)
         }
 
-        // [EN] SVGAImageView.pauseAnimation keeps the frame; resuming steps to the current frame and plays on.
-        // [CN] SVGAImageView.pauseAnimation 保留当前帧；恢复时跳到当前帧并继续播放。
+        // [EN] `halt` keeps the frame; resuming steps to it and plays on. [CN] `halt` 保留当前帧；恢复时跳到该帧并继续播放。
         override fun pause() = perform { view -> halt(view) }
 
         override fun resume() = perform { view ->
@@ -241,7 +240,12 @@ object CYLSVGATabBarItemAnimator : CYLTabBarItemAnimator {
         // [EN] Stops whichever plays (the frame clock or the library's animator), keeping the frame. [CN] 停止正在播放的一方（帧时钟或库的 animator），保留当前帧。
         private fun halt(view: View) {
             (view.cyl_getTag(CLOCK_TAG) as? SVGAClock)?.cancel()
+            // [EN] 2.6.1 `pauseAnimation` cancels the animator while its listener is still on: the listener's end handler moves to
+            //      the end frame (fill mode Forward), so the frame shown is put back.
+            // [CN] 2.6.1 的 `pauseAnimation` 在监听器未移除时取消 animator：结束回调会跳到末帧（填充模式 Forward），因此把原来的帧放回去。
+            val frame = currentFrame(view)
             CYLReflection.call(view, "pauseAnimation")
+            if (currentFrame(view) != frame) CYLReflection.call(view, "stepToFrame", frame, false)
         }
 
         private fun drawable(view: View): Any? = (view as? ImageView)?.drawable
