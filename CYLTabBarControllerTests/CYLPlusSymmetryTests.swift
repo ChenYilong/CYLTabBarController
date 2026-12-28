@@ -541,7 +541,10 @@ final class CYLPlusSymmetryTests: XCTestCase {
     }
 
     private func rgb(_ color: UIColor?) -> String {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
         _ = color?.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
         return String(format: "%.2f %.2f %.2f %.2f", red, green, blue, alpha)
     }
