@@ -251,15 +251,17 @@ function cylKeyOfIdentifier(model, identifier) {
  *      TabBar 着色（该状态的标题颜色）。静态图片沿用 Tab 的图标颜色；没有颜色的模板图标取 TabBar 着色；原图为 ''。
  */
 function cylStateIconTint(item, selected, isDark) {
-  const image = selected ? item.gif || item.selectedImage || item.image : item.image;
-  const placeholder = Boolean(item.lottie) && !image;
-  const color = placeholder
-    ? (selected ? item.selectedPlaceholderTint : item.placeholderTint)
-    : (selected ? item.selectedIconTint : item.iconTint);
-  if (color || !(placeholder || (selected ? item.selectedTemplateIcon : item.templateIcon))) {
+  const state = selected
+    ? { image: item.gif || item.selectedImage || item.image, own: item.selectedIconTint, template: item.selectedTemplateIcon,
+      placeholder: item.selectedPlaceholderTint, title: item.selectedTitleColor, bar: isDark ? '#0A84FF' : '#007AFF' }
+    : { image: item.image, own: item.iconTint, template: item.templateIcon,
+      placeholder: item.placeholderTint, title: item.titleColor, bar: '#8E8E93' };
+  const showsPlaceholder = Boolean(item.lottie) && !state.image;
+  const color = showsPlaceholder ? state.placeholder : state.own;
+  if (color || !(showsPlaceholder || state.template)) {
     return color;
   }
-  return selected ? item.selectedTitleColor || (isDark ? '#0A84FF' : '#007AFF') : item.titleColor || '#8E8E93';
+  return state.title || state.bar;
 }
 
 function cylBarStyleType(itemStyle, styleType) {
