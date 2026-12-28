@@ -7,37 +7,11 @@
  *      200 pt（8 与 160 px），行从 120 pt 开始，每行相距 200 pt（96、256、416 px），均为 5 pt 的倍数，因此每个图标框的边都落在截图像素边界上。第一行位于状态栏之下。
  *      每组属性都经 cylReadConfiguration 处理，与着色检查页相同。
  */
-const { cylReadConfiguration } = require('cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_configuration');
+const { cellFor } = require('../cell');
 
 const FIXTURES = ['F4', 'F5', 'F6'];
 const MODES = ['original', 'template'];
-const TINT = '#0000FF';
-const ICON_SIZE = 180;
-const COLUMN_LEFT = { original: 10, template: 200 };
-const ROW_TOP = 120;
-const ROW_STEP = 200;
-const ENVIRONMENT = { systemTheme: 'light', appVersion: '', strings: {}, symbolsByTheme: {}, imageBasePath: '', animationBasePath: '', themeIdentifier: '' };
-
-function cellFor(fixture, mode, row) {
-  const attributes = {
-    CYLTabBarItemIdentifier: `${fixture}-${mode}`,
-    CYLTabBarItemTitle: '',
-    CYLTabBarItemImage: `/pages/tint-check/large/images/${fixture}.png`,
-    CYLTabBarItemIconRenderingMode: mode,
-    CYLTabBarItemIconColor: TINT,
-    CYLTabBarItemImageURLSize: `{${ICON_SIZE}, ${ICON_SIZE}}`,
-  };
-  const item = cylReadConfiguration({ CYLTabBarControllerTabBarItemsAttributes: [attributes] }, ENVIRONMENT).items[0];
-  return {
-    id: `${fixture}-${mode}`,
-    image: item.image,
-    selectedImage: item.selectedImage,
-    iconTint: item.iconTint,
-    size: `{${item.imageSize.width}, ${item.imageSize.height}}`,
-    left: COLUMN_LEFT[mode],
-    top: ROW_TOP + row * ROW_STEP,
-  };
-}
+const LAYOUT = { images: '/pages/tint-check/large/images', iconSize: 180, columnLeft: { original: 10, template: 200 }, rowTop: 120, rowStep: 200 };
 
 Page({
   data: {
@@ -46,7 +20,7 @@ Page({
 
   onLoad() {
     const cells = [];
-    FIXTURES.forEach((fixture, row) => MODES.forEach((mode) => cells.push(cellFor(fixture, mode, row))));
+    FIXTURES.forEach((fixture, row) => MODES.forEach((mode) => cells.push(cellFor(fixture, mode, row, LAYOUT))));
     this.setData({ cells });
   },
 });

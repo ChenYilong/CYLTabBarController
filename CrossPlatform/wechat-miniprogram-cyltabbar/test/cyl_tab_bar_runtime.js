@@ -1,6 +1,6 @@
 /**
- * [EN] Mounts the tab bar component in node, shared by the icon tint tests. Not a test file itself.
- * [CN] 在 node 中挂载 TabBar 组件，供图标着色测试共用。本身不是测试文件。
+ * [EN] Mounts the tab bar component in node, shared by the icon tint and tab flicker tests. Not a test file itself.
+ * [CN] 在 node 中挂载 TabBar 组件，供图标着色与 Tab 闪动测试共用。本身不是测试文件。
  */
 const path = require('node:path')
 

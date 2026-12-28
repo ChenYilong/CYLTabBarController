@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# [EN] One HarmonyOS icon tint run. Run: run.sh <app dir> <scratch dir> <snapshot.jpeg>
-#      <app dir> is inside this repository; <scratch dir> is inside the temporary directory (TMPDIR; an ASCII path for hvigor).
+# [EN] One HarmonyOS icon tint run. Run: run.sh <snapshot.jpeg>
+#      The app copied is the one that holds this script; the copy is $TMPDIR/cyl-tint-scratch (an ASCII path for hvigor).
 #      1. prepare-scratch.py copies the app to the scratch dir and adds the TintCheck page and route there (the shipped tree is not changed).
 #      2. ohpm and hvigor build the HAP as scripts/harmonyos-build.sh does.
 #      3. The HAP is installed on the device, the tint-check route is launched, and a snapshot is taken and copied to the snapshot path.
@@ -10,8 +10,8 @@
 #      Env: HDC_TARGET (device, for example 127.0.0.1:5555), DEVECO_HOME (default "/c/Program Files/Huawei/DevEco Studio"),
 #      HDC (hdc binary, default under DEVECO_HOME), PY (default "py -3").
 #      The caller holds the heavy lock and checks the DispatchKeyEvent count first (docs/Icon-Tint-Android-MiniProgram.md).
-# [CN] 一次 HarmonyOS 图标着色运行。用法：run.sh <应用目录> <临时目录> <快照.jpeg>
-#      <应用目录> 在本仓库内；<临时目录> 在系统临时目录内（TMPDIR；hvigor 需要 ASCII 路径）。
+# [CN] 一次 HarmonyOS 图标着色运行。用法：run.sh <快照.jpeg>
+#      复制的是本脚本所在的应用；副本为 $TMPDIR/cyl-tint-scratch（hvigor 需要 ASCII 路径）。
 #      1. prepare-scratch.py 把应用复制到临时目录，并在那里加入 TintCheck 页面与路由（发布的目录不变）。
 #      2. ohpm 与 hvigor 按 scripts/harmonyos-build.sh 的方式构建 HAP。
 #      3. 把 HAP 装到设备上，启动 tint-check 路由，截图并复制到快照路径。
@@ -21,9 +21,7 @@
 #      调用者须先持有 heavy lock 并检查 DispatchKeyEvent 计数（docs/Icon-Tint-Android-MiniProgram.md）。
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SRC="$1"
-DST="$2"
-OUT="$3"
+OUT="$1"
 DEVECO="${DEVECO_HOME:-/c/Program Files/Huawei/DevEco Studio}"
 HDC_BIN="${HDC:-$DEVECO/sdk/default/openharmony/toolchains/hdc}"
 HDC_ARGS=()
@@ -32,7 +30,7 @@ if [[ -n "${HDC_TARGET:-}" ]]; then
 fi
 PY="${PY:-py -3}"
 # shellcheck disable=SC2086
-$PY "$HERE/prepare-scratch.py" "$SRC" "$DST" || exit 1
+DST="$($PY "$HERE/prepare-scratch.py")" || exit 1
 export JAVA_HOME="$DEVECO/jbr" DEVECO_SDK_HOME="$DEVECO/sdk"
 export PATH="$DEVECO/jbr/bin:$DEVECO/tools/node:$DEVECO/tools/ohpm/bin:$PATH"
 cd "$DST" || exit 1
