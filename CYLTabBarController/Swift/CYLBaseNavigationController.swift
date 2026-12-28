@@ -27,11 +27,17 @@ open class CYLBaseNavigationController: UINavigationController {
 
     open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
         cylBaseNavigationWillPush(viewController)
+        // [EN] The layout steps below are for iOS 27+, where the page can grow (issue 906). Older systems push as before.
+        // [CN] 下面的布局步骤只用于会出现放大问题的 iOS 27+（issue 906）。更早的系统按原样 push。
+        guard #available(iOS 27.0, *) else {
+            super.pushViewController(viewController, animated: animated)
+            return
+        }
         guard !animated else {
             super.pushViewController(viewController, animated: true)
-            // FIX: iOS 26+ — force the final layout outside the push animation so the page does not grow from
+            // FIX: iOS 27+ — force the final layout outside the push animation so the page does not grow from
             //      CGRect.zero (darjeelingsteve.com / FB19766298).
-            // [CN] FIX：iOS 26+ 在 push 动画之外强制最终布局，避免页面从 CGRect.zero 放大（darjeelingsteve.com / FB19766298）。
+            // [CN] FIX：iOS 27+ 在 push 动画之外强制最终布局，避免页面从 CGRect.zero 放大（darjeelingsteve.com / FB19766298）。
             transitionCoordinator?.animate(alongsideTransition: { _ in
                 UIView.performWithoutAnimation {
                     viewController.view.layoutIfNeeded()
