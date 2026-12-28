@@ -18,21 +18,38 @@ internal object CYLIconSource {
     // [EN] Keys are weak and compared by identity (`Drawable` does not override `equals`). [CN] 键为弱引用，按实例比较。
     private val sources = WeakHashMap<Drawable, Kind>()
 
-    /** [EN] `drawable` was made from `name`. [CN] `drawable` 由 `name` 生成。 */
+    /**
+     * [EN] `drawable` was made from `name`. [CN] `drawable` 由 `name` 生成。
+     */
     @Synchronized fun mark(drawable: Drawable?, name: String) {
         if (drawable != null) sources[drawable] = if (name.startsWith("system:")) Kind.SYMBOL else Kind.NAMED
     }
 
-    /** [EN] `drawable` was set with `setTabBarItemIcon`. [CN] `drawable` 由 `setTabBarItemIcon` 设置。 */
+    /**
+     * [EN] `drawable` was set with `setTabBarItemIcon`. [CN] `drawable` 由 `setTabBarItemIcon` 设置。
+     */
     @Synchronized fun markSetInPlace(drawable: Drawable?) {
         if (drawable != null) sources[drawable] = Kind.SET_IN_PLACE
     }
 
-    /** [EN] `to` is a copy of `from`. [CN] `to` 是 `from` 的副本。 */
+    /**
+     * [EN] `to` is a copy of `from`. [CN] `to` 是 `from` 的副本。
+     */
     @Synchronized fun copy(from: Drawable, to: Drawable) {
         sources[from]?.let { sources[to] = it }
     }
 
-    /** [EN] null: passed as an object. [CN] null 表示以对象传入。 */
-    @Synchronized fun kindOf(drawable: Drawable): Kind? = sources[(drawable as? CYLThemeImage)?.cyl_rawImage ?: drawable]
+    /**
+     * [EN] null: passed as an object. A light / dark pair (`CYLDynamicDrawable`) without a record of its own takes its kind from its
+     *      parts: with an object among them it follows the object rule, otherwise it is judged by the part shown now, as iOS keeps the
+     *      rendering mode of each appearance.
+     * [CN] null 表示以对象传入。没有自身记录的浅色 / 深色组合图片（`CYLDynamicDrawable`）由其两部分决定：其中有对象时按对象规则，否则按当前显示的
+     *      那一张判定，与 iOS 按外观分别保留渲染方式一致。
+     */
+    @Synchronized fun kindOf(drawable: Drawable): Kind? {
+        val image = (drawable as? CYLThemeImage)?.cyl_rawImage ?: drawable
+        sources[image]?.let { return it }
+        if (image !is CYLDynamicDrawable || kindOf(image.light) == null || kindOf(image.dark) == null) return null
+        return kindOf(image.resolved)
+    }
 }

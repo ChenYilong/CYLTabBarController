@@ -7,6 +7,7 @@ import android.graphics.PorterDuffColorFilter
 import android.graphics.drawable.BitmapDrawable
 import androidx.fragment.app.Fragment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -79,6 +80,37 @@ class CYLTabIconTintTest {
         assertEquals(PorterDuffColorFilter(unselectedTint, PorterDuff.Mode.SRC_IN), opaque.tabBar.tabBarButtonArray[1].iconView.colorFilter)
         val original = controller(activity, 158, mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "original"))
         original.tabBar.tabBarButtonArray.forEach { assertNull(it.iconView.colorFilter) }
+    }
+
+    /**
+     * [EN] A light / dark pair of two named images stays original, as each of them does (iOS loads names `alwaysOriginal`); a drawable
+     *      object, alone or in a pair, is still a template on Default and Liquid Glass.
+     * [CN] 两张具名图片组成的浅色 / 深色组合与单张一样保持原图（iOS 按 `alwaysOriginal` 加载名称图片）；drawable 对象无论单独还是在组合中，
+     *      在 Default 与液态玻璃样式仍为模板。
+     */
+    @Test
+    fun aPairOfNamedImagesStaysOriginalAndAnObjectIsStillTinted() = withActivity { activity ->
+        val resolver = CYLTabBarConfiguration.imageResolver
+        CYLTabBarConfiguration.imageResolver = CYLTabBarConfiguration.CYLTabBarImageResolver { _, _ -> asset(255) }
+        try {
+            for (style in listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass)) {
+                val named = { name: String -> CYLTabBarConfiguration.drawable(activity, name)!! }
+                val images = listOf(
+                    CYLImages.cyl_imageWithImageInfo(activity, named("light"), named("dark"))!!,
+                    asset(255),
+                    CYLImages.cyl_imageWithImageInfo(activity, named("light"), asset(255))!!)
+                val tabs = images.map { mapOf(CYLConstants.CYLTabBarItemTitle to "T", CYLConstants.CYLTabBarItemImage to it) }
+                val controller = CYLTabBarController(activity, images.map { Page() }, tabs, style, null)
+                activity.setContentView(controller.view)
+                idle()
+                val buttons = controller.tabBar.tabBarButtonArray
+                assertNull("$style: two named images stay original", buttons[0].iconView.colorFilter)
+                assertNotNull("$style: a drawable object is tinted", buttons[1].iconView.colorFilter)
+                assertNotNull("$style: a pair with an object is tinted", buttons[2].iconView.colorFilter)
+            }
+        } finally {
+            CYLTabBarConfiguration.imageResolver = resolver
+        }
     }
 
     /**
