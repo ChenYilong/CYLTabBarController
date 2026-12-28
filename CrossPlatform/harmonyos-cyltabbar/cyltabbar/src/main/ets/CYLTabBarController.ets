@@ -1755,8 +1755,8 @@ export struct CYLTabBarController {
 
   /**
    * [EN] The color filter of tab `index`'s icon Image: a GIF's `tint` option (`cylGifColorFilter`); for a static icon the
-   *      tint of `cylStaticIconTintColor`; none: the image keeps its own colors.
-   * [CN] Tab `index` 图标 Image 的颜色滤镜：GIF 用其 `tint` 选项（`cylGifColorFilter`）；静态图标用 `cylStaticIconTintColor` 的着色；
+   *      tint of `cylStaticTintOf`; none: the image keeps its own colors.
+   * [CN] Tab `index` 图标 Image 的颜色滤镜：GIF 用其 `tint` 选项（`cylGifColorFilter`）；静态图标用 `cylStaticTintOf` 的着色；
    *      没有时保持原图颜色。
    */
   cylIconColorFilter(index: number): ColorFilter {
@@ -1781,7 +1781,7 @@ export struct CYLTabBarController {
     const fallback = selected ? this.cylTabSelectedIconColor(index) : this.cylTabNormalIconColor(index);
     const image = selected ? (item.selectedImage ?? item.image) : item.image;
     const isTemplateImage: boolean = typeof image === 'string' && image.startsWith('system:');
-    return cylStaticIconTintColor(item.iconRenderingMode ?? this.iconRenderingMode, explicit, fallback, isTemplateImage);
+    return cylBarStaticIconTintColor(item.iconRenderingMode ?? this.iconRenderingMode, explicit, fallback, isTemplateImage);
   }
 
   /**
@@ -2442,11 +2442,11 @@ export function cylIconRenderingMode(mode: string | undefined): string {
 }
 
 /**
- * [EN] The tint of a static tab icon for its state, as on iOS: 'original' none (''); 'template' the explicit icon color, else `fallback` (the
- *      bar's selected / unselected title color); 'automatic' the same for a template image (`isTemplateImage`, a "system:" name), and none
- *      for any other image (a name, path or resource), even with an icon color.
- * [CN] 静态 Tab 图标在其状态下的着色，与 iOS 一致：'original' 无（''）；'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中
- *      标题色）；'automatic' 对模板图片（`isTemplateImage`，"system:" 名称）同上，其他图片（名称、路径、资源）即使有图标颜色也不着色。
+ * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's
+ *      selected / unselected title color), 'automatic' the explicit icon color only ('' without one: the image keeps its colors), except with
+ *      `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
+ * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中标题色），
+ *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色）。
  */
 /**
  * [EN] The classic bar's background: `color` when set (not ''), else '#F8F8F8' light / '#1C1C1E' dark (owner decision D3, 2026-11-27, as Android).
@@ -2460,7 +2460,25 @@ export function cylTabBarBackgroundColor(color: ResourceColor, dark: boolean): R
 }
 
 export function cylStaticIconTintColor(mode: string | undefined, explicit: ResourceColor | undefined, fallback: ResourceColor,
-  isTemplateImage: boolean = false): ResourceColor {
+  fallsBackWhenUnset: boolean = false): ResourceColor {
+  const resolved = cylIconRenderingMode(mode);
+  if (resolved === 'original') {
+    return '';
+  }
+  return explicit ?? (resolved === 'template' || fallsBackWhenUnset ? fallback : '');
+}
+
+/**
+ * [EN] The tint the tab bar draws a static icon with, as on iOS: 'original' none (''); 'template' the explicit icon color, else `fallback` (the
+ *      bar's selected / unselected title color); 'automatic' the same for a template image (`isTemplateImage`, a "system:" name), and none
+ *      for any other image (a name, path or resource), even with an icon color. Not exported: the exported `cylStaticIconTintColor` keeps
+ *      its released meaning.
+ * [CN] TabBar 绘制静态图标所用的着色，与 iOS 一致：'original' 无（''）；'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中
+ *      标题色）；'automatic' 对模板图片（`isTemplateImage`，"system:" 名称）同上，其他图片（名称、路径、资源）即使有图标颜色也不着色。不导出：
+ *      导出的 `cylStaticIconTintColor` 保持已发布的含义。
+ */
+function cylBarStaticIconTintColor(mode: string | undefined, explicit: ResourceColor | undefined, fallback: ResourceColor,
+  isTemplateImage: boolean): ResourceColor {
   const resolved = cylIconRenderingMode(mode);
   if (resolved === 'original' || (resolved === 'automatic' && !isTemplateImage)) {
     return '';

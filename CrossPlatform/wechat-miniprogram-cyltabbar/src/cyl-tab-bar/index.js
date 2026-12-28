@@ -248,9 +248,12 @@ function cylKeyOfIdentifier(model, identifier) {
  *      Originals get ''. [CN] 某一状态的静态图标着色：Tab 的图标颜色；没有颜色的模板图标取 TabBar 着色（该状态的标题颜色），与 iOS 一致。原图为 ''。
  */
 function cylStateIconTint(item, selected, isDark) {
-  const tint = selected ? item.selectedIconTint : item.iconTint;
-  if (tint || !item.templateIcon) return tint;
-  return selected ? item.selectedTitleColor || (isDark ? '#0A84FF' : '#007AFF') : item.titleColor || '#8E8E93';
+  if (selected) {
+    if (item.selectedIconTint || !item.selectedTemplateIcon) return item.selectedIconTint;
+    return item.selectedTitleColor || (isDark ? '#0A84FF' : '#007AFF');
+  }
+  if (item.iconTint || !item.templateIcon) return item.iconTint;
+  return item.titleColor || '#8E8E93';
 }
 
 function cylBarStyleType(itemStyle, styleType) {

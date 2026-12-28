@@ -30,7 +30,8 @@ import { CYLAnimatedItemSource } from './CYLAnimatedItemSource';
 import {
   CYLAnimatedItemTintInput, CYLAnimatedItemTintResult, cylAnimatedItemResolveTint, cylAnimatedItemEffective,
   CYLAnimatedItemDividerInput, CYLAnimatedItemDividerResult, cylAnimatedItemDividerColor, CYL_ANIMATED_ITEM_DIVIDER_LENGTH,
-  CYL_ANIMATED_ITEM_DIVIDER_ALPHA, cylAnimatedItemEffectiveRenderingMode, CYL_RENDERING_MODE_AUTOMATIC
+  CYL_ANIMATED_ITEM_DIVIDER_ALPHA, cylAnimatedItemEffectiveRenderingMode, CYL_RENDERING_MODE_AUTOMATIC,
+  CYL_RENDERING_MODE_ORIGINAL
 } from './CYLAnimatedItemColors';
 import { CYL_COLOR_COUNT_UNKNOWN, CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE, cylAnimatedItemStaticImageTints } from './CYLAnimatedItemColorCount';
 import { cylAnimatedItemDetectColorKind, cylAnimatedItemDetectImageColorKind } from './CYLAnimatedItemColorCountLoader';
@@ -1683,10 +1684,15 @@ export struct CYLAnimatedItemView {
 
   /**
    * [EN] What tints the shown static image: the explicit icon color, else the effective icon color when the rendering mode tints it
-   *      (`tintsStaticImageAutomatically`), else '' (its own colors).
-   * [CN] 显示中的静态图片的着色：显式图标颜色；否则当渲染方式要求着色时为生效的图标颜色（`tintsStaticImageAutomatically`）；否则为 ''（原色）。
+   *      (`tintsStaticImageAutomatically`), else '' (its own colors). 'alwaysOriginal' is always ''.
+   * [CN] 显示中的静态图片的着色：显式图标颜色；否则当渲染方式要求着色时为生效的图标颜色（`tintsStaticImageAutomatically`）；否则为 ''（原色）。'alwaysOriginal' 总是 ''。
    */
   cylStaticTintColor(): ResourceColor {
+    // [EN] 'alwaysOriginal' never tints, not even with an explicit icon color. [CN] 'alwaysOriginal' 从不着色，即使设置了显式图标颜色。
+    const mode: string = cylAnimatedItemEffectiveRenderingMode(this.animationRenderingMode, '', this.stackAnimationRenderingMode);
+    if (mode === CYL_RENDERING_MODE_ORIGINAL) {
+      return '';
+    }
     const explicit: ResourceColor = this.cylExplicitIconColor();
     if (explicit !== '' || !this.tintsStaticImageAutomatically) {
       return explicit;
@@ -1695,7 +1701,6 @@ export struct CYLAnimatedItemView {
     if (this.cylStaticKindRevision < 0) {
       return '';
     }
-    const mode: string = cylAnimatedItemEffectiveRenderingMode(this.animationRenderingMode, '', this.stackAnimationRenderingMode);
     const kind: string = CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE.get(this.cylStaticImageKey(this.cylFallbackImage())) ?? CYL_COLOR_COUNT_UNKNOWN;
     return cylAnimatedItemStaticImageTints(mode, kind) ? this.cylEffectiveIconColor() : '';
   }

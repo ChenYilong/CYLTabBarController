@@ -6,45 +6,9 @@
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const path = require('node:path')
 const reader = require('../src/cyl-tab-bar/cyl_configuration')
 const { cylAnimatedItemModel } = require('../src/cyl-animated-item/cyl_animated_item_model')
-
-function cylRuntime() {
-  global.wx = { getSystemInfoSync: () => ({ theme: 'light' }), getAppBaseInfo: () => ({ theme: 'light' }) }
-  let definition
-  global.Component = (d) => { definition = d }
-  const file = path.join(__dirname, '../src/cyl-tab-bar/index.js')
-  delete require.cache[file]
-  require(file)
-  delete global.Component
-  const observed = Object.keys(definition.observers)[0].split(',').map((key) => key.trim())
-  /** [EN] Mounts a bar; `frames` holds the selected positions of every render. [CN] 挂载 TabBar；`frames` 记录每次渲染的选中位置。 */
-  function mount(properties) {
-    const data = { ...definition.data }
-    Object.entries(definition.properties).forEach(([key, value]) => { data[key] = value.value })
-    Object.assign(data, { loggedIn: true, itemStyle: 'liquidGlass' }, properties)
-    const bar = {
-      data, frames: [], cylBadges: {}, cylCovers: {}, cylBadgeAttributes: {}, selectComponent: () => null, triggerEvent() {},
-      setData(patch, callback) {
-        const before = this.data.cylSlots
-        Object.assign(this.data, patch)
-        if (observed.some((key) => key in patch)) this.cylRender()
-        if (this.data.cylSlots !== before) this.frames.push(this.data.cylSlots.map((slot) => Boolean(slot.selected)).indexOf(true))
-        if (callback) callback()
-      },
-      ...definition.methods,
-    }
-    bar.cylSyncLottie = () => {}
-    bar.cylPlayTapAnimation = () => {}
-    bar.cylPlayTabButtonTapFeedback = () => {}
-    bar.cylRecordTap = () => {}
-    bar.cylLongPressed = false
-    definition.lifetimes.attached.call(bar)
-    return bar
-  }
-  return { definition, mount }
-}
+const { cylRuntime } = require('./cyl_tab_bar_runtime')
 
 const environment = { symbols: { house: '/h.png' } }
 const colors = { CYLTabBarItemIconColor: '#111111', CYLTabBarItemSelectedIconColor: '#222222' }
@@ -67,6 +31,17 @@ test('template tints a name; a URL icon is never tinted', () => {
   }
 })
 
+test('template: each state is decided by the image it shows; a URL state is never tinted', () => {
+  const template = { CYLTabBarItemIconRenderingMode: 'template', ...colors }
+  const url = 'https://example.com/a.png'
+  assert.deepEqual(tints(read({ CYLTabBarItemImage: 'a.png', CYLTabBarItemSelectedImage: url, ...template })), ['#111111', ''])
+  assert.deepEqual(tints(read({ CYLTabBarItemImage: url, CYLTabBarItemSelectedImage: 'a.png', ...template })), ['', '#222222'])
+  const dark = reader.cylReadConfiguration({ CYLTabBarControllerTabBarItemsAttributes: [
+    { CYLTabBarItemIdentifier: 'a', CYLTabBarItemImage: 'a.png', CYLTabBarItemDarkImage: url, ...template },
+  ] }, { ...environment, systemTheme: 'dark' }).items[0]
+  assert.deepEqual(tints(dark), ['', ''])
+})
+
 // [EN] The tint each tab is drawn with: `[unselected, selected]`. [CN] 每个 Tab 实际绘制的着色：`[未选中, 选中]`。
 function drawn(styleType, attributes) {
   const tab = (identifier) => ({ CYLTabBarItemIdentifier: identifier, CYLTabBarItemTitle: identifier, ...attributes })
@@ -84,6 +59,8 @@ for (const styleType of ['default', 'flatDesign', 'liquidGlass']) {
     assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'system:house', ...titles }), ['#333333', '#444444'])
     assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'system:house', CYLTabBarItemIconRenderingMode: 'template' }), ['#8E8E93', '#007AFF'])
     assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'a.png', ...titles }), ['', ''])
+    assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'a.png', CYLTabBarItemSelectedImage: 'https://example.com/a.png',
+      CYLTabBarItemIconRenderingMode: 'template', ...titles }), ['#333333', ''])
     assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'system:house', CYLTabBarItemIconRenderingMode: 'original', ...titles }), ['', ''])
   })
 }

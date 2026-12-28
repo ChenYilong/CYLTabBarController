@@ -21,7 +21,7 @@ function block(start, indent) {
 }
 
 const code = block('export function cylIconRenderingMode\\(', '').replace('export ', '')
-  + block('export function cylStaticIconTintColor\\(', '').replace('export ', '')
+  + block('function cylBarStaticIconTintColor\\(', '')
   + `class Bar {\n${block('cylIcon\\(index', '  ')}${block('private cylStaticTintOf\\(', '  ')}}\n`
 const Bar = new Function(`${stripTypeScriptTypes(code)}return Bar`)()
 
@@ -35,6 +35,24 @@ function tint(item, { selected = false, dark = false } = {}) {
 }
 
 const template = { iconRenderingMode: 'template' }
+
+// [EN] The exported function keeps its released meaning; only the bar follows the iOS rule. [CN] 导出函数保持已发布的含义；仅 TabBar 按 iOS 规则。
+const exported = new Function(`${stripTypeScriptTypes(block('export function cylIconRenderingMode\\(', '').replace('export ', '')
+  + block('export function cylStaticIconTintColor\\(', '').replace('export ', ''))}return cylStaticIconTintColor`)()
+
+test('the exported cylStaticIconTintColor keeps its released meaning', () => {
+  assert.equal(exported('original', '#111111', '#333333', true), '')
+  assert.equal(exported('template', undefined, '#333333'), '#333333')
+  assert.equal(exported('template', '#111111', '#333333'), '#111111')
+  assert.equal(exported('automatic', '#111111', '#333333'), '#111111')
+  assert.equal(exported(undefined, undefined, '#333333'), '')
+  assert.equal(exported('automatic', undefined, '#333333', true), '#333333')
+})
+
+test('the bar tints a "system:" image only, in "automatic"', () => {
+  assert.equal(tint({ image: 'a.png', iconColor: '#111111' }), '')
+  assert.equal(tint({ image: 'system:house' }), '#111111')
+})
 
 test('an https image is not tinted under "template"', () => {
   for (const image of ['https://example.com/a.png', 'HTTPS://example.com/a.png', 'http://example.com/a.png']) {
