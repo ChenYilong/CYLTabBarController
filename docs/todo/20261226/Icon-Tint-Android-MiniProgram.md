@@ -6,10 +6,10 @@
 [CN] **2026-12-27 起行为已修改：** 见下文“按图片来源决定 automatic”与 `Icon-Tint-MiniProgram-Fix.md`。此处到该节之间是修改前的分析。
 
 [EN] Static analysis, 2026-12-26. No behavior was changed, nothing was built or run. The iOS rule below is read from
-the code and docs; the measured iOS table (`docs/Icon-Tint.md`, written on the Mac) decides it.
+the code and docs; the measured iOS table (`docs/Icon-Tint.md`, written on the Mac) decides it. That table is not committed in this repository: the checkout has only its row descriptions and pass or fail results (`Icon-Tint-iOS-Table.md`), not the five-point RGBA values.
 
 [CN] 静态分析，2026-12-26。没有改变任何行为，也没有构建或运行。下面的 iOS 规则来自代码与文档；以 Mac 上实测的 iOS 表格
-（`docs/Icon-Tint.md`）为准。
+（`docs/Icon-Tint.md`）为准。该表未纳入本仓库：本检出仅有各行描述与通过或失败结果（`Icon-Tint-iOS-Table.md`），没有五个取样点的 RGBA 值。
 
 ## 目录 / Contents
 
@@ -444,9 +444,9 @@ points, their pixels equal the table's straight RGBA values in original mode.
 
 [CN] 测试图：`images/F1.png` 至 `F6.png`，48 px，按表中的几何以 4 × 4 超采样绘制。读回五个取样点的像素，在原图模式下与表中的直通 RGBA 值一致。
 
-[EN] Scale, measured: the automator reports `pixelRatio` 3 and a 402 × 874 pt window, but the screenshot is 314 × 682 px, so the scale is 314/402 = 0.781 px per pt horizontally and 682/874 = 0.780 px per pt vertically. The icon box is set to 61.54 pt and lays out at 61.53 pt; on the screenshot that is 48.06 px wide and 48.02 px high, so the 48 px fixture is drawn at very nearly 1:1, not exactly. The `pixelRatio` 3 from `systemInfo` does not appear in the screenshots. The 3× (144 px) case cannot be resolved at this scale and was not run. Every box origin was found at a whole pixel within ±2 px of its expected position.
+[EN] Scale, measured: the automator reports `pixelRatio` 3 and a 402 × 874 pt window, but the screenshot is 314 × 682 px. The calibration edges (the calibration entry below) give 0.78 px per pt on both axes. The integer screenshot size alone gives 314/402 = 0.781 and 682/874 = 0.780, which whole-pixel rounding leaves consistent with 0.78, so 0.78 is used. The icon box is set to 61.54 pt and lays out at 61.53 pt; at 0.78 px per pt that is 47.99 px (run grid1: 47.994), so the 48 px fixture is drawn at very nearly 1:1, not exactly. The `pixelRatio` 3 from `systemInfo` does not appear in the screenshots. The 3× (144 px) case cannot be resolved at this scale and was not run. Every box origin was found at a whole pixel within ±2 px of its expected position.
 
-[CN] 截图比例（已测）：自动化工具报告 `pixelRatio` 为 3，窗口为 402 × 874 pt，但截图为 314 × 682 px，因此比例水平方向为 314/402 = 0.781 px/pt，垂直方向为 682/874 = 0.780 px/pt。图标框设为 61.54 pt，布局为 61.53 pt；在截图中宽 48.06 px、高 48.02 px，因此 48 px 测试图几乎但不完全按 1:1 绘制。`systemInfo` 报告的 `pixelRatio` 3 并未出现在截图中。在该比例下无法分辨 144 px（3 倍）的细节，本次未运行。每个框的原点都在期望位置 ±2 px 内找到整数像素。
+[CN] 截图比例（已测）：自动化工具报告 `pixelRatio` 为 3，窗口为 402 × 874 pt，但截图为 314 × 682 px。校准边缘（见下文校准条目）给出两个方向均为 0.78 px/pt。仅由截图的整数尺寸得到的 314/402 = 0.781 与 682/874 = 0.780，取整后与 0.78 相符，因此采用 0.78。图标框设为 61.54 pt，布局为 61.53 pt；按 0.78 px/pt 为 47.99 px（grid1 运行：47.994），因此 48 px 测试图几乎但不完全按 1:1 绘制。`systemInfo` 报告的 `pixelRatio` 3 并未出现在截图中。在该比例下无法分辨 144 px（3 倍）的细节，本次未运行。每个框的原点都在期望位置 ±2 px 内找到整数像素。
 
 [EN] Method: for each box, the 48 × 48 region is matched within ±2 px against its expected image (the fixture under the iOS rule, over white)
 to find the origin. The table's five points are then read at their own pixels, in this order: left (14,24), right (34,24), ring (24,6),
@@ -461,6 +461,22 @@ the white page (`T` and `t` use `#0000FF`; `t` and `H` are 50 % alpha).
 over the 48 × 48 box (0 to 255).
 
 [CN] 每行：各取样点的期望色与测得色，附匹配标记。平均误差为整个 48 × 48 框的通道平均绝对误差（0 至 255）。
+
+[EN] Run grid1, the 61.53125 pt layout that commit `9176b6f03` uses (local evidence, not committed; scale 0.78): 12 rows, and 11 match all five points. F6 original misses at the ring and at the centre, where it reads 55,245,5 against the expected 0,255,0. Whole-box mean errors run from 0.84 (F4 original) to 4.45 (F4 template). The original column's box origin is at x 116.65625 pt, which is 90.992 screenshot px at 0.78 px per pt: 0.008 px short of 91. A device-pixel count would need pixelRatio 3, which the screenshots do not show, so none is claimed. At this scale the box is 47.994 px.
+
+[CN] 运行 grid1，使用提交 `9176b6f03` 所用的 61.53125 pt 布局（仅在本地，未纳入版本库；比例 0.78）：12 行，其中 11 行五个取样点全部匹配。F6 原图在环与中心两点未匹配，读数为 55,245,5，期望为 0,255,0。整框平均误差从 0.84（F4 原图）到 4.45（F4 模板）。原图一列的框原点 x 为 116.65625 pt，按 0.78 px/pt 为截图中的 90.992 px，比 91 少 0.008 px。若要按设备像素计数需要 pixelRatio 3，而截图中并未显示，因此本记录不作此断言。在此比例下该框为 47.994 px。
+
+[EN] Calibration, the source of the edge figures in commit `9176b6f03` (local evidence, not committed: a 402 × 874 pt calibration screenshot, 314 × 682 px): the right edge of the 380 pt horizontal bar is at px 296.4 (px 296 is 40 % dark); the top edge of the 60 pt vertical bar is at px 46.8 (row 46 is 20 % dark); its bottom edge, at 800 pt, is at px 624.0 (row 623 is fully dark, row 624 is empty). Each gives 0.78 px per pt.
+
+[CN] 校准，即提交 `9176b6f03` 中边缘数值的来源（仅在本地，未纳入版本库：402 × 874 pt 校准截图，314 × 682 px）：380 pt 水平条的右边缘位于 296.4 px（第 296 px 为 40% 暗）；60 pt 竖条的上边缘位于 46.8 px（第 46 行为 20% 暗）；800 pt 处的下边缘位于 624.0 px（第 623 行全暗，第 624 行为空）。三者均得 0.78 px/pt。
+
+[EN] The 80 px frame run that commit `0d7614121` mentions (the top of each icon clipped) has no output kept, so that claim is not checked here.
+
+[CN] 提交 `0d7614121` 提到的 80 px 框架运行（每个图标顶部被裁切）的输出未保留，因此本记录无法核实该说法。
+
+[EN] The table below is the 61.54 pt run (box origin x 94 px). It is not the grid run above, which is a separate 61.53125 pt run with its own numbers.
+
+[CN] 下表为 61.54 pt 运行（框原点 x 94 px）。它不是上文的 grid 运行；后者是另一次 61.53125 pt 运行，数字另计。
 
 | Icon · 图标 | Mode · 模式 | Box px, found · 框 (px) | Mean err · 平均误差 | left (14,24) | right (34,24) | ring (24,6) | outside (6,6) | centre (24,24) | Row · 行 |
 |:---|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -509,12 +525,10 @@ reason above.
 [CN] 页面的仓库检查：`scripts/check-localization-macros.py` 与 `scripts/check-resource-parity.py` 通过；根目录 `npm test` 通过（393 项通过，0 项失败，1 项跳过）。示例的 `npm run check` 因代码包大小失败（2.32 MB，超过 2 MB 限制），去掉本页后仍然失败（去掉后为 2.31 MiB）。`npm run test-ui` 与 `test-ui-all` 未运行。
 
 [EN] Environment: WeChat DevTools with `cli auto` (automator port 9420), SDK 3.18.1, the example from `npm run setup`. After each file change I
-closed and re-opened the DevTools automation session, because the local automator notes record that a file write reloads the simulator. No emulator was started and no device build was run, so the heavy lock was not taken. Screenshots and analysis scripts are local and
-untracked (`example/.tint-check/`); nothing is pushed.
+closed and re-opened the DevTools automation session, because the local automator notes record that a file write reloads the simulator. No emulator was started and no device build was run, so the heavy lock was not taken. Screenshots and analysis scripts are local and not committed; nothing is pushed.
 
 [CN] 环境：微信开发者工具，`cli auto`（自动化端口 9420），SDK 3.18.1，示例来自 `npm run setup`。每次改动文件后，我都关闭并重新打开开发者工具的
-自动化会话，因为本地的自动化笔记记录，写入文件会重载模拟器。本次没有启动模拟器，也没有设备构建，因此未持有重锁。截图与分析脚本只在
-本地，未纳入版本库（`example/.tint-check/`）；未推送。
+自动化会话，因为本地的自动化笔记记录，写入文件会重载模拟器。本次没有启动模拟器，也没有设备构建，因此未持有重锁。截图与分析脚本仅在本地，未纳入版本库；未推送。
 
 ## Mini Program on a 390 pt device, exact geometry, 2026-12-28 · 小程序在 390 pt 设备上的精确几何，2026-12-28
 
@@ -530,9 +544,9 @@ untracked (`example/.tint-check/`); nothing is pushed.
 
 [CN] 几何：图标框 60 pt = 48 px，原点为 100 与 250 pt，行在 120 + 100n pt。3 倍框 180 pt = 144 px，原点为 10 与 200 pt，行在 120、320、520 pt。所有原点都是 5 pt 的倍数，因此每个框的边都落在截图像素边界上，每个测试图像素对应一个截图像素（5 pt = 4 px = 15 个设备像素）。真实 TabBar 的图标为 60 pt。TabBar 将六个 65 pt 的条目铺满屏幕，因此每个图标从 2.5 + 65i pt 开始：是整数个截图像素（2、54、106、158、210、262），但落在半个设备像素上。
 
-[EN] Method: `batch.js` runs one DevTools session through the runtime overlay (`example/.tint-check/`, untracked): calibration, the cells, the six real-bar runs (`selected` 0 to 5), then the 3× page. It stops unless `screenWidth` is 390. `score.py` maps each layout rect to the screenshot at the measured scale and compares each box with its expected image. The expected pixel is the fixture composited over white: original mode uses the fixture's own colour, template mode uses `#0000FF` (unselected) or `#FF0000` (selected) with the fixture's alpha. Five points are read at their own pixels: left (14,24), right (34,24), ring (24,6), outside (6,6), centre (24,24); on the 3× page, at the block centres. A point matches when each channel is within ±3 of the expected colour (the tolerance of the sections above, unchanged).
+[EN] Method: one DevTools session runs through a local, uncommitted runner (a runtime overlay): calibration, the cells, the six real-bar runs (`selected` 0 to 5), then the 3× page. It stops unless `screenWidth` is 390. A local scorer maps each layout rect to the screenshot at the measured scale and compares each box with its expected image. The expected pixel is the fixture composited over white: original mode uses the fixture's own colour, template mode uses `#0000FF` (unselected) or `#FF0000` (selected) with the fixture's alpha. Five points are read at their own pixels: left (14,24), right (34,24), ring (24,6), outside (6,6), centre (24,24); on the 3× page, at the block centres. A point matches when each channel is within ±3 of the expected colour (the tolerance of the sections above, unchanged).
 
-[CN] 方法：`batch.js` 在一次开发者工具会话中，经运行时覆盖（`example/.tint-check/`，未纳入版本库）依次运行：校准、图标框、真实 TabBar 的六次运行（`selected` 为 0 至 5），然后是 3 倍页。若 `screenWidth` 不为 390 则停止。`score.py` 以测得的比例把每个布局矩形映射到截图上，并将每个框与期望图像比较。期望像素为测试图合成于白底：原图模式用测试图自身颜色；模板模式用测试图的 alpha 配合 `#0000FF`（未选中）或 `#FF0000`（选中）。五个取样点在各自像素上读取：左 (14,24)、右 (34,24)、环 (24,6)、外 (6,6)、中心 (24,24)；3 倍页取块中心。每个通道在期望色 ±3 内即为匹配（与上文各节的容差相同）。
+[CN] 方法：一次开发者工具会话经本地、未提交的运行器（运行时覆盖）依次运行：校准、图标框、真实 TabBar 的六次运行（`selected` 为 0 至 5），然后是 3 倍页。若 `screenWidth` 不为 390 则停止。本地评分脚本以测得的比例把每个布局矩形映射到截图上，并将每个框与期望图像比较。期望像素为测试图合成于白底：原图模式用测试图自身颜色；模板模式用测试图的 alpha 配合 `#0000FF`（未选中）或 `#FF0000`（选中）。五个取样点在各自像素上读取：左 (14,24)、右 (34,24)、环 (24,6)、外 (6,6)、中心 (24,24)；3 倍页取块中心。每个通道在期望色 ±3 内即为匹配（与上文各节的容差相同）。
 
 [EN] Cells (48 px), 12 rows: all twelve match at the five points. Whole-box mean error is 3.5 to 15.9. Every off-tolerance pixel sits next to a colour change in the fixture (edge blur from resampling), except the top row of F4 template (below).
 
@@ -608,9 +622,9 @@ untracked (`example/.tint-check/`); nothing is pushed.
 
 [CN] 未运行：再次在 402 pt 设备上运行（上一节保留为记录）；图标框页的选中状态（图标框为未选中）；深色模式；动画图标；液态玻璃；真机；鸿蒙；与 iOS 的比对。
 
-[EN] Environment: WeChat DevTools; `cli auto` on automator port 9430. Port 9420 is still held by an earlier automator of this run (pid 32800), and the DevTools main process (pid 68172, started 6:39 pm) is still running; neither is closed. No emulator, no device build, no heavy lock. Nothing is pushed.
+[EN] Environment: WeChat DevTools; `cli auto` on automator port 9430. Port 9420 is still held by an earlier automator of this run, and the DevTools main process is still running; neither is closed. No emulator, no device build, no heavy lock. Nothing is pushed.
 
-[CN] 环境：微信开发者工具；`cli auto` 的自动化端口为 9430。端口 9420 仍被本次运行较早的自动化会话占用（pid 32800），开发者工具主进程（pid 68172，下午 6:39 启动）仍在运行；两者均未关闭。未启动模拟器，未做设备构建，未持有重锁。未推送。
+[CN] 环境：微信开发者工具；`cli auto` 的自动化端口为 9430。端口 9420 仍被本次运行较早的自动化会话占用，开发者工具主进程仍在运行；两者均未关闭。未启动模拟器，未做设备构建，未持有重锁。未推送。
 
 ## Pass rule, the seam check and the limits, 2026-12-28 · 通过规则、接缝检查与限制，2026-12-28
 
@@ -636,6 +650,6 @@ untracked (`example/.tint-check/`); nothing is pushed.
 - F4 顶行偏低一个像素。在图标框页中，css y 120 至 575 的每个框第 0 行为空。css y 620 处的普通图片第 0 行为白色，第 1 行与第 48 行被绘制，因此偏低一个像素。第一次截图中 css y 125 未出现此现象。这是模拟器的放置效果。
 - TabBar 的 translateZ(0) 框架保留。去掉框架变换后，框架偏移不再作用于图标：无论偏移量为多少，图标都位于 css 2.5 与 262.5，因此该次运行不能检验框架偏移。
 
-[EN] Not run: the iOS comparison. Scratch evidence is under `example/.tint-check/` and is not committed.
+[EN] Not run: the iOS comparison. The iOS table with its five-point RGBA values is the Mac's and is not committed here, so the "match the iOS table" statement in commit `2717efcc3` cannot be checked from this repository. The scratch evidence (screenshots, run outputs and scripts) is local and not committed.
 
-[CN] 未运行：与 iOS 的比对。临时证据位于 `example/.tint-check/`，未提交。
+[CN] 未运行：与 iOS 的比对。含五个取样点 RGBA 值的 iOS 表格属于 Mac，未纳入本仓库，因此提交 `2717efcc3` 中「与 iOS 表格匹配」的说法无法在本仓库中核对。临时证据（截图、运行输出与脚本）仅在本地，未提交。
