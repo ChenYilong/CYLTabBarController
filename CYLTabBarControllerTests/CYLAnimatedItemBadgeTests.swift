@@ -916,9 +916,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
             XCTAssertEqual(label.value(forKey: "_wantsAutolayout") as? Bool, false, "\(message): the title is in Auto Layout", line: line)
         }
         let onAnchor = allViews(controller.view).flatMap { $0.constraints }.filter { constraint in
-            [constraint.firstItem, constraint.secondItem].contains { item in
-                (item as? UIView).map { NSStringFromClass(type(of: $0)) == "CYLBadgeAnchorView" } ?? false
-            }
+            isBadgeAnchor(constraint.firstItem) || isBadgeAnchor(constraint.secondItem)
         }
         XCTAssertEqual(onAnchor.count, 0, "\(message): \(onAnchor)", line: line)
     }
@@ -955,6 +953,15 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         assertNoConstraintNamesATitle(controller, "after the layout")
     }
 
+    private func visibleLabel(_ title: String, in view: UIView) -> UILabel? {
+        visibleViews(in: view).compactMap { $0 as? UILabel }.first { $0.text == title && $0.bounds.width > 0 }
+    }
+
+    private func isBadgeAnchor(_ item: AnyObject?) -> Bool {
+        guard let view = item as? UIView else { return false }
+        return NSStringFromClass(type(of: view)) == "CYLBadgeAnchorView"
+    }
+
     /// [EN] Each visible badge "3" against the top right corner of the title in its own tab button, in window coordinates.
     ///      Not the nearest title: with Liquid Glass each tab is drawn twice, and the other layer's title has another width.
     /// [CN] 每个可见角标相对于其所在 Tab 按钮中标题右上角的位置（window 坐标）。
@@ -965,9 +972,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
             //      fails. [CN] 最多向上查到角标所在的 Tab 按钮（第一个 `UIControl`）；其中没有该标题时测试失败。
             let chain = Array(sequence(first: badge, next: { $0.superview }))
             let upToButton = chain.firstIndex { $0 is UIControl }.map { chain[...$0] } ?? []
-            let own = upToButton.lazy.compactMap { view in
-                self.visibleViews(in: view).compactMap { $0 as? UILabel }.first { $0.text == title && $0.bounds.width > 0 }
-            }.first
+            let own = upToButton.lazy.compactMap { self.visibleLabel(title, in: $0) }.first
             guard let label = own else { return CGPoint(x: CGFloat.infinity, y: CGFloat.infinity) }
             let center = badge.convert(CGPoint(x: badge.bounds.midX, y: badge.bounds.midY), to: nil)
             let corner = label.convert(CGPoint(x: label.bounds.maxX, y: label.bounds.minY), to: nil)

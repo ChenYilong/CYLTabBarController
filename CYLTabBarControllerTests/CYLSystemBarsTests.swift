@@ -426,7 +426,7 @@ final class CYLReplacedTabsTests: XCTestCase {
     func testReplacedTabsForgetTheOldAnimations() {
         eachStyle { style in
             let controller = shownController(3)
-            controller.cylPrivate.cylTabBarItemAnimationURLs().add(URL(fileURLWithPath: "/tmp/cyl-old.json"))
+            controller.cylPrivate.cylTabBarItemAnimationURLs().add(FileManager.default.temporaryDirectory.appendingPathComponent("cyl-old.json"))
             controller.cylPrivate.cylSetTabBarItemAnimationViewAdded(true)
             controller.viewControllers = pages(3)
             XCTAssertEqual(controller.cylPrivate.cylTabBarItemAnimationURLs().count, 0, style)
@@ -900,7 +900,9 @@ final class CYLReplacedTabsTests: XCTestCase {
     private func checkPlusPageTabs(_ count: Int, _ name: String) {
         let widths = (0..<count).map { CGFloat(20 + $0) }
         let entries: [[String: Any]] = widths.enumerated().map { index, width in
-            let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: 20)).image { _ in }
+            let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: 20)).image { _ in
+                // [EN] Nothing is drawn: only the width is checked. [CN] 不绘制任何内容：只检查宽度。
+            }
             return [CYLTabBarItemTitle: "T\(index)", CYLTabBarItemImage: image]
         }
         let controller = CYLTabBarController(viewControllers: pages(count), tabBarItemsAttributes: entries)
@@ -914,11 +916,13 @@ final class CYLReplacedTabsTests: XCTestCase {
     ///      is simulated: the badge on the kept tab's button stays the item's badge, with a template and an original icon.
     /// [CN] 系统的经典 TabBar：Tab 改变时 UIKit 可能保留按钮但重建其中的视图。这里不做任何模拟：保留下来的 Tab 按钮上的角标仍是
     ///      item 的角标，模板图标与原色图标都一样。
+    ///      [EN] The badge view itself may be made anew (`cylMoveBadgeToCurrentTabButton`), so its identity is not compared
+    ///      with the one before the change. [CN] 角标视图本身可能重新创建，因此不与改变之前的视图比较是否为同一对象。
     func testTheBadgeOfAKeptClassicTabStaysTheItemsBadge() throws {
         CYLUtils.liquidGlassActiveOverride = false
         let star = try XCTUnwrap(UIImage(systemName: "star"))
         let changes: [(String, (CYLTabBarController) -> Void)] = [
-            ("the same tabs", { $0.viewControllers = $0.viewControllers }),
+            ("the same tabs", { let tabs = $0.viewControllers; $0.viewControllers = tabs }),
             ("another third tab", { $0.viewControllers = Array(($0.viewControllers ?? []).prefix(2)) + self.pages(1) }),
             ("replaceViewController", { _ = $0.replaceViewController(at: 2, with: UIViewController()) }),
         ]
@@ -934,7 +938,7 @@ final class CYLReplacedTabsTests: XCTestCase {
                 let page = try XCTUnwrap(controller.viewControllers?[1])
                 page.cyl_showBadgeValue("5", animationType: .none)
                 spin(controller)
-                let before = try XCTUnwrap(page.tabBarItem.cyl_badge, name)
+                XCTAssertNotNil(page.tabBarItem.cyl_badge, name)
                 apply(controller)
                 spin(controller)
                 let shown = views(controller.tabBar).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "5" && !$0.isHidden }
@@ -972,6 +976,17 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
+    /// [EN] The page names a parent that does not have it as a child. [CN] 页面的父控制器并未将其作为子控制器。
+    private func isOrphan(_ page: UIViewController) -> Bool {
+        guard let parent = page.parent else { return false }
+        return !parent.children.contains(page)
+    }
+
+    private func parentType(of page: UIViewController) -> String {
+        guard let parent = page.parent else { return "" }
+        return "\(type(of: parent))"
+    }
+
     /// [EN] Kept when the test below fails, so that the failure does not end the process. [CN] 下面的测试失败时保留，避免进程崩溃。
     private static var orphaned: [AnyObject] = []
 
@@ -990,8 +1005,8 @@ final class CYLReplacedTabsTests: XCTestCase {
                     controller.viewControllers = pages(after)
                     spin(controller)
                     for (index, page) in dropped.enumerated() {
-                        let orphan = page.parent.map { !$0.children.contains(page) } ?? false
-                        XCTAssertFalse(orphan, "\(name), page \(index) keeps \(page.parent.map { "\(type(of: $0))" } ?? "")")
+                        let orphan = isOrphan(page)
+                        XCTAssertFalse(orphan, "\(name), page \(index) keeps \(parentType(of: page))")
                         if orphan {
                             Self.orphaned.append(controller)
                         }
@@ -1270,17 +1285,17 @@ final class CYLReplacedTabsRecorder: NSObject, CYLTabBarControllerDelegate {
     var refuses = false
     var shouldSelectCalls = 0
 
-    func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+    func tabBarController(_: UITabBarController, shouldSelect _: UIViewController) -> Bool {
         shouldSelectCalls += 1
         return !refuses
     }
 
-    func tabBarController(_ tabBarController: CYLTabBarController, didSelect control: UIControl) {
+    func tabBarController(_: CYLTabBarController, didSelect _: UIControl) {
         selections += 1
     }
 
-    func tabBarController(_ tabBarController: UITabBarController, animationControllerForTransitionFrom fromVC: UIViewController,
-                          to toVC: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+    func tabBarController(_: UITabBarController, animationControllerForTransitionFrom _: UIViewController,
+                          to _: UIViewController) -> UIViewControllerAnimatedTransitioning? {
         animatorRequests += 1
         return nil
     }
