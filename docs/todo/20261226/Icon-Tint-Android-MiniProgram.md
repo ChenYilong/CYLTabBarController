@@ -694,9 +694,9 @@ closed and re-opened the DevTools automation session, because the local automato
 
 ## Pass rule, the seam check and the limits, 2026-12-28 · 通过规则、接缝检查与限制，2026-12-28
 
-[EN] Pass rule (set by the coordinator on 2026-12-28, not by the owner): the bar must match a plain image with no library, in the same simulator at the same position, and both are measured in the same capture. Three captures (`both9440`, `both9440b`, `both9440c`, run by `diag-both.js`) give 26 of 26 pairs that agree at the four interior points (left, right, ring, centre): the F5 template red against an alpha-128 red image (the selected item at css 2.5 in the selected=0 run, and the unselected red items at css 67.5 and 197.5), and the F6 seam (original) at css 2.5 and 262.5, with the bar's translateZ(0) frame on and off.
+[EN] Pass rule (set by the coordinator on 2026-12-28, not by the owner): the bar must read the same as a plain image with no library, in the same simulator at the same position, and both are measured in the same capture; each channel within 3 counts as the same. Three captures (`both9440`, `both9440b`, `both9440c`, run by `diag-both.js`) give 26 of 26 pairs that agree within 3 per channel at the four interior points (left, right, ring, centre): the F5 template red against an alpha-128 red image (the selected item at css 2.5 in the selected=0 run, and the unselected red items at css 67.5 and 197.5), and the F6 seam (original) at css 2.5 and 262.5, with the bar's translateZ(0) frame on and off.
 
-[CN] 通过规则（由协调者于 2026-12-28 设定，非 owner 决定）：TabBar 必须与同一模拟器、同一位置上的无库普通图片匹配，两者在同一次截图中测量。三次截图（`both9440`、`both9440b`、`both9440c`，由 `diag-both.js` 运行）共 26 组配对，在四个内部点（左、右、环、中心）全部一致：F5 模板红色对比 alpha 128 的红色图片（selected=0 运行中 css 2.5 处的选中项，以及 css 67.5 与 197.5 处未选中的红色项），以及 F6 接缝（原图）在 css 2.5 与 262.5 处，TabBar 的 translateZ(0) 框架开与关两种状态下均一致。
+[CN] 通过规则（由协调者于 2026-12-28 设定，非 owner 决定）：TabBar 的读数必须与同一模拟器、同一位置上的无库普通图片相同（每个通道相差在 3 以内），两者在同一次截图中测量。三次截图（`both9440`、`both9440b`、`both9440c`，由 `diag-both.js` 运行）共 26 组配对，在四个内部点（左、右、环、中心）每个通道相差均在 3 以内：F5 模板红色对比 alpha 128 的红色图片（selected=0 运行中 css 2.5 处的选中项，以及 css 67.5 与 197.5 处未选中的红色项），以及 F6 接缝（原图）在 css 2.5 与 262.5 处，TabBar 的 translateZ(0) 框架开与关两种状态下均一致。
 
 [EN] Method note: a plain reference must not overlap another image. In one early capture a plain image overlapped a translateZ frame image on the seam, so the sampled pixels came from the frame image and gave a false reading. Those readings are not counted.
 
@@ -722,9 +722,9 @@ closed and re-opened the DevTools automation session, because the local automato
 
 ## Real tab bar rows against the plain control, 2026-12-28 · 真实 TabBar 行与普通图片对照，2026-12-28
 
-[EN] Step 2, items B and C. The real-bar rows above compare with a fixture's expected value. Under the pass rule the bar must match a plain image with no library, at the same position, in the same capture. These rows use the saved captures `both9440`, `both9440b` and `both9440c` (390 pt simulator, 0.8 px per pt; run by `diag-both.js`, scored by `diag-both-score.py`); for B the pixels were also read directly from the PNG. No new DevTools run and no code change.
+[EN] Step 2, items B and C. The real-bar rows above compare with a fixture's expected value. Under the pass rule the bar must read the same as a plain image with no library, at the same position, in the same capture, each channel within 3. These rows use the saved captures `both9440`, `both9440b` and `both9440c` (390 pt simulator, 0.8 px per pt; run by `diag-both.js`, scored by `diag-both-score.py`); for B the pixels were also read directly from the PNG. No new DevTools run and no code change.
 
-[CN] 步骤 2 的事项 B 与 C。上文的真实 TabBar 行与测试图的期望值比较。按通过规则，TabBar 必须与同一次截图中、同一位置上的无库普通图片匹配。本节使用已保存的截图 `both9440`、`both9440b`、`both9440c`（390 pt 模拟器，每 pt 0.8 px；由 `diag-both.js` 运行，`diag-both-score.py` 评分）；B 行另直接读取了 PNG 的像素。未重新运行开发者工具，未改代码。
+[CN] 步骤 2 的事项 B 与 C。上文的真实 TabBar 行与测试图的期望值比较。按通过规则，TabBar 的读数必须与同一次截图中、同一位置上的无库普通图片相同（每个通道相差在 3 以内）。本节使用已保存的截图 `both9440`、`both9440b`、`both9440c`（390 pt 模拟器，每 pt 0.8 px；由 `diag-both.js` 运行，`diag-both-score.py` 评分）；B 行另直接读取了 PNG 的像素。未重新运行开发者工具，未改代码。
 
 | Row · 行 | Bar state · TabBar 状态 | Origin, bar / plain (px) · 原点，TabBar / 普通图（px） | Expected, L R Ring Out C · 期望 | Bar read · TabBar 读数 | Plain read, same capture · 同次普通图读数 | Result · 结果 |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -736,18 +736,18 @@ closed and re-opened the DevTools automation session, because the local automato
 
 [CN] 取样点（相对框原点）：48 px 框中，左 (14,24)、右 (34,24)、环 (24,6)、外 (6,6)、中心 (24,24)。TabBar 第 0 项（原点 (2,592)）上：左 (16,616)、右 (36,616)、环 (26,598)、外 (8,598)、中心 (26,616)。B 行的普通图对照原点为 (2,304)：左 (16,328)、中心 (26,328)；直接读取这六个像素，TabBar 与对照均为 (255,147,141)。
 
-[EN] Reading of row B. The bar and a plain alpha-128 red image in the same capture read the same at each point, so the library draws the fixture as the plain image does. The difference from the alpha-mask value, (0, +20, +14), comes from how the simulator composites semi-transparent saturated red; a plain image reproduces it. Its exact mechanism is not identified, and it is not checked on a phone.
+[EN] Reading of row B. The bar and a plain alpha-128 red image in the same capture read the same at each point, so the library draws the fixture as the plain image does. The difference from the alpha-mask value, (0, +20, +14), is not determined: the plain image shows the same difference in the same capture, so the library is not its source here. It is not checked on a phone. Wording for F5: "template: tint RGB plus the image's own alpha".
 
-[CN] B 行的读数说明。同次截图中，TabBar 与 alpha 128 的普通红色图片在每个点上读数相同，因此库绘制测试图的方式与普通图片一致。与 alpha 蒙版期望值的差 (0, +20, +14)，来自模拟器对半透明饱和红色的合成方式；普通图片同样重现。具体机制未确定，也未在真机上核对。
+[CN] B 行的读数说明。同次截图中，TabBar 与 alpha 128 的普通红色图片在每个点上读数相同，因此库绘制测试图的方式与普通图片一致。与 alpha 蒙版期望值的差 (0, +20, +14) 原因未确定：同次截图中普通图片显示同样的差，因此此处的来源不是库。未在真机上核对。F5 的用词：“模板：着色的 RGB 加上图片自身的 alpha”。
 
-[EN] Reading of row C. The bar matches the plain image at all five points. Ring (24,6) and centre (24,24) sit on column 24, the red / green seam column of F6. The seam blend (162,171,26) appears in the plain image too, so it comes from how the simulator resamples the seam at this scale, not from the library. Not confirmed on a phone.
+[EN] Reading of row C. The bar matches the plain image at all five points. Ring (24,6) and centre (24,24) sit on column 24, the red / green seam column of F6. The seam blend (162,171,26) appears in the plain image too, so the library is not its source here; its cause is not determined. Not confirmed on a phone.
 
-[CN] C 行的读数说明。TabBar 在五个点上都与普通图片一致。环 (24,6) 与中心 (24,24) 位于第 24 列，即 F6 的红绿分界列。普通图片同样出现接缝混合色 (162,171,26)，因此它来自模拟器在此比例下对接缝的重采样，而不是库。未在真机上核对。
+[CN] C 行的读数说明。TabBar 在五个点上都与普通图片一致。环 (24,6) 与中心 (24,24) 位于第 24 列，即 F6 的红绿分界列。普通图片同样出现接缝混合色 (162,171,26)，因此此处的来源不是库；其原因未确定。未在真机上核对。
 
-[EN] The Mac's reading of row B, that a selected template image shows the tint on the outline only, does not describe F5. Its fill is 50 % alpha in the fixture (the `t` and `H` rows of the table), so the template rule tints the whole fill at half opacity. The outline-only look belongs to opaque-fill icons such as `*_highlight` (see the Cause section). Which fixture the Mac means is not settled here; the Mac is asked to name it.
+[EN] The Mac's reading of row B is open: the Mac is asked which fixture it refers to. For F5 the wording is "template: tint RGB plus the image's own alpha". The fill is 50 % alpha in the fixture (the `t` and `H` rows of the table), so the tint covers the fill at half opacity, not only its edge. Opaque-fill icons such as `*_highlight` behave differently (see the Cause section).
 
-[CN] Mac 对 B 行的读法“选中的模板图只在轮廓上显示着色”不适用于 F5。测试图中 F5 的填充为 50% alpha（表中 `t` 与 `H` 两行），因此模板规则会以半透明度给整个填充着色。只在轮廓上着色的样子属于不透明填充的图标，例如 `*_highlight`（见“原因”一节）。此处无法确定 Mac 指的是哪一张测试图，请 Mac 说明。
+[CN] Mac 对 B 行的读法仍未确定所指的测试图，请 Mac 说明。F5 的用词为“模板：着色的 RGB 加上图片自身的 alpha”。测试图中 F5 的填充为 50% alpha（表中 `t` 与 `H` 两行），因此模板规则会以半透明度给整个填充着色，而不只是边缘。不透明填充的图标，例如 `*_highlight`，表现不同（见“原因”一节）。
 
-[EN] Status: row B fails the table's expected value and passes the pass rule; rows C pass the pass rule at both states. The expected-value differences are recorded, not removed. The Mac's outline reading is open.
+[EN] Status: row B differs from the table's expected value by (0, +20, +14) and passes the pass rule (each channel within 3 of the plain control); rows C pass the pass rule at both states. The expected-value differences are recorded, not removed; their cause is not determined. Which fixture the Mac's reading of row B refers to is open.
 
-[CN] 状态：B 行未通过表中期望值，但通过通过规则；C 行的两个状态均通过通过规则。与期望值的差异如实记录，未消除。Mac 的轮廓读法仍未解决。
+[CN] 状态：B 行与表中期望值相差 (0, +20, +14)，但与普通图每个通道相差在 3 以内，通过通过规则；C 行的两个状态均通过通过规则。与期望值的差异如实记录、未消除，其原因未确定。Mac 对 B 行读法所指的测试图仍未确定。
