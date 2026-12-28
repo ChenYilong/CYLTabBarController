@@ -15,10 +15,11 @@ import CYLBadge
 #endif
 // [EN] The push / pop hooks that let the FlatDesign tab bar follow navigation transitions, translated from Objective-C
 //      (docs/Swift-Migration.md, step 48). The selectors of UINavigationController+CYLFlatDesignTabBarPrivate.h are kept.
-//      `+cyl_navigationBarActionHook` is called by CYLFlatDesignTabBar only, so Liquid Glass and the classic style are untouched.
+//      `+cyl_navigationBarActionHook` is called only when a controller with the FlatDesign style installs its tab bar, and the
+//      hooked methods act only while that controller uses the style, so Liquid Glass and the classic style are untouched.
 // [CN] 让扁平样式 TabBar 跟随导航转场的 push / pop hook，已从 Objective-C 翻译（docs/Swift-Migration.md，第 48 步）。
-//      UINavigationController+CYLFlatDesignTabBarPrivate.h 中的 selector 保持不变。`+cyl_navigationBarActionHook` 只由 CYLFlatDesignTabBar
-//      调用，因此液态玻璃与经典样式不受影响。
+//      UINavigationController+CYLFlatDesignTabBarPrivate.h 中的 selector 保持不变。`+cyl_navigationBarActionHook` 只在扁平样式的控制器
+//      安装 TabBar 时调用，且 hook 到的方法只在该控制器正在使用扁平样式时生效，因此液态玻璃与经典样式不受影响。
 
 /**
  * [EN] The callbacks of `UINavigationControllerExtensionDelegate` (UINavigationController+CYLFlatDesignTabBarPrivate.h), called by
@@ -93,9 +94,10 @@ extension UINavigationController {
 
     /**
      * [EN] Swizzles the pop, push, `setViewControllers`, `didMoveToParentViewController:` and `viewDidLayoutSubviews` methods
-     *      once. Called by CYLFlatDesignTabBar, so only the FlatDesign style installs it.
+     *      once. Called when a controller with the FlatDesign style installs its tab bar, so linking the FlatDesign subspec
+     *      alone installs nothing. The swap stays: each method checks the current style (issue 671).
      * [CN] （只执行一次）交换 pop、push、`setViewControllers`、`didMoveToParentViewController:` 与 `viewDidLayoutSubviews` 方法。
-     *      由 CYLFlatDesignTabBar 调用，因此只有扁平样式会安装。
+     *      在扁平样式的控制器安装 TabBar 时调用，因此只引入扁平样式子库不会安装任何 hook。交换之后不撤销：各方法检查当前样式（issue 671）。
      */
     @objc(cyl_navigationBarActionHook)
     public class func cylNavigationBarActionHook() {
@@ -127,11 +129,22 @@ extension UINavigationController {
         }
     }
 
+    /**
+     [EN] Whether the hooks act for this navigation controller: it is in a CYLTabBarController that uses the FlatDesign style
+          now. For Liquid Glass and the classic style the hooked methods only call the original (issue 671).
+     [CN] hook 是否对此导航控制器生效：它位于当前正在使用扁平样式的 CYLTabBarController 中。液态玻璃与经典样式下，hook 到的方法只调用
+          原实现（issue 671）。
+     */
+    private var cylflatdesignFollowsFlatDesignTabBar: Bool {
+        guard cylflatdesignState.nestedInFlatDesignTabBarController else { return false }
+        return (cylflatdesignState.extensionDelegate as? UIViewController)?.cylIsFlatDesignStyleTabBar() == true
+    }
+
     // MARK: Pop and push (after the swap, `cylflatdesign_…` runs the original)
 
     @objc(cylflatdesign_popViewControllerWithAnimated:) dynamic func cylFlatDesignPopViewController(animated: Bool) -> UIViewController? {
         let previous = cylFlatDesignPopViewController(animated: animated)
-        if cylflatdesignState.nestedInFlatDesignTabBarController {
+        if cylflatdesignFollowsFlatDesignTabBar {
             cylflatdesignPop(from: previous, to: topViewController, animated: animated)
         }
         return previous
@@ -140,7 +153,7 @@ extension UINavigationController {
     @objc(cylflatdesign_popToViewController:animated:) dynamic func cylFlatDesignPopToViewController(_ viewController: UIViewController, animated: Bool) -> [UIViewController]? {
         let previous = topViewController
         let popped = cylFlatDesignPopToViewController(viewController, animated: animated)
-        if cylflatdesignState.nestedInFlatDesignTabBarController {
+        if cylflatdesignFollowsFlatDesignTabBar {
             cylflatdesignPop(from: previous, to: viewController, animated: animated)
         }
         return popped
@@ -149,14 +162,14 @@ extension UINavigationController {
     @objc(cylflatdesign_popToRootViewControllerWithAnimated:) dynamic func cylFlatDesignPopToRootViewController(animated: Bool) -> [UIViewController]? {
         let previous = topViewController
         let popped = cylFlatDesignPopToRootViewController(animated: animated)
-        if cylflatdesignState.nestedInFlatDesignTabBarController, let popped, !popped.isEmpty {
+        if cylflatdesignFollowsFlatDesignTabBar, let popped, !popped.isEmpty {
             cylflatdesignPop(from: previous, to: topViewController, animated: animated)
         }
         return popped
     }
 
     @objc(cylflatdesign_pushViewController:animated:) dynamic func cylFlatDesignPushViewController(_ viewController: UIViewController, animated: Bool) {
-        guard cylflatdesignState.nestedInFlatDesignTabBarController else {
+        guard cylflatdesignFollowsFlatDesignTabBar else {
             cylFlatDesignPushViewController(viewController, animated: animated)
             return
         }
@@ -166,7 +179,7 @@ extension UINavigationController {
     }
 
     @objc(cylflatdesign_setViewControllers:animated:) dynamic func cylFlatDesignSetViewControllers(_ viewControllers: [UIViewController], animated: Bool) {
-        guard cylflatdesignState.nestedInFlatDesignTabBarController else {
+        guard cylflatdesignFollowsFlatDesignTabBar else {
             cylFlatDesignSetViewControllers(viewControllers, animated: animated)
             return
         }
@@ -199,7 +212,7 @@ extension UINavigationController {
 
     @objc(cylflatdesign_viewDidLayoutSubviews) dynamic func cylFlatDesignViewDidLayoutSubviews() {
         cylFlatDesignViewDidLayoutSubviews()
-        if cylflatdesignState.nestedInFlatDesignTabBarController {
+        if cylflatdesignFollowsFlatDesignTabBar {
             cylflatdesignUpdateNavigationBarHeight()
         }
     }
@@ -230,6 +243,7 @@ extension UINavigationController {
 
     @objc(_cylflatdesign_popGestureRecognizerHandler:)
     private func cylflatdesignPopGestureRecognizerHandler(_ recognizer: UIPanGestureRecognizer) {
+        guard cylflatdesignFollowsFlatDesignTabBar else { return }
         let delegate = cylflatdesignExtensionDelegate
         let fromVC = transitionCoordinator?.viewController(forKey: .from)
         delegate?.navigationController?(self, didUpdateInteractiveFrom: fromVC, to: topViewController, popGestureRecognizer: recognizer)
