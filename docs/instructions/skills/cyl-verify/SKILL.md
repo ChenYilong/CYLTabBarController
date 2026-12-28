@@ -302,7 +302,7 @@ fix and push once per failure, watch the new head); a run still queued after the
 Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow starts with the job `changes (documents only?)` (`scripts/ci-changes.sh`,
 per push, `before` to head); it runs the jobs unless every file changed since the nearest earlier commit with a green run of that workflow is a document (`*.md`, `docs/`, `LICENSE`). Concurrency is per job (never workflow-level), `cancel-in-progress: false`, so a documents run never cancels or waits behind a code run. A skipped documents head proves nothing about the code: read the last code commit's runs. Rule 10 of `docs/instructions/ci-cd.md`.
 No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.
-A failed job that has a `stop-<job>` job (13 jobs of `ios.yml` and `remote-config-example.yml`) cancels its run, so a
+A failed job that has a `stop-<job>` job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its run, so a
 `cancelled` run is not always a superseded one (rule 10). No stop job: the five matrix jobs (`language`, `test`, `self-test`,
 `screenshots`, `examples`), `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`,
 `android.yml`, `animation-tests.yml`, `harmonyos.yml`) and `wechat-miniprogram.yml`.

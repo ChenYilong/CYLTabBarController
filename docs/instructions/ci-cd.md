@@ -18,7 +18,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
    (macOS 26 on CI, macOS 27 locally), say so and compare the two environments before changing code.
 6. **Reading results.** Ask for the runs of the full head SHA (`mcp__github__actions_list`); an eight-character SHA matches nothing.
    Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head, but `cancelled` alone
-   does not mean superseded: a failed job that has a stop job (13 jobs of `ios.yml` and `remote-config-example.yml`) cancels its
+   does not mean superseded: a failed job that has a stop job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its
    run (rule 10). No stop job: the five matrix jobs (`language`, `test`, `self-test`, `screenshots`, `examples`),
    `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `android.yml`, `animation-tests.yml`, `harmonyos.yml`) and
    `wechat-miniprogram.yml`. The failed job reads `failure`; read the job results before judging a cancelled run.
