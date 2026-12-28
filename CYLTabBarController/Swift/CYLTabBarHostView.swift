@@ -717,6 +717,13 @@ open class CYLTabBarHostView: UIView {
         guard var configuration = pendingConfiguration, window != nil, bounds.width > 0 else { return }
         pendingConfiguration = nil
         removeTabBarController()
+        // FIX: a configuration without a plus button kept showing the earlier one's.
+        // [EN] A configuration with a plus button registers it again below. A context the configuration gives is the app's: its
+        //      registration stays.
+        // [CN] 带 PlusButton 的配置会在下面重新注册。配置给出的 context 属于 App，其注册保持不变。
+        if let generatedTabBarContext {
+            CYLPlusButton.remove(forTabBarContext: generatedTabBarContext)
+        }
         // [EN] Every tab bar keeps its own plus button: a context of its own unless the configuration gives one.
         // [CN] 每个 TabBar 保留自己的 PlusButton：配置没有给出 context 时使用自己的 context。
         if !(configuration[cylTabBarControllerContext] is String) {

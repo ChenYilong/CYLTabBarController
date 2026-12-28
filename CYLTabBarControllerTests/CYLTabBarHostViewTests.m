@@ -1214,6 +1214,32 @@ static BOOL CYLHostTestsSpinUntil(BOOL (^condition)(void)) {
     [CYLPlusButton removePlusButtonForTabBarContext:@"host-tests-own"];
 }
 
+- (void)testAConfigurationWithoutAPlusButtonTakesTheEarlierOneBack {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    NSString *context = hostView.tabBarController.context;
+    XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+    // [EN] A rebuild with a plus button keeps one. [CN] 带 PlusButton 的重建仍保留 PlusButton。
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    XCTAssertNotNil([CYLPlusButton plusButtonForTabBarContext:context]);
+    XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+    // [EN] No entry, an empty one and one without an image each register nothing. [CN] 没有该项、空项、没有图片的项都不注册任何内容。
+    for (NSDictionary *entry in @[ (id)NSNull.null, @{}, @{ CYLTabBarItemTitle : @"Post" } ]) {
+        [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+        XCTAssertNotNil(CYLHostTestsPlusButtonIn(hostView));
+        NSDictionary *plusButton = [entry isKindOfClass:NSDictionary.class] ? entry : nil;
+        [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(plusButton, nil)];
+        XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context], @"entry: %@", entry);
+        XCTAssertNil(CYLHostTestsPlusButtonIn(hostView), @"entry: %@", entry);
+    }
+    // [EN] A recycled React Native view: the configuration is cleared, then another one set. [CN] 回收的 React Native 视图：先清空配置，再设置另一份。
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(CYLHostTestsPlusEntry(), nil)];
+    hostView.configuration = nil;
+    [self rebuildHostView:hostView configuration:CYLHostTestsPlusConfiguration(nil, nil)];
+    XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:context]);
+    XCTAssertNil(CYLHostTestsPlusButtonIn(hostView));
+}
+
 - (void)testPreferredHeightIncludesTheOverflowWhenAsked {
     CYLTabBarHostView *hostView = [self hostViewInWindow];
     hostView.heightIncludesOverflow = YES;
