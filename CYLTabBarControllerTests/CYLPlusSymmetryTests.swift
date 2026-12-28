@@ -1347,7 +1347,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
         let pages = (controller.viewControllers ?? []).filter { !$0.cyl_isPlaceholder }
         controller.reads = []
         controller.viewControllers = pages
-        XCTAssertFalse(controller.reads?.contains { $0 == nil } ?? true, "set again")
+        XCTAssertFalse(controller.reads?.contains { $0.answered == nil } ?? true, "set again")
         // [EN] A saved order, then the app's order back: two reorders. [CN] 先应用保存的顺序，再恢复应用顺序：两次重排。
         var stored: String? = "[\"t0\",\"t7\"]"
         controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in stored }, write: { stored = $1 })
@@ -1356,7 +1356,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
         controller.reads = []
         controller.resetTabOrder()
         XCTAssertNotEqual(controller.viewControllers, saved, "the reset reorders")
-        XCTAssertFalse(controller.reads?.contains { $0 == nil } ?? true, "reorder")
+        XCTAssertFalse(controller.reads?.contains { $0.answered == nil } ?? true, "reorder")
     }
 
     /// [EN] A new assignment on screen keeps the library "More": the same items, the selection, also of a folded tab, and the
