@@ -1780,7 +1780,8 @@ export struct CYLTabBarController {
     const explicit = selected ? (item.selectedIconColor ?? this.selectedIconColor) : (item.iconColor ?? this.iconColor);
     const fallback = selected ? this.cylTabSelectedIconColor(index) : this.cylTabNormalIconColor(index);
     const image = selected ? (item.selectedImage ?? item.image) : item.image;
-    const isTemplateImage: boolean = typeof image === 'string' && image.startsWith('system:');
+    const resolvedSystem = selected && item.selectedImage !== undefined ? item.cylSelectedImageIsSystem : item.cylImageIsSystem;
+    const isTemplateImage: boolean = resolvedSystem === true || (typeof image === 'string' && image.startsWith('system:'));
     return cylBarStaticIconTintColor(item.iconRenderingMode ?? this.iconRenderingMode, explicit, fallback, isTemplateImage);
   }
 

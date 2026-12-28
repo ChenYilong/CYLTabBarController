@@ -97,6 +97,13 @@ export interface CYLTabBarItemAttributes {
    *      不区分大小写；其他值按 'automatic' 处理。
    */
   iconRenderingMode?: string;
+  /**
+   * [EN] Set by `CYLTabBarConfiguration`: `image` / `selectedImage` was a "system:" name before the image resolver replaced it, so
+   *      'automatic' still treats that state's image as a template.
+   * [CN] 由 `CYLTabBarConfiguration` 设置：`image` / `selectedImage` 在图片解析器替换前是 "system:" 名称，'automatic' 仍把该状态的图片当作模板。
+   */
+  cylImageIsSystem?: boolean;
+  cylSelectedImageIsSystem?: boolean;
   /** [EN] CYLTabBarItemBackgroundColor: the tab's background while not selected. [CN] 未选中时此 Tab 的背景色。 */
   backgroundColor?: ResourceColor;
   /** [EN] CYLTabBarItemSelectedBackgroundColor: the tab's background while selected. [CN] 选中时此 Tab 的背景色。 */

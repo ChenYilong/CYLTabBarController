@@ -390,7 +390,6 @@ export class CYLTabBarConfiguration {
     // [EN] The badge styles of the kept tabs (rule 3: a tab left out takes its badge along). [CN] 保留下来的 Tab 的角标样式（规则 3：被排除的 Tab 连同角标一起移除）。
     const badgeStyles: (Record<string, Object> | undefined)[] = [];
     const seen: string[] = [];
-    const symbolIdentifiers: string[] = [];
     if (Array.isArray(rawItems)) {
       (rawItems as Object[]).forEach((raw: Object) => {
         if (raw === null || typeof raw !== 'object') {
@@ -412,10 +411,6 @@ export class CYLTabBarConfiguration {
         }
         seen.push(identifier);
         const image = item['CYLTabBarItemImage'];
-        // [EN] Remembered before the resolver replaces the name. [CN] 在解析器替换名称前记录。
-        if (typeof image === 'string' && image.startsWith('system:')) {
-          symbolIdentifiers.push(identifier);
-        }
         const selectedImage = item['CYLTabBarItemSelectedImage'];
         const configured: CYLConfiguredTabBarItem = {
           title: typeof item['CYLTabBarItemTitle'] === 'string' ? item['CYLTabBarItemTitle'] as string : undefined,
@@ -423,6 +418,9 @@ export class CYLTabBarConfiguration {
           image: typeof image === 'string' ? CYLTabBarConfiguration.imageResolver(image) : undefined,
           selectedImage: typeof selectedImage === 'string' ? CYLTabBarConfiguration.imageResolver(selectedImage) : undefined,
           identifier: identifier,
+          // [EN] Recorded before the resolver replaces the names, one per state. [CN] 在解析器替换名称前按状态分别记录。
+          cylImageIsSystem: typeof image === 'string' && image.startsWith('system:'),
+          cylSelectedImageIsSystem: typeof selectedImage === 'string' && selectedImage.startsWith('system:'),
           lottieFilePath: typeof item['CYLTabBarLottieFilePath'] === 'string' ? item['CYLTabBarLottieFilePath'] as string : undefined,
           svgaFilePath: CYLTabBarConfiguration.stringValue(item['CYLTabBarSVGAFilePath']),
           svgaURL: CYLTabBarConfiguration.stringValue(item['CYLTabBarSVGAURL']),
@@ -461,11 +459,6 @@ export class CYLTabBarConfiguration {
       ?? CYLTabBarConfiguration.stringValue(configuration['CYLTabBarControllerIconRenderingMode']);
     items.forEach((item: CYLConfiguredTabBarItem) => {
       item.iconRenderingMode = item.iconRenderingMode ?? iconRenderingMode;
-      // [EN] In "automatic" a "system:" image is a template (an SF Symbol on iOS). [CN] "automatic" 下 "system:" 图片为模板（iOS 的 SF Symbol）。
-      const mode = (item.iconRenderingMode ?? '').toLowerCase();
-      if (mode !== 'template' && mode !== 'original' && symbolIdentifiers.indexOf(item.identifier ?? '') >= 0) {
-        item.iconRenderingMode = 'template';
-      }
       item.iconColor = item.iconColor ?? iconColor;
       item.selectedIconColor = item.selectedIconColor ?? selectedIconColor;
     });

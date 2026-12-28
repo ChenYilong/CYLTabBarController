@@ -1,17 +1,20 @@
 /**
  * [EN] Static tests (no HarmonyOS build): the animated item's static image is not tinted under 'alwaysOriginal', even with an explicit
- *      icon color, and `CYLTabBarConfiguration` makes a "system:" image a template in "automatic". Each takes the code out of its `.ets`
- *      file, strips the types and runs it. Run: `node --test test/*.static.test.js` (Node 22.13+).
- * [CN] 静态测试（无需鸿蒙构建）：动画条目的静态图片在 'alwaysOriginal' 下不着色，即使有显式图标颜色；`CYLTabBarConfiguration` 在
- *      "automatic" 下把 "system:" 图片设为模板。各测试从 `.ets` 文件取出代码，去掉类型后运行。运行：`node --test test/*.static.test.js`（Node 22.13+）。
+ *      icon color, and `CYLTabBarConfiguration` records, per state, a "system:" image name (a template in "automatic") without writing a mode. Each takes the code out of its `.ets`
+ *      file, strips the types and runs it. Run: `node --test cyltabbar/test/*.test.mjs` (Node 22.13+).
+ * [CN] 静态测试（无需鸿蒙构建）：动画条目的静态图片在 'alwaysOriginal' 下不着色，即使有显式图标颜色；`CYLTabBarConfiguration` 按状态记录
+ *      "system:" 图片名（"automatic" 下为模板），不写入渲染方式。各测试从 `.ets` 文件取出代码，去掉类型后运行。运行：`node --test cyltabbar/test/*.test.mjs`（Node 22.13+）。
  */
-const test = require('node:test')
-const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const path = require('node:path')
-const { stripTypeScriptTypes } = require('node:module')
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { stripTypeScriptTypes } from 'node:module'
+import { fileURLToPath } from 'node:url'
 
-const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n')
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+const read = (file) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8').replace(/\r\n/g, '\n')
 
 // [EN] The text from the line matching `start` to the first closing line `end` at `indent`. [CN] 从匹配 `start` 的行到缩进为 `indent` 的第一个结束行 `end`。
 function block(source, start, indent, end = '}') {
@@ -41,9 +44,11 @@ test('the animated item does not tint under "alwaysOriginal", own or stack mode'
 test('the configuration makes a "system:" image a template in "automatic" only', () => {
   const source = read('cyltabbar/src/main/ets/CYLTabBarConfiguration.ets')
   const loop = block(source, 'items\\.forEach\\(\\(item: CYLConfiguredTabBarItem\\)', '    ', '}\\);')
-  const run = new Function('items', 'symbolIdentifiers', 'iconRenderingMode', 'iconColor', 'selectedIconColor', stripTypeScriptTypes(loop))
+  const run = new Function('items', 'iconRenderingMode', 'iconColor', 'selectedIconColor', stripTypeScriptTypes(loop))
   const items = [{ identifier: 'a' }, { identifier: 'b', iconRenderingMode: 'original' }, { identifier: 'c' }]
-  run(items, ['a', 'b'], undefined, undefined, undefined)
-  assert.deepEqual(items.map((item) => item.iconRenderingMode), ['template', 'original', undefined])
-  assert.match(source, /image\.startsWith\('system:'\)\) \{\n\s*symbolIdentifiers\.push\(identifier\);/)
+  run(items, undefined, undefined, undefined)
+  // [EN] No mode is written for "system:" images: the bar decides per state. [CN] 不为 "system:" 图片写入模式：由 TabBar 按状态判断。
+  assert.deepEqual(items.map((item) => item.iconRenderingMode), [undefined, 'original', undefined])
+  assert.match(source, /cylImageIsSystem: typeof image === 'string' && image\.startsWith\('system:'\),/)
+  assert.match(source, /cylSelectedImageIsSystem: typeof selectedImage === 'string' && selectedImage\.startsWith\('system:'\),/)
 })
