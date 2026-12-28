@@ -424,6 +424,26 @@ Item 58 stays open.
 
 [CN] 仍未决：文件路径加载器如何设定位图尺寸（方案 A，按设备 density）由 owner 决定，未实现，库未改动。事项 58 保持未决。
 
+## Always-original mode with an explicit colour, 2026-12-28 · 原图模式下的显式颜色，2026-12-28
+
+[EN] Step 2, item A. The guard at `CYLAnimatedItemView.kt:1215` (commit `991b6da29`, already on this branch, not on master) makes `AlwaysOriginal` leave a static image untinted even when an explicit icon colour is set, as the code's KDoc already says and as iOS does. No code changed in this pass and no test was added: the test `alwaysOriginalIsNotTintedByAnExplicitColour` in `CYLAnimatedItemStaticImageTintTest` (added in `13396042c`) is the test, and this section records its measured red and green runs. The prediction for it in "Running the red and green test" above is confirmed.
+
+[CN] 步骤 2 的事项 A。`CYLAnimatedItemView.kt:1215` 的守卫（提交 `991b6da29`，已在本分支上，未在 master 上）使 `AlwaysOriginal` 下的静态图片即使设置了显式图标颜色也不着色，与代码注释及 iOS 一致。本次未改代码，也未新增测试：`CYLAnimatedItemStaticImageTintTest` 中的 `alwaysOriginalIsNotTintedByAnExplicitColour`（由 `13396042c` 加入）即为该测试，本节记录其实测的红与绿运行。上文“运行红绿测试”中对它的预测已得到证实。
+
+[EN] No default changes. The default rendering mode is `Automatic`, and no library path selects `AlwaysOriginal` by itself. The demo sets it on one GIF with no colour (`DemoBadgeTagActivity.kt:221`), which the guard does not touch. An app that sets `AlwaysOriginal` and an explicit colour on a static image now shows it untinted.
+
+[CN] 无默认行为改变。默认渲染方式为 `Automatic`，库中没有路径自行选择 `AlwaysOriginal`。Demo 只对一个没有颜色的 GIF 设置它（`DemoBadgeTagActivity.kt:221`），守卫不影响它。自己设置了 `AlwaysOriginal` 与显式颜色的静态图片的应用，现在显示为不着色。
+
+| Run · 运行 | Tree · 树 | Result · 结果 |
+|:---|:---|:---|
+| `:cylanimateditem:testDebugUnitTest`, guard in place · 保留守卫 | `1bfa8db0a` | BUILD SUCCESSFUL; 356 tests, 0 failures, 0 errors, 1 skipped · 通过；356 项，0 失败，0 错误，1 项跳过 |
+| Same run, line 1215 changed to `if (false) null` (temporary, not committed) · 同上，第 1215 行改为 `if (false) null`（临时，未提交） | `1bfa8db0a` + that line | 1 failed: `alwaysOriginalIsNotTintedByAnExplicitColour`, `CYLAnimatedItemStaticImageTintTest.kt:121` (the assertion after the colour is set; the other 355 pass) · 1 项失败：该测试于第 121 行（设置颜色之后的断言），其余 355 项通过 |
+| Same run, guard restored (`git status` clean) · 恢复守卫（`git status` 干净） | `1bfa8db0a` | BUILD SUCCESSFUL; 356 tests, 0 failures, 0 errors, 1 skipped · 通过 |
+
+[EN] Environment: Windows 11, Robolectric on the JVM (Gradle 8.14.3, JDK 17, `Example-Android`), no emulator or device, under the shared heavy lock (`item99-A-android`, released after the run). The skipped test is the same in both runs. Not run: a device check of this row; the iOS counterpart (not in this repository).
+
+[CN] 环境：Windows 11，JVM 上的 Robolectric（Gradle 8.14.3、JDK 17、`Example-Android`），未使用模拟器或真机，在共享 heavy lock（`item99-A-android`，运行后释放）下进行。两次运行中跳过的测试相同。未运行：本行的真机检查；iOS 对应部分（不在本仓库中）。
+
 ## Mini Program pixel check on a dedicated page, 2026-12-28 · 小程序专用页像素检查，2026-12-28
 
 [EN] Superseded in part by "Mini Program on a 390 pt device" below: the page moved out of `app.json`, the simulator and screenshot scale changed, and the 3× case was run. The 402 pt numbers in this section are kept as the record.
