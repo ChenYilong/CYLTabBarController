@@ -1,0 +1,18 @@
+/* [EN] A white page with absolute positions, so every icon box has a known place. [CN] 白色页面，所有位置绝对定位，每个图标框位置已知。 */
+.appearance-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.appearance-cell {
+  position: absolute;
+}
+
+.appearance-item {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
