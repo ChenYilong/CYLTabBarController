@@ -694,7 +694,9 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
   every tab without "More". This branch applies no item limit when the width is known to be regular while the tabs are
   set; before the controller is in a window it may not be known. Treat FlatDesign on iPad as a known limit until a run.
   On iOS, tabs set at a regular width are set again when the width turns compact, so that they fold; an installed
-  library "More" is left as it is. TODO: this has not been run yet.
+  library "More" is left as it is. Run on 28 Dec 2026 (local, Xcode 27.2, iOS 26.5 simulator, code `8bff475ca`): the
+  three tests of this change and the classes `CYLMoreSheetTests` and `CYLPlusSymmetryTests` pass; iOS 27.2 and 17.5 were
+  not run.
 
 ## Index notes for Android and HarmonyOS
 
