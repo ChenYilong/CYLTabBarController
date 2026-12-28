@@ -473,9 +473,12 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      *      the bar's tint colors when no icon color is set. "automatic" depends on where the image came from (`CYLIconSource`): an image named by a
      *      name, path or URL stays original, even with an icon color; a "system:" name is a template; a drawable the app passed as an object is a
      *      template on the Default and Liquid Glass styles and original in FlatDesign. The placeholder of an unplayable animation is a template.
+     *      A named image with an icon color is therefore NOT tinted in "automatic": intended, iOS loads names `alwaysOriginal`
+     *      (`UIImage+CYLTabBarControllerExtention.swift`, `cylGetImage`). Set "template" to tint it.
      * [CN] 按 iOS 规则返回图标的着色；null 表示按原图绘制。由 `setTabBarItemIcon` 设置的图标（含网络图标）从不着色。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的
      *      着色。"automatic" 取决于图片来源（`CYLIconSource`）：按名称、路径或 URL 给出的图片保持原图，即使设置了图标颜色；"system:" 名称为模板；
      *      App 以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式为原图。无法播放的动画的占位图为模板。
+     *      因此 "automatic" 下设置了图标颜色的具名图片不着色：这是有意为之，iOS 按 `alwaysOriginal` 加载名称图片。需要着色时设为 "template"。
      */
     private fun iconColor(selected: Boolean, tabBar: CYLTabBar): Int? {
         val controller = tabBar.tabBarController

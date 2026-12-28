@@ -116,11 +116,12 @@ tint. Other triggers: "template" at `cyl_demo_configuration.js:304` (letter icon
 
 [EN] React Native and Flutter on Android use the same host view, so they inherit the Android tab bar rule; their
 animation view `tintColor` sets `item.iconColor`, which masks the whole icon. HarmonyOS `cylStaticIconTintColor`
-(`CYLTabBarController.ets:2458-2465`) also returns an explicit color in "automatic" mode.
+(`CYLTabBarController.ets:2458-2465`) also returns an explicit color in "automatic" mode. (The exported function keeps that
+meaning; since 2026-12-29 the bar uses a non-exported helper with the iOS rule.)
 
 [CN] Android 上的 React Native 与 Flutter 使用同一个 host view，沿用 Android 的 TabBar 规则；其动画视图的 `tintColor` 设置
 `item.iconColor`，整体蒙版着色。鸿蒙 `cylStaticIconTintColor`（`CYLTabBarController.ets:2458-2465`）在 "automatic" 模式下
-同样返回显式颜色。
+同样返回显式颜色。（导出函数保持该含义；自 2026-12-29 起 TabBar 使用按 iOS 规则的未导出辅助函数。）
 
 ## What the iOS table must answer · iOS 表格需要回答的问题
 
@@ -770,3 +771,9 @@ closed and re-opened the DevTools automation session, because the local automato
 [EN] Status: row B differs from the table's expected value by (0, +20, +14) and passes the pass rule (each channel within 3 of the plain control); rows C pass the pass rule at both states. The expected-value differences are recorded, not removed; their cause is not determined. Which fixture the Mac's reading of row B refers to is open.
 
 [CN] 状态：B 行与表中期望值相差 (0, +20, +14)，但与普通图每个通道相差在 3 以内，通过通过规则；C 行的两个状态均通过通过规则。与期望值的差异如实记录、未消除，其原因未确定。Mac 对 B 行读法所指的测试图仍未确定。
+
+## TODO after the fresh read, 2026-12-29 · 独立复核之后的待办
+
+[EN] Changed after the 2026-12-29 read of `f1b414675`: the exported `cylStaticIconTintColor` has its released meaning again, and the bar uses a non-exported helper; the HarmonyOS animated item no longer tints under `alwaysOriginal`; the Mini Program decides each state by the image it shows, so a selected URL image is not tinted under `"template"` (as iOS, which draws downloaded icons `alwaysOriginal`). On Android a named image with an icon color stays untinted in `"automatic"`: intended, as iOS; `"template"` tints it. Written and not run: the new and changed node tests (Mini Program and HarmonyOS static), `prepare-scratch.py` with its new path limits, Android tests, `ohosTest`, any build and any device (C: read 14.93 GiB, below the 15 GiB floor).
+
+[CN] 2026-12-29 对 `f1b414675` 复核之后的修改：导出的 `cylStaticIconTintColor` 恢复已发布的含义，TabBar 改用未导出的辅助函数；鸿蒙动画条目在 `alwaysOriginal` 下不再着色；小程序按每种状态实际显示的图片判定，因此 `"template"` 下选中状态的网络图片不着色（与 iOS 一致，iOS 按 `alwaysOriginal` 绘制下载的图标）。Android 上 `"automatic"` 下设置了图标颜色的具名图片不着色：这是有意为之，与 iOS 一致；设为 `"template"` 即可着色。已编写但未运行：新增与修改的 node 测试（小程序与鸿蒙静态测试）、带新路径限制的 `prepare-scratch.py`、Android 测试、`ohosTest`、任何构建与任何设备（C: 读数 14.93 GiB，低于 15 GiB 下限）。

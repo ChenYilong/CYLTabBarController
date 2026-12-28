@@ -2,10 +2,23 @@
 
 ## Unreleased
 
-### Changed: Android `AlwaysOriginal` leaves a static image untinted, even with an explicit icon colour / 变更：Android 的 `AlwaysOriginal` 即使设置了显式图标颜色，静态图片也不着色
+### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
-- **[EN]** Visible change in the Android animated item view (`CYLAnimatedItemView`) only: a static image with the original rendering mode (`AlwaysOriginal`) and an explicit icon colour is now drawn in its own colours. Before, the explicit colour tinted it. Apps that never set a rendering mode are not affected: the mode defaults to `Automatic`, where an explicit colour tints as before. Lottie, GIF, PAG and Rive are not part of this change; their tint rules are unchanged.
-- **[CN]** 仅对 Android 动画条目视图（`CYLAnimatedItemView`）的可见变化：静态图片设为原图渲染方式（`AlwaysOriginal`）并设置显式图标颜色时，现在按图片自身颜色绘制，不再着色。之前显式颜色会给它着色。从未设置渲染方式的应用不受影响：渲染方式默认为 `Automatic`，其中显式颜色的着色与之前相同。Lottie、GIF、PAG 与 Rive 不在本次变化范围内，它们的着色规则不变。
+- **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.
+- **[CN]** 这些是可见变化，从未设置渲染方式的应用也受影响。要让按名称给出的图片重新着色，把 `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` 设为 `"template"`。iOS 没有变化。
+
+- **[EN]** Android tab bar, `"automatic"` (also unset): an image given by name, path or URL keeps its own colors, **even with an icon color** (before, the color tinted it). A "system:" name is a template; a drawable passed as an object is a template on Default and Liquid Glass and original in FlatDesign. **A drawable passed as an object without an icon color, on Default and Liquid Glass, used to be drawn untinted and now takes the bar tint**, as a `UIImage` does on iOS; `"original"` keeps its colors. An icon set with `setTabBarItemIcon` is never tinted, in any mode. Two tabs given one drawable are now tinted separately.
+- **[CN]** Android TabBar，`"automatic"`（含未设置）：按名称、路径、URL 给出的图片保持原色，**即使设置了图标颜色**（之前会被着色）。"system:" 名称为模板；以对象传入的 drawable 在 Default 与液态玻璃样式为模板、在扁平样式为原图。**以对象传入且没有图标颜色的 drawable，在 Default 与液态玻璃样式下之前不着色，现在取 TabBar 着色**，与 iOS 的 `UIImage` 一致；设为 `"original"` 保持原色。`setTabBarItemIcon` 设置的图标在任何模式下都不着色。两个 Tab 使用同一个 drawable 时现在分别着色。
+- **[EN]** Android tab bar, translucent templates: the tint is now painted through the icon's own alpha, as on iOS. Before, the alpha was rescaled so that the most opaque pixel became opaque; an asset such as the platform's `ic_menu_*` icons (maximum alpha 153 of 255) now stays translucent.
+- **[CN]** Android TabBar，半透明模板：现在按图标自身的 alpha 着色，与 iOS 一致。之前会放大 alpha，使最不透明的像素完全不透明；平台的 `ic_menu_*` 这类资源（最大 alpha 153/255）现在保持半透明。
+- **[EN]** FlatDesign, Android, HarmonyOS and Mini Program: the earlier decision D2 is dropped. An unselected icon without an icon color no longer takes the unselected tint unless it is a template.
+- **[CN]** 扁平样式，Android、鸿蒙与小程序：取消此前的决定 D2。没有图标颜色的未选中图标不再取未选中着色，除非它是模板。
+- **[EN]** HarmonyOS tab bar: `"automatic"` tints "system:" images only (before, any image with an icon color); a "system:" image without an explicit color takes the bar tint; a URL icon is never tinted, also under `"template"`. The exported `cylStaticIconTintColor` is unchanged.
+- **[CN]** 鸿蒙 TabBar：`"automatic"` 只给 "system:" 图片着色（之前任何设置了图标颜色的图片都会着色）；没有显式颜色的 "system:" 图片取 TabBar 着色；网络图标从不着色，`"template"` 下也一样。导出的 `cylStaticIconTintColor` 没有变化。
+- **[EN]** Mini Program tab bar (`"automatic"` already kept named images original): a URL image is never tinted, also under `"template"`; each state is decided by the image it shows; a template without a color takes the bar tint; a selected state without its own color takes the bar tint, not the unselected color.
+- **[CN]** 小程序 TabBar（`"automatic"` 原本就让按名称给出的图片保持原图）：网络图片从不着色，`"template"` 下也一样；每种状态按其实际显示的图片判定；没有颜色的模板图标取 TabBar 着色；没有自己颜色的选中状态取 TabBar 着色，而不是未选中颜色。
+- **[EN]** Animated item view (`CYLAnimatedItemView`), Android, HarmonyOS and Mini Program: a static image with the `alwaysOriginal` rendering mode is drawn in its own colors, even with an explicit icon color (before, the color tinted it). With the mode unset, an explicit color tints as before. Lottie, GIF, PAG and Rive tint rules are unchanged.
+- **[CN]** 动画条目视图（`CYLAnimatedItemView`），Android、鸿蒙与小程序：渲染方式为 `alwaysOriginal` 的静态图片按自身颜色绘制，即使设置了显式图标颜色（之前会被着色）。未设置渲染方式时，显式颜色的着色与之前相同。Lottie、GIF、PAG 与 Rive 的着色规则不变。
 
 ### Fixed: a page pushed with `animated: false` grew on screen from the top left corner ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)) / 修复：以 `animated: false` push 的页面在屏幕上从左上角放大
 
