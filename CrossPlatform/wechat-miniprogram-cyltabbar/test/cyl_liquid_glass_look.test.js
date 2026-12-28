@@ -239,9 +239,8 @@ test('on glass an unconfigured title and its animated icon get the iOS colors', 
   assert.equal(colors('liquidGlass', 'light', '#FF0000')[0], '#FF0000')
 })
 
-// [EN] A tab directly in the capsule stretches; one in a wrapper (a scrolling row) keeps a definite height. [CN] 直接位于胶囊中的 Tab 拉伸；位于包装节点（滚动行）中的 Tab 保持确定的高度。
-test('a glass tab keeps its height unless it is a direct child of the capsule', () => {
+// [EN] A glass tab spans the capsule's height. [CN] 玻璃 Tab 占满胶囊高度。
+test('a glass tab spans the height of the capsule', () => {
   const height = (selector) => rules(BAR).find((rule) => rule.selector === selector).declarations.height
-  assert.equal(height('.cyl-style-liquidGlass .cyl-tab'), '62px')
   assert.equal(height('.cyl-style-liquidGlass > .cyl-tab'), 'auto')
 })

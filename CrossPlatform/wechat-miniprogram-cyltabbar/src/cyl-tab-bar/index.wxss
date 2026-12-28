@@ -209,12 +209,8 @@
   color: #0091ff;
 }
 
-.cyl-style-liquidGlass .cyl-tab {
-  height: 62px;
-}
-
-/* [EN] A tab directly in the capsule spans its whole height, border included, so the lens is 54 pt high and centered. A tab in a wrapper keeps the 62 px.
- * [CN] 直接位于胶囊中的 Tab 占满胶囊高度（含边框），使透镜高 54 pt 且居中。位于包装节点中的 Tab 仍为 62 px。 */
+/* [EN] A tab spans its whole height, border included, so the lens is 54 pt high and centered.
+ * [CN] Tab 占满胶囊高度（含边框），使透镜高 54 pt 且居中。 */
 .cyl-style-liquidGlass > .cyl-tab {
   height: auto;
   margin: -1rpx 0;
