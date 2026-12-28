@@ -34,11 +34,11 @@ from their `<library>-Swift` mirror, never the library repository (owner, 2026-1
 | Swift Package Manager | package URL or `relativePath = ..` (Core + FlatDesign + Lottie 4.x by default; traits `Rive`, `PAG` and `SVGA` add the other engines) | `Example-Swift-SwiftManager-FlatDesign`, `Example-Swift-Gallery`, `Example-Swift-SwiftManager` (iOS 26) | package iOS 13; use 15.0 |
 | Carthage | `binary "https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json"`, a prebuilt XCFramework (up to 1.100.0: `github "ChenYilong/CYLTabBarController"`; no Lottie, PAG or Rive; see docs/Carthage.md) | `Example-Swift-Carthage` | 15.0 |
 | Every feature (the root demo) | `Example/CYLTabBarControllerDemo.xcodeproj` | `Example/` (the Tab Bar Gallery has a scene per API) | 15.0 |
-| Android app: `CYLTabBarController` for Android (the iOS API in Kotlin and Java) from the same configuration file | `Example-Android/cyltabbar` (Gradle; depends on `tabpages`) | `Example-Android` | minSdk 23, compileSdk 35; see [Android-Library](../../../docs/Android-Library.md) |
-| React Native or Flutter app: the native tab bar, pages drawn in JS / Dart | `CrossPlatform/react-native-cyltabbar` (Fabric) or `CrossPlatform/flutter_cyltabbar` (platform view); Flutter on Android needs `FlutterFragmentActivity` | `CrossPlatform/*/example` | iOS 15.1 (RN) / 15.0 (Flutter); follow [React-Native-Component](../../../docs/React-Native-Component.md) or [Flutter-Component](../../../docs/Flutter-Component.md); a native app that draws its own pages: `CYLTabBarHostView` |
-| React Native or Flutter app with PAG / Rive tab icons | Flutter: SwiftPM with an app-side `ios/CYLTabBarTraits` package; React Native: see [React-Native-Component](../../../docs/React-Native-Component.md); `CYLAnimationView` for animations in a page | `CrossPlatform/*/example_pag`, `example-pag`, `example_rive`, `example-rive` | 15.0 |
+| Android app: `CYLTabBarController` for Android (the iOS API in Kotlin and Java) from the same configuration file | `Example-Android/cyltabbar` (Gradle; depends on `tabpages`) | `Example-Android` | minSdk 23, compileSdk 35; see [Android-Library](../../../Android-Library.md) |
+| React Native or Flutter app: the native tab bar, pages drawn in JS / Dart | `CrossPlatform/react-native-cyltabbar` (Fabric) or `CrossPlatform/flutter_cyltabbar` (platform view); Flutter on Android needs `FlutterFragmentActivity` | `CrossPlatform/*/example` | iOS 15.1 (RN) / 15.0 (Flutter); follow [React-Native-Component](../../../React-Native-Component.md) or [Flutter-Component](../../../Flutter-Component.md); a native app that draws its own pages: `CYLTabBarHostView` |
+| React Native or Flutter app with PAG / Rive tab icons | Flutter: SwiftPM with an app-side `ios/CYLTabBarTraits` package; React Native: see [React-Native-Component](../../../React-Native-Component.md); `CYLAnimationView` for animations in a page | `CrossPlatform/*/example_pag`, `example-pag`, `example_rive`, `example-rive` | 15.0 |
 
-`Example-Shared/` holds Swift sources that the Swift demos share; reuse it instead of copying (SonarCloud counts copies as duplicated code). A new HealthyHome demo references `Example-Swift-03/HealthyHome` and puts its differences behind a compile condition; see AGENTS.md, tag `macos` ("no copied sources", `docs/instructions/macos.md`). See [Tab-Bar-Item-Animation](../../../docs/Tab-Bar-Item-Animation.md) for combining libraries and [Swift-Guide](../../../docs/Swift-Guide.md) for `import` failures.
+`Example-Shared/` holds Swift sources that the Swift demos share; reuse it instead of copying (SonarCloud counts copies as duplicated code). A new HealthyHome demo references `Example-Swift-03/HealthyHome` and puts its differences behind a compile condition; see AGENTS.md, tag `macos` ("no copied sources", `docs/instructions/macos.md`). See [Tab-Bar-Item-Animation](../../../Tab-Bar-Item-Animation.md) for combining libraries and [Swift-Guide](../../../Swift-Guide.md) for `import` failures.
 
 ## 2. Versions (see `cyl-xcode-compat`)
 
@@ -71,10 +71,10 @@ func scene(_ scene: UIScene, willConnectTo _: UISceneSession, options _: UIScene
 
 - `viewControllers` and `tabBarItemsAttributes` have the same count; the plus button is in neither.
 - Pass image names (`NSString`), not `UIImage`: names render as original and find their Dark images. Details in `README.md`, step 2.
-- Subclassing in Swift has two traps (override both initializers; `init(nibName:bundle:)` forwards only to super): [Swift-Guide](../../../docs/Swift-Guide.md), section 3. Never return another instance from `-init` (#404).
-- Objective-C: `README.md`, steps 2 to 4. SwiftUI: [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md).
+- Subclassing in Swift has two traps (override both initializers; `init(nibName:bundle:)` forwards only to super): [Swift-Guide](../../../Swift-Guide.md), section 3. Never return another instance from `-init` (#404).
+- Objective-C: `README.md`, steps 2 to 4. SwiftUI: [SwiftUI-Integration](../../../SwiftUI-Integration.md).
 - Root demo: the scene delegate in `Example/`.
-- Plus button: `cyl-plus-button`. Animated icons: `cyl-tab-animation` and [Tab-Icon-Animation-Quick-Start](../../../docs/Tab-Icon-Animation-Quick-Start.md); suggest running the matching demo first. Skins: `cyl-theme`.
+- Plus button: `cyl-plus-button`. Animated icons: `cyl-tab-animation` and [Tab-Icon-Animation-Quick-Start](../../../Tab-Icon-Animation-Quick-Start.md); suggest running the matching demo first. Skins: `cyl-theme`.
 
 ### How a project depends on CYLTabBarController
 
@@ -127,7 +127,7 @@ Add it to `docs/License-Notices.md` and `scripts/check-license-notices.py`, and 
 
 ## Animated icon examples: playback controls (TODO, 2026-11-13)
 
-Every example page that shows tab icon animations, on every platform, offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, combined into one playback policy applied live (accessibility labels and values included). Change the core when an example needs it. Rule, scope and status: [docs/Tab-Icon-Animation-Quick-Start.md](../../../docs/Tab-Icon-Animation-Quick-Start.md#enplayback-controls-in-the-animation-examples).
+Every example page that shows tab icon animations, on every platform, offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, combined into one playback policy applied live (accessibility labels and values included). Change the core when an example needs it. Rule, scope and status: [docs/Tab-Icon-Animation-Quick-Start.md](../../../Tab-Icon-Animation-Quick-Start.md#enplayback-controls-in-the-animation-examples).
 
 ## Swift first on iOS (added 2026-11-19)
 

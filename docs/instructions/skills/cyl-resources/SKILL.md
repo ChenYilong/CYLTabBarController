@@ -5,7 +5,7 @@ description: "Resource images of CYLTabBarController's core libraries, the same 
 
 # Resource images
 
-Rules: [resources](../../../docs/instructions/resources.md) (tag `resources`). The iOS core bundles are the source.
+Rules: [resources](../../resources.md) (tag `resources`). The iOS core bundles are the source.
 
 ## Do
 
