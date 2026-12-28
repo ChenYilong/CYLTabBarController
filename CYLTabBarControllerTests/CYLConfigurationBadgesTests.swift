@@ -340,20 +340,18 @@ final class CYLConfigurationBadgesTests: XCTestCase {
     /// [CN] 有宽度没有高度的角标宿主不是已放置的 Tab 按钮（iOS 27 在窗口外出现这种状态：54 x 0）。用 `cyl_replacementTabButton` 可在任何
     ///      iOS 版本上构造该状态：block 等待，宿主有高度后才执行。
     func testAReadyBlockWaitsWhileTheBadgeHostHasNoHeight() {
-        let controller = CYLTabBarController(configuration: [
-            cylTabBarControllerContext: UUID().uuidString,
-            cylTabBarControllerViewControllers: [UIViewController(), UIViewController()],
-            cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")],
-        ])
-        controller.loadViewIfNeeded()
+        // [EN] Shown first: without a window `tabBar.items` is still nil and every block waits. [CN] 先显示：无窗口时 `tabBar.items` 仍为
+        //      nil，所有 block 都会等待。
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")]])
         let pages = controller.viewControllers ?? []
+        guard pages.count == 2, controller.tabBar.items?.count == 2 else { return XCTFail("two tabs expected") }
         let buttons = pages.map { page -> UIControl in
             let button = UIControl(frame: CGRect(x: 0, y: 0, width: 54, height: 0))
             page.tabBarItem.cyl_replacementTabButton = button
             return button
         }
-        XCTAssertEqual(controller.tabBar.items?.count, 2)
-        XCTAssertEqual(pages.compactMap { host($0)?.bounds.size }, Array(repeating: CGSize(width: 54, height: 0), count: 2))
+        let sizes = pages.compactMap { host($0)?.bounds.size }
+        guard sizes == Array(repeating: CGSize(width: 54, height: 0), count: 2) else { return XCTFail("hosts are not 54 x 0: \(sizes)") }
         var runs = 0
         controller.perform(whenTabBarItemsReady: { _ in runs += 1 })
         XCTAssertEqual(runs, 0, "54 x 0 hosts")
