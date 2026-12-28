@@ -158,6 +158,96 @@ class CYLTabIconTintTest {
     }
 
     /**
+     * [EN] A tab given `name` and a tab given the helper's image of the same name, loaded in both orders, day and night: each keeps its
+     *      own result (the name original; the helper's image a drawable object, so original only in FlatDesign), and "original" keeps both.
+     * [CN] 一个 Tab 给名称、另一个给辅助方法取到的同名图片，两种加载顺序、深浅色：各自保持自己的结果（名称为原图；辅助方法的图片按 drawable 对象处理，
+     *      仅扁平样式为原图），"original" 模式下两者都是原图。
+     */
+    private fun assertHelperImageIsAnObject(helper: (androidx.fragment.app.FragmentActivity) -> android.graphics.drawable.Drawable?) {
+        val styles = listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass, CYLEnums.CYLTabBarStyleType.FlatDesign)
+        for (night in listOf("notnight", "night")) for (style in styles) for (helperFirst in listOf(true, false)) for (mode in listOf("automatic", "original")) {
+            withActivity("+$night") { activity ->
+                val early = if (helperFirst) helper(activity) else null
+                val name = CYLTabBarConfiguration.drawable(activity, "cyl_tab_more")!!
+                val images = listOf<Any>((early ?: helper(activity))!!, name)
+                val tabs = images.map { mapOf(CYLConstants.CYLTabBarItemTitle to "T", CYLConstants.CYLTabBarItemImage to it,
+                    CYLConstants.CYLTabBarItemIconRenderingMode to mode) }
+                val controller = CYLTabBarController(activity, images.map { Page() }, tabs, style, null)
+                activity.setContentView(controller.view)
+                idle()
+                val buttons = controller.tabBar.tabBarButtonArray
+                val label = "$night $style helperFirst=$helperFirst $mode"
+                if (mode == "original" || style == CYLEnums.CYLTabBarStyleType.FlatDesign) assertNull(label, buttons[0].iconView.colorFilter)
+                else assertNotNull(label, buttons[0].iconView.colorFilter)
+                assertNull("$label: the name", buttons[1].iconView.colorFilter)
+            }
+        }
+    }
+
+    @Test
+    fun oneNameGivenToLightOrDarkModeImageFollowsTheDrawableRule() =
+        assertHelperImageIsAnObject { CYLImages.cyl_lightOrDarkModeImageWithOwner(android.view.View(it), "cyl_tab_more", null) }
+
+    @Test
+    fun twoNamesGivenToLightOrDarkModeImageFollowTheDrawableRule() =
+        assertHelperImageIsAnObject { CYLImages.cyl_lightOrDarkModeImageWithOwner(android.view.View(it), "cyl_tab_more", "cyl_badge_sample_icon") }
+
+    @Test
+    fun anAssetImageNameFollowsTheDrawableRule() = assertHelperImageIsAnObject { CYLImages.cyl_assetImageName(it, "cyl_tab_more", null) }
+
+    @Test
+    fun aPlainNameGivenToAThemesImageForNameFollowsTheDrawableRule() = assertHelperImageIsAnObject {
+        CYLTabBarConfigurationTheme("t", mapOf("icon" to "cyl_tab_more"), emptyMap()).imageForName(it, "icon")
+    }
+
+    /** [EN] A resolver that hands out one instance per name: the tab's name is listed, `imageForName`'s copy is not. [CN] 解析器对同一名称返回同一实例时：Tab 的名称被记录，`imageForName` 的副本不被记录。 */
+    @Test
+    fun aSharedResolverInstanceDoesNotLeakItsRecordToImageForName() {
+        val resolver = CYLTabBarConfiguration.imageResolver
+        val shared = asset(255)
+        CYLTabBarConfiguration.imageResolver = CYLTabBarConfiguration.CYLTabBarImageResolver { _, _ -> shared }
+        try {
+            assertHelperImageIsAnObject { CYLTabBarConfigurationTheme("t", mapOf("icon" to "shared"), emptyMap()).imageForName(it, "icon") }
+        } finally {
+            CYLTabBarConfiguration.imageResolver = resolver
+        }
+    }
+
+    /**
+     * [EN] One name, day and night: the light part and the dark-suffix part are both unlisted. A borrowed suffix makes "cyl_badge" resolve only
+     *      through its dark variant, the library's "cyl_badge_sample_icon".
+     * [CN] 单个名称的深浅色：浅色图片与带深色后缀的图片都不记录。借用后缀使 "cyl_badge" 只能通过其深色版本（库内的 "cyl_badge_sample_icon"）找到。
+     */
+    @Test
+    fun theDarkSuffixPartOfOneNameIsUnlistedInDayAndNight() {
+        val suffix = CYLImages.cyl_darkImageNameSuffix
+        CYLImages.cyl_darkImageNameSuffix = "_sample_icon"
+        try {
+            for ((night, name) in listOf("notnight" to "cyl_tab_more", "night" to "cyl_badge")) withActivity("+$night") { activity ->
+                val image = CYLImages.cyl_lightOrDarkModeImageWithOwner(android.view.View(activity), name, null)
+                assertNotNull("$night: resolves", image)
+                assertNull("$night: a drawable object", CYLIconSource.kindOf(image!!))
+            }
+        } finally {
+            CYLImages.cyl_darkImageNameSuffix = suffix
+        }
+    }
+
+    @Test
+    fun aPathGivenToLightOrDarkModeImageIsLoadedAndAUrlIsNot() = withActivity("night") { activity ->
+        fun png(name: String, size: Int) = java.io.File(activity.cacheDir, name).apply {
+            outputStream().use { Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        val light = png("cyl_helper.png", 8)
+        png("cyl_helper_dark.png", 12)
+        val view = android.view.View(activity)
+        val image = CYLImages.cyl_lightOrDarkModeImageWithOwner(view, light.absolutePath, null) as BitmapDrawable
+        assertEquals("the dark file in night mode", 12, image.bitmap.width)
+        assertNull("listed nowhere: a drawable object", CYLIconSource.kindOf(image))
+        assertNull(CYLImages.cyl_lightOrDarkModeImageWithOwner(view, "https://example.com/a.png", null))
+    }
+
+    /**
      * [EN] The "More" button's own glyph takes the bar's tints: selected while its list shows, unselected otherwise (it stayed black before).
      * [CN] 「更多」按钮自带的图标使用 TabBar 的着色：其列表显示时为选中色，否则为未选中色（以前一直是黑色）。
      */

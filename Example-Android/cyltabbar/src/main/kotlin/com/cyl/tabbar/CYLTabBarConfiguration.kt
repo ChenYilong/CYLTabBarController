@@ -79,6 +79,19 @@ object CYLTabBarConfiguration {
         return drawable
     }
 
+    /**
+     * [EN] A plain name as a drawable object, for `-imageForName:` (iOS `UIImage(named:)`, `.automatic`): a copy that is not listed in
+     *      `CYLIconSource`, so a resolver that hands out one instance per name does not share the record. "system:" names, paths, URLs and
+     *      assets are loaded as by `drawable`.
+     * [CN] 供 `-imageForName:` 使用（iOS `UIImage(named:)`，`.automatic`）：普通名称得到不记入 `CYLIconSource` 的副本，即使解析器对同一名称返回同一实例
+     *      也不共享记录。"system:" 名称、路径、URL 与 asset 同 `drawable`。
+     */
+    internal fun automaticDrawable(context: Context, name: String): Drawable? {
+        if (name.startsWith("system:") || name.startsWith(CYLResourceRoute.ASSET_PREFIX) || '/' in name) return drawable(context, name)
+        val drawable = namedDrawable(context, name) ?: return null
+        return drawable.constantState?.newDrawable(context.resources)?.mutate() ?: drawable
+    }
+
     private fun namedDrawable(context: Context, name: String): Drawable? {
         if (name.startsWith(CYLResourceRoute.ASSET_PREFIX)) {
             assetDrawable(context, name.removePrefix(CYLResourceRoute.ASSET_PREFIX))?.let { return it }
