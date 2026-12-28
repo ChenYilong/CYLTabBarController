@@ -87,7 +87,9 @@ class CYLMainRootViewController: UINavigationController {
     class func newLiquidGlassTabBarController(withPlusButtonClass plusButtonClass: AnyClass) -> MainTabBarController {
         // Registers for the plus button class's own context; the plus button of the other class stays registered.
         // 按该 PlusButton 类自己的 context 注册；另一个类的 PlusButton 保持注册。
-        let plusButtonType = plusButtonClass as! CYLPlusButton.Type
+        guard let plusButtonType = plusButtonClass as? CYLPlusButton.Type else {
+            preconditionFailure("Expected a CYLPlusButton subclass")
+        }
         plusButtonType.register()
         let tabBarController = MainTabBarController(context: plusButtonType.matchedTabBarContext())
         tabBarController.allowsVerticalBar = true
@@ -166,7 +168,9 @@ class CYLMainRootViewController: UINavigationController {
     }
 
     class func newFlatDesignTabBarController(withPlusButtonClass plusButtonClass: AnyClass) -> CYLFlatDesignMainTabBarController {
-        let plusButtonType = plusButtonClass as! CYLPlusButton.Type
+        guard let plusButtonType = plusButtonClass as? CYLPlusButton.Type else {
+            preconditionFailure("Expected a CYLPlusButton subclass")
+        }
         plusButtonType.register()
         let tabBarController = CYLFlatDesignMainTabBarController(viewControllers: viewControllersForTabBar(),
                                                                  tabBarItemsAttributes: tabBarItemsAttributesForTabBar(),
