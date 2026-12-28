@@ -751,7 +751,20 @@ extension UIViewController {
         cylGetViewControllerInsteadOfNavigation().cyl_getActualBadgeSuperView() as? NSObject
     }
 
+    /// [EN] Before a call that changes the badge (not before a query): a badge of an earlier button moves first, so it
+    ///      does not overwrite the change. The item that owns the tab button does it, as in `cyl_getActualBadgeSuperView`:
+    ///      the navigation controller's for a page without one.
+    /// [CN] 在改变角标的调用之前执行（查询之前不执行）：先移动旧按钮上的角标，避免它覆盖本次改动。由拥有 Tab 按钮的 item 执行，
+    ///      与 `cyl_getActualBadgeSuperView` 一致：页面自身没有按钮时为导航控制器的 item。
+    private func cylMoveEarlierBadge() {
+        let viewController = cylGetViewControllerInsteadOfNavigation()
+        let item = viewController.tabBarItem.cyl_tabButton != nil ? viewController.tabBarItem
+            : viewController.navigationController?.tabBarItem
+        item?.cylMoveBadgeToCurrentTabButtonIfNeeded()
+    }
+
     private func cylForwardToBadgeHost(_ selectorName: String, _ object: Any? = nil) {
+        cylMoveEarlierBadge()
         cyl_badgeHost?.perform(NSSelectorFromString(selectorName), with: object)
     }
 
@@ -762,6 +775,7 @@ extension UIViewController {
     }
 
     private func cylSetBadgeHostOption(_ value: Any?, _ key: String) {
+        cylMoveEarlierBadge()
         _ = cyl_badgeHost?.perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: value, with: key)
     }
 
@@ -867,6 +881,7 @@ extension UIViewController {
 
     @objc(cyl_showBadgeValue:animationTypeValue:)
     func cyl_showBadgeValue(_ value: String, animationTypeValue: NSNumber) {
+        cylMoveEarlierBadge()
         cyl_badgeHost?.perform(NSSelectorFromString("cyl_showBadgeValue:animationTypeValue:"), with: value, with: animationTypeValue)
         cylSetBadgeAccessibilityValue(value)
     }

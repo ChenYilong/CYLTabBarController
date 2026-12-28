@@ -23,10 +23,10 @@ function createWxOrderStorage() {
       try {
         const value = api.getStorageSync(key);
         return typeof value === 'string' && value ? value : undefined;
-      } catch (error) {
+      } catch {
         // [EN] A storage that throws reads as nothing saved, so the bar shows the app's order. [CN] 抛出异常的存储读作「未保存任何内容」，TabBar 显示 App 自己的顺序。
-        return undefined;
       }
+      return undefined;
     },
     set(key, text) {
       const api = runtime();

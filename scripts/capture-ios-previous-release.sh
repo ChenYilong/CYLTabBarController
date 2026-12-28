@@ -8,7 +8,7 @@
 # usage: capture-ios-previous-release.sh <library checkout> <booted simulator udid> <output.tsv> <work folder>
 set -euo pipefail
 
-if [ "$#" -ne 4 ]; then
+if [[ "$#" -ne 4 ]]; then
   echo "usage: $0 <library checkout> <udid> <output.tsv> <work folder>" >&2
   exit 2
 fi
@@ -35,7 +35,7 @@ while IFS= read -r framework; do
   cp -R "$framework" "$app/Frameworks/"
   name=$(basename "$framework" .framework)
   flags+=(-F "$(dirname "$framework")" -framework "$name")
-  if [ -d "$framework/Headers" ]; then flags+=(-Xcc "-I$framework/Headers"); fi
+  if [[ -d "$framework/Headers" ]]; then flags+=(-Xcc "-I$framework/Headers"); fi
 done < <(find "$work/derived/Build/Products" -type d -name '*.framework' -not -path '*.xctest/*' -not -path '*.framework/*')
 
 xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios15.0-simulator "${flags[@]}" \
@@ -70,6 +70,6 @@ if ! grep -q '^END ' "$data/Documents/capture.tsv" 2>/dev/null; then
 fi
 grep -v '^END ' "$data/Documents/capture.tsv" >"$output"
 # [EN] The app may already be gone; a call over 60 s still stops the script. [CN] App 可能已退出；超过 60 秒仍停止脚本。
-limit xcrun simctl terminate "$udid" "$bundle" || { code=$?; [ "$code" -ne 142 ] || exit 142; }
+limit xcrun simctl terminate "$udid" "$bundle" || { code=$?; [[ "$code" -ne 142 ]] || exit 142; }
 limit xcrun simctl uninstall "$udid" "$bundle"
 echo "wrote $(wc -l <"$output" | tr -d ' ') rows to $output"
