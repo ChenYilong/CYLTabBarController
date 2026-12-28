@@ -25,12 +25,12 @@
 
 .tint-cell {
   position: absolute;
-  width: 61.53125px;
-  height: 61.53125px;
+  width: 60px;
+  height: 60px;
 }
 
 .tint-item {
   display: block;
-  width: 61.53125px;
-  height: 61.53125px;
+  width: 60px;
+  height: 60px;
 }

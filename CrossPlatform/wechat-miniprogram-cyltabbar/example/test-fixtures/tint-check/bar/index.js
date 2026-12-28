@@ -22,7 +22,7 @@ function attributesFor({ fixture, mode }) {
     CYLTabBarItemIconRenderingMode: mode,
     CYLTabBarItemIconColor: '#0000FF',
     CYLTabBarItemSelectedIconColor: '#FF0000',
-    CYLTabBarItemImageURLSize: '{61.53125, 61.53125}',
+    CYLTabBarItemImageURLSize: '{60, 60}',
   };
 }
 
