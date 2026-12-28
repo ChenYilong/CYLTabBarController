@@ -9,16 +9,18 @@
 #      forward-slash drive path is taken as relative to the scratch dir and the receive fails.
 #      Env: HDC_TARGET (device, for example 127.0.0.1:5555), DEVECO_HOME (default "/c/Program Files/Huawei/DevEco Studio"),
 #      HDC (hdc binary, default under DEVECO_HOME), PY (default "py -3").
-#      The caller holds the heavy lock and checks the DispatchKeyEvent count first (docs/Icon-Tint-Android-MiniProgram.md).
+#      The caller holds the heavy lock and checks the DispatchKeyEvent count first (docs/todo/20261226/Icon-Tint-Android-MiniProgram.md).
 # [CN] 一次 HarmonyOS 图标着色运行。用法：run.sh <快照.jpeg>
 #      复制的是本脚本所在的应用；副本为 $TMPDIR/cyl-tint-scratch（hvigor 需要 ASCII 路径）。
 #      1. prepare-scratch.py 把应用复制到临时目录，并在那里加入 TintCheck 页面与路由（发布的目录不变）。
 #      2. ohpm 与 hvigor 按 scripts/harmonyos-build.sh 的方式构建 HAP。
 #      3. 把 HAP 装到设备上，启动 tint-check 路由，截图并复制到快照路径。
 #      4. harmonyos-tint-score.py 以五点读取评分。
+#      <快照.jpeg> 必须是 Windows 路径（cygpath -w）：接收路径由 hdc 自行解析；Git Bash 的 /c/ 路径或正斜杠盘符路径会被
+#      当作相对于临时目录的路径，接收失败。
 #      环境变量：HDC_TARGET（设备，如 127.0.0.1:5555）、DEVECO_HOME（默认 "/c/Program Files/Huawei/DevEco Studio"）、
 #      HDC（hdc 程序，默认位于 DEVECO_HOME 下）、PY（默认 "py -3"）。
-#      调用者须先持有 heavy lock 并检查 DispatchKeyEvent 计数（docs/Icon-Tint-Android-MiniProgram.md）。
+#      调用者须先持有 heavy lock 并检查 DispatchKeyEvent 计数（docs/todo/20261226/Icon-Tint-Android-MiniProgram.md）。
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$1"
