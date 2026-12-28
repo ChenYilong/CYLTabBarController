@@ -284,6 +284,85 @@ final class CYLConfigurationBadgesTests: XCTestCase {
 
     // MARK: The skin keys
 
+    /// [EN] With skins, iOS 27 makes the tab buttons early, 54 x 0 points outside a window: the badges must wait until the
+    ///      buttons are placed, or they are lost.
+    /// [CN] 配置了皮肤时，iOS 27 会提前在窗口外创建 54 x 0 的 Tab 按钮：角标必须等到按钮放置好才能显示，否则会丢失。
+    func testBadgesAreShownWithSkins() {
+        let controller = shown([
+            cylTabBarControllerThemeManagerName: UUID().uuidString,
+            cylTabBarControllerThemes: ["light": [skinBadgeColor: "#00FF00"]],
+            cylTabBarControllerThemeIdentifier: "light",
+            cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeValue: "1"]), tab("B", [badgeValue: "2"])],
+        ])
+        XCTAssertEqual(badgeText(controller, 0), "1")
+        XCTAssertEqual(badgeText(controller, 1), "2")
+    }
+
+    /// [EN] Without a window the tab buttons are not placed: the call returns, the block waits, and it runs once after the
+    ///      controller is on screen, also with a hidden tab bar.
+    /// [CN] 没有窗口时 Tab 按钮尚未放置：调用直接返回，block 等待，控制器显示后执行一次，TabBar 隐藏时也一样。
+    func testAReadyBlockWaitsForPlacedTabButtonsAndRunsOnce() {
+        for (skins, hidden) in [(false, false), (true, false), (false, true), (true, true)] {
+            let name = "skins \(skins), hidden bar \(hidden)"
+            var configuration: [String: Any] = [
+                cylTabBarControllerContext: UUID().uuidString,
+                cylTabBarControllerViewControllers: [UIViewController(), UIViewController()],
+                cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")],
+            ]
+            if skins {
+                configuration[cylTabBarControllerThemeManagerName] = UUID().uuidString
+                configuration[cylTabBarControllerThemes] = ["light": [skinBadgeColor: "#00FF00"]]
+                configuration[cylTabBarControllerThemeIdentifier] = "light"
+            }
+            let controller = CYLTabBarController(configuration: configuration)
+            var sizes: [[CGSize]] = []
+            controller.perform(whenTabBarItemsReady: { ready in
+                sizes.append((ready.viewControllers ?? []).compactMap { self.host($0)?.bounds.size })
+            })
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+            XCTAssertEqual(sizes.count, 0, "\(name): without a window")
+            controller.tabBar.isHidden = hidden
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = controller
+            window.isHidden = false
+            windows.append(window)
+            settle(controller, until: { !sizes.isEmpty })
+            settle(controller, 0.3)
+            XCTAssertEqual(sizes.count, 1, "\(name): on screen")
+            XCTAssertEqual(sizes.first?.count, 2, "\(name): one host per tab")
+            XCTAssertTrue(sizes.first?.allSatisfy { $0.width > 10 && $0.height > 0 } == true, "\(name): \(sizes)")
+        }
+    }
+
+    /// [EN] A badge host with a width and no height is not a placed tab button (iOS 27 shows this state, 54 x 0, outside a
+    ///      window). Built on any iOS version with `cyl_replacementTabButton`: the block waits, and runs once the host has a
+    ///      height.
+    /// [CN] 有宽度没有高度的角标宿主不是已放置的 Tab 按钮（iOS 27 在窗口外出现这种状态：54 x 0）。用 `cyl_replacementTabButton` 可在任何
+    ///      iOS 版本上构造该状态：block 等待，宿主有高度后才执行。
+    func testAReadyBlockWaitsWhileTheBadgeHostHasNoHeight() {
+        // [EN] Shown first: without a window `tabBar.items` is still nil and every block waits. [CN] 先显示：无窗口时 `tabBar.items` 仍为
+        //      nil，所有 block 都会等待。
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")]])
+        let pages = controller.viewControllers ?? []
+        guard pages.count == 2, controller.tabBar.items?.count == 2 else { return XCTFail("two tabs expected") }
+        let buttons = pages.map { page -> UIControl in
+            let button = UIControl(frame: CGRect(x: 0, y: 0, width: 54, height: 0))
+            page.tabBarItem.cyl_replacementTabButton = button
+            return button
+        }
+        let sizes = pages.compactMap { host($0)?.bounds.size }
+        guard sizes == Array(repeating: CGSize(width: 54, height: 0), count: 2) else { return XCTFail("hosts are not 54 x 0: \(sizes)") }
+        var runs = 0
+        controller.perform(whenTabBarItemsReady: { _ in runs += 1 })
+        XCTAssertEqual(runs, 0, "54 x 0 hosts")
+        for button in buttons {
+            button.frame.size.height = 49
+            button.layoutIfNeeded()
+        }
+        controller.perform(whenTabBarItemsReady: { _ in runs += 1 })
+        XCTAssertEqual(runs, 2, "54 x 49 hosts: the waiting block and the new one")
+    }
+
     func testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle() throws {
         let manager = UUID().uuidString
         let controller = shown([
