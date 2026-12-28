@@ -66,8 +66,8 @@
 
 ### Behaviour changes: replacing tabs / 行为变化：替换 Tab
 
-- [EN] These can also reach apps that never hit a fault. Replacing the tabs, also with Liquid Glass, reports no `didSelect`. An assignment made from a page's `viewDidLoad` or `viewWillAppear` while UIKit still takes the earlier one is ignored, silently in Release builds. After new tabs the selected page stays selected if it is still a tab, not the selected index.
-- [CN] 从未遇到故障的 App 也可能受影响。替换 Tab（液态玻璃下也一样）不再上报 `didSelect`。在页面的 `viewDidLoad` 或 `viewWillAppear` 中、UIKit 仍在接收上一次赋值时再赋值会被忽略，Release 构建中没有任何提示。替换 Tab 后，原页面仍是 Tab 时保持选中的是原页面，而不是原下标。
+- [EN] These can also reach apps that never hit a fault. Replacing the tabs, also with Liquid Glass, reports no `didSelect`. An assignment made from a page's `viewDidLoad` or `viewWillAppear` while UIKit still takes the earlier one is ignored, silently in Release builds. After new tabs the selected page stays selected if it is still a tab; otherwise the old index is kept if it is valid.
+- [CN] 从未遇到故障的 App 也可能受影响。替换 Tab（液态玻璃下也一样）不再上报 `didSelect`。在页面的 `viewDidLoad` 或 `viewWillAppear` 中、UIKit 仍在接收上一次赋值时再赋值会被忽略，Release 构建中没有任何提示。替换 Tab 后，原页面仍是 Tab 时保持选中的是原页面；原页面不在时保留有效的旧下标。
 
 ### Also fixed, not verified on 1.101.2 / 另外修复，未在 1.101.2 上验证
 
@@ -90,6 +90,8 @@
 
 - [EN] A view remembered for a badge move is held strongly by the tab bar item until the next move or clear through the item. The badge over a title-only tab follows the title's `bounds` and `position`; a move of a view above the title, with no change to either, does not move it (not reproduced).
 - [CN] 为角标移动而记录的视图由 TabBarItem 强引用，直到下一次移动或经 item 的清除。只有标题的 Tab 上的角标跟随标题的 `bounds` 与 `position`；标题上层视图移动而两者不变时，角标不会跟随（未复现）。
+- [EN] While the new tab button is not laid out yet, a pending badge move waits for the next run loop and can still overwrite a change made then (by reading, not run). A badge setting sent to the tab button itself, other than a clear, does not move the badge first.
+- [CN] 新 Tab 按钮尚未布局时，待执行的角标移动会等到下一个 runloop，仍可能覆盖此时的改动（阅读代码得出，未运行）。直接发给 Tab 按钮的角标设置（清除除外）不会先移动角标。
 
 ### Deprecated: Swift names renamed to lowerCamelCase / Swift 名称改为 lowerCamelCase
 
