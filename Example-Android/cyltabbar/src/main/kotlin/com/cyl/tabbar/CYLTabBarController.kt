@@ -836,7 +836,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (removed.isNotEmpty()) fragmentManager.beginTransaction().apply { removed.forEach { remove(it) } }.commitNowAllowingStateLoss()
         this.viewControllers = viewControllers
         this.tabBarItemsAttributes = tabBarItemsAttributes
-        tabBarItems = viewControllers.indices.map { index -> makeItem(tabBarItemsAttributes.getOrNull(index) ?: emptyMap()) }
+        tabBarItems = viewControllers.indices.map { index -> makeItem(tabBarItemsAttributes.getOrNull(index) ?: emptyMap(), viewControllers[index]) }
         pagesByPageIdentifier.clear()
         viewControllers.forEachIndexed { index, page ->
             CYLTabBarPageRegistry.pageIdentifierOfTab(tabBarItemsAttributes.getOrNull(index) ?: emptyMap())?.let { pagesByPageIdentifier.getOrPut(it) { ArrayList() } += page }
@@ -857,19 +857,36 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cylLifecycleCallbacks.invokeLifecycleCallbacks(LifecycleEvent.viewDidLayoutSubviews, LifecycleTiming.end)
     }
 
-    private fun makeItem(attributes: Map<String, Any?>): CYLTabBarItem {
+    private fun makeItem(attributes: Map<String, Any?>, page: Fragment?): CYLTabBarItem {
         val item = CYLTabBarItem(attributes)
         val styled = tabBar.cyl_styleConfiguration()
         // [EN] While a skin styles the bar, images are also looked up for its night mode (`drawable-night` resources). [CN] 皮肤设置 TabBar 样式时，图片也按其夜间模式查找（`drawable-night` 资源）。
         val imageContext = cyl_imageContext(styled)
-        (attributes[CYLConstants.CYLTabBarItemImage] as? String)?.let { item.image = CYLTabBarConfiguration.drawable(imageContext, it) }
-        (attributes[CYLConstants.CYLTabBarItemSelectedImage] as? String)?.let { item.selectedImage = CYLTabBarConfiguration.drawable(imageContext, it) }
-        (attributes[CYLConstants.CYLTabBarItemImage] as? android.graphics.drawable.Drawable)?.let { item.image = it }
-        (attributes[CYLConstants.CYLTabBarItemSelectedImage] as? android.graphics.drawable.Drawable)?.let { item.selectedImage = it }
         // [EN] `CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage` in night mode, as iOS picks them in Dark Mode. [CN] 夜间模式下使用 `CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage`，与 iOS 深色模式一致。
-        if ((styled.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-            imageValue(attributes[CYLConstants.CYLTabBarItemDarkImage], imageContext)?.let { item.image = it }
-            imageValue(attributes[CYLConstants.CYLTabBarItemSelectedDarkImage], imageContext)?.let { item.selectedImage = it }
+        val night = (styled.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val skin = page?.let { themedIcons[it] }
+        // [EN] The value under `key` when the skin put it there. [CN] `key` 处由皮肤写入的值。
+        fun skinValue(key: String): Any? = skin?.theme?.get(key)?.takeIf { attributes[key] === it }
+        fun ownValue(key: String): Any? = if (skinValue(key) != null) skin?.own?.get(key) else attributes[key]
+        imageValue(ownValue(CYLConstants.CYLTabBarItemImage), imageContext)?.let { item.image = it }
+        imageValue(ownValue(CYLConstants.CYLTabBarItemSelectedImage), imageContext)?.let { item.selectedImage = it }
+        if (night) {
+            imageValue(ownValue(CYLConstants.CYLTabBarItemDarkImage), imageContext)?.let { item.image = it }
+            imageValue(ownValue(CYLConstants.CYLTabBarItemSelectedDarkImage), imageContext)?.let { item.selectedImage = it }
+        }
+        // [EN] The skin's icons over the tab's own, as iOS sets them: without a normal icon that loads, the tab keeps its own in both
+        //      states; a selected one that does not load shows the skin's normal one.
+        // [CN] 皮肤图标覆盖 Tab 自身图标，与 iOS 的设置方式一致：普通状态图标加载失败时两种状态都保留自身图标；选中图标加载失败时显示皮肤的普通图标。
+        fun skinImage(key: String, darkKey: String): android.graphics.drawable.Drawable? =
+            (if (night) imageValue(skinValue(darkKey), imageContext) else null) ?: imageValue(skinValue(key), imageContext)
+        val skinNormal = skinImage(CYLConstants.CYLTabBarItemImage, CYLConstants.CYLTabBarItemDarkImage)
+        val normalGiven = skinValue(CYLConstants.CYLTabBarItemImage) != null
+        if (skinNormal != null || !normalGiven) {
+            val skinSelected = skinImage(CYLConstants.CYLTabBarItemSelectedImage, CYLConstants.CYLTabBarItemSelectedDarkImage)
+                ?: skinNormal?.takeIf { skinValue(CYLConstants.CYLTabBarItemSelectedImage) != null }
+            skinNormal?.let { item.image = it }
+            skinSelected?.let { item.selectedImage = it }
+            item.cyl_themeIcons = listOfNotNull(skinNormal, skinSelected)
         }
         if (item.selectedImage == null) item.selectedImage = item.image
         item.cyl_imageInsets = CYLTabBarConfiguration.edgeInsetsValue(attributes[CYLConstants.CYLTabBarItemImageInsets]) ?: CYLEdgeInsets.zero
@@ -1901,6 +1918,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             cyl_applyTabBarTheme(value.currentTheme)
         }
     private var originalAttributes: List<Map<String, Any?>>? = null
+
+    // [EN] Per page, what the current skin gave as icons and what the tab had itself; kept off the public `tabBarItemsAttributes`.
+    // [CN] 按页面记录当前皮肤给出的图标内容与 Tab 原有内容；不写入公开的 `tabBarItemsAttributes`。
+    private class CYLThemedIcons(val theme: Map<String, Any?>, val own: Map<String, Any?>)
+    private val themedIcons = java.util.WeakHashMap<Fragment, CYLThemedIcons>()
     /** [EN] Undoes what the current skin wrote to the bar. [CN] 撤销当前皮肤写入 TabBar 的值。 */
     private val themeRestores = ArrayList<() -> Unit>()
     /**
@@ -1962,6 +1984,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val styleChanged = style != tabBar.cyl_userInterfaceStyle
         if (styleChanged) tabBar.cyl_setUserInterfaceStyle(style)
         if (tabBarTheme == null) {
+            themedIcons.clear()
             originalAttributes?.let { setViewControllers(viewControllers, it) }
             if (styleChanged) tabBar.cyl_refreshForStyle()
             cyl_setThemeBadgeStyle(emptyMap())
@@ -1970,7 +1993,15 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
         val themedAttributes = tabBarTheme.cyl_tabBarItemsAttributesForTabBarController(this)
         if (themedAttributes != null) {
-            val merged = (originalAttributes ?: tabBarItemsAttributes).mapIndexed { index, original -> original + (themedAttributes.getOrNull(index) ?: emptyMap()) }
+            themedIcons.clear()
+            val merged = (originalAttributes ?: tabBarItemsAttributes).mapIndexed { index, original ->
+                val theme = themedAttributes.getOrNull(index) ?: emptyMap()
+                val page = viewControllers.getOrNull(index)
+                // [EN] Recorded: the skin's icons are never tinted, and one that does not load falls back to the tab's own.
+                // [CN] 记录：皮肤给出的图标从不着色，加载失败时回退到 Tab 自身的图标。
+                if (page != null && CYL_THEMED_ICON_KEYS.any { theme[it] != null }) themedIcons[page] = CYLThemedIcons(theme, original)
+                original + theme
+            }
             setViewControllers(viewControllers, merged)
         } else if (styleChanged) {
             setViewControllers(viewControllers, tabBarItemsAttributes)
@@ -2073,6 +2104,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     companion object {
         private const val TAG = "CYLTabBarController"
+        private val CYL_THEMED_ICON_KEYS = listOf(CYLConstants.CYLTabBarItemImage, CYLConstants.CYLTabBarItemSelectedImage,
+            CYLConstants.CYLTabBarItemDarkImage, CYLConstants.CYLTabBarItemSelectedDarkImage)
         /** [EN] The fragment tags of the controllers not destroyed yet, and the form of a page's tag. [CN] 尚未销毁的控制器的 Fragment 标签，以及页面标签的格式。 */
         private val liveFragmentTags = java.util.Collections.synchronizedSet(HashSet<String>())
         private val restoredPageTag = Regex("""(CYLTabBarController--?[0-9]+)-([0-9]+|plus|more)""")

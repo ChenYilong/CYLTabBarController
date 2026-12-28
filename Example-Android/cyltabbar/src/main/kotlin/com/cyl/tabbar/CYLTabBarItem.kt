@@ -26,6 +26,8 @@ class CYLTabBarItem(attributes: Map<String, Any?> = emptyMap()) {
     var title: String? = attributes[CYLConstants.CYLTabBarItemTitle] as? String
     var image: Drawable? = null
     var selectedImage: Drawable? = null
+    // [EN] The images a skin gave this tab (by instance): never tinted. [CN] 皮肤给该 Tab 的图片（按实例）：从不着色。
+    internal var cyl_themeIcons: List<Drawable> = emptyList()
     /**
      * [EN] `UITabBarItem.badgeValue`: shown on the tab button; null hides the badge. A new value plays the tab's
      *      badge-changed animation (`CYLTabButtonAnimation`).

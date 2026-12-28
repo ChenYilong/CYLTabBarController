@@ -473,6 +473,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      *      the bar's tint colors when no icon color is set. "automatic" depends on where the image came from (`CYLIconSource`): an image named by a
      *      name, path or URL stays original, even with an icon color; a "system:" name is a template; a drawable the app passed as an object is a
      *      template on the Default and Liquid Glass styles and original in FlatDesign. The placeholder of an unplayable animation is a template.
+     *      An icon a theme gives (a drawable or a name, "system:" too) is never tinted, in any mode, as iOS sets theme icons.
      *      Images from `cyl_lightOrDarkModeImageWithOwner` (names), `cyl_assetImageName` and `imageForName` (a plain name) count as objects.
      *      A name given as the tab image with an icon color is therefore NOT tinted in "automatic": intended, iOS loads those names `alwaysOriginal`
      *      (`UIImage+CYLTabBarControllerExtention.swift`, `cylGetImage`; the host view too). Set "template" to tint it. The helpers above are different:
@@ -480,6 +481,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      * [CN] 按 iOS 规则返回图标的着色；null 表示按原图绘制。由 `setTabBarItemIcon` 设置的图标（含网络图标）从不着色。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的
      *      着色。"automatic" 取决于图片来源（`CYLIconSource`）：按名称、路径或 URL 给出的图片保持原图，即使设置了图标颜色；"system:" 名称为模板；
      *      App 以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式为原图。无法播放的动画的占位图为模板。
+     *      主题给出的图标（drawable 或名称，含 "system:"）在任何模式下都不着色，与 iOS 设置主题图标的方式一致。
      *      `cyl_lightOrDarkModeImageWithOwner`（按名称）、`cyl_assetImageName` 与 `imageForName`（普通名称）得到的图片按对象处理。
      *      因此 "automatic" 下作为 Tab 图片给出的名称即使设置了图标颜色也不着色：这是有意为之，iOS 按 `alwaysOriginal` 加载这类名称（宿主视图同样）。需要着色时设为
      *      "template"。上述辅助方法不同：iOS 按 `.automatic` 加载其名称，因此按对象着色。
@@ -490,7 +492,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         val templateColor = color ?: if (selected) tabBar.selectedTintColor else tabBar.unselectedTintColor
         val image = if (selected) item.selectedImage ?: item.image else item.image
         val kind = image?.let { CYLIconSource.kindOf(it) }
-        if (kind == CYLIconSource.Kind.SET_IN_PLACE) return null
+        if (kind == CYLIconSource.Kind.SET_IN_PLACE || item.cyl_themeIcons.any { it === image }) return null
         return when (item.cyl_iconRenderingMode) {
             CYLTabBarConfiguration.ICON_RENDERING_ORIGINAL -> null
             CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> templateColor

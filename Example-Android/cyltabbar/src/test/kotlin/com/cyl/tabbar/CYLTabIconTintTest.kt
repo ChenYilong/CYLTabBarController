@@ -301,6 +301,94 @@ class CYLTabIconTintTest {
         }
     }
 
+    private fun themeOf(vararg items: Map<String, Any?>) = object : CYLTabBarTheme {
+        override fun cyl_tabBarItemsAttributesForTabBarController(tabBarController: CYLTabBarController) = items.toList()
+    }
+
+    /** [EN] A theme's drawable icons are never tinted, whatever the mode or icon color; without the theme the app's drawables are tinted again. [CN] 主题的 drawable 图标在任何模式、任何图标颜色下都不着色；去掉主题后 App 的 drawable 恢复着色。 */
+    @Test
+    fun aThemeDrawableIsNeverTinted() = withActivity { activity ->
+        for (style in listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass)) {
+            for ((color, mode) in listOf<Pair<String?, String?>>(null to null, "#007AFF" to null, null to "template")) {
+                val tabs = listOf("A", "B").map { title ->
+                    mapOf<String, Any?>(CYLConstants.CYLTabBarItemTitle to title, CYLConstants.CYLTabBarItemImage to asset(255),
+                        CYLConstants.CYLTabBarItemIconColor to color, CYLConstants.CYLTabBarItemSelectedIconColor to color,
+                        CYLConstants.CYLTabBarItemIconRenderingMode to mode).filterValues { it != null }.mapValues { it.value!! }
+                }
+                val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
+                activity.setContentView(controller.view)
+                idle()
+                val theme = themeOf(mapOf(CYLConstants.CYLTabBarItemImage to asset(255)),
+                    mapOf(CYLConstants.CYLTabBarItemImage to CYLImages.cyl_imageWithLightImage(activity, asset(255), asset(255))))
+                val label = "$style color=$color mode=$mode"
+                val filters = { controller.tabBar.tabBarButtonArray.map { it.iconView.colorFilter } }
+                if (mode != null || color != null) filters().forEach { assertNotNull("$label: before the theme", it) }
+                controller.cyl_applyTabBarTheme(theme)
+                idle()
+                assertEquals(label, listOf(null, null), filters())
+                assertTrue("$label: nothing added to the public attributes", controller.tabBarItemsAttributes.all { it.keys.all { key -> key.startsWith("CYL") } })
+                controller.updateTabBarItemAtIndex(0, mapOf(CYLConstants.CYLTabBarItemTitle to "C"))
+                idle()
+                assertEquals("$label: after an update", listOf(null, null), filters())
+                controller.cyl_applyTabBarTheme(null)
+                idle()
+                filters().forEach { assertNotNull("$label: after the theme", it) }
+            }
+        }
+    }
+
+    /** [EN] A file theme's "system:" name is not tinted; the same kind of name in a tab's own attributes still is. [CN] 文件主题的 "system:" 名称不着色；Tab 自身属性中的同类名称仍着色。 */
+    @Test
+    fun aFileThemeSystemNameIsNotTintedAndAnAttributeOneIs() = withActivity { activity ->
+        val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to "system:cyl_tab_more") }
+        for (style in listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass, CYLEnums.CYLTabBarStyleType.FlatDesign)) {
+            val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
+            activity.setContentView(controller.view)
+            idle()
+            controller.tabBar.tabBarButtonArray.forEach { assertNotNull("$style: an attribute name", it.iconView.colorFilter) }
+            controller.cyl_applyTabBarTheme(CYLTabBarConfigurationTheme("t", mapOf("icon" to "system:cyl_tab_more"),
+                mapOf<Any, Map<String, String>>(0 to mapOf(CYLConstants.CYLTabBarItemImage to "icon"))))
+            idle()
+            val buttons = controller.tabBar.tabBarButtonArray
+            assertNull("$style: a file theme name", buttons[0].iconView.colorFilter)
+            assertNotNull("$style: the other tab's own name", buttons[1].iconView.colorFilter)
+        }
+    }
+
+    /** [EN] A theme icon that does not load leaves the tab its own icon, tinted as before. [CN] 主题图标加载失败时 Tab 保留自身图标，着色与之前相同。 */
+    @Test
+    fun aThemeIconThatDoesNotLoadKeepsTheTabsOwn() = withActivity { activity ->
+        val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to asset(255)) }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
+        activity.setContentView(controller.view)
+        idle()
+        controller.cyl_applyTabBarTheme(themeOf(mapOf(CYLConstants.CYLTabBarItemImage to "system:no_such_image")))
+        idle()
+        val button = controller.tabBar.tabBarButtonArray[0]
+        assertNotNull("its own icon", button.iconView.drawable)
+        assertNotNull("tinted as its own", button.iconView.colorFilter)
+    }
+
+    /** [EN] As iOS: a normal theme icon that does not load restores both states; a selected one that does not load shows the theme's normal one. [CN] 与 iOS 一致：普通状态主题图标加载失败时两种状态都恢复；选中图标加载失败时显示主题的普通图标。 */
+    @Test
+    fun aFailedThemeIconFallsBackAsOnIos() = withActivity { activity ->
+        val own = listOf(asset(255), asset(255))
+        val tabs = listOf("A", "B").mapIndexed { index, title ->
+            mapOf(CYLConstants.CYLTabBarItemTitle to title, CYLConstants.CYLTabBarItemImage to own[index], CYLConstants.CYLTabBarItemSelectedImage to own[index])
+        }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
+        activity.setContentView(controller.view)
+        idle()
+        val theme = asset(255)
+        controller.cyl_applyTabBarTheme(themeOf(
+            mapOf(CYLConstants.CYLTabBarItemImage to "no_such_image", CYLConstants.CYLTabBarItemSelectedImage to asset(255)),
+            mapOf(CYLConstants.CYLTabBarItemImage to theme, CYLConstants.CYLTabBarItemSelectedImage to "no_such_image")))
+        idle()
+        val (first, second) = controller.tabBarItems
+        assertTrue("normal failed: own in both states", first.image === own[0] && first.selectedImage === own[0])
+        assertTrue("selected failed: the theme's normal one", second.image === theme && second.selectedImage === theme)
+    }
+
     @Test
     fun aPathGivenToLightOrDarkModeImageIsLoadedAndAUrlIsNot() = withActivity("night") { activity ->
         fun png(name: String, size: Int) = java.io.File(activity.cacheDir, name).apply {
