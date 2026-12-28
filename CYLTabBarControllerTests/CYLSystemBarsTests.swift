@@ -268,8 +268,6 @@ private final class CYLPushRecordingPage: UITableViewController {
     private(set) var hadControllersAtViewDidLoad: Bool?
     /// [EN] Runs once, inside `viewDidAppear`. [CN] 在 `viewDidAppear` 中执行一次。
     var whenAppeared: (() -> Void)?
-    /// [EN] Runs once, inside `viewWillAppear`. [CN] 在 `viewWillAppear` 中执行一次。
-    var whenAppearing: (() -> Void)?
     private let box = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
 
     override func willMove(toParent parent: UIViewController?) {
@@ -289,9 +287,6 @@ private final class CYLPushRecordingPage: UITableViewController {
         view.addSubview(box)
         UIView.animate(withDuration: 5) { self.box.alpha = 0.5 }
         animationKeysStartedInViewWillAppear = box.layer.animationKeys()?.count ?? 0
-        let action = whenAppearing
-        whenAppearing = nil
-        action?()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -547,33 +542,15 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         return result
     }
 
-    func testAnimatedPushMadeInsideSuchAPushKeepsItsAnimations() throws {
+    /// [EN] With animations turned back on for it, the nested page grows from the top left corner as well (measured on 27.2).
+    /// [CN] 若为它重新开启动画，嵌套页面同样从左上角放大（27.2 实测）。
+    func testAnimatedPushMadeInsideSuchAPushAppliesAtOnce() throws {
         try skipBelowIOS27()
         withTabbedNavigation { _, navigation in
             let result = pushTwoNested(navigation)
             XCTAssertEqual(result.enabledBefore, false, "made while the library has animations off")
-            XCTAssertEqual(result.nested.animationsEnabledWhenAdded, true)
-            XCTAssertEqual(result.enabledAfterwards, true, "on until the outer push returns")
-            XCTAssertTrue(UIView.areAnimationsEnabled)
-        }
-    }
-
-    /// [EN] A redirect from `viewWillAppear`: the outer page is not in a window yet, so the nested change applies without animation.
-    /// [CN] 从 `viewWillAppear` 重定向：外层页面尚未进入 window，因此嵌套变化不带动画。
-    func testAnimatedPushMadeBeforeSuchAPageIsInAWindowAppliesAtOnce() throws {
-        try skipBelowIOS27()
-        withTabbedNavigation { _, navigation in
-            let page = CYLPushRecordingPage(style: .insetGrouped)
-            let nested = CYLPushRecordingPage(style: .insetGrouped)
-            var inWindow: Bool?
-            page.whenAppearing = { [weak navigation, weak page] in
-                inWindow = page?.viewIfLoaded?.window != nil
-                navigation?.pushViewController(nested, animated: true)
-            }
-            navigation.pushViewController(page, animated: false)
-            spin(1)
-            XCTAssertEqual(inWindow, false, "viewWillAppear runs before the view is in the window")
-            XCTAssertEqual(nested.animationsEnabledWhenAdded, false)
+            XCTAssertEqual(result.nested.animationsEnabledWhenAdded, false)
+            XCTAssertEqual(result.enabledAfterwards, false, "the method never turns animations on")
             XCTAssertTrue(UIView.areAnimationsEnabled)
         }
     }
@@ -607,9 +584,8 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Covers the outer call only: animations are off before it. A callback that switches them off itself and then pushes
-    ///      with animation is a known limit (see Quick Help of `cylPerformStackChange`).
-    /// [CN] 只覆盖外层调用：调用前动画已关闭。回调自己关闭动画后再带动画 push 是已知限制（见 `cylPerformStackChange` 的 Quick Help）。
+    /// [EN] Animations are off before the outer call; the change runs as it is, and they stay off.
+    /// [CN] 外层调用前动画已关闭；变化原样执行，动画保持关闭。
     func testPushMadeWhileTheAppHasAnimationsOffRunsAsItIs() {
         withTabbedNavigation { _, navigation in
             UIView.setAnimationsEnabled(false)
@@ -655,8 +631,10 @@ final class CYLNonAnimatedPushTests: XCTestCase {
     }
 
     /// [EN] The bar hidden by UIKit's own call, which the library's `cyl_setTabBarHidden:animated:` uses for the classic style and
-    ///      Liquid Glass.
-    /// [CN] 通过 UIKit 自身的调用隐藏 TabBar，本库的 `cyl_setTabBarHidden:animated:` 在经典样式与液态玻璃下即使用它。
+    ///      Liquid Glass. UIKit sets `tabBar.isHidden` at once, so this passes with or without the fix; it pins that such a bar
+    ///      is not treated as visible.
+    /// [CN] 通过 UIKit 自身的调用隐藏 TabBar，本库的 `cyl_setTabBarHidden:animated:` 在经典样式与液态玻璃下即使用它。UIKit 立即设置
+    ///      `tabBar.isHidden`，因此无论有无修复本测试都通过；它固定的是这样的 TabBar 不会被当作可见。
     func testNonAnimatedPushAfterTheTabBarWasHiddenByACallKeepsAnimations() throws {
         guard #available(iOS 27.0, *) else { throw XCTSkip("the push is unchanged below iOS 27") }
         withTabbedNavigation { controller, navigation in
