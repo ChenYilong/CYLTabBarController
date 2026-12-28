@@ -26,11 +26,15 @@ open class CYLBaseNavigationController: UINavigationController {
 
     open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
         cylBaseNavigationWillPush(viewController)
-        super.pushViewController(viewController, animated: animated)
+        cylPerformStackChange(showing: viewController, animated: animated) {
+            super.pushViewController(viewController, animated: animated)
+        }
     }
 
     open override func setViewControllers(_ viewControllers: [UIViewController], animated: Bool) {
-        super.setViewControllers(viewControllers, animated: animated)
+        cylPerformStackChange(showing: viewControllers.last, animated: animated) {
+            super.setViewControllers(viewControllers, animated: animated)
+        }
         cylBaseNavigationToggleTabBarHidden()
     }
 
