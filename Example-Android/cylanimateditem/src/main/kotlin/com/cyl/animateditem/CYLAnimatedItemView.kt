@@ -382,6 +382,10 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     var placeholderImage: Drawable? = null
         set(value) { field = value; updateIcon(); requestLayout() }
 
+    // [EN] The built-in placeholder `updateIcon` put on the icon, null otherwise: `AlwaysOriginal` leaves it a template (as iOS).
+    // [CN] `updateIcon` 放到图标上的内置占位图，否则为 null：`AlwaysOriginal` 下它仍是模板图（与 iOS 一致）。
+    private var shownBuiltInPlaceholder: Drawable? = null
+
     private fun placeholderIfNeeded(): Drawable? {
         if (image != null || selectedImage != null || animationURL.isNullOrBlank() || animationShows()) return null
         val placeholder = placeholderImage ?: defaultPlaceholderImage(context)
@@ -875,12 +879,12 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      *      decides: `Automatic` tints an image detected as one colour (`CYLAnimationColorCount.drawableKind`, the GIF counter) with `resolvedIconColor`
      *      (built-ins included) through the contrast rule; `AlwaysTemplate` tints any image; `AlwaysOriginal` never. A multi-colour image keeps its colours.
      *      A colour filter the host set on `iconView` itself is never replaced by this path. An explicit `iconColor` tints the image whole, except under
-     *      `AlwaysOriginal`, which never tints.
+     *      `AlwaysOriginal`, which never tints an image; the built-in placeholder of an animation that cannot play still takes the explicit colour.
      *      True by default; a subclass that tints its own icon (the tab bar's button) returns false.
      * [CN] 静态图片是否像动画一样遵循渲染方式（2026-11-28；所有者询问同为 CYLAnimatedItemView 的 ClassifyMenu 标签为何没有遵循着色规则）。没有显式图标颜色时由
      *      `animationRenderingMode`（其次堆叠的，最后 `Automatic`）决定：`Automatic` 对检测为单色的图片（`CYLAnimationColorCount.drawableKind`，与 GIF 相同的计数）按
      *      `resolvedIconColor`（含内置值）着色并经过对比度规则；`AlwaysTemplate` 对任何图片着色；`AlwaysOriginal` 从不着色。多色图片保持原色。宿主自己在 `iconView`
-     *      上设置的颜色滤镜不会被此路径替换。显式 `iconColor` 整体着色，但 `AlwaysOriginal` 从不着色。默认为 true；自行为图标着色的子类（TabBar 的按钮）返回 false。
+     *      上设置的颜色滤镜不会被此路径替换。显式 `iconColor` 整体着色，但 `AlwaysOriginal` 从不给图片着色；无法播放的动画的内置占位图仍取显式颜色。默认为 true；自行为图标着色的子类（TabBar 的按钮）返回 false。
      */
     protected open val tintsStaticImageAutomatically: Boolean get() = true
 
@@ -1209,10 +1213,12 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
 
         private fun applyIconColor(configuration: Configuration = cyl_styleConfiguration()) {
         // [EN] Explicit colour first (tints any image whole); else the rendering mode, unless the host put its own filter on the icon. `AlwaysOriginal`
-        //      never tints, not even with an explicit colour.
-        // [CN] 先用显式颜色（整体着色任何图片）；否则按渲染方式，除非宿主在图标上设置了自己的滤镜。`AlwaysOriginal` 从不着色，即使设置了显式颜色。
+        //      never tints an image, not even with an explicit colour; the built-in placeholder still takes the explicit colour.
+        // [CN] 先用显式颜色（整体着色任何图片）；否则按渲染方式，除非宿主在图标上设置了自己的滤镜。`AlwaysOriginal` 从不给图片着色，即使设置了显式颜色；
+        //      内置占位图仍取显式颜色。
         val foreignFilter = iconView.colorFilter != null && iconView.colorFilter !== appliedIconFilter
-        val color = if ((animationRenderingMode ?: stackAnimationRenderingMode) == CYLAnimationRenderingMode.AlwaysOriginal) null
+        val showsPlaceholder = shownBuiltInPlaceholder != null && iconView.drawable === shownBuiltInPlaceholder
+        val color = if ((animationRenderingMode ?: stackAnimationRenderingMode) == CYLAnimationRenderingMode.AlwaysOriginal && !showsPlaceholder) null
             else effectiveIconColor?.let { adaptedIconColor(it, configuration) }
                 ?: if (foreignFilter) null else staticImageRenderingColor(configuration)
         if (color != null) {
@@ -1512,7 +1518,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         // [CN] 在动画显示之前（包括下载期间）显示传入的静态图片，没有时显示占位图。
         val running = countdown.state == CYLAnimatedItemCountdownState.Running
         val shown = countdownImage.takeIf { running } ?: selectedImage.takeIf { isSelected && !(disabledWinsImage && !isEnabled) } ?: image
-        iconView.setImageDrawable(shown ?: placeholderIfNeeded())
+        val placeholder = if (shown == null) placeholderIfNeeded() else null
+        shownBuiltInPlaceholder = placeholder.takeIf { placeholderImage == null }
+        iconView.setImageDrawable(shown ?: placeholder)
         iconView.visibility = if (animationShows()) View.INVISIBLE else View.VISIBLE
         // [EN] The shown image decides the static rendering mode (one colour or not), so a new image re-applies the icon colour.
         // [CN] 显示的图片决定静态渲染方式（是否单色），所以换图后重新应用图标颜色。

@@ -126,6 +126,26 @@ class CYLAnimatedItemStaticImageTintTest {
     }
 
     @Test
+    fun alwaysOriginalTintsTheBuiltInPlaceholderWithAnExplicitColour() {
+        val tag = Tag(app)
+        tag.animationRenderingMode = CYLAnimationRenderingMode.AlwaysOriginal
+        tag.iconColor = Color.RED
+        tag.animationURL = "missing.pag"
+        assertNotNull(tag.iconView.drawable, "the placeholder shows")
+        assertEquals(PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN), tag.iconView.colorFilter)
+    }
+
+    @Test
+    fun alwaysOriginalKeepsAStaticImageUntintedBesideAnUnplayableAnimation() {
+        val tag = Tag(app)
+        tag.animationRenderingMode = CYLAnimationRenderingMode.AlwaysOriginal
+        tag.iconColor = Color.RED
+        tag.animationURL = "missing.pag"
+        tag.image = image(grey)
+        assertNull(tag.iconView.colorFilter)
+    }
+
+    @Test
     fun aSubclassThatTintsItsOwnIconOptsOut() {
         val tab = TabLike(app)
         tab.image = image(grey)

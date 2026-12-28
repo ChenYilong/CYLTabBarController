@@ -34,6 +34,8 @@ test('the animated item does not tint under "alwaysOriginal", own or stack mode'
   const tint = (own, stack) => Object.assign(new Item(), {
     animationRenderingMode: own, stackAnimationRenderingMode: stack, tintsStaticImageAutomatically: true,
     cylExplicitIconColor: () => '#111111',
+    // [EN] A static image is shown here; the placeholder case is in cylanimateditem/test. [CN] 这里显示的是静态图片；占位图场景见 cylanimateditem/test。
+    cylShowsBuiltInPlaceholder: () => false,
   }).cylStaticTintColor()
   assert.equal(tint('alwaysOriginal', ''), '')
   assert.equal(tint('automatic', 'alwaysOriginal'), '')
