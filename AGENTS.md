@@ -35,7 +35,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Documentation and skills (tag: `documentation`)
 
-- Skills live in `docs/instructions/skills` (`.agents/skills` and `.claude/skills` link there); use the `cyl-*` skills; third-party skills only through `scripts/sync-agent-skills.py`. Links inside skills are written for `docs/instructions/skills/<skill>/`; through `.claude/skills` open the document by the path in the link text, from the repository root.
+- Skills live in `docs/instructions/skills` (`.agents/skills` and `.claude/skills` link there); use the `cyl-*` skills; third-party skills only through `scripts/sync-agent-skills.py`. Links inside `cyl-*` skills are written for `docs/instructions/skills/<skill>/`; through `.claude/skills` open the document by the path in the link text, from the repository root.
 - Every new API, feature, limit, or demo updates its `docs/` file, `README.md`, and the `cyl-*` skills (at least a `cyl-api-map` row) in the same change.
 - Docs and comments are bilingual: read the `[EN]` part, skip `[CN]`; write both. Run `python3 scripts/update-docs-navigation.py` after doc changes; never edit generated blocks.
 - Full rule: at reference of this tag (not required; do not read by default).
