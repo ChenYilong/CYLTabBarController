@@ -119,16 +119,16 @@ final class CYLNavigationBarSeparatorTests: XCTestCase {
     }
 }
 
-/// [EN] Records what `viewControllers` answers while UIKit takes a list of tabs.
-/// [CN] 记录 UIKit 接收 Tab 列表期间 `viewControllers` 的返回值。
+/// [EN] Records, while UIKit takes a list of tabs, what `viewControllers` answers and what UIKit's own list is then.
+/// [CN] 记录 UIKit 接收 Tab 列表期间 `viewControllers` 的返回值，以及当时 UIKit 自己的列表。
 private final class CYLTabListReads: CYLTabBarController {
-    var reads: [[UIViewController]?]?
+    var reads: [(answered: [UIViewController]?, uiKit: [UIViewController]?)]?
 
     override var viewControllers: [UIViewController]? {
         get {
             let value = super.viewControllers
             if isHandingTabsToUIKit {
-                reads?.append(value)
+                reads?.append((value, cylUIKitTabs))
             }
             return value
         }
@@ -156,7 +156,9 @@ final class CYLTabHandOverTests: XCTestCase {
             controller.reads = []
             controller.viewControllers = pages(after)
             XCTAssertFalse(controller.reads?.isEmpty ?? true, "no read while UIKit took the tabs, \(before) to \(after)")
-            XCTAssertFalse(controller.reads?.contains { $0 == nil } ?? true, "\(before) to \(after)")
+            XCTAssertFalse(controller.reads?.contains { $0.answered == nil } ?? true, "\(before) to \(after)")
+            XCTAssertTrue(controller.reads?.allSatisfy { $0.answered == $0.uiKit } ?? false,
+                          "a read did not answer UIKit's own list, \(before) to \(after)")
             XCTAssertEqual(controller.viewControllers?.count, after, "\(before) to \(after)")
         }
     }
@@ -973,17 +975,20 @@ final class CYLReplacedTabsTests: XCTestCase {
         host.removeFromSuperview()
     }
 
-    /// [EN] A badge cleared right after an assignment stays cleared. [CN] 赋值后立即清除的角标保持清除。
-    func testABadgeClearedRightAfterNewTabsStaysCleared() throws {
-        CYLUtils.liquidGlassActiveOverride = false
-        let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: try iconAttributes(3))
-        show(controller)
-        let page = try XCTUnwrap(controller.viewControllers?[1])
-        try assignAgainAndDropTheBadgeView(controller, page)
-        page.tabBarItem.cyl_clearBadge()
-        spin(controller)
-        let shown = views(controller.tabBar).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "5" && !$0.isHidden }
-        XCTAssertEqual(shown.count, 0, "the cleared badge came back")
+    /// [EN] A clear reaches the view remembered for a badge move, so the move cannot bring the badge back. The remembered
+    ///      view is a separate one here, as after UIKit has rebuilt the button's views.
+    /// [CN] 清除操作会作用到为角标移动而记录的视图，移动因此无法让角标复现。这里记录的是一个独立的视图，相当于 UIKit 重建
+    ///      按钮内视图之后的情形。
+    func testAClearReachesTheRememberedBadgeView() {
+        let item = UITabBarItem()
+        let kept = UIView(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
+        kept.cyl_showBadgeValue("5", animationType: .none)
+        XCTAssertEqual(kept.cyl_badge?.isHidden, false, "no badge to clear")
+        // [EN] The library's key for the remembered view: the selector itself. [CN] 库记住该视图所用的 key：selector 本身。
+        let keptKey = unsafeBitCast(NSSelectorFromString("cyl_rememberBadgeHostIfNeeded"), to: UnsafeRawPointer.self)
+        objc_setAssociatedObject(item, keptKey, kept, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        item.cyl_clearBadge()
+        XCTAssertEqual(kept.cyl_badge?.isHidden, true, "the remembered badge was not cleared")
     }
 
     /// [EN] A tab whose page is a navigation controller: a query leaves the badge where it is, and the next call that
