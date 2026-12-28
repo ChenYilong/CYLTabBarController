@@ -90,7 +90,7 @@ extension CYLTabBarController {
     /// [EN] The slot's view controller, or nil when this style shows the plus button without one: the classic style only for a
     ///      plus child view controller; Liquid Glass (CYLTabBar) and FlatDesign always (a placeholder under the plus button).
     /// [CN] slot 对应的控制器；该样式不需要 slot 时为 nil：经典样式只在有 PlusButton 子控制器时需要；液态玻璃（CYLTabBar）与扁平样式始终需要。
-    private func cylPlusSlotViewController() -> UIViewController? {
+    func cylPlusSlotViewController() -> UIViewController? {
         guard hasPlusButton() else { return nil }
         if let plusChild = cylPrivate.cylContextPlusChildViewController() {
             return plusChild
@@ -156,7 +156,9 @@ extension CYLTabBarController {
         cylLogTabsMovedToMore(tabs, slotIndex: slotIndex)
         var aligned = tabs
         aligned.insert(slot, at: slotIndex)
-        cylAddChildViewController(slot)
+        if !cylSetsUpTabItemsOnly {
+            cylAddChildViewController(slot)
+        }
         plusButton?.cyl_tabBarItemVisibleIndex = slotIndex
         // [EN] As the tab bars set it on layout: the slot's index, placeholder or not. [CN] 与 TabBar 布局时一致：slot 的下标，无论是否为占位。
         plusButton?.cyl_tabBarChildViewControllerIndex = slotIndex

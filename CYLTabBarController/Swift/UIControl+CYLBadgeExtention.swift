@@ -60,8 +60,65 @@ final class CYLBadgeAnchorView: UIView {
     weak var leadingConstraint: NSLayoutConstraint?
     weak var topConstraint: NSLayoutConstraint?
 
+    /**
+     * [EN] The tab title this anchor follows by frame; nil for an anchor held by constraints. The layer is strong, so the
+     *      observers are always removed from a live layer.
+     * [CN] 该锚点通过 frame 跟随的 Tab 标题；用约束固定的锚点为 nil。layer 为强引用，保证总是从存活的 layer 上移除观察者。
+     */
+    private weak var cylTitle: UILabel?
+    private var cylTitleLayer: CALayer?
+    private static var cylTitleContext = 0
+
+    deinit {
+        cylStopFollowingTitle()
+    }
+
+    func cylFollow(title: UILabel) {
+        cylTitle = title
+        if cylTitleLayer !== title.layer {
+            cylStopFollowingTitle()
+            cylTitleLayer = title.layer
+            title.layer.addObserver(self, forKeyPath: "bounds", options: [], context: &CYLBadgeAnchorView.cylTitleContext)
+            title.layer.addObserver(self, forKeyPath: "position", options: [], context: &CYLBadgeAnchorView.cylTitleContext)
+        }
+        cylPlaceOnTitle()
+    }
+
+    private func cylStopFollowingTitle() {
+        cylTitleLayer?.removeObserver(self, forKeyPath: "bounds", context: &CYLBadgeAnchorView.cylTitleContext)
+        cylTitleLayer?.removeObserver(self, forKeyPath: "position", context: &CYLBadgeAnchorView.cylTitleContext)
+        cylTitleLayer = nil
+    }
+
+    /**
+     * [EN] The title's `bounds` and `center`, so a transform on the title does not move the badge. Writes only a real change:
+     *      every change lays the plus button out again. Never lays out the title or the button.
+     * [CN] 使用标题的 `bounds` 与 `center`，因此标题上的 transform 不会移动角标。只在确有变化时写入：任何修改都会让 PlusButton
+     *      再次布局。从不触发标题或按钮的布局。
+     */
+    private func cylPlaceOnTitle() {
+        guard let title = cylTitle, let parent = title.superview, let container = superview else { return }
+        let size = title.bounds.size
+        let rect = parent.convert(CGRect(x: title.center.x - size.width / 2, y: title.center.y - size.height / 2,
+                                         width: size.width, height: size.height), to: container)
+        if abs(rect.minX - frame.minX) > 0.01 || abs(rect.minY - frame.minY) > 0.01
+            || abs(rect.width - frame.width) > 0.01 || abs(rect.height - frame.height) > 0.01 {
+            frame = rect
+        }
+    }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?,
+                               context: UnsafeMutableRawPointer?) {
+        guard context == &CYLBadgeAnchorView.cylTitleContext else {
+            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+            return
+        }
+        cylPlaceOnTitle()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        cylPlaceOnTitle()
         // [EN] The padding before the visible part follows the target's current size.
         // [CN] 可见部分之前的边距随目标当前尺寸变化。
         let targetSize = cylTarget?.bounds.size ?? .zero
@@ -293,6 +350,20 @@ extension UIControl {
     }
 
     /**
+     * [EN] The view whose frame the tab bar's hit test adds to the button's. For a tab with a title only it is the title
+     *      itself: a hit test adds no view and no constraint.
+     * [CN] TabBar 点击判定时与按钮一起使用其 frame 的视图。只有标题的 Tab 直接使用标题：点击判定不添加任何视图和约束。
+     */
+    func cylHitTestBadgeHost() -> UIView? {
+        let className = NSStringFromClass(type(of: self))
+        if className.contains("TabButton") || className.contains("TabBarButton"), cylAnimatedItemBadgeHost() == nil,
+           let label = cylTitleOnlyTabLabel {
+            return label
+        }
+        return cyl_getActualBadgeSuperView() as? UIView
+    }
+
+    /**
      * [EN] A tab with a title and no icon at all (not an icon hidden for a view shown in its place, #601).
      * [CN] 只有标题、完全没有图标的 Tab（不包括为替换显示而隐藏的图标，#601）。
      */
@@ -354,10 +425,11 @@ extension UIControl {
 
     /**
      * [EN] The view the badge goes on: for a tab button, its Lottie view or image view (an icon hidden for the view shown in
-     *      its place, #601, still takes it); for any other control (a plus button, a UIButton), a transparent anchor above its
+     *      its place, #601, still takes it), or without an icon a transparent anchor over its title; for any other control (a plus button, a UIButton), a transparent anchor above its
      *      content, aligned to its icon (`-cyl_badgeAnchorViewAlignedToView:`), so the control's own content never covers or
      *      clips the badge.
-     * [CN] 角标所在的视图：Tab 按钮为其 Lottie 视图或图片视图（被替换显示而隐藏的图标仍承载角标，#601）；其他控件（PlusButton、UIButton）
+     * [CN] 角标所在的视图：Tab 按钮为其 Lottie 视图或图片视图（被替换显示而隐藏的图标仍承载角标，#601），没有图标时为覆盖其标题的
+     *      透明锚点视图；其他控件（PlusButton、UIButton）
      *      为其内容之上、与图标对齐的透明锚点视图（`-cyl_badgeAnchorViewAlignedToView:`），控件自身的内容不会遮挡或裁剪角标。
      */
     public override func cyl_getActualBadgeSuperView() -> Any? {
@@ -398,14 +470,18 @@ extension UIControl {
     }
 
     /**
-     * [EN] The transparent view that holds the badge of a control that is not a tab button, aligned to `referenceView` (the
-     *      icon) or to the whole control, and within it to the visible part of its picture. When the control clips, the
+     * [EN] The transparent view that holds the badge of a control that is not a tab button, or of a tab button with a title
+     *      only, aligned to `referenceView` (the icon or the title) or to the whole control, and within it to the visible part of its picture. When the control clips, the
      *      anchor goes right above the control in its superview.
-     * [CN] 承载非 Tab 按钮控件角标的透明视图，与 `referenceView`（图标）或整个控件对齐，并进一步对齐到其图片的可见部分。控件会裁剪时，锚点
+     * [CN] 承载非 Tab 按钮控件（或只有标题的 Tab 按钮）角标的透明视图，与 `referenceView`（图标或标题）或整个控件对齐，并进一步对齐到其图片的可见部分。控件会裁剪时，锚点
      *      放在父视图中、紧贴控件之上。
      */
     @objc(cyl_badgeAnchorViewAlignedToView:)
     dynamic func cylBadgeAnchorViewAligned(to referenceView: UIView?) -> UIView {
+        // [EN] A tab button's anchor is placed by frame for its whole life; any other control's is held by constraints.
+        // [CN] Tab 按钮的锚点始终按 frame 放置；其他控件的锚点用约束固定。
+        let className = NSStringFromClass(type(of: self))
+        let title = className.contains("TabButton") || className.contains("TabBarButton") ? referenceView as? UILabel : nil
         let anchorView: UIView
         if let existing = objc_getAssociatedObject(self, CYLControlBadgeKeys.anchorView) as? UIView {
             anchorView = existing
@@ -415,7 +491,9 @@ extension UIControl {
             anchorView.isUserInteractionEnabled = false
             anchorView.clipsToBounds = false
             anchorView.isAccessibilityElement = false
-            anchorView.translatesAutoresizingMaskIntoConstraints = false
+            if title == nil {
+                anchorView.translatesAutoresizingMaskIntoConstraints = false
+            }
             objc_setAssociatedObject(self, CYLControlBadgeKeys.anchorView, anchorView, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
         let controlClips = clipsToBounds || layer.masksToBounds || layer.mask != nil
@@ -435,6 +513,15 @@ extension UIControl {
             anchorView.layer.zPosition = layer.zPosition
             anchorView.isHidden = isHidden
             anchorView.alpha = alpha
+        }
+        // [EN] FIX: a constraint that names UIKit's tab title puts that label into Auto Layout, and when its text is cut UIKit
+        //      then lays it out again and again until the stack overflows (iOS 26, Liquid Glass). A constraint in a tab button
+        //      pulls the whole platter into Auto Layout too (see `CYLTabButtonLayoutTracker`). So none is made here.
+        // [CN] 任何指向 UIKit Tab 标题的约束都会让该 label 进入 Auto Layout，文字被截断时 UIKit 会无限地重新布局直到栈溢出（iOS 26
+        //      液态玻璃）。Tab 按钮内的约束同样会把整个 platter 拉进 Auto Layout（见 `CYLTabButtonLayoutTracker`）。因此这里不建约束。
+        if let title, let badgeAnchorView = anchorView as? CYLBadgeAnchorView {
+            badgeAnchorView.cylFollow(title: title)
+            return anchorView
         }
         var target: UIView = referenceView.flatMap { $0 !== anchorView ? $0 : nil } ?? self
         // [EN] An image view without an image shows nothing: the badge goes on the whole control.
