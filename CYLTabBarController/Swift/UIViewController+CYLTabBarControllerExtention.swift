@@ -598,18 +598,28 @@ extension UIViewController {
     /**
      * FIX: issue #906
      * [EN] Runs `change`, a `pushViewController` or `setViewControllers` of a navigation controller, with animations disabled when
-     *      UIKit would otherwise grow `page` on screen from the top left corner: iOS 27 or later, a change without animation, a page that
-     *      hides a visible tab bar. Otherwise `change` runs as it is. With animations disabled, `UIView` animations your app starts
-     *      during the change (for example in `viewDidLoad` or `viewWillAppear`) apply at once.
+     *      UIKit would otherwise grow `page` on screen from the top left corner. That is when all of this is true: iOS 27 or later;
+     *      `animated` is false; `page` has `hidesBottomBarWhenPushed`; the tab bar is visible; the tab bar controller's view is in a
+     *      window; animations are enabled at the call. Otherwise `change` runs as it is. With animations disabled, `UIView`
+     *      animations your app starts during the change (for example in `viewDidLoad` or `viewWillAppear`) apply at once.
      *      `CYLBaseNavigationController` does this by itself; call it around your own change when you use another navigation
      *      controller. Call it on a page of that stack or on the navigation controller. `page` is the pushed page, or the last one of
      *      `setViewControllers`, with `hidesBottomBarWhenPushed` already set; `animated` is the value `change` passes to UIKit.
      *      `change` runs once, before this method returns.
-     * [CN] 执行 `change`（某个导航控制器的 `pushViewController` 或 `setViewControllers`）；当 UIKit 会让 `page` 在屏幕上从左上角放大时（iOS 27 及以上、
-     *      不带动画的变化、页面隐藏一个可见的 TabBar），在禁用动画的状态下执行；否则原样执行。禁用动画时，App 在这次变化中启动的 `UIView`
+     *      Limits (docs/Subclassing-In-Swift.md): an animated change made through this method from a callback of `change` is
+     *      animated once the outer page is in a window (`viewDidAppear`), also when the callback switched animations off itself
+     *      (pass `animated: false` then); made earlier it applies at once. If `change` raises an Objective-C exception that you
+     *      catch, animations stay disabled until you call `UIView.setAnimationsEnabled(true)`. iPad and Mac Catalyst are not
+     *      measured, and a `tabBar.isHidden` that lags behind is not covered.
+     * [CN] 执行 `change`（某个导航控制器的 `pushViewController` 或 `setViewControllers`）；当 UIKit 会让 `page` 在屏幕上从左上角放大时，
+     *      在禁用动画的状态下执行，即以下条件全部成立：iOS 27 及以上；`animated` 为 false；`page` 已设置 `hidesBottomBarWhenPushed`；TabBar 可见；
+     *      TabBarController 的 view 在 window 中；调用时动画处于开启状态。否则原样执行。禁用动画时，App 在这次变化中启动的 `UIView`
      *      动画（例如在 `viewDidLoad` 或 `viewWillAppear` 中）立即生效。`CYLBaseNavigationController` 自动完成；使用其他导航控制器时，用它包裹自己的调用。
      *      在该导航栈中的页面或导航控制器上调用。`page` 为被 push 的页面，或 `setViewControllers` 的最后一个页面，且已设置
      *      `hidesBottomBarWhenPushed`；`animated` 为 `change` 传给 UIKit 的值。`change` 在本方法返回前执行一次。
+     *      限制（docs/Subclassing-In-Swift.md）：从 `change` 的回调中经本方法发起的带动画变化，在外层页面进入 window 后（`viewDidAppear`）带动画，
+     *      即使回调自己关闭了动画（此时请传 `animated: false`）；更早发起则立即生效。如果 `change` 抛出 Objective-C 异常且被你捕获，动画会保持
+     *      关闭，直到你调用 `UIView.setAnimationsEnabled(true)`。iPad 与 Mac Catalyst 未实测，滞后的 `tabBar.isHidden` 未覆盖。
      */
     @objc(cyl_performStackChangeShowing:animated:change:)
     public func cylPerformStackChange(showing page: UIViewController?, animated: Bool, change: () -> Void) {
