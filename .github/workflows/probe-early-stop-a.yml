@@ -1,0 +1,36 @@
+# [EN] Throwaway probe (branch probe/early-stop-cancel only): how a job reads after a run is cancelled because of its failure. Pattern A: the failed job cancels its own run.
+# [CN] 一次性探测（仅分支 probe/early-stop-cancel）：job 失败后取消运行时，该 job 显示什么状态。方式 A：失败的 job 取消自己的运行。
+name: Probe early stop A
+
+on:
+  push:
+    branches: ['probe/early-stop-cancel']
+
+permissions:
+  contents: read
+
+jobs:
+  fail-a:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Fail on purpose
+        run: exit 1
+      - name: Always step
+        if: always()
+        run: echo "always step ran"
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+  sibling-a:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait
+        run: sleep 120
+      - name: Sibling always step
+        if: always()
+        run: echo "sibling always step ran"
