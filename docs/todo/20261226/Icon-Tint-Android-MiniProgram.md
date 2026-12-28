@@ -349,3 +349,81 @@ The same F6 through the wrapper proxy passes, so the seam sample looks specific 
 then built with `scripts/harmonyos-build.sh --ohos-test` and run on Mate 70 Pro (port 5555) under the lock.
 
 [CN] 鸿蒙：本次未运行。现有 `ohosTest` 用例检查逻辑而非像素，需先写像素 harness，再用 `scripts/harmonyos-build.sh --ohos-test` 构建，并在持有 lock 时于 Mate 70 Pro（端口 5555）运行。
+
+## Android re-run at bitmap size and icon size, 2026-12-28 · Android 按位图尺寸复测与图标尺寸，2026-12-28
+
+[EN] Harness change only; the library is not changed and no option was added. Each icon is now drawn at its own bitmap pixel size
+(`check()` draws the drawable at its bitmap width and samples `x * size / 48`), because the Mac table is defined at source pixels. The old
+check drew at the drawable's intrinsic size: a 144 px file-path icon at density 420 has an intrinsic size of 55 px, so the F6 centre sample
+(24,24 at 48 px) fell on the 50 / 50 seam and read `(127,127,0)`. This section replaces the "open" row above. Medium_Phone_API_37.0
+(density 420), debug build, `CYLTintDeviceRunner`, 67 rows (F1 to F6 for each of the five native and proxy groups, plus the plus button).
+
+[CN] 仅改 harness，库未改动，也未新增选项。现在每个图标按自身的位图像素尺寸绘制（`check()` 按位图宽度绘制 drawable，取样 `x * size / 48`），
+因为 Mac 表以源像素定义。旧检查按 drawable 的固有尺寸绘制：density 420 下 144 px 的文件路径图标固有尺寸为 55 px，因此 F6 中心取样
+(48 px 的 (24,24)) 落在 50/50 分界线上，读到 `(127,127,0)`。本节取代上面的"未决"行。Medium_Phone_API_37.0（density 420），debug 构建，
+`CYLTintDeviceRunner`，67 行（每组 F1 到 F6，加 PlusButton）。
+
+| Tree · 树 | Failing rows of 67 · 67 行中的失败行 | JVM `CYLTabIconTint*` (15 tests) |
+|:---|:---|:---|
+| HEAD `8f9c31580` + new harness (fix in) · 修复在内 | 0 | 15 pass · 15 通过 |
+| `08b3ac1b5` (fix reverted) · 修复撤回 | 12: path, no mode, F1 to F6; shared object, F1 to F6 · 12 | 8 fail · 8 失败 |
+
+[EN] Against the previous HEAD run only `path, no mode, F6` changed (fail `(127,127,0)` → pass). The other 66 rows are unchanged. On
+`08b3ac1b5` the same 12 rows fail as before. The key-flood check read `DispatchKeyEvent failed` 0, then 0, five seconds apart.
+
+[CN] 与上一次 HEAD 运行相比，只有 `路径无模式 F6` 变化（失败 `(127,127,0)` → 通过）。其余 66 行不变。`08b3ac1b5` 上同样的 12 行失败。
+按键洪水检查：`DispatchKeyEvent failed` 间隔 5 秒两次均为 0。
+
+[EN] Icon size, the `SIZE` lines (the same on both trees; 1 dp = 2.625 px at density 420). Box is the icon's laid-out view, drawn is the
+bounding box of pixels with alpha above 0 inside it (the disc of the 144 px fixture is about 120 px, so drawn is about 0.83 of the box for a full box).
+
+[CN] 图标尺寸，即 `SIZE` 行（两棵树相同；density 420 下 1 dp = 2.625 px）。box 为图标的布局视图，drawn 为其中 alpha 大于 0 的像素包围盒
+（144 px 测试图的圆盘约 120 px，因此整框时 drawn 约为 box 的 0.83）。
+
+| Loader · 加载方式 | Bitmap · 位图 | Intrinsic · 固有 | Box in the tab bar · TabBar 中的图标区域 | Drawn · 绘制 |
+|:---|:---|:---|:---|:---|
+| file path (`createFromPath`) · 文件路径 | 144 px, density 420 | 55 px (21 dp) | 78 px (29.7 dp) | 47 px (17.9 dp) |
+| name, `drawable-nodpi` · 资源名 nodpi | 144 px, no density | 144 px (55 dp) | 78 px | 66 px (25.1 dp) |
+| name, `drawable-xxhdpi` · 资源名 xxhdpi | 126 px at 420 | 126 px | 78 px | 66 px |
+| asset `@3x` · asset @3x | 126 px at 420 | 126 px | 78 px | 66 px |
+| path, 60 dp requested · 文件路径，请求 60 dp | 144 px, density 420 | 55 px | 132 px (50.3 dp) | 47 px |
+| name nodpi, 60 dp requested · 资源名 nodpi，请求 60 dp | 144 px, no density | 144 px | 132 px | 110 px (41.9 dp) |
+
+[EN] What this answers. The tab bar sets the icon box to 30 dp (`CYLConstants.CYLTabBarItemImagePlaceholderWidth`, CYLTabBar.kt:251 to 252)
+and caps it at the tab height minus the title (168 px minus about 36 px here). `CENTER_INSIDE` scales an image down to the box and never up.
+So a path icon is never bigger than its 55 px intrinsic size, while a name or asset icon fills the box. By default the on-screen ratio is about
+1.4 (66 to 47 px), not 2.6. The 144 / 55 ratio of 2.6 appears only when the box is at least 144 px; with a 60 dp request it is about 2.3
+(110 to 47 px), because the box is capped at 132 px.
+
+[CN] 结论。TabBar 把图标区域设为 30 dp（`CYLConstants.CYLTabBarItemImagePlaceholderWidth`，CYLTabBar.kt:251 至 252），并限制为
+Tab 高度减去标题高度（此处为 168 px 减约 36 px）。`CENTER_INSIDE` 只缩小到区域内，不放大。因此文件路径图标永远不会超过其 55 px 固有尺寸，
+而资源名与 asset 图标会填满区域。默认情况下屏幕上的比例约为 1.4（66 比 47 px），不是 2.6。144 比 55 的 2.6 只有在区域至少 144 px 时才会出现；
+请求 60 dp 时约为 2.3（110 比 47 px），因为区域被限制在 132 px。
+
+[EN] The 144 px figure. Measured here for `drawable-nodpi` only: intrinsic 144 px. The 144 px in the 11:49 diagnostic was an in-memory
+bitmap at device density, not a resource folder. A density folder scales the bitmap: `drawable-xxhdpi` (480) gives 126 px. Not measured: the
+default `drawable` (mdpi) folder, which would scale by 420 / 160 (378 px), and any folder other than xxhdpi and nodpi.
+
+[CN] 144 px 的数字。这里只测了 `drawable-nodpi`：固有 144 px。11:49 诊断中的 144 px 是按设备 density 生成的内存位图，不是资源目录。
+密度目录会缩放：`drawable-xxhdpi`（480）得到 126 px。未测：默认 `drawable`（mdpi）目录（按 420 / 160 缩放，约 378 px），以及 xxhdpi、nodpi 之外的目录。
+
+[EN] Screenshots (not published; the repo is public). Five full-screen frames were taken with `adb exec-out screencap` while each case
+held. Their tab-bar extents agree with the `SIZE` lines within 2 px (path 45, name 64, name 60 dp 110 px). The `path-icon60` frame is a
+stale copy of the `asset-3x` frame (byte-identical), so it is not used.
+
+[CN] 截图（未发布；仓库是公开的）。每个用例保持显示时，用 `adb exec-out screencap` 抓取了五张整屏截图。其 TabBar 中的图标尺寸与 `SIZE` 行
+相差在 2 px 内（path 45，name 64，60 dp 的 name 110 px）。`path-icon60` 截图与 `asset-3x` 截图逐字节相同，是陈旧画面，不予采用。
+
+[EN] Mini Program: not run. DevTools automator screenshots work on this machine (pixel ratio 3, window 402 by 874 pt). The example's
+home page did not show the fixtures (its demo icons and badges stayed after the tint override), the icon box is 22 pt, and the capture is
+0.78 px per point. So no 1:1 source-pixel sample is possible yet. The example needed `npm run setup` and `npm install` first (the
+generated files are git-ignored). The iOS table is still needed before any comparison.
+
+[CN] 小程序：未运行。本机上 DevTools automator 截图可用（像素比 3，窗口 402 × 874 pt）。示例首页没有显示测试图（着色覆盖后仍是演示图标与角标），
+图标区域为 22 pt，截图为每点 0.78 px。因此还不能做 1:1 的源像素取样。示例需要先运行 `npm run setup` 与 `npm install`（生成文件均被 git 忽略）。
+比较前仍需要 iOS 表。
+
+[EN] Still open: the owner's choice of how the path loader sizes its bitmap (Option A, device density). Not implemented; no library change.
+Item 58 stays open.
+
+[CN] 仍未决：文件路径加载器如何设定位图尺寸（方案 A，按设备 density）由 owner 决定，未实现，库未改动。事项 58 保持未决。

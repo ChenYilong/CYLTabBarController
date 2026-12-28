@@ -11,13 +11,15 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
-import android.view.View
+import android.util.Log
 import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import java.io.File
+import java.util.Locale
 import kotlin.math.abs
 
 class CYLTintProbeActivity : FragmentActivity()
@@ -72,6 +74,21 @@ class CYLTintDeviceRunner : Instrumentation() {
                 hostCase("$who-original", name, flutter, "original", null) { null }
                 hostCase("$who-automatic", name, flutter, "automatic", null) { null }
             }
+            // [EN] The on-screen size of one 144 px PNG (the same bytes in a file, a nodpi folder, an xxhdpi folder and an @3x asset) loaded by the
+            //      library's own loaders, in a real tab bar; `icon60` asks the tab bar for a 60 dp icon. Informational `SIZE` lines, not pixel rows.
+            // [CN] 同一张 144 px PNG（字节相同：文件、nodpi 目录、xxhdpi 目录与 @3x asset）经库自带的加载器加载后，在真实 TabBar 中的屏幕尺寸；
+            //      `icon60` 为请求 60 dp 的图标。仅作信息输出的 `SIZE` 行，不是像素行。
+            // [EN] The size probe reads the file first (on this thread), so a missing asset becomes a SIZE line, not a crash on the main looper.
+            // [CN] 先在本线程读出测试图文件（缺失时输出 SIZE 行，而不会在主线程崩溃）。
+            val probePath: String? = try { context.probeFile() } catch (error: Throwable) { report.append("SIZE probe-file ERROR $error\n"); null }
+            if (probePath != null) {
+                sizeCase("path", null) { activity -> CYLTabBarConfiguration.drawable(activity, probePath) }
+                sizeCase("path-icon60", 60f) { activity -> CYLTabBarConfiguration.drawable(activity, probePath) }
+            }
+            sizeCase("name-nodpi", null) { activity -> CYLTabBarConfiguration.drawable(activity, "cyl_size_probe_nodpi") }
+            sizeCase("name-xxhdpi", null) { activity -> CYLTabBarConfiguration.drawable(activity, "cyl_size_probe_xxhdpi") }
+            sizeCase("asset-3x", null) { activity -> CYLTabBarConfiguration.drawable(activity, "asset:cyl_size_probe@3x.png") }
+            sizeCase("name-nodpi-icon60", 60f) { activity -> CYLTabBarConfiguration.drawable(activity, "cyl_size_probe_nodpi") }
         } catch (error: Throwable) {
             report.append("ERROR ${android.util.Log.getStackTraceString(error)}\n")
             code = Activity.RESULT_CANCELED
@@ -127,11 +144,15 @@ class CYLTintDeviceRunner : Instrumentation() {
     }
 
     private fun check(view: ImageView, codes: String, tint: Int?): String? {
-        val size = view.drawable?.intrinsicWidth ?: return "no drawable"
-        val exact = View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)
-        view.measure(exact, exact)
-        view.layout(0, 0, size, size)
-        val drawn = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+        val drawable = view.drawable ?: return "no drawable"
+        // [EN] Each icon at its own bitmap pixel size: the Mac table is defined at source pixels, so no resampling to the drawable's intrinsic
+        //      size (expected for a 144 px file-path icon at density 420: 55 px; the SIZE path line measures it). The colour filter set on the icon is kept.
+        // [CN] 每个图标按自身的位图像素尺寸绘制：Mac 表以源像素定义，因此不按 drawable 的固有尺寸重采样（密度 420 的 144 px 文件路径图标预期固有尺寸为 55 px；SIZE 的 path 行负责测量）。
+        //      图标上设置的颜色滤镜保持不变。
+        val size = (drawable as? BitmapDrawable)?.bitmap?.width ?: drawable.intrinsicWidth
+        if (size <= 0) return "no size"
+        drawable.setBounds(0, 0, size, size)
+        val drawn = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { drawable.draw(Canvas(it)) }
         points.forEachIndexed { i, (x, y) ->
             val original = when (codes[i]) {
                 'K' -> Color.BLACK
@@ -223,6 +244,81 @@ class CYLTintDeviceRunner : Instrumentation() {
         row("$label", name, problem)
         close(activity)
     }
+
+    /**
+     * [EN] One tab bar with two tabs showing the loader's drawable, and one `SIZE` line: the icon box, the drawable and the drawn pixels.
+     *      `iconSizeDp` asks for an icon size (`setTabBarItemIcon`); the box is clamped to the tab height minus the title (CYLTabBar.kt:251-252),
+     *      so it can be smaller than the request. `drawn` is the bounding box of the pixels with alpha above 0 inside the box: for the 144 px
+     *      fixture that is the disc (about 120 px), not the bitmap bounds. Informational only; the pixel rows above are the check.
+     * [CN] 两个 Tab 显示加载器的 drawable，并输出一行 `SIZE`：图标区域、drawable 与绘制出的像素。`iconSizeDp` 请求图标尺寸（`setTabBarItemIcon`）；
+     *      图标区域会被限制为 Tab 高度减去标题高度（CYLTabBar.kt:251-252），因此可能小于请求值。`drawn` 为区域内 alpha 大于 0 的像素包围盒：对 144 px
+     *      测试图即圆盘（约 120 px），不是位图边界。仅作信息输出；检查以上面的像素行为准。
+     */
+    private fun sizeCase(label: String, iconSizeDp: Float?, load: (CYLTintProbeActivity) -> Drawable?) {
+        var host: CYLTintProbeActivity? = null
+        try {
+            val activity = probe()
+            host = activity
+            var controller: CYLTabBarController? = null
+            var image: Drawable? = null
+            onMain(label) {
+                val drawable = load(activity)
+                image = drawable
+                if (drawable != null) {
+                    val tabs = listOf("A", "B").map { mapOf<String, Any>(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to drawable) }
+                    controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.Default, null)
+                    activity.setContentView(controller!!.view)
+                }
+            }
+            waitForIdleSync()
+            onMain(label) {
+                val drawable = image ?: return@onMain
+                if (iconSizeDp != null) controller?.setTabBarItemIcon(drawable, drawable, CYLSize(iconSizeDp, iconSizeDp), 0)
+            }
+            waitForIdleSync()
+            var line = "SIZE $label no drawable"
+            onMain(label) {
+                val c = controller ?: return@onMain
+                val view = c.tabBar.tabBarButtonArray.first().iconView
+                val drawable = view.drawable ?: return@onMain
+                val density = activity.resources.displayMetrics.densityDpi
+                fun dp(px: Int) = String.format(Locale.ROOT, "%.1f", px * 160f / density)
+                // [EN] The drawn pixels of the icon box (alpha above 0), as the ImageView draws them. [CN] 图标区域内绘制出的像素（alpha 大于 0）。
+                val box = Bitmap.createBitmap(maxOf(view.width, 1), maxOf(view.height, 1), Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+                var left = Int.MAX_VALUE; var top = Int.MAX_VALUE; var right = -1; var bottom = -1
+                for (y in 0 until box.height) for (x in 0 until box.width) if (Color.alpha(box.getPixel(x, y)) > 0) {
+                    left = minOf(left, x); top = minOf(top, y); right = maxOf(right, x); bottom = maxOf(bottom, y)
+                }
+                val drawnWidth = if (right < 0) 0 else right - left + 1
+                val drawnHeight = if (bottom < 0) 0 else bottom - top + 1
+                val bitmap = (drawable as? BitmapDrawable)?.bitmap
+                line = "SIZE $label box=${view.width}x${view.height}px (${dp(view.width)}dp) intrinsic=${drawable.intrinsicWidth}x${drawable.intrinsicHeight}px " +
+                    "bitmap=${bitmap?.width}x${bitmap?.height}px@${bitmap?.density}dpi drawn=${drawnWidth}x${drawnHeight}px (${dp(drawnWidth)}x${dp(drawnHeight)}dp) " +
+                    "screen=${density}dpi tabBarHeight=${c.tabBar.height}px"
+            }
+            report.append(line + "\n")
+            Log.i("CYLTintSize", "HOLD $label")
+            Thread.sleep(3000)
+        } catch (error: Throwable) {
+            report.append("SIZE $label ERROR $error\n")
+        } finally {
+            host?.let { close(it) }
+        }
+    }
+
+    /** [EN] Runs `block` on the main thread. An exception there would end the process and drop every row, so it becomes a `SIZE` error line. [CN] 在主线程运行 `block`。主线程上的异常会结束进程并丢弃全部行，因此改为 `SIZE` 错误行。 */
+    private fun onMain(label: String, block: () -> Unit) = runOnMainSync {
+        try {
+            block()
+        } catch (error: Throwable) {
+            report.append("SIZE $label ERROR $error\n")
+        }
+    }
+
+    /** [EN] The probe PNG's bytes as a file, for the file-path loader. Written before any main-thread work. [CN] 测试图的字节写成文件（先于任何主线程工作），供文件路径加载器使用。 */
+    private fun Context.probeFile(): String = File(filesDir, "cyl_size_probe.png").also { out ->
+        assets.open("cyl_size_probe@3x.png").use { input -> out.outputStream().use { input.copyTo(it) } }
+    }.absolutePath
 
     private fun rgba(color: Int) = "(${Color.red(color)},${Color.green(color)},${Color.blue(color)},${Color.alpha(color)})"
 
