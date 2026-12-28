@@ -541,6 +541,8 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         }
         // [EN] The placeholder of an unplayable animation, before the mode: iOS returns it `alwaysTemplate`, whatever the item's mode.
         // [CN] 无法播放的动画的占位图，在渲染模式之前判断：iOS 无论条目的模式如何都以 `alwaysTemplate` 返回它。
+        // [EN] Unlike `cyl_animationPlaceholder`, no `animationShows` check: `iconView` is INVISIBLE while the animation shows, so nothing changes on screen.
+        // [CN] 与 `cyl_animationPlaceholder` 不同，这里不判断 `animationShows`：动画显示时 `iconView` 为 INVISIBLE，屏幕上没有变化。
         if (item.image == null && item.selectedImage == null && !CYLTabBarItemAnimationURLOfAttributes(item.attributes).isNullOrBlank()) return templateColor
         val image = if (selected) item.selectedImage ?: item.image else item.image
         val kind = image?.let { CYLIconSource.kindOf(it) }
