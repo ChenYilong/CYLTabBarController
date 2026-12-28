@@ -143,10 +143,10 @@ object CYLImages {
     @JvmStatic var cyl_darkImageNameSuffix: String? = "_dark"
         set(value) { field = value?.takeIf { it.isNotEmpty() } }
 
-    /** [EN] `+cyl_imageWithColor:size:` (pixels): null for a null color or an empty size. [CN] 纯色图片（像素）；颜色为空或尺寸为 0 时返回 null。 */
+    /** [EN] `+cyl_imageWithColor:size:` (pixels): null for a null color or an empty size; as a tab icon it stays original under "automatic", as on iOS. [CN] 纯色图片（像素）；颜色为空或尺寸为 0 时返回 null；作为 Tab 图标时在 "automatic" 下与 iOS 一样保持原图。 */
     @JvmStatic fun cyl_imageWithColor(@ColorInt color: Int?, width: Int, height: Int): Bitmap? {
         if (color == null || width <= 0 || height <= 0) return null
-        return cyl_imageWithColor(color, width, height, 0f)
+        return cyl_imageWithColor(color, width, height, 0f)?.also { CYLIconSource.markOriginalBitmap(it) }
     }
 
     /** [EN] `+cyl_imageWithColor:size:cornerRadius:` (pixels). [CN] 带圆角的纯色图片（像素）。 */
@@ -159,7 +159,7 @@ object CYLImages {
     }
 
     /** [EN] `+cyl_tabItemPlaceholderImage`: a clear 1 x 1 image. [CN] 1 x 1 的透明占位图。 */
-    @JvmStatic fun cyl_tabItemPlaceholderImage(): Bitmap = cyl_imageWithColor(android.graphics.Color.TRANSPARENT, 1, 1)!!
+    @JvmStatic fun cyl_tabItemPlaceholderImage(): Bitmap = cyl_imageWithColor(android.graphics.Color.TRANSPARENT, 1, 1, 0f)!!
 
     /** [EN] `+cyl_imageWithLightImage:darkImage:`: switches with the appearance; one of them alone is returned as it is. [CN] 随外观切换；只有一张时原样返回。 */
     @JvmStatic fun cyl_imageWithLightImage(context: Context, light: Drawable?, dark: Drawable?): Drawable? =

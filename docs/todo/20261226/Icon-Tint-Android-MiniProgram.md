@@ -772,6 +772,43 @@ closed and re-opened the DevTools automation session, because the local automato
 
 [CN] 状态：B 行与表中期望值相差 (0, +20, +14)，但与普通图每个通道相差在 3 以内，通过通过规则；C 行的两个状态均通过通过规则。与期望值的差异如实记录、未消除，其原因未确定。Mac 对 B 行读法所指的测试图仍未确定。
 
+## Named-image table · 具名图片表格
+
+[EN] One row per Android function that creates or loads an icon image. Master is `ae32d7271`; "head" is this branch with the row 16 fix (the change that adds this section). Read from source; the last column names the JVM test that asserts the tint, and "none" means the row is read only and not verified by a test. Main condition: `"automatic"`, Default style, no icon color. O = original, T = tinted.
+
+[CN] 每个生成或加载图标图片的 Android 函数一行。master 为 `ae32d7271`；"head" 指带第 16 行修复的本分支（即添加本节的提交）。结论来自读源码；最后一列是断言着色结果的 JVM 测试，"none" 表示只读过代码、未经测试验证。主要条件：`"automatic"`、Default 样式、无图标颜色。O = 原图，T = 着色。
+
+- **M** ([EN] master / [CN] master): `CYLTabBar.kt:465` `[EN]` O without an icon color, T with one; FlatDesign unselected T. `[CN]` 无图标颜色时 O，有则 T；扁平样式未选中项 T。
+- **named**: O, `[EN]` also with an icon color / `[CN]` 设了图标颜色也是。**object**: T, `[EN]` O in FlatDesign / `[CN]` 扁平样式为 O。**symbol**: T. **in place**: O `[EN]` in every mode / `[CN]` 任何模式。
+- `A:` = `Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/`; `Ext` = `CYLTabBarControllerExtention.kt`; `iExt` = `UIImage+CYLTabBarControllerExtention.swift`; `PT` / `TT` / `CT` = `CYLTabIconTintPixelTest.kt` / `CYLTabIconTintTest.kt` / `CYLTabBarControllerTest.kt`.
+
+| # | Android function, file:line | iOS counterpart, file:line | iOS mode | Master | Head | Test |
+|--:|:--|:--|:--|:--|:--|:--|
+| 1 | `cyl_lightOrDarkModeImageWithOwner(name, null)` A:`Ext:182` | `iExt:609-612` | `.automatic` | M | object | `TT` `oneNameGivenToLightOrDarkModeImageFollowsTheDrawableRule` |
+| 2 | same, two names A:`Ext:183` | `iExt:614-615` | automatic (asset) | M | object | `TT` `twoNamesGivenToLightOrDarkModeImageFollowTheDrawableRule` |
+| 3 | `cyl_assetImageName` A:`Ext:210-214` | `iExt:623-629` | automatic (asset) | M | object | `TT` `anAssetImageNameFollowsTheDrawableRule`, `theDarkSuffixBranchOfAssetImageNameFollowsTheDrawableRule` |
+| 4 | `cyl_getImageFromImageInfo` (name), `cyl_imageNamed`, `cyl_imageWithImageInfo` A:`Ext:187-207` | `iExt:660-664`, `:648-652`, `:571-576` | names: `.alwaysOriginal`; a `UIImage` keeps its own mode | M | named | `TT` `twoNamesGivenToImageWithImageInfoStayOriginal` |
+| 5 | `cyl_imageWithLightImage`, `cyl_lightOrDarkModeImageWith...` (drawables) A:`Ext:165-177` | `iExt:533-546`, `:584-600` | each part keeps its mode | M | the shown part's kind | `TT` `aPairOfNamedImagesStaysOriginalAndAnObjectIsStillTinted`, `inNightModeTheDarkPartOfAPairDecides` |
+| 6 | Name, path or asset in tab attributes: `CYLTabBarConfiguration.drawable` A:`CYLTabBarConfiguration.kt:76-80`; used at `CYLTabBarController.kt:865-866`, `:898-902` | `iExt:662` (reached from `CYLTabBarController+CYLTabBarItemSetup.swift:93-95`; `:96` only lets the rendering mode key override it) | names: `.alwaysOriginal` | M | named | `PT` `automaticModeFollowsWhereTheImageCameFrom`, `automaticModeThroughTheTabAttributes` |
+| 7 | `system:` name, same function | `CYLTabBarController+CYLConfiguration.swift:274-278` | symbol (automatic) | M | symbol | `PT`, the same two |
+| 8 | Drawable object in attributes A:`CYLTabBarController.kt:867-868` | `iExt:664` | the object's own | M | object | `TT` `anOpaqueAssetTakesTheTintAndOriginalStaysUntinted`; `CT` `iconRenderingModeTintsOrKeepsTheIcon` |
+| 9 | `setTabBarItemIcon` A:`CYLTabBarController.kt:1269-1280` (mark at `:1273-1274`) | `CYLTabBarController+CYLTabBarItemIconViews.swift:378-379` | `.alwaysOriginal` | M | in place | `PT` `anIconSetInPlaceStaysOriginalUnderTemplate` |
+| 10 | URL icon: `loadDrawable` / `decodeDrawable` A:`CYLTabBarController.kt:1300-1318`, set through row 9 (`:1289-1291`) | `+CYLTabBarItemIconViews.swift:455-471` | `.alwaysOriginal` | M | in place | `PT` `aUrlIconStaysOriginalUnderTemplate` |
+| 11 | Host view images: `attributesWithImages` / `urlImage` A:`CYLTabBarHostView.kt:554-572` | `CYLTabBarHostView.swift:147`, `:628-636` | automatic made `.alwaysOriginal` | M | named | none |
+| 12 | Host tab covers: `loadTabCoverImages` / `applyTabCoverImages` A:`CYLTabBarHostView.kt:804-841` | `CYLTabBarHostView.swift:417-437`, `:929-931` | custom `UIButton`, drawn as is | O | O (no tint on covers, `CYLTabBarCoverImageView.kt:36-40`) | none. Bookkeeping differs from row 11 (`:810-812`), no visible effect |
+| 13 | Theme copy of a drawable: `CYLThemeValue.drawable` A:`CYLThemeValue.kt:182` | theme copy of the image keeps its mode (iOS line not verified) | keeps mode | M | kind copied | `PT` `aThemeCopyOfANamedImageStaysOriginal` |
+| 14 | Theme resource-id drawable A:`CYLThemeValue.kt:184` | not verified (no counterpart found) | not verified | M | object | none |
+| 15 | `CYLTabBarConfigurationTheme.imageForName` A:`CYLTabBarConfigurationTheme.kt:71-74` | `CYLTabBarConfigurationTheme.swift:151-158` | plain name: automatic (asset) | M | plain name: object; `system:`: symbol; path: named | `TT` `aPlainNameGivenToAThemesImageForNameFollowsTheDrawableRule` (plain name only) |
+| 16 | `cyl_imageWithColor` without a radius A:`Ext:147-150`, recorded in `CYLIconSource.kt:30-35`, read at `:67`. With a radius (`Ext:154-160`) and the placeholder (`Ext:162`) not recorded | `iExt:510-515`; radius `:522-523`; placeholder `:672-674` | no radius `.alwaysOriginal`; radius `.automatic` | M | no radius: original; radius: object; placeholder: object (clear, shows nothing) | `TT` `aColorImageStaysOriginalUnderAutomatic`, `anAppBitmapStillFollowsTheDrawableRule` |
+| 17 | More icon A:`CYLTabBar.kt:810-814` | `UIViewController+CYLFlatDesignTabBarItem.swift:88` | symbol, template | T | T | `TT` `theMoreIconTakesTheBarTints` |
+| 18 | Unplayable animation with no image (`image == null`) A:`CYLTabBar.kt:494` | `CYLTabBarController+CYLTabBarItemSetup.swift:110`, mode from `CYLAnimatedItemView.swift:488` | `.alwaysTemplate` | M | T | none |
+| 19 | Plus button images A:`CYLConfigurationPlusButton.kt:223`, `:249`, `:259`; `CYLTabBarController.kt:1338-1339` | `CYLTabBarController+CYLConfiguration.swift:496-502`, mode from `CYLPlusButton+CYLImplementation.swift:193-194` | `.alwaysOriginal` when drawn | O | O | `PT:368` (the plus button image has no filter) |
+| 20 | Theme icons switched with a skin: themed attributes merged and set again, A:`CYLTabBarController.kt:1971-1974`, from `CYLTabBarConfigurationTheme.kt:85-97`; loaded as rows 6 to 8 | `CYLTabBarController+CYLTheme.swift:466-488`, set with `setTabBarItemIcon` (`:508`) | `.alwaysOriginal` | M | name: named (matches); drawable object: T on Default and Liquid Glass (differs from iOS) | none |
+
+[EN] Row 20 replaces an earlier reading that found no Android counterpart. A theme icon given as a drawable object (only possible from code; a theme file holds names) is tinted on Default and Liquid Glass, while iOS draws it original. Not changed here and not tested.
+
+[CN] 第 20 行更正了此前“没有 Android 对应实现”的结论。以 drawable 对象给出的主题图标（只能在代码中给出；主题文件里是名称）在 Default 与液态玻璃样式下会着色，而 iOS 按原图绘制。本次未改、未测试。
+
 ## TODO after the fresh read, 2026-12-29 · 独立复核之后的待办
 
 [EN] Changed after the 2026-12-29 read of `f1b414675`: the exported `cylStaticIconTintColor` has its released meaning again, and the bar uses a non-exported helper; the HarmonyOS animated item no longer tints under `alwaysOriginal`; the Mini Program decides each state by the image it shows, so a selected URL image is not tinted under `"template"` (as iOS, which draws downloaded icons `alwaysOriginal`). On Android a named image with an icon color stays untinted in `"automatic"`: intended, as iOS; `"template"` tints it. Written and not run: the new and changed node tests (Mini Program and HarmonyOS static), `prepare-scratch.py` (no path arguments: the copy is `cyl-tint-scratch` in the temporary directory), Android tests, `ohosTest`, any build and any device (C: read 14.93 GiB, below the 15 GiB floor).

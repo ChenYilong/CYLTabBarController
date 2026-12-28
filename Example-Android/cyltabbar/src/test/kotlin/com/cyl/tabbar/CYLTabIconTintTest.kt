@@ -233,6 +233,56 @@ class CYLTabIconTintTest {
         }
     }
 
+    /** [EN] `cyl_assetImageName` when it resolves the dark-suffix name (day by `isDark = true`, night by the appearance): unlisted, so the drawable rule. [CN] `cyl_assetImageName` 取到带深色后缀的图片时（浅色下传 `isDark = true`，深色下按外观）：不记录，按 drawable 规则。 */
+    @Test
+    fun theDarkSuffixBranchOfAssetImageNameFollowsTheDrawableRule() {
+        val suffix = CYLImages.cyl_darkImageNameSuffix
+        CYLImages.cyl_darkImageNameSuffix = "_sample_icon"
+        try {
+            assertHelperImageIsAnObject {
+                val image = CYLImages.cyl_assetImageName(it, "cyl_badge", if (CYLUserInterface.isDark(it)) null else true)
+                assertTrue("the suffixed PNG, not a plain name", image is BitmapDrawable)
+                assertNull("unlisted", CYLIconSource.kindOf(image!!))
+                image
+            }
+        } finally {
+            CYLImages.cyl_darkImageNameSuffix = suffix
+        }
+    }
+
+    /** [EN] One button per image, with and without an icon color; `check` sees each button's filter. [CN] 每张图片一个按钮，分别带与不带图标颜色。 */
+    private fun forEachBar(activity: androidx.fragment.app.FragmentActivity, images: List<Any>, check: (CYLEnums.CYLTabBarStyleType, String, List<android.graphics.ColorFilter?>) -> Unit) {
+        val styles = listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass, CYLEnums.CYLTabBarStyleType.FlatDesign)
+        for (style in styles) for (color in listOf(null, "#007AFF")) {
+            val tabs = images.map { mapOf(CYLConstants.CYLTabBarItemTitle to "T", CYLConstants.CYLTabBarItemImage to it) +
+                (color?.let { value -> mapOf<String, Any>(CYLConstants.CYLTabBarItemIconColor to value) } ?: emptyMap()) }
+            val controller = CYLTabBarController(activity, images.map { Page() }, tabs, style, null)
+            activity.setContentView(controller.view)
+            idle()
+            check(style, "$style iconColor=$color", controller.tabBar.tabBarButtonArray.map { it.iconView.colorFilter })
+        }
+    }
+
+    /** [EN] `cyl_imageWithColor` stays original under "automatic", wrapped by the library or by the app. [CN] `cyl_imageWithColor` 在 "automatic" 下保持原图，无论由库还是 App 包装。 */
+    @Test
+    fun aColorImageStaysOriginalUnderAutomatic() = withActivity { activity ->
+        val bitmap = CYLImages.cyl_imageWithColor(Color.RED, 24, 24)!!
+        val images = listOf<Any>(CYLImages.cyl_getImageFromImageInfo(activity, bitmap)!!, BitmapDrawable(activity.resources, bitmap))
+        forEachBar(activity, images) { _, label, filters -> assertEquals(label, listOf(null, null), filters) }
+    }
+
+    /** [EN] The app's own bitmap of the same size and color is still a drawable object. [CN] App 自己的同尺寸同颜色位图仍按 drawable 对象处理。 */
+    @Test
+    fun anAppBitmapStillFollowsTheDrawableRule() = withActivity { activity ->
+        assertNotNull(CYLImages.cyl_imageWithColor(Color.RED, 24, 24))
+        val bitmap = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+        val images = listOf<Any>(CYLImages.cyl_getImageFromImageInfo(activity, bitmap)!!, BitmapDrawable(activity.resources, bitmap))
+        forEachBar(activity, images) { style, label, filters ->
+            if (style == CYLEnums.CYLTabBarStyleType.FlatDesign) assertEquals(label, listOf(null, null), filters)
+            else filters.forEach { assertNotNull(label, it) }
+        }
+    }
+
     @Test
     fun aPathGivenToLightOrDarkModeImageIsLoadedAndAUrlIsNot() = withActivity("night") { activity ->
         fun png(name: String, size: Int) = java.io.File(activity.cacheDir, name).apply {
