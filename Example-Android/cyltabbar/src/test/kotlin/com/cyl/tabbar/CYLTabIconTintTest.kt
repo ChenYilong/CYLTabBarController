@@ -96,9 +96,9 @@ class CYLTabIconTintTest {
             for (style in listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass)) {
                 val named = { name: String -> CYLTabBarConfiguration.drawable(activity, name)!! }
                 val images = listOf(
-                    CYLImages.cyl_imageWithImageInfo(activity, named("light"), named("dark"))!!,
+                    CYLImages.cyl_imageWithLightImage(activity, named("light"), named("dark"))!!,
                     asset(255),
-                    CYLImages.cyl_imageWithImageInfo(activity, named("light"), asset(255))!!)
+                    CYLImages.cyl_imageWithLightImage(activity, named("light"), asset(255))!!)
                 val tabs = images.map { mapOf(CYLConstants.CYLTabBarItemTitle to "T", CYLConstants.CYLTabBarItemImage to it) }
                 val controller = CYLTabBarController(activity, images.map { Page() }, tabs, style, null)
                 activity.setContentView(controller.view)
@@ -110,6 +110,23 @@ class CYLTabIconTintTest {
             }
         } finally {
             CYLTabBarConfiguration.imageResolver = resolver
+        }
+    }
+
+    /**
+     * [EN] Two names given to `cyl_imageWithImageInfo` (library drawables) make a pair that stays original on Default and Liquid Glass.
+     * [CN] 传给 `cyl_imageWithImageInfo` 的两个名称（库内 drawable）组成的组合在 Default 与液态玻璃样式保持原图。
+     */
+    @Test
+    fun twoNamesGivenToImageWithImageInfoStayOriginal() = withActivity { activity ->
+        for (style in listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass)) {
+            val pair = CYLImages.cyl_imageWithImageInfo(activity, "cyl_tab_more", "cyl_badge_sample_icon")
+            assertNotNull("both names resolve", pair as? CYLDynamicDrawable)
+            val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to pair!!) }
+            val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
+            activity.setContentView(controller.view)
+            idle()
+            controller.tabBar.tabBarButtonArray.forEach { assertNull("$style: a pair of names stays original", it.iconView.colorFilter) }
         }
     }
 
