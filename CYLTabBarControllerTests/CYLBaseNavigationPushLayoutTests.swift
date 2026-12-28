@@ -47,7 +47,7 @@ final class CYLBaseNavigationPushLayoutTests: XCTestCase {
         let navigation = CYLBaseNavigationController(rootViewController: root)
         let tabBarController = CYLTabBarController(
             viewControllers: [navigation, UIViewController()],
-            tabBarItemsAttributes: [[CYLTabBarItemTitle: "First"], [CYLTabBarItemTitle: "Second"]]
+            tabBarItemsAttributes: [[cylTabBarItemTitle: "First"], [cylTabBarItemTitle: "Second"]]
         )
         let host = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         host.rootViewController = tabBarController
