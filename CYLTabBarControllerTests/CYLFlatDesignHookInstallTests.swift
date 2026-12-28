@@ -12,9 +12,11 @@ import CYLTabBarController
 /**
  [EN] Issue 671: push and pop are hooked for the FlatDesign style only. The classic style, Liquid Glass and a FlatDesign tab bar
       created on its own leave UIKit's push and pop in place; a controller that uses the FlatDesign style hooks them.
-      A hook cannot be undone in a process, so this test skips when an earlier test already installed it: run the class alone.
+      A hook cannot be undone in a process, so this test skips when an earlier test already installed it: run the class alone. In
+      a run of the whole target it usually skips; `CYLFlatDesignTransitionTests` checks the per-method style guard in any order.
  [CN] Issue 671：只有扁平样式会 hook push 与 pop。经典样式、液态玻璃，以及单独创建的扁平 TabBar 都保留 UIKit 原有的 push 与 pop；
-      使用扁平样式的控制器才会 hook。同一进程内 hook 无法撤销，因此之前的测试已经安装时本测试跳过：请单独运行本测试类。
+      使用扁平样式的控制器才会 hook。同一进程内 hook 无法撤销，因此之前的测试已经安装时本测试跳过：请单独运行本测试类。运行整个测试目标时
+      通常会跳过；每个方法内的样式守卫由 `CYLFlatDesignTransitionTests` 检查，与顺序无关。
  */
 @MainActor
 final class CYLFlatDesignHookInstallTests: XCTestCase {
@@ -37,9 +39,10 @@ final class CYLFlatDesignHookInstallTests: XCTestCase {
 
     /// [EN] The image of the code behind the selector the push hook swaps with: the library's until the swap, UIKit's after it.
     /// [CN] push hook 所交换的 selector 背后代码所在的镜像：交换前是本库，交换后是 UIKit。
-    private func pushHookPartnerImage() -> String? {
-        class_getInstanceMethod(UINavigationController.self, NSSelectorFromString("cylflatdesign_pushViewController:animated:"))
-            .map { image(at: UnsafeRawPointer(method_getImplementation($0))) }
+    private func pushHookPartnerImage() throws -> String {
+        let selector = NSSelectorFromString("cylflatdesign_pushViewController:animated:")
+        let method = try XCTUnwrap(class_getInstanceMethod(UINavigationController.self, selector), "the hook's selector exists")
+        return image(at: UnsafeRawPointer(method_getImplementation(method)))
     }
 
     /// [EN] Sets up a tab bar controller of `style` in a window, then pushes and pops in its first tab.
@@ -72,7 +75,7 @@ final class CYLFlatDesignHookInstallTests: XCTestCase {
         }
         let library = image(at: UnsafeRawPointer(Unmanaged.passUnretained(CYLTabBarController.self as AnyObject).toOpaque()))
         XCTAssertFalse(library.isEmpty, "the image of the library is found")
-        guard pushHookPartnerImage() == library else {
+        guard try pushHookPartnerImage() == library else {
             throw XCTSkip("push and pop were hooked earlier in this process; run this class alone")
         }
         let original = pushAndPopCode()
@@ -94,11 +97,13 @@ final class CYLFlatDesignHookInstallTests: XCTestCase {
 }
 
 /**
- [EN] FlatDesign: a push, pop or `setViewControllers` without animation changes the stack, lays the top page out at full size and
-      calls the transition callbacks in order (issue 906). The callbacks are observed by wrapping the tab bar controller's methods
-      for the time of the test.
- [CN] 扁平样式：不带动画的 push、pop 与 `setViewControllers` 改变栈、以完整尺寸布局顶层页面，并按顺序调用转场回调（issue 906）。
-      测试期间通过包装 TabBarController 的方法观察这些回调。
+ [EN] FlatDesign (issue 671): in a plain `UINavigationController`, a push, pop or `setViewControllers` without animation changes
+      the stack, calls the transition callbacks in order and leaves the top page at full size once settled; under another style
+      the hooked methods call none of them. This does not test the growth of issue #906. The callbacks are observed by wrapping
+      the tab bar controller's methods for the time of the test.
+ [CN] 扁平样式（issue 671）：在普通 `UINavigationController` 中，不带动画的 push、pop 与 `setViewControllers` 改变栈、按顺序调用转场
+      回调，稳定后顶层页面为完整尺寸；在其他样式下，被 hook 的方法不调用任何回调。本类不测试 issue #906 的放大。测试期间通过包装
+      TabBarController 的方法观察这些回调。
  */
 @MainActor
 final class CYLFlatDesignTransitionTests: XCTestCase {
@@ -181,15 +186,12 @@ final class CYLFlatDesignTransitionTests: XCTestCase {
         func step(_ label: String, _ operation: String, _ stack: [UIViewController], _ change: () -> Void) {
             events = []
             change()
-            let atOnce = events
             XCTAssertEqual(navigation.viewControllers, stack, label + ": the stack changed")
             spin(1)
             let top = navigation.topViewController?.view
-            print("CYL906FLAT \(label) atOnce=\(atOnce) later=\(events) bar=\(bar.frame) barHidden=\(bar.isHidden) "
-                  + "page=\(String(describing: top?.frame)) navigation=\(navigation.view.bounds)")
             XCTAssertEqual(events, ["didBegin " + operation, "willEnd " + operation, "didEnd " + operation], label)
             XCTAssertEqual(top?.frame, navigation.view.bounds, label + ": the top page has the full size")
-            XCTAssertTrue(controller.view.isUserInteractionEnabled, label)
+            XCTAssertEqual(bar.isHidden, stack.count == 2, label + ": the bar is hidden while the pushed page is on top")
         }
 
         let root = navigation.viewControllers[0]
@@ -205,5 +207,40 @@ final class CYLFlatDesignTransitionTests: XCTestCase {
         step("setViewControllers back", "pop", [root]) {
             navigation.setViewControllers([root], animated: false)
         }
+    }
+
+    /// [EN] The hooks stay installed and the navigation controller stays inside the tab bar controller; only the style changes.
+    /// [CN] hook 保持安装，导航控制器仍位于 TabBarController 中；只改变样式。
+    func testHookedPushAndPopCallNothingUnderAnotherStyle() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else {
+            throw XCTSkip("FlatDesign is not compiled into this target")
+        }
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let controller = CYLTabBarController(viewControllers: [navigation, UIViewController()],
+                                             tabBarItemsAttributes: [[cylTabBarItemTitle: "A"], [cylTabBarItemTitle: "B"]],
+                                             styleType: .flatDesign, context: UUID().uuidString)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        controller.view.layoutIfNeeded()
+        spin(0.5)
+        try observeCallbacks()
+        let root = navigation.viewControllers[0]
+        navigation.pushViewController(UIViewController(), animated: false)
+        spin(0.5)
+        XCTAssertFalse(events.isEmpty, "under FlatDesign the push calls them")
+        _ = navigation.popViewController(animated: false)
+        spin(0.5)
+
+        controller.tabBarStyleType = .liquidGlass
+        events = []
+        navigation.pushViewController(UIViewController(), animated: false)
+        _ = navigation.popViewController(animated: false)
+        navigation.setViewControllers([root, UIViewController()], animated: false)
+        _ = navigation.popToRootViewController(animated: false)
+        spin(1)
+        XCTAssertEqual(events, [])
+        controller.tabBarStyleType = .flatDesign
     }
 }
