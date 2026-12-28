@@ -1,0 +1,90 @@
+# [EN] Accepted findings of `scripts/lint.sh --only kotlin` (docs/Lint.md): rule, file, source line.
+#      `scripts/lint.sh --update-baseline kotlin` only removes rows; rows are added only with `--allow-grow`.
+#      Every row is an accepted finding.
+# [CN] `scripts/lint.sh --only kotlin` 已接受的结果：规则、文件、源码行。`--update-baseline` 只删除行，加 `--allow-grow`
+#      才会新增。每一行都是一条被接受的结果。
+SwallowedException	CrossPlatform/flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterStillImage.kt	} catch (error: java.io.IOException) { null } catch (error: java.net.URISyntaxException) { null }
+SwallowedException	CrossPlatform/flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterStillImage.kt	} catch (error: java.io.IOException) { null } catch (error: java.net.URISyntaxException) { null }
+SwallowedException	CrossPlatform/react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarStillImage.kt	} catch (error: java.io.IOException) { null } catch (error: java.net.URISyntaxException) { null }
+SwallowedException	CrossPlatform/react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarStillImage.kt	} catch (error: java.io.IOException) { null } catch (error: java.net.URISyntaxException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemBuiltInColors.kt	} catch (error: RuntimeException) { context }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemBuiltInColors.kt	} catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemSource.kt	} catch (error: RuntimeException) { text } catch (error: java.nio.charset.CharacterCodingException) { text }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemSource.kt	} catch (error: RuntimeException) { text } catch (error: java.nio.charset.CharacterCodingException) { text }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemView.kt	file.startsWith(ANDROID_ASSET_PREFIX) -> try { context.assets.open(file.removePrefix(ANDROID_ASSET_PREFIX)).close(); tru #dc841ec54414
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemView.kt	val made = try { animationSource.animationViewWithURL(context, url, CYLSize(w, h), ImageView.ScaleType.FIT_CENTER) } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemView.kt	} catch (error: java.io.IOException) { true }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimationColorCount.kt	return try { LottieScan().scan(root) } catch (error: Exception) { Kind.Undetectable }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimationColorCount.kt	val bytes = try { CYLTabBarItemAnimationFiles.readBytes(context, file) } catch (error: Exception) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimationColorCount.kt	val root = try { JSONObject(text) } catch (error: Exception) { return Kind.Undetectable }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimationColorCount.kt	} catch (error: Exception) {
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLGIFDecoder.kt	fun decode(bytes: ByteArray): CYLGIFFrames? = try { Reader(bytes).read() } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLGIFTabBarItemAnimator.kt	try { view.setFrames(CYLGIFFramesCache.frames(file)) } catch (error: java.io.IOException) { CYLTabBarItemAnimationFailure.reportLater(view, reason) }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLGlassBehind.kt	} catch (e: Exception) {
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLSVGATabBarItemAnimator.kt	val parser = try { parserType.getConstructor(Context::class.java).newInstance(context) } catch (error: ReflectiveOperationException) { return }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	fun staticField(className: String, field: String): Any? = try { type(className)?.getField(field)?.get(null) } catch (err #067f8d64b192
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	fun type(name: String): Class<*>? = try { Class.forName(name) } catch (error: ClassNotFoundException) { null } catch (error: LinkageError) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	fun type(name: String): Class<*>? = try { Class.forName(name) } catch (error: ClassNotFoundException) { null } catch (error: LinkageError) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	private fun machineName(instance: Any?): String? = try { instance?.javaClass?.getMethod("getName")?.invoke(instance) as? #e9976d1a052d
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	return try { method.invoke(null, *values) ?: Unit } catch (error: ReflectiveOperationException) { null } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	return try { method.invoke(null, *values) ?: Unit } catch (error: ReflectiveOperationException) { null } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	return try { method.invoke(target, *adapted) ?: Unit } catch (error: ReflectiveOperationException) { null } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	return try { method.invoke(target, *adapted) ?: Unit } catch (error: ReflectiveOperationException) { null } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	return try { method.invoke(target, *args.toTypedArray()) ?: Unit } catch (error: ReflectiveOperationException) { null } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	return try { method.invoke(target, *args.toTypedArray()) ?: Unit } catch (error: ReflectiveOperationException) { null } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	try { method.invoke(view, keyPath(path), colorProperty, callbackClass.getConstructor(Any::class.java).newInstance(color) #812e30d11af8
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	try { method.invoke(view, keyPath(path), colorProperty, null) } catch (error: ReflectiveOperationException) { /* [EN] Ignored. [CN] 忽略。 */ }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	try { type.getConstructor(Context::class.java, android.util.AttributeSet::class.java).newInstance(context, null) } catch #e59cf992eebf
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	val bytes = try { file?.readBytes() } catch (error: java.io.IOException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	val dirName = (try { asset.javaClass.getMethod("getDirName").invoke(asset) as? String } catch (e: Throwable) { null }) ?: ""
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	val machines = try { rive.javaClass.getMethod("getStateMachines").invoke(rive) as? List<*> } catch (error: Exception) { null } ?: return null
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	val machines = try { rive.javaClass.getMethod("getStateMachines").invoke(rive) as? List<*> } catch (error: Exception) { null } ?: return null
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	val machines = try { rive.javaClass.getMethod("getStateMachines").invoke(rive) as? List<*> } catch (error: Exception) { null } ?: return true
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	val names = try { instance.javaClass.getMethod("getInputNames").invoke(instance) as? List<*> } catch (error: Exception) { null } ?: return true
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	val view = try { animator.animationViewWithURL(context, url, size, contentMode) } catch (error: RuntimeException) { null } ?: return null
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: Exception) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: Exception) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: ReflectiveOperationException) {
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: ReflectiveOperationException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: RuntimeException) { null } catch (error: LinkageError) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: RuntimeException) { null } catch (error: LinkageError) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: Throwable) {
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: Throwable) {
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: java.io.IOException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: java.io.IOException) { null } catch (error: SecurityException) { null }
+SwallowedException	Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimation.kt	} catch (error: java.io.IOException) { null } catch (error: SecurityException) { null }
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLRemoteConfig.kt	} catch (error: CYLTabBarConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLResourceRoute.kt	?: try { context.assets.list(location.assetPath.orEmpty())?.toList() } catch (error: java.io.IOException) { null }
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfiguration.kt	} catch (error: CYLTabBarConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfiguration.kt	} catch (error: CYLTabBarConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfiguration.kt	} catch (error: IllegalArgumentException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfiguration.kt	} catch (error: java.io.IOException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationLocalization.kt	} catch (error: java.io.IOException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	try { CYLJSONReader(text).read(); true } catch (error: CYLTabBarConfigurationException) { false }
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	val data = if (exists) try { file.readBytes() } catch (error: java.io.IOException) { null } else null
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	val dictionary = try { dictionaryFromProtobuf(utf8) } catch (error: CYLTabBarConfigurationException) { null }
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: CYLTabBarConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: CYLTabBarConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: CYLTabBarConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: CYLTabBarConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: CYLXMLTooDeep) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: CharacterCodingException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: IndexOutOfBoundsException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: SAXException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: SAXException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: java.io.IOException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParser.kt	} catch (error: javax.xml.parsers.ParserConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarController.kt	tapSoundPlayer = value?.let { uri -> try { android.media.MediaPlayer.create(activity, uri) } catch (error: RuntimeException) { null } }
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarController.kt	val appVersion = try { activity.packageManager.getPackageInfo(activity.packageName, 0).versionName } catch (error: Exception) { null }
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarController.kt	} catch (error: Exception) { null }
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarManifest.kt	} catch (error: Exception) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarManifest.kt	} catch (exception: CYLConfigurationException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarManifest.kt	} catch (exception: Exception) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarManifest.kt	} catch (exception: IllegalArgumentException) {
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLThemeValue.kt	return try { constructor.newInstance(context, attrs) } catch (error: ReflectiveOperationException) { null } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLThemeValue.kt	return try { constructor.newInstance(context, attrs) } catch (error: ReflectiveOperationException) { null } catch (error: RuntimeException) { null }
+SwallowedException	Example-Android/cyltabbar/src/test/kotlin/com/cyl/tabbar/CYLRemoteConfigManifestTest.kt	val socket = try { server.accept() } catch (closed: java.io.IOException) { break }
+SwallowedException	Example-Android/cyltabbar/src/test/kotlin/com/cyl/tabbar/CYLTabBarConfigurationParserTest.kt	} catch (error: java.io.IOException) {
+SwallowedException	Example-Android/demokit/src/main/kotlin/com/cyl/tabbar/demo/DemoInteractions.kt	} catch (error: java.io.IOException) { null }
+SwallowedException	Example-Android/demokit/src/main/kotlin/com/cyl/tabbar/demo/DemoScrollHide.kt	later(HOLD) { try { activity.stopLockTask() } catch (error: IllegalStateException) { /* [EN] Not pinned. [CN] 未固定。 */ }; done() }
+SwallowedException	Example-Android/demokit/src/main/kotlin/com/cyl/tabbar/demo/DemoScrollHide.kt	try { activity.startLockTask() } catch (error: IllegalStateException) { /* [EN] Pinning not allowed. [CN] 不允许固定屏幕。 */ }

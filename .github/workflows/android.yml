@@ -9,6 +9,9 @@ name: Android
 
 on:
   pull_request:
+    # [EN] A draft pull request runs no job (guard on the job `changes`); marking it ready starts the checks (docs/instructions/ci-cd.md, rule 24).
+    # [CN] 草稿 PR 不运行任何 job（判断在 `changes` job 上）；标记为 ready 后开始检查（docs/instructions/ci-cd.md，规则 24）。
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "Example-Android/**"
       - "CYLTabBarController/Resources/CYLTabBarController.bundle/**"
@@ -54,6 +57,7 @@ jobs:
   #      head 附近没有任何提交在本工作流有成功运行时也运行。提交信息中不要使用跳过标记。
   changes:
     name: changes (documents only?)
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
