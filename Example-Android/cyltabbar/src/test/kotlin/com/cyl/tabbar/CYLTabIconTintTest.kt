@@ -84,9 +84,9 @@ class CYLTabIconTintTest {
 
     /**
      * [EN] A light / dark pair of two named images stays original, as each of them does (iOS loads names `alwaysOriginal`); a drawable
-     *      object, alone or in a pair, is still a template on Default and Liquid Glass.
-     * [CN] 两张具名图片组成的浅色 / 深色组合与单张一样保持原图（iOS 按 `alwaysOriginal` 加载名称图片）；drawable 对象无论单独还是在组合中，
-     *      在 Default 与液态玻璃样式仍为模板。
+     *      object alone is still a template on Default and Liquid Glass; a pair with an object follows the part shown (here the named one).
+     * [CN] 两张具名图片组成的浅色 / 深色组合与单张一样保持原图（iOS 按 `alwaysOriginal` 加载名称图片）；单独的 drawable 对象在 Default 与液态玻璃
+     *      样式仍为模板；含对象的组合按显示的那一张判定（此处为具名图片）。
      */
     @Test
     fun aPairOfNamedImagesStaysOriginalAndAnObjectIsStillTinted() = withActivity { activity ->
@@ -106,7 +106,34 @@ class CYLTabIconTintTest {
                 val buttons = controller.tabBar.tabBarButtonArray
                 assertNull("$style: two named images stay original", buttons[0].iconView.colorFilter)
                 assertNotNull("$style: a drawable object is tinted", buttons[1].iconView.colorFilter)
-                assertNotNull("$style: a pair with an object is tinted", buttons[2].iconView.colorFilter)
+                assertNull("$style: a named part shown from a pair with an object stays original", buttons[2].iconView.colorFilter)
+            }
+        } finally {
+            CYLTabBarConfiguration.imageResolver = resolver
+        }
+    }
+
+    /**
+     * [EN] In night mode the dark part is the one shown, so it alone decides: a named dark part stays original, a dark object is tinted.
+     * [CN] 深色模式显示深色那一张，只由它决定：深色为具名图片时保持原图，深色为对象时着色。
+     */
+    @Test
+    fun inNightModeTheDarkPartOfAPairDecides() = withActivity("night") { activity ->
+        val resolver = CYLTabBarConfiguration.imageResolver
+        CYLTabBarConfiguration.imageResolver = CYLTabBarConfiguration.CYLTabBarImageResolver { _, _ -> asset(255) }
+        try {
+            for (style in listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass)) {
+                val named = { name: String -> CYLTabBarConfiguration.drawable(activity, name)!! }
+                val images = listOf(
+                    CYLImages.cyl_imageWithLightImage(activity, asset(255), named("dark"))!!,
+                    CYLImages.cyl_imageWithLightImage(activity, named("light"), asset(255))!!)
+                val tabs = images.map { mapOf(CYLConstants.CYLTabBarItemTitle to "T", CYLConstants.CYLTabBarItemImage to it) }
+                val controller = CYLTabBarController(activity, images.map { Page() }, tabs, style, null)
+                activity.setContentView(controller.view)
+                idle()
+                val buttons = controller.tabBar.tabBarButtonArray
+                assertNull("$style: a named dark part stays original", buttons[0].iconView.colorFilter)
+                assertNotNull("$style: a dark object is tinted", buttons[1].iconView.colorFilter)
             }
         } finally {
             CYLTabBarConfiguration.imageResolver = resolver

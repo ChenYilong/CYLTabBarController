@@ -40,16 +40,15 @@ internal object CYLIconSource {
     }
 
     /**
-     * [EN] null: passed as an object. A light / dark pair (`CYLDynamicDrawable`) without a record of its own takes its kind from its
-     *      parts: with an object among them it follows the object rule, otherwise it is judged by the part shown now, as iOS keeps the
-     *      rendering mode of each appearance.
-     * [CN] null 表示以对象传入。没有自身记录的浅色 / 深色组合图片（`CYLDynamicDrawable`）由其两部分决定：其中有对象时按对象规则，否则按当前显示的
-     *      那一张判定，与 iOS 按外观分别保留渲染方式一致。
+     * [EN] null: passed as an object. A light / dark pair (`CYLDynamicDrawable`) without a record of its own takes the kind of the
+     *      part shown now, as iOS keeps the rendering mode of each appearance.
+     * [CN] null 表示以对象传入。没有自身记录的浅色 / 深色组合图片（`CYLDynamicDrawable`）取当前显示的那一张的类别，与 iOS 按外观分别保留
+     *      渲染方式一致。
      */
     @Synchronized fun kindOf(drawable: Drawable): Kind? {
         val image = (drawable as? CYLThemeImage)?.cyl_rawImage ?: drawable
         sources[image]?.let { return it }
-        if (image !is CYLDynamicDrawable || kindOf(image.light) == null || kindOf(image.dark) == null) return null
+        if (image !is CYLDynamicDrawable) return null
         return kindOf(image.resolved)
     }
 }
