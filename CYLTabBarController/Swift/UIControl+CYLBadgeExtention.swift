@@ -394,6 +394,10 @@ extension UIControl {
 
     public override func cyl_clearBadge() {
         if CYLControlBadgeKeys.layerPerformDepth == 0 {
+            // [EN] A clear sent to the tab button: a pending badge move runs first, so it cannot bring the badge back.
+            // [CN] 发给 Tab 按钮的清除：先执行尚未完成的角标移动，移动因此无法让角标复现。
+            let move = NSSelectorFromString("cyl_moveBadgeToCurrentTabButtonIfNeeded")
+            _ = (superview as? UITabBar)?.items?.first { $0.cyl_tabButton === self }?.perform(move)
             cyl_asView.cyl_perform(#selector(UIView.cyl_clearBadge))
             return
         }

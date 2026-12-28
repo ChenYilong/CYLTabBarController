@@ -220,6 +220,9 @@ extension UITabBarItem {
             _ = (cyl_actualBadgeView as NSObject?)?.perform(aSelector, with: object1, with: object2)
             return
         }
+        // [EN] A move still pending would copy the old badge's options over this change: move first (classic style only).
+        // [CN] 尚未执行的移动会用旧角标的设置覆盖本次改动：先移动（仅经典样式）。
+        cylMoveBadgeToCurrentTabButtonIfNeeded()
         guard let tabButton = cyl_tabButton, CYLUtils.isLiquidGlassActive() else {
             if let tabButton = cyl_tabButton {
                 objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton, tabButton, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)

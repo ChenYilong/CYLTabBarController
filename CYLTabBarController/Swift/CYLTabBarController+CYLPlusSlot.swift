@@ -90,7 +90,7 @@ extension CYLTabBarController {
     /// [EN] The slot's view controller, or nil when this style shows the plus button without one: the classic style only for a
     ///      plus child view controller; Liquid Glass (CYLTabBar) and FlatDesign always (a placeholder under the plus button).
     /// [CN] slot 对应的控制器；该样式不需要 slot 时为 nil：经典样式只在有 PlusButton 子控制器时需要；液态玻璃（CYLTabBar）与扁平样式始终需要。
-    func cylPlusSlotViewController() -> UIViewController? {
+    private func cylPlusSlotViewController() -> UIViewController? {
         guard hasPlusButton() else { return nil }
         if let plusChild = cylPrivate.cylContextPlusChildViewController() {
             return plusChild
