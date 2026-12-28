@@ -368,6 +368,34 @@ The same F6 through the wrapper proxy passes, so the seam sample looks specific 
 
 [CN] 未运行：`ohosTest` 用例（只检查逻辑，不检查像素）以及鸿蒙上的逐像素取样。待负责人确认：TintCheck 页面位于 `CrossPlatform/harmonyos-cyltabbar/test-fixtures/tint-check/`，不在发布的 `entry` 目录中，运行时由脚本把路由加入临时副本（与小程序 harness 自 `460974488` 起的做法相同）。其六个 Tab 只有图标、标题为空；库把标识读作无障碍标签。上方各行是在页面位于发布目录、标识为 `f1` 至 `f6` 时测得的；标识现为 `fixture-1` 至 `fixture-6`，从新位置的重跑见后文。
 
+## RN and Flutter app rows on Android, 2026-12-28 · RN 与 Flutter 应用行（Android），2026-12-28
+
+[EN] App rows, which replace the proxy rows above for these two apps. Medium_Phone_API_37.0 (`emulator-5590`, API 37, density 420; the AVD already carried a 1080×1100 size override, left as it was, so the screenshots are 1080×1100). One release APK per app, x86_64, built from a copy of this branch at `617cc395f`; the library sources are the branch's own (the worktree holds no change beside this doc). The JavaScript and Dart are inside the APK, so no Metro runs: the RN debug build reached a Metro on the host's port 8081 that belongs to another checkout, so it was not used. The test pages are temporary and not committed. Each app shows the six 48 px fixtures (the HarmonyOS `tint-check` set, byte-identical) on a five-tab `CYLTabBar`, with a control of the same 30 dp size in a strip above it. Run A has F1 to F5 on the bar; run B has F6 and F1 to F4, because a sixth tab collapses into "More" on Android.
+
+[EN] Sampling: five points of the 48 px box (left (14,24), right (34,24), ring (24,6), outside (6,6), centre (24,24)) are read on the bar icon (box 78.75 px = 30 dp, origin from the icon's content centre) and on the control (exact origin). Template controls use the platform's own tint (RN `tintColor`, Flutter `color` with `BlendMode.srcIn`). Pass: the bar pixel equals the control pixel at all five points, the rule used for B and C. A failing point records the bar value and the control value. This is the rule the Mac set for Mini Program C; applying it to these rows is for the coordinator to confirm.
+
+| Row · 行 | RN template red · RN 模板红 | Flutter template red · Flutter 模板红 | RN original · RN 原图 | Flutter original · Flutter 原图 | RN automatic · RN automatic | Flutter automatic · Flutter automatic |
+|:---|:---|:---|:---|:---|:---|:---|
+| F1 to F4 · F1 至 F4 | pass · 通过 | pass · 通过 | pass · 通过 | pass · 通过 | pass · 通过 | pass · 通过 |
+| F5 (run A · A 组) | fail: bar `(255,0,0)`, control and expected `(252,124,124)` · 失败 | fail, same values · 失败，数值相同 | pass · 通过 | pass · 通过 | pass · 通过 | pass · 通过 |
+| F6 (run B · B 组) | pass · 通过 | pass · 通过 | fail: ring and centre `(51,204,0)` against `(1,254,0)` · 失败 | fail, same · 失败，相同 | fail, same · 失败，相同 | fail, same · 失败，相同 |
+
+[EN] F6 in original and automatic (run B, both apps): left, right and outside match; ring (24,6) and centre (24,24) lie on the fixture's red / green boundary at column 24. Both apps read `(51,204,0)` on the bar and `(1,254,0)` on the control. On the bar the boundary falls at px 107 to 108, on the control at 921 to 922; measured from the estimated origins, the bar's boundary sits about 0.4 px off the control's. Both values are blends of pure red and pure green, so this is sampling phase, not a tint. It stays a fail under the rule as written. Whether seam points should be left out of the rule is the coordinator's decision; the rule was not changed.
+
+[EN] Open: F5 template alpha. At this head both apps draw F5 on the bar at alpha 255 (`(255,0,0)`), where the control and the expected value give alpha 128 (`(252,124,124)`). The proxy rows recorded template F5 as passing at `8f9c31580`, drawn through `CYLTabBarHostView` with the wrapper's loader output; the app rows go through the wrapper with `require` images. Why the two paths differ is not established here.
+
+[EN] Not run: the reverted-fix app rows (the proxy pre-fix columns stay labelled as proxy), iOS, and the `ohosTest` cases. Limits found on the way: the RN debug build stops at this checkout's path length (ninja, "Filename longer than 260 characters", in the Firebase codegen), so it was built from a short copy; the RN example's `npm install` runs the library's `prepare` (`bob build`), which fails on the library's test typings (`@jest/globals`), so it was installed with `--ignore-scripts` and the existing `lib/module` was used; the example's `node_modules` is a junction to the workspace root, which the RN Gradle settings need.
+
+[CN] 应用行，取代上方这两个应用的代理行。Medium_Phone_API_37.0（`emulator-5590`，API 37，density 420；该 AVD 原本已设置 1080×1100 的尺寸覆盖，保持不动，因此截图为 1080×1100）。每个应用一个 x86_64 release APK，由本分支 `617cc395f` 的副本构建；库源码即本分支自身的源码（工作树除本文档外无其他改动）。JavaScript 与 Dart 打包在 APK 内，因此没有运行 Metro：RN debug 构建连上的是宿主 8081 端口上另一份检出的 Metro，故未采用。测试页为临时页面，未提交：每个应用在五个 Tab 的 `CYLTabBar` 上显示六张 48 px 素材（与鸿蒙 `tint-check` 相同，字节一致），上方一条同为 30 dp 的控件带。A 组 F1 至 F5 在栏上；B 组为 F6 与 F1 至 F4，因为 Android 上第六个 Tab 会折叠进 "More"。
+
+[CN] 取样：在 48 px 框内取五个点（左 (14,24)、右 (34,24)、环 (24,6)、外 (6,6)、中心 (24,24)），分别读取栏上图标（框 78.75 px = 30 dp，原点取自图标内容中心）与控件（精确原点）。模板控件使用平台自身的着色（RN 的 `tintColor`，Flutter 的 `color` 加 `BlendMode.srcIn`）。通过条件：五个点上栏像素与控件像素相等，即 B、C 所用规则。未通过的点记录栏上值与控件值。此即 Mac 为小程序 C 设定的规则；将其用于这些行，由负责人确认。
+
+[CN] F6 在 original 与 automatic 下（B 组，两个应用）：左、右、外三点相等；环 (24,6) 与中心 (24,24) 位于素材第 24 列的红绿分界线上。两个应用在栏上读到 `(51,204,0)`，控件上为 `(1,254,0)`。栏上分界位于 px 107 至 108，控件上位于 921 至 922；按估计原点计算，栏上分界与控件相差约 0.4 px。两个值都是纯红与纯绿的混合，因此这是取样相位，不是着色。按现行规则仍记为失败。是否将分界点排除在规则之外，由负责人决定；本次未改规则。
+
+[CN] 未决：F5 template 的 alpha。当前 head 上两个应用的栏都把 F5 画成 alpha 255（`(255,0,0)`），而控件与期望值为 alpha 128（`(252,124,124)`）。代理行在 `8f9c31580` 上记录模板 F5 通过，当时经 `CYLTabBarHostView` 且使用封装的加载器输出；应用行则经封装使用 `require` 图片。两条路径为何不同，此处未确定。
+
+[CN] 未运行：修复前的应用行（代理的修复前列仍标为代理）；iOS；`ohosTest` 用例。途中发现的限制：RN debug 构建在本检出路径下超出 260 字符上限（ninja 在 Firebase codegen 中报 "Filename longer than 260 characters"），因此改用短路径副本构建；RN 示例的 `npm install` 会执行库的 `prepare`（`bob build`），该步骤因库的测试类型定义（`@jest/globals`）失败，因此改用 `--ignore-scripts` 安装并使用已有的 `lib/module`；示例的 `node_modules` 是指向工作区根的 junction，RN 的 Gradle 设置需要它。
+
 ## Android re-run at bitmap size and icon size, 2026-12-28 · Android 按位图尺寸复测与图标尺寸，2026-12-28
 
 [EN] Harness change only; the library is not changed and no option was added. Each icon is now drawn at its own bitmap pixel size
