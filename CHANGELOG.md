@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: Android `supportsSpeed` says whether the speed changes, and SVGA has speed / 修复：Android `supportsSpeed` 与实际是否变速一致，SVGA 支持倍速
+
+- **[EN]** `animationSpeed` now changes SVGA tab icons (their frames are stepped on a clock at any speed other than 1; audio in the file is not played then). `supportsSpeed` is now `false` for PAG and Rive, which never changed speed, and `true` for a GIF given with the animation keys, which already did. A resumed SVGA icon now goes on from its frame instead of the first one.
+- **[CN]** `animationSpeed` 现在对 SVGA Tab 图标生效（速度不为 1 时在帧时钟上逐帧推进，此时不播放文件中的声音）。PAG 与 Rive 从未变速，`supportsSpeed` 改为 `false`；动画 key 的 GIF 本来就按速度播放，改为 `true`。SVGA 图标恢复播放时从当前帧继续，而不是从第一帧开始。
+
 ### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
 
 - **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and a tap on tab index 1 was refused, so it was not reported. This is the likely cause of an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`. Now each such host gets a unique context, and its plus button is removed when it is freed.

@@ -6196,7 +6196,7 @@
  "CYLTabBarItemAnimationPlayer supportsSpeed": {
   "status": "done",
   "android": "CYLTabBarItemAnimationPlayer.supportsSpeed; CYLAnimatedItemPlayer.supportsSpeed",
-  "note": "each engine's player overrides it (false by default)"
+  "note": "true for Lottie, SVGA (frames stepped on a clock at speeds other than 1) and a GIF given with the animation keys; false for PAG and Rive, which have no speed; a GIF given as an image has no player"
  },
  "CYLTabBarItemAnimationPlayer supportsLoops": {
   "status": "done",
