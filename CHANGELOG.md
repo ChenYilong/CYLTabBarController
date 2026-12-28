@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
+
+- **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and a tap on tab index 1 was refused, so it was not reported. This is the likely cause of an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`. Now each such host gets a unique context, and its plus button is removed when it is freed.
+- **[CN]** 没有 `CYLTabBarControllerContext` 的 `CYLTabBarHostView` 以自己的地址作为 context，且从不把 PlusButton 从全局登记中移除。视图释放后，同一地址的新宿主会取到这个 PlusButton：它的 TabBar 多出一个占位 Tab，下标为 1 的 Tab 的点击被拒绝，因此未被上报。这很可能是 `testATapAsUIKitRunsItReportsTheTappedTab` 间歇失败的原因。现在这类宿主各自得到唯一的 context，释放时移除其 PlusButton。
+
 ### Fixed: iOS FlatDesign uses the per-tab icon colors / 修复：iOS 扁平样式使用单个 Tab 的图标颜色
 
 - **[EN]** FlatDesign ignored `CYLTabBarItemIconColor` and `CYLTabBarItemSelectedIconColor` (and the configuration keys `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor` that fill them). It now tints each tab's template icon with them. Without the keys nothing changes.
