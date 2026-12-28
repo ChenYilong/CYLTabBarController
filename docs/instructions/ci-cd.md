@@ -41,7 +41,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       head's run by hand, and never a documents-only run (the one exception: the useless runs of rule 14). A watched job `<job>`
       has a second job `stop-<job>` (`needs: <job>`, `if: failure()` and the result of that job being `failure`, permissions
       `actions: write` only, no checkout) that runs `gh run cancel "$GITHUB_RUN_ID"`. Watched: `ios.yml` (`shellcheck`, `lint`,
-      `framework`, `unit-tests`, `carthage`) and `remote-config-example.yml` (`android`, `ios`, `flutter`, `react-native`,
+      `framework`, `unit-tests`, `classic-bar`, `carthage`) and `remote-config-example.yml` (`android`, `ios`, `flutter`, `react-native`,
       `web-rest`, `swift-package-graph`, `flutter-ios`, `react-native-ios`). Each job added to a workflow that has
       parallel jobs gets its own `stop-<job>` (exceptions: "No early stop" below); a pull request that adds such a job (`unit-tests-ios-17-5`, or the jobs of `wrappers.yml`)
       gets the early stop for it only after it merges this rule and adds that stop job.
