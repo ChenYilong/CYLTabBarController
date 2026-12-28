@@ -119,15 +119,17 @@ final class CYLNavigationBarSeparatorTests: XCTestCase {
     }
 }
 
-/// [EN] Records what `viewControllers` answers. UIKit reads the property while it takes a list of tabs.
-/// [CN] 记录 `viewControllers` 的返回值。UIKit 接收 Tab 列表时会读取该属性。
+/// [EN] Records what `viewControllers` answers while UIKit takes a list of tabs.
+/// [CN] 记录 UIKit 接收 Tab 列表期间 `viewControllers` 的返回值。
 private final class CYLTabListReads: CYLTabBarController {
     var reads: [[UIViewController]?]?
 
     override var viewControllers: [UIViewController]? {
         get {
             let value = super.viewControllers
-            reads?.append(value)
+            if isHandingTabsToUIKit {
+                reads?.append(value)
+            }
             return value
         }
         set { super.viewControllers = newValue }
@@ -153,6 +155,7 @@ final class CYLTabHandOverTests: XCTestCase {
             controller.tabBarItemsAttributes = Array(attributes.prefix(after))
             controller.reads = []
             controller.viewControllers = pages(after)
+            XCTAssertFalse(controller.reads?.isEmpty ?? true, "no read while UIKit took the tabs, \(before) to \(after)")
             XCTAssertFalse(controller.reads?.contains { $0 == nil } ?? true, "\(before) to \(after)")
             XCTAssertEqual(controller.viewControllers?.count, after, "\(before) to \(after)")
         }
@@ -951,6 +954,49 @@ final class CYLReplacedTabsTests: XCTestCase {
     }
 
     private func views(_ root: UIView) -> [UIView] { [root] + root.subviews.flatMap { views($0) } }
+
+    private func iconAttributes(_ count: Int) throws -> [[String: Any]] {
+        let star = try XCTUnwrap(UIImage(systemName: "star"))
+        return (0..<count).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemImage: star] }
+    }
+
+    /// [EN] A badge "5" on `page`, the same tabs assigned again, then the view that holds the badge taken off its tab
+    ///      button, as when UIKit rebuilds the button's views. The move of the badge is still pending.
+    /// [CN] 在 `page` 上显示角标 "5"，再次赋相同的 Tab，然后把承载角标的视图从 Tab 按钮上移除，模拟 UIKit 重建按钮内的视图。
+    ///      此时角标移动尚未执行。
+    private func assignAgainAndDropTheBadgeView(_ controller: CYLTabBarController, _ page: UIViewController) throws {
+        page.cyl_showBadgeValue("5", animationType: .none)
+        spin(controller)
+        let host = try XCTUnwrap(page.cyl_badge?.superview, "no badge view")
+        let tabs = controller.viewControllers
+        controller.viewControllers = tabs
+        host.removeFromSuperview()
+    }
+
+    /// [EN] A badge cleared right after an assignment stays cleared. [CN] 赋值后立即清除的角标保持清除。
+    func testABadgeClearedRightAfterNewTabsStaysCleared() throws {
+        CYLUtils.liquidGlassActiveOverride = false
+        let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: try iconAttributes(3))
+        show(controller)
+        let page = try XCTUnwrap(controller.viewControllers?[1])
+        try assignAgainAndDropTheBadgeView(controller, page)
+        page.tabBarItem.cyl_clearBadge()
+        spin(controller)
+        let shown = views(controller.tabBar).filter { ($0 as? CYLBadgeTextDisplaying)?.text == "5" && !$0.isHidden }
+        XCTAssertEqual(shown.count, 0, "the cleared badge came back")
+    }
+
+    /// [EN] A tab whose page is a navigation controller: the badge moves before the next call reads it.
+    /// [CN] 页面是导航控制器的 Tab：下一次调用读取之前角标已移动。
+    func testTheBadgeOfANavigationTabMovesBeforeTheNextCall() throws {
+        CYLUtils.liquidGlassActiveOverride = false
+        let navigation = (0..<3).map { _ in UINavigationController(rootViewController: UIViewController()) }
+        let controller = CYLTabBarController(viewControllers: navigation, tabBarItemsAttributes: try iconAttributes(3))
+        show(controller)
+        let page = try XCTUnwrap(controller.viewControllers?[1])
+        try assignAgainAndDropTheBadgeView(controller, page)
+        XCTAssertTrue(page.cyl_isShowBadge(), "the badge did not move")
+    }
 
     /// [EN] A controller shown empty gets its first tabs later: they are on the bar and the first page is on screen.
     /// [CN] 显示时为空的控制器稍后才获得第一批 Tab：TabBar 上有这些 Tab，第一个页面显示在屏幕上。

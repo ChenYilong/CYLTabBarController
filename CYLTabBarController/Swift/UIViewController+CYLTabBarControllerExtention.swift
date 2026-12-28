@@ -674,9 +674,13 @@ extension UIViewController {
      */
     private var cyl_badgeHost: NSObject? {
         let viewController = cylGetViewControllerInsteadOfNavigation()
-        // [EN] As the item's own calls: a badge of an earlier button moves first, so it does not overwrite this call.
-        // [CN] 与 item 自身的调用一致：先移动旧按钮上的角标，避免它覆盖本次调用。
-        viewController.tabBarItem.cylMoveBadgeToCurrentTabButtonIfNeeded()
+        // [EN] A badge of an earlier button moves first, so it does not overwrite this call. The item that owns the tab
+        //      button does it, as in `cyl_getActualBadgeSuperView`: the navigation controller's for a page without one.
+        // [CN] 先移动旧按钮上的角标，避免它覆盖本次调用。由拥有 Tab 按钮的 item 执行，与 `cyl_getActualBadgeSuperView` 一致：
+        //      页面自身没有按钮时为导航控制器的 item。
+        let item = viewController.tabBarItem.cyl_tabButton != nil ? viewController.tabBarItem
+            : viewController.navigationController?.tabBarItem
+        item?.cylMoveBadgeToCurrentTabButtonIfNeeded()
         return viewController.cyl_getActualBadgeSuperView() as? NSObject
     }
 

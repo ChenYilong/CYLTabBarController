@@ -147,6 +147,10 @@ extension UITabBarItem {
 
     @objc(cyl_clearBadge)
     public dynamic func cyl_clearBadge() {
+        // [EN] A view remembered for a move must not bring a cleared badge back: clear it too and forget it.
+        // [CN] 为移动而记录的视图不能让已清除的角标复现：一并清除并取消记录。
+        (objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost) as? UIView)?.cyl_clearBadge()
+        objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.keptBadgeHost, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         cyl_perform(NSSelectorFromString("cyl_clearBadge"))
     }
 
