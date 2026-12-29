@@ -57,8 +57,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   Use HTTPS with the `gh` credential helper only when SSH fails: its token has no `workflow` scope, so GitHub rejects
   any push that changes `.github/workflows/*` ("refusing to allow an OAuth App to create or update workflow").
 - **HTTP/1.1 first for HTTPS downloads (added 2026-12-02, owner)**: Pull git over HTTP/1.1, which has priority over HTTP/2: run `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...` (or set it once with `git config http.version HTTP/1.1`). It avoids the cancelled HTTP/2 streams ("RST_STREAM", "early EOF", "fetch-pack: invalid index-pack output") seen when the large CYLTabBarController repository (about 291 MB) or its source mirror is downloaded, for example by SwiftPM, CocoaPods or a plain clone. SSH remotes are not affected. The same rule is rule 12 of the `ci-cd` tag ([ci-cd.md](ci-cd.md)).
-- Branch from the latest `master` for each issue or feature; a branch that builds on an open pull request is cut from the head of the top pull request of its stack (see "Stacked pull requests").
-- **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`. A branch that builds on an open pull request goes on the top of its stack (see "Stacked pull requests").
+- Branch from the latest `master` for each issue or feature; a branch that builds on an open pull request is cut from the head of the top pull request of its stack (when the branches hold no merge commit; see "Stacked pull requests").
+- **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`. A branch that builds on an open pull request goes on the top of its stack (when the branches hold no merge commit; see "Stacked pull requests").
 - **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: after each new pull request, comment
   `gitar auto-apply:on` on the new pull request and on each open pull request whose Gitar dashboard comment does not show
   `Auto-apply is on`. Do not repeat it on later pushes. Gitar edits or reposts its dashboard comment; it can take more than
@@ -99,13 +99,14 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     equals the head ref below), and `POST .../stacks/<number>/add` with a body of the same form that holds only the new
     numbers, from the current top upward. Then read `.stack` on each pull request and check that no head SHA moved.
   - **We never rewrite a branch.** No `gh stack` command except read-only ones, no auto-merge on a stack member, no force
-    push from a clone, and no local squash for a pull request that is or was in a stack (the squash and
-    `--force-with-lease` step below does not apply to it). Allowed by the owner (29 Dec 2026): GitHub's own server-side
-    rebase of a stack, after the bottom pull request is merged or with the **Rebase stack** button (website only; the REST
-    pages list no rebase call). It rewrites and force-pushes branches and starts CI again, so press it only when the
-    stack is ready to merge. Afterwards, in each clone, run `git log --no-merges --oneline @{u}..HEAD` before any
-    `git fetch`. If it lists commits, they are unpushed: stop and ask the owner. If it lists none, run `git fetch`, check
-    that the tree is clean, then `git reset --hard origin/<branch>`.
+    push from a clone, and no local squash for a pull request that is or was in a stack, or that another open pull request
+    is based on (the squash and `--force-with-lease` step below does not apply to it). Allowed by the owner
+    (29 Dec 2026): GitHub's own server-side rebase of a stack, after the bottom pull request is merged or with the
+    **Rebase stack** button (website only; the REST pages list no rebase call). It rewrites and force-pushes branches and
+    starts CI again, so press it only when the stack is ready to merge. Afterwards, in each clone, run
+    `git log --oneline @{u}..HEAD` before any `git fetch`. If it lists a commit, or the clone has no upstream (`@{u}`
+    fails), stop and ask the owner. Otherwise run `git fetch`, check that the tree is clean, then
+    `git reset --hard origin/<branch>`.
   - **Merge bottom up, one pull request at a time.** Merging an upper pull request merges every open pull request below
     it, so each one from the bottom needs its own independent review and green checks on its exact head. The synchronous
     merge endpoints and mutations cannot merge a stack (GitHub's pages do not name `gh pr merge`; do not use it on a
@@ -172,8 +173,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     (`gh pr list --state open --head <branch>`). If it has none (never opened, closed or merged), open a new one right
     after pushing (`gh pr create --base <target> --head <branch>`).
   - **Target branch**: the branch of the pull request that was active (open) before this one was created, when this
-    pull request builds on it (it goes on the top of that stack, see "Stacked pull requests"); otherwise `master` (or
-    `main`).
+    pull request builds on it (it goes on the top of that stack when the branches hold no merge
+    commit; see "Stacked pull requests"); otherwise `master` (or `main`).
   - **More than two open pull requests: ask first.** When the repository already has more than two open pull requests,
     do not open another one on your own: ask the owner whether to create a new branch and pull request or to keep
     committing on the current branch. More than two open branches make merging hard and leave no sensible target for
