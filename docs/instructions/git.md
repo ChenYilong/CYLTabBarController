@@ -18,9 +18,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **`git cz` style commits, English only (added 2026-11-16)**: Every commit is a Commitizen (`git cz`) style commit (`{type}{scope}: {emoji}{subject}`, see the Commitizen rules below), and the whole commit message is written in English: subject, body, TODO notes and trailers. No Chinese characters are allowed anywhere in a commit message. When a commit refers to Chinese text (a user prompt, a document, a string), give its English translation or link the document instead. Check before every push: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[\u4e00-\u9fff]', sys.stdin.read()) else 0)"` must print nothing; reword a commit that fails.
 
 - **On any branch other than `master` or `main`, commit and push as soon as the work is written, without asking
-  for confirmation, except when pushing a lower stack member (see "Stacked pull requests"): commit locally and ask the
-  owner before pushing.** On `master` or `main`, ask first.
-- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. Exception: for a push to a lower stack member (see "Stacked pull requests"), commit locally, ask the owner before pushing, and press **Rebase stack** after the push. The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
+  for confirmation.** On `master` or `main`, ask first.
+- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
 
 - **Never commit `._*` files.** macOS writes these AppleDouble metadata files next to every file on an external volume
   (e.g. `._.claude`, `._.git`, `._.github`, `._.gitignore`, `._.pullapprove.yml`, `._ChatKit`). `.gitignore` excludes
@@ -115,12 +114,11 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
       and never use the Update branch button on a stack member: a merge commit is what the observation above points to.
     - Allowed by the owner (29 Dec 2026): GitHub's own server-side rebase of a stack, with the **Rebase stack** button
       (the pages show it on the website only; the REST pages list no rebase call) or the automatic one after a bottom
-      merge. For any push to a lower stack branch (Gitar commits count), commit locally, ask the owner before pushing,
-      then press **Rebase stack** after the push; an agent without a browser asks the owner to press it. Also press
-      **Rebase stack** when the stack is reviewed and green except for its history, or when `master` moved ahead before
-      the next `merge-async`. GitHub's page says **Rebase stack** force-pushes each rebased branch and starts CI again;
-      the automatic rebase after a bottom merge is expected to do the same (not documented). After either, read each
-      head SHA, its checks and its reviews again before `merge-async`.
+      merge. Press **Rebase stack** when the stack is reviewed and green except for its history, and after any push to a
+      lower stack branch (Gitar commits count), or when `master` moved ahead before the next `merge-async`; an agent
+      without a browser asks the owner to press it. GitHub's page says **Rebase stack** force-pushes each rebased branch
+      and starts CI again; the automatic rebase after a bottom merge is expected to do the same (not documented). After
+      either, read each head SHA, its checks and its reviews again before `merge-async`.
     - After a GitHub rebase (the session that pressed **Rebase stack** or merged the bottom pull request tells the
       others; a Gitar commit is not a rebase, use the Gitar bullet), in each clone:
       1. For every stack branch you hold, before any `git fetch` (this comes before the Gitar fetch above), run
@@ -134,12 +132,13 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     it, so each stack member from the bottom needs its own independent review and green checks on its exact head. The
     synchronous merge endpoints and mutations cannot merge a stack (GitHub's pages do not name `gh pr merge`; do not use
     it on a stack member). Use `PUT /repos/ChenYilong/CYLTabBarController/pulls/<n>/merge-async` with `sha` (the
-    reviewed head of `<n>`), `merge_method` `squash` and `merge_action` `direct_merge`; pass no title or body. The 202
-    reply holds a uuid: poll `GET .../merge-async/<uuid>` slowly (every 30 seconds or more, our own limit; the result is
-    kept 24 hours) while it reads `pending`. The other results: `merged`, the pull request is in its base branch;
-    `enqueued`, it joined a merge queue, which is final for that request and does not mean merged (this repository has
-    no merge queue); `failed`, read the message and do not retry blindly. Any other reply (200, 400, 409): stop and
-    report to the owner. After a merge, read each head SHA and its checks again before the next one.
+    reviewed head of `<n>`; the pages do not say it pins the heads below, so check them just before), `merge_method`
+    `squash` and `merge_action` `direct_merge`; pass no title or body. The 202 reply holds a uuid: poll
+    `GET .../merge-async/<uuid>` slowly (every 30 seconds or more, our own limit; the result is kept 24 hours) while it
+    reads `pending`. The other results: `merged`, the pull request is in its base branch; `enqueued`, it joined a merge
+    queue, which is final for that request and does not mean merged (this repository has no merge queue); `failed`, read
+    the message and do not retry blindly. Any other reply (200, 400, 409): stop and report to the owner. After a merge,
+    read each head SHA and its checks again before the next one.
   - **Anything else, stop and report to the owner:** the merge box shows conflicts, **Rebase stack** fails, a stack
     member whose current head has no run (see CI), a pull request is in the wrong order or closed in the middle (it
     blocks every stack member above it). **Unstack** is allowed at once, then report to the owner (website, or
