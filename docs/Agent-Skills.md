@@ -61,7 +61,7 @@
 | 步骤 | 中文 | English |
 |:---|:---|:---|
 | 1 | 确认环境：Swift 6.1 工具链（Xcode 16.3 或更新，包 traits 需要）、App 最低 iOS 15、已安装 Claude Code（或能读取 `.agents/skills` 的其他工具）。 | Check the environment: a Swift 6.1 toolchain (Xcode 16.3 or later; package traits need it), the app's minimum iOS 15, Claude Code installed (or another tool that reads `.agents/skills`). |
-| 2 | 选一个版本。用最新的 tag（当前 1.101.2）；库与 Skill 用同一个。 | Pick one version: the latest tag (1.101.2 today), the same for the library and the skills. |
+| 2 | 选一个版本。用最新的 tag（当前 1.120.0）；库与 Skill 用同一个。 | Pick one version: the latest tag (1.120.0 today), the same for the library and the skills. |
 | 3 | 添加库（见下方代码 1）。App 里不要同时用 SPM 和 CocoaPods 引入本库。PAG、SVGA、Rive 用同名 trait 开启，默认只有 Lottie；写出 trait 名会替换默认值，所以要同时写上 Lottie。 | Add the library (code 1 below). Never bring the library in through both SPM and CocoaPods. PAG, SVGA and Rive are switched on with traits of the same name; Lottie is the default, and naming a trait replaces the default, so name Lottie too. |
 | 4 | 安装 Skill，方案 A（源码仓库，现在可用）：见下方代码 2，把 `<tag>` 换成 tag；在下一个发布前，源码仓库的 tag 里还没有 `.claude-plugin`，请改用 `#master`。方案 B（镜像，体积小）：同一命令，把仓库换成 `ChenYilong/CYLTabBarController-Swift`，需要所有者先做一次同步。其他工具：把同一个 tag 的 skill 复制进你的项目（源码仓库在 `docs/instructions/skills`，其中 `.agents/skills` 只是符号链接；镜像在 `.agents/skills`）。 | Install the skills. Route A (source repository, usable now): code 2 below with `<tag>` replaced; until the next release the tags of the source repository contain no `.claude-plugin`, so use `#master`. Route B (the small mirror): the same commands with the repository `ChenYilong/CYLTabBarController-Swift`, after the owner has synced it once. Other tools: copy the skills of the same tag into your project (in the source repository they are in `docs/instructions/skills`, where `.agents/skills` is only a symlink; in the mirror they are in `.agents/skills`). |
 | 5 | 重启会话。Claude Code 把它们显示为 `/cyltabbarcontroller-skills:<skill>`。 | Restart the session. Claude Code shows them as `/cyltabbarcontroller-skills:<skill>`. |
@@ -75,10 +75,10 @@ Code 1 (SwiftPM, `Package.swift` of your app, or Xcode: File ▸ Add Package Dep
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.101.2"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.120.0"),
 ],
 // Lottie is the default trait. Naming a trait replaces the default, so list Lottie too:
-// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.101.2", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
+// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.120.0", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
 ```
 
 Code 2 (Claude Code; replace `<ref>` with a tag or `master`):

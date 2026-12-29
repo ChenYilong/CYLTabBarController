@@ -4,8 +4,8 @@
 
 ### Fixed: crash on `UITabBarItem` objects in `CYLFlatDesignTabBar.items` / 修复：`CYLFlatDesignTabBar.items` 中的 `UITabBarItem` 导致崩溃
 
-- **[EN]** iOS, FlatDesign: `UITabBarItem` objects set on `CYLFlatDesignTabBar.items` from Objective-C ended the app. The items are now converted to `CYLFlatDesignTabBarItem`; only title, image and selected image are copied, and later changes to the original do not reach the bar ([#918](https://github.com/ChenYilong/CYLTabBarController/pull/918)). Details: `docs/FlatDesign-StandardAppearance.md`.
-- **[CN]** iOS 扁平样式：从 Objective-C 向 `CYLFlatDesignTabBar.items` 设置 `UITabBarItem` 会崩溃。现在会转换为 `CYLFlatDesignTabBarItem`；只复制标题、图片和选中图片，之后对原 item 的修改不会同步到 TabBar。
+- **[EN]** iOS, FlatDesign: `UITabBarItem` objects set on `CYLFlatDesignTabBar.items` from Objective-C ended the app. The items are now converted to `CYLFlatDesignTabBarItem`; only title, image and selected image are copied, and later changes to the original do not reach the bar ([#918](https://github.com/ChenYilong/CYLTabBarController/pull/918)). The same pull request converts the root example app `Example/` to Swift. Details: `docs/FlatDesign-StandardAppearance.md`.
+- **[CN]** iOS 扁平样式：从 Objective-C 向 `CYLFlatDesignTabBar.items` 设置 `UITabBarItem` 会崩溃。现在会转换为 `CYLFlatDesignTabBarItem`；只复制标题、图片和选中图片，之后对原 item 的修改不会同步到 TabBar。同一 PR 把根目录示例工程 `Example/` 改为 Swift。
 
 ### Fixed: a page pushed with `animated: false` grew on screen from the top left corner ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)) / 修复：以 `animated: false` push 的页面在屏幕上从左上角放大
 
@@ -90,8 +90,8 @@
 
 ### Behaviour changes: replacing tabs / 行为变化：替换 Tab
 
-- [EN] These can also reach apps that never hit a fault. Replacing the tabs, also with Liquid Glass, reports no `didSelect`. An assignment made from a page's `viewDidLoad` or `viewWillAppear` while UIKit still takes the earlier one is ignored, silently in Release builds. After new tabs the selected page stays selected if it is still a tab; otherwise the old index is kept if it is valid.
-- [CN] 从未遇到故障的 App 也可能受影响。替换 Tab（液态玻璃下也一样）不再上报 `didSelect`。在页面的 `viewDidLoad` 或 `viewWillAppear` 中、UIKit 仍在接收上一次赋值时再赋值会被忽略，Release 构建中没有任何提示。替换 Tab 后，原页面仍是 Tab 时保持选中的是原页面；原页面不在时保留有效的旧下标。
+- [EN] These can also reach apps that never hit a fault. Replacing the tabs, also with Liquid Glass, reports no `didSelect`; `replaceViewController(at:with:attributes:)` and a reload are the exception: they still select through `selectedIndex`, which reports. An assignment made from a page's `viewDidLoad` or `viewWillAppear` while UIKit still takes the earlier one is ignored, silently in Release builds. After new tabs the selected page stays selected if it is still a tab; otherwise the old index is kept if it is valid.
+- [CN] 从未遇到故障的 App 也可能受影响。替换 Tab（液态玻璃下也一样）不再上报 `didSelect`；`replaceViewController(at:with:attributes:)` 与 reload 例外：它们仍通过 `selectedIndex` 选中，会上报。在页面的 `viewDidLoad` 或 `viewWillAppear` 中、UIKit 仍在接收上一次赋值时再赋值会被忽略，Release 构建中没有任何提示。替换 Tab 后，原页面仍是 Tab 时保持选中的是原页面；原页面不在时保留有效的旧下标。
 
 ### Also fixed, not verified on 1.101.2 / 另外修复，未在 1.101.2 上验证
 
