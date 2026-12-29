@@ -78,7 +78,9 @@ class CYLImageCacheTest {
         cache.storeImageData(png(), "https://example.com/f.png")
         val file = File(cache.diskCachePath).listFiles()!!.single()
         // [EN] A non-empty folder in the file's place makes `delete()` fail on every system. [CN] 用非空目录占住文件位置，使 `delete()` 在任何系统上都失败。
-        assertTrue(file.delete() && file.mkdir() && File(file, "child").createNewFile())
+        check(file.delete()) { "setup: cannot delete $file" }
+        check(file.mkdir()) { "setup: cannot make the folder $file" }
+        check(File(file, "child").createNewFile()) { "setup: cannot make a file in $file" }
         cache.removeImageForURL("https://example.com/f.png")
         assertEquals(listOf("Cannot delete $file"), warnings().map { it.msg })
         assertNull("the memory entry still goes", cache.imageFromCacheForURL("https://example.com/f.png"))
