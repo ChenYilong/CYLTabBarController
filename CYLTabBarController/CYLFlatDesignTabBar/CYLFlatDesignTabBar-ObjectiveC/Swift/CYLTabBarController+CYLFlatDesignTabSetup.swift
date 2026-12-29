@@ -29,9 +29,13 @@ extension CYLTabBarController {
     @objc(cyl_flatDesignSetViewControllers:)
     func cylFlatDesignSetViewControllers(_ viewControllers: [UIViewController]) -> Bool {
         guard let flatTabBar = cylPrivate.cylStoredTabBar() as? CYLFlatDesignTabBar else { return false }
+        // [EN] The tabs are accepted: the saved order, then the old library "More" goes (a new one is installed below).
+        // [CN] Tab 已被接受：应用已保存的顺序，然后移除旧的库「更多」（下面会重新安装）。
+        let arranged = cylArrangeNewTabs(viewControllers)
+        cylRemoveLibraryMore()
         let storage = cylTabSetupStorage
         storage.cylSetNeedsReloadItems(true)
-        let tabs = cylViewControllersByRemovingPlusSlot(viewControllers)
+        let tabs = cylViewControllersByRemovingPlusSlot(arranged)
         cylPrivate.cylReplaceTabBarItemsAttributesStorage(cylTabBarItemsAttributesByRemovingPlusSlot(tabBarItemsAttributes) ?? [])
         for (idx, child) in tabs.enumerated() {
             child.cylFlatDesignSetTabBarController(self)
