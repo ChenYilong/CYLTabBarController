@@ -444,15 +444,14 @@ extension CYLTabBarController {
             sheet.isDiscarded = true
             sheet.presentingViewController?.dismiss(animated: false)
         }
-        // FIX: in FlatDesign without a successful setup, tabs set again must leave the PlusButton and library "More" intact.
-        // [EN] FlatDesign alone installs its tabs. Only arrange classic tabs; only remove "More" after FlatDesign accepts them.
-        // [CN] 扁平样式仅由其子库安装 Tab。仅调整经典样式的 Tab 顺序；扁平样式接受 Tab 后才移除库的「更多」。
-        // [EN] The saved order, before the first layout. [CN] 在首次布局前应用已保存的顺序。
+        // FIX: in FlatDesign, tabs the bar does not accept must leave the order and the library "More" as they are.
+        // [EN] Classic styles: the saved order, before the first layout. FlatDesign does both in its own part, after its check;
+        //      removing "More" after that part ran emptied UIKit's list.
+        // [CN] 经典样式：在首次布局前应用已保存的顺序。扁平样式在其子库中通过检查后完成这两步；在子库执行之后再移除「更多」会清空 UIKit 的列表。
         let newTabs = tabBarStyleType == .flatDesign ? (newViewControllers ?? []) : cylArrangeNewTabs(newViewControllers ?? [])
-        if tabBarStyleType == .flatDesign {
-            guard cylFlatDesignTabSetup.cylFlatDesignSetViewControllers?(newTabs) == true else { return }
+        if tabBarStyleType != .flatDesign {
+            cylRemoveLibraryMore()
         }
-        cylRemoveLibraryMore()
         // [EN] Known from now on (`+cyl_tabBarControllerForContext:`); not on a tear-down (nil / empty), when no weak
         //      reference may be formed. [CN] 从现在起可以被查到；销毁过程中（nil / 空数组）不记录，此时不能再建立弱引用。
         if !newTabs.isEmpty {
@@ -460,6 +459,8 @@ extension CYLTabBarController {
         }
         if tabBarStyleType != .flatDesign {
             guard cylSetClassicViewControllers(newTabs) else { return }
+        } else if cylFlatDesignTabSetup.cylFlatDesignSetViewControllers?(newTabs) == false {
+            return
         }
         cylLoadTabBarItemImageURLs()
     }
