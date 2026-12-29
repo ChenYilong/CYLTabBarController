@@ -93,10 +93,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     ref equals the head ref below), and `POST .../stacks/<number>/add` with only the new numbers, from the current top
     upward. Then read `.stack` on each pull request and check that no head SHA moved. Changing a base starts no CI: the
     `pull_request` trigger types of our workflows are `opened`, `synchronize`, `reopened` and `ready_for_review`.
-  - **Keep the stack linear with plain pushes.** A stack merges only with a linear history between its branches. When
-    `master` or a lower branch has moved, merge it into the branch above, from the bottom up, and push (the only merge
-    commit allowed is `master` or the base branch). GitHub's documentation does not say whether such a merge commit counts
-    as linear: check the merge box, and if it still shows **Rebase stack**, use that button.
+  - **Keep the stack linear.** A stack merges only with a linear history between its branches, so do not merge `master`
+    or a lower branch into an upper branch: that merge commit is not linear. When `master` or a lower branch has moved,
+    use GitHub's **Rebase stack** button (owner-allowed, see below), then `git fetch` and reset the clone as described there.
   - **Allowed by the owner (29 Dec 2026):** GitHub's own server-side rebase of a stack (after the bottom pull request is
     merged, or with the **Rebase stack** button). It rewrites and force-pushes the branches above. Our own pushes stay
     plain: never `gh stack rebase`, `gh stack push`, `gh stack sync` or `gh stack modify`, never a force push from a clone.
