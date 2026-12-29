@@ -60,8 +60,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - Branch from the latest `master` for each issue or feature.
 - **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`.
 - **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: after a new pull request is created, post the
-  comment `gitar auto-apply:on` once on every open pull request, the new one included, then read the answer from Gitar on
-  each (`Auto-apply is on`). Do not repeat it on later pushes. Gitar then commits fixes onto pull request branches, so
+  comment `gitar auto-apply:on` on every open pull request whose latest comment from Gitar does not yet show
+  `Auto-apply is on` (the new pull request never does), then read the answer from Gitar on each open pull request. Do not
+  repeat it on later pushes. Gitar then commits fixes onto pull request branches, so
   before any push run `git fetch` and, if `origin/<branch>` moved, merge it (plain merge: no rebase and no force push over
   those commits; a squash before merging comes after this merge). Read a Gitar commit like any other commit (English
   Commitizen subject, no skip-CI marker); it is not amended for the author line, the squash commit carries that line.
