@@ -221,11 +221,11 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: |
           for try in 1 2 3; do
-            if xcrun simctl list runtimes | grep -q 'iOS 18\.6'; then break; fi
+            if xcrun simctl list runtimes | grep 'iOS 18\.6' > /dev/null; then break; fi
             if [ "$try" -gt 1 ]; then sleep 30; fi
             xcodebuild -downloadPlatform iOS -buildVersion 18.6 || echo "::warning::iOS 18.6 download, try $try of 3, failed"
           done
-          if ! xcrun simctl list runtimes | grep -q 'iOS 18\.6'; then
+          if ! xcrun simctl list runtimes | grep 'iOS 18\.6' > /dev/null; then
             echo "::error::The iOS 18.6 simulator runtime is still missing after 3 download tries"
             exit 1
           fi
