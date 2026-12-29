@@ -373,6 +373,98 @@ final class CYLTabBarSwipeTests: XCTestCase {
         }
     }
 
+    /// [EN] A disabled plus button under a finger or VoiceOver: UIKit's Liquid Glass gesture does not begin, a late touch on the
+    ///      slot does not select its page, and the button is dimmed for VoiceOver.
+    /// [CN] 手指或 VoiceOver 作用于被禁用的 PlusButton：系统液态玻璃手势不开始，延迟到达 slot 的触摸不选中其页面，且 VoiceOver 读作不可用。
+    func testADisabledPlusButtonRefusesTheGlassTapTheLateTouchAndVoiceOver() throws {
+        try XCTSkipUnless(CYLConstants.isLiquidGlassActive(), "Liquid Glass gestures")
+        let (controller, pages) = makeController(.default, ["A", "B"], plus: .withPage)
+        let plusButton = try XCTUnwrap(controller.cylContextPlusButton())
+        let systemTabBar: UITabBar = controller.tabBar
+        let tabBar = try XCTUnwrap(systemTabBar as? CYLTabBar)
+        let point = plusButton.convert(CGPoint(x: plusButton.bounds.midX, y: plusButton.bounds.midY), to: nil)
+        func touch(at windowPoint: CGPoint) {
+            tabBar.cylTabBarStorage.lastTouchHitWindowPoint = windowPoint
+            tabBar.cylTabBarStorage.lastTouchHitTime = ProcessInfo.processInfo.systemUptime
+        }
+
+        // [EN] Control: a late touch on the second tab selects it, so the late touch path runs here.
+        // [CN] 对照：延迟到达第二个 Tab 的触摸会选中它，说明这条路径在此环境中生效。
+        let second = try XCTUnwrap(pages["B"])
+        let secondButton = try XCTUnwrap(second.cyl_tabButton)
+        touch(at: secondButton.convert(CGPoint(x: secondButton.bounds.midX, y: secondButton.bounds.midY), to: nil))
+        controller.cylLiquidGlassTabBarGestureRecognizerDidUpdate(CYLEndedRecognizerWithoutTouch())
+        settle(controller)
+        XCTAssertEqual(selectedName(controller, pages), "B", "control")
+        controller.selectedIndex = 0
+        settle(controller)
+
+        // [EN] Enabled: the plus button keeps its own paths, so a late touch on it selects nothing.
+        // [CN] 启用时：PlusButton 走自己的路径，延迟触摸不选中任何页面。
+        touch(at: point)
+        controller.cylLiquidGlassTabBarGestureRecognizerDidUpdate(CYLEndedRecognizerWithoutTouch())
+        settle(controller)
+        XCTAssertEqual(selectedName(controller, pages), "A", "late touch, enabled")
+
+        plusButton.isEnabled = false
+        settle(controller)
+        touch(at: point)
+        controller.cylLiquidGlassTabBarGestureRecognizerDidUpdate(CYLEndedRecognizerWithoutTouch())
+        settle(controller)
+        XCTAssertEqual(selectedName(controller, pages), "A", "late touch, disabled")
+        touch(at: point)
+        XCTAssertTrue(tabBar.hitTest(tabBar.convert(point, from: nil), with: nil) === plusButton, "the button takes the touch")
+        XCTAssertFalse(tabBar.cylTabBarGestureRecognizerShouldBegin(CYLEndedRecognizerWithoutTouch()), "glass tap, disabled")
+        XCTAssertTrue(plusButton.accessibilityTraits.contains(.notEnabled))
+        _ = plusButton.accessibilityActivate()
+        settle(controller)
+        XCTAssertEqual(selectedName(controller, pages), "A", "VoiceOver activation, disabled")
+        let page = try XCTUnwrap(pages["plus"])
+        NSLog("swipe test: the slot under the disabled plus button is dimmed for VoiceOver %d",
+              page.cyl_tabButton?.accessibilityTraits.contains(.notEnabled) == true ? 1 : 0)
+    }
+
+    /// [EN] With a resolver that returns no page, selecting any view controller the controller knows neither crashes nor
+    ///      selects one outside its tabs and children.
+    /// [CN] resolver 不返回任何页面时，选中控制器持有的任意视图控制器既不崩溃，也不会选中其 Tab 与子控制器之外的对象。
+    func testSelectingAKnownControllerWithoutAnyResolvedPageDoesNotCrash() throws {
+        for style in styles {
+            let context = UUID().uuidString
+            contexts.append(context)
+            let resolver: PageBlock = { _, _ in nil }
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image {
+                $0.fill(CGRect(x: 0, y: 0, width: 24, height: 24))
+            }
+            let configuration: [String: Any] = [
+                cylTabBarControllerContext: context,
+                cylTabBarControllerStyleType: NSNumber(value: style.rawValue),
+                cylTabBarControllerTabBarItemsAttributes: ["A", "B"].map {
+                    [cylTabBarItemTitle: $0, cylTabBarItemPageIdentifier: $0, cylTabBarItemIdentifier: $0]
+                },
+                cylTabBarControllerPageResolver: resolver,
+                cylTabBarControllerPageLookupOrder: [cylTabBarPageSourceResolver],
+                cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post", cylTabBarItemImage: image,
+                                                cylTabBarItemPageIdentifier: "plus"] as [String: Any]
+            ]
+            let controller = CYLTabBarController(configuration: configuration)
+            show(controller)
+            let tabs = controller.viewControllers ?? []
+            let stranger = UIViewController()
+            controller.addChild(stranger)
+            NSLog("swipe test: style %ld, no page: %ld tabs, %ld children", style.rawValue, tabs.count, controller.children.count)
+            for candidate in tabs + controller.children {
+                controller.selectedViewController = candidate
+                spin(0.3)
+                let selected = controller.selectedViewController
+                XCTAssertTrue(selected == nil || (controller.viewControllers ?? []).contains { $0 === selected }
+                    || controller.children.contains { $0 === selected }, "style \(style.rawValue)")
+                NSLog("swipe test: style %ld, asked %@, selected %@, index %lu", style.rawValue, candidate, String(describing: selected),
+                      UInt(bitPattern: controller.selectedIndex))
+            }
+            stranger.removeFromParent()
+        }
+    }
+
     /// [EN] A left pan is the next tab in a left-to-right layout and the previous one in a right-to-left layout, and the
     ///      new page slides in from that side.
     /// [CN] 从左到右布局下左滑是下一个 Tab，从右到左布局下是上一个；新页面从对应一侧滑入。

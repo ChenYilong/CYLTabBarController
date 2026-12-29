@@ -12,7 +12,7 @@ import XCTest
 
 /// [EN] A Liquid Glass gesture that ends with no touch left, as for a touch a host delivers late.
 /// [CN] 结束时已没有触摸的液态玻璃手势，与宿主延迟交付触摸时相同。
-private final class CYLEndedRecognizerWithoutTouch: UIGestureRecognizer {
+final class CYLEndedRecognizerWithoutTouch: UIGestureRecognizer {
     override var state: UIGestureRecognizer.State {
         get { .ended }
         set {}
