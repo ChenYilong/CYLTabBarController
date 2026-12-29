@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		CAFEF2000000000000000050 /* CYLBridgeTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF2000000000000000051 /* CYLBridgeTestSupport.swift */; };
-		CAFEF2000000000000000030 /* CYLTabBarTraits in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF2000000000000000031 /* CYLTabBarTraits */; };
 		CAFEF2000000000000000001 /* CyltabbarAnimationViewTestSupport.mm in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF2000000000000000002 /* CyltabbarAnimationViewTestSupport.mm */; };
 		091FFD36242740ED8D5349A3 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4CB1784706444803A5CCF29C /* Inter-SemiBold.ttf */; };
 		0AC45C5AA8BB4D54BB7CD92E /* menu_button.riv in Resources */ = {isa = PBXBuildFile; fileRef = 870A1328DB234BEDA6A64FB0 /* menu_button.riv */; };
@@ -93,7 +92,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CAFEF2000000000000000030 /* CYLTabBarTraits in Frameworks */,
 				9A58ADCBE9DBA7A89A198B1F /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
