@@ -61,11 +61,15 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`.
 - **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: after a new pull request is created, post the
   comment `gitar auto-apply:on` on every open pull request whose latest comment from Gitar does not yet show
-  `Auto-apply is on` (the new pull request never does), then read the answer from Gitar on each open pull request. Do not
-  repeat it on later pushes. Gitar then commits fixes onto pull request branches, so
-  before any push run `git fetch` and, if `origin/<branch>` moved, merge it (plain merge: no rebase and no force push over
-  those commits; a squash before merging comes after this merge). Read a Gitar commit like any other commit (English
-  Commitizen subject, no skip-CI marker); it is not amended for the author line, the squash commit carries that line.
+  `Auto-apply is on` (always post on the new one). Do not repeat it on later pushes. Gitar answers in its dashboard
+  comment, which it edits instead of posting again, about 2 to 20 minutes after the command: check each open pull request
+  later, without short polling, and report any that still shows no answer. Gitar then commits fixes onto pull request
+  branches, so before any push run `git fetch`. If `origin/<branch>` has commits you lack, fast-forward
+  (`git merge --ff-only origin/<branch>`); if you hold commits that are not pushed yet, rebase only those onto
+  `origin/<branch>` (nothing published is rewritten). Then push plainly: no force push and no merge commit. Do this before
+  the squash and `--force-with-lease` push described below, never between the two, so that the squash holds Gitar's
+  changes. Gitar's subjects and author lines do not follow the Commitizen rules: keep those commits as they are, read the
+  diff, and check only that the message has no skip-CI marker.
 - **Every commit message carries the author line** `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written,
   two spaces after `By`) on its own line in the body, after the description and before any trailers such as
   `Claude-Session:` or `Co-authored-by:`. A commit without it is incomplete: amend it before pushing. Exception: commits
