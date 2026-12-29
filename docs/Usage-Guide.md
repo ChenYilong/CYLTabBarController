@@ -195,7 +195,7 @@
 
 | 中文 | English |
 |:---|:---|
-| `~> 1.n.X` 会根据您本地的 CocoaPods 源列表，介于 1.n.X~1.(n+1).0 之前版本的 CYLTabBarController。 | Based on your local CocoaPods sources, imports a CYLTabBarController version from `1.n.X` up to but not including `1.(n+1).0`. |
+| `:tag => '1.n.X'` 使用该 git tag 的 CYLTabBarController，即恰好这个版本。CocoaPods Trunk 已只读，因此这里不用 `~>`。 | `:tag => '1.n.X'` takes CYLTabBarController at that git tag, exactly that version. CocoaPods Trunk is read-only, so no `~>` is used here. |
 
 | 中文 | English |
 |:---|:---|
