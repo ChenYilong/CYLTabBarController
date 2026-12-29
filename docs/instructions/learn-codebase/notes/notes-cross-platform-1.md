@@ -5,7 +5,7 @@
 - status: unverified (static reading only; nothing was built, run or tested)
 - area: CrossPlatform/react-native-cyltabbar, CrossPlatform/flutter_cyltabbar, CrossPlatform/flutter_cyltabbar_ohos
 - previous content of this file: it held the claude-mem observation dump about Android contrast lifting, the WeChat mini program and HarmonyOS contrast rounding (not part of this area). It was replaced; git history keeps it. Those topics belong to the Android, HarmonyOS and mini program notes.
-- scope of this reading: every file of the area that changed since 05448162 and is project-owned source. The core libraries and their tests were read in full; the large example apps were NOT read (see the coverage table, "lines read 0").
+- scope of this reading: every file of the area that changed since 05448162 and is project-owned source. The core libraries and their tests were read in full; the large example apps were NOT read (see the coverage table, "lines read 0"). Rows updated after e63965aa3: the two replaced test files (now `.swift`), the shortened `CYLFirebaseRemoteConfig.m`, and the new rows for `CYLFirebaseRemoteConfig.swift` and `CyltabbarAnimationViewTestSupport.{h,mm}`.
 
 ## 1. What the area is and how it is built
 
@@ -108,7 +108,7 @@ Status key: unverified | checked in source | reproduced (none reproduced; nothin
 
 ## 7. Coverage table (TSV: file, total lines, lines read)
 
-Totals: 173 listed files, 16638 lines; 96 files read in full or in the stated part (9804 lines); 77 files NOT read (large example apps, Android/iOS launch resources, xcconfig, .gitignore of examples, one-line Swift stubs, licenses). The listed rows exclude the skipped files below.
+Totals: 176 listed files, 16661 lines; 98 files read in full or in the stated part (9559 lines); 78 files NOT read (large example apps, Android/iOS launch resources, xcconfig, .gitignore of examples, one-line Swift stubs, licenses, the two new Swift test files `FlutterAnimationViewTests.swift`, 357 lines, and `CyltabbarAnimationViewTests.swift`, 388 lines). The listed rows exclude the skipped files below.
 Skipped (not source): 37 PNG images, 6 project.pbxproj, 3 xcscheme, 6 storyboards, 3 xcworkspacedata, 16 JSON files (Contents.json, .spm-injected.json, strings.json, tsconfig.json, generated .dart_tool/package_graph.json and the rest of package_config.json) - images, binaries, generated or project-file formats. Lockfiles: none in the diff. Vendored copies: none in the area.
 
 file	total_lines	lines_read
@@ -134,7 +134,7 @@ flutter_cyltabbar/example/ios/CYLTabBarTraits/Package.swift	25	25
 flutter_cyltabbar/example/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
 flutter_cyltabbar/example/ios/Flutter/Debug.xcconfig	1	0
 flutter_cyltabbar/example/ios/Flutter/Release.xcconfig	1	0
-flutter_cyltabbar/example/ios/RunnerTests/FlutterAnimationViewTests.m	432	432
+flutter_cyltabbar/example/ios/RunnerTests/FlutterAnimationViewTests.swift	357	0
 flutter_cyltabbar/example/lib/demo/cyl_badge_tags_page.dart	132	0
 flutter_cyltabbar/example/lib/demo/cyl_demo_list.dart	489	0
 flutter_cyltabbar/example/lib/main.dart	1096	0
@@ -232,7 +232,9 @@ react-native-cyltabbar/example-rive/android/build.gradle	45	45
 react-native-cyltabbar/example-rive/ios/.gitignore	6	0
 react-native-cyltabbar/example-rive/ios/CYLTabBarTraits/Package.swift	27	0
 react-native-cyltabbar/example-rive/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
-react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTests.mm	477	0
+react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTestSupport.h	40	40
+react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTestSupport.mm	131	131
+react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTests.swift	388	0
 react-native-cyltabbar/example-rive/package.json	35	35
 react-native-cyltabbar/example-rive/react-native.config.js	16	16
 react-native-cyltabbar/example-rive/src/App.tsx	610	0
@@ -252,7 +254,8 @@ react-native-cyltabbar/example/ios/.gitignore	6	0
 react-native-cyltabbar/example/ios/CYLTabBarTraits/Package.swift	25	0
 react-native-cyltabbar/example/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
 react-native-cyltabbar/example/ios/CyltabbarExample/AppDelegate.swift	20	20
-react-native-cyltabbar/example/ios/CyltabbarExample/CYLFirebaseRemoteConfig.m	88	88
+react-native-cyltabbar/example/ios/CyltabbarExample/CYLFirebaseRemoteConfig.m	18	18
+react-native-cyltabbar/example/ios/CyltabbarExample/CYLFirebaseRemoteConfig.swift	86	86
 react-native-cyltabbar/example/ios/CyltabbarExample/SceneDelegate.swift	70	70
 react-native-cyltabbar/example/package.json	38	38
 react-native-cyltabbar/example/react-native.config.js	25	25

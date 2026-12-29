@@ -56,7 +56,11 @@ final class CyltabbarAnimationViewTests: CYLBridgeTestCase {
   }
 
   private func command(_ name: String, _ args: [Any] = []) {
-    unsafeBitCast(bridge!, to: CYLCommandTarget.self).handleCommand(name, args: args)
+    guard let view = bridge else {
+      XCTFail("no animation view to send \(name) to")
+      return
+    }
+    unsafeBitCast(view, to: CYLCommandTarget.self).handleCommand(name, args: args)
   }
 
   func testDefaultPropsDriveThePlaybackAndStartUnselected() {
@@ -328,7 +332,7 @@ final class CyltabbarAnimationViewTests: CYLBridgeTestCase {
 
     var loaded = 0
     var ended = 0
-    let callbacks = unsafeBitCast(item!, to: CYLItemCallbacks.self)
+    let callbacks = unsafeBitCast(try XCTUnwrap(item), to: CYLItemCallbacks.self)
     let originalLoaded = callbacks.onAnimationLoaded
     let originalEnded = callbacks.onAnimationEnd
     XCTAssertNotNil(originalLoaded)
@@ -358,10 +362,10 @@ final class CyltabbarAnimationViewTests: CYLBridgeTestCase {
   // [EN] `onResourceMissing` is passed through: a source that is a missing file reaches the view's block with the file as configured
   //      and "not found", and the C++ emitter call (`OnResourceMissing{resource, reason}`) returns without a crash.
   // [CN] `onResourceMissing` 原样传递：source 为不存在的文件时，视图的 block 收到按配置给出的文件与 "not found"，C++ 发射器调用正常返回不崩溃。
-  func testResourceMissingIsPassedThroughWithTheFileAndTheReason() {
+  func testResourceMissingIsPassedThroughWithTheFileAndTheReason() throws {
     setEventEmitter(installed: true)
     var heard: [String] = []
-    let callbacks = unsafeBitCast(item!, to: CYLItemCallbacks.self)
+    let callbacks = unsafeBitCast(try XCTUnwrap(item), to: CYLItemCallbacks.self)
     let original = callbacks.onResourceMissing
     XCTAssertNotNil(original, "the bridge wires onResourceMissing")
     callbacks.onResourceMissing = { resource, reason in
