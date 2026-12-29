@@ -103,8 +103,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     `--force-with-lease` step below does not apply to it). Allowed by the owner (29 Dec 2026): GitHub's own server-side
     rebase of a stack, after the bottom pull request is merged or with the **Rebase stack** button (website only; the REST
     pages list no rebase call). It rewrites and force-pushes branches and starts CI again, so press it only when the
-    stack is ready to merge. Afterwards a clone with nothing unpushed runs `git fetch` and then
-    `git reset --hard origin/<branch>`; a clone with unpushed commits stops and asks the owner.
+    stack is ready to merge. Afterwards, in each clone, run `git log --no-merges --oneline @{u}..HEAD` before any
+    `git fetch`. If it lists commits, they are unpushed: stop and ask the owner. If it lists none, run `git fetch`, check
+    that the tree is clean, then `git reset --hard origin/<branch>`.
   - **Merge bottom up, one pull request at a time.** Merging an upper pull request merges every open pull request below
     it, so each one from the bottom needs its own independent review and green checks on its exact head. The synchronous
     merge endpoints and mutations cannot merge a stack (GitHub's pages do not name `gh pr merge`; do not use it on a
