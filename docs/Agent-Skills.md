@@ -100,7 +100,7 @@ claude plugin install cyltabbarcontroller-skills@cyltabbarcontroller
 
 | 平台 | 中文 | English |
 |:---|:---|:---|
-| Android | 坐标 `io.github.chenyilong:cyl-tab-bar-controller:1.101.2`；文档写明尚未上传到 Maven Central，见 [Android-Library](Android-Library.md)。 | Coordinates `io.github.chenyilong:cyl-tab-bar-controller:1.101.2`; the document says it is not yet uploaded to Maven Central, see [Android-Library](Android-Library.md). |
+| Android | 坐标 `io.github.chenyilong:cyl-tab-bar-controller:1.110.0`；已上传到 Maven Central，见 [Android-Library](Android-Library.md)。 | Coordinates `io.github.chenyilong:cyl-tab-bar-controller:1.110.0`; uploaded to Maven Central, see [Android-Library](Android-Library.md). |
 | React Native | npm `cyl-tab-bar-controller-react-native`，见 [React-Native-Component](React-Native-Component.md)。 | npm `cyl-tab-bar-controller-react-native`, see [React-Native-Component](React-Native-Component.md). |
 | Flutter | pub.dev `cyl_tab_bar_controller`；文档写明尚未发布，见 [Flutter-Component](Flutter-Component.md)。 | pub.dev `cyl_tab_bar_controller`; the document says it is not yet published, see [Flutter-Component](Flutter-Component.md). |
 | 微信小程序 | npm `cyl-tab-bar-controller-miniprogram`，见 [WeChat-Mini-Program](WeChat-Mini-Program.md)。 | npm `cyl-tab-bar-controller-miniprogram`, see [WeChat-Mini-Program](WeChat-Mini-Program.md). |

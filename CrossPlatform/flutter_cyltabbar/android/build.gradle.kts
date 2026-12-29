@@ -44,7 +44,7 @@ plugins {
 //      Flutter 示例中生效。在其他地方（从 pub.dev 安装）使用已发布的 io.github.chenyilong:cyl-tab-bar-controller。
 val cylAndroidRoot = file(findProperty("cylAndroidRoot") ?: "$projectDir/../../../Example-Android")
 val cylUseLocalSources = File(cylAndroidRoot, "cyltabbar/src/main/kotlin").exists()
-val cylAndroidVersion = findProperty("cylAndroidVersion") ?: "1.101.1"
+val cylAndroidVersion = findProperty("cylAndroidVersion") ?: "1.110.0"
 // [EN] An app whose build already has the :cylanimateditem module (e.g. through another library built on it, such as
 //      CollectionViewClassifyMenu) uses that module instead of compiling its sources here: compiling them as well put
 //      the component in the app twice ("2 files found with path 'META-INF/cylanimateditem/LICENSE'", then duplicate
