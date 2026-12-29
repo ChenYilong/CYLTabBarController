@@ -16,7 +16,7 @@ import React
 final class CYLFirebaseRemoteConfig: RCTEventEmitter {
   private var registration: ConfigUpdateListenerRegistration?
 
-  @objc override static func requiresMainQueueSetup() -> Bool {
+  @objc static func requiresMainQueueSetup() -> Bool {
     false
   }
 
