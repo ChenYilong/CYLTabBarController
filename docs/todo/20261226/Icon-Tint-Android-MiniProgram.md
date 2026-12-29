@@ -1,5 +1,34 @@
 # Icon tint: Android and WeChat Mini Program · 图标着色：Android 与微信小程序
 
+## [EN] Current task: preserve named light/dark helper pairs · [CN] 当前任务：保留双名称浅色 / 深色辅助方法图片对的具名行为
+
+[EN] TODO — User prompt (verbatim):
+> Named light/dark pair via helper now tints on Default
+> Location: file://Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarControllerExtention.kt:179-183
+> Location: file://Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/CYLTabBarControllerExtention.kt:241-245
+> Location: file://Example-Android/cyltabbar/src/test/kotlin/com/cyl/tabbar/CYLTabIconTintTest.kt:192-193
+> Location: file://CHANGELOG.md:12
+> Suggested fix (Restore the recorded (named) behavior for the two-name pair, so a light and dark pair of named images stays original as the PR constraint states. Then update the two-name test to assert original.):
+>
+> ```kotlin
+> @JvmStatic fun cyl_lightOrDarkModeImageWithOwner(owner: View, lightImageName: String, darkImageName: String?): Drawable? {
+>     val context = owner.context
+>     if (darkImageName.isNullOrEmpty()) return lightImageName.takeIf { it.isNotEmpty() }?.let { automaticImageFollowingDarkMode(context, it) }
+>     // keep the named pair recorded as named (original on Default / Liquid Glass), as the constraint requires
+>     return cyl_lightOrDarkModeImageWithOwner(owner, drawableNamed(context, lightImageName), drawableNamed(context, darkImageName))
+> }
+> ```
+
+[CN] TODO：双名称辅助方法应保留图片的具名来源，使 Default 与液态玻璃样式下的浅色 / 深色图片保持原图；更新测试验证此行为，并修正变更日志中的相反描述。
+
+[EN] Rubric: 100 points when the implementation preserves named identity for both resources, the focused test passes with the pair untinted, and the changelog agrees; 60 points when the implementation, test assertion and changelog are updated but the focused test cannot run.
+
+[CN] 评分标准：实现保留两张资源的具名身份、聚焦测试通过并确认组合不着色且变更日志一致为 100 分；实现、测试断言与变更日志均已更新但无法运行聚焦测试为 60 分。
+
+[EN] Score: 60/100. TODO: run the focused Android test and documentation navigation check, then prepare the required commit when shell access is available.
+
+[CN] 得分：60/100。TODO：在 shell 可用时运行 Android 聚焦测试与文档导航检查，然后准备所需提交。
+
 [EN] **Since 2026-12-27 the behavior is changed:** see "Automatic mode by image source" below and
 `Icon-Tint-MiniProgram-Fix.md`. The text from here to that section is the analysis before the change.
 
