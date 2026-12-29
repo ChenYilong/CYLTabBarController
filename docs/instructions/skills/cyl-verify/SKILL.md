@@ -245,9 +245,8 @@ the last resort; a control that cannot be found that way is a bug: add the label
   - **Before every commit**, check that the current branch has an open pull request
     (`gh pr list --state open --head <branch>`). If it has none (never opened, closed or merged), open a new one right
     after pushing (`gh pr create --base <target> --head <branch>`).
-  - **Target branch**: the branch it was cut from; for a branch that builds on an open pull request, that is the head
-    branch of the top pull request of its stack (or the branch it is chained to: see `docs/instructions/git.md`,
-    "Stacked pull requests"); otherwise `master` (or `main`).
+  - **Target branch**: the head branch of the pull request it was cut from (the top pull request of its stack, or the
+    one it is chained to: see `docs/instructions/git.md`, "Stacked pull requests"); otherwise `master` (or `main`).
   - **More than two open pull requests: ask first.** When the repository already has more than two open pull requests,
     do not open another one on your own: ask the owner whether to create a new branch and pull request or to keep
     committing on the current branch. More than two open branches make merging hard and leave no sensible target for
