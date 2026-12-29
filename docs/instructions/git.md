@@ -59,11 +59,11 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **HTTP/1.1 first for HTTPS downloads (added 2026-12-02, owner)**: Pull git over HTTP/1.1, which has priority over HTTP/2: run `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...` (or set it once with `git config http.version HTTP/1.1`). It avoids the cancelled HTTP/2 streams ("RST_STREAM", "early EOF", "fetch-pack: invalid index-pack output") seen when the large CYLTabBarController repository (about 291 MB) or its source mirror is downloaded, for example by SwiftPM, CocoaPods or a plain clone. SSH remotes are not affected. The same rule is rule 12 of the `ci-cd` tag ([ci-cd.md](ci-cd.md)).
 - Branch from the latest `master` for each issue or feature.
 - **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`.
-- **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: Gitar auto-apply is enabled for every open pull
-  request. After each new pull request, comment `gitar auto-apply:on` on it and on each open pull request whose Gitar
-  dashboard comment does not show `Auto-apply is on`. Do not repeat it on later pushes. Gitar edits or reposts its dashboard
-  comment; it can take more than 30 minutes after the command, so check later without short polling. Report any pull request
-  that still does not show `Auto-apply is on`.
+- **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: after each new pull request, comment
+  `gitar auto-apply:on` on the new pull request and on each open pull request whose Gitar dashboard comment does not show
+  `Auto-apply is on`. Do not repeat it on later pushes. Gitar edits or reposts its dashboard comment; it can take more than
+  30 minutes after the command, so check later without short polling. Report any pull request that still does not show
+  `Auto-apply is on`.
 - **Before a push: bring in what Gitar committed (added 2026-12-29, owner)**: Gitar commits fixes onto pull request
   branches, so run `git fetch`. If `origin/<branch>` has commits you lack:
   - with nothing unpushed, use `git merge --ff-only origin/<branch>`;
@@ -95,13 +95,13 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     ref equals the head ref below), and `POST .../stacks/<number>/add` with only the new numbers, from the current top
     upward. Then read `.stack` on each pull request and check that no head SHA moved. Changing a base starts no CI: the
     `pull_request` trigger types of our workflows are `opened`, `synchronize`, `reopened` and `ready_for_review`.
-  - **Keep the stack linear without a force push from a clone.** When `master` or a lower branch has moved—including when
-    Gitar commits to a lower branch, which makes the stack non-linear because branches above lack that commit—merge each
+  - **Keep the stack linear without a force push from a clone.** When `master` or a lower branch has moved, merge each
     lower branch into the branch immediately above it, proceeding bottom-up, and push each update before relying on
-    GitHub's **Rebase stack** button. The only merge commits allowed are the ones that bring `master` or the base branch of
-    that pull request into it. A stack merges only with a linear history between its branches; GitHub's pages name a rebase
-    as the way back to one and do not say whether such a merge commit counts. So check the merge box: if it still shows
-    **Rebase stack**, use that button (allowed, see below).
+    GitHub's **Rebase stack** button. This includes a Gitar commit on a lower branch, which makes the stack non-linear
+    because branches above lack that commit. The only merge commits allowed are the ones that bring `master` or the base
+    branch of that pull request into it. A stack merges only with a linear history between its branches; GitHub's pages
+    name a rebase as the way back to one and do not say whether such a merge commit counts. So check the merge box: if it
+    still shows **Rebase stack**, use that button (allowed, see below).
   - **Allowed by the owner (29 Dec 2026):** GitHub's own server-side rebase of a stack (after the bottom pull request is
     merged, or with the **Rebase stack** button). Our own pushes stay plain: never `gh stack rebase`, `push` or `sync`,
     never a force push from a clone. After a GitHub rebase, a clone runs `git fetch` and then
