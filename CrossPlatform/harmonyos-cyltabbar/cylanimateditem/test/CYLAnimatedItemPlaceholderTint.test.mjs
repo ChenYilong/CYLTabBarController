@@ -56,9 +56,10 @@ test('alwaysOriginal: a static image takes the explicit icon color, also beside 
   assert.equal(tint({ image: $r('app.media.tab') }), '#FF0000');
 });
 
-test('alwaysOriginal: a host placeholder takes the explicit icon color', () => {
+test('alwaysOriginal: a host placeholder and a showing animation take the explicit icon color', () => {
   assert.equal(tint({ placeholderImage: $r('app.media.own_placeholder') }), '#FF0000');
   assert.equal(tint({ placeholderImage: 'own.png' }), '#FF0000');
+  assert.equal(tint({ cylAnimationShows: () => true }), '#FF0000');
 });
 
 test('alwaysOriginal: without an explicit icon color the placeholder stays untinted', () => {
