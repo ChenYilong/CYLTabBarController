@@ -109,16 +109,18 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     say that a merge commit between two branches of a stack counts, so do not merge a lower branch into the one above to
     make the stack linear. Plain pushes stay allowed, and the only merge commits allowed are the ones that bring `master`
     or the base branch of that pull request into it, for a conflict. Press **Rebase stack** when the stack is ready to
-    merge, not before: it rewrites and force-pushes every unmerged branch, the bottom one too, and CI starts again on each.
+    merge, not before: it rewrites and force-pushes each unmerged branch that is not already on top of the one below (the
+    bottom one too, when `master` moved), and CI starts again on them.
   - **Allowed by the owner (29 Dec 2026):** GitHub's own server-side rebase of a stack (automatic after the bottom pull
     request is merged, or with the **Rebase stack** button). Our own pushes stay plain: never `gh stack rebase`, `push`,
     `sync` or `modify`, never a force push from a clone. **Rebase stack** and **Unstack** are website buttons, pressed by
     the owner or in a browser session; the REST pages list `POST .../stacks/<number>/unstack` and no rebase call.
-  - **After a GitHub rebase** the unmerged branches of the stack have new commits. In each clone run `git fetch`. If the
-    clone has commits of its own that are not in the pull request, save them as in the Gitar bullet above (list them,
-    reset, cherry-pick oldest first). Then run `git reset --hard origin/<branch>`. This rule wins over the Gitar bullet
-    when origin was rewritten (`git merge-base --is-ancestor HEAD origin/<branch>` fails); when origin only has a new Gitar
-    commit on top of yours, the Gitar bullet applies.
+  - **After a GitHub rebase** the unmerged branches of the stack have new commits. In each clone run `git fetch`, then
+    `git cherry -v origin/<branch> HEAD`: a line with `+` is a commit of yours whose change is not in the pull request, a
+    line with `-` is an old copy of a commit that GitHub rewrote. Note the ids of the `+` commits, run
+    `git reset --hard origin/<branch>`, and cherry-pick the noted commits, oldest first; with no `+` line, only reset.
+    This rule is for a branch that origin rewrote; when origin only has a new Gitar commit on top of yours, the Gitar
+    bullet above applies.
   - **No local squash and no force push** for a pull request that is in a stack or that another open pull request is based
     on: the squash-and-`--force-with-lease` step below does not apply to it. The `squash` merge method of GitHub still
     lands one commit for each pull request.
