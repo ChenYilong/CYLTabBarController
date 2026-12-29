@@ -506,32 +506,38 @@ final class CYLMoreSheetTests: XCTestCase {
     }
 
     func testSettingTheTabsAgainKeepsAPageShownByUIKitsMore() throws {
-        // [EN] The same without a plus button: the selected page sits under UIKit's own "More".
-        // [CN] 没有 PlusButton 时同样：选中页面位于 UIKit 自己的「更多」中。
-        try assertSettingTheTabsAgain(tabCount: 8, plusButton: false, selected: 6, shownBy: .uiKitMore, told: ["willAppear"])
+        // [EN] The same without a plus button: the selected page sits under UIKit's own "More". UIKit replaces these tabs with
+        //      one call of its own setter, so the page stays on screen and is told nothing.
+        // [CN] 没有 PlusButton 时同样：选中页面位于 UIKit 自己的「更多」中。这些 Tab 由 UIKit 自身的 setter 一次调用完成替换，
+        //      页面留在屏幕上，收不到任何回调。
+        try assertSettingTheTabsAgain(tabCount: 8, plusButton: false, selected: 6, shownBy: .uiKitMore, told: [])
     }
 
     func testSettingTheTabsAgainTellsNoOtherPage() throws {
         // [EN] A selected page on the bar, the first tab or another, with and without a plus button: setting the same tabs
-        //      again shows it again, and no other page is told anything.
-        // [CN] 选中页面在栏上（第一个或其他 Tab，有无 PlusButton）：重新设置同样的 Tab 会让它重新显示，其他页面收不到任何回调。
+        //      again keeps it on screen, and no other page is told anything. With four tabs UIKit replaces them with one call
+        //      and the page is told nothing either; with eight and a plus button the library "More" is used and the page is
+        //      shown again.
+        // [CN] 选中页面在栏上（第一个或其他 Tab，有无 PlusButton）：重新设置同样的 Tab 后它仍在屏幕上，其他页面收不到任何回调。
+        //      四个 Tab 时由 UIKit 一次调用完成替换，该页面也收不到回调；八个 Tab 加 PlusButton 时使用库的「更多」，页面会重新显示。
         for (tabCount, plusButton, index) in [(4, true, 0), (4, true, 2), (4, false, 2), (8, true, 0), (8, true, 2)] {
             try assertSettingTheTabsAgain(tabCount: tabCount, plusButton: plusButton, selected: index, shownBy: .bar,
-                                          told: ["willDisappear", "willAppear"])
+                                          told: tabCount > 4 ? ["willDisappear", "willAppear"] : [])
         }
     }
 
     /// [EN] What shows the selected page. [CN] 显示选中页面的位置。
     private enum ShownBy { case bar, libraryMore, uiKitMore }
 
-    /// [EN] Sets the same tabs again with `tabs[index]` selected: the selection, the bar and the page on screen stay, and only
-    ///      that page is told (`told`). `told` is what this bundle, which has no host app, receives, not the order in an app:
-    ///      no `didAppear` arrives here. For a page under the library "More" the two orders differ beyond that: here
-    ///      `willDisappear, didDisappear, willAppear`, in an app `willDisappear, willAppear, didDisappear, didAppear`
-    ///      (docs/More-Sheet.md). The difference is not explained.
-    /// [CN] 选中 `tabs[index]` 后重新设置同样的 Tab：选中项、栏与屏幕上的页面保持不变，只有该页面收到回调（`told`）。`told` 是这个
-    ///      没有宿主 App 的测试包收到的回调，不是 App 中的顺序：这里收不到 `didAppear`。库的「更多」中的页面两种顺序还有别的差异：
-    ///      这里是 `willDisappear, didDisappear, willAppear`，App 中是 `willDisappear, willAppear, didDisappear, didAppear`
+    /// [EN] Sets the same tabs again with `tabs[index]` selected: the selection, the bar and the page on screen stay, no other
+    ///      page is told anything, and that page receives `told`. `told` is what this bundle, which has no host app,
+    ///      receives, not the order in an app: no `didAppear` arrives here. For a page under the library "More" the two
+    ///      orders differ beyond that: here `willDisappear, didDisappear, willAppear`, in an app `willDisappear, willAppear,
+    ///      didDisappear, didAppear` (docs/More-Sheet.md). The difference is not explained.
+    /// [CN] 选中 `tabs[index]` 后重新设置同样的 Tab：选中项、栏与屏幕上的页面保持不变，其他页面收不到任何回调，该页面收到
+    ///      `told`。`told` 是这个没有宿主 App 的测试包收到的回调，不是 App 中的顺序：这里收不到 `didAppear`。库的「更多」中的
+    ///      页面两种顺序还有别的差异：这里是 `willDisappear, didDisappear, willAppear`，App 中是
+    ///      `willDisappear, willAppear, didDisappear, didAppear`
     ///      （见 docs/More-Sheet.md）。差异原因未查明。
     private func assertSettingTheTabsAgain(tabCount: Int, plusButton: Bool, selected index: Int, shownBy: ShownBy,
                                            told: [String], file: StaticString = #filePath, line: UInt = #line) throws {

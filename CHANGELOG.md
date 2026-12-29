@@ -240,6 +240,11 @@
 - **[CN]** `CYLTabBarController.podspec`、`CYLAnimatedItem.podspec` 与 `Package.swift` 现在要求 iOS 15.0（此前为 iOS 12.0，LottieSwift 与 FlatDesign 子库为 13.0，Rive 为 14.0）。仍支持 iOS 12 到 14 的 App 请继续使用上一个版本。Example 工程及其 Podfile 同样为 15.0。原因：Swift 迁移（docs/Swift-Migration.md）使用了 iOS 13+ 的 UIKit 类型（`UITabBarItemAppearance`、`UITabBarItemStateAppearance`）且没有可用性判断，导致以部署目标 12.0 构建失败（CYLTableViewPlaceHolder 的「iOS 12 runtime」任务）；当前 Xcode 本来也无法构建 iOS 15 以下。
 - **TODO:** the podspec `version` is not bumped here; the maintainer picks the release number. Dead `#available(iOS 13...)` branches are removed in a separate cleanup step. / podspec 的 `version` 在这里没有修改，由维护者决定发布版本号；失效的 `#available(iOS 13...)` 分支在单独的清理步骤中移除。
 
+### Fixed: iOS 27 loses the badges of a configuration with skins / 修复：iOS 27 下带皮肤的配置丢失角标
+
+- **[EN]** On iOS 27, in a configuration with a skin, the tab buttons first exist 54 x 0 points outside a window. The badges of the tabs were shown on those buttons and lost. `perform(whenTabBarItemsReady:)` now waits until the badge host of a tab has a height. `-reloadBadgesWithBlock:` and the event `cyl.core.tabBarItemsReady` wait on the same check, so they are later too.
+- **[CN]** iOS 27 下，带皮肤的配置的 Tab 按钮最初在窗口外以 54 x 0 存在。Tab 的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到 Tab 的角标宿主有高度后才执行。`-reloadBadgesWithBlock:` 与事件 `cyl.core.tabBarItemsReady` 使用同一判断，也相应推后。
+
 ### Fixed: iOS before 26, tabs with very short titles and no icon got no badge / 修复：iOS 26 之前，没有图标且标题很短的 Tab 不显示角标
 
 - **[EN]** On the classic tab bar, when no tab had an icon and every title was narrower than 10 pt ("A", "B"), the tab buttons never counted as ready: the badges of the configuration and of `CYLTabBarHostView` (React Native, Flutter `badgeValues` and `badgeAttributes`) never appeared, the host view's tab cover images were not applied, and `performWhenTabBarItemsReady:` blocks never ran. One tab with an icon or a longer title was enough to avoid it.
