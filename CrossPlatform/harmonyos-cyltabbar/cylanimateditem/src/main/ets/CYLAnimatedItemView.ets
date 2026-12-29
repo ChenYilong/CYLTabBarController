@@ -2149,13 +2149,16 @@ export struct CYLAnimatedItemView {
    * [EN] The background color: the tint over the glass blur, else the solid fill, '' meaning transparent. [CN] 背景色：玻璃模糊之上的着色，否则为纯色填充；'' 表示透明。
    */
   private cylItemBackgroundColor(): ResourceColor {
-    // [EN] A pressed item replaces its own colour with the highlight, as iOS and Android do. A pressed glass item has no colour on the node
+    // [EN] A pressed item replaces its own colour with the highlight, as iOS and Android do. A pressed, non-countdown glass item has no colour on the node
     //      (transparent): `cylPressedTintLayer` draws the highlight above the glass, so the rest tint does not show through it.
-    // [CN] 按下的条目以高亮颜色替换自身颜色，与 iOS 和 Android 相同。按下的玻璃条目在节点上没有颜色（透明）：`cylPressedTintLayer` 把高亮绘制在玻璃之上，
+    // [CN] 按下的条目以高亮颜色替换自身颜色，与 iOS 和 Android 相同。按下的非倒计时玻璃条目在节点上没有颜色（透明）：`cylPressedTintLayer` 把高亮绘制在玻璃之上，
     //      因此静止着色不会透过它显示。
     if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
-      if (this.cylItemGlassDrawn()) {
+      if (this.cylItemGlassDrawn() && !this.cylIsCountdown()) {
         return Color.Transparent;
+      }
+      if (this.cylItemGlassDrawn()) {
+        return CYLAnimatedItemBackgroundModifier.glassTint(this.itemHighlightedBackgroundColor as ResourceColor, this.itemGlassTintAlpha);
       }
       return this.itemHighlightedBackgroundColor as ResourceColor;
     }
@@ -2164,6 +2167,17 @@ export struct CYLAnimatedItemView {
       return CYLAnimatedItemBackgroundModifier.glassTint(this.itemBackgroundColor !== '' ? this.itemBackgroundColor : Color.Transparent, this.itemGlassTintAlpha);
     }
     return this.itemBackgroundColor !== '' ? this.itemBackgroundColor : Color.Transparent;
+  }
+
+  private cylBackgroundColor(): ResourceColor {
+    if (!this.cylIsCountdown()) {
+      return this.cylItemBackgroundColor();
+    }
+    if (this.cylPressed && this.cylEnabled() && this.cylItemGlassDrawn() &&
+      CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
+      return this.cylItemBackgroundColor();
+    }
+    return CYL_COUNTDOWN_FILL;
   }
 
   /**
@@ -2191,10 +2205,10 @@ export struct CYLAnimatedItemView {
   }
 
   /**
-   * [EN] The pressed tint, drawn above the glass. The glass's backdrop effect (saturation 1.6, brightness 1.05) filters everything on its own
+   * [EN] The non-countdown pressed tint, drawn above the glass. The glass's backdrop effect (saturation 1.6, brightness 1.05) filters everything on its own
    *      node, the tint included: on a dark page the tint's red went below zero (HarmonyOS captures, head 3b7ca4bc1). Above the glass the tint
    *      is an ordinary alpha blend, and a press changes only the colour. The layer is absolutely positioned and does not take touches.
-   * [CN] 绘制在玻璃之上的按下色。玻璃的背景效果（饱和度 1.6、亮度 1.05）会过滤其所在节点上的一切，包括着色：在深色页面上着色的红色低于零
+   * [CN] 非倒计时条目绘制在玻璃之上的按下色。玻璃的背景效果（饱和度 1.6、亮度 1.05）会过滤其所在节点上的一切，包括着色：在深色页面上着色的红色低于零
    *      （鸿蒙截图，3b7ca4bc1）。在玻璃之上，着色是普通的 alpha 混合，按下只改变颜色。该层绝对定位，且不接收触摸。
    */
   @Builder
@@ -2233,7 +2247,7 @@ export struct CYLAnimatedItemView {
     .backgroundEffect(this.cylItemGlassDrawn() ?
       { radius: CYLLiquidGlass.BLUR_RADIUS, saturation: CYLLiquidGlass.BLUR_SATURATION, brightness: CYLLiquidGlass.LIGHT_BRIGHTNESS } :
       { radius: 0 })
-    .backgroundColor(this.cylIsCountdown() ? CYL_COUNTDOWN_FILL : this.cylItemBackgroundColor())
+    .backgroundColor(this.cylBackgroundColor())
     .borderRadius(this.cylIsCountdown() ? 6 : this.cylItemCornerRadius())
     .borderWidth(this.cylIsCountdown() ? 0.5 : this.itemBorderWidth)
     .borderColor(this.cylIsRunning() ? '#C7C7CC' : (this.cylUsesItemBackground() && this.itemBorderColor !== '' ?
