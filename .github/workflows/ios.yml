@@ -268,10 +268,10 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: |
           scripts/release.sh xcframework
-          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLTabBarController.xcframework/Info.plist"
-          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLAnimatedItem.xcframework/Info.plist"
-          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLBadge.xcframework/Info.plist"
-          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLUtilsKit.xcframework/Info.plist"
+          unzip -l build/CYLTabBarController.xcframework.zip | grep "CYLTabBarController.xcframework/Info.plist" > /dev/null
+          unzip -l build/CYLTabBarController.xcframework.zip | grep "CYLAnimatedItem.xcframework/Info.plist" > /dev/null
+          unzip -l build/CYLTabBarController.xcframework.zip | grep "CYLBadge.xcframework/Info.plist" > /dev/null
+          unzip -l build/CYLTabBarController.xcframework.zip | grep "CYLUtilsKit.xcframework/Info.plist" > /dev/null
           python3 -c 'import json; json.load(open("CYLTabBarController.json"))'
 
   # [EN] Every demo, one job each; a failing demo cancels nothing (in a sample of 8 successful runs the last demo ended 1.8 to 4.4 h after the last other job: a sample, not a rule); a failure in another job of this workflow cancels the demos that have not ended.
