@@ -107,7 +107,7 @@ class MainTabBarController: CYLTabBarController {
 
 | 中文 | English |
 |:---|:---|
-| 摘自 [`Example/MainTabBarController.m`](../Example/MainTabBarController.m)： | From [`Example/MainTabBarController.m`](../Example/MainTabBarController.m): |
+| 摘自 [`Example/MainTabBarController.m`](https://github.com/ChenYilong/CYLTabBarController/blob/fb9434a190dd3eec321aff514a8128ac65a09eea/Example/MainTabBarController.m)（该示例现已改用 Swift：[`MainTabBarController.swift`](../Example/MainTabBarController.swift)）： | From [`Example/MainTabBarController.m`](https://github.com/ChenYilong/CYLTabBarController/blob/fb9434a190dd3eec321aff514a8128ac65a09eea/Example/MainTabBarController.m) (the example is in Swift now: [`MainTabBarController.swift`](../Example/MainTabBarController.swift)): |
 
 ```objc
 - (void)tabBarController:(CYLTabBarController *)tabBarController didSelectControl:(UIControl *)control {

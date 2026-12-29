@@ -587,6 +587,73 @@ extension UIViewController {
     }
 }
 
+// MARK: - UIViewController: a stack change without growth (issue #906)
+
+extension UIViewController {
+
+    /**
+     * FIX: issue #906
+     * [EN] Runs `change`, a `pushViewController` or `setViewControllers` of a navigation controller, with animations disabled when
+     *      UIKit would otherwise grow `page` on screen from the top left corner. That is when all of this is true: iOS 27 or later;
+     *      `animated` is false; `page` has `hidesBottomBarWhenPushed`; the tab bar is visible; the tab bar controller's view is in a
+     *      window; animations are enabled at the call. Otherwise `change` runs as it is. With animations disabled, `UIView`
+     *      animations your app starts during the change (for example in `viewDidLoad` or `viewWillAppear`) apply at once.
+     *      The method never turns animations on while the change runs. A switch-off made before the call is kept. When the
+     *      method disabled animations itself, a switch-off made during the change ends when the change returns: animations are
+     *      then as they were at the call.
+     *      `CYLBaseNavigationController` does this by itself; call it around your own change when you use another navigation
+     *      controller. Call it on a page of that stack or on the navigation controller. `page` is the pushed page, or the last one of
+     *      `setViewControllers`, with `hidesBottomBarWhenPushed` already set; `animated` is the value `change` passes to UIKit.
+     *      `change` runs once, before this method returns.
+     *      Limits (docs/Subclassing-In-Swift.md): an animated change made from a callback of `change`, for example a push from
+     *      `viewDidAppear`, applies without animation (an animated push from `viewWillAppear` is ignored by UIKit on
+     *      iOS 27.2). If `change` raises an Objective-C exception that you catch, animations can
+     *      stay disabled: call `UIView.setAnimationsEnabled(true)`. iPad and Mac Catalyst are not measured, and a
+     *      `tabBar.isHidden` that lags behind is not covered.
+     * [CN] 执行 `change`（某个导航控制器的 `pushViewController` 或 `setViewControllers`）；当 UIKit 会让 `page` 在屏幕上从左上角放大时，
+     *      在禁用动画的状态下执行，即以下条件全部成立：iOS 27 及以上；`animated` 为 false；`page` 已设置 `hidesBottomBarWhenPushed`；TabBar 可见；
+     *      TabBarController 的 view 在 window 中；调用时动画处于开启状态。否则原样执行。禁用动画时，App 在这次变化中启动的 `UIView`
+     *      动画（例如在 `viewDidLoad` 或 `viewWillAppear` 中）立即生效。`CYLBaseNavigationController` 自动完成；使用其他导航控制器时，用它包裹自己的调用。
+     *      本方法在这次变化执行期间从不开启动画。调用前 App 关闭动画的设置会保留；当动画由本方法禁用时，期间关闭动画的设置
+     *      会在变化返回时结束：动画恢复为调用时的状态。
+     *      在该导航栈中的页面或导航控制器上调用。`page` 为被 push 的页面，或 `setViewControllers` 的最后一个页面，且已设置
+     *      `hidesBottomBarWhenPushed`；`animated` 为 `change` 传给 UIKit 的值。`change` 在本方法返回前执行一次。
+     *      限制（docs/Subclassing-In-Swift.md）：从 `change` 的回调中发起的带动画变化（例如从 `viewDidAppear` push）不带动画
+     *      （在 iOS 27.2 上，UIKit 会忽略从 `viewWillAppear` 中发起的带动画 push）。如果 `change`
+     *      抛出 Objective-C 异常且被你捕获，动画可能保持关闭：请调用 `UIView.setAnimationsEnabled(true)`。iPad 与 Mac Catalyst 未实测，
+     *      滞后的 `tabBar.isHidden` 未覆盖。
+     */
+    @objc(cyl_performStackChangeShowing:animated:change:)
+    public func cylPerformStackChange(showing page: UIViewController?, animated: Bool, change: () -> Void) {
+        if UIView.areAnimationsEnabled, cylCanGrowOnScreen(page, animated: animated) {
+            UIView.performWithoutAnimation(change)
+        } else {
+            change()
+        }
+    }
+
+    // FIX: issue #906
+    // [EN] From iOS 27, a page that hides the tab bar without animation can grow on screen from the top left corner: UIKit sizes it
+    //      inside the animation that hides the bar. So a change runs with animations disabled when all of this is true: iOS 27 or
+    //      later; `animated` is false; the page (pushed, or last of `setViewControllers`) already has `hidesBottomBarWhenPushed`;
+    //      the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call.
+    //      For that one change, `UIView` animations started in `viewDidLoad`, `viewWillAppear`, `viewDidAppear`, the leaving
+    //      page's disappear callbacks and the navigation delegate callbacks apply at once. That includes an animated change made
+    //      from one of those callbacks: turning animations back on for it lets its page grow from the top left corner too.
+    // [CN] 从 iOS 27 起，不带动画且隐藏 TabBar 的页面可能在屏幕上从左上角放大：UIKit 在隐藏 TabBar 的动画内设置其尺寸。因此当以下条件全部
+    //      成立时，这次变化在禁用动画的状态下执行：iOS 27 及以上；`animated` 为 false；页面（被 push 的，或 `setViewControllers` 的最后一个）
+    //      已设置 `hidesBottomBarWhenPushed`；TabBar 可见；TabBarController 的 view 在 window 中；调用时动画处于开启状态。
+    //      仅这一次变化中，`viewDidLoad`、`viewWillAppear`、`viewDidAppear`、离开页面的消失回调、导航代理回调里启动的 `UIView`
+    //      动画会立即生效。从这些回调中发起的带动画变化同样如此：若为它重新开启动画，它的页面也会从左上角放大。
+    private func cylCanGrowOnScreen(_ page: UIViewController?, animated: Bool) -> Bool {
+        if #available(iOS 27.0, *), !animated, page?.hidesBottomBarWhenPushed == true,
+           tabBarController?.tabBar.isHidden == false, tabBarController?.viewIfLoaded?.window != nil {
+            return true
+        }
+        return false
+    }
+}
+
 // MARK: - UIViewController (CYLTabBarControllerExtentionDeprecated)
 
 extension UIViewController {
@@ -676,7 +743,20 @@ extension UIViewController {
         cylGetViewControllerInsteadOfNavigation().cyl_getActualBadgeSuperView() as? NSObject
     }
 
+    /// [EN] Before a call that changes the badge (not before a query): a badge of an earlier button moves first, so it
+    ///      does not overwrite the change. The item that owns the tab button does it, as in `cyl_getActualBadgeSuperView`:
+    ///      the navigation controller's for a page without one.
+    /// [CN] 在改变角标的调用之前执行（查询之前不执行）：先移动旧按钮上的角标，避免它覆盖本次改动。由拥有 Tab 按钮的 item 执行，
+    ///      与 `cyl_getActualBadgeSuperView` 一致：页面自身没有按钮时为导航控制器的 item。
+    private func cylMoveEarlierBadge() {
+        let viewController = cylGetViewControllerInsteadOfNavigation()
+        let item = viewController.tabBarItem.cyl_tabButton != nil ? viewController.tabBarItem
+            : viewController.navigationController?.tabBarItem
+        item?.cylMoveBadgeToCurrentTabButtonIfNeeded()
+    }
+
     private func cylForwardToBadgeHost(_ selectorName: String, _ object: Any? = nil) {
+        cylMoveEarlierBadge()
         cyl_badgeHost?.perform(NSSelectorFromString(selectorName), with: object)
     }
 
@@ -687,6 +767,7 @@ extension UIViewController {
     }
 
     private func cylSetBadgeHostOption(_ value: Any?, _ key: String) {
+        cylMoveEarlierBadge()
         _ = cyl_badgeHost?.perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: value, with: key)
     }
 
@@ -791,6 +872,7 @@ extension UIViewController {
 
     @objc(cyl_showBadgeValue:animationTypeValue:)
     func cyl_showBadgeValue(_ value: String, animationTypeValue: NSNumber) {
+        cylMoveEarlierBadge()
         cyl_badgeHost?.perform(NSSelectorFromString("cyl_showBadgeValue:animationTypeValue:"), with: value, with: animationTypeValue)
         cylSetBadgeAccessibilityValue(value)
     }

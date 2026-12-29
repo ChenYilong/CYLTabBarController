@@ -13,11 +13,15 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
    `scripts/ci-spm-products.sh`, `scripts/release.sh`). Read a script before running it; use only this session's simulators, by UDID.
 4. **When CI fails.** Read the log of the failing job (`mcp__github__get_job_logs`, or `gh run view --log-failed` if it is allowed),
    reproduce the failure locally with the job's own command, fix it, and run the same command locally until it passes. Then push
-   **once**: a push starts a new run and, does not cancel the running CI of the previous head since 2026-12-02 (rule 10: no cancelling; a newer pending job replaces an older pending one), so batch the fixes. Never put a skip marker in a commit.
+   **once**: a push starts a new run and, does not cancel the running CI of the previous head since 2026-12-02 (rule 10: a newer push never cancels a running job, although its pending job replaces an older pending one; the only other automatic cancel is the stop job of a failed job), so batch the fixes. Never put a skip marker in a commit.
 5. **Debugging order.** Local first, another session second, GitHub CI last (see testing.md). If the failure only happens on the runner
    (macOS 26 on CI, macOS 27 locally), say so and compare the two environments before changing code.
 6. **Reading results.** Ask for the runs of the full head SHA (`mcp__github__actions_list`); an eight-character SHA matches nothing.
-   Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head.
+   Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head, but `cancelled` alone
+   does not mean superseded: a failed job that has a stop job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its
+   run (rule 10). No stop job: the five matrix jobs (`language`, `test`, `self-test`, `screenshots`, `examples`),
+   `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `android.yml`, `animation-tests.yml`, `harmonyos.yml`) and
+   `wechat-miniprogram.yml`. The failed job reads `failure`; read the job results before judging a cancelled run.
 7. **Stuck queue.** If jobs stay queued for a long time, the local results stand in for them; say so in the report and keep checking.
 8. **Report.** Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version), with the result line.
    A task is done only when the final head has every required run `success`, or when the report names the run that is still
@@ -31,9 +35,37 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     - **Documents** = any Markdown file, everything under `docs/`, and `LICENSE` (`scripts/ci-docs-only.sh <reference> <head>`, `git diff --no-renames`, so moving code into `docs/` or renaming it to `.md` is still code). Workflows, scripts, sources, resources, build and lock files are code. An empty, all-zero or unknown reference, or no change, gives `docs_only=false`.
     - **`changes` job.** Every workflow that runs on push or pull request starts with the job `changes (documents only?)` (ubuntu-latest, permissions `contents: read` and `actions: read`, checkout with `fetch-depth: 0`); its first step `id: decide` runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with env `GH_TOKEN`, `BEFORE`, `HEAD_SHA`, `BASE_SHA`.
     - **Decision (`scripts/ci-changes.sh`).** `code=false` only when every file changed since a **reference commit** is a document **and** that reference has a completed successful run of the same workflow. The reference is the nearest commit before the head whose run of this workflow succeeded: `before`, then the pull request's base (compared from the merge base when the base moved on; the base's own run must then be green), then up to 50 first-parent commits. So an unfinished or cancelled `before` (the macOS queue keeps it unfinished for hours) no longer forces the full CI: the walk goes back to the last green commit and checks that only documents changed since. `workflow_dispatch` always runs the CI.
-    - **Job-level `if`.** Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job, never only on its steps: a job skipped by its job-level `if` needs no runner and reports success.
+    - **Job-level `if`.** Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job, never only on its steps: a job skipped by its job-level `if` needs no runner and reports success. The `stop-<job>` jobs are different: each needs only its one job and runs only when that job failed. One more exception, on purpose (added 2026-12-27): the `lint summary` job of `lint.yml` runs with `if: always()`, so that a check that branch protection requires is never skipped.
     - **No workflow-level `concurrency`.** A workflow-level group keeps a whole new run, `changes` included, pending behind an older run (seen on 2026-12-02: new runs `pending` behind a queued head). Concurrency is on each gated job: `group: ${{ needs.changes.outputs.code == 'true' && format('<workflow>-{0}-<job>', github.ref) || format('<workflow>-skip-{0}-<job>', github.run_id) }}` (matrix jobs add the matrix value), `cancel-in-progress: false`, so a skipped job has a group of its own run.
-    - **Never cancel** a documents-only run or the head's run: a cancelled job fails its required check and blocks the merge. Re-run a run cancelled by mistake. Never use a skip marker in a commit message; the `changes` job is the only way to skip.
+    - **A newer push never cancels a running job, although its pending job replaces an older pending one; the only other automatic cancel is the stop job of a failed job.** Nobody cancels another run, another branch or a
+      head's run by hand, and never a documents-only run (the one exception: the useless runs of rule 14). A watched job `<job>`
+      has a second job `stop-<job>` (`needs: <job>`, `if: failure()` and the result of that job being `failure`, permissions
+      `actions: write` only, no checkout) that runs `gh run cancel "$GITHUB_RUN_ID"`. Watched: `ios.yml` (`shellcheck`, `lint`,
+      `framework`, `unit-tests`, `classic-bar`, `carthage`) and `remote-config-example.yml` (`android`, `ios`, `flutter`, `react-native`,
+      `web-rest`, `swift-package-graph`, `flutter-ios`, `react-native-ios`). Each job added to a workflow that has
+      parallel jobs gets its own `stop-<job>` (exceptions: "No early stop" below); a pull request that adds such a job (`unit-tests-ios-17-5`, or the jobs of `wrappers.yml`)
+      gets the early stop for it only after it merges this rule and adds that stop job.
+    - **What a stopped run reads (probe runs 52219307914 and, for the rejected self-cancel step, 52219308051, 2026-12-28).** The
+      failed job reads `failure`. The `stop-<job>` job reads `cancelled` (its one step succeeds), the other unfinished jobs read
+      `cancelled`, and the run reads `cancelled`. In the probe the run ended about 27 s after the failure. `gh run rerun <id> --failed`
+      re-ran the failed job, the stop job and the cancelled job. A step that cancels its own run is not used: the failing job then
+      reads `cancelled` too, and only its step list shows the failure. A cancelled job fails its required check and blocks the
+      merge. Re-run a run cancelled by mistake. Never use a skip marker in a commit message; the `changes` job is the only way to
+      skip.
+    - **A skipped `stop-<job>` is expected.** Every green run shows the stop jobs as `skipped`: that is not a missing check.
+      `scripts/ci-changes.sh` counts only succeeded jobs, so they do not count as tested work.
+    - **No early stop.** `publish-platforms.yml` is never stopped: its publish jobs run in parallel and must not be cancelled
+      halfway, so a failure on one registry must not cancel the npm, Maven or pub.dev publish. `release.yml`,
+      `docs-navigation.yml`, `android.yml`, `animation-tests.yml` and `harmonyos.yml` have one job (besides `changes`), and the
+      jobs of `wechat-miniprogram.yml` run one after the other: nothing runs beside a failed job. Four matrix jobs are the only
+      job with work in their workflow, so a stop job would have nothing to stop: `lint.yml` (`language`; `lint summary` only reads
+      its result), `plus-child-theme-test.yml` (`test`), `scroll-hide-self-test.yml` (`self-test`) and `theme-screenshots.yml`
+      (`screenshots`). A fifth matrix job, `examples` of `ios.yml`, has no stop job for another reason: in 8 of 8 sampled
+      successful runs the last demo ended 1.8 to 4.4 hours after the last other job, so a stop job would have nothing to cancel
+      and would only turn a demo-only failure into `cancelled`. Sampled 2026-12-28 (run id: last demo / last other job, UTC):
+      52141426355: 12-28 01:36 / 12-27 22:19; 52113379778: 12-27 23:23 / 21:19; 52112605586: 12-27 23:05 / 19:29;
+      52109532645: 12-27 23:20 / 20:44; 52104835007: 12-27 22:10 / 17:48; 52102634109: 12-28 03:00 / 01:03;
+      52100972239: 12-27 19:15 / 17:26; 52094852624: 12-27 20:43 / 16:43. A pull request from a fork has a read-only token, so its stop jobs are skipped.
     - **Matrix jobs.** A skipped matrix job reports one check with the unexpanded name; split a matrix into one job per entry only when its checks are required. This repository has no branch protection (checked 2026-12-02), so the matrices stay (`Demo ${{ matrix.demo }}` and the style matrices). If required checks are added, tell the owner: renaming or splitting needs the owner, and whether to require only `changes` is the owner's decision.
     - **Reading results.** A skipped documents head proves nothing about the code: report the runs of the last **code** commit, not the green `skipped` checks of the documents head. After a documents-only push there is nothing to watch. `docs-navigation.yml` and `release.yml` are not gated.
 11. **GitHub MCP first for every CI query (added 2026-12-02, owner).** Observed in CYLSearchViewController: a background watcher that polled `api.github.com` with `curl` hit the unauthenticated limit (60 requests per hour per IP, shared by every session on the machine), got an error body, and one version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited.
@@ -49,15 +81,15 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     - **Unchanged on purpose.** Documents on top of code without a successful run still run the full CI (rule 10: unfinished never looks green).
     - **Correction, later on 2026-12-04 (owner, example CYLDeallocBlockExecutor pull request 54).** The fix above still ran the full CI for a documents-only pull request whose base had no successful run. Now `scripts/ci-changes.sh` first checks the pull request itself: only documents since its merge base means `code=false`, whatever state the base is in (its own checks show that). This replaces, for pull requests only, "documents on top of code without a successful run still run the full CI". Push events, and a documents push on a pull request that has code, still need a successful reference. Replay: documents-only pull request on a base without a green run, before `code=true`, now `code=false`.
     - **Merge parents, 2026-12-04 (from CYLSearchViewController pull request 24).** The walk followed first parents only, so a green pull request head behind a merge without a green run was missed. `scripts/ci-changes.sh` now walks every parent, tries every candidate, and counts an identical tree as no code. `scripts/test-ci-changes.sh` (7 cases) failed two merge cases before the change and passes all after it.
-    - **Skip-only runs and known limit, 2026-12-04.** A run whose jobs were all skipped ends in success without testing anything; after a documents-only pull request on untested code and its merge, the gate took that run as the reference and skipped. `green` now requires one succeeded job besides `changes` (case added to `scripts/test-ci-changes.sh`; it failed before). Release workflow check: commits and tags in temporary clones pass `-c user.name/email` (`scripts/sync-spm-mirror.sh`), so no defect there. **Known limit:** when a pull request passed and the base then got more code, a documents push on that pull request skips; the base branch's own run after the merge tests the combination. A documents-only pull request still skips on a base without a green run (owner's rule above).
+    - **Skip-only runs and known limit, 2026-12-04.** A run whose jobs were all skipped ends in success without testing anything; after a documents-only pull request on untested code and its merge, the gate took that run as the reference and skipped. `green` now requires one succeeded job besides `changes` (case added to `scripts/test-ci-changes.sh`; it failed before). The summary job `lint summary` of `lint.yml` does not count either (added 2026-12-27): it succeeds when every language job was skipped. Release workflow check: commits and tags in temporary clones pass `-c user.name/email` (`scripts/sync-spm-mirror.sh`), so no defect there. **Known limit:** when a pull request passed and the base then got more code, a documents push on that pull request skips; the base branch's own run after the merge tests the combination. A documents-only pull request still skips on a base without a green run (owner's rule above).
 14. **At every commit, check what CI is still worth running (added 2026-12-04, owner).** For **every open pull request**, list the runs that
     are not completed, **starting with the pull request of this commit**, and decide whether each still has a use. A run is useless when
     its head has been replaced, or this commit (once pushed) replaces it, or its pull request is closed, or nothing reads its result
     any more (for example a head that will no longer be tagged). Then either cancel it yourself or remind the owner with the exact
     command, for example `! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324`, and report what was
     cancelled and why. Check the run's repository, head and pull request before cancelling; never cancel a run that something still
-    waits for (a release or tag, a required check on a head that stays). This narrows rules 4 and 10 ("no cancelling", "never cancel
-    the head's run"): they no longer protect a run that is useless in the sense above. Re-run a run cancelled by mistake.
+    waits for (a release or tag, a required check on a head that stays). This narrows rules 4 and 10 (nobody cancels a run by hand):
+    they do not protect a run that is useless in the sense above. Re-run a run cancelled by mistake.
 15. **Read this file in full before any CI/CD operation (added 2026-12-07, owner).** A CI/CD operation is: pushing a head
     whose CI you will wait for, watching, re-running or cancelling a run, merging a pull request after its CI, tagging a
     release (`scripts/release.sh tag`), running or approving the Release or Publish platforms workflow, and creating or
@@ -169,3 +201,72 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       it with `simslim off <udid>` when the task ends, or delete a simulator the session created. Never slim, restore or reboot a simulator of another session.
     - **Fallback.** If `simslim` cannot be installed or fails on the runtime, say why in the report (rule 18) and use `xcrun simctl` with the
       rules of `cyl-verify` ("Running the simulator"). Still run `scripts/free-ram.sh` first.
+24. **No CI jobs for draft pull requests (added 2026-12-27, owner).** A workflow file you modify must not run its jobs for a pull
+    request that is a draft (not ready for review). Add the guard in the same change that modifies the file.
+    - **Read first.** Read this file in full before any CI or CD work (rule 15).
+    - **Trigger types.** Under `pull_request`, set `types: [opened, synchronize, reopened, ready_for_review]` and keep `paths` and
+      `branches` as they are. `ready_for_review` is not a default type: without it, marking a draft ready starts nothing.
+    - **Guard the root jobs:** every job without `needs` (`changes`; `check` in `docs-navigation.yml`). A job that needs a skipped
+      job is skipped too, so it needs no guard of its own. Exception: a job whose `if` uses `always()`, `failure()` or `cancelled()`
+      is not skipped with the job it needs, so it gets the guard itself.
+
+      ```yaml
+      if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+      ```
+
+      The guard is ANDed with an existing condition and never replaces it. A job that already has an `if` keeps it and gets the
+      guard in parentheses, so that `&&` does not bind to the first half only:
+
+      ```yaml
+      if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      ```
+
+      A job that must run even after a failure (`if: always()`, for example a summary job that gates other jobs) becomes:
+
+      ```yaml
+      if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+      ```
+
+      A plain guard would drop `always()`: the job would then be skipped when a job it needs fails, and a skipped required check
+      counts as passing.
+
+    - **Keep the event test.** Push, tag and manual runs have no pull request and must run the jobs. The plain form
+      `github.event.pull_request.draft == false` is also true on them (GitHub compares the missing value as equal to `false`);
+      the event test says which events run without relying on that.
+    - **Manual runs.** `workflow_dispatch` can be used to run a workflow by hand only when the workflow declares that trigger and
+      the workflow file exists on the default branch.
+    - **Marking a draft ready starts the checks** on its current head. Until then the checks show `skipped`: that is not a pass,
+      and the local CI (rules 3 and 20) still applies. A skipped draft run has the same head SHA as the later ready run and is not
+      a green result: read the ready run.
+    - **A draft is never merged as a draft (added 2026-12-27, owner).** A draft pull request whose checks have not all passed is
+      marked ready for review before it is merged, and the checks then run on the ready pull request; the trigger types therefore
+      include `ready_for_review`.
+    - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job besides `changes`
+      succeeded, so a run skipped for a draft never makes an untested head look green (rule 13).
+    - **TODO.** `wrappers.yml` (pull request 895) and `lint.yml` (pull request 908) are not on `master` yet; each needs the guard
+      in its own pull request (the `lint summary` job runs with `if: always()`, so it gets the guard itself).
+
+## What an early stop hides
+
+The cancel of rule 10 also costs results. A cancelled job still runs its `if: always()` steps (seen in the probe with one short
+step; how long GitHub allows for them is not verified).
+
+- The step in progress in another job is stopped midway, and its later steps without a status function do not run.
+- A failed run now reads `cancelled`, so anything keyed on `failure` (notifications for failed runs only, scripts) may miss it.
+  Whether GitHub sends a failed-run notification for such a run is not verified: look at the first failed `master` run.
+- A working stop job reads `cancelled` (it cancels its own run). If it reads `success`, check whether the run and
+  the other jobs read `cancelled` before concluding that the cancel failed (`continue-on-error: true` hides a failed call, for
+  example on a read-only token).
+- `ios.yml`: a demo cancelled by another job's stop job has no `build/summary.md`, so its summary row may show as failed.
+- `remote-config-example.yml`: one failed platform stops the tests of the others. Publishing the template is a step of the
+  `android` job, so a quick failure of another job can cancel it first (a manual run with `publish`, or the first template).
+- The six log uploads of `remote-config-example.yml` have `continue-on-error: true`: a lost log or screenshot passes. They are
+  evidence files, not the test result.
+- A flaky failure also cancels the other jobs: a re-run has to run them again.
+- Pull requests from forks: no early stop (read-only token).
+- The probe differs from the shipped job: its stop job had `contents: read` with `actions: write`, a bare `failure()` and no
+  `continue-on-error`; the shipped one has `actions: write` only. In the probe every job had failed or been cancelled, so
+  `--failed` could not be told apart from a full re-run.
+- Nothing checks that a new job has its stop job: only this rule does. A check in `docs-navigation.yml` is a possible follow-up.
+
+Unverified items: [docs/todo/20261204/Early-Stop-Of-Failed-CI-Runs.md](../todo/20261204/Early-Stop-Of-Failed-CI-Runs.md).

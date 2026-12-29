@@ -57,9 +57,10 @@ extension CYLTabBarController {
     }
 
     /// [EN] The tab buttons exist once the first real tab's badge host is a laid-out view: until then it is nil, or a
-    ///      `UITabBarItem` (Liquid Glass) or a not yet sized control, and a badge shown on it would be dropped.
-    /// [CN] 第一个真实 Tab 的角标宿主成为已布局的视图时，Tab 按钮即已创建：在此之前它为 nil、`UITabBarItem`（液态玻璃）或尚未确定尺寸的控件，
-    ///      此时显示的角标会被丢弃。
+    ///      `UITabBarItem` (Liquid Glass) or a not yet sized control (iOS 27: 54 x 0 points at first), and a badge shown on it would be
+    ///      dropped.
+    /// [CN] 第一个真实 Tab 的角标宿主成为已布局的视图时，Tab 按钮即已创建：在此之前它为 nil、`UITabBarItem`（液态玻璃）或尚未确定尺寸的控件（iOS 27：
+    ///      起初为 54 x 0），此时显示的角标会被丢弃。
     private func cylTabButtonsAreReadyForBadges() -> Bool {
         guard isViewLoaded else { return false }
         if tabBarStyleType != .flatDesign && (tabBar.items?.isEmpty ?? true) { return false }
@@ -68,7 +69,7 @@ extension CYLTabBarController {
             if let item = host as? UITabBarItem {
                 host = item.cyl_getActualBadgeSuperView()
             }
-            if let view = host as? UIView, view.bounds.width > 10 {
+            if let view = host as? UIView, view.bounds.width > 10, view.bounds.height > 0 {
                 return true
             }
         }

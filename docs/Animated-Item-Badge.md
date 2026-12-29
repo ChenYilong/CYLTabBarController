@@ -946,6 +946,7 @@ tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label alre
 | 本节按用户要求使用英文（见右列）。 | **Steps:** (1) failing tests: dot, "3" and "new" on a title-only item within 1 pt of the text; image added and removed; right to left; divider and empty item; the badge view stays the same instance. (2) pass the title frame to `layoutBadgeAnchor`. (3) labeled screenshot. |
 | 本节按用户要求使用英文（见右列）。 | **Not covered yet:** the UIKit tab button without an icon. |
 | 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): DONE on iOS, not for the UIKit tab button.** Failing tests first (`CYLBadgeAnchorEdgeCaseTests`), then `layoutBadgeAnchor` in `CYLAnimatedItemView.swift`. Dot, "3" and "new", title → icon → title with the same badge view, right to left, and neither icon nor title pass. A divider was not tested separately. Screenshot below. |
+| 本节按用户要求使用英文（见右列）。 | **Update (2026-12-24, iOS):** the UIKit tab button without an icon meets the rule too: its badge anchor follows the title by frame, with no constraint on the title or in the tab button (`CYLTitleOnlyTabBadgeTests`). |
 
 ## [CN]边界准则：多个图标时锚定在哪一个
 ## [EN]Edge case: several icons, which one holds the badge
