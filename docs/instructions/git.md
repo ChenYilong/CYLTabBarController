@@ -119,8 +119,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
       without a browser asks the owner to press it. GitHub's page says **Rebase stack** force-pushes each rebased branch
       and starts CI again; the automatic rebase after a bottom merge is expected to do the same (not documented). After
       either, read each head SHA, its checks and its reviews again before `merge-async`.
-    - After a GitHub rebase (the session that pressed **Rebase stack** or merged the bottom pull request tells the other
-      sessions; a Gitar commit is not a rebase, use the Gitar bullet), in each clone:
+    - After a GitHub rebase (the session that pressed **Rebase stack** or merged the bottom pull request tells the
+      others; a Gitar commit is not a rebase, use the Gitar bullet), in each clone:
       1. For every stack branch you hold, before any `git fetch` (this comes before the Gitar fetch above), run
          `git log --oneline origin/<branch>..<branch>`; if you already fetched since the rebase, or if any lists a
          commit, stop and report to the owner.
