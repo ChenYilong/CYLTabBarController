@@ -90,7 +90,7 @@ and DevEco Studio can deploy the entry module to it directly.
 ## 7. Building the project
 
 Build `CrossPlatform/harmonyos-cyltabbar` from an ASCII path without spaces (hvigor refuses others), for example a copy
-at `C:\cyl-hm`. Progress and score: [docs/HarmonyOS-Parity.md](../../../docs/HarmonyOS-Parity.md).
+at `C:\cyl-hm`. Progress and score: [docs/HarmonyOS-Parity.md](../../../HarmonyOS-Parity.md).
 
 ## 8. Accessibility and localization
 
