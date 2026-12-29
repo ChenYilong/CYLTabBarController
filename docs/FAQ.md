@@ -682,11 +682,6 @@ vc.hidesBottomBarWhenPushed = NO;
 let navigationController = CYLBaseNavigationController(rootViewController: page)
 
 // Option 2, from a page
-detail.hidesBottomBarWhenPushed = true
-cylPerformStackChange(showing: detail, animated: false) {
-    navigationController?.pushViewController(detail, animated: false)
-}
-
 let page = MyPage()
 page.hidesBottomBarWhenPushed = true
 navigationController?.cylPush(page, animated: false)
@@ -703,11 +698,9 @@ override func pushViewController(_ viewController: UIViewController, animated: B
 ```
 
 ```objc
-// Option 2 in Objective-C, from a page (1.110.0 or later; @import CYLTabBarController;)
+// Option 2 in Objective-C, from a page (releases after 1.110.0; @import CYLTabBarController;)
 detail.hidesBottomBarWhenPushed = YES;
-[self cyl_performStackChangeShowing:detail animated:NO change:^{
-    [self.navigationController pushViewController:detail animated:NO];
-}];
+[self.navigationController cyl_pushViewController:detail animated:NO];
 ```
 
 ## [CN]9. 与第三方库的兼容
