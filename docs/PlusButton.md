@@ -134,26 +134,26 @@
 
 The aligned test shows the button as it is first; when the title is not yet in the bottom corners, it moves the button so the title box ends 1.5 pt above the bottom of the content view (55 × 81 pt).
 
-各测试在两份旧库代码上的结果（用本版本的测试文件运行）。“本修复的较早版本” 列为本修复的一个较早版本（iOS 26.5：5 个失败共 8 条断言，13 个通过）；“0002712d4” 列为基准提交（iOS 26.5 与 27.2 相同：11 个失败共 38 条断言，7 个通过）。某列中失败的测试证明相对于该版本的改动；通过的测试相对于该版本只是防护用例。“裁剪前提”指该版本上的失败都来自裁剪没有关闭（因而没有遮罩），它本身并不证明测试名称所指的行为。
+各测试在两份旧库代码上的结果（用本版本的测试文件运行）。“本修复的较早版本” 列为本修复的一个较早版本（iOS 26.5：5 个失败共 8 条断言，13 个通过）；“0002712d4” 列为基准提交（iOS 26.5 与 27.2 相同：11 个失败共 38 条断言，7 个通过）。某列中失败的测试证明相对于该版本的改动；通过的测试相对于该版本只是防护用例。“只在裁剪前提处”指该版本上唯一失败的一行是对裁剪已关闭或图片已加遮罩的准备检查，它本身并不证明测试名称所指的行为。
 
-The result of each test on two older library versions, run with the test file of this version. The "earlier version of this fix" column is an earlier version of this fix (iOS 26.5: 5 tests fail with 8 assertions, 13 pass); the "0002712d4" column is the base (the same on iOS 26.5 and 27.2: 11 tests fail with 38 assertions, 7 pass). A test that fails in a column proves a change against that version; a test that passes there only guards, relative to it. "At the clip precondition" means the failures there all come from the clip staying on (so there is no mask), which does not by itself show the behaviour the test is named after.
+The result of each test on two older library versions, run with the test file of this version. The "earlier version of this fix" column is an earlier version of this fix (iOS 26.5: 5 tests fail with 8 assertions, 13 pass); the "0002712d4" column is the base (the same on iOS 26.5 and 27.2: 11 tests fail with 38 assertions, 7 pass). A test that fails in a column proves a change against that version; a test that passes there only guards, relative to it. "Only at the clip precondition" means the one failing line there is the set-up check that the clip is off or the image masked, which does not by itself show the behaviour the test is named after.
 
 | 测试 / Test | 较早版本 / earlier version of this fix | base 0002712d4 |
 |:---|:---|:---|
-| `testAClipTurnedOffForATitleComesBackWhenTheTitleMovesIntoTheTabItem` | 失败 / fails: "the clip turned off for the title is back"; "and the image needs no mask" | 失败：base 上只是裁剪前提 / fails on base at the clip precondition |
+| `testAClipTurnedOffForATitleComesBackWhenTheTitleMovesIntoTheTabItem` | 失败 / fails: "the clip turned off for the title is back"; "and the image needs no mask" | 失败 / fails on base: "a title in a rounded corner: the clip is off"; "and the image is masked" |
 | `testATitleDirectlyUnderTheButtonLaysOutNothingElse` | 失败 / fails: "("1") is not equal to ("0") - a view elsewhere in the window was not laid out from the button's layout" | 通过 / passes |
 | `testATitleOutsideTheButtonChangesNoOtherViewsLayout` | 失败 / fails: "("1") is not equal to ("0") - a view elsewhere in the window was not laid out from the button's layout"; "a view outside the button keeps its clip" | 通过 / passes |
-| `testCornersWithDifferentRadiiAreEachTrimmedWithTheirOwn` | 失败 / fails: "the square top corner is not trimmed"; "nor the other square top corner" | 失败：base 上只是裁剪前提 / fails on base at the clip precondition |
-| `testTheMaskGoesWhenTheConfigurationGoes` | 失败 / fails: "no configuration: the library's mask is removed" | 失败：base 上只是裁剪前提 / fails on base at the clip precondition |
-| `testAMaskTheAppSetOnTheImageViewIsKept` | 通过 / passes | 失败：base 上只是裁剪前提；自身行为：移除 App 遮罩检查后失败（临时副本运行） / fails on base at the clip precondition; its own behaviour: fails with the app-mask check removed (scratch run) |
+| `testCornersWithDifferentRadiiAreEachTrimmedWithTheirOwn` | 失败 / fails: "the square top corner is not trimmed"; "nor the other square top corner" | 失败 / fails on base: "a long title"; "XCTUnwrap failed: expected non-nil value of type "CALayer"" |
+| `testTheMaskGoesWhenTheConfigurationGoes` | 失败 / fails: "no configuration: the library's mask is removed" | 失败：base 上只在裁剪前提处（第 430 行） / fails on base only at the clip precondition (line 430, "a long title: the image is masked") |
+| `testAMaskTheAppSetOnTheImageViewIsKept` | 通过 / passes | 失败：base 上只在裁剪前提处（第 281 行）；自身行为：移除 App 遮罩检查后失败（临时副本运行） / fails on base only at the clip precondition (line 281, "a long title"); its own behaviour: fails with the app-mask check removed (scratch run) |
 | `testAPlusButtonTitleInTheRoundedCornersIsShownWhole` | 通过 / passes | 失败 / fails |
 | `testAPlusButtonTitleThatIsNotAlignedIsShownWholeToo` | 通过 / passes | 失败 / fails |
 | `testAViewTheAppAddsInTheContentViewIsNoLongerClippedButTheButtonIsUnchanged` | 通过 / passes | 失败 / fails |
-| `testAnAttributeOnlyChangeKeepsTheTitleChecksPassing`（新增 / new） | 通过 / passes | 失败：base 上只是裁剪前提；没有针对其自身行为的临时副本运行 / fails on base at the clip precondition; no scratch run of its own behaviour |
+| `testAnAttributeOnlyChangeKeepsTheTitleChecksPassing`（新增 / new） | 通过 / passes | 失败；没有针对其自身行为的临时副本运行 / fails on base: "title is cut by UIView (0.0, 0.0, 55.0, 81.0) (right to left)"; "a mask is expected only with the clip off (right to left)"; "the image keeps the content view's rounded corners (right to left)"; no scratch run of its own behaviour |
 | `testAnAlignedTitleThatLeavesTheContentViewGetsNoImageMask`（新增 / new） | 通过 / passes | 通过 / passes |
-| `testOnlyTheMaskedCornersOfTheContentViewTrimTheImage` | 通过 / passes | 失败：base 上只是裁剪前提 / fails on base at the clip precondition |
-| `testTheClipComesBackWithATitleThatIsNotCutAndGoesAgain` | 通过 / passes | 失败：base 上只是裁剪前提；没有针对其自身行为的临时副本运行 / fails on base at the clip precondition; no scratch run of its own behaviour |
-| `testTheImageKeepsItsCornersWhenTheTitleGoes` | 通过 / passes | 失败：base 上只是裁剪前提；没有针对其自身行为的临时副本运行 / fails on base at the clip precondition; no scratch run of its own behaviour |
+| `testOnlyTheMaskedCornersOfTheContentViewTrimTheImage` | 通过 / passes | 失败 / fails on base: "a long title"; "XCTUnwrap failed: expected non-nil value of type "CALayer"" |
+| `testTheClipComesBackWithATitleThatIsNotCutAndGoesAgain` | 通过 / passes | 失败；没有针对其自身行为的临时副本运行 / fails on base: "a long title"; "a long title again"; "title is cut by UIView (0.0, 0.0, 55.0, 81.0) (a long title again)"; "a mask is expected only with the clip off (a long title again)"; "the image keeps the content view's rounded corners (a long title again)"; no scratch run of its own behaviour |
+| `testTheImageKeepsItsCornersWhenTheTitleGoes` | 通过 / passes | 失败：base 上在裁剪前提处；没有针对其自身行为的临时副本运行 / fails on base at the clip precondition; no scratch run of its own behaviour |
 | `testAClipTheLibraryDidNotTurnOffStaysOff` | 通过 / passes | 通过 / passes |
 | `testAShortPlusButtonTitleKeepsTheContentViewClipping` | 通过 / passes | 通过 / passes |
 | `testAWideTitleClearOfTheCornersKeepsTheContentViewClipping` | 通过 / passes | 通过 / passes |
