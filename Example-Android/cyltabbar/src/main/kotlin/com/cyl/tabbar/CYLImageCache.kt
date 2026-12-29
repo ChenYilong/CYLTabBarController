@@ -89,7 +89,7 @@ class CYLImageCache(diskCachePath: String) {
         return bitmap
     }
 
-    /** [EN] Removes the image of `url` from memory and disk; a failed disk delete is only logged. [CN] 从内存与磁盘中移除 `url` 对应的图片；磁盘删除失败只记录日志。 */
+    /** [EN] Removes the image of `url` from memory and disk; a failed delete that leaves the file is logged, unless `exists()` cannot see it (no search permission on a parent folder). [CN] 从内存与磁盘中移除 `url` 对应的图片；删除失败且文件仍在时记录日志，但 `exists()` 看不到文件时（父目录缺少搜索权限）除外。 */
     fun removeImageForURL(url: String?) {
         if (url == null) return
         val key = keyOf(url)
@@ -98,6 +98,7 @@ class CYLImageCache(diskCachePath: String) {
         // [EN] `delete()` is also false when there was no file, so log only when `exists()` still finds one. Limit: `exists()` is also false
         //      without search (execute) permission on a parent folder, so that failure is not logged.
         // [CN] 没有文件时 `delete()` 也返回 false，所以仅当 `exists()` 仍能找到文件时记录。限制：父目录缺少搜索（执行）权限时 `exists()` 也返回 false，该失败不会记录。
+        // [EN] A benign race: `storeImageData` renaming its file here between `delete()` and `exists()` gives one spurious warning. [CN] 无害的竞态：`storeImageData` 在 `delete()` 与 `exists()` 之间重命名出该文件时，会多记录一次警告。
         if (!file.delete() && file.exists()) android.util.Log.w("CYLImageCache", "Cannot delete $file")
     }
 

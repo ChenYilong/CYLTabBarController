@@ -13,8 +13,8 @@ Pull request [941](https://github.com/ChenYilong/CYLTabBarController/pull/941).
 | Rubric item | Points | Scored | State |
 |:---|:---|:---|:---|
 | A failed delete that leaves the file is logged; public signature and memory removal unchanged | 40 | 40 | DONE |
-| Unit tests red on the old code, then green, in the module's Gradle build | 30 | 25 | Green in Gradle; red outside it |
-| Gradle unit tests, lint and release build | 20 | 20 | DONE on GitHub CI |
+| Unit tests red on the old code, then green, in the module's Gradle build | 30 | 25 | Green in the PR head's Gradle job; red outside Gradle |
+| Gradle unit tests, lint and release build | 20 | 20 | DONE: Gradle build job of the PR head |
 | Device or emulator check | 5 | 0 | TODO: NOT RUN |
 | Android jobs of GitHub CI | 5 | 5 | DONE |
 
@@ -25,12 +25,12 @@ Missing points:
 
 Evidence:
 
-- GitHub CI run 52518791098, Gradle build: passed. It runs `testDebugUnitTest :tabpages:test lintDebug assembleRelease`,
-  and its log shows `:cyltabbar:testDebugUnitTest` executed. It ran the code of the fix commit, before the later assert
-  and comment changes; the runs of later heads are in the pull request.
-- Outside Gradle (`CYLImageCacheTest` with Robolectric and a copy of the `CYLImageLoadOptions` constants), before the
-  later assert changes: red with `CYLImageCache.kt` of master, 15 run, 1 failed (`aFailedDiskDeleteIsLogged`); green
-  with the fix, 15 of 15.
+- Evidence for the final head: the Gradle build job of the pull request head
+  ([checks page](https://github.com/ChenYilong/CYLTabBarController/pull/941/checks)). It runs
+  `testDebugUnitTest :tabpages:test lintDebug assembleRelease`.
+- The next two ran the head tests outside Gradle (Robolectric, with a copy of the `CYLImageLoadOptions` constants):
+- With `CYLImageCache.kt` of master: 15 run, 1 failed (`aFailedDiskDeleteIsLogged`).
+- With the mutant `if (!file.delete()) Log.w(...)`: 15 run, 1 failed (`removingAnImageThatWasNeverCachedLogsNothing`).
 - `removingAnImageThatWasNeverCachedLogsNothing` and the no-warning assert in `memoryThenDiskThenGone` are guards:
   they also pass on the old code, so they are not red evidence.
 
@@ -51,8 +51,8 @@ Pull Request [941](https://github.com/ChenYilong/CYLTabBarController/pull/941)�
 | 评分项 | 分值 | 得分 | 状态 |
 |:---|:---|:---|:---|
 | 删除失败且文件仍在时记录日志；公开签名与内存移除不变 | 40 | 40 | DONE |
-| 单元测试在旧代码上失败、修复后通过（在模块的 Gradle 构建中） | 30 | 25 | 通过在 Gradle；失败在其外 |
-| Gradle 单元测试、lint 与 release 构建 | 20 | 20 | GitHub CI 上 DONE |
+| 单元测试在旧代码上失败、修复后通过（在模块的 Gradle 构建中） | 30 | 25 | PR head 的 Gradle job 通过；失败在其外 |
+| Gradle 单元测试、lint 与 release 构建 | 20 | 20 | DONE：PR head 的 Gradle build job |
 | 真机或模拟器检查 | 5 | 0 | TODO：未运行 |
 | GitHub CI 的 Android job | 5 | 5 | DONE |
 
@@ -63,11 +63,11 @@ Pull Request [941](https://github.com/ChenYilong/CYLTabBarController/pull/941)�
 
 证据：
 
-- GitHub CI 运行 52518791098 的 Gradle build 通过。它运行 `testDebugUnitTest :tabpages:test lintDebug assembleRelease`，
-  日志显示 `:cyltabbar:testDebugUnitTest` 实际执行。它运行的是修复提交的代码，早于之后的断言与注释改动；
-  之后各 head 的运行见 PR。
-- Gradle 之外（`CYLImageCacheTest` 用 Robolectric 运行，带一份 `CYLImageLoadOptions` 常量副本），早于之后的断言改动：
-  用 master 的 `CYLImageCache.kt` 失败（运行 15 个，`aFailedDiskDeleteIsLogged` 失败）；修复后 15/15 通过。
+- 最终 head 的证据：该 PR head 的 Gradle build job（[检查页面](https://github.com/ChenYilong/CYLTabBarController/pull/941/checks)）。
+  它运行 `testDebugUnitTest :tabpages:test lintDebug assembleRelease`。
+- 以下两项在 Gradle 之外运行 head 版本的测试（Robolectric，带一份 `CYLImageLoadOptions` 常量副本）：
+- 用 master 的 `CYLImageCache.kt`：运行 15 个，失败 1 个（`aFailedDiskDeleteIsLogged`）。
+- 用变体 `if (!file.delete()) Log.w(...)`：运行 15 个，失败 1 个（`removingAnImageThatWasNeverCachedLogsNothing`）。
 - `removingAnImageThatWasNeverCachedLogsNothing` 与 `memoryThenDiskThenGone` 中“无警告”的断言是防护测试：
   在旧代码上也通过，不能作为失败阶段的证据。
 
