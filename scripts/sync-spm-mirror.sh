@@ -13,12 +13,12 @@
 #      不一致则报错退出。推送镜像需要写权限，GITHUB_TOKEN 没有：设置 CYL_SPM_MIRROR_TOKEN（仓库 Secret SPM_MIRROR_TOKEN，对
 #      ChenYilong/CYLTabBarController-Swift 具有 Contents 读写权限的细粒度 token）。可重复执行：失败后重跑会继续。
 #
-# [EN] Copies Package.swift, CYLTabBarController/, LICENSE, the agent skills (published as .agents/skills/) and .claude-plugin/ (each only when the commit has it) of a PUSHED branch of this repository into the same-named branch of the
+# [EN] Copies Package.swift, CYLTabBarController/, LICENSE, the agent skills (published as .agents/skills/) and .claude-plugin/ (each only when the commit has it; plugin.json is rewritten to name .agents/skills/) of a PUSHED branch of this repository into the same-named branch of the
 #      source mirror ChenYilong/CYLTabBarController-Swift (docs/Swift-Package-Slimming.md). A project that depends on the mirror clones a few
 #      megabytes, not the whole repository (issue 826). Never forces a push; the branch must already be on origin, so the mirror never
 #      holds a commit that the source does not. Everything in the mirror is replaced by the archive, and its README.md is written from
 #      scripts/spm-mirror-README.md. The mirror is the abandoned repository CYLTabBarController-Swift, which the owner released for this on 2026-12-02.
-# [CN] 把本仓库某个【已推送】分支的 Package.swift、CYLTabBarController/、LICENSE，以及（提交中存在时的）agent skills（在镜像中位于 .agents/skills/）与 .claude-plugin/ 复制到源码镜像 ChenYilong/CYLTabBarController-Swift 的同名分支
+# [CN] 把本仓库某个【已推送】分支的 Package.swift、CYLTabBarController/、LICENSE，以及（提交中存在时的）agent skills（在镜像中位于 .agents/skills/）与 .claude-plugin/（其中 plugin.json 会改写为指向 .agents/skills/）复制到源码镜像 ChenYilong/CYLTabBarController-Swift 的同名分支
 #      （docs/Swift-Package-Slimming.md）。依赖镜像的项目只克隆几 MB，而不是整个仓库（issue 826）。不会强制推送；分支必须已在 origin 上，
 #      因此镜像不会有源仓库没有的提交。镜像中的内容全部以归档内容替换，其 README.md 由 scripts/spm-mirror-README.md 生成。
 #      镜像使用已废弃的仓库 CYLTabBarController-Swift，所有者于 2026-12-02 授权用于此用途。
@@ -90,6 +90,11 @@ if [[ "$SKILLS_SOURCE" == docs/instructions/skills ]]; then
     if [[ -f "$WORK/archive/.claude-plugin/plugin.json" ]]; then
         sed 's|\./docs/instructions/skills/|./.agents/skills/|g' "$WORK/archive/.claude-plugin/plugin.json" > "$WORK/plugin.json"
         mv "$WORK/plugin.json" "$WORK/archive/.claude-plugin/plugin.json"
+        # [EN] Stop before anything is published when a docs path is left behind. [CN] 若仍残留 docs 路径，在发布任何内容之前停止。
+        if grep -q 'docs/instructions/skills' "$WORK/archive/.claude-plugin/plugin.json"; then
+            echo "error: the mirror's .claude-plugin/plugin.json still names docs/instructions/skills" >&2
+            exit 1
+        fi
     fi
 fi
 
