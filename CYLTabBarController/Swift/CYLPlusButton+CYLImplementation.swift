@@ -98,6 +98,18 @@ private let cylPlusButtonLensMaskName = "CYLPlusButtonLensMask"
 /** [EN] See `cylKeepImageCornersOfUnclippedViews`. [CN] 见 `cylKeepImageCornersOfUnclippedViews`。 */
 private let cylPlusButtonImageCornersMaskName = "CYLPlusButtonImageCornersMask"
 
+private extension UIRectCorner {
+    var cornerMask: CACornerMask {
+        switch self {
+        case .topLeft: .layerMinXMinYCorner
+        case .topRight: .layerMaxXMinYCorner
+        case .bottomLeft: .layerMinXMaxYCorner
+        case .bottomRight: .layerMaxXMaxYCorner
+        default: []
+        }
+    }
+}
+
 // MARK: - Registry: context -> plus button
 
 /**
@@ -1415,7 +1427,7 @@ extension CYLPlusButton {
         while let parent = outermost.superview, parent !== self {
             outermost = parent
         }
-        if outermost !== self {
+        if outermost !== self, outermost.layer.needsLayout() {
             outermost.layoutIfNeeded()
         }
         var view: UIView? = titleSuperview
@@ -1472,8 +1484,11 @@ extension CYLPlusButton {
                 mask.frame = container.convert(container.bounds, to: imageView)
                 mask.cornerCurve = container.layer.cornerCurve
                 mask.maskedCorners = container.layer.maskedCorners
-                // [EN] One radius: the configuration rounds every corner of the view alike. [CN] 只用一个半径：configuration 对各角一视同仁。
-                mask.cornerRadius = corners.reduce(container.layer.cornerRadius) { max($0, container.effectiveRadius(corner: $1)) }
+                // [EN] One radius: use the largest radius among the corners the container rounds. [CN] 只用一个半径：取容器实际圆角化的角中的最大半径。
+                let maskedRadii = corners.filter { corner in
+                    container.layer.maskedCorners.contains(corner.cornerMask)
+                }.map { container.effectiveRadius(corner: $0) }
+                mask.cornerRadius = max(container.layer.cornerRadius, maskedRadii.max() ?? 0)
                 imageView.layer.mask = mask
                 CATransaction.commit()
                 return
