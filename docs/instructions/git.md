@@ -66,9 +66,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   `Auto-apply is on`.
 - **Before a push: bring in what Gitar committed (added 2026-12-29, owner)**: Gitar commits fixes onto pull request
   branches. Before the fetch, if the branch is in a stack, read the comments on the lowest open pull request of the
-  stack posted since your last fetch: if a comment has the first line
-  `Stack rebased on GitHub`, regardless of who posted it, do the clone steps in "Stacked pull requests" instead of the
-  fetch below. Otherwise run
+  stack posted since your last fetch: if one posted from the owner's account has the first line
+  `Stack rebased on GitHub`, do the clone steps in "Stacked pull requests" instead of the fetch below. Otherwise run
   `git fetch`; if it shows a forced update of a stack member that your clone holds or that you are about to push, stop
   and report to the owner: see "Stacked pull requests". If `origin/<branch>` has commits you lack:
   - with nothing unpushed, use `git merge --ff-only origin/<branch>`;
@@ -140,9 +139,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     - After a GitHub rebase. Whoever pressed **Rebase stack**, asked the owner to press it, or merged the bottom pull
       request tells the others after the rebase shows on GitHub. The notice is a comment on the lowest open pull request
       of the stack. Its first line is exactly `Stack rebased on GitHub`, followed by the new head SHAs. Before your next
-      fetch, read the comments posted since your last fetch. Look for a comment with that first line, regardless of
-      whether it was posted by the owner or an agent (see the Gitar bullet). A Gitar commit is not a rebase; use the Gitar
-      bullet. Then, in each clone:
+      fetch, read the comments posted since your last fetch. Look for one posted from the owner's account with that
+      first line (see the Gitar bullet). An agent that pressed the button posts from that same account, so the notice
+      counts whoever pressed. A Gitar commit is not a rebase; use the Gitar bullet. Then, in each clone:
       1. Check that the tree is clean (if not, stop and report to the owner). For every stack member you hold, before
          any `git fetch` (this comes before the Gitar fetch above), run `git log --oneline origin/<branch>..<branch>`.
          If you already fetched since the rebase, or if any lists a commit, stop and report to the owner.
