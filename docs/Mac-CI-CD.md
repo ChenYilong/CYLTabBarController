@@ -238,9 +238,9 @@ jobs:
 
 | 中文 | English |
 |:---|:---|
-| **状态：未运行**，因为它需要模拟器。已在本地运行的是 framework 的构建与 analyze 以及 `scripts/spm-lint.sh`（在 `ffba11fbd` 上）。 | **Status: not run**, because it needs a simulator. What did run locally is the framework build and analyze and `scripts/spm-lint.sh`, on `ffba11fbd`. |
-| **剩余工作：** 在发布提交上运行每个适用 CI job 的本地等价命令（[ci-cd 规则](instructions/ci-cd.md)第 20 条）。 | **Remaining work:** run the local equivalent of every CI job that applies, on the release commit (rule 20 of the [ci-cd rules](instructions/ci-cd.md)). |
-| **约束：** 需要模拟器。 | **Constraints:** a simulator is needed. |
+| **状态：未完成。** 2026-12-30 在 macOS 27.4 与 Xcode 27.2 上，不需要模拟器的 CI job 的本地等价命令运行通过。单元测试与经典样式单元测试（需要模拟器）以及微信 UI 测试（需要微信开发者工具）未运行。 | **Status: not complete.** On 30 Dec 2026, on macOS 27.4 with Xcode 27.2, the local equivalents of the CI jobs that need no simulator passed. The unit tests and the classic-bar unit tests (they need a simulator) and the WeChat UI tests (they need WeChat DevTools) did not run. |
+| **剩余工作：** 在发布提交上运行上述未运行的三项的本地等价命令（[ci-cd 规则](instructions/ci-cd.md)第 20 条）。 | **Remaining work:** run the local equivalents of those three on the release commit (rule 20 of the [ci-cd rules](instructions/ci-cd.md)). |
+| **约束：** 需要模拟器与微信开发者工具。 | **Constraints:** a simulator and WeChat DevTools are needed. |
 | **已知缺陷、API 与兼容性风险、优化机会：** 没有记录已知缺陷；本项不改 API 或兼容性。没有记录优化机会。 | **Known defects, API and compatibility risks, optimization:** no known defect is recorded; this item changes no API or compatibility. No optimization is recorded. |
 | **需要的验证：** 所有本地等价命令通过，结果按提交记录在 PR 上。 | **Verification required:** every local equivalent passes, and the result is recorded on the pull request for that commit. |
 
