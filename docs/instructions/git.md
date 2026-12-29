@@ -19,7 +19,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 
 - **On any branch other than `master` or `main`, commit and push as soon as the work is written, without asking
   for confirmation.** A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). On `master` or `main`, ask first.
-- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
+- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is safe for `master` and `main`: the code stays on a branch and is never pushed to them. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
 
 - **Never commit `._*` files.** macOS writes these AppleDouble metadata files next to every file on an external volume
   (e.g. `._.claude`, `._.git`, `._.github`, `._.gitignore`, `._.pullapprove.yml`, `._ChatKit`). `.gitignore` excludes
@@ -58,7 +58,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   any push that changes `.github/workflows/*` ("refusing to allow an OAuth App to create or update workflow").
 - **HTTP/1.1 first for HTTPS downloads (added 2026-12-02, owner)**: Pull git over HTTP/1.1, which has priority over HTTP/2: run `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...` (or set it once with `git config http.version HTTP/1.1`). It avoids the cancelled HTTP/2 streams ("RST_STREAM", "early EOF", "fetch-pack: invalid index-pack output") seen when the large CYLTabBarController repository (about 291 MB) or its source mirror is downloaded, for example by SwiftPM, CocoaPods or a plain clone. SSH remotes are not affected. The same rule is rule 12 of the `ci-cd` tag ([ci-cd.md](ci-cd.md)).
 - Branch from the latest `master` for each issue or feature; a branch that builds on an open pull request is cut from the head of the top pull request of its stack (stacked on top, or chained by base branch: see "Stacked pull requests").
-- **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`. A branch that builds on an open pull request goes on the top of its stack (stacked on top, or chained by base branch: see "Stacked pull requests").
+- **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was cut from; for a branch that builds on an open pull request, that is the head branch of the top pull request of its stack (or the branch it is chained to: see "Stacked pull requests"); otherwise `master` (or `main`).
 - **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: after each new pull request, comment
   `gitar auto-apply:on` on the new pull request and on each open pull request whose Gitar dashboard comment does not show
   `Auto-apply is on`. Do not repeat it on later pushes. Gitar edits or reposts its dashboard comment; it can take more than
@@ -69,9 +69,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   - with nothing unpushed, use `git merge --ff-only origin/<branch>`;
   - with ordinary unpushed commits, rebase only those onto `origin/<branch>`;
   - with an unpushed merge of `master` or the base branch, do not rebase: note your ordinary unpushed commits with
-    `git log --first-parent --no-merges origin/<branch>..HEAD`, run `git reset --hard origin/<branch>` (clean tree), make
-    the merge again, then `git cherry-pick` those commits, oldest first (the merge of `master` or the base branch is the
-    only merge commit allowed).
+    `git log --first-parent --no-merges origin/<branch>..HEAD`, run `git reset --hard origin/<branch>` (clean tree),
+    make the merge again, then `git cherry-pick` those commits, oldest first (for a pull request that is not in a stack,
+    the merge of `master` or the base branch is the only merge commit allowed).
 
   Then push plainly (no force push). Finish this and push before a squash, and do not fetch between the squash and its
   `--force-with-lease` push (a fetch refreshes the lease, and the push could overwrite a new Gitar commit). If the lease
@@ -79,7 +79,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   squash), squash again and push with `--force-with-lease`. Keep Gitar's commit messages as they are, read each diff,
   correct a wrong change in a new commit, and report a skip-CI marker.
   A pull request that is in a stack, or that another open pull request is based on, is not squashed locally; one that is
-  in a stack also takes no merge of `master` or of its base branch: see "Stacked pull requests".
+  in a stack also takes no merge of `master` or of its base branch: see "Stacked pull requests". If `origin/<branch>`
+  was rewritten by a GitHub rebase of a stack, stop and report to the owner: see "Stacked pull requests".
 - **Stacked pull requests (added 2026-12-29, the owner ordered it)**: how to open, link, update and merge pull requests
   that build on one another. Read this whole bullet before any of these operations; GitHub's pages are at
   <https://docs.github.com/en/pull-requests/get-started/about-stacked-prs>.
@@ -87,10 +88,10 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     `git log --merges --oneline <base>..<branch>` (it lists nothing; `<base>` is `origin/` plus the branch below, or
     `origin/master`). GitHub merges a stack only with a fully linear history between its branches. Its page on
     `gh stack modify` requires, before that command starts, a history with no merge commits and no diverged branches,
-    and the pages do not define linear for the stack requirement, so we follow what we observed on 29 Dec. A pull
-    request with merge commits inside a stack showed merge conflicts and got no CI run, and it showed mergeable again
-    after it left the stack (observed; the pages do not describe it). A branch that already has merge commits, or a pull
-    request that conflicts with `master`, stays an ordinary pull request chained by base branch.
+    and the pages do not say whether a merge commit counts as non-linear, so we follow what we observed on 29 Dec. A
+    pull request with merge commits inside a stack showed merge conflicts and got no CI run, and it showed mergeable
+    again after it left the stack (observed; the pages do not describe it). A branch that already has merge commits, or
+    a pull request that conflicts with `master`, stays an ordinary pull request chained by base branch.
   - **Shape and order.** The bottom pull request targets `master`; each next pull request targets the head branch of the
     pull request below and is cut from that head. A pull request that builds on an open pull request goes on the top of
     its stack (if the top is a tracking pull request, stop and report to the owner); if the top is a draft, it is opened
@@ -103,28 +104,29 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     `X-GitHub-Api-Version: 2026-03-10`. `POST /repos/ChenYilong/CYLTabBarController/stacks` with body
     `{"pull_requests":[<bottom>,...,<top>]}` (each base ref equals the head ref below), and
     `POST .../stacks/<stack-number>/add` with a body of the same form that holds only the new numbers, from the current
-    top upward (`<stack-number>` is the `number` of the stack object in the reply of `GET .../stacks?pull_request=<n>`).
-    Note each head SHA before the call; then read the stack back with `GET .../stacks?pull_request=<n>` and check that
-    no head SHA moved.
+    top upward (`<stack-number>` is the `number` of the stack object in the reply of
+    `GET /repos/ChenYilong/CYLTabBarController/stacks?pull_request=<n>`). Note each head SHA before the call; then read
+    the stack back with `GET /repos/ChenYilong/CYLTabBarController/stacks?pull_request=<n>` and check that no head SHA
+    moved.
   - **No rewrite of a stack member by us.**
     - No `gh stack` command that creates, moves or pushes a branch or changes a stack on GitHub (`rebase`, `push`,
       `sync`, `modify`, `submit`, `link`, `merge`, `unstack`, `init`, `add`, `checkout`; a read-only one is fine);
       Unstack goes through the website or the REST call. No auto-merge on a stack member (it merges the whole group
-      below), no force push from a clone, no local squash for a pull request that is in a stack or that another open
-      pull request is based on (check with `GET .../stacks?pull_request=<n>` and `gh pr list --base <branch>`) (the
-      squash and `--force-with-lease` step below does not apply to it). Never merge `master` or another branch into a
-      stack member, and never use the Update branch button on a stack member: a merge commit is what the observation
-      above points to.
+      below) and no force push from a clone. No local squash for a pull request that is in a stack or that another open
+      pull request is based on; check with `GET /repos/ChenYilong/CYLTabBarController/stacks?pull_request=<n>` and
+      `gh pr list --base <this pull request's head branch>` (the squash and `--force-with-lease` step below does not
+      apply to it). Never merge `master` or another branch into a stack member, and never use the Update branch button
+      on a stack member: a merge commit is what the observation above points to.
     - Allowed by the owner (29 Dec 2026): GitHub's own server-side rebase of a stack, with the **Rebase stack** button
       (the pages show it on the website only; the REST pages list no rebase call) or the automatic one after a bottom
-      merge. Our own triggers: press **Rebase stack** when the stack is reviewed and green except for its history, and
-      after any push to a lower stack member (Gitar commits count), or when `master` moved ahead before the next
+      merge. Our own triggers: press **Rebase stack** (a) when the stack is reviewed and green except for its history,
+      (b) after any push to a lower stack member (Gitar commits count), or (c) when `master` moved ahead before the next
       `merge-async`; an agent without a browser asks the owner to press it. GitHub's page says **Rebase stack**
       force-pushes each rebased branch and starts CI again; the automatic rebase after a bottom merge is expected to do
       the same (not documented). After either, read each head SHA, its checks and its reviews again before
       `merge-async`.
-    - After a GitHub rebase (the session that pressed **Rebase stack** or merged the bottom pull request tells the
-      others; a Gitar commit is not a rebase, use the Gitar bullet), in each clone:
+    - After a GitHub rebase (whoever pressed **Rebase stack**, asked the owner to press it, or merged the bottom pull
+      request tells the others; a Gitar commit is not a rebase, use the Gitar bullet), in each clone:
       1. For every stack branch you hold, before any `git fetch` (this comes before the Gitar fetch above), run
          `git log --oneline origin/<branch>..<branch>`; if you already fetched since the rebase, or if any lists a
          commit, stop and report to the owner.
@@ -133,32 +135,34 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
       4. For each of those branches in turn (skip one whose pull request is merged), check it out and run
          `git reset --hard origin/<branch>`.
 
-      A clone that fetched without being told and finds `origin/<branch>` rewritten (it is not a descendant of the old
-      copy) stops and reports to the owner.
+      A clone that fetched without being told and finds `origin/<branch>` rewritten
+      (`git merge-base --is-ancestor <old origin/<branch>> origin/<branch>` fails) stops and reports to the owner.
   - **Merge bottom up, one pull request at a time.** Merging an upper stack member merges every open stack member below
     it, so each stack member from the bottom needs its own independent review and green checks on its exact head. The
     synchronous merge endpoints and mutations cannot merge a stack (GitHub's pages do not name `gh pr merge`; do not use
     it on a stack member). Use `PUT /repos/ChenYilong/CYLTabBarController/pulls/<n>/merge-async` with `sha` (the
     reviewed head of `<n>`; the pages do not say it pins the heads below, so check them just before), `merge_method`
     `squash` and `merge_action` `direct_merge`; pass no title or body. The 202 reply holds a uuid: poll
-    `GET .../merge-async/<uuid>` slowly (every 30 seconds or more, our own limit; the result is kept 24 hours) while it
-    reads `pending`. The other results: `merged`, the pull request is in its base branch; `enqueued`, it joined a merge
-    queue, which is final for that request and does not mean merged (this repository has no merge queue); `failed`, read
-    the message and do not retry blindly. Any other reply (200, 400, 409): stop and report to the owner. After a merge,
-    read each head SHA and its checks again before the next one.
+    `GET /repos/ChenYilong/CYLTabBarController/pulls/<n>/merge-async/<uuid>` slowly (every 30 seconds or more, our own
+    limit; the result is kept 24 hours) while it reads `pending`. The other results: `merged`, the pull request is in
+    its base branch; `enqueued`, it joined a merge queue, which is final for that request and does not mean merged (this
+    repository has no merge queue); `failed`, read the message and report to the owner; retry only after the cause is
+    fixed. Any other reply (200, 400, 409): stop and report to the owner. After a merge, read each head SHA and its
+    checks again before the next one.
   - **Anything else, stop and report to the owner:** the merge box shows conflicts, **Rebase stack** fails, a stack
     member whose current head has no run (see CI), a pull request is in the wrong order or closed in the middle (it
-    blocks every stack member above it). **Unstack** is allowed at once, then report to the owner (website, or
-    `POST .../stacks/<stack-number>/unstack`): it removes the open, draft and closed pull requests from the stack and
-    each keeps its base; merged and queued ones stay in it. The pages do not say that no head moves; we saw no head move
-    when we unstacked on 29 Dec (observed). A stack can be created again only while each base ref equals the head ref
-    below. Do not stack a branch that took a merge commit (our own rule, from the observation above).
-    - **After the owner says to go on (not before)**, the unstacked pull requests are ordinary again, with their usual
+    blocks every stack member above it), a stack member that took a merge commit after it was stacked. **Unstack** is
+    allowed at once, then report to the owner (website, or `POST .../stacks/<stack-number>/unstack`): it removes the
+    open, draft and closed pull requests from the stack and each keeps its base; merged and queued ones stay in it. The
+    pages say only that the pull requests are untouched, not that no head moves; we saw no head move when we unstacked
+    on 29 Dec (observed). A stack can be created again only while each base ref equals the head ref below. Do not stack
+    a branch that took a merge commit (our own rule, from the observation above).
+    - **After the owner says to go on (not before)**, the unstacked pull requests are ordinary again, with ordinary
       merge rules (independent review, green checks, `--match-head-commit`): check that the bottom one targets `master`,
       then merge it with `gh pr merge <n> --squash --match-head-commit <sha>`; change the next one's base to `master`
       (`gh pr edit <n> --base master`), merge `master` into its branch with a plain push (if that conflicts, stop and
-      report to the owner), and wait for fresh checks. Anything beyond the bottom pull request and the next one waits
-      for the owner.
+      report to the owner), and wait for fresh checks, then merge it the same way. Anything beyond the bottom pull
+      request and the next one waits for the owner.
   - **CI.** Every stack member runs the workflows as if it targeted `master`; stack data is in
     `github.event.pull_request.stack` (`number`, `size`, `position`, `base`). GitHub's pages do not say what changing a
     base does to CI; our workflows trigger on `opened`, `synchronize`, `reopened` and `ready_for_review`, so no new run
@@ -210,9 +214,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   - **Before every commit**, check that the current branch has an open pull request
     (`gh pr list --state open --head <branch>`). If it has none (never opened, closed or merged), open a new one right
     after pushing (`gh pr create --base <target> --head <branch>`).
-  - **Target branch**: the branch of the pull request that was active (open) before this one was created, when this pull
-    request builds on it (stacked on top, or chained by base branch: see "Stacked pull requests"); otherwise `master`
-    (or `main`).
+  - **Target branch**: the branch it was cut from; for a branch that builds on an open pull request, that is the head
+    branch of the top pull request of its stack (or the branch it is chained to: see "Stacked pull requests"); otherwise
+    `master` (or `main`).
   - **More than two open pull requests: ask first.** When the repository already has more than two open pull requests,
     do not open another one on your own: ask the owner whether to create a new branch and pull request or to keep
     committing on the current branch. More than two open branches make merging hard and leave no sensible target for
