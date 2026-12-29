@@ -140,7 +140,7 @@ Legend: **S** = checked in source (file text read or script-checked), **U** = un
 ## 5. Open questions
 
 1. Is docs/Publishing-Platforms.md meant to be committed with this branch (it exists untracked in the main checkout)? Until it is, three tracked files point at nothing.
-2. Which registries really hold 1.101.2 today (Maven Central ids, npm names, pub.dev package, ohpm, CocoaPods trunk for CYLDeallocBlockExecutor 1.4.0)? Repository text says Maven and pub.dev were not yet published; npm and ohpm status is unknown.
+2. Which registries really hold 1.120.0 today (Maven Central ids, npm names, pub.dev package, ohpm, CocoaPods trunk for CYLDeallocBlockExecutor 1.4.0)? Repository text says Maven and pub.dev were not yet published; npm and ohpm status is unknown.
 3. Should `release.sh bump` also set versions in package.json, pubspec.yaml, oh-package.json5 (and plugin.json)? Several scripts and docs claim it does.
 4. Is the README row 363 intentionally kept as a record, or should it be rewritten now that the mirror has the four products and traits?
 5. Should cyl-new-project be added to plugin.json (README and the mirror README both recommend it)?

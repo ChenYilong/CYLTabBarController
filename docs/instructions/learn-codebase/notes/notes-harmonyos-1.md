@@ -11,7 +11,7 @@ CYLTabBarController for HarmonyOS NEXT (ArkTS / ArkUI). Target HarmonyOS 6.0.1 (
 
 | Folder | ohpm name | Role | Depends on (oh-package.json5) |
 |:--|:--|:--|:--|
-| cyltabbar | cyl-tab-bar-controller 1.101.2 | the tab bar library (HAR); public API in Index.ets | @ohos/lottie ^2.0.38, @ohos/rive 1.0.4, cyl-animated-item, cyl-animated-item-lottie, cyl-animated-item-rive-engine, cyl-badge, cyl-utils |
+| cyltabbar | cyl-tab-bar-controller 1.120.0 | the tab bar library (HAR); public API in Index.ets | @ohos/lottie ^2.0.38, @ohos/rive 1.0.4, cyl-animated-item, cyl-animated-item-lottie, cyl-animated-item-rive-engine, cyl-badge, cyl-utils |
 | cylanimateditem | cyl-animated-item | CYLAnimatedItemView, CYLAnimatedItemStackView, engine registry, GIF and SVGA engines (pure ArkTS), colors, contrast, glass background | cyl-badge, cyl-utils |
 | cylanimateditem_lottie | cyl-animated-item-lottie | Lottie engine view (@ohos/lottie) | cyl-animated-item, cyl-utils |
 | cylanimateditem_pag | cyl-animated-item-pag | PAG engine view (@tencent/libpag ^4.4.31; root overrides pin 4.4.31) | cyl-animated-item |
@@ -89,7 +89,7 @@ Build and test tooling:
 | L4 | CrossPlatform/flutter_cyltabbar_ohos/.dart_tool/{package_config.json, package_graph.json, version} are tracked in git (generated files); no ignore rule matches them. | checked in source (git ls-files; grep of .gitignore) |
 | L5 | cylanimateditemrive/src/main/ets/CYLAnimatedItemRiveOptions.ts header names the test as cylanimateditem/test/CYLAnimatedItemRiveOptions.test.mjs, but the file lives in cylanimateditemrive/test/. | checked in source |
 | L6 | .github/workflows/harmonyos.yml uses node-version "22" while its comment says Node 22.18 or later is needed to run .ts directly; a runner image with an older 22.x would fail all module tests at import. | unverified |
-| L7 | cyldeallocblockexecutor version 1.4.0 while all other modules are 1.101.2; the vendored copy is expected, but the version policy is not written anywhere I read. | unverified |
+| L7 | cyldeallocblockexecutor version 1.4.0 while all other published modules are 1.120.0; the vendored copy is expected, but the version policy is not written anywhere I read. | unverified |
 | L8 | CYLAnimatedItemColorCount.ts lottieColor: the doc/comment says a fully transparent color is ignored; code returns undefined for alpha 0 only when the array has 4 values; arrays with 3 values are always used. Probably intended. | unverified (only the head was read) |
 | L9 | CYLAnimatedItemEngine.cylEnqueueCreate: the queue timer callback has no try/catch; one create() that throws would stop the interval callback for that tick but the timer stays registered until the queue empties; a thrown create leaves later creates delayed by one interval. Low impact. | unverified (guess from code read) |
 | L10 | CYLAnimatedItemGIFView.cylLoad does not release frames if the view disappears while cylDecode is running other than the url check (it checks url equality, not "still mounted"); a view removed mid-decode and not re-created keeps its decoded PixelMaps until GC. | unverified (guess) |
@@ -113,7 +113,7 @@ Build and test tooling:
 ## 6. Open questions
 
 1. Is Node 22 on the CI runner new enough to import .ts directly (>= 22.18)? Does any workflow step verify it?
-2. Should the vendored dealloc library keep its own version or follow 1.101.2?
+2. Should the vendored dealloc library keep its own version or follow 1.120.0?
 3. Should .dart_tool be removed from git and ignored?
 4. Was the Remote Config skin demo, the Flutter plugin and the badge attribute parser ever built after their "written statically" notes (2026-12-05 to 12-09)? The notes still say not built.
 5. Which statement about cylanimateditem dependencies is right for docs (README, Index.ets header or oh-package.json5)? (The last is authoritative for builds.)
