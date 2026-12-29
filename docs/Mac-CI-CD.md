@@ -13,7 +13,7 @@
 
 | 中文 | English |
 |:---|:---|
-| **2026-12-17 说明**：本文是 2026-11 的调研记录。其中的 `scripts/pod-lint.sh`（`lib`、`push` 等）与 `pod trunk push` 已不存在（CocoaPods Trunk 自 2026-12-02 起只读）；当前发布流程是 `scripts/release.sh`（`bump`、`check-tag`、`versions`、`xcframework`、`tag`）与 `.github/workflows/release.yml`，细节见 `docs/instructions/ci-cd.md`。下文除删去的 CocoaPods 步骤外按调研时的状态保留。 | **Note, 2026-12-17**: this is the research record of 2026-11. `scripts/pod-lint.sh` (`lib`, `push` and so on) and `pod trunk push` named below no longer exist (CocoaPods Trunk has been read-only since 2026-12-02); the current release flow is `scripts/release.sh` (`bump`, `check-tag`, `versions`, `xcframework`, `tag`) and `.github/workflows/release.yml`, see `docs/instructions/ci-cd.md`. Apart from the removed CocoaPods steps, the text below is kept as it was at the time of the research. |
+| **2026-12-17 说明**：本文是 2026-11 的调研记录。其中的 `scripts/pod-lint.sh`（`lib`、`push` 等）与 `pod trunk push` 已不存在（CocoaPods Trunk 只读）；当前发布流程是 `scripts/release.sh`（`bump`、`check-tag`、`versions`、`xcframework`、`tag`）与 `.github/workflows/release.yml`，细节见 `docs/instructions/ci-cd.md`。下文除删去的 CocoaPods 步骤外按调研时的状态保留。 | **Note, 2026-12-17**: this is the research record of 2026-11. `scripts/pod-lint.sh` (`lib`, `push` and so on) and `pod trunk push` named below no longer exist (CocoaPods Trunk is read-only); the current release flow is `scripts/release.sh` (`bump`, `check-tag`, `versions`, `xcframework`, `tag`) and `.github/workflows/release.yml`, see `docs/instructions/ci-cd.md`. Apart from the removed CocoaPods steps, the text below is kept as it was at the time of the research. |
 
 | 中文 | English |
 |:---|:---|

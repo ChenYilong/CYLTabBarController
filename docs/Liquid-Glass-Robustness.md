@@ -140,7 +140,7 @@ flowchart LR
 | **状态：未验证。** `CHANGELOG.md` 中本次发布的崩溃与缺 Tab 修复各有回归测试，但没有记录任何一个在去掉对应修复后失败的输出。 | **Status: not verified.** Each crash and missing-tab fix of this release in `CHANGELOG.md` has a regression test, but no output of any of them failing with its fix removed was recorded. |
 | **剩余工作：** 逐项去掉修复，运行对应的回归测试，并保存失败输出。 | **Remaining work:** remove each fix in turn, run its regression test and keep the failing output. |
 | **约束：** 需要模拟器；依赖经典 TabBar 的测试需要在经典样式下运行，跳过不算失败。 | **Constraints:** needs a simulator; tests that depend on the classic tab bar need the classic style, and a skip is not a failure. |
-| **已知缺陷、API 与兼容性风险、优化机会：** 没有记录经典样式保留角标的测试在去掉修复后的运行。本项不改 API。没有记录优化机会。 | **Known defects, API and compatibility risks, optimization:** no run of the classic kept-tab badge test without the fix was recorded. This item changes no API. No optimization is recorded. |
+| **已知缺陷、API 与兼容性风险、优化机会：** 没有记录已知缺陷。本项不改 API。没有记录优化机会。 | **Known defects, API and compatibility risks, optimization:** no known defect is recorded. This item changes no API. No optimization is recorded. |
 | **需要的验证：** 每个回归测试都有去掉修复时失败、恢复修复后通过的记录。 | **Verification required:** for each regression test, a record that it fails without the fix and passes with it. |
 
 ### [CN]TODO：Xcode 26.3 编译本库时 Swift 编译器崩溃
