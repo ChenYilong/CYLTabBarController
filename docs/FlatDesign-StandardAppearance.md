@@ -62,6 +62,7 @@ flowchart LR
 | [用法](#用法--usage) | [Usage](#用法--usage) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [`items` 中的 `UITabBarItem`](#items-中的-uitabbaritem--uitabbaritem-in-items) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [`UITabBarItem` in `items`](#items-中的-uitabbaritem--uitabbaritem-in-items) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO](#todo) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO](#todo) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO：iOS 17.5 上 27 个单元测试用例失败](#todoios-175-上-27-个单元测试用例失败--todo-27-unit-cases-fail-on-ios-175) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO: 27 unit cases fail on iOS 17.5](#todoios-175-上-27-个单元测试用例失败--todo-27-unit-cases-fail-on-ios-175) |
 | [映射关系](#映射关系--mapping) | [Mapping](#映射关系--mapping) |
 | [Demo](#demo) | [Demo](#demo) |
 | [截图](#截图--screenshots) | [Screenshots](#截图--screenshots) |
@@ -115,6 +116,16 @@ tabBarController.tabBar.standardAppearance = appearance
 |:---|:---|
 | 转换只复制标题、图片、选中图片；代理与 `selectedItem` 返回转换后的 item，之后对原 item 的修改不会同步。`tabBarItems` 仍静默丢弃 `UITabBarItem`。 | Only title, image and selected image are copied; the delegate and `selectedItem` return the converted item, and later changes to the original do not reach the bar. `tabBarItems` still silently drops `UITabBarItem`s. |
 | 单元测试：`CYLTabBarControllerTests/CYLFlatDesignDelegateTests.swift` 中的 `CYLFlatDesignSystemItemsTests`（数量、标题、图片、选中图片；全扁平数组原样传递）。未验证：Release 构建；其他 iOS 版本。`tabBarItems` 丢弃问题为 item 149。 | Unit test: `CYLFlatDesignSystemItemsTests` in `CYLTabBarControllerTests/CYLFlatDesignDelegateTests.swift` (count, title, image, selected image; an all-FlatDesign array passes through unchanged). Not verified: a Release build; other iOS versions. The `tabBarItems` drop is item 149. |
+
+### TODO：iOS 17.5 上 27 个单元测试用例失败 / TODO: 27 unit cases fail on iOS 17.5
+
+| 中文 | English |
+|:---|:---|
+| **状态：未修复。** 上面的记录中，525 个单元测试用例有 27 个在 iOS 17.5（Xcode 27.2，iPhone 15）上失败；修复前（`c55c475e6`）与修复后都失败。记录没有写出用例名称。 | **Status: not fixed.** In the record above, 27 of 525 unit cases failed on iOS 17.5 (Xcode 27.2, iPhone 15), both before the fix (`c55c475e6`) and after it. The record does not name the cases. |
+| **剩余工作：** 在 iOS 17.5 上重新运行完整单元测试，记录失败用例名称，并逐个修复或说明原因。 | **Remaining work:** run the full unit suite on iOS 17.5 again, record the names of the failing cases, and fix or explain each. |
+| **约束：** 需要 iOS 17.5 模拟器。 | **Constraints:** needs an iOS 17.5 simulator. |
+| **已知缺陷、API 与兼容性风险、优化机会：** 这 27 个失败是已知缺陷，原因未记录。本项不改 API。没有记录优化机会。 | **Known defects, API and compatibility risks, optimization:** the 27 failures are a known defect with no recorded cause. This item changes no API. No optimization is recorded. |
+| **需要的验证：** iOS 17.5 上完整单元测试 0 失败，或每个失败都有记录的原因。 | **Verification required:** the full unit suite on iOS 17.5 has 0 failures, or each failure has a recorded cause. |
 
 ## 映射关系 / Mapping
 
