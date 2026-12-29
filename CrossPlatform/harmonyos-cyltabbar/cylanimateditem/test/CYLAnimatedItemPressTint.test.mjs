@@ -11,3 +11,15 @@ test('the pressed glass tint is drawn above the glass backdrop effect, not on th
   const background = view.slice(view.indexOf('private cylItemBackgroundColor()'), view.indexOf('private cylPlacement()'));
   assert.doesNotMatch(background, /glassTint\(pressed/);
 });
+
+test('a pressed glass item replaces its rest tint, as iOS and Android: the node is transparent and the layer draws the highlight', async () => {
+  const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+  const background = view.slice(view.indexOf('private cylItemBackgroundColor()'), view.indexOf('private cylPressedTintDrawn()'));
+  assert.match(background, /cylItemGlassDrawn\(\)\)\s*\{\s*return Color\.Transparent;/);
+});
+
+test('the decorative press layer is hidden from accessibility', async () => {
+  const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+  const layer = view.slice(view.indexOf('private cylPressedTintLayer()'), view.indexOf('private cylPlacement()'));
+  assert.match(layer, /\.accessibilityLevel\('no'\)/);
+});
