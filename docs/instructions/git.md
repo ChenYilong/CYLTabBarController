@@ -18,8 +18,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **`git cz` style commits, English only (added 2026-11-16)**: Every commit is a Commitizen (`git cz`) style commit (`{type}{scope}: {emoji}{subject}`, see the Commitizen rules below), and the whole commit message is written in English: subject, body, TODO notes and trailers. No Chinese characters are allowed anywhere in a commit message. When a commit refers to Chinese text (a user prompt, a document, a string), give its English translation or link the document instead. Check before every push: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[\u4e00-\u9fff]', sys.stdin.read()) else 0)"` must print nothing; reword a commit that fails.
 
 - **On any branch other than `master` or `main`, commit and push as soon as the work is written, without asking
-  for confirmation.** A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (**Rebase stack** is pressed by the owner, or by an agent that the owner told to press it for that stack; an agent that was not told asks the owner and does nothing else) (see "Stacked pull requests"). On `master` or `main`, ask first.
-- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (**Rebase stack** is pressed by the owner, or by an agent that the owner told to press it for that stack; an agent that was not told asks the owner and does nothing else) (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
+  for confirmation.** A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (the owner presses it or says who does; see "Stacked pull requests"). On `master` or `main`, ask first.
+- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (the owner presses it or says who does; see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
 
 - **Never commit `._*` files.** macOS writes these AppleDouble metadata files next to every file on an external volume
   (e.g. `._.claude`, `._.git`, `._.github`, `._.gitignore`, `._.pullapprove.yml`, `._ChatKit`). `.gitignore` excludes
@@ -117,25 +117,25 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     `GET /repos/ChenYilong/CYLTabBarController/stacks?pull_request=<n>` and check that no head SHA moved; if one moved,
     stop and report.
   - **No rewrite of a stack member by us.**
-    - No `gh stack` command that creates, moves or pushes a branch or changes a stack on GitHub (`rebase`, `push`,
-      `sync`, `modify`, `submit`, `link`, `merge`, `unstack`, `delete`, `init`, `add`, `checkout`, `switch`, `up`,
-      `down`, `top`, `bottom`, `trunk`; `gh stack view` is the only one used on a stack member); Unstack goes through
-      the website or the REST call. No auto-merge on a stack member (it merges the whole group below) and no force push
-      from a clone. No local squash for a pull request that is in a stack or that another open pull request is based on;
-      check with `GET /repos/ChenYilong/CYLTabBarController/stacks?pull_request=<n>` and
+    - No `gh stack` command except `gh stack view`; Unstack goes through the website or the REST call. No auto-merge on
+      a stack member (it merges the whole group below) and no force push from a clone. No local squash for a pull
+      request that is in a stack or that another open pull request is based on; check with
+      `GET /repos/ChenYilong/CYLTabBarController/stacks?pull_request=<n>` and
       `gh pr list --base <this pull request's head branch>` (the squash and `--force-with-lease` step below does not
       apply to it). Never merge `master` or another branch into a stack member, and never use the Update branch button
       on a stack member, and never run `git pull` on one (use `git fetch` and the steps here): the observation above
-      shows that a merge commit breaks a stack.
+      (not documented by GitHub) is why a stack member gets no merge commit.
     - Allowed by the owner (29 Dec 2026): GitHub's own server-side rebase of a stack. It runs from the **Rebase stack**
       button or automatically after a bottom merge. The pages show the button on the website only; the REST pages list
-      no rebase call. Our own triggers for pressing **Rebase stack** follow. Press it (a) when the stack is reviewed and
-      green except for its history. Press it (b) after any push to a lower stack member (any stack member that has
-      another one above it; Gitar commits count). Press it (c) when `master` moved ahead before the next `merge-async`.
-      **Rebase stack** is pressed by the owner, or by an agent that the owner told to press it for that stack; an agent
-      that was not told asks the owner and does nothing else. GitHub's page says **Rebase stack** force-pushes each
-      rebased branch and starts CI again; the automatic rebase after a bottom merge is expected to do the same (not
-      documented). After either, read each head SHA, its checks and its reviews again before `merge-async`.
+      no rebase call. **Rebase stack** is pressed by the owner, or by an agent the owner told to press it for that
+      stack. An agent that was not told asks the owner and does not press, rebase or force-push. Our own triggers for
+      pressing **Rebase stack** follow. Press it (a) when the stack is reviewed and green except for its history. Press
+      it (b) after any push to a lower stack member (any stack member that has another one above it; Gitar commits
+      count). Press it (c) when `master` moved ahead before the next `merge-async`. An agent that asked the owner still
+      posts the notice after the rebase shows on GitHub and runs the clone steps. GitHub's page says **Rebase stack**
+      force-pushes each rebased branch and starts CI again; the automatic rebase after a bottom merge is expected to do
+      the same (not documented). After either, read each head SHA, its checks and its reviews again before
+      `merge-async`.
     - After a GitHub rebase. Whoever pressed **Rebase stack**, asked the owner to press it, or merged the bottom pull
       request tells the others with a comment on the lowest open pull request of the stack, after the rebase shows on
       GitHub. Its first line is exactly `Stack rebased on GitHub`, followed by the new head SHAs; each clone reads that
