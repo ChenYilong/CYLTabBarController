@@ -1427,7 +1427,11 @@ extension CYLPlusButton {
         while let parent = outermost.superview, parent !== self {
             outermost = parent
         }
-        if outermost !== self, outermost.layer.needsLayout() {
+        // [EN] Not guarded: layoutIfNeeded is free when nothing is pending, and the outer view's layer.needsLayout() does not
+        //      see a layout pending deeper in its subtree.
+        // [CN] 不加判断：没有待处理的布局时 layoutIfNeeded 没有开销；外层视图的 layer.needsLayout() 看不到其子树深处
+        //      待处理的布局。
+        if outermost !== self {
             outermost.layoutIfNeeded()
         }
         var view: UIView? = titleSuperview
