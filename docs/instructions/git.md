@@ -18,8 +18,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **`git cz` style commits, English only (added 2026-11-16)**: Every commit is a Commitizen (`git cz`) style commit (`{type}{scope}: {emoji}{subject}`, see the Commitizen rules below), and the whole commit message is written in English: subject, body, TODO notes and trailers. No Chinese characters are allowed anywhere in a commit message. When a commit refers to Chinese text (a user prompt, a document, a string), give its English translation or link the document instead. Check before every push: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[\u4e00-\u9fff]', sys.stdin.read()) else 0)"` must print nothing; reword a commit that fails.
 
 - **On any branch other than `master` or `main`, commit and push as soon as the work is written, without asking
-  for confirmation.** A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). On `master` or `main`, ask first.
-- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
+  for confirmation.** A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (pressed by the owner or by an agent with a browser; without one, ask the owner) (see "Stacked pull requests"). On `master` or `main`, ask first.
+- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (pressed by the owner or by an agent with a browser; without one, ask the owner) (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
 
 - **Never commit `._*` files.** macOS writes these AppleDouble metadata files next to every file on an external volume
   (e.g. `._.claude`, `._.git`, `._.github`, `._.gitignore`, `._.pullapprove.yml`, `._ChatKit`). `.gitignore` excludes
@@ -56,7 +56,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **Push over SSH first**: `git push origin <branch>` (`origin` is `git@github.com:ChenYilong/CYLTabBarController.git`).
   Use HTTPS with the `gh` credential helper only when SSH fails: its token has no `workflow` scope, so GitHub rejects
   any push that changes `.github/workflows/*` ("refusing to allow an OAuth App to create or update workflow").
-- **HTTP/1.1 first for HTTPS downloads (added 2026-12-02, owner)**: Pull git over HTTP/1.1, which has priority over HTTP/2: run `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...` (or set it once with `git config http.version HTTP/1.1`). It avoids the cancelled HTTP/2 streams ("RST_STREAM", "early EOF", "fetch-pack: invalid index-pack output") seen when the large CYLTabBarController repository (about 291 MB) or its source mirror is downloaded, for example by SwiftPM, CocoaPods or a plain clone. SSH remotes are not affected. The same rule is rule 12 of the `ci-cd` tag ([ci-cd.md](ci-cd.md)).
+- **HTTP/1.1 first for HTTPS downloads (added 2026-12-02, owner)**: Pull git over HTTP/1.1, which has priority over HTTP/2: run `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...` (on a stack member: fetch only) (or set it once with `git config http.version HTTP/1.1`). It avoids the cancelled HTTP/2 streams ("RST_STREAM", "early EOF", "fetch-pack: invalid index-pack output") seen when the large CYLTabBarController repository (about 291 MB) or its source mirror is downloaded, for example by SwiftPM, CocoaPods or a plain clone. SSH remotes are not affected. The same rule is rule 12 of the `ci-cd` tag ([ci-cd.md](ci-cd.md)).
 - Branch from the latest `master` for each issue or feature; a branch that builds on an open pull request is cut from the head of the top pull request of its stack (stacked on top, or chained by base branch: see "Stacked pull requests").
 - **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the head branch of the pull request it was cut from (the top pull request of its stack, or the one it is chained to: see "Stacked pull requests"); otherwise `master` (or `main`).
 - **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: after each new pull request, comment
@@ -65,10 +65,11 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   30 minutes after the command, so check later without short polling. Report any pull request that still does not show
   `Auto-apply is on`.
 - **Before a push: bring in what Gitar committed (added 2026-12-29, owner)**: Gitar commits fixes onto pull request
-  branches. Before the fetch, if the branch is in a stack, read the newest comment on the lowest open pull request of
-  the stack: if it announces a GitHub rebase newer than your last fetch, do the clone steps in "Stacked pull requests"
-  instead of the fetch below. Otherwise run `git fetch`; if it shows a forced update of a stack member's branch, stop
-  and report to the owner: see "Stacked pull requests". If `origin/<branch>` has commits you lack:
+  branches. Before the fetch, if the branch is in a stack, read the comments on the lowest open pull request of the
+  stack posted since your last fetch: if one has the first line `Stack rebased on GitHub`, do the clone steps in
+  "Stacked pull requests" instead of the fetch below. Otherwise run `git fetch`; if it shows a forced update of a stack
+  member that your clone holds or that you are about to push, stop and report to the owner: see "Stacked pull requests".
+  If `origin/<branch>` has commits you lack:
   - with nothing unpushed, use `git merge --ff-only origin/<branch>`;
   - with ordinary unpushed commits, rebase only those onto `origin/<branch>`;
   - with an unpushed merge of `master` or the base branch, do not rebase: note your ordinary unpushed commits with
@@ -132,8 +133,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
       its reviews again before `merge-async`.
     - After a GitHub rebase. Whoever pressed **Rebase stack**, asked the owner to press it, or merged the bottom pull
       request tells the others with a comment on the lowest open pull request of the stack, after the rebase shows on
-      GitHub; each clone reads that comment before its next fetch (see the Gitar bullet). A Gitar commit is not a
-      rebase; use the Gitar bullet. Then, in each clone:
+      GitHub. Its first line is exactly `Stack rebased on GitHub`, followed by the new head SHAs; each clone reads that
+      comment before its next fetch (see the Gitar bullet). A Gitar commit is not a rebase; use the Gitar bullet. Then,
+      in each clone:
       1. For every stack member you hold, before any `git fetch` (this comes before the Gitar fetch above), run
          `git log --oneline origin/<branch>..<branch>`; if you already fetched since the rebase, or if any lists a
          commit, stop and report to the owner.
