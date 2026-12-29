@@ -1,3 +1,8 @@
+## 1.110.1
+
+* No Flutter change. Released with the iOS core 1.110.1, which fixes tab bar crashes (a tap on a title that is too wide with Liquid Glass, a refused
+  tab tap with more than five tabs, a plus button page on the first place) and missing tabs and badges.
+
 ## 1.110.0
 
 * A configuration change made before the native view is created is now applied once the view exists.
