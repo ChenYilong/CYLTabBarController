@@ -429,8 +429,14 @@ extension UIViewController {
         if stack.contains(viewController) || stack.last?.isKind(of: type(of: viewController)) == true {
             return
         }
-        navigationController?.cylPerformStackChange(showing: viewController, animated: animated) {
-            navigationController?.pushViewController(viewController, animated: animated)
+        guard let navigationController else { return }
+        if navigationController is CYLBaseNavigationController {
+            // [EN] Its override makes the stack change. [CN] 栈变化由它重写的方法完成。
+            navigationController.pushViewController(viewController, animated: animated)
+        } else {
+            navigationController.cylPushInStackChange(viewController, animated: animated) {
+                navigationController.pushViewController(viewController, animated: animated)
+            }
         }
     }
 
@@ -592,6 +598,21 @@ extension UIViewController {
             return control
         }
         return tabBarItem.cyl_tabButton ?? cylGetViewControllerInsteadOfNavigation().tabBarItem.cyl_tabButton
+    }
+}
+
+// MARK: - UINavigationController: the push inside a stack change
+
+extension UINavigationController {
+
+    /**
+     * [EN] Runs `push`, the push of `page`, inside the stack change of `cylPerformStackChange(showing:animated:change:)`. Shared by
+     *      `cylPush(_:animated:)` and the `pushViewController` override of `CYLBaseNavigationController`.
+     * [CN] 在 `cylPerformStackChange(showing:animated:change:)` 的栈变化中执行 `push`（即 `page` 的 push）。由
+     *      `cylPush(_:animated:)` 与 `CYLBaseNavigationController` 重写的 `pushViewController` 共用。
+     */
+    func cylPushInStackChange(_ page: UIViewController, animated: Bool, push: () -> Void) {
+        cylPerformStackChange(showing: page, animated: animated, change: push)
     }
 }
 

@@ -26,7 +26,7 @@ open class CYLBaseNavigationController: UINavigationController {
 
     open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
         cylBaseNavigationWillPush(viewController)
-        cylPerformStackChange(showing: viewController, animated: animated) {
+        cylPushInStackChange(viewController, animated: animated) {
             super.pushViewController(viewController, animated: animated)
         }
     }
