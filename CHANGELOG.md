@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: crash on `UITabBarItem` objects in `CYLFlatDesignTabBar.items` / 修复：`CYLFlatDesignTabBar.items` 中的 `UITabBarItem` 导致崩溃
+
+- **[EN]** iOS, FlatDesign: `UITabBarItem` objects set on `CYLFlatDesignTabBar.items` from Objective-C ended the app. The items are now converted to `CYLFlatDesignTabBarItem`; only title, image and selected image are copied, and later changes to the original do not reach the bar ([#918](https://github.com/ChenYilong/CYLTabBarController/pull/918)). Details: `docs/FlatDesign-StandardAppearance.md`.
+- **[CN]** iOS 扁平样式：从 Objective-C 向 `CYLFlatDesignTabBar.items` 设置 `UITabBarItem` 会崩溃。现在会转换为 `CYLFlatDesignTabBarItem`；只复制标题、图片和选中图片，之后对原 item 的修改不会同步到 TabBar。
+
 ### Fixed: a page pushed with `animated: false` grew on screen from the top left corner ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)) / 修复：以 `animated: false` push 的页面在屏幕上从左上角放大
 
 - **[EN]** Cause: from iOS 27, when a push without animation hides the tab bar, UIKit can size the pushed page on screen with an animation (seen with a table page on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5). Fix: `CYLBaseNavigationController` runs a change with animations disabled when all of this is true: iOS 27 or later; `animated` is `false`; the page (pushed, or the last one of `setViewControllers`) has `hidesBottomBarWhenPushed` before the call reaches UIKit; the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call. Every iOS 27 or later device takes this path for such a change, whether or not UIKit would have grown that page, and there is no switch to turn it off. Outside such a change, every other push takes the same path as before.
