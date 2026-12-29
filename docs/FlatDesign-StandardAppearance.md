@@ -60,6 +60,8 @@ flowchart LR
 | 中文 | English |
 |:---|:---|
 | [用法](#用法--usage) | [Usage](#用法--usage) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [`items` 中的 `UITabBarItem`](#items-中的-uitabbaritem--uitabbaritem-in-items) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [`UITabBarItem` in `items`](#items-中的-uitabbaritem--uitabbaritem-in-items) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO](#todo) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO](#todo) |
 | [映射关系](#映射关系--mapping) | [Mapping](#映射关系--mapping) |
 | [Demo](#demo) | [Demo](#demo) |
 | [截图](#截图--screenshots) | [Screenshots](#截图--screenshots) |
@@ -99,6 +101,20 @@ tabBarController.tabBar.standardAppearance = appearance
 | 也可以直接设置扁平样式 TabBar：`((CYLFlatDesignTabBar *)tabBarController.cyl_tabBar).standardAppearance = appearance;` | You can also set it on the flat design tab bar directly: `((CYLFlatDesignTabBar *)tabBarController.cyl_tabBar).standardAppearance = appearance;` |
 | 单个 Tab：设置子控制器的 `tabBarItem.standardAppearance`（或 `CYLFlatDesignTabBarItem.standardAppearance`），该 Tab 选中时整个 TabBar 使用它，与 `UITabBar` 相同。 | One tab: set the child's `tabBarItem.standardAppearance` (or `CYLFlatDesignTabBarItem.standardAppearance`); while that tab is selected the whole bar uses it, as `UITabBar` does. |
 | 运行时可随时重新赋值，扁平样式 TabBar 立即更新（KVO；未收到 KVO 时在下次布局更新）。 | Assign a new one at any time; the flat design tab bar updates at once (KVO; otherwise on the next layout). |
+
+### `items` 中的 `UITabBarItem` / `UITabBarItem` in `items`
+
+| 中文 | English |
+|:---|:---|
+| 缺陷：Objective-C 向 `CYLFlatDesignTabBar.items` 传入 `UITabBarItem` 会崩溃。修复：`cylFlatDesignSetItems` 将其转为扁平样式 item。 | Bug: `UITabBarItem`s set on `CYLFlatDesignTabBar.items` from Objective-C trapped. Fix: `cylFlatDesignSetItems` converts them. |
+| 已验证（2026-12-28，Xcode 27.2，iPhone 15 iOS 17.5，对比页）：修复前 HEAD `c55c475e6` 报 `Expected CYLFlatDesignTabBarItem but found UITabBarItem`；HEAD 加修复与 Swift 版示例均不再崩溃。单元测试 525 个：扁平样式 38 个通过；27 个用例失败，HEAD 上同样失败。 | Verified (2026-12-28, Xcode 27.2, iPhone 15 iOS 17.5, comparison page): HEAD `c55c475e6` failed with `Expected CYLFlatDesignTabBarItem but found UITabBarItem`; HEAD plus the fix and the Swift example no longer trap. Unit tests, 525 run: the 38 FlatDesign tests pass; 27 cases fail, as they do on HEAD. |
+
+### TODO
+
+| 中文 | English |
+|:---|:---|
+| 转换只复制标题、图片、选中图片；代理与 `selectedItem` 返回转换后的 item，之后对原 item 的修改不会同步。`tabBarItems` 仍静默丢弃 `UITabBarItem`。 | Only title, image and selected image are copied; the delegate and `selectedItem` return the converted item, and later changes to the original do not reach the bar. `tabBarItems` still silently drops `UITabBarItem`s. |
+| 单元测试：`CYLTabBarControllerTests/CYLFlatDesignDelegateTests.swift` 中的 `CYLFlatDesignSystemItemsTests`（数量、标题、图片、选中图片；全扁平数组原样传递）。未验证：Release 构建；其他 iOS 版本。`tabBarItems` 丢弃问题为 item 149。 | Unit test: `CYLFlatDesignSystemItemsTests` in `CYLTabBarControllerTests/CYLFlatDesignDelegateTests.swift` (count, title, image, selected image; an all-FlatDesign array passes through unchanged). Not verified: a Release build; other iOS versions. The `tabBarItems` drop is item 149. |
 
 ## 映射关系 / Mapping
 
