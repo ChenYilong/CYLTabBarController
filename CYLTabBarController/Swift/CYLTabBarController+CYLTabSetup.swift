@@ -444,9 +444,17 @@ extension CYLTabBarController {
             sheet.isDiscarded = true
             sheet.presentingViewController?.dismiss(animated: false)
         }
+        // FIX: in FlatDesign without its part, tabs set again left only the PlusButton on the bar.
+        // [EN] That style hands the tabs to the FlatDesign part alone. Without it they are not installed, so the order and
+        //      the library "More" stay: removing "More" empties UIKit's list.
+        // [CN] 扁平样式只把 Tab 交给扁平样式子库。缺少该子库时 Tab 不会被安装，因此保留原有顺序与库的「更多」：移除「更多」会清空
+        //      UIKit 的列表。
+        let installs = tabBarStyleType != .flatDesign || cylFlatDesignTabSetup.cylFlatDesignSetViewControllers != nil
         // [EN] The saved order, before the first layout. [CN] 在首次布局前应用已保存的顺序。
-        let newTabs = cylArrangeNewTabs(newViewControllers ?? [])
-        cylRemoveLibraryMore()
+        let newTabs = installs ? cylArrangeNewTabs(newViewControllers ?? []) : newViewControllers ?? []
+        if installs {
+            cylRemoveLibraryMore()
+        }
         // [EN] Known from now on (`+cyl_tabBarControllerForContext:`); not on a tear-down (nil / empty), when no weak
         //      reference may be formed. [CN] 从现在起可以被查到；销毁过程中（nil / 空数组）不记录，此时不能再建立弱引用。
         if !newTabs.isEmpty {
