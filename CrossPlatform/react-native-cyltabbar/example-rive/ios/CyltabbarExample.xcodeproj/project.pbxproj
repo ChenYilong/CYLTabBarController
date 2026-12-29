@@ -249,7 +249,6 @@
 			);
 			name = CyltabbarExampleTests;
 			packageProductDependencies = (
-				CAFEF2000000000000000031 /* CYLTabBarTraits */,
 			);
 			productName = CyltabbarExampleTests;
 			productReference = 07F82F282911F9CBAFDF3193 /* CyltabbarExampleTests.xctest */;
@@ -768,6 +767,12 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/CYLAnimatedItem/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/Utils/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/ObjC/include",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -777,6 +782,11 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.cyltabbar.CyltabbarExampleTests;
 				SWIFT_OBJC_BRIDGING_HEADER = "CyltabbarExampleTests/CyltabbarAnimationViewTestSupport.h";
+				SWIFT_INCLUDE_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/CYLAnimatedItem/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/Utils/include",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RN_SPM_FLAVOR = release;
 				"RN_SPM_HERMES_BINARY[sdk=appletvos*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/tvos-arm64/hermesvm.framework/hermesvm";
@@ -805,6 +815,12 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/CYLAnimatedItem/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/Utils/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/ObjC/include",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -814,6 +830,11 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.cyltabbar.CyltabbarExampleTests;
 				SWIFT_OBJC_BRIDGING_HEADER = "CyltabbarExampleTests/CyltabbarAnimationViewTestSupport.h";
+				SWIFT_INCLUDE_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/CYLAnimatedItem/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/Utils/include",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RN_SPM_FLAVOR = debug;
 				"RN_SPM_HERMES_BINARY[sdk=appletvos*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/tvos-arm64/hermesvm.framework/hermesvm";
@@ -884,10 +905,6 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		CAFEF2000000000000000031 /* CYLTabBarTraits */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = CYLTabBarTraits;
-		};
 		3AFDEFB917B01458307FDE0A /* Autolinked */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C2FECF1430FDAAE3BF355839 /* XCLocalSwiftPackageReference "autolinking" */;
