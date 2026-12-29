@@ -54,7 +54,7 @@ jobs:
     name: shellcheck
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel another run. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消其他运行。
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-shellcheck-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-shellcheck-{1}', github.run_id, matrix.demo) }}
       cancel-in-progress: false
@@ -83,7 +83,7 @@ jobs:
     name: SwiftPM lint
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel another run. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消其他运行。
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-lint-{1}', github.run_id, matrix.demo) }}
       cancel-in-progress: false
@@ -107,7 +107,7 @@ jobs:
     name: Framework build and analyze
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel another run. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消其他运行。
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-framework-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-framework-{1}', github.run_id, matrix.demo) }}
       cancel-in-progress: false
@@ -182,7 +182,7 @@ jobs:
     name: Unit tests
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel another run. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消其他运行。
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-unit-tests-{1}', github.run_id, matrix.demo) }}
       cancel-in-progress: false
@@ -203,6 +203,39 @@ jobs:
           path: build/unit-tests.log
           if-no-files-found: ignore
 
+  # [EN] The classic tab bar of the system: the runners' newest runtimes draw Liquid Glass, where the tests that need the
+  #      classic bar skip.
+  # [CN] 系统的经典 TabBar：runner 上最新的运行时绘制液态玻璃，需要经典 TabBar 的测试在那里会跳过。
+  classic-bar:
+    name: Unit tests, classic bar (iOS 18.6)
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-classic-bar', github.ref) || format('ios-skip-{0}-classic-bar', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulator with iOS 18.6
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          xcodebuild -downloadPlatform iOS -buildVersion 18.6
+          xcrun simctl create cyl-classic "iPhone 16" com.apple.CoreSimulator.SimRuntime.iOS-18-6
+      - name: xcodebuild test
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          scripts/unit-tests.sh cyl-classic \
+            -only-testing:CYLTabBarControllerTests/CYLTitleOnlyTabBadgeTests \
+            -only-testing:CYLTabBarControllerTests/CYLReplacedTabsTests
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always() && needs.changes.outputs.code == 'true'
+        with:
+          name: unit-tests-classic-log
+          path: build/unit-tests.log
+          if-no-files-found: ignore
+
   # [EN] Carthage: the XCFramework a release attaches for Carthage's binary spec (docs/Carthage.md), built as the
   #      Release workflow builds it (`scripts/release.sh xcframework`, from a copy without CrossPlatform/), then a check
   #      that the binary spec is valid JSON.
@@ -212,7 +245,7 @@ jobs:
     name: Carthage
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel another run. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消其他运行。
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-carthage-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-carthage-{1}', github.run_id, matrix.demo) }}
       cancel-in-progress: false
@@ -233,14 +266,14 @@ jobs:
           unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLUtilsKit.xcframework/Info.plist"
           python3 -c 'import json; json.load(open("CYLTabBarController.json"))'
 
-  # [EN] Every demo, one job each; one failing demo does not stop the others.
-  # [CN] 每个 Demo 一个 job；一个 Demo 失败不会中止其他 Demo。
+  # [EN] Every demo, one job each; a failing demo cancels nothing (in a sample of 8 successful runs the last demo ended 1.8 to 4.4 h after the last other job: a sample, not a rule); a failure in another job of this workflow cancels the demos that have not ended.
+  # [CN] 每个 Demo 一个 job；Demo 失败不取消任何东西（抽样的 8 次成功运行中，最后一个 Demo 比其他最后一个 job 晚结束 1.8 到 4.4 小时：这是抽样，不是规则）；本工作流其他 job 失败时会取消尚未结束的 Demo。
   examples:
     # [EN] SwiftPM demos only (owner, 2026-12-04, docs/instructions/examples.md). [CN] 只构建 SwiftPM Demo（owner，2026-12-04）。
     name: Demo ${{ matrix.demo }}
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel another run. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消其他运行。
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-examples-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-examples-{1}', github.run_id, matrix.demo) }}
       cancel-in-progress: false
@@ -285,3 +318,93 @@ jobs:
             echo "|:---|:---|:---:|---:|"
             cat build/summary.md 2>/dev/null || echo "| ${{ matrix.demo }} | - | ❌ | - |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # [EN] Early stop (docs/instructions/ci-cd.md, rule 10): when a job fails, its `stop-<job>` cancels the rest of this run. It is a separate
+  #      job, so the failed job still reads "failure"; on a green run the stop jobs are skipped. A new job gets its own stop job; `examples` has none (rule 10).
+  #      A pull request from a fork has a read-only token and gets no early stop.
+  # [CN] 尽早停止（docs/instructions/ci-cd.md 规则 10）：某个 job 失败时，对应的 `stop-<job>` 取消本次运行的其余部分。它是单独的 job，
+  #      因此失败的 job 仍显示 "failure"；全部通过时 stop job 显示为 skipped。新增 job 要同时新增它的 stop job；`examples` 没有（规则 10）。
+  #      来自 fork 的 PR 只有只读令牌，不会提前停止。
+  stop-shellcheck:
+    needs: shellcheck
+    if: failure() && needs.shellcheck.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-lint:
+    needs: lint
+    if: failure() && needs.lint.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-framework:
+    needs: framework
+    if: failure() && needs.framework.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-unit-tests:
+    needs: unit-tests
+    if: failure() && needs.unit-tests.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-classic-bar:
+    needs: classic-bar
+    if: failure() && needs.classic-bar.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-carthage:
+    needs: carthage
+    if: failure() && needs.carthage.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
