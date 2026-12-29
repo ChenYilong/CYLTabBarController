@@ -41,6 +41,16 @@ extension CYLTabBarController {
     }
 
     /**
+     * [EN] UIKit raises `NSInvalidArgumentException` for a view controller its own list does not hold, which `children` and
+     *      `viewControllers` can (FlatDesign keeps placeholders out of that list). "More" is not listed and can be selected.
+     * [CN] 选中 UIKit 自身列表中没有的控制器会抛出 `NSInvalidArgumentException`，而 `children` 与 `viewControllers` 中可能有这样的控制器
+     *      （扁平样式不把占位控制器放进该列表）。「More」不在列表中但可以选中。
+     */
+    private func cylUIKitCanSelect(_ viewController: UIViewController) -> Bool {
+        (cylUIKitTabs ?? []).contains(where: { $0 === viewController }) || viewController === moreNavigationController
+    }
+
+    /**
      * [EN] A tab selected by a tap (and by `-setSelectedIndex:`). A tab under "More" is a child of the More navigation controller,
      *      not of this controller, and can still be selected. Liquid Glass reports the change here instead of in the tap.
      * [CN] 点击（以及 `-setSelectedIndex:`）选中的 Tab。收在「More」下的 Tab 是 More 导航控制器的子控制器，仍可以被选中。液态玻璃在这里而不是点击中上报变化。
@@ -50,7 +60,8 @@ extension CYLTabBarController {
         cylSetNeedsUpdateTabBarItemIconViews()
         cylSetNeedsUpdateSelectedBackgroundColors()
         guard let selectedViewController,
-              children.contains(where: { $0 === selectedViewController }) || (viewControllers ?? []).contains(where: { $0 === selectedViewController }) else {
+              children.contains(where: { $0 === selectedViewController }) || (viewControllers ?? []).contains(where: { $0 === selectedViewController }),
+              cylUIKitCanSelect(selectedViewController) else {
             return
         }
         super.selectedViewController = selectedViewController

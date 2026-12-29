@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS selecting a controller UIKit does not list crashed / 修复：iOS 选中不在 UIKit 列表中的控制器会崩溃
+
+- **[EN]** A FlatDesign `CYLTabBarController` with a plus button whose page resolver returned no page raised `NSInvalidArgumentException` ("only a view controller in the tab bar controller's list of view controllers can be selected") while it was shown. Such a selection is now ignored.
+- **[CN]** 带 PlusButton 的扁平样式 `CYLTabBarController`，在页面 resolver 不返回任何页面时，显示过程中会抛出 `NSInvalidArgumentException`。现在忽略这样的选中。
+
 ### Fixed: a page pushed with `animated: false` grew on screen from the top left corner ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)) / 修复：以 `animated: false` push 的页面在屏幕上从左上角放大
 
 - **[EN]** Cause: from iOS 27, when a push without animation hides the tab bar, UIKit can size the pushed page on screen with an animation (seen with a table page on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5). Fix: `CYLBaseNavigationController` runs a change with animations disabled when all of this is true: iOS 27 or later; `animated` is `false`; the page (pushed, or the last one of `setViewControllers`) has `hidesBottomBarWhenPushed` before the call reaches UIKit; the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call. Every iOS 27 or later device takes this path for such a change, whether or not UIKit would have grown that page, and there is no switch to turn it off. Outside such a change, every other push takes the same path as before.
