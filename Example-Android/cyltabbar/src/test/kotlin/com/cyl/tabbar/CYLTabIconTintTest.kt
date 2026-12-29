@@ -290,15 +290,21 @@ class CYLTabIconTintTest {
     @Test
     fun thePlaceholderOfAnUnplayableAnimationIsATemplate() = withActivity { activity ->
         val styles = listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass, CYLEnums.CYLTabBarStyleType.FlatDesign)
-        for (style in styles) for (mode in listOf(null, "template", "original")) {
+        val iconColors = mapOf<String, Any?>(CYLConstants.CYLTabBarItemIconColor to "#FF3B30", CYLConstants.CYLTabBarItemSelectedIconColor to "#007AFF")
+        // [EN] `[selected, unselected]`: the icon color when one is set, else the bar tint. [CN] `[选中, 未选中]`：设置了图标颜色时用图标颜色，否则用 TabBar 着色。
+        val cases = listOf(emptyMap<String, Any?>() to listOf(selectedTint, unselectedTint), iconColors to listOf(0xFF007AFF.toInt(), 0xFFFF3B30.toInt()))
+        for (style in styles) for (mode in listOf(null, "template", "original")) for ((colors, expected) in cases) {
             val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarPAGURL to "file:///android_asset/home.pag",
-                CYLConstants.CYLTabBarItemIconRenderingMode to mode) }
+                CYLConstants.CYLTabBarItemIconRenderingMode to mode) + colors }
             val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, style, null)
             activity.setContentView(controller.view)
             idle()
-            controller.tabBar.tabBarButtonArray.forEach {
-                assertNotNull("$style $mode: the placeholder", it.iconView.drawable)
-                assertNotNull("$style $mode: tinted", it.iconView.colorFilter)
+            controller.tabBar.selectedTintColor = selectedTint
+            controller.tabBar.unselectedTintColor = unselectedTint
+            idle()
+            controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
+                assertNotNull("$style $mode: the placeholder", button.iconView.drawable)
+                assertEquals("$style $mode $colors tab $index", tint(expected[index]), button.iconView.colorFilter)
             }
         }
     }
@@ -506,6 +512,23 @@ class CYLTabIconTintTest {
         idle()
         assertTrue(buttons[0].iconView.drawable in frameIcons)
         assertEquals(tint(0xFFFF3B30.toInt()), drawn(buttons[0]))
+    }
+
+    /** [EN] A tap frame that is an icon set with `setTabBarItemIcon` is not tinted, under "template" too, also while swiping. [CN] 点击动画帧是用 `setTabBarItemIcon` 设置过的图标时不着色，"template" 下与滑动时也一样。 */
+    @Test
+    fun aTapFrameThatIsAnIconSetInPlaceIsNeverTinted() = withActivity { activity ->
+        val controller = framed(activity, extra = mapOf(CYLConstants.CYLTabBarItemImage to asset(255), CYLConstants.CYLTabBarItemIconRenderingMode to "template"))
+        // [EN] The frame is set in place and replaced before it is ever shown, so it is not one of the tab's own images. [CN] 该帧在显示之前就被替换，因此不属于本 Tab 自身的图片。
+        controller.setTabBarItemIcon(null, frameIcons[0], null, 1)
+        controller.setTabBarItemIcon(asset(255), null, null, 1)
+        idle()
+        val button = controller.tabBar.tabBarButtonArray[1]
+        button.performClick()
+        idle()
+        org.junit.Assert.assertSame("the frame is shown", frameIcons[0], button.iconView.drawable)
+        assertNull(drawn(button))
+        button.cyl_setSelectionFraction(0.5f, controller.tabBar)
+        assertNull("while swiping", button.iconView.colorFilter)
     }
 
     @Test
