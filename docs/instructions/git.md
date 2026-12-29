@@ -219,7 +219,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   `master` or of its base branch into one that is in a stack: see "Stacked pull requests".
 - A pull request chained by base branch (never stacked) that another open pull request is based on is the bottom pull
   request of a chain. Merge it and the one above it with the same steps as after Unstack (see "Stacked pull requests").
-  Only the Unstack case waits for the owner.
+  Anything beyond the bottom pull request and the next one waits for the owner, as after Unstack.
 - After opening the PR, comment on the issue (in the issue's language) with the changes, the commit link, and an
   invitation to try the latest version.
 - **Every branch with commits has an open pull request (added 2026-11-16).** After creating a branch, any commit on it
