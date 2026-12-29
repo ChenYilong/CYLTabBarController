@@ -80,6 +80,16 @@ final class CYLBadgeAnchorView: UIView {
         cylStopFollowingTitle()
     }
 
+    /// [EN] False while the tab button that holds the followed title has no height yet; true for an anchor without a title.
+    /// [CN] 所跟随标题所在的 Tab 按钮尚无高度时为 false；没有标题的锚点为 true。
+    var cylTitleButtonHasHeight: Bool {
+        var view = cylTitle?.superview
+        while let current = view, !(current is UIControl) {
+            view = current.superview
+        }
+        return view.map { $0.bounds.height > 0 } ?? true
+    }
+
     func cylFollow(title: UILabel) {
         cylTitle = title
         if cylTitleLayer !== title.layer {

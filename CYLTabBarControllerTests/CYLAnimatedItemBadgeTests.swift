@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 import ImageIO
 import XCTest
 import CYLAnimatedItem
-import CYLTabBarController
+@testable import CYLTabBarController
 
 /**
  * [EN] The item badge API of `CYLAnimatedItemView`: the anchor sits on the icon, the badge never moves or shrinks the icon,
@@ -1164,6 +1164,23 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         windows.append(window)
         settle(controller.view, 2)
         assertBadges(controller, on: titleFrames(controller, "Messages"), "set when the items became ready")
+    }
+
+    /// [EN] The title has its size before the tab button is placed (54 x 0 on iOS 27): the anchor over it is not a ready host yet.
+    /// [CN] Tab 按钮放置之前（iOS 27 为 54 x 0）标题已有尺寸：此时其上的锚点还不是就绪的宿主。
+    func testATitleAnchorIsNotReadyOnATabButtonWithNoHeight() {
+        for width: CGFloat in [7, 40] {
+            let button = UIControl(frame: CGRect(x: 0, y: 0, width: 54, height: 0))
+            let label = UILabel(frame: CGRect(x: 0, y: 0, width: width, height: 12))
+            button.addSubview(label)
+            let anchor = CYLBadgeAnchorView(frame: .zero)
+            button.addSubview(anchor)
+            anchor.cylFollow(title: label)
+            XCTAssertEqual(anchor.bounds.width, width, accuracy: 0.01)
+            XCTAssertFalse(CYLTabBarController.cylIsPlacedBadgeHost(anchor), "\(width) pt title, no height")
+            button.frame.size.height = 49
+            XCTAssertTrue(CYLTabBarController.cylIsPlacedBadgeHost(anchor), "\(width) pt title, placed")
+        }
     }
 
     func testABadgeShowsWhenEveryTabIsTitleOnlyAndReadinessIsReported() throws {
