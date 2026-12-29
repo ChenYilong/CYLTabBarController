@@ -66,7 +66,7 @@ for (const styleType of ['default', 'flatDesign', 'liquidGlass']) {
   })
 }
 
-test('alwaysOriginal is not tinted by an explicit icon color', () => {
+test('alwaysOriginal: untinted animation, static icon keeps its icon color', () => {
   const base = { image: 'a.png', selectedImage: 'a-s.png', iconTint: '#111111', selectedIconTint: '#222222', animationUrl: 'a.riv', animationRenderingMode: 'alwaysOriginal' }
   for (const selected of [false, true]) {
     const model = cylAnimatedItemModel({ ...base, selected })
