@@ -98,14 +98,11 @@ extension CYLFlatDesignTabBar {
     // MARK: - [EN] Life cycle [CN] 生命周期
 
     /**
-     * [EN] Called by `-initWithFrame:`: the push hook, the views, the defaults and the observers.
-     * [CN] 由 `-initWithFrame:` 调用：push hook、视图、默认值与观察者。
+     * [EN] Called by `-initWithFrame:`: the views, the defaults and the observers.
+     * [CN] 由 `-initWithFrame:` 调用：视图、默认值与观察者。
      */
     @objc(cyl_flatDesignCommonInit)
     func cylFlatDesignCommonInit() {
-        // [CN] 引入CYLFlatDesignTabBar，即表示同意 hook push行为
-        // [EN] Importing CYLFlatDesignTabBar means you agree to hooking the push behavior.
-        UINavigationController.cylNavigationBarActionHook()
         let storage = cylFlatDesignStorage
         // [EN] VoiceOver announces its buttons as tabs ("tab, 2 of 5"). [CN] VoiceOver 将其中的按钮朗读为标签页。
         accessibilityTraits.insert(.tabBar)
