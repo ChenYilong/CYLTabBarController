@@ -2149,10 +2149,14 @@ export struct CYLAnimatedItemView {
    * [EN] The background color: the tint over the glass blur, else the solid fill, '' meaning transparent. [CN] 背景色：玻璃模糊之上的着色，否则为纯色填充；'' 表示透明。
    */
   private cylItemBackgroundColor(): ResourceColor {
-    // [EN] A flat pressed item takes the pressed colour here. A pressed glass item keeps its rest tint: `cylPressedTintLayer` draws the press
-    //      above the glass. [CN] 扁平的按下条目在此取按下颜色。按下的玻璃条目保持静止着色：`cylPressedTintLayer` 把按下色绘制在玻璃之上。
-    if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor) &&
-      !this.cylItemGlassDrawn()) {
+    // [EN] A pressed item replaces its own colour with the highlight, as iOS and Android do. A pressed glass item has no colour on the node
+    //      (transparent): `cylPressedTintLayer` draws the highlight above the glass, so the rest tint does not show through it.
+    // [CN] 按下的条目以高亮颜色替换自身颜色，与 iOS 和 Android 相同。按下的玻璃条目在节点上没有颜色（透明）：`cylPressedTintLayer` 把高亮绘制在玻璃之上，
+    //      因此静止着色不会透过它显示。
+    if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
+      if (this.cylItemGlassDrawn()) {
+        return Color.Transparent;
+      }
       return this.itemHighlightedBackgroundColor as ResourceColor;
     }
     // [EN] The glass tint is translucent (and a default frosted tint when none is set): the shared rule of the modifier. [CN] 玻璃着色是半透明的（未设置时为默认磨砂着色）：与修饰器共用同一规则。
@@ -2202,6 +2206,7 @@ export struct CYLAnimatedItemView {
       .backgroundColor(CYLAnimatedItemBackgroundModifier.glassTint(this.itemHighlightedBackgroundColor as ResourceColor, this.itemGlassTintAlpha))
       .borderRadius(this.cylItemCornerRadius())
       .hitTestBehavior(HitTestMode.Transparent)
+      .accessibilityLevel('no')
   }
 
   /** [EN] Where the content sits in the item for the axis and alignment (a method: `build()` takes no statements). [CN] 按轴与对齐得到内容在条目中的位置（用方法：`build()` 内不能放语句）。 */
