@@ -764,7 +764,11 @@ private func addRotateAnimation(on view: UIView) {
 
  ```ruby
  # 只引入角标 / badges only
- pod 'CYLTabBarController/CYLBadgeView'
+ cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.120.0' }
+ pod 'CYLUtils', cyl
+ pod 'CYLBadge', cyl
+ pod 'CYLAnimatedItem', cyl
+ pod 'CYLTabBarController/CYLBadgeView', cyl
  ```
 
 ```swift
