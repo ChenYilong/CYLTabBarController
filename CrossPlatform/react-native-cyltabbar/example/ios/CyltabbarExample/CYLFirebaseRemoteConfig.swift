@@ -16,7 +16,10 @@ import React
 final class CYLFirebaseRemoteConfig: RCTEventEmitter {
   private var registration: ConfigUpdateListenerRegistration?
 
-  @objc static func requiresMainQueueSetup() -> Bool {
+  // [EN] Keep `override`: without it the compiler reports "overriding declaration requires an 'override' keyword"
+  //      (the overridden declaration is in React/RCTBridgeModule.h, which RCTEventEmitter conforms to).
+  // [CN] 保留 `override`：缺少时编译器报上述错误（被覆盖的声明在 React/RCTBridgeModule.h）。
+  @objc override static func requiresMainQueueSetup() -> Bool {
     false
   }
 
