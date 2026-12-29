@@ -1844,26 +1844,23 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Without `CYLBaseNavigationController`: the app wraps its own push, from a page of the stack.
-    /// [CN] 不使用 `CYLBaseNavigationController`：App 在栈中的页面上包裹自己的 push。
-    func testStackChangeOfAPlainNavigationControllerRunsWithoutAnimations() throws {
+    /// [EN] `cylPush` from a page of a `CYLBaseNavigationController` stack.
+    /// [CN] 在 `CYLBaseNavigationController` 栈中的页面上调用 `cylPush`。
+    func testCylPushFromAPageOfTheBaseNavigationControllerRunsWithoutAnimations() throws {
         try skipBelowIOS27()
-        let navigation = UINavigationController(rootViewController: UIViewController())
-        let controller = makeTabBarController(with: navigation)
-        show(controller) {
+        withTabbedNavigation { _, navigation in
             let page = CYLPushRecordingPage(style: .insetGrouped)
             page.hidesBottomBarWhenPushed = true
-            navigation.viewControllers[0].cylPerformStackChange(showing: page, animated: false) {
-                navigation.pushViewController(page, animated: false)
-            }
+            navigation.viewControllers[0].cylPush(page, animated: false)
             XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+            XCTAssertEqual(navigation.viewControllers.count, 2)
             spin(1)
             XCTAssertEqual(page.animationsEnabledWhenAdded, false)
         }
     }
 
-    /// [EN] The same for `setViewControllers`, called on the navigation controller itself.
-    /// [CN] `setViewControllers` 同样如此，这次在导航控制器自身上调用。
+    /// [EN] Without `CYLBaseNavigationController`: the app wraps its own `setViewControllers`, called on the navigation controller.
+    /// [CN] 不使用 `CYLBaseNavigationController`：App 包裹自己的 `setViewControllers`，在导航控制器上调用。
     func testStackChangeSettingAPlainStackRunsWithoutAnimations() throws {
         try skipBelowIOS27()
         let navigation = UINavigationController(rootViewController: UIViewController())
@@ -1877,6 +1874,54 @@ final class CYLNonAnimatedPushTests: XCTestCase {
             XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
             spin(1)
             XCTAssertEqual(page.animationsEnabledWhenAdded, false)
+        }
+    }
+
+    /// [EN] `cylPush` covers a plain `UINavigationController` without any wrapping by the app.
+    /// [CN] `cylPush` 覆盖普通 `UINavigationController`，App 无需自行包裹。
+    func testCylPushOnAPlainNavigationControllerRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        show(controller) {
+            let page = CYLPushRecordingPage(style: .insetGrouped)
+            page.hidesBottomBarWhenPushed = true
+            navigation.cylPush(page, animated: false)
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+            XCTAssertEqual(navigation.viewControllers.count, 2)
+            spin(1)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, false)
+        }
+    }
+
+    /// [EN] `CYLBaseNavigationController` wraps the same push again: still exactly one push, whether the app or the library sets the flag.
+    /// [CN] `CYLBaseNavigationController` 会再包裹一次同一 push：无论由 App 还是本库设置该属性，都只 push 一次。
+    func testCylPushOnTheBaseNavigationControllerPushesOnce() throws {
+        try skipBelowIOS27()
+        for presetFlag in [true, false] {
+            withTabbedNavigation { _, navigation in
+                let page = CYLPushRecordingPage(style: .insetGrouped)
+                page.hidesBottomBarWhenPushed = presetFlag
+                navigation.cylPush(page, animated: false)
+                XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+                XCTAssertEqual(navigation.viewControllers.count, 2, "preset flag: \(presetFlag)")
+                spin(1)
+                XCTAssertEqual(page.animationsEnabledWhenAdded, false, "preset flag: \(presetFlag)")
+            }
+        }
+    }
+
+    /// [EN] The duplicate-page guard stays: a second page of the class on top is not pushed.
+    /// [CN] 防重复保护保持不变：与栈顶同类的第二个页面不会被 push。
+    func testCylPushStillSkipsAPageOfTheTopClass() {
+        withTabbedNavigation { _, navigation in
+            let page = CYLPushRecordingPage(style: .insetGrouped)
+            page.hidesBottomBarWhenPushed = true
+            navigation.cylPush(page, animated: false)
+            spin(1)
+            navigation.cylPush(CYLPushRecordingPage(style: .insetGrouped), animated: false)
+            XCTAssertEqual(navigation.viewControllers.count, 2)
+            XCTAssertTrue(navigation.topViewController === page)
         }
     }
 

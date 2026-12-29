@@ -414,7 +414,13 @@ extension UIViewController {
     /**
      * [EN] Pushes `viewController` unless it, or a page of its class, is already on top of the stack (UIKit raises when the
      *      same instance is pushed twice).
+     *      The push goes through `cylPerformStackChange(showing:animated:change:)` (issue #906), so on iOS 27 or later a push with
+     *      `animated` false of a page with `hidesBottomBarWhenPushed` already set, while the tab bar is visible, runs with
+     *      animations disabled so that the page does not grow from the top left corner (not effective under `HBDNavigationController`);
+     *      that method lists the conditions and limits.
      * [CN] push `viewController`，除非它已在栈中，或栈顶已是同类页面（同一实例重复 push 时 UIKit 会抛异常）。
+     *      push 经过 `cylPerformStackChange(showing:animated:change:)`（issue #906）：iOS 27 及以上，当 TabBar 可见时以 `animated` 为 false
+     *      push 一个已设置 `hidesBottomBarWhenPushed` 的页面，会在禁用动画的状态下执行，使页面不从左上角放大（在 `HBDNavigationController` 下无效）；条件与限制见该方法。
      */
     @objc(cyl_pushViewController:animated:)
     public func cylPush(_ viewController: UIViewController, animated: Bool) {
@@ -423,7 +429,15 @@ extension UIViewController {
         if stack.contains(viewController) || stack.last?.isKind(of: type(of: viewController)) == true {
             return
         }
-        navigationController?.pushViewController(viewController, animated: animated)
+        guard let navigationController else { return }
+        if navigationController is CYLBaseNavigationController {
+            // [EN] Its override makes the stack change. [CN] 栈变化由它重写的方法完成。
+            navigationController.pushViewController(viewController, animated: animated)
+        } else {
+            navigationController.cylPushInStackChange(viewController, animated: animated) {
+                navigationController.pushViewController(viewController, animated: animated)
+            }
+        }
     }
 
     /**
@@ -584,6 +598,21 @@ extension UIViewController {
             return control
         }
         return tabBarItem.cyl_tabButton ?? cylGetViewControllerInsteadOfNavigation().tabBarItem.cyl_tabButton
+    }
+}
+
+// MARK: - UINavigationController: the push inside a stack change
+
+extension UINavigationController {
+
+    /**
+     * [EN] Runs `push`, the push of `page`, inside the stack change of `cylPerformStackChange(showing:animated:change:)`. Shared by
+     *      `cylPush(_:animated:)` and the `pushViewController` override of `CYLBaseNavigationController`.
+     * [CN] 在 `cylPerformStackChange(showing:animated:change:)` 的栈变化中执行 `push`（即 `page` 的 push）。由
+     *      `cylPush(_:animated:)` 与 `CYLBaseNavigationController` 重写的 `pushViewController` 共用。
+     */
+    func cylPushInStackChange(_ page: UIViewController, animated: Bool, push: () -> Void) {
+        cylPerformStackChange(showing: page, animated: animated, change: push)
     }
 }
 
