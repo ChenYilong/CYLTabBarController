@@ -1,10 +1,10 @@
 #!/bin/bash
 # Usage:
-#   ./release-ram.sh --dry-run                       # print what would be done, change nothing
-#   ./release-ram.sh --yes                           # do it without asking
-#   ./release-ram.sh --yes --keep UDID --keep UDID   # restart and keep these simulators (at most two)
-#   ./release-ram.sh --only apps,gradle              # run only these steps
-#   ./release-ram.sh --skip displays,iterm           # run all steps except these
+#   ./scripts/release-ram.sh --dry-run                       # print what would be done, change nothing
+#   ./scripts/release-ram.sh --yes                           # do it without asking
+#   ./scripts/release-ram.sh --yes --keep UDID --keep UDID   # restart and keep these simulators (at most two)
+#   ./scripts/release-ram.sh --only apps,gradle              # run only these steps
+#   ./scripts/release-ram.sh --skip displays,iterm           # run all steps except these
 #
 # macOS section of docs/Release-RAM.md. Frees RAM on a development Mac before simulator debugging: quits the heavy
 # apps, stops Gradle, restarts the iOS simulators (at most two stay), restarts Finder, mirrors the displays, reduces
@@ -14,13 +14,13 @@
 # Other options: --extra "App Name" (quit one more app, repeatable), --timeout SECONDS (simulator steps, default 90),
 #                --shutdown-others (also shut down the simulators that are not named with --keep; see the doc),
 #                --allow-service-restart (last resort for a simulator stuck in "Shutting Down").
-# Windows: use release-ram.ps1 instead.
+# Windows: use scripts/release-ram.ps1 instead.
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
-  echo "release-ram: this is the macOS script; on Windows run release-ram.ps1 (docs/Release-RAM.md)" >&2
+  echo "release-ram: this is the macOS script; on Windows run scripts/release-ram.ps1 (docs/Release-RAM.md)" >&2
   exit 2
 fi
 
@@ -140,7 +140,7 @@ step_simulators() {
   [[ "$SHUTDOWN_OTHERS" = 1 ]] && args+=(--shutdown-others)
   [[ "$SERVICE_RESTART" = 1 ]] && args+=(--allow-service-restart)
   [[ "$DRY" = 1 ]] && args+=(--dry-run)
-  "$HERE/scripts/release-ram-restart-simulators.sh" "${args[@]}"
+  "$HERE/release-ram-restart-simulators.sh" "${args[@]}"
 }
 
 step_finder() {
@@ -153,9 +153,9 @@ step_finder() {
 
 step_displays() {
   if [[ "$DRY" = 1 ]]; then
-    swift "$HERE/scripts/release-ram-mirror-displays.swift" --dry-run
+    swift "$HERE/release-ram-mirror-displays.swift" --dry-run
   else
-    swift "$HERE/scripts/release-ram-mirror-displays.swift"
+    swift "$HERE/release-ram-mirror-displays.swift"
   fi
 }
 

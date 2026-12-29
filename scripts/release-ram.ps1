@@ -1,14 +1,14 @@
 # Usage (PowerShell):
-#   .\release-ram.ps1 -DryRun                          # print what would be done, change nothing
-#   .\release-ram.ps1 -Yes                             # do it without asking
-#   .\release-ram.ps1 -Yes -KeepEmulator emulator-5556 # keep this Android emulator (repeat with a comma list)
-#   .\release-ram.ps1 -Only apps,gradle                # run only these steps
-#   .\release-ram.ps1 -Skip brightness                 # run all steps except these
+#   .\scripts\release-ram.ps1 -DryRun                          # print what would be done, change nothing
+#   .\scripts\release-ram.ps1 -Yes                             # do it without asking
+#   .\scripts\release-ram.ps1 -Yes -KeepEmulator emulator-5556 # keep this Android emulator (repeat with a comma list)
+#   .\scripts\release-ram.ps1 -Only apps,gradle                # run only these steps
+#   .\scripts\release-ram.ps1 -Skip brightness                 # run all steps except these
 #
 # Windows section of docs/Release-RAM.md. Frees RAM on a development PC before emulator debugging: quits the heavy apps,
 # stops watchman and Gradle, closes the Explorer windows, stops the emulators that are not kept, and dims the built-in
 # display. Run it ONLY when nobody is debugging on an emulator. Steps: apps, watchman, gradle, explorer, emulators, brightness.
-# macOS: use release-ram.sh instead.
+# macOS: use scripts/release-ram.sh instead.
 param(
   [switch]$DryRun,
   [switch]$Yes,
