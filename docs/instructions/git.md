@@ -97,16 +97,18 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     or a lower branch into an upper branch: that merge commit is not linear. When `master` or a lower branch has moved,
     use GitHub's **Rebase stack** button (owner-allowed, see below), then `git fetch` and reset the clone as described there.
   - **Allowed by the owner (29 Dec 2026):** GitHub's own server-side rebase of a stack (after the bottom pull request is
-    merged, or with the **Rebase stack** button). It rewrites and force-pushes the branches above. Our own pushes stay
-    plain: never `gh stack rebase`, `gh stack push`, `gh stack sync` or `gh stack modify`, never a force push from a clone.
-    So the squash-and-`--force-with-lease` step before merging (below) does not apply to a pull request in a stack. After a
-    GitHub rebase, a clone runs `git fetch` and then `git reset --hard origin/<branch>` on a clean tree with nothing
-    unpushed (note unpushed commits first and `git cherry-pick` them afterwards).
+    merged, or with the **Rebase stack** button). Our own pushes stay plain: never `gh stack rebase`, `push` or `sync`,
+    never a force push from a clone. After a GitHub rebase, a clone runs `git fetch` and then
+    `git reset --hard origin/<branch>` on a clean tree.
+  - **What follows.** A GitHub rebase rewrites and force-pushes the branches above, so reset only a clone with nothing
+    unpushed. Do not run `gh stack modify` either (it rebases). Because a clone never force-pushes a stacked branch, the
+    squash-and-`--force-with-lease` step before merging (below) does not apply to a pull request in a stack: the `squash`
+    merge method still lands one commit for each pull request.
   - **Merge bottom up.** Merging an upper pull request merges every pull request below it, so each layer first needs its
     own independent review and green checks on its exact head. The synchronous merge endpoint, which `gh pr merge` uses,
     cannot merge a stack. Use `PUT /repos/ChenYilong/CYLTabBarController/pulls/<n>/merge-async` with `sha` (the reviewed
-    head of `<n>`; it does not pin the heads below, so check them just before), `merge_method` `squash` and `merge_action`
-    `direct_merge`, then poll `GET .../merge-async/<uuid>` until it reads `merged` or `failed`. Pass no title or body: the
+    head of `<n>`; GitHub's pages do not say it pins the heads below, so check them just before),
+    `merge_method` `squash` and `merge_action` `direct_merge`, then poll `GET .../merge-async/<uuid>` until it reads `merged` or `failed`. Pass no title or body: the
     squash message is the one of the repository setting. Or unstack first (**Unstack** on the website removes the open,
     draft and closed pull requests from the stack; each keeps its base) and merge the usual way, bottom first,
     changing the next pull request's base to `master` before merging it.
@@ -157,7 +159,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     (`gh pr list --state open --head <branch>`). If it has none (never opened, closed or merged), open a new one right
     after pushing (`gh pr create --base <target> --head <branch>`).
   - **Target branch**: the branch of the pull request that was active (open) before this one was created; only when
-    there is none, `master` (or `main`); and link them as a stack, see below ("Stacked pull requests").
+    there is none, `master` (or `main`); and link them as a stack, see above ("Stacked pull requests").
   - **More than two open pull requests: ask first.** When the repository already has more than two open pull requests,
     do not open another one on your own: ask the owner whether to create a new branch and pull request or to keep
     committing on the current branch. More than two open branches make merging hard and leave no sensible target for
