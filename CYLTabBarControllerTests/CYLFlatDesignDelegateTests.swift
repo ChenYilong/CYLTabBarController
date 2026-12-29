@@ -294,19 +294,24 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
     }
 
     func testTheImageKeepsItsCornersWhenTheTitleGoes() throws {
-        // [EN] With no title nothing is checked, so the clip stays off, while the image moves: the mask has to follow it.
-        // [CN] 没有标题时不做检查，裁剪保持关闭，而图片会移动：遮罩必须跟随。
+        // [EN] Clearing the title makes UIKit detach the label from the button. The image moves up, and the mask has to follow it.
+        //      The check is `isDescendant(of:)`, the relation the library guard reads with `isDescendant(of: self)`.
+        // [CN] 清空标题后，UIKit 将标题 label 从按钮中移除。图片随之上移，遮罩必须跟随。
+        //      检查使用 `isDescendant(of:)`，即库中守卫以 `isDescendant(of: self)` 读取的关系。
         let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
         let content = try contentView(of: plusButton)
         XCTAssertFalse(content.clipsToBounds, "a long title")
         let imageView = try XCTUnwrap(plusButton.imageView)
         let imageFrame = imageView.frame
+        let titleLabel = try XCTUnwrap(plusButton.titleLabel)
+        XCTAssertTrue(titleLabel.isDescendant(of: plusButton) && !titleLabel.isHidden && !(titleLabel.text ?? "").isEmpty,
+                      "before the clear, the title label is in the button, not hidden, with a text")
         plusButton.setTitle("", for: .normal)
         plusButton.configuration?.title = nil
         plusButton.configuration?.attributedTitle = nil
         layOut(plusButton)
-        XCTAssertTrue((plusButton.titleLabel?.text ?? "").isEmpty || (plusButton.titleLabel?.isHidden ?? false),
-                      "the title label is emptied or hidden, text: \(plusButton.titleLabel?.text ?? "nil")")
+        XCTAssertFalse(plusButton.titleLabel?.isDescendant(of: plusButton) ?? false,
+                       "the cleared title label is no longer inside the button")
         XCTAssertNotEqual(imageView.frame, imageFrame, "the image moves once the title is gone")
         XCTAssertFalse(content.clipsToBounds, "without a title the clip stays off")
         assertImageKeepsTheContentCorners(plusButton, "without a title", in: content)
