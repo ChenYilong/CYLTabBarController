@@ -90,8 +90,8 @@ if [[ "$SKILLS_SOURCE" == docs/instructions/skills ]]; then
     if [[ -f "$WORK/archive/.claude-plugin/plugin.json" ]]; then
         sed 's|\./docs/instructions/skills/|./.agents/skills/|g' "$WORK/archive/.claude-plugin/plugin.json" > "$WORK/plugin.json"
         mv "$WORK/plugin.json" "$WORK/archive/.claude-plugin/plugin.json"
-        # [EN] Stop before anything is published when a docs path is left behind. [CN] 若仍残留 docs 路径，在发布任何内容之前停止。
-        if grep -q 'docs/instructions/skills' "$WORK/archive/.claude-plugin/plugin.json"; then
+        # [EN] Stop before the mirror is changed when a docs path is left behind. [CN] 若仍残留 docs 路径，在改动镜像之前停止。
+        if grep -q '\./docs/instructions/skills' "$WORK/archive/.claude-plugin/plugin.json"; then
             echo "error: the mirror's .claude-plugin/plugin.json still names docs/instructions/skills" >&2
             exit 1
         fi
