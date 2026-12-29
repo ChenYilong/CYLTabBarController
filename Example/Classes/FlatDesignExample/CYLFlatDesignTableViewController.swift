@@ -114,7 +114,7 @@ class CYLFlatDesignTableViewController: UITableViewController {
             cell.textLabel?.text = UITableViewCell.cylBadgeTitle(forRow: row)
             cell.detailTextLabel?.text = String.localizedStringWithFormat(cylDemoLocalizedString("%@ CYLTabBarController on iOS %@"),
                                                                           self?.title ?? "",
-                                                                          "\(Float(UIDevice.current.systemVersion) ?? 0)")
+                                                                          UIDevice.current.systemVersion)
             return cell
         }, didSelectBadgeRow: { [weak self] _ in
             let vc = UIViewController()
