@@ -85,6 +85,12 @@ if [[ "$SKILLS_SOURCE" == docs/instructions/skills ]]; then
     mkdir "$WORK/archive/.agents"
     mv "$WORK/archive/docs/instructions/skills" "$WORK/archive/.agents/skills"
     rmdir "$WORK/archive/docs/instructions" "$WORK/archive/docs"
+    # [EN] plugin.json names the skills where they are here; the mirror has them in .agents/skills, so its copy is rewritten.
+    # [CN] plugin.json 写的是本仓库中的 skills 路径；镜像中它们位于 .agents/skills，因此改写镜像中的副本。
+    if [[ -f "$WORK/archive/.claude-plugin/plugin.json" ]]; then
+        sed 's|\./docs/instructions/skills/|./.agents/skills/|g' "$WORK/archive/.claude-plugin/plugin.json" > "$WORK/plugin.json"
+        mv "$WORK/plugin.json" "$WORK/archive/.claude-plugin/plugin.json"
+    fi
 fi
 
 if "${GIT_MIRROR[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
