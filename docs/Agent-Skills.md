@@ -79,7 +79,7 @@ dependencies: [
 ],
 // Lottie is the default trait. Naming a trait replaces the default, so list Lottie too:
 // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.120.0", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
-
+```
 
 Code 2 (Claude Code; replace `<ref>` with a tag or `master`):
 
