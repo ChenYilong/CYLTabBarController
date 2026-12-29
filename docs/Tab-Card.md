@@ -166,7 +166,7 @@ not change the card.
 | Title, check mark, create icon | `#000000` (measured: `#161616`) | `#FFFFFF` | `label` | `onSurface` | `font_primary` |
 | Row icon | `#616161`, the title color at 62 % over the card fill | `#A9A9AA` | `label` at 62 % | `onSurfaceVariant` | `font_secondary` |
 | Unread dot | the app's tint; measured `#257DDF` | the app's tint | the window's `tintColor` | `primary` | `brand` |
-| Border | `#C6C6C8` | `#38383A` | `opaqueSeparator` | `outlineVariant` | `comp_divider` |
+| Border | `#C6C6C8` (iOS 27.2: `#E7E7E8`) | `#38383A` (iOS 27.2: `#2A2A2C`) | `opaqueSeparator`, the system color | `outlineVariant` | `comp_divider` |
 | Shadow | black 18 % | black 18 % | the layer shadow | elevation | `shadow` |
 | Veil | `#FFFFFF` 76 % | `#000000` 76 % | `systemBackground` at 76 % | `surface` at 76 % | `background_primary` at 76 % |
 | Pressed row | `rgba(120,120,128,0.20)` | `rgba(120,120,128,0.36)` | `systemFill` | that value | that value |
@@ -175,7 +175,10 @@ not change the card.
 Sources. Values marked measured are [M], the veil's 75 to 77 % [E], the dot [E] (the mean of three dots), and the pressed row
 fill was resolved from UIKit. Every other hex value, all dark values included, is a proposal [I]: the commonly published
 iOS values of those roles, not resolved or measured here, because a Mac resolves these roles differently from an iPhone.
-Steps D9 (dark) and D16 (light) confirm them. The hex values are what a platform must show. The iOS, Material and ArkUI
+Steps D9 (dark) and D16 (light) confirm them. On iOS the shown value follows the system color and is checked against the
+value the running iOS version resolves it to; the other platforms show the listed hex values. The iOS border is
+`opaqueSeparator`: iOS 17.5 shows the listed `#C6C6C8` and `#38383A`; iOS 27.2 resolves it to `#E7E7E8` light and
+`#2A2A2C` dark (`resolvedColor(with:)`, measured on iOS 27.2 on 29 Dec 2026). The iOS, Material and ArkUI
 columns name the nearest theme roles and are not normative. The Mini Program draws the unread dot in a fixed `#007AFF`
 (light) and `#0A84FF` (dark): its component reads no tint.
 
