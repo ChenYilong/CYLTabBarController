@@ -14,7 +14,7 @@ node tests of render data (`test/cyl_icon_tint_table.test.js`), not pixels.
 | 1b only the icon color set · 只设图标颜色 | selected takes the bar tint · 选中取 TabBar 着色 | pass · 通过 (same test · 同上) | pass (failed before `c5336b706`) · 通过（修复前失败） |
 | 1c tint through alpha only · 仅按 alpha 着色 | transparent stays transparent · 透明仍透明 | pass · 通过 (`aTemplateIconIsTheTintThroughTheIconsAlpha`) | not run: node draws no pixels · 未运行 |
 | 2a original tab (Fishpond) · 原图 Tab | never changes · 从不改变 | pass · 通过 (`anOriginalIconKeepsItsColors`) | pass · 通过 |
-| 2b Post plus button · PlusButton | never changes · 从不改变 | pass · 通过 (`thePlusButtonImageIsNeverTinted`) | pass · 通过 |
+| 2b Post plus button · PlusButton | never changes · 从不改变 | pass · 通过 (`thePlusButtonImageIsNeverTinted`) | pass: image not tinted · 通过：图片不着色 |
 | 3 name, no mode · 图片名、无模式 | original · 原图 | pass · 通过 (`automaticModeFollowsWhereTheImageCameFrom`) | pass · 通过 |
 
 ## Android before and after · Android 修复前后
