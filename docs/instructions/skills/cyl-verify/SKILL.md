@@ -251,7 +251,7 @@ the last resort; a control that cannot be found that way is a bug: add the label
   - **More than two open pull requests: ask first.** When the repository already has more than two open pull requests,
     do not open another one on your own: ask the owner whether to create a new branch and pull request or to keep
     committing on the current branch. More than two open branches make merging hard and leave no sensible target for
-    each branch.
+    each branch. A pull request on a stack counts like any other open pull request.
   - Push only to branches that have an open pull request; do not recreate a branch that was deleted after its pull
     request was closed or merged.
 
