@@ -14,6 +14,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -67,6 +68,26 @@ class CYLImageCacheTest {
         cache.removeImageForURL("https://example.com/a.png")
         assertNull(cache.imageFromCacheForURL("https://example.com/a.png"))
         assertEquals(0L, cache.totalDiskSize())
+    }
+
+    private fun warnings() = ShadowLog.getLogs().filter { it.tag == "CYLImageCache" && it.type == android.util.Log.WARN }
+
+    @Test
+    fun aFailedDiskDeleteIsLogged() {
+        val cache = cache()
+        cache.storeImageData(png(), "https://example.com/f.png")
+        val file = File(cache.diskCachePath).listFiles()!!.single()
+        // [EN] A non-empty folder in the file's place makes `delete()` fail on every system. [CN] 用非空目录占住文件位置，使 `delete()` 在任何系统上都失败。
+        assertTrue(file.delete() && file.mkdir() && File(file, "child").createNewFile())
+        cache.removeImageForURL("https://example.com/f.png")
+        assertEquals(listOf("Cannot delete $file"), warnings().map { it.msg })
+        assertNull("the memory entry still goes", cache.imageFromCacheForURL("https://example.com/f.png"))
+    }
+
+    @Test
+    fun removingAnImageThatWasNeverCachedLogsNothing() {
+        cache().removeImageForURL("https://example.com/none.png")
+        assertEquals(0, warnings().size)
     }
 
     @Test
