@@ -55,12 +55,15 @@ test('rule 1: with only the unselected icon color set, the selected state takes 
   })
 })
 
-test('rule 2: an original icon never changes (Fishpond, the Post plus button)', () => {
+test('rule 2: an original tab never changes; the plus button image is never tinted', () => {
   eachStyle({ CYLTabBarItemImage: 'fishpond.png', CYLTabBarItemIconRenderingMode: 'original',
     CYLTabBarItemIconColor: '#111111', CYLTabBarItemSelectedIconColor: '#222222' }, ({ selected, normal, plus, styleType }) => {
     assert.deepEqual([normal.tint, selected.tint], ['', ''], styleType)
     assert.equal(plus.image, 'post.png', styleType)
-    assert.equal(plus.tint || '', '', styleType)
+    // [EN] The plus button is set to "template" with an icon color; its image style holds the size only and the slot has no tint or filter.
+    // [CN] PlusButton 设为 "template" 并带图标颜色；其图片样式只含尺寸，渲染数据中没有着色或滤镜。
+    assert.match(plus.imageStyle, /^width: [\d.]+px; height: [\d.]+px;$/, styleType)
+    assert.deepEqual(Object.keys(plus).filter((key) => /tint|filter/i.test(key)), [], styleType)
   })
 })
 
