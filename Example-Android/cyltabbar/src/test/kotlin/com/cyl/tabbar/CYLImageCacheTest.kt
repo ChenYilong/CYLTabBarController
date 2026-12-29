@@ -66,6 +66,7 @@ class CYLImageCacheTest {
         assertNotNull("read back from disk", cache.imageFromCacheForURL("https://example.com/a.png"))
         assertTrue(cache.totalDiskSize() > 0)
         cache.removeImageForURL("https://example.com/a.png")
+        assertEquals("a successful delete logs nothing", 0, warnings().size)
         assertNull(cache.imageFromCacheForURL("https://example.com/a.png"))
         assertEquals(0L, cache.totalDiskSize())
     }
@@ -82,7 +83,10 @@ class CYLImageCacheTest {
         check(file.mkdir()) { "setup: cannot make the folder $file" }
         check(File(file, "child").createNewFile()) { "setup: cannot make a file in $file" }
         cache.removeImageForURL("https://example.com/f.png")
-        assertEquals(listOf("Cannot delete $file"), warnings().map { it.msg })
+        val logged = ShadowLog.getLogs().filter { file.path in it.msg }
+        assertEquals(1, logged.size)
+        assertEquals("CYLImageCache", logged[0].tag)
+        assertEquals(android.util.Log.WARN, logged[0].type)
         assertNull("the memory entry still goes", cache.imageFromCacheForURL("https://example.com/f.png"))
     }
 
