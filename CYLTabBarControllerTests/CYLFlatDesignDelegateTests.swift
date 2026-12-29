@@ -66,6 +66,58 @@ final class CYLFlatDesignDelegateTests: XCTestCase {
 }
 
 #if compiler(>=6.2)
+/** [EN] Counts its layout passes. [CN] 记录布局次数。 */
+private final class CYLLayoutCountingView: UIView {
+    var layouts = 0
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layouts += 1
+    }
+}
+
+/**
+ [EN] A plus button whose title label is its direct subview: put back on every read, so UIKit cannot keep it in a content view.
+ [CN] 标题 label 为其直接子视图的 PlusButton：每次读取时放回，UIKit 无法将其留在内容视图中。
+ */
+private final class CYLTitleUnderButtonPlusButton: CYLPlusButton {
+    private lazy var directTitle = UILabel()
+
+    override var titleLabel: UILabel? {
+        if directTitle.superview !== self {
+            addSubview(directTitle)
+        }
+        directTitle.text = "Search bar"
+        directTitle.isHidden = false
+        directTitle.alpha = 1
+        directTitle.frame = CGRect(x: 2, y: 60, width: 50, height: 12)
+        return directTitle
+    }
+}
+
+/**
+ [EN] A plus button whose title label is in `holder`, a view outside the button: put back on every read, so UIKit cannot keep it
+      in a content view.
+ [CN] 标题 label 位于按钮之外的视图 `holder` 中的 PlusButton：每次读取时放回，UIKit 无法将其留在内容视图中。
+ */
+private final class CYLTitleOutsideButtonPlusButton: CYLPlusButton {
+    weak var holder: UIView?
+    private lazy var outsideTitle = UILabel()
+
+    override var titleLabel: UILabel? {
+        guard let holder else { return super.titleLabel }
+        if outsideTitle.superview !== holder {
+            holder.addSubview(outsideTitle)
+        }
+        outsideTitle.text = "Search bar"
+        outsideTitle.isHidden = false
+        outsideTitle.alpha = 1
+        // [EN] Wider than `holder`, so a check that reached it would turn the clip off. [CN] 宽于 `holder`，若被检查到会关闭其裁剪。
+        outsideTitle.frame = CGRect(x: 0, y: 0, width: 50, height: 12)
+        return outsideTitle
+    }
+}
+
 /**
  [EN] Issue 904: the title of a raised FlatDesign plus button made from a configuration was cut along the rounded bottom corners
       of the button's content view. The tests compare geometry, not pixels: a title corner is cut when a clipping view between the
@@ -96,12 +148,6 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
           bottom). The choice reads geometry only, so it is the same with and without the fix.
      [CN] Tab 标题线在按钮中的位置因平台而异，因此先按原样显示；仅当标题尚未进入底部圆角时，才移动按钮后重新显示（标题框底边距内容视图
           底部 1.5pt）。该选择只看几何关系，有无修复都一样。
-
-     Run in an app host on Mac Catalyst, "Search ba" / 在 Mac Catalyst 的应用宿主中运行:
-
-     | start offset | title box, y | offset used | without the fix | with the fix |
-     | 0            | 50.5 to 63.5 | -17         | fails, cut      | passes       |
-     | -16.5        | 67 to 80     | -16.5       | fails, cut      | passes       |
      */
     func testAPlusButtonTitleInTheRoundedCornersIsShownWhole() throws {
         // [EN] "Search ba", not "Search bar": a title that widens the button is unclipped by the older rectangle check too, and
@@ -153,6 +199,23 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         XCTAssertFalse(try contentView(of: plusButton).clipsToBounds, "as first shown")
         assertTitleIsShownWhole(plusButton, "not aligned")
         assertImageKeepsTheContentCorners(plusButton, "not aligned")
+    }
+
+    func testAnAlignedTitleThatLeavesTheContentViewGetsNoImageMask() throws {
+        var offset: CGFloat = 0
+        var plusButton = try shownPlusButton(title: "Search ba", centerYOffset: offset)
+        var content = try contentView(of: plusButton)
+        var box = try titleBox(of: plusButton, in: content)
+        // [EN] Raise the button, so the title, on its line, hangs 4 pt below the content view. [CN] 抬高按钮，使位于固定标题线上的标题低于内容视图 4pt。
+        offset += box.maxY - (content.bounds.maxY + 4)
+        plusButton = try shownPlusButton(title: "Search ba", centerYOffset: offset)
+        layOut(plusButton)
+        content = try contentView(of: plusButton)
+        box = try titleBox(of: plusButton, in: content)
+        XCTAssertGreaterThan(box.maxY, content.bounds.maxY,
+                             "the title box \(box) leaves the content view \(content.bounds), offset \(offset)")
+        XCTAssertFalse(content.clipsToBounds, "the clip is off for the title")
+        XCTAssertNil(plusButton.imageView?.layer.mask, "and the image gets no mask")
     }
 
     func testAShortPlusButtonTitleKeepsTheContentViewClipping() throws {
@@ -236,15 +299,227 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         assertImageKeepsTheContentCorners(plusButton, "without a title", in: content)
     }
 
+    /**
+     [EN] Covers the early return for a title directly under the button only, not UIKit's configuration path: the test's own
+          `titleLabel` puts the label there.
+     [CN] 只覆盖标题直接位于按钮中时的提前返回，不覆盖 UIKit 的 configuration 路径：标签由测试自己的 `titleLabel` 放在那里。
+     */
+    func testATitleDirectlyUnderTheButtonLaysOutNothingElse() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("the rounded-corner check runs on iOS 26 and later")
+        }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let sentinel = CYLLayoutCountingView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        let plusButton = CYLTitleUnderButtonPlusButton(frame: CGRect(x: 100, y: 100, width: 55, height: 81))
+        window.addSubview(sentinel)
+        window.addSubview(plusButton)
+        window.isHidden = false
+        self.window = window
+        plusButton.configuration = UIButton.Configuration.plain()
+        window.layoutIfNeeded()
+        XCTAssertFalse(plusButton.titleLabel?.frame.isEmpty ?? true, "the title has a frame")
+        sentinel.setNeedsLayout()
+        sentinel.layouts = 0
+        plusButton.perform(NSSelectorFromString("cyl_plusButtonLayoutSublayers"))
+        XCTAssertEqual(sentinel.layouts, 0, "a view elsewhere in the window was not laid out from the button's layout")
+    }
+
+    func testATitleOutsideTheButtonChangesNoOtherViewsLayout() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("the rounded-corner check runs on iOS 26 and later")
+        }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let sentinel = CYLLayoutCountingView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        let holder = UIView(frame: CGRect(x: 200, y: 200, width: 20, height: 20))
+        holder.clipsToBounds = true
+        let plusButton = CYLTitleOutsideButtonPlusButton(frame: CGRect(x: 100, y: 100, width: 55, height: 81))
+        plusButton.holder = holder
+        window.addSubview(sentinel)
+        window.addSubview(holder)
+        window.addSubview(plusButton)
+        window.isHidden = false
+        self.window = window
+        plusButton.configuration = UIButton.Configuration.plain()
+        window.layoutIfNeeded()
+        let title = try XCTUnwrap(plusButton.titleLabel)
+        // [EN] Preconditions, or a pass would prove nothing. [CN] 前置条件：不满足时即使通过也说明不了问题。
+        XCTAssertTrue(title.superview === holder, "the title is in the view outside the button")
+        XCTAssertFalse(title.isDescendant(of: plusButton), "and not inside the button")
+        XCTAssertEqual(title.text, "Search bar", "with its text")
+        sentinel.setNeedsLayout()
+        sentinel.layouts = 0
+        plusButton.perform(NSSelectorFromString("cyl_plusButtonLayoutSublayers"))
+        XCTAssertEqual(sentinel.layouts, 0, "a view elsewhere in the window was not laid out from the button's layout")
+        XCTAssertTrue(holder.clipsToBounds, "a view outside the button keeps its clip")
+    }
+
+    /**
+     [EN] The title is in the tab item from the first layout, so no clip is turned off here. A clip turned off before the move:
+          `testAClipTurnedOffForATitleComesBackWhenTheTitleMovesIntoTheTabItem`.
+     [CN] 标题从首次布局起就在 TabBarItem 中，因此这里没有关闭过裁剪。移动前已关闭裁剪的情形见
+          `testAClipTurnedOffForATitleComesBackWhenTheTitleMovesIntoTheTabItem`。
+     */
+    func testOnLiquidGlassATitleMovedIntoTheTabItemLeavesTheClipOn() throws {
+        CYLUtils.liquidGlassActiveOverride = true
+        defer { CYLUtils.liquidGlassActiveOverride = nil }
+        let plusButton = try shownPlusButton(title: "Search bar", style: .liquidGlass)
+        layOut(plusButton)
+        // [EN] The real button, not its stand-in in the selected layer, which is a plus button too: a pass on that proves nothing.
+        // [CN] 须为真实按钮，而非选中图层中同为 PlusButton 的替身：在替身上通过说明不了问题。
+        let tabBar = try XCTUnwrap((window?.rootViewController as? CYLTabBarController)?.tabBar as? CYLTabBar)
+        XCTAssertTrue(plusButton === tabBar.plusButton && plusButton.superview === tabBar,
+                      "the plus button on the tab bar, found \(type(of: plusButton)) \(plusButton.frame)")
+        XCTAssertEqual(plusButton.currentTitle ?? "", "", "the title moved into the tab item")
+        let imageView = try XCTUnwrap(plusButton.imageView)
+        let content = try XCTUnwrap(imageView.superview)
+        XCTAssertTrue(content !== plusButton, "the image sits in the configuration's content view")
+        XCTAssertTrue(content.clipsToBounds, "no title left in the button: it clips")
+        XCTAssertNil(imageView.layer.mask, "and the image needs no mask")
+    }
+
+    /**
+     [EN] The title starts in the tab item, comes back to the button when Liquid Glass is switched off, which turns the clip off,
+          and moves again when it is switched on: the clip has to come back with that move.
+     [CN] 标题起初在 TabBarItem 中；关闭液态玻璃后回到按钮，裁剪随之关闭；重新开启后标题再次移走：裁剪必须随这次移动恢复。
+     */
+    func testAClipTurnedOffForATitleComesBackWhenTheTitleMovesIntoTheTabItem() throws {
+        defer { CYLUtils.liquidGlassActiveOverride = nil }
+        // [EN] Shown on glass, then laid out without it. [CN] 在玻璃下显示，再关闭玻璃布局。
+        func shownThenTakenOffGlass(centerYOffset: CGFloat) throws -> (CYLPlusButton, UIView) {
+            CYLUtils.liquidGlassActiveOverride = true
+            let plusButton = try shownPlusButton(title: "Search ba", centerYOffset: centerYOffset, style: .liquidGlass)
+            layOut(plusButton)
+            let tabBar = try XCTUnwrap((window?.rootViewController as? CYLTabBarController)?.tabBar as? CYLTabBar)
+            XCTAssertTrue(plusButton === tabBar.plusButton, "the plus button on the tab bar, not its stand-in")
+            XCTAssertEqual(plusButton.currentTitle ?? "", "", "the title starts in the tab item")
+            let content = try XCTUnwrap(plusButton.imageView?.superview)
+            XCTAssertTrue(content !== plusButton, "the image sits in the configuration's content view")
+            CYLUtils.liquidGlassActiveOverride = false
+            layOut(plusButton)
+            return (plusButton, content)
+        }
+        var (plusButton, content) = try shownThenTakenOffGlass(centerYOffset: 0)
+        var box = try titleBox(of: plusButton, in: content)
+        if !content.bounds.contains(box) || !isTitleBoxOutsideARoundedCorner(plusButton) {
+            // [EN] As in the aligned test: raise the button, so the title, on its line, sits lower in it.
+            // [CN] 与对齐测试相同：抬高按钮，使位于固定标题线上的标题在按钮中更靠下。
+            (plusButton, content) = try shownThenTakenOffGlass(centerYOffset: box.maxY - (content.bounds.maxY - 1.5))
+            box = try titleBox(of: plusButton, in: content)
+        }
+        XCTAssertEqual(plusButton.currentTitle, "Search ba", "the title is back in the button")
+        XCTAssertEqual(plusButton.bounds.width, 55, accuracy: 0.5, "the title did not widen the button")
+        XCTAssertTrue(plusButton.imageView?.superview === content, "the same content view")
+        // [EN] Inside the rectangle and outside a rounded corner, so the clip is off for the corner and the image is masked.
+        // [CN] 在矩形内且在圆角之外，因此裁剪因圆角关闭，图片带遮罩。
+        XCTAssertTrue(content.bounds.contains(box), "the title box \(box) is inside the content view \(content.bounds)")
+        XCTAssertTrue(isTitleBoxOutsideARoundedCorner(plusButton), "a title corner is outside a rounded corner")
+        XCTAssertFalse(content.clipsToBounds, "a title in a rounded corner: the clip is off")
+        XCTAssertNotNil(plusButton.imageView?.layer.mask, "and the image is masked")
+
+        CYLUtils.liquidGlassActiveOverride = true
+        layOut(plusButton)
+        XCTAssertEqual(plusButton.currentTitle ?? "", "", "the title moved into the tab item")
+        XCTAssertTrue(plusButton.imageView?.superview === content, "still the same content view")
+        XCTAssertTrue(content.clipsToBounds, "the clip turned off for the title is back")
+        XCTAssertNil(plusButton.imageView?.layer.mask, "and the image needs no mask")
+    }
+
+    func testTheMaskGoesWhenTheConfigurationGoes() throws {
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        let imageView = try XCTUnwrap(plusButton.imageView)
+        XCTAssertNotNil(imageView.layer.mask, "a long title: the image is masked")
+        // [EN] UIKit asserts when the configuration is nil while a handler is set; the library never sets nil.
+        // [CN] 设置了 handler 时将 configuration 置为 nil，UIKit 会断言失败；库本身从不将其置为 nil。
+        plusButton.configurationUpdateHandler = nil
+        plusButton.configuration = nil
+        layOut(plusButton)
+        XCTAssertNil(imageView.layer.mask, "no configuration: the library's mask is removed")
+    }
+
+    func testCornersWithDifferentRadiiAreEachTrimmedWithTheirOwn() throws {
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        // [EN] For the compiler only: `shownPlusButton` has already skipped. [CN] 仅为编译器：`shownPlusButton` 已经跳过。
+        guard #available(iOS 26.0, *) else { throw XCTSkip("the rounded-corner check runs on iOS 26 and later") }
+        let content = try contentView(of: plusButton)
+        content.cornerConfiguration = .corners(topLeftRadius: .fixed(0), topRightRadius: .fixed(0),
+                                               bottomLeftRadius: .fixed(17), bottomRightRadius: .fixed(17))
+        layOut(plusButton)
+        XCTAssertEqual(content.effectiveRadius(corner: .topLeft), 0, accuracy: 0.5, "a square top corner")
+        XCTAssertEqual(content.effectiveRadius(corner: .topRight), 0, accuracy: 0.5, "the other square top corner")
+        XCTAssertEqual(content.effectiveRadius(corner: .bottomLeft), 17, accuracy: 0.5, "a rounded bottom corner")
+        XCTAssertEqual(content.effectiveRadius(corner: .bottomRight), 17, accuracy: 0.5, "the other rounded bottom corner")
+        XCTAssertFalse(content.clipsToBounds, "a long title")
+        let mask = try XCTUnwrap(plusButton.imageView?.layer.mask)
+        let trims: (CGPoint) -> Bool = { point in
+            let path = (mask as? CAShapeLayer)?.path ?? UIBezierPath(roundedRect: mask.bounds, cornerRadius: mask.cornerRadius).cgPath
+            return !path.contains(point)
+        }
+        XCTAssertFalse(trims(CGPoint(x: 1, y: 1)), "the square top corner is not trimmed")
+        XCTAssertFalse(trims(CGPoint(x: mask.bounds.maxX - 1, y: 1)), "nor the other square top corner")
+        XCTAssertTrue(trims(CGPoint(x: 1, y: mask.bounds.maxY - 1)), "the rounded bottom corner is")
+        XCTAssertTrue(trims(CGPoint(x: mask.bounds.maxX - 1, y: mask.bounds.maxY - 1)), "and the other rounded bottom corner")
+    }
+
+    func testOnlyTheMaskedCornersOfTheContentViewTrimTheImage() throws {
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        // [EN] For the compiler only: `shownPlusButton` has already skipped. [CN] 仅为编译器：`shownPlusButton` 已经跳过。
+        guard #available(iOS 26.0, *) else { throw XCTSkip("the rounded-corner check runs on iOS 26 and later") }
+        let content = try contentView(of: plusButton)
+        let bottomCorners: CACornerMask = [.layerMinXMaxYCorner, .layerMaxXMaxYCorner]
+        // [EN] Larger radii on the corners that are not masked: they must not reach the mask. [CN] 未启用遮罩的角半径更大：不得影响遮罩。
+        content.cornerConfiguration = .corners(topLeftRadius: .fixed(30), topRightRadius: .fixed(30),
+                                               bottomLeftRadius: .fixed(17), bottomRightRadius: .fixed(17))
+        content.layer.maskedCorners = bottomCorners
+        layOut(plusButton)
+        XCTAssertGreaterThan(content.effectiveRadius(corner: .topLeft), 22, "a top corner with a larger radius")
+        XCTAssertEqual(content.effectiveRadius(corner: .bottomLeft), 17, accuracy: 0.5, "the masked corners' radius")
+        XCTAssertEqual(content.layer.maskedCorners, bottomCorners, "only the bottom corners are masked")
+        XCTAssertFalse(content.clipsToBounds, "a long title")
+        let mask = try XCTUnwrap(plusButton.imageView?.layer.mask)
+        XCTAssertFalse(mask is CAShapeLayer, "the masked corners share one radius")
+        XCTAssertEqual(mask.maskedCorners, bottomCorners, "the mask rounds the bottom corners only")
+        XCTAssertEqual(mask.cornerRadius, 17, accuracy: 0.5, "with the masked corners' radius, not the larger one")
+    }
+
+    func testAViewTheAppAddsInTheContentViewIsNoLongerClippedButTheButtonIsUnchanged() throws {
+        // [EN] The reach stated in docs/PlusButton.md, Limits. [CN] docs/PlusButton.md“限制”中写明的影响范围。
+        let plusButton = try shownPlusButton(title: "Go", alignsTitle: false)
+        let content = try contentView(of: plusButton)
+        let buttonClips = plusButton.clipsToBounds
+        let added = UIView(frame: CGRect(x: -20, y: -20, width: 10, height: 10))
+        content.addSubview(added)
+        XCTAssertTrue(content.clipsToBounds, "a short title")
+        plusButton.cyl_updateTitle("Search bar", image: nil, selectedImage: nil)
+        layOut(plusButton)
+        XCTAssertFalse(content.clipsToBounds, "a long title: the content view no longer clips the added view")
+        XCTAssertNil(added.layer.mask, "which gets no mask")
+        XCTAssertEqual(plusButton.clipsToBounds, buttonClips, "the button's own clip is untouched")
+    }
+
+    /**
+     [EN] Does not verify a right-to-left layout: the title is centered, so these checks hold left to right too. It only shows
+          that forcing the attribute does not break them.
+     [CN] 不验证从右向左的布局：标题居中，这些检查在从左向右时同样成立。仅表明设置该属性不会使检查失败。
+     */
+    func testAnAttributeOnlyChangeKeepsTheTitleChecksPassing() throws {
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        plusButton.semanticContentAttribute = .forceRightToLeft
+        layOut(plusButton)
+        assertTitleIsShownWhole(plusButton, "right to left")
+        assertImageKeepsTheContentCorners(plusButton, "right to left")
+    }
+
     /** [EN] The button as a window first lays it out; no layout is forced on it. [CN] 窗口首次布局出的按钮；不对其强制布局。 */
-    private func shownPlusButton(title: String, alignsTitle: Bool = true, centerYOffset: CGFloat = 0) throws -> CYLPlusButton {
+    private func shownPlusButton(title: String, alignsTitle: Bool = true, centerYOffset: CGFloat = 0,
+                                 style: CYLTabBarStyleType = .flatDesign) throws -> CYLPlusButton {
         // [EN] Here, not `@available` on the class: XCTest runs an unavailable class anyway.
         // [CN] 在此判断，而不是在类上用 `@available`：XCTest 仍会运行不可用的类。
         guard #available(iOS 26.0, *) else {
             throw XCTSkip("the rounded-corner check runs on iOS 26 and later")
         }
-        guard NSClassFromString("CYLFlatDesignTabBar") != nil else {
-            throw XCTSkip("FlatDesign is not compiled into this target")
+        // [EN] Not a skip: a missing class would report every test here as skipped. [CN] 不跳过：类缺失时这里的测试会全部显示为跳过。
+        if style == .flatDesign {
+            _ = try XCTUnwrap(NSClassFromString("CYLFlatDesignTabBar"), "the FlatDesign tab bar class")
         }
         // [EN] A test may show the button a second time. [CN] 一个测试可能第二次显示按钮。
         dismiss()
@@ -258,7 +533,7 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
             [cylTabBarItemTitle: "B", cylTabBarItemImage: image(side: 24)],
         ]
         let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
-                                             tabBarItemsAttributes: attributes, styleType: .flatDesign, context: context)
+                                             tabBarItemsAttributes: attributes, styleType: style, context: context)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
         window.isHidden = false
@@ -364,21 +639,26 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
     }
 
     /**
-     [EN] The image is trimmed by the content view's rounded rectangle: by that view's clip, or, with the clip off, by a mask on
-          the image view with the same rectangle, radius and curve.
-     [CN] 图片被内容视图的圆角矩形修剪：由该视图的裁剪完成；裁剪关闭时，由图片视图上矩形、半径与曲线相同的遮罩完成。
+     [EN] Expects the content view's clip off, and the image trimmed by a mask on the image view with that view's rounded
+          rectangle, radius and curve. Only for a content view whose four corners all have one
+          radius: different radii are drawn as a path, which `testCornersWithDifferentRadiiAreEachTrimmedWithTheirOwn` checks.
+     [CN] 要求内容视图的裁剪已关闭，且图片由图片视图上与内容视图圆角矩形、半径和曲线相同的遮罩修剪。仅用于四个角半径相同的
+          内容视图：半径不同时遮罩是路径，由 `testCornersWithDifferentRadiiAreEachTrimmedWithTheirOwn` 检查。
      */
     private func assertImageKeepsTheContentCorners(_ plusButton: UIButton, _ moment: String, in contentView: UIView? = nil,
                                                    file: StaticString = #filePath, line: UInt = #line) {
         guard let imageView = plusButton.imageView, let content = contentView ?? plusButton.titleLabel?.superview else {
             return XCTFail("the plus button shows its image (\(moment))", file: file, line: line)
         }
-        if content.clipsToBounds {
-            return
-        }
+        XCTAssertFalse(content.clipsToBounds, "a mask is expected only with the clip off (\(moment))", file: file, line: line)
         guard let mask = imageView.layer.mask else {
             return XCTFail("the image keeps the content view's rounded corners (\(moment))", file: file, line: line)
         }
+        for corner: UIRectCorner in [.topRight, .bottomLeft, .bottomRight] {
+            XCTAssertEqual(radius(of: content, corner), radius(of: content, .topLeft), accuracy: 0.5,
+                           "all four corners share one radius (\(moment))", file: file, line: line)
+        }
+        XCTAssertFalse(mask is CAShapeLayer, "so the mask is a layer, not a path (\(moment))", file: file, line: line)
         let frame = imageView.convert(mask.frame, to: content)
         XCTAssertEqual(frame.minX, content.bounds.minX, accuracy: 0.5, "mask left (\(moment))", file: file, line: line)
         XCTAssertEqual(frame.minY, content.bounds.minY, accuracy: 0.5, "mask top (\(moment))", file: file, line: line)
