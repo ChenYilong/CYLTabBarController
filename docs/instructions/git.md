@@ -59,6 +59,12 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **HTTP/1.1 first for HTTPS downloads (added 2026-12-02, owner)**: Pull git over HTTP/1.1, which has priority over HTTP/2: run `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...` (or set it once with `git config http.version HTTP/1.1`). It avoids the cancelled HTTP/2 streams ("RST_STREAM", "early EOF", "fetch-pack: invalid index-pack output") seen when the large CYLTabBarController repository (about 291 MB) or its source mirror is downloaded, for example by SwiftPM, CocoaPods or a plain clone. SSH remotes are not affected. The same rule is rule 12 of the `ci-cd` tag ([ci-cd.md](ci-cd.md)).
 - Branch from the latest `master` for each issue or feature.
 - **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`.
+- **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: after a new pull request is created, post the
+  comment `gitar auto-apply:on` once on every open pull request, the new one included, then read the answer from Gitar on
+  each (`Auto-apply is on`). Do not repeat it on later pushes. Gitar then commits fixes onto pull request branches, so
+  before any push run `git fetch` and, if `origin/<branch>` moved, merge it (plain merge: no rebase and no force push over
+  those commits; a squash before merging comes after this merge). Read a Gitar commit like any other commit (English
+  Commitizen subject, no skip-CI marker); it is not amended for the author line, the squash commit carries that line.
 - **Every commit message carries the author line** `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written,
   two spaces after `By`) on its own line in the body, after the description and before any trailers such as
   `Claude-Session:` or `Co-authored-by:`. A commit without it is incomplete: amend it before pushing.
