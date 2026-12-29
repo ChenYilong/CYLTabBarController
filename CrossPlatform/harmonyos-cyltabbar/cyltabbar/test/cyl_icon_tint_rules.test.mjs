@@ -1,8 +1,7 @@
 /**
- * [EN] Static tests (no HarmonyOS build): the animated item's static image is not tinted under 'alwaysOriginal', even with an explicit
- *      icon color, and `CYLTabBarConfiguration` records, per state, a "system:" image name (a template in "automatic") without writing a mode. Each takes the code out of its `.ets`
+ * [EN] Static tests (no HarmonyOS build): the animated item's static image keeps an explicit icon color under 'alwaysOriginal', and `CYLTabBarConfiguration` records, per state, a "system:" image name (a template in "automatic") without writing a mode. Each takes the code out of its `.ets`
  *      file, strips the types and runs it. Run: `node --test cyltabbar/test/*.test.mjs` (Node 22.13+).
- * [CN] 静态测试（无需鸿蒙构建）：动画条目的静态图片在 'alwaysOriginal' 下不着色，即使有显式图标颜色；`CYLTabBarConfiguration` 按状态记录
+ * [CN] 静态测试（无需鸿蒙构建）：动画条目的静态图片在 'alwaysOriginal' 下保留显式图标颜色；`CYLTabBarConfiguration` 按状态记录
  *      "system:" 图片名（"automatic" 下为模板），不写入渲染方式。各测试从 `.ets` 文件取出代码，去掉类型后运行。运行：`node --test cyltabbar/test/*.test.mjs`（Node 22.13+）。
  */
 import test from 'node:test'
@@ -23,7 +22,7 @@ function block(source, start, indent, end = '}') {
   return match[0]
 }
 
-test('the animated item does not tint under "alwaysOriginal", own or stack mode', () => {
+test('the animated item keeps the explicit color under "alwaysOriginal", own or stack mode', () => {
   const colors = read('cylanimateditem/src/main/ets/CYLAnimatedItemColors.ts')
   const view = read('cylanimateditem/src/main/ets/CYLAnimatedItemView.ets')
   const code = [...colors.matchAll(/^export const CYL_RENDERING_MODE_\w+: string = '\w+';\n/gm)].map((m) => m[0]).join('')
@@ -34,11 +33,9 @@ test('the animated item does not tint under "alwaysOriginal", own or stack mode'
   const tint = (own, stack) => Object.assign(new Item(), {
     animationRenderingMode: own, stackAnimationRenderingMode: stack, tintsStaticImageAutomatically: true,
     cylExplicitIconColor: () => '#111111',
-    // [EN] A static image is shown here; the placeholder case is in cylanimateditem/test. [CN] 这里显示的是静态图片；占位图场景见 cylanimateditem/test。
-    cylShowsBuiltInPlaceholder: () => false,
   }).cylStaticTintColor()
-  assert.equal(tint('alwaysOriginal', ''), '')
-  assert.equal(tint('automatic', 'alwaysOriginal'), '')
+  assert.equal(tint('alwaysOriginal', ''), '#111111')
+  assert.equal(tint('automatic', 'alwaysOriginal'), '#111111')
   assert.equal(tint('automatic', ''), '#111111')
   assert.equal(tint('alwaysTemplate', 'alwaysOriginal'), '#111111')
 })

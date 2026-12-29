@@ -30,8 +30,7 @@ import { CYLAnimatedItemSource } from './CYLAnimatedItemSource';
 import {
   CYLAnimatedItemTintInput, CYLAnimatedItemTintResult, cylAnimatedItemResolveTint, cylAnimatedItemEffective,
   CYLAnimatedItemDividerInput, CYLAnimatedItemDividerResult, cylAnimatedItemDividerColor, CYL_ANIMATED_ITEM_DIVIDER_LENGTH,
-  CYL_ANIMATED_ITEM_DIVIDER_ALPHA, cylAnimatedItemEffectiveRenderingMode, CYL_RENDERING_MODE_AUTOMATIC,
-  CYL_RENDERING_MODE_ORIGINAL
+  CYL_ANIMATED_ITEM_DIVIDER_ALPHA, cylAnimatedItemEffectiveRenderingMode, CYL_RENDERING_MODE_AUTOMATIC
 } from './CYLAnimatedItemColors';
 import { CYL_COLOR_COUNT_UNKNOWN, CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE, cylAnimatedItemStaticImageTints } from './CYLAnimatedItemColorCount';
 import { cylAnimatedItemDetectColorKind, cylAnimatedItemDetectImageColorKind } from './CYLAnimatedItemColorCountLoader';
@@ -1684,17 +1683,10 @@ export struct CYLAnimatedItemView {
 
   /**
    * [EN] What tints the shown static image: the explicit icon color, else the effective icon color when the rendering mode tints it
-   *      (`tintsStaticImageAutomatically`), else '' (its own colors). 'alwaysOriginal' is '' for an image; the built-in placeholder
-   *      keeps the explicit icon color.
-   * [CN] 显示中的静态图片的着色：显式图标颜色；否则当渲染方式要求着色时为生效的图标颜色（`tintsStaticImageAutomatically`）；否则为 ''（原色）。'alwaysOriginal' 下图片为 ''；内置占位图仍取显式图标颜色。
+   *      (`tintsStaticImageAutomatically`), else '' (its own colors).
+   * [CN] 显示中的静态图片的着色：显式图标颜色；否则当渲染方式要求着色时为生效的图标颜色（`tintsStaticImageAutomatically`）；否则为 ''（原色）。
    */
   cylStaticTintColor(): ResourceColor {
-    // [EN] 'alwaysOriginal' never tints an image, not even with an explicit icon color. The built-in placeholder stays a template (as iOS).
-    // [CN] 'alwaysOriginal' 从不给图片着色，即使设置了显式图标颜色。内置占位图仍是模板图（与 iOS 一致）。
-    const mode: string = cylAnimatedItemEffectiveRenderingMode(this.animationRenderingMode, '', this.stackAnimationRenderingMode);
-    if (mode === CYL_RENDERING_MODE_ORIGINAL && !this.cylShowsBuiltInPlaceholder()) {
-      return '';
-    }
     const explicit: ResourceColor = this.cylExplicitIconColor();
     if (explicit !== '' || !this.tintsStaticImageAutomatically) {
       return explicit;
@@ -1703,14 +1695,9 @@ export struct CYLAnimatedItemView {
     if (this.cylStaticKindRevision < 0) {
       return '';
     }
+    const mode: string = cylAnimatedItemEffectiveRenderingMode(this.animationRenderingMode, '', this.stackAnimationRenderingMode);
     const kind: string = CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE.get(this.cylStaticImageKey(this.cylFallbackImage())) ?? CYL_COLOR_COUNT_UNKNOWN;
     return cylAnimatedItemStaticImageTints(mode, kind) ? this.cylEffectiveIconColor() : '';
-  }
-
-  /** [EN] Whether the icon shows the library's own placeholder (no static image). [CN] 图标显示的是否为本库的占位图（没有静态图片）。 */
-  private cylShowsBuiltInPlaceholder(): boolean {
-    return this.cylIsEmpty(this.cylStaticImage()) && !this.cylIsEmpty(this.cylFallbackImage()) &&
-      this.cylStaticImageKey(this.placeholderImage) === this.cylStaticImageKey($r('app.media.cyl_animated_item_placeholder'));
   }
 
   /**

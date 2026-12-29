@@ -1,7 +1,7 @@
-// [EN] The static tint under 'alwaysOriginal': a static image keeps its own colors, the built-in placeholder takes the explicit icon color
-//      (as iOS, where the placeholder is a template). The methods are run from the view's own source with their types stripped; ArkUI's
+// [EN] The static tint under 'alwaysOriginal': the animation rendering mode does not change it (as iOS), so a static image and a
+//      placeholder take the explicit icon color. The methods are run from the view's own source with their types stripped; ArkUI's
 //      `$r` is a stand-in, so what a real Resource looks like is not covered. Node: node --test test/*.test.mjs
-// [CN] 'alwaysOriginal' 下的静态着色：静态图片保持原色，内置占位图取显式图标颜色（与 iOS 一致，占位图是模板图）。方法取自视图源码并去掉类型后执行；
+// [CN] 'alwaysOriginal' 下的静态着色：动画渲染方式不改变它（与 iOS 一致），因此静态图片与占位图取显式图标颜色。方法取自视图源码并去掉类型后执行；
 //      ArkUI 的 `$r` 用替身代替，因此不覆盖真实 Resource 的结构。
 import './cyl-ts-import.mjs';
 import { test } from 'node:test';
@@ -51,15 +51,14 @@ test('alwaysOriginal: the built-in placeholder takes the explicit icon color', (
   assert.equal(tint({ tintsStaticImageAutomatically: false }), '#FF0000');
 });
 
-test('alwaysOriginal: a static image keeps its own colors, also beside an animation that does not show', () => {
-  assert.equal(tint({ image: 'a.png' }), '');
-  assert.equal(tint({ image: $r('app.media.tab') }), '');
+test('alwaysOriginal: a static image takes the explicit icon color, also beside an animation that does not show', () => {
+  assert.equal(tint({ image: 'a.png' }), '#FF0000');
+  assert.equal(tint({ image: $r('app.media.tab') }), '#FF0000');
 });
 
-test('alwaysOriginal: a host placeholder and a showing animation get no tint', () => {
-  assert.equal(tint({ placeholderImage: $r('app.media.own_placeholder') }), '');
-  assert.equal(tint({ placeholderImage: 'own.png' }), '');
-  assert.equal(tint({ cylAnimationShows: () => true }), '');
+test('alwaysOriginal: a host placeholder takes the explicit icon color', () => {
+  assert.equal(tint({ placeholderImage: $r('app.media.own_placeholder') }), '#FF0000');
+  assert.equal(tint({ placeholderImage: 'own.png' }), '#FF0000');
 });
 
 test('alwaysOriginal: without an explicit icon color the placeholder stays untinted', () => {

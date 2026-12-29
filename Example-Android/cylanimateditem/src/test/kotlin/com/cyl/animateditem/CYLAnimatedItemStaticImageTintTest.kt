@@ -113,16 +113,14 @@ class CYLAnimatedItemStaticImageTintTest {
     }
 
     @Test
-    fun alwaysOriginalIsNotTintedByAnExplicitColour() {
+    fun alwaysOriginalKeepsAnExplicitColourOnAStaticImage() {
         val tag = Tag(app)
         tag.image = image(grey)
         tag.iconColor = Color.WHITE
         tag.animationRenderingMode = CYLAnimationRenderingMode.AlwaysOriginal
-        assertNull(tag.iconView.colorFilter, "set after the colour")
+        assertEquals(PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN), tag.iconView.colorFilter, "the animation option set after the colour")
         tag.iconColor = Color.RED
-        assertNull(tag.iconView.colorFilter, "set before the colour")
-        tag.animationRenderingMode = CYLAnimationRenderingMode.Automatic
-        assertNotNull(tag.iconView.colorFilter, "the explicit colour is back")
+        assertEquals(PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN), tag.iconView.colorFilter, "set before the colour")
     }
 
     @Test
@@ -136,13 +134,13 @@ class CYLAnimatedItemStaticImageTintTest {
     }
 
     @Test
-    fun alwaysOriginalKeepsAStaticImageUntintedBesideAnUnplayableAnimation() {
+    fun alwaysOriginalKeepsAnExplicitColourOnAStaticImageBesideAnUnplayableAnimation() {
         val tag = Tag(app)
         tag.animationRenderingMode = CYLAnimationRenderingMode.AlwaysOriginal
         tag.iconColor = Color.RED
         tag.animationURL = "missing.pag"
         tag.image = image(grey)
-        assertNull(tag.iconView.colorFilter)
+        assertEquals(PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN), tag.iconView.colorFilter)
     }
 
     @Test
