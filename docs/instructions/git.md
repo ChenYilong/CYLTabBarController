@@ -67,7 +67,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   Commitizen subject, no skip-CI marker); it is not amended for the author line, the squash commit carries that line.
 - **Every commit message carries the author line** `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written,
   two spaces after `By`) on its own line in the body, after the description and before any trailers such as
-  `Claude-Session:` or `Co-authored-by:`. A commit without it is incomplete: amend it before pushing.
+  `Claude-Session:` or `Co-authored-by:`. A commit without it is incomplete: amend it before pushing. Exception: commits
+  authored by Gitar (auto-apply fixes) are not amended; the squash commit carries the author line.
 - Commit messages are in English, Conventional Commits as configured for commitizen in `package.json`
   (`feat: ✨ …`, `fix: 🐛 …`, `docs: 📝 …`).
 - Follow the Commitizen defaults: emojis are enabled and the format is
