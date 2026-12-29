@@ -90,7 +90,7 @@ if [[ "$SKILLS_SOURCE" == docs/instructions/skills ]]; then
     if [[ -f "$WORK/archive/.claude-plugin/plugin.json" ]]; then
         sed 's|\./docs/instructions/skills/|./.agents/skills/|g' "$WORK/archive/.claude-plugin/plugin.json" > "$WORK/plugin.json"
         mv "$WORK/plugin.json" "$WORK/archive/.claude-plugin/plugin.json"
-        # [EN] Stop before the mirror is changed when a manifest entry still starts with the docs path. [CN] 若清单条目仍以 docs 路径开头，在改动镜像之前停止。
+        # [EN] Stop before the mirror is changed when a quoted manifest entry still names the docs path (a backstop for the rewrite above). [CN] 若带引号的清单条目仍指向 docs 路径（上面改写的兜底），在改动镜像之前停止。
         if grep -q '"\./docs/instructions/skills["/]' "$WORK/archive/.claude-plugin/plugin.json"; then
             echo "error: the mirror's .claude-plugin/plugin.json still names docs/instructions/skills" >&2
             exit 1
