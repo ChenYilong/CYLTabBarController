@@ -276,6 +276,10 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         mask.backgroundColor = UIColor.black.cgColor
         mask.frame = imageView.bounds
         imageView.layer.mask = mask
+        let maskName = mask.name
+        let maskFrame = mask.frame
+        let maskRadius = mask.cornerRadius
+        let maskColor = mask.backgroundColor
         plusButton.cyl_updateTitle("Search bar", image: nil, selectedImage: nil)
         layOut(plusButton)
         XCTAssertFalse(try contentView(of: plusButton).clipsToBounds, "a long title")
@@ -283,6 +287,10 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         plusButton.cyl_updateTitle("Go", image: nil, selectedImage: nil)
         layOut(plusButton)
         XCTAssertTrue(imageView.layer.mask === mask, "and not removed")
+        XCTAssertEqual(mask.name, maskName, "the app's mask keeps its name")
+        XCTAssertEqual(mask.frame, maskFrame, "the app's mask keeps its frame")
+        XCTAssertEqual(mask.cornerRadius, maskRadius, "the app's mask keeps its corner radius")
+        XCTAssertEqual(mask.backgroundColor, maskColor, "the app's mask keeps its background color")
     }
 
     func testTheImageKeepsItsCornersWhenTheTitleGoes() throws {
@@ -291,10 +299,15 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
         let content = try contentView(of: plusButton)
         XCTAssertFalse(content.clipsToBounds, "a long title")
+        let imageView = try XCTUnwrap(plusButton.imageView)
+        let imageFrame = imageView.frame
         plusButton.setTitle("", for: .normal)
         plusButton.configuration?.title = nil
         plusButton.configuration?.attributedTitle = nil
         layOut(plusButton)
+        XCTAssertTrue((plusButton.titleLabel?.text ?? "").isEmpty || (plusButton.titleLabel?.isHidden ?? false),
+                      "the title label is emptied or hidden, text: \(plusButton.titleLabel?.text ?? "nil")")
+        XCTAssertNotEqual(imageView.frame, imageFrame, "the image moves once the title is gone")
         XCTAssertFalse(content.clipsToBounds, "without a title the clip stays off")
         assertImageKeepsTheContentCorners(plusButton, "without a title", in: content)
     }
@@ -318,6 +331,7 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
         plusButton.configuration = UIButton.Configuration.plain()
         window.layoutIfNeeded()
         XCTAssertFalse(plusButton.titleLabel?.frame.isEmpty ?? true, "the title has a frame")
+        XCTAssertTrue(plusButton.titleLabel?.superview === plusButton, "the title label is directly under the button")
         sentinel.setNeedsLayout()
         sentinel.layouts = 0
         plusButton.perform(NSSelectorFromString("cyl_plusButtonLayoutSublayers"))
