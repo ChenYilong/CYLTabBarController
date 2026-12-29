@@ -2149,15 +2149,59 @@ export struct CYLAnimatedItemView {
    * [EN] The background color: the tint over the glass blur, else the solid fill, '' meaning transparent. [CN] 背景色：玻璃模糊之上的着色，否则为纯色填充；'' 表示透明。
    */
   private cylItemBackgroundColor(): ResourceColor {
-    if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
-      const pressed: ResourceColor = this.itemHighlightedBackgroundColor as ResourceColor;
-      return this.cylItemGlassDrawn() ? CYLAnimatedItemBackgroundModifier.glassTint(pressed, this.itemGlassTintAlpha) : pressed;
+    // [EN] A flat pressed item takes the pressed colour here. A pressed glass item keeps its rest tint: `cylPressedTintLayer` draws the press
+    //      above the glass. [CN] 扁平的按下条目在此取按下颜色。按下的玻璃条目保持静止着色：`cylPressedTintLayer` 把按下色绘制在玻璃之上。
+    if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor) &&
+      !this.cylItemGlassDrawn()) {
+      return this.itemHighlightedBackgroundColor as ResourceColor;
     }
     // [EN] The glass tint is translucent (and a default frosted tint when none is set): the shared rule of the modifier. [CN] 玻璃着色是半透明的（未设置时为默认磨砂着色）：与修饰器共用同一规则。
     if (this.cylItemGlassDrawn()) {
       return CYLAnimatedItemBackgroundModifier.glassTint(this.itemBackgroundColor !== '' ? this.itemBackgroundColor : Color.Transparent, this.itemGlassTintAlpha);
     }
     return this.itemBackgroundColor !== '' ? this.itemBackgroundColor : Color.Transparent;
+  }
+
+  /**
+   * [EN] Whether the pressed tint is drawn above a glass item: pressed, enabled, a highlight colour set, a drawn glass, not a countdown.
+   * [CN] 是否把按下色绘制在玻璃条目之上：已按下、已启用、设置了高亮颜色、绘制了玻璃，且不是倒计时。
+   */
+  private cylPressedTintDrawn(): boolean {
+    return this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor) &&
+      this.cylItemGlassDrawn() && !this.cylIsCountdown();
+  }
+
+  /**
+   * [EN] The margin that lets the pressed tint cover the item's padding: the negated padding, so the tint spans the glass's whole box.
+   * [CN] 让按下色覆盖条目内边距的外边距：内边距的相反数，使着色铺满玻璃的整个区域。
+   */
+  private cylPressedTintMargin(): Padding {
+    const padding: Padding | number = this.cylPadding();
+    if (typeof padding === 'number') {
+      return { top: 0, bottom: 0, left: 0, right: 0 };
+    }
+    return {
+      top: -(padding.top as number), bottom: -(padding.bottom as number),
+      left: -(padding.left as number), right: -(padding.right as number)
+    };
+  }
+
+  /**
+   * [EN] The pressed tint, drawn above the glass. The glass's backdrop effect (saturation 1.6, brightness 1.05) filters everything on its own
+   *      node, the tint included: on a dark page the tint's red went below zero (HarmonyOS captures, head 3b7ca4bc1). Above the glass the tint
+   *      is an ordinary alpha blend, and a press changes only the colour. The layer is absolutely positioned and does not take touches.
+   * [CN] 绘制在玻璃之上的按下色。玻璃的背景效果（饱和度 1.6、亮度 1.05）会过滤其所在节点上的一切，包括着色：在深色页面上着色的红色低于零
+   *      （鸿蒙截图，3b7ca4bc1）。在玻璃之上，着色是普通的 alpha 混合，按下只改变颜色。该层绝对定位，且不接收触摸。
+   */
+  @Builder
+  private cylPressedTintLayer() {
+    Column()
+      .position({ x: 0, y: 0 })
+      .size({ width: '100%', height: '100%' })
+      .margin(this.cylPressedTintMargin())
+      .backgroundColor(CYLAnimatedItemBackgroundModifier.glassTint(this.itemHighlightedBackgroundColor as ResourceColor, this.itemGlassTintAlpha))
+      .borderRadius(this.cylItemCornerRadius())
+      .hitTestBehavior(HitTestMode.Transparent)
   }
 
   /** [EN] Where the content sits in the item for the axis and alignment (a method: `build()` takes no statements). [CN] 按轴与对齐得到内容在条目中的位置（用方法：`build()` 内不能放语句）。 */
@@ -2171,6 +2215,9 @@ export struct CYLAnimatedItemView {
       alignItems: this.cylPlacement().crossAtStart ? ItemAlign.Start : ItemAlign.Center,
       justifyContent: this.cylPlacement().mainAtStart ? FlexAlign.Start : FlexAlign.Center
     }) {
+      if (this.cylPressedTintDrawn()) {
+        this.cylPressedTintLayer()
+      }
       if (this.cylInternalDivider) {
         this.cylDividerLine()
       } else {
