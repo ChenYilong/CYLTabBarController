@@ -61,6 +61,64 @@
 - **[EN]** `CYLTabBarHostView` (iOS and Android, so the React Native and Flutter components) reads `CYLTabBarControllerConfigurationRoute` / `CYLTabBarControllerManifestRoute` before it sets the plus button's tap action, so a plus button that only the routed file describes now gets taps. On iOS the tap action that the host view gives as a block was dropped by `as?`; it is now reinterpreted as the block it is (as the page provider is). Its page reports index -1 with `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`. A plus button whose image name resolves to nothing is shown with the library's default icon (Android `cyl_tab_more`, iOS the system "ellipsis") and a warning, instead of not at all; with no image named it is still not registered. Details: docs/Cross-Platform-Components.md, "How it works".
 - **[CN]** `CYLTabBarHostView`（iOS 与 Android，即 React Native 与 Flutter 组件）先读取 `CYLTabBarControllerConfigurationRoute` / `CYLTabBarControllerManifestRoute`，再设置 PlusButton 的点击回调，因此只在路由文件中描述的 PlusButton 现在可以点击。iOS 上，宿主视图以 block 形式给出的点击回调曾被 `as?` 丢弃，现按其实际的 block 类型重新解释（与页面提供者相同）。其页面以下标 -1 报告 `CYLTabBarItemIdentifier`，没有时为 `CYLTabBarItemPageIdentifier`。写了图片名但找不到图片的 PlusButton 会使用库的默认图标（Android `cyl_tab_more`，iOS 系统 "ellipsis"）并打印警告，而不是不显示；没有写图片名时仍不注册。详见 docs/Cross-Platform-Components.md 的「工作方式」。
 
+### Fixed: crash on a tap when a tab title is too wide, Liquid Glass / 液态玻璃下 Tab 标题过宽时点击崩溃
+
+- [EN] iOS 26, Liquid Glass: with tabs that have a title and no icon, and titles too wide for their tabs, a touch on a tab ended the app with a stack overflow. Reproduced on 1.101.2 (iOS 26.5 simulator, three tabs). The badge anchor added layout constraints to UIKit's title label; it is now placed by frame on the tab button. Regression test: `testABadgeOnACutTitleTakesNoConstraint`.
+- [CN] iOS 26 液态玻璃：Tab 只有标题没有图标且标题比 Tab 宽时，触摸 Tab 会因栈溢出而崩溃。在 1.101.2 上复现（iOS 26.5 模拟器，三个 Tab）。原因是角标锚点给 UIKit 的标题标签添加了布局约束；现在锚点放在 Tab 按钮上，用 frame 定位。回归测试：`testABadgeOnACutTitleTakesNoConstraint`。
+
+### Fixed: crash on a refused tab tap with more than five tabs / 超过五个 Tab 时拒绝一次点击崩溃
+
+- [EN] iOS: with more than five view controllers, refusing a tab tap ended the app with "Attempt to select tab ... that is not in the current tabs". Reproduced on 1.101.2 (iOS 26.5, Liquid Glass, eight tabs: `shouldSelect` returning false, and a custom action tab; five tabs did not crash). A tab that needs login takes the same path and was not re-run. A plus button's own tab or its placeholder counts too (not run on 1.101.2). `selectedIndex` is now 0 after launch in this case instead of `NSNotFound`. Regression test: `testRefusedTabTapWithMoreThanFiveTabsKeepsTheSelection`.
+- [CN] iOS：视图控制器超过五个时，拒绝一次 Tab 点击会以 "Attempt to select tab ... that is not in the current tabs" 崩溃。在 1.101.2 上复现（iOS 26.5，液态玻璃，八个 Tab：`shouldSelect` 返回 false，以及自定义点击操作的 Tab；五个 Tab 不崩溃）。需要登录的 Tab 走同一路径，未重新运行。PlusButton 自己的 Tab 或其占位也算一个（未在 1.101.2 上运行）。此时启动后的 `selectedIndex` 现在为 0，而不是 `NSNotFound`。回归测试：`testRefusedTabTapWithMoreThanFiveTabsKeepsTheSelection`。
+
+### Fixed: crash with the plus button's own page on the first place / PlusButton 页面位于第一个位置时崩溃
+
+- [EN] iOS, classic style: a plus button with its own page on place 0 (`+indexOfPlusButtonInTabBar` returns 0) ended the app while the tab bar controller was being made, with "arithmetic overflow". Reproduced on 1.101.2 (classic style, iOS 26.5). Each tab keeps its own title and image.
+- [CN] iOS 经典样式：有自己页面的 PlusButton 位于第 0 位（`+indexOfPlusButtonInTabBar` 返回 0）时，创建 TabBarController 时以“算术溢出”崩溃。在 1.101.2 上复现（经典样式，iOS 26.5）。每个 Tab 保留自己的标题和图片。
+
+### Fixed: first tabs that arrive on a shown controller / 已显示的控制器稍后获得第一批 Tab
+
+- [EN] iOS: a controller shown empty that then got three tabs put none of them on the bar (reproduced on 1.101.2, iOS 26.5). They are shown now.
+- [CN] iOS：显示时为空的控制器稍后获得三个 Tab 时，TabBar 上一个也没有（在 1.101.2 上复现，iOS 26.5）。现在会显示。
+
+### Fixed: empty tab bar after `viewControllers` is assigned again / 再次赋值 `viewControllers` 后 TabBar 为空
+
+- [EN] iOS, classic style: with three tabs, assigning `viewControllers` again left the tab bar without tabs (reproduced on 1.101.2, iOS 26.5).
+- [EN] After tabs are replaced, the selected page stays selected if it is still a tab, else the old index is kept if it is valid, else the first tab is selected. UIKit replaces the tabs, whatever their number, as in a plain `UITabBarController`: with more than five, when the selected tab is under "More" and every page is new, the first tab is selected. With more than five, assigning the same pages again keeps the selected tab. Tabs assigned while UIKit is still taking an earlier assignment (from a page's `viewDidLoad` or `viewWillAppear`) are ignored, with a log line in Debug builds; a plain `UITabBarController` crashes there, so assign them later, for example with `DispatchQueue.main.async`; `replaceViewController(at:with:attributes:)` (it returns false) and a reload made then are ignored too, and a page that completes then arrives on the next run loop turn. After it changes the tabs the library does not select the plus button's tab by itself. Replacing the tabs, or an asynchronous page arriving for the selected tab on the bar (a selected tab under "More" was not run), reports no selection (`didSelect`, animation, sound, haptic); `replaceViewController(at:with:attributes:)` and a reload still select through `selectedIndex`, which reports. A reload follows the selected page to its new place, so after a reload that removes a tab before the selected one the same page stays selected; when it removes the selected tab, the first tab is selected. iOS 15 and 16 were not run; on iOS 18.6 the replaced-tabs unit tests ran on an earlier commit of this change only.
+- [CN] iOS 经典样式：三个 Tab 时再次赋值 `viewControllers` 后 TabBar 上没有任何 Tab（在 1.101.2 上复现，iOS 26.5）。
+- [CN] 替换 Tab 后，原选中页面仍是 Tab 时保持选中，否则旧下标有效时保留旧下标，再否则选中第一个 Tab。任意数量的 Tab 都由 UIKit 完成替换，与原生 `UITabBarController` 相同：超过五个时，若选中的 Tab 收在「More」下且页面全部是新的，则选中第一个。超过五个时，再次赋值相同页面保留选中的 Tab。UIKit 仍在接收上一次赋值时（在页面的 `viewDidLoad` 或 `viewWillAppear` 中）再赋的 Tab 会被忽略，Debug 构建打印一行日志；原生 `UITabBarController` 在此处崩溃，请稍后再赋值，例如用 `DispatchQueue.main.async`；此时调用 `replaceViewController(at:with:attributes:)`（返回 false）与 reload 同样忽略，此时完成的异步页面在下一个 runloop 到达。库改动 Tab 后不会自行选中 PlusButton 的 Tab。替换 Tab，或异步页面到达 TabBar 上选中的 Tab（收在「More」下的选中 Tab 未运行），不上报选中（`didSelect`、动画、声音、触感）；`replaceViewController(at:with:attributes:)` 与 reload 仍通过 `selectedIndex` 选中，会上报。reload 跟随选中页面到其新位置，因此移除选中项之前的某个 Tab 后仍选中同一页面；移除了选中 Tab 时选中第一个。iOS 15、16 未运行；iOS 18.6 上只在本改动较早的提交上运行过替换 Tab 的单元测试。
+
+### Behaviour changes: replacing tabs / 行为变化：替换 Tab
+
+- [EN] These can also reach apps that never hit a fault. Replacing the tabs, also with Liquid Glass, reports no `didSelect`. An assignment made from a page's `viewDidLoad` or `viewWillAppear` while UIKit still takes the earlier one is ignored, silently in Release builds. After new tabs the selected page stays selected if it is still a tab; otherwise the old index is kept if it is valid.
+- [CN] 从未遇到故障的 App 也可能受影响。替换 Tab（液态玻璃下也一样）不再上报 `didSelect`。在页面的 `viewDidLoad` 或 `viewWillAppear` 中、UIKit 仍在接收上一次赋值时再赋值会被忽略，Release 构建中没有任何提示。替换 Tab 后，原页面仍是 Tab 时保持选中的是原页面；原页面不在时保留有效的旧下标。
+
+### Also fixed, not verified on 1.101.2 / 另外修复，未在 1.101.2 上验证
+
+- [EN] These were not re-run on 1.101.2, so they are not claimed as faults of that release.
+- [CN] 以下各项未在 1.101.2 上重新运行，因此不认定为该发布版本的问题。
+- [EN] iOS: a reload, or a page arriving from an asynchronous page factory, could empty the tab bar.
+- [CN] iOS：reload 或异步页面工厂的页面到达后 TabBar 可能为空。
+- [EN] iOS: with more than five tabs, assigning tabs again or reloading could leave the page white and without highlight.
+- [CN] iOS：超过五个 Tab 时再次赋值或 reload 可能使页面空白且无高亮。
+- [EN] iOS: tabs assigned after `viewControllers` was `nil` or empty could be missing from the bar; they are shown now.
+- [CN] iOS：`viewControllers` 置为 `nil` 或空数组后再赋的 Tab 可能不显示，现在会显示。
+- [EN] iOS: a controller created empty lost tabs assigned in its own `viewDidLoad`, or removed them on `reloadTabBarItems(withAttributes:)`. A reload whose attributes name a page ID, and controllers created from page IDs, work as before.
+- [CN] iOS：创建时为空的控制器会丢失在自己的 `viewDidLoad` 中赋的 Tab，或在 `reloadTabBarItems(withAttributes:)` 时移除它们。属性中带页面 ID 的 reload，以及由页面 ID 创建的控制器，行为不变。
+- [EN] iOS: a page that UIKit replaces while it is under "More" no longer keeps the tab bar controller as its `parent`.
+- [CN] iOS：收在「More」下的页面被 UIKit 替换后，不再以 TabBarController 作为 `parent`。
+- [EN] iOS, classic style, the badge of a tab that stays after new tabs: a badge of an earlier tab button moves to the current one before the view controller's badge calls, the tab bar item's badge calls and option setters, and a clear sent to the tab button, but not before setting the item's `cyl_badge` value (a custom badge view or text through `UITabBarItem.cyl_badge`): that call still lands on the new, empty host before the move, and the move then writes the old options over it (by reading, not run). A clear also reaches the view that showed the badge before the tabs changed.
+- [CN] iOS 经典样式，新 Tab 之后仍保留的 Tab 的角标：在视图控制器的角标调用、TabBarItem 的角标调用与选项 setter、以及发给 Tab 按钮的清除之前，先把旧按钮上的角标移到当前按钮；但设置 item 的 `cyl_badge` 值（通过 `UITabBarItem.cyl_badge` 设置自定义角标视图或文字）之前不移动：该调用仍在移动之前落到新的空宿主上，随后移动会用旧设置覆盖它（阅读代码得出，未运行）。清除操作也会作用于换 Tab 之前显示角标的视图。
+
+### Known limits of these fixes / 这些修复的已知限制
+
+- [EN] A view remembered for a badge move is held strongly by the tab bar item until the next move or clear through the item. The badge over a title-only tab follows the title's `bounds` and `position`; a move of a view above the title, with no change to either, does not move it (not reproduced).
+- [CN] 为角标移动而记录的视图由 TabBarItem 强引用，直到下一次移动或经 item 的清除。只有标题的 Tab 上的角标跟随标题的 `bounds` 与 `position`；标题上层视图移动而两者不变时，角标不会跟随（未复现）。
+- [EN] While the new tab button is not laid out yet, a pending badge move waits for the next run loop and can still overwrite a change made then (by reading, not run). A badge setting sent to the tab button itself, other than a clear, does not move the badge first.
+- [CN] 新 Tab 按钮尚未布局时，待执行的角标移动会等到下一个 runloop，仍可能覆盖此时的改动（阅读代码得出，未运行）。直接发给 Tab 按钮的角标设置（清除除外）不会先移动角标。
+- [EN] Setting the item's `cyl_badge` value (`UITabBarItem.cyl_badge`) does not move a pending badge first: it lands on the new, empty host, and the move then writes the old options over it (by reading, not run).
+- [CN] 设置 item 的 `cyl_badge` 值（`UITabBarItem.cyl_badge`）不会先移动待移动的角标：它落到新的空宿主上，随后移动会用旧设置覆盖它（阅读代码得出，未运行）。
+
 ### Deprecated: Swift names renamed to lowerCamelCase / Swift 名称改为 lowerCamelCase
 
 - **[EN]** About 500 public Swift names (functions and properties of the `cyl_` extensions, the `CYL…` global functions, the `CYL…` configuration keys and notification names) have a lowerCamelCase replacement (`cyl_isTabButton()` to `cylIsTabButton()`, `CYLScreenWidth()` to `cylScreenWidth()`, `CYLTabBarItemTitle` to `cylTabBarItemTitle`). Every old Swift name still compiles: it is a deprecated forward (`@available(*, deprecated, renamed:)`, Xcode offers the fix-it) in the `Deprecated/` folders of each subspec, and they are removed at the next major version. Objective-C is not affected: every selector and `@_cdecl` name is unchanged. Names that apps override or implement (open members, the requirements of public protocols) keep their names. List and rule: `docs/Swift-Coding-Style.md`, "Sonar naming rename".
@@ -124,3 +182,8 @@
 - **[EN]** `CYLTabBarController.podspec`, `CYLAnimatedItem.podspec` and `Package.swift` now require iOS 15.0 (they were iOS 12.0, with the LottieSwift and FlatDesign subspecs at 13.0 and Rive at 14.0). Apps that support iOS 12 to 14 stay on the previous release. The Example projects and their Podfiles are at 15.0 too. Reason: the Swift migration (docs/Swift-Migration.md) uses iOS 13+ UIKit types (`UITabBarItemAppearance`, `UITabBarItemStateAppearance`) without availability guards, which broke builds at deployment target 12.0 (CYLTableViewPlaceHolder's "iOS 12 runtime" job); current Xcode cannot build below iOS 15 anyway.
 - **[CN]** `CYLTabBarController.podspec`、`CYLAnimatedItem.podspec` 与 `Package.swift` 现在要求 iOS 15.0（此前为 iOS 12.0，LottieSwift 与 FlatDesign 子库为 13.0，Rive 为 14.0）。仍支持 iOS 12 到 14 的 App 请继续使用上一个版本。Example 工程及其 Podfile 同样为 15.0。原因：Swift 迁移（docs/Swift-Migration.md）使用了 iOS 13+ 的 UIKit 类型（`UITabBarItemAppearance`、`UITabBarItemStateAppearance`）且没有可用性判断，导致以部署目标 12.0 构建失败（CYLTableViewPlaceHolder 的「iOS 12 runtime」任务）；当前 Xcode 本来也无法构建 iOS 15 以下。
 - **TODO:** the podspec `version` is not bumped here; the maintainer picks the release number. Dead `#available(iOS 13...)` branches are removed in a separate cleanup step. / podspec 的 `version` 在这里没有修改，由维护者决定发布版本号；失效的 `#available(iOS 13...)` 分支在单独的清理步骤中移除。
+
+### Fixed: iOS 27 loses the badges of a configuration with skins / 修复：iOS 27 下带皮肤的配置丢失角标
+
+- **[EN]** On iOS 27, in a configuration with a skin, the tab buttons first exist 54 x 0 points outside a window. The badges of the tabs were shown on those buttons and lost. `perform(whenTabBarItemsReady:)` now waits until the badge host of a tab has a height. `-reloadBadgesWithBlock:` and the event `cyl.core.tabBarItemsReady` wait on the same check, so they are later too.
+- **[CN]** iOS 27 下，带皮肤的配置的 Tab 按钮最初在窗口外以 54 x 0 存在。Tab 的角标显示在这些按钮上后丢失。`perform(whenTabBarItemsReady:)` 现在等到 Tab 的角标宿主有高度后才执行。`-reloadBadgesWithBlock:` 与事件 `cyl.core.tabBarItemsReady` 使用同一判断，也相应推后。
