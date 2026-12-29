@@ -94,7 +94,9 @@ class CYLImageCache(diskCachePath: String) {
         if (url == null) return
         val key = keyOf(url)
         synchronized(lock) { memory.remove(key) }
-        File(diskCachePath, key).delete()
+        val file = File(diskCachePath, key)
+        // [EN] `delete()` is also false when there was no file; only a file that stays is a failure. [CN] 没有文件时 `delete()` 也返回 false；只有文件仍然存在才算失败。
+        if (!file.delete() && file.exists()) android.util.Log.w("CYLImageCache", "Cannot delete $file")
     }
 
     /** [EN] Empties the memory cache (also on a memory warning). [CN] 清空内存缓存（收到内存警告时也会清空）。 */
