@@ -98,14 +98,15 @@ private let cylPlusButtonLensMaskName = "CYLPlusButtonLensMask"
 /** [EN] See `cylKeepImageCornersOfUnclippedViews`. [CN] 见 `cylKeepImageCornersOfUnclippedViews`。 */
 private let cylPlusButtonImageCornersMaskName = "CYLPlusButtonImageCornersMask"
 
+/** [EN] The layer corner of a single rect corner; empty for a set of corners. [CN] 单个矩形角对应的图层圆角；多个角的组合返回空集。 */
 private extension UIRectCorner {
     var cornerMask: CACornerMask {
         switch self {
-        case .topLeft: .layerMinXMinYCorner
-        case .topRight: .layerMaxXMinYCorner
-        case .bottomLeft: .layerMinXMaxYCorner
-        case .bottomRight: .layerMaxXMaxYCorner
-        default: []
+        case .topLeft: return .layerMinXMinYCorner
+        case .topRight: return .layerMaxXMinYCorner
+        case .bottomLeft: return .layerMinXMaxYCorner
+        case .bottomRight: return .layerMaxXMaxYCorner
+        default: return []
         }
     }
 }
@@ -379,6 +380,10 @@ final class CYLPlusButtonStorage: NSObject {
     var explicitBackgroundImageStates: Set<UInt> = []
     var isLensMaskSuspended = false
     weak var observedTitleLabel: UILabel?
+    /** [EN] The views whose clip was turned off for the title (issue 904). [CN] 为标题关闭过裁剪的视图（issue 904）。 */
+    let titleUnclippedViews = NSHashTable<UIView>.weakObjects()
+    /** [EN] The image view this class masked (issue 904). [CN] 本类添加过遮罩的图片视图（issue 904）。 */
+    weak var maskedImageView: UIImageView?
 }
 
 private enum CYLPlusButtonImplementationKeys {
@@ -1371,9 +1376,9 @@ extension CYLPlusButton {
             return
         }
         titleLabel.center = CGPoint(x: titleCenter.x, y: itemTitleCenter.y)
-        // [EN] On iOS 26 `cylShowWholeTitleIfNeeded` does this on every layout, rounded corners included.
-        // [CN] iOS 26 上由 `cylShowWholeTitleIfNeeded` 在每次布局时处理，包括圆角。
-        if cylChecksRoundedCornersForTitle() {
+        // [EN] On iOS 26, with a configuration, `cylShowWholeTitleIfNeeded` does this on every layout, rounded corners included.
+        // [CN] iOS 26 上、使用 configuration 时，由 `cylShowWholeTitleIfNeeded` 在每次布局时处理，包括圆角。
+        if cylChecksRoundedCornersForTitle() && configuration != nil {
             return
         }
         // [EN] With UIButtonConfiguration the title sits in a container that clips to the button: let those containers show it.
@@ -1389,8 +1394,9 @@ extension CYLPlusButton {
     }
 
     /**
-     * [EN] YES on iOS 26 and later, built with its SDK: the views of a `UIButtonConfiguration` button can then be rounded.
-     * [CN] 使用 iOS 26 SDK 构建且运行在 iOS 26 及以上时为 YES：此时 `UIButtonConfiguration` 按钮的视图可能带圆角。
+     * [EN] YES on iOS 26 and later, built with Swift 6.2 or later (Xcode 26): the views of a
+     *      `UIButtonConfiguration` button can then be rounded.
+     * [CN] 使用 Swift 6.2 或更高版本（Xcode 26）构建且运行在 iOS 26 及以上时为 YES：此时 `UIButtonConfiguration` 按钮的视图可能带圆角。
      */
     private func cylChecksRoundedCornersForTitle() -> Bool {
         #if compiler(>=6.2)
@@ -1407,22 +1413,37 @@ extension CYLPlusButton {
      *      container that hides part of the title box stops clipping, and clips again once a later layout, with a visible,
      *      non-empty title, finds the whole box shown; only a clip this method turned off is turned on again. Aligned or not: a
      *      title left where UIKit put it can be cut too. A view that is not laid out yet (empty bounds) is not judged. The image in that
-     *      container keeps its corners: `cylKeepImageCornersOfUnclippedViews`.
+     *      container keeps its corners, except with an aligned title that leaves the content rectangle:
+     *      `cylKeepImageCornersOfUnclippedViews`.
      * [CN] iOS 26 及以上、使用 `UIButtonConfiguration` 时：标题位于一个会裁剪且可能带圆角的容器中。遮住标题框任何部分的容器停止裁剪，之后的
      *      带可见、非空标题的布局发现整个标题框可见时恢复裁剪；只恢复本方法关闭的裁剪。无论是否对齐都处理：停留在 UIKit 原位置的标题
      *      同样可能被裁剪。尚未布局的视图（bounds 为空）不做判断。同一容器中的图片保留
-     *      圆角：见 `cylKeepImageCornersOfUnclippedViews`。
+     *      圆角，对齐后的标题超出内容视图矩形时除外：见 `cylKeepImageCornersOfUnclippedViews`。
      */
     private func cylShowWholeTitleIfNeeded() {
         #if compiler(>=6.2)
-        guard #available(iOS 26.0, *), configuration != nil, let titleLabel, !(titleLabel.text ?? "").isEmpty,
-              !titleLabel.frame.isEmpty, let titleSuperview = titleLabel.superview, cylIsVisibleView(titleLabel, upTo: self) else {
+        guard #available(iOS 26.0, *), configuration != nil else {
             return
         }
-        // [EN] On the first pass UIKit may not yet have laid out its views below the button (seen on Mac Catalyst), and no later
-        //      button layout may come: lay them out now, so they are judged at their real size.
-        // [CN] 首次布局时 UIKit 可能尚未布局按钮之下的视图（在 Mac Catalyst 上观察到），之后也可能不再有按钮布局：现在先完成布局，
-        //      按实际尺寸判断。
+        // [EN] The title has moved into the tab item (Liquid Glass, #636). The label can still hold its text in this same layout,
+        //      and the next one has no title to judge: give back the clips turned off for it instead.
+        // [CN] 标题已移到 TabBarItem 中（液态玻璃，#636）。本次布局中 label 可能仍带有文字，而下一次布局已没有可判断的标题：因此改为恢复
+        //      为它关闭的裁剪。
+        if !(cylPlusButtonStorage.movedTitle ?? "").isEmpty && (currentTitle ?? "").isEmpty && (configuration?.title ?? "").isEmpty {
+            cylRestoreClipsTurnedOffForTitle()
+            return
+        }
+        // [EN] A title directly in the button has no container to unclip, and the walk below must not climb past the button: that
+        //      would lay out the whole window from inside the button's own layout.
+        // [CN] 标题直接位于按钮中时没有需要关闭裁剪的容器，下面的查找也不能越过按钮：否则会在按钮自身的布局过程中布局整个窗口。
+        guard let titleLabel, !(titleLabel.text ?? "").isEmpty, titleLabel.isDescendant(of: self),
+              !titleLabel.frame.isEmpty, let titleSuperview = titleLabel.superview, titleSuperview !== self,
+              cylIsVisibleView(titleLabel, upTo: self) else {
+            return
+        }
+        // [EN] On the first pass UIKit may not yet have laid out the views below the button, and no later button layout may come:
+        //      lay them out now, so they are judged at their real size.
+        // [CN] 首次布局时 UIKit 可能尚未布局按钮之下的视图，之后也可能不再有按钮布局：现在先完成布局，按实际尺寸判断。
         var outermost = titleSuperview
         while let parent = outermost.superview, parent !== self {
             outermost = parent
@@ -1431,9 +1452,7 @@ extension CYLPlusButton {
         //      see a layout pending deeper in its subtree.
         // [CN] 不加判断：没有待处理的布局时 layoutIfNeeded 没有开销；外层视图的 layer.needsLayout() 看不到其子树深处
         //      待处理的布局。
-        if outermost !== self {
-            outermost.layoutIfNeeded()
-        }
+        outermost.layoutIfNeeded()
         var view: UIView? = titleSuperview
         while let container = view, container !== self {
             if container.bounds.isEmpty {
@@ -1444,6 +1463,7 @@ extension CYLPlusButton {
             let turnedOff = objc_getAssociatedObject(container, &CYLPlusButtonImplementationKeys.unclippedForTitle) != nil
             if hides && (container.clipsToBounds || turnedOff) {
                 container.clipsToBounds = false
+                cylPlusButtonStorage.titleUnclippedViews.add(container)
                 // [EN] An aligned title outside the rectangle turned the clip off before this check existed, image included.
                 // [CN] 对齐后超出矩形的标题，在本判断之前就会关闭裁剪，图片也随之不再被裁剪。
                 let keepsImageCorners = !(cylAlignsTitleWithTabBarItemTitles() && !container.bounds.contains(titleFrame))
@@ -1459,50 +1479,100 @@ extension CYLPlusButton {
         #endif
     }
 
+    /** [EN] Turns on again the clips `cylShowWholeTitleIfNeeded` turned off. [CN] 恢复 `cylShowWholeTitleIfNeeded` 关闭的裁剪。 */
+    private func cylRestoreClipsTurnedOffForTitle() {
+        let views = cylPlusButtonStorage.titleUnclippedViews
+        for view in views.allObjects where objc_getAssociatedObject(view, &CYLPlusButtonImplementationKeys.unclippedForTitle) != nil {
+            view.clipsToBounds = true
+            objc_setAssociatedObject(view, &CYLPlusButtonImplementationKeys.unclippedForTitle, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+        views.removeAllObjects()
+    }
+
     /**
      * FIX: issue #904
      * [EN] The image view sits beside the title in the container whose clip `cylShowWholeTitleIfNeeded` turned off: a mask on
      *      the image view alone, with the container's rectangle, rounded corners and curve, goes on trimming the image as that
-     *      clip did, so the title is shown whole and the image keeps its shape. Removed once the clip is back; kept when the
-     *      title is gone and the clip stays off. A mask the app set on the image view is kept, and then nothing trims the image
-     *      at the corners.
+     *      clip did, so the title is shown whole and the image keeps its shape (except with an aligned title that leaves the
+     *      content rectangle: no mask). Removed once the clip is back; kept when the title is gone and the clip stays off. A
+     *      mask the app set on the image view is kept, and then nothing trims the image at the corners.
      * [CN] 图片视图与标题同在被 `cylShowWholeTitleIfNeeded` 关闭裁剪的容器中：只给图片视图加一个与容器矩形、圆角及曲线相同的遮罩，像原裁剪
-     *      一样继续修剪图片，使标题完整显示而图片外形不变。裁剪恢复后移除；标题消失而裁剪仍关闭时同样保留。App 在图片视图上设置的遮罩保持不变，
-     *      此时圆角处不再修剪图片。
+     *      一样继续修剪图片，使标题完整显示而图片外形不变（对齐后的标题超出内容视图矩形时除外：不设遮罩）。裁剪恢复后移除；标题消失而
+     *      裁剪仍关闭时同样保留。App 在图片视图上设置的遮罩保持不变，此时圆角处不再修剪图片。
      */
     private func cylKeepImageCornersOfUnclippedViews() {
         #if compiler(>=6.2)
-        guard #available(iOS 26.0, *), configuration != nil, cylHasImage(), let imageView else { return }
+        guard #available(iOS 26.0, *) else { return }
+        // [EN] Removed through the recorded view: reading `imageView` creates it. [CN] 通过记录的视图移除：读取 `imageView` 会创建它。
+        guard configuration != nil, cylHasImage(), let imageView else {
+            cylRemoveImageCornersMask()
+            return
+        }
         let ownsMask = imageView.layer.mask?.name == cylPlusButtonImageCornersMaskName
         var view = imageView.superview
         while let container = view, container !== self {
             if objc_getAssociatedObject(container, &CYLPlusButtonImplementationKeys.unclippedForTitle) as? Bool == true,
                !container.bounds.isEmpty {
                 guard ownsMask || imageView.layer.mask == nil else { return }
-                let mask = imageView.layer.mask ?? CALayer()
                 let corners: [UIRectCorner] = [.topLeft, .topRight, .bottomLeft, .bottomRight]
+                let radii = corners.map { corner in
+                    container.layer.maskedCorners.contains(corner.cornerMask)
+                        ? max(container.layer.cornerRadius, container.effectiveRadius(corner: corner)) : 0
+                }
+                let maskedRadii = zip(corners, radii).filter { container.layer.maskedCorners.contains($0.0.cornerMask) }.map(\.1)
+                // [EN] A layer has one corner radius; corners that differ are drawn as a path, with circular arcs.
+                // [CN] 图层只有一个圆角半径；各角半径不同时改用路径绘制（圆弧）。
+                let differ = (maskedRadii.max() ?? 0) - (maskedRadii.min() ?? 0) > 0.5
+                var reused = imageView.layer.mask
+                if let layer = reused, (layer is CAShapeLayer) != differ {
+                    reused = nil
+                }
+                let mask: CALayer = reused ?? (differ ? CAShapeLayer() : CALayer())
                 CATransaction.begin()
                 CATransaction.setDisableActions(true)
                 mask.name = cylPlusButtonImageCornersMaskName
-                mask.backgroundColor = UIColor.black.cgColor
                 mask.frame = container.convert(container.bounds, to: imageView)
-                mask.cornerCurve = container.layer.cornerCurve
-                mask.maskedCorners = container.layer.maskedCorners
-                // [EN] One radius: use the largest radius among the corners the container rounds. [CN] 只用一个半径：取容器实际圆角化的角中的最大半径。
-                let maskedRadii = corners.filter { corner in
-                    container.layer.maskedCorners.contains(corner.cornerMask)
-                }.map { container.effectiveRadius(corner: $0) }
-                mask.cornerRadius = max(container.layer.cornerRadius, maskedRadii.max() ?? 0)
+                if let shape = mask as? CAShapeLayer {
+                    shape.fillColor = UIColor.black.cgColor
+                    shape.path = cylPath(of: shape.bounds, radii: radii)
+                } else {
+                    mask.backgroundColor = UIColor.black.cgColor
+                    mask.cornerCurve = container.layer.cornerCurve
+                    mask.maskedCorners = container.layer.maskedCorners
+                    mask.cornerRadius = maskedRadii.max() ?? 0
+                }
                 imageView.layer.mask = mask
+                cylPlusButtonStorage.maskedImageView = imageView
                 CATransaction.commit()
                 return
             }
             view = container.superview
         }
-        if ownsMask {
+        cylRemoveImageCornersMask()
+        #endif
+    }
+
+    /** [EN] `rect` with its own radius for each corner: top left, top right, bottom left, bottom right. [CN] 每个角使用各自半径的矩形路径：左上、右上、左下、右下。 */
+    private func cylPath(of rect: CGRect, radii: [CGFloat]) -> CGPath {
+        let topLeft = CGPoint(x: rect.minX, y: rect.minY), topRight = CGPoint(x: rect.maxX, y: rect.minY)
+        let bottomLeft = CGPoint(x: rect.minX, y: rect.maxY), bottomRight = CGPoint(x: rect.maxX, y: rect.maxY)
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addArc(tangent1End: topRight, tangent2End: bottomRight, radius: radii[1])
+        path.addArc(tangent1End: bottomRight, tangent2End: bottomLeft, radius: radii[3])
+        path.addArc(tangent1End: bottomLeft, tangent2End: topLeft, radius: radii[2])
+        path.addArc(tangent1End: topLeft, tangent2End: topRight, radius: radii[0])
+        path.closeSubpath()
+        return path
+    }
+
+    /** [EN] Removes this class's own image mask; a mask the app set stays. [CN] 移除本类添加的图片遮罩；App 设置的遮罩保留。 */
+    private func cylRemoveImageCornersMask() {
+        let storage = cylPlusButtonStorage
+        if let imageView = storage.maskedImageView, imageView.layer.mask?.name == cylPlusButtonImageCornersMaskName {
             imageView.layer.mask = nil
         }
-        #endif
+        storage.maskedImageView = nil
     }
 
     #if compiler(>=6.2)
@@ -1511,10 +1581,10 @@ extension CYLPlusButton {
      * [EN] Whether `container`, when it clips, hides part of `frame` (in its coordinates): `frame` leaves its rectangle, or one
      *      of its corners falls outside the container's rounded corner on that side, each corner with its own radius. The radius is
      *      the larger of `layer.cornerRadius` and `effectiveRadius(corner:)`: views rounded through `cornerConfiguration` can
-     *      read 0 from the former (seen on Mac Catalyst). Geometry only: `clipsToBounds` is not read.
+     *      read 0 from the former (seen on the iOS 26.5 and 27.2 simulators). Geometry only: `clipsToBounds` is not read.
      * [CN] `container` 裁剪时是否遮住 `frame`（其坐标系）的一部分：`frame` 超出其矩形，或某个角落在该侧圆角之外；每个角使用自己的半径。半径取
      *      `layer.cornerRadius` 与 `effectiveRadius(corner:)` 中较大者：通过 `cornerConfiguration` 设置圆角的视图，前者可能读到 0
-     *      （在 Mac Catalyst 上观察到）。只按几何判断，不读取 `clipsToBounds`。
+     *      （在 iOS 26.5、27.2 模拟器上观察到）。只按几何判断，不读取 `clipsToBounds`。
      */
     @available(iOS 26.0, *)
     private func cylHidesPart(of frame: CGRect, in container: UIView) -> Bool {
@@ -1528,14 +1598,13 @@ extension CYLPlusButton {
         for point in [CGPoint(x: inner.minX, y: inner.minY), CGPoint(x: inner.maxX, y: inner.minY),
                       CGPoint(x: inner.minX, y: inner.maxY), CGPoint(x: inner.maxX, y: inner.maxY)] {
             let corner: UIRectCorner
-            let maskedCorner: CACornerMask
             switch (point.x < bounds.midX, point.y < bounds.midY) {
-            case (true, true): (corner, maskedCorner) = (.topLeft, .layerMinXMinYCorner)
-            case (false, true): (corner, maskedCorner) = (.topRight, .layerMaxXMinYCorner)
-            case (true, false): (corner, maskedCorner) = (.bottomLeft, .layerMinXMaxYCorner)
-            case (false, false): (corner, maskedCorner) = (.bottomRight, .layerMaxXMaxYCorner)
+            case (true, true): corner = .topLeft
+            case (false, true): corner = .topRight
+            case (true, false): corner = .bottomLeft
+            case (false, false): corner = .bottomRight
             }
-            guard container.layer.maskedCorners.contains(maskedCorner) else { continue }
+            guard container.layer.maskedCorners.contains(corner.cornerMask) else { continue }
             let radius = max(container.layer.cornerRadius, container.effectiveRadius(corner: corner))
             if radius > 0, !UIBezierPath(roundedRect: bounds, cornerRadius: radius).contains(point) {
                 return true
