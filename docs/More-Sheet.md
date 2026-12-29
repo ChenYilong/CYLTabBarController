@@ -54,31 +54,8 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 
 Branch: `feat/plusbutton-keeps-symmetric`.
 
-- [ ] TODO — use FlatDesign's tab setup result before continuing, and remove the library "More" only after success; preserve classic ordering.
-  - User prompt (verbatim):
-
-    ````text
-    'installs' checks method existence, not its false return
-    Location: file://CYLTabBarController/Swift/CYLTabBarController+CYLTabSetup.swift:452-457
-    Location: file://CYLTabBarController/Swift/CYLTabBarController+CYLTabSetup.swift:38
-    Location: file://CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/Swift/CYLTabBarController+CYLFlatDesignTabSetup.swift:31
-    Suggested fix (Use the method's return value to decide whether to proceed, and only remove the library "More" after the FlatDesign call succeeds. Adjust the arrange and remove ordering so the classic path is unchanged. Verify the ordering against the existing tests.):
-    ```
-    // Do not remove "More" until the FlatDesign part has accepted the tabs.
-    let newTabs = tabBarStyleType == .flatDesign ? (newViewControllers ?? []) : cylArrangeNewTabs(newViewControllers ?? [])
-    if tabBarStyleType == .flatDesign {
-        guard cylFlatDesignTabSetup.cylFlatDesignSetViewControllers?(newTabs) == true else { return }
-        cylRemoveLibraryMore()
-    } else {
-        cylRemoveLibraryMore()
-        guard cylSetClassicViewControllers(newTabs) else { return }
-    }
-    ```
-
-    ---
-    ````
-  - Status: implemented. Source-level review confirms that only an explicit `true` from FlatDesign reaches library "More" removal, and the classic path still arranges, removes "More", registers, then installs the tabs. The existing classic saved-order and FlatDesign saved-order tests are relevant, but could not run; `scripts/spm-lint.sh`, `scripts/update-docs-navigation.py`, and the commit were also unavailable because shell commands returned `NOT AVAILABLE`.
-  - Score: 60/100. TODO (40 points): run the focused iOS tests and repository scripts in an environment with Xcode and shell execution, then commit the verified change.
+- [ ] Not run since the FlatDesign setter changed: the FlatDesign bar with more tabs than fit (a saved order at
+  launch, applying an order, tabs set again) and the iOS unit tests.
 - [x] Specification, case file and check script.
 - [x] Order model and store, with unit tests.
 - [x] The sheet and its wiring on iOS (the React Native and Flutter host views show the plain list, reordering off).
