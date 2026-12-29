@@ -30,7 +30,7 @@ Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 
 
 ## Commit and push at the end of every turn
 
-**Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. Exception: a push to a lower stack member (see `docs/instructions/git.md`, "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
+**Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see `docs/instructions/git.md`, "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
 
 ## Badge debugging: animations off
 

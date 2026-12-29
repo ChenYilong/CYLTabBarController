@@ -18,8 +18,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **`git cz` style commits, English only (added 2026-11-16)**: Every commit is a Commitizen (`git cz`) style commit (`{type}{scope}: {emoji}{subject}`, see the Commitizen rules below), and the whole commit message is written in English: subject, body, TODO notes and trailers. No Chinese characters are allowed anywhere in a commit message. When a commit refers to Chinese text (a user prompt, a document, a string), give its English translation or link the document instead. Check before every push: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[\u4e00-\u9fff]', sys.stdin.read()) else 0)"` must print nothing; reword a commit that fails.
 
 - **On any branch other than `master` or `main`, commit and push as soon as the work is written, without asking
-  for confirmation.** Exception: a push to a lower stack member (see "Stacked pull requests"). On `master` or `main`, ask first.
-- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. Exception: a push to a lower stack member (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
+  for confirmation.** A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). On `master` or `main`, ask first.
+- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
 
 - **Never commit `._*` files.** macOS writes these AppleDouble metadata files next to every file on an external volume
   (e.g. `._.claude`, `._.git`, `._.github`, `._.gitignore`, `._.pullapprove.yml`, `._ChatKit`). `.gitignore` excludes
@@ -87,10 +87,10 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     `git log --merges --oneline <base>..<branch>` (it lists nothing; `<base>` is `origin/` plus the branch below, or
     `origin/master`). GitHub merges a stack only with a fully linear history between its branches. Its page on
     `gh stack modify` requires, before that command starts, a history with no merge commits and no diverged branches,
-    and the pages on merging do not define linear, so we follow what we observed on 29 Dec. A pull request with merge
-    commits inside a stack showed merge conflicts and got no CI run, and it showed mergeable again after it left the
-    stack (observed; the pages do not describe it). A branch that already has merge commits, or a pull request that
-    conflicts with `master`, stays an ordinary pull request chained by base branch.
+    and the pages do not define linear for the stack requirement, so we follow what we observed on 29 Dec. A pull
+    request with merge commits inside a stack showed merge conflicts and got no CI run, and it showed mergeable again
+    after it left the stack (observed; the pages do not describe it). A branch that already has merge commits, or a pull
+    request that conflicts with `master`, stays an ordinary pull request chained by base branch.
   - **Shape and order.** The bottom pull request targets `master`; each next pull request targets the head branch of the
     pull request below and is cut from that head. A pull request that builds on an open pull request goes on the top of
     its stack (if the top is a tracking pull request, stop and report to the owner); if the top is a draft, it is opened
@@ -107,18 +107,22 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     Note each head SHA before the call; then read the stack back with `GET .../stacks?pull_request=<n>` and check that
     no head SHA moved.
   - **No rewrite of a stack member by us.**
-    - No `gh stack` write command (`rebase`, `push`, `sync`, `modify`, `submit`, `link`, `merge`, `unstack`; a read-only
-      one is fine), no auto-merge on a stack member (it merges the whole group below), no force push from a clone, no
-      local squash for a pull request that is in a stack or that another open pull request is based on (the squash and
-      `--force-with-lease` step below does not apply to it). Never merge `master` or another branch into a stack member,
-      and never use the Update branch button on a stack member: a merge commit is what the observation above points to.
+    - No `gh stack` command that creates, moves or pushes a branch or changes a stack on GitHub (`rebase`, `push`,
+      `sync`, `modify`, `submit`, `link`, `merge`, `unstack`, `init`, `add`, `checkout`; a read-only one is fine);
+      Unstack goes through the website or the REST call. No auto-merge on a stack member (it merges the whole group
+      below), no force push from a clone, no local squash for a pull request that is in a stack or that another open
+      pull request is based on (check with `GET .../stacks?pull_request=<n>` and `gh pr list --base <branch>`) (the
+      squash and `--force-with-lease` step below does not apply to it). Never merge `master` or another branch into a
+      stack member, and never use the Update branch button on a stack member: a merge commit is what the observation
+      above points to.
     - Allowed by the owner (29 Dec 2026): GitHub's own server-side rebase of a stack, with the **Rebase stack** button
       (the pages show it on the website only; the REST pages list no rebase call) or the automatic one after a bottom
-      merge. Press **Rebase stack** when the stack is reviewed and green except for its history, and after any push to a
-      lower stack branch (Gitar commits count), or when `master` moved ahead before the next `merge-async`; an agent
-      without a browser asks the owner to press it. GitHub's page says **Rebase stack** force-pushes each rebased branch
-      and starts CI again; the automatic rebase after a bottom merge is expected to do the same (not documented). After
-      either, read each head SHA, its checks and its reviews again before `merge-async`.
+      merge. Our own triggers: press **Rebase stack** when the stack is reviewed and green except for its history, and
+      after any push to a lower stack member (Gitar commits count), or when `master` moved ahead before the next
+      `merge-async`; an agent without a browser asks the owner to press it. GitHub's page says **Rebase stack**
+      force-pushes each rebased branch and starts CI again; the automatic rebase after a bottom merge is expected to do
+      the same (not documented). After either, read each head SHA, its checks and its reviews again before
+      `merge-async`.
     - After a GitHub rebase (the session that pressed **Rebase stack** or merged the bottom pull request tells the
       others; a Gitar commit is not a rebase, use the Gitar bullet), in each clone:
       1. For every stack branch you hold, before any `git fetch` (this comes before the Gitar fetch above), run
@@ -128,6 +132,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
       3. Check that the tree is clean (if not, stop and report to the owner).
       4. For each of those branches in turn (skip one whose pull request is merged), check it out and run
          `git reset --hard origin/<branch>`.
+
+      A clone that fetched without being told and finds `origin/<branch>` rewritten (it is not a descendant of the old
+      copy) stops and reports to the owner.
   - **Merge bottom up, one pull request at a time.** Merging an upper stack member merges every open stack member below
     it, so each stack member from the bottom needs its own independent review and green checks on its exact head. The
     synchronous merge endpoints and mutations cannot merge a stack (GitHub's pages do not name `gh pr merge`; do not use
