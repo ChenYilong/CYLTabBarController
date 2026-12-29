@@ -378,32 +378,547 @@ docs/
 │   ├── file-scope.md
 │   ├── git.md
 │   ├── instructions.md
+│   ├── learn-codebase/
+│   │   ├── README.md
+│   │   └── notes/
+│   │       ├── CHANGES.md
+│   │       ├── inventory-1.tsv
+│   │       ├── inventory-2.tsv
+│   │       ├── ios-core-read-order.txt
+│   │       ├── notes-android-1.md
+│   │       ├── notes-badge-task-1.md
+│   │       ├── notes-cross-platform-1.md
+│   │       ├── notes-harmonyos-1.md
+│   │       ├── notes-ios-1.md
+│   │       ├── notes-ios-2.md
+│   │       ├── notes-miniprogram-1.md
+│   │       ├── notes-progress-1.md
+│   │       ├── notes-repo-overview-1.md
+│   │       └── report.md
 │   ├── macos.md
 │   ├── plus-button.md
 │   ├── reply-greeting.md
 │   ├── resources.md
 │   ├── screenshots.md
+│   ├── skills/
+│   │   ├── accessibility-audit/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── automated-audits.md
+│   │   │   └── nutrition-labels.md
+│   │   ├── animation-patterns/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── core-animations.md
+│   │   │   ├── phase-keyframe-animators.md
+│   │   │   ├── symbol-effects.md
+│   │   │   ├── transitions.md
+│   │   │   └── visual-effects.md
+│   │   ├── characterization-test-generator/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   ├── core-animation/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── caanimation.md
+│   │   │   ├── caanimationgroup.md
+│   │   │   ├── cabasicanimation.md
+│   │   │   ├── cadisplaylink.md
+│   │   │   ├── caemittercell.md
+│   │   │   ├── caemitterlayer.md
+│   │   │   ├── cagradientlayer.md
+│   │   │   ├── cakeyframeanimation.md
+│   │   │   ├── calayer.md
+│   │   │   ├── camediatiming.md
+│   │   │   ├── cametallayer.md
+│   │   │   ├── capropertyanimation.md
+│   │   │   ├── careplicatorlayer.md
+│   │   │   ├── cashapelayer.md
+│   │   │   ├── caspringanimation.md
+│   │   │   ├── catextlayer.md
+│   │   │   ├── catiledlayer.md
+│   │   │   ├── catransaction.md
+│   │   │   ├── catransform3d.md
+│   │   │   ├── catransition.md
+│   │   │   └── core-animation-index.md
+│   │   ├── corehaptics/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── chhapticengine.md
+│   │   │   └── corehaptics-index.md
+│   │   ├── cyl-api-map/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-docs/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-harmonyos-a11y-l10n/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-harmonyos-setup/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-naming/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-new-project/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-plus-button/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-resources/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-tab-animation/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-task-workflow/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-theme/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-verify/
+│   │   │   └── SKILL.md
+│   │   ├── cyl-xcode-compat/
+│   │   │   └── SKILL.md
+│   │   ├── debugging-instruments/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── instruments-guide.md
+│   │   │       └── lldb-patterns.md
+│   │   ├── github-actions/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── agents/
+│   │   │   │   └── openai.yaml
+│   │   │   └── references/
+│   │   │       ├── gha-android-composite-action.md
+│   │   │       ├── gha-ios-composite-action.md
+│   │   │       └── gha-workflow-and-downloads.md
+│   │   ├── hig/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── accessibility.md
+│   │   │   ├── accessibility.videos.md
+│   │   │   ├── action-sheets.md
+│   │   │   ├── activity-views.md
+│   │   │   ├── alerts.md
+│   │   │   ├── alerts.videos.md
+│   │   │   ├── app-icons.md
+│   │   │   ├── app-icons.videos.md
+│   │   │   ├── buttons.md
+│   │   │   ├── buttons.videos.md
+│   │   │   ├── charts.md
+│   │   │   ├── color.md
+│   │   │   ├── designing-for-ios.md
+│   │   │   ├── feedback.md
+│   │   │   ├── hig-index.md
+│   │   │   ├── home-screen-quick-actions.md
+│   │   │   ├── launching.md
+│   │   │   ├── layout.md
+│   │   │   ├── lists-and-tables.md
+│   │   │   ├── materials.md
+│   │   │   ├── materials.videos.md
+│   │   │   ├── menus.md
+│   │   │   ├── modality.md
+│   │   │   ├── motion.md
+│   │   │   ├── navigation-bars.md
+│   │   │   ├── onboarding.md
+│   │   │   ├── pickers.md
+│   │   │   ├── playing-haptics.md
+│   │   │   ├── playing-haptics.videos.md
+│   │   │   ├── popovers.md
+│   │   │   ├── progress-indicators.md
+│   │   │   ├── scroll-views.md
+│   │   │   ├── scroll-views.videos.md
+│   │   │   ├── searching.md
+│   │   │   ├── segmented-controls.md
+│   │   │   ├── settings.md
+│   │   │   ├── sf-symbols.md
+│   │   │   ├── sf-symbols.videos.md
+│   │   │   ├── sheets.md
+│   │   │   ├── sheets.videos.md
+│   │   │   ├── sidebars.md
+│   │   │   ├── sliders.md
+│   │   │   ├── status-bars.md
+│   │   │   ├── steppers.md
+│   │   │   ├── tab-bars.md
+│   │   │   ├── tab-bars.videos.md
+│   │   │   ├── text-fields.md
+│   │   │   ├── toggles.md
+│   │   │   ├── toolbars.md
+│   │   │   └── typography.md
+│   │   ├── ios-accessibility/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── a11y-patterns.md
+│   │   │       ├── media-accessibility.md
+│   │   │       └── nutrition-labels.md
+│   │   ├── ios-liquid-glass/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── adopting-liquid-glass.md
+│   │   │   ├── adopting-liquid-glass.videos.md
+│   │   │   ├── applying-to-custom-views.md
+│   │   │   ├── applying-to-custom-views.videos.md
+│   │   │   ├── glass.md
+│   │   │   ├── glasseffect.md
+│   │   │   ├── glasseffectcontainer.md
+│   │   │   ├── landmarks-activity-badges.md
+│   │   │   ├── landmarks-background-extension.md
+│   │   │   ├── landmarks-building-app.md
+│   │   │   ├── landmarks-horizontal-scrolling.md
+│   │   │   ├── landmarks-toolbar-glass.md
+│   │   │   ├── liquid-glass-overview.md
+│   │   │   ├── reference.md
+│   │   │   ├── view-glasseffect.md
+│   │   │   ├── view-glasseffectid.md
+│   │   │   └── view-scrolledgeeffectstyle.md
+│   │   ├── ios-localization/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── formatstyle-locale.md
+│   │   │       └── string-catalogs.md
+│   │   ├── ios-memgraph-analysis/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   ├── references/
+│   │   │   │   └── reachable-growth.md
+│   │   │   └── scripts/
+│   │   │       ├── capture_sim_memgraph.py
+│   │   │       └── summarize_memgraph.py
+│   │   ├── ios-simulator-skill/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── agents/
+│   │   │   │   └── openai.yaml
+│   │   │   └── scripts/
+│   │   │       ├── accessibility_audit.py
+│   │   │       ├── app_launcher.py
+│   │   │       ├── app_state_capture.py
+│   │   │       ├── appearance.py
+│   │   │       ├── build_and_test.py
+│   │   │       ├── clipboard.py
+│   │   │       ├── common/
+│   │   │       │   ├── __init__.py
+│   │   │       │   ├── cache_utils.py
+│   │   │       │   ├── device_utils.py
+│   │   │       │   ├── env_config.py
+│   │   │       │   ├── hang_pipeline.py
+│   │   │       │   ├── hang_sessions.py
+│   │   │       │   ├── idb_utils.py
+│   │   │       │   └── screenshot_utils.py
+│   │   │       ├── container.py
+│   │   │       ├── gesture.py
+│   │   │       ├── hang_watcher.py
+│   │   │       ├── keyboard.py
+│   │   │       ├── localization_audit.py
+│   │   │       ├── location.py
+│   │   │       ├── log_monitor.py
+│   │   │       ├── media.py
+│   │   │       ├── model_inspector.py
+│   │   │       ├── navigator.py
+│   │   │       ├── privacy_manager.py
+│   │   │       ├── push_notification.py
+│   │   │       ├── screen_mapper.py
+│   │   │       ├── sim_health_check.sh
+│   │   │       ├── sim_list.py
+│   │   │       ├── simctl_boot.py
+│   │   │       ├── simctl_create.py
+│   │   │       ├── simctl_delete.py
+│   │   │       ├── simctl_erase.py
+│   │   │       ├── simctl_shutdown.py
+│   │   │       ├── simulator_selector.py
+│   │   │       ├── status_bar.py
+│   │   │       ├── test_recorder.py
+│   │   │       ├── visual_diff.py
+│   │   │       └── xcode/
+│   │   │           ├── __init__.py
+│   │   │           ├── builder.py
+│   │   │           ├── cache.py
+│   │   │           ├── config.py
+│   │   │           ├── reporter.py
+│   │   │           └── xcresult.py
+│   │   ├── liquid-glass/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   ├── migration-patterns/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── coredata-to-swiftdata.md
+│   │   │   ├── objc-to-swift.md
+│   │   │   ├── observable-migration.md
+│   │   │   ├── storekit-migration.md
+│   │   │   ├── uikit-to-swiftui.md
+│   │   │   └── xctest-to-swift-testing.md
+│   │   ├── mobile-harness/
+│   │   │   ├── AGENTS.md
+│   │   │   ├── LICENSE
+│   │   │   ├── README.md
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPDATE.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── apps/
+│   │   │   │   ├── android/
+│   │   │   │   │   ├── com.android.chrome/
+│   │   │   │   │   │   └── CARD.md
+│   │   │   │   │   ├── com.android.settings/
+│   │   │   │   │   │   └── CARD.md
+│   │   │   │   │   ├── com.ebay.mobile/
+│   │   │   │   │   │   └── CARD.md
+│   │   │   │   │   └── com.google.android.gm/
+│   │   │   │   │       └── CARD.md
+│   │   │   │   ├── index.md
+│   │   │   │   └── ios/
+│   │   │   │       ├── com.apple.Preferences/
+│   │   │   │       │   └── CARD.md
+│   │   │   │       └── com.apple.mobilesafari/
+│   │   │   │           └── CARD.md
+│   │   │   ├── core/
+│   │   │   │   └── credentials/
+│   │   │   │       └── GUIDE.md
+│   │   │   ├── install.md
+│   │   │   ├── local/
+│   │   │   │   ├── README.md
+│   │   │   │   └── credentials/
+│   │   │   │       ├── README.md
+│   │   │   │       └── TEMPLATE.md
+│   │   │   └── platforms/
+│   │   │       ├── android/
+│   │   │       │   ├── GUIDE.md
+│   │   │       │   └── recovery/
+│   │   │       │       └── GUIDE.md
+│   │   │       └── ios/
+│   │   │           ├── GUIDE.md
+│   │   │           └── recovery/
+│   │   │               └── GUIDE.md
+│   │   ├── run-device/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   ├── sf-symbols/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   ├── snapshot-test-setup/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   ├── swift-api-design-guidelines/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── argument-labels-and-parameters.md
+│   │   │       ├── conventions-and-special-rules.md
+│   │   │       ├── naming-and-clarity.md
+│   │   │       └── side-effects-and-mutating-pairs.md
+│   │   ├── swift-architecture/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       └── architecture-patterns.md
+│   │   ├── swift-concurrency/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── approachable-concurrency.md
+│   │   │       ├── async-algorithms.md
+│   │   │       ├── bridging-interop.md
+│   │   │       ├── concurrency-patterns.md
+│   │   │       ├── diagnostics.md
+│   │   │       ├── swiftui-concurrency.md
+│   │   │       └── synchronization-primitives.md
+│   │   ├── swift-language/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── swift-attributes-interop.md
+│   │   │       └── swift-patterns-extended.md
+│   │   ├── swift-testing/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── testing-advanced.md
+│   │   │       └── testing-patterns.md
+│   │   ├── swiftui-animation/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── animation-advanced.md
+│   │   │       └── core-animation-bridge.md
+│   │   ├── swiftui-gestures/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       └── gesture-patterns.md
+│   │   ├── swiftui-liquid-glass/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       └── liquid-glass.md
+│   │   ├── swiftui-navigation/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── deeplinks.md
+│   │   │       ├── navigationstack.md
+│   │   │       ├── sheets.md
+│   │   │       └── tabview.md
+│   │   ├── swiftui-patterns/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── architecture-patterns.md
+│   │   │       ├── deprecated-migration.md
+│   │   │       ├── design-polish.md
+│   │   │       ├── platform-and-sharing.md
+│   │   │       ├── preview-isolation.md
+│   │   │       └── view-refactoring.md
+│   │   ├── swiftui-performance/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── demystify-swiftui-performance-wwdc23.md
+│   │   │       ├── optimizing-swiftui-performance-instruments.md
+│   │   │       ├── understanding-hangs-in-your-app.md
+│   │   │       ├── understanding-improving-swiftui-performance.md
+│   │   │       └── wwdc-session-sources.md
+│   │   ├── swiftui-uikit-interop/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── evals/
+│   │   │   │   └── evals.json
+│   │   │   └── references/
+│   │   │       ├── hosting-migration.md
+│   │   │       └── representable-recipes.md
+│   │   ├── tdd-bug-fix/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   ├── tdd-feature/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   └── rules/
+│   │   │       └── swiftlint.yml
+│   │   ├── ui-review/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── accessibility-quick-ref.md
+│   │   │   ├── font-guidelines.md
+│   │   │   └── hig-checklist.md
+│   │   ├── uikit/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   ├── nslayoutconstraint.md
+│   │   │   ├── uiactivityviewcontroller.md
+│   │   │   ├── uialertcontroller.md
+│   │   │   ├── uiapplication.md
+│   │   │   ├── uiapplicationdelegate.md
+│   │   │   ├── uiblureffect.md
+│   │   │   ├── uibutton.md
+│   │   │   ├── uicollectionview.md
+│   │   │   ├── uicolor.md
+│   │   │   ├── uicontrol.md
+│   │   │   ├── uifont.md
+│   │   │   ├── uigesturerecognizer.md
+│   │   │   ├── uihostingcontroller.md
+│   │   │   ├── uiimage.md
+│   │   │   ├── uiimageview.md
+│   │   │   ├── uikit-overview.md
+│   │   │   ├── uikit-updates.md
+│   │   │   ├── uilabel.md
+│   │   │   ├── uinavigationcontroller.md
+│   │   │   ├── uiscrollview.md
+│   │   │   ├── uisplitviewcontroller.md
+│   │   │   ├── uistackview.md
+│   │   │   ├── uitabbarcontroller.md
+│   │   │   ├── uitableview.md
+│   │   │   ├── uiview.md
+│   │   │   ├── uiviewcontroller.md
+│   │   │   ├── uivisualeffectview.md
+│   │   │   ├── uiwindowscene.md
+│   │   │   └── using-swiftui-with-uikit.md
+│   │   ├── uikit-accessibility-auditor/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   └── checklist.md
+│   │   ├── uikit-layouting/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   ├── uikit-legacy/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   └── references/
+│   │   │       └── uikit-to-swiftui-mapping.md
+│   │   ├── writing-user-docs/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   ├── xcode-build-fixer/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   └── references/
+│   │   │       ├── build-settings-best-practices.md
+│   │   │       ├── fix-patterns.md
+│   │   │       └── recommendation-format.md
+│   │   ├── xcode-project-analyzer/
+│   │   │   ├── SKILL.md
+│   │   │   ├── UPSTREAM-LICENSE
+│   │   │   └── references/
+│   │   │       ├── build-optimization-sources.md
+│   │   │       ├── build-settings-best-practices.md
+│   │   │       ├── project-audit-checks.md
+│   │   │       └── recommendation-format.md
+│   │   ├── xcodebuildmcp-cli/
+│   │   │   ├── SKILL.md
+│   │   │   └── UPSTREAM-LICENSE
+│   │   └── xcuitest/
+│   │       ├── SKILL.md
+│   │       ├── UPSTREAM-LICENSE
+│   │       ├── assertions.md
+│   │       ├── element-queries.md
+│   │       ├── interactions.md
+│   │       ├── launch-arguments.md
+│   │       ├── patterns.md
+│   │       ├── permissions.md
+│   │       ├── screenshots.md
+│   │       ├── swift6-concurrency.md
+│   │       ├── test-helpers.md
+│   │       ├── troubleshooting.md
+│   │       ├── waiting.md
+│   │       ├── xctest-index.md
+│   │       ├── xcuiapplication.md
+│   │       ├── xcuiautomation-index.md
+│   │       ├── xcuicoordinate.md
+│   │       ├── xcuielement.md
+│   │       ├── xcuielementquery.md
+│   │       ├── xcuiprotectedresource.md
+│   │       └── xcuiscreenshot.md
 │   ├── task-workflow.md
 │   ├── testing.md
 │   └── windows-harmonyos.md
 ├── instructions.md
 ├── learn-codebase/
-│   ├── README.md
-│   └── notes/
-│       ├── CHANGES.md
-│       ├── inventory-1.tsv
-│       ├── inventory-2.tsv
-│       ├── ios-core-read-order.txt
-│       ├── notes-android-1.md
-│       ├── notes-badge-task-1.md
-│       ├── notes-cross-platform-1.md
-│       ├── notes-harmonyos-1.md
-│       ├── notes-ios-1.md
-│       ├── notes-ios-2.md
-│       ├── notes-miniprogram-1.md
-│       ├── notes-progress-1.md
-│       ├── notes-repo-overview-1.md
-│       └── report.md
+│   └── README.md
 ├── todo/
 │   ├── 20261104/
 │   │   └── Handover-Finish-PR-824-Then-Color-Roles-Dark-Mode-And-Device-Verification.md
@@ -413,6 +928,8 @@ docs/
 │   │   ├── Rename-Flutter-Package-flutter_cyltabbar-To-cyl_tab_bar_controller.md
 │   │   ├── Rename-Maven-Central-Artifact-Ids.md
 │   │   └── Rename-Package-Names-All-Registries.md
+│   ├── 20261204/
+│   │   └── Early-Stop-Of-Failed-CI-Runs.md
 │   └── 20261207/
 │       └── Handover-Verify-Remote-Config-Demos-On-iOS-HarmonyOS-MiniProgram-ReactNative-Flutter.md
 └── wip-patches/

@@ -220,7 +220,10 @@ def folder_tree(path, prefix="", extra=()):
     out = []
     # [EN] A "memory" folder holds local, git-ignored notes (.gitignore): never listed, so the tree is the same everywhere.
     # [CN] "memory" 文件夹存放本地、被 git 忽略的笔记（.gitignore）：不列出，使目录树在任何机器上一致。
-    entries = sorted({e for e in os.listdir(path) if not e.startswith(".") and e != "memory"} | set(extra))
+    # [EN] Python caches, which running a skill script leaves behind, are git-ignored: never listed either.
+    # [CN] 运行 skill 脚本留下的 Python 缓存被 git 忽略：同样不列出。
+    entries = sorted({e for e in os.listdir(path)
+                      if not e.startswith(".") and e not in ("memory", "__pycache__") and not e.endswith(".pyc")} | set(extra))
     for i, entry in enumerate(entries):
         last = i == len(entries) - 1
         full = os.path.join(path, entry)

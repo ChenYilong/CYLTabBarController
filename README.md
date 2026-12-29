@@ -320,7 +320,7 @@ Preview of the latest version on iOS 27+
 |:---|:---|
 | podspec 最低 iOS 15.0（2026-11-20 起，原为 12.0；所有子库均为 15.0）；SPM 需要 iOS 15。Xcode 27 只能构建 iOS 15.0 及以上，因此新工程使用 15.0。 | The podspec's minimum is iOS 15.0 (since 2026-11-20, was 12.0; every subspec is 15.0); SPM needs iOS 15. Xcode 27 only builds for iOS 15.0 and later, so new projects use 15.0. |
 | iOS 26 及以上默认显示液态玻璃；`CYLTabBarStyleTypeFlatDesign` 在所有系统上保持经典布局。使用 iOS 27 SDK 构建必须采用 UIScene 生命周期。 | iOS 26 and later show Liquid Glass by default; `CYLTabBarStyleTypeFlatDesign` keeps the classic layout on every system. Building with the iOS 27 SDK requires the UIScene life cycle. |
-| 用 AI 工具创建新项目时，可直接使用 [`.agents/skills`](.agents/skills) 中的 `cyl-new-project` 等 skill，见 [docs/Agent-Skills.md](docs/Agent-Skills.md)。 | When creating a new project with an AI tool, use the skills in [`.agents/skills`](.agents/skills), starting with `cyl-new-project`. See [docs/Agent-Skills.md](docs/Agent-Skills.md). |
+| 用 AI 工具创建新项目时，可直接使用 [`docs/instructions/skills`](docs/instructions/skills) 中的 `cyl-new-project` 等 skill，见 [docs/Agent-Skills.md](docs/Agent-Skills.md)。 | When creating a new project with an AI tool, use the skills in [`docs/instructions/skills`](docs/instructions/skills), starting with `cyl-new-project`. See [docs/Agent-Skills.md](docs/Agent-Skills.md). |
 
 ## [CN]快速开始（Swift）
 ## [EN]Quick start (Swift)
@@ -344,7 +344,7 @@ Preview of the latest version on iOS 27+
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.2"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.110.0"),
     // The thin source mirror (a few MB, not the whole repository).
     // No animation library: add `traits: []` to the package line. lottie-spm and rive-ios stay out of the download only with Swift 6.3+ / Xcode 27; older toolchains still fetch them (docs/Swift-Package-On-Demand-Engines.md, "Consumer troubleshooting").
     // Rive: `traits: [.trait(name: "Rive")]`; Lottie and Rive together: `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` (naming a trait replaces the default one).
@@ -448,6 +448,7 @@ PlusButton.register()
 | 深色模式、本地化、横竖屏 / Dark Mode, localization, orientation | [使用指南](docs/Usage-Guide.md) |
 | 换肤 / Skins | [换肤](docs/Theme-Switching.md) |
 | 滚动时缩小或隐藏 TabBar / Minimize or hide the bar on scroll | [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md) |
+| iOS 27+：以 `animated: false` push 且隐藏 TabBar 的页面不再从左上角放大（`CYLBaseNavigationController` 或 `cylPerformStackChange`，限制见说明） / iOS 27+: a page pushed with `animated: false` that hides the tab bar no longer grows from the top left corner (`CYLBaseNavigationController` or `cylPerformStackChange`; limits in the note) | [说明 / note](docs/Subclassing-In-Swift.md) |
 | 全部文档 / Every document | 见上方「文档索引」/ see the documentation index above |
 
 ## [CN]跨平台
