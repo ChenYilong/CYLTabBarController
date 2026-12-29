@@ -1,0 +1,41 @@
+# [EN] Invalid: the two expressions before aed3c8cda.
+# [CN] invalid：aed3c8cda 修复前的两个表达式。
+id: kotlin-regex-bare-brace
+valid:
+  - |
+    val match = Regex("""^\{\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\}$""")
+  - |
+    val count = Regex("""^[0-9]{2,3}\p{L}+$""")
+  - |
+    val escaped = Regex("^\\{[0-9]{2}\\}$")
+  - |
+    val inSet = Regex("""[{}]+""")
+  - |
+    val template = Regex("${prefix}-[0-9]+")
+  - |
+    val text = "a bare } that is no regular expression"
+  - |
+    val closer = Regex("[\\]}]")
+  - |
+    val quoted = Regex("""\Q}\E""")
+  - |
+    val quotedOrdinary = Regex("\\Q}\\E")
+invalid:
+  - |
+    val match = Regex("""^\{\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*}$""")
+  - |
+    private val GEOMETRY = Regex("""^\{\s*-?[0-9.]+(\s*,\s*-?[0-9.]+)*\s*}$""")
+  - |
+    val ordinary = Regex("^\\{x}$")
+  - |
+    val converted = """^\{x}$""".toRegex()
+  - |
+    val compiled = Pattern.compile("^\\{x}$")
+  - |
+    val qualified = kotlin.text.Regex("""^\{x}$""")
+  - |
+    val afterCount = Regex("""[0-9]{2,3}x}""")
+  - |
+    val afterQuote = Regex("""\Q{\E}""")
+  - |
+    val afterOrdinaryQuote = Regex("\\Q{\\E}")

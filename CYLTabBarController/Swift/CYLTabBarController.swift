@@ -164,7 +164,15 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     @objc var pageRegistry: CYLTabBarPageProviding?
     @objc var pageResolver: CYLTabBarPageProvider?
     @objc var pageLookupOrder: [String]?
-    @objc var pagesByPageIdentifier: NSMutableDictionary?
+    @objc var pagesByPageIdentifier: NSMutableDictionary? {
+        didSet {
+            if (pagesByPageIdentifier?.count ?? 0) > 0 {
+                cylHadPageFromIdentifier = true
+            }
+        }
+    }
+    /// [EN] A tab of this controller has had a page from a page ID. [CN] 本控制器曾有 Tab 的页面来自页面 ID。
+    private(set) var cylHadPageFromIdentifier = false
     @objc var skippedTabs: [CYLTabBarSkippedTab] = []
     private var storedObservingTabImageViewDefaultOffset = false
     /// [EN] Explicit accessors: Swift would name the setter after `isObserving…`, the Objective-C callers use `-setObservingTabImageViewDefaultOffset:`. [CN] 显式访问器：Swift 会按 `isObserving…` 命名 setter，而 Objective-C 调用方使用 `-setObservingTabImageViewDefaultOffset:`。
@@ -359,12 +367,115 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     // MARK: - UIKit overrides
 
     open override var viewControllers: [UIViewController]? {
-        get { storedViewControllers }
+        get { isHandingTabsToUIKit ? super.viewControllers : storedViewControllers }
         set { cylSetViewControllers(newValue) }
     }
 
+    /// [EN] While `cylHandToUIKit` runs (the classic style and Liquid Glass), `viewControllers` answers UIKit's own list:
+    ///      UIKit reads the property to build the list it selects from. FlatDesign does not use it.
+    /// [CN] `cylHandToUIKit` 执行期间（经典样式与液态玻璃），`viewControllers` 返回 UIKit 自己的列表：UIKit 读取该属性来生成
+    ///      它用于选中的列表。扁平样式不使用它。
+    private(set) var isHandingTabsToUIKit = false
+
+    /// [EN] `-setViewControllers:animated:` of UITabBarController. UIKit must read its own list here: with more than five tabs
+    ///      `viewControllers` used to answer nil during this call, UIKit built an empty list from it, and refusing a tab tap
+    ///      then crashed with "Attempt to select tab ... that is not in the current tabs" (iOS 26, seen on 26.5).
+    /// [CN] 调用 UITabBarController 的 `-setViewControllers:animated:`。此时 UIKit 必须读到它自己的列表：超过五个 Tab 时，
+    ///      `viewControllers` 在调用期间曾返回 nil，UIKit 据此生成空列表，之后拒绝一次 Tab 点击就会崩溃（iOS 26，在 26.5 上出现）。
+    func cylHandToUIKit(_ tabs: [UIViewController]?) {
+        let wasHanding = isHandingTabsToUIKit
+        isHandingTabsToUIKit = true
+        defer { isHandingTabsToUIKit = wasHanding }
+        super.setViewControllers(tabs, animated: false)
+    }
+
+    /// [EN] Selects with UIKit's own setter; nothing is reported. [CN] 使用 UIKit 自身的 setter 选中，不上报。
+    func cylSelectInUIKitWithoutReport(_ viewController: UIViewController) {
+        let wasHanding = isHandingTabsToUIKit
+        isHandingTabsToUIKit = true
+        defer { isHandingTabsToUIKit = wasHanding }
+        super.selectedViewController = viewController
+    }
+
+    /// [EN] While UIKit replaces the tabs itself (`cylReplaceTabsInUIKit`): the getters answer UIKit's own list and selection,
+    ///      and nothing is reported. [CN] UIKit 自己替换 Tab 期间（`cylReplaceTabsInUIKit`）：getter 返回 UIKit 自己的列表与选中，且不上报。
+    private(set) var isUIKitReplacingTabs = false
+
+    /// [EN] UIKit's selection and the plus slot before `cylReplaceTabsInUIKit`. [CN] `cylReplaceTabsInUIKit` 之前 UIKit 的选中与 PlusButton slot。
+    private var cylBeforeReplacing: (index: Int, page: UIViewController?, slot: Int?) = (0, nil, nil)
+
+    func cylIsPlusSlot(_ viewController: UIViewController) -> Bool {
+        viewController.cyl_isPlaceholder || viewController === cylPrivate.cylContextPlusChildViewController()
+    }
+
+    /// [EN] UIKit keeps the old number while it replaces the tabs, and the plus slot may have moved there: the neighbour that
+    ///      has the same number among the app's own tabs.
+    /// [CN] UIKit 替换 Tab 时沿用原来的下标，而 PlusButton slot 可能移到了该位置：取 App 自己的 Tab 中序号相同的相邻页面。
+    func cylIndexBesidePlusSlot(_ index: Int) -> Int {
+        let tabs = viewControllers ?? []
+        guard isUIKitReplacingTabs, index >= 0, index < tabs.count, cylIsPlusSlot(tabs[index]),
+              tabs[index] !== cylBeforeReplacing.page else { return index }
+        let slotWasBefore = cylBeforeReplacing.slot.map { $0 < cylBeforeReplacing.index } ?? false
+        let neighbor = index == 0 || !slotWasBefore ? index + 1 : index - 1
+        return neighbor < tabs.count ? neighbor : index
+    }
+
+    /// [EN] The index the library may select after it changed the tabs: never the plus slot (its page would open by itself),
+    ///      unless that very page was selected before. Then the tab selected now, else the first tab that is not the slot.
+    /// [CN] 库改动 Tab 后可以选中的下标：除非之前选中的就是它，否则不选 PlusButton slot（其页面会自行打开）；改选当前选中的 Tab，
+    ///      否则选第一个不是 slot 的 Tab。
+    func cylIndexAvoidingPlusSlot(_ index: Int, selectedBefore: UIViewController?) -> Int {
+        let tabs = viewControllers ?? []
+        guard tabs.indices.contains(index), cylIsPlusSlot(tabs[index]), tabs[index] !== selectedBefore else { return index }
+        let current = selectedIndex
+        if tabs.indices.contains(current), !cylIsPlusSlot(tabs[current]) { return current }
+        return tabs.firstIndex(where: { !cylIsPlusSlot($0) }) ?? index
+    }
+
+    /// [EN] Tabs were emptied: the next tabs replace earlier ones too. [CN] Tab 曾被清空：下一组 Tab 同样视为替换。
+    var cylTabsWereEmptied = false
+
+    /// [EN] Set by `viewWillAppear`: UIKit has built its bar by then, so first tabs arriving later replace its empty list.
+    ///      (`isViewLoaded` is no sign: `UITabBarController` loads its view in `init`.)
+    /// [CN] 由 `viewWillAppear` 设置：此时 UIKit 已建好 TabBar，之后到达的第一批 Tab 需要替换其空列表。
+    ///      （不能用 `isViewLoaded` 判断：`UITabBarController` 在 `init` 中就加载了视图。）
+    var cylHasBeenOnScreen = false
+
+    /// [EN] `cylAddOneChildViewController` and the plus slot set up the tab items only, without `addChild`.
+    /// [CN] `cylAddOneChildViewController` 与 PlusButton slot 只设置 Tab item，不调用 `addChild`。
+    var cylSetsUpTabItemsOnly = false
+
+    /// [EN] One call of UIKit's own setter removes the old pages, adds the new ones and keeps or changes the selection; the
+    ///      library then takes its list and selection from UIKit. [CN] 一次调用 UIKit 自身的 setter：移除旧页面、添加新页面、保留或改变选中；
+    ///      之后库从 UIKit 取回列表与选中。
+    func cylReplaceTabsInUIKit(_ tabs: [UIViewController]?) {
+        let wasReplacing = isUIKitReplacingTabs
+        let old = super.viewControllers ?? []
+        let oldIndex = super.selectedIndex
+        cylBeforeReplacing = (oldIndex, old.indices.contains(oldIndex) ? old[oldIndex] : nil, old.firstIndex(where: cylIsPlusSlot))
+        isUIKitReplacingTabs = true
+        cylHandToUIKit(tabs)
+        isUIKitReplacingTabs = wasReplacing
+        // [EN] FIX: a dropped page that sat under "More" keeps `self` as its parent without being a child (plain UIKit does
+        //      too). The parent is unretained: a page that outlives the controller would message freed memory.
+        // [CN] FIX：原先收在「More」下、被丢弃的页面不是子控制器却仍以 `self` 为父控制器（原生 UIKit 同样如此）。父控制器不被持有：
+        //      页面比控制器活得久时会访问已释放的内存。
+        for page in old where page.parent === self && !children.contains(page) && !(tabs ?? []).contains(page) && !cylIsPlusSlot(page) {
+            page.willMove(toParent: nil)
+            page.removeFromParent()
+        }
+        if !wasReplacing {
+            // [EN] The old selected page is not kept alive. [CN] 不继续持有旧的选中页面。
+            cylBeforeReplacing = (0, nil, nil)
+        }
+        cylPrivate.cylSetSelectedViewControllerStorage(super.selectedViewController)
+    }
+
+    /// [EN] UIKit's list after `cylReplaceTabsInUIKit`. [CN] `cylReplaceTabsInUIKit` 之后 UIKit 的列表。
+    var cylUIKitTabs: [UIViewController]? { super.viewControllers }
+
     open override var selectedViewController: UIViewController? {
-        get { storedSelectedViewController }
+        get { isUIKitReplacingTabs ? super.selectedViewController : storedSelectedViewController }
         set { cylSetSelectedViewController(newValue) }
     }
 
@@ -404,6 +515,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
 
     open override func viewWillAppear(_ animated: Bool) {
         // [EN] The core's work is the keyed `.afterSuper` block `cyl.core.viewWillAppear` (CYLDeallocBlockExecutor), fired inside `super`. [CN] 核心的工作是带 key 的 `.afterSuper` block `cyl.core.viewWillAppear`（CYLDeallocBlockExecutor），在 `super` 内触发。
+        cylHasBeenOnScreen = true
         cylRegisterViewWillAppearCallback()
         super.viewWillAppear(animated)
     }

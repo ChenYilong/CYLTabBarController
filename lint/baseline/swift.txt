@@ -1,0 +1,65 @@
+# [EN] Accepted findings of `scripts/lint.sh --only swift` (docs/Lint.md): rule, file, source line.
+#      `scripts/lint.sh --update-baseline swift` only removes rows; rows are added only with `--allow-grow`.
+#      Every row is an accepted finding.
+# [CN] `scripts/lint.sh --only swift` 已接受的结果：规则、文件、源码行。`--update-baseline` 只删除行，加 `--allow-grow`
+#      才会新增。每一行都是一条被接受的结果。
+discarded_notification_center_observer	CYLTabBarController/RiveSwift/CYLRiveLegacyTabBarItemAnimationView.swift	NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil,
+discarded_notification_center_observer	CYLTabBarController/Swift/CYLAnimationEventBridge.swift	NotificationCenter.default.addObserver(forName: Notification.Name(name), object: nil, queue: nil) { note in
+discarded_notification_center_observer	CYLTabBarController/Swift/CYLAnimationEventBridge.swift	center.addObserver(forName: Notification.Name("cyl.animation.didStart"), object: nil, queue: nil) { note in
+discarded_notification_center_observer	CYLTabBarController/Swift/CYLAnimationEventBridge.swift	center.addObserver(forName: Notification.Name("cyl.animation.didStop"), object: nil, queue: nil) { note in
+discarded_notification_center_observer	CYLTabBarController/Swift/UIViewController+CYLThemeSettings.swift	NotificationCenter.default.addObserver(forName: .cylThemeDidChange, object: nil, queue: nil) { notification in
+discarded_notification_center_observer	Example-Shared/CYLDemoPlaceholder.swift	NotificationCenter.default.addObserver(forName: CYLPlaceholderNetworkMonitor.statusDidChangeNotification, object: nil,
+discarded_notification_center_observer	Example-Shared/RemoteConfigDemo/CYLRemoteConfigDemo.swift	NotificationCenter.default.addObserver(forName: CYLFakeRemoteConfigBackend.didPublish, object: nil, queue: .main) { _ in
+discarded_notification_center_observer	Example-Swift/MainTabBarController.swift	_ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+discarded_notification_center_observer	Example/MainTabBarController.swift	NotificationCenter.default.addObserver(forName: .cylTabBarItemAnimationViewDidAdd, object: nil, queue: .main) { [weak self] note in
+force_cast	CYLTabBarController/Swift/CYLPlusButton+CYLImplementation.swift	if let applied, style.isEqual(to: applied as! [AnyHashable: Any]) {
+force_cast	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	let divider = stack.dividerViews[0] as! CYLAnimatedItemView
+force_cast	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	let divider = stack.dividerViews[0] as! CYLAnimatedItemView
+force_unwrapping	CYLTabBarController/CYLAnimatedItem/Swift/CYLAnimatedItemView.swift	if current == nil || (appliedTitleColor != nil && current!.isEqual(appliedTitleColor)) {
+force_unwrapping	CYLTabBarController/CYLAnimatedItem/Swift/CYLAnimatedItemView.swift	imageView.image = iconIsAnimated ? shown.images![0].withRenderingMode(shown.renderingMode) : shown
+force_unwrapping	CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/Swift/CYLTabBarController+CYLFlatDesign.swift	let superview = viewController.view!
+force_unwrapping	CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/Swift/CYLTabBarController+CYLFlatDesign.swift	let systemItem = viewController.tabBarItem!
+force_unwrapping	CYLTabBarController/Swift/CYLPlusButton+CYLImplementation.swift	for case let color as UIColor in colors where mostCommonColor == nil || colors.count(for: color) > colors.count(for: mostCommonColor!) {
+force_unwrapping	CYLTabBarController/Swift/CYLTabBarController+CYLTabBarItemGesture.swift	return cylIsTabBarItemGestureControl(control, viewController: &viewController) ? (control!, viewController) : nil
+force_unwrapping	CYLTabBarController/Swift/CYLTabBarController+CYLTabBarItemUpdate.swift	let tabBarItem = viewController.tabBarItem!
+force_unwrapping	CYLTabBarController/Swift/UIViewController+CYLScrollHideSimulation.swift	let controllerView = tabBarController.view!
+force_unwrapping	CYLTabBarController/Swift/UIViewController+CYLThemeSettings.swift	let anchorView = sourceView ?? view!
+force_unwrapping	CYLTabBarController/Swift/UIViewController+CYLThemeSettings.swift	manager.currentThemeIdentifier = (hasSaved ? saved! : defaultIdentifier) as NSString
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemCountdownTests.swift	item.countdownCacheStore = UserDefaults(suiteName: cacheSuite)!
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	XCTAssertTrue(CYLTabBarItemAnimationPrepareTint(template, components.url!, nil), "an explicit alwaysTemplate tints like title")
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	XCTAssertTrue(CYLTabBarItemAnimationPrepareTint(tinted, components.url!, nil))
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	_ = CYLTabBarItemAnimationPrepareTint(flowView, components.url!, nil)
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	fileURL = components.url!
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	let b = rgba(background, style)!
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	let c = rgba(color, style)!
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	let ratio = contrast(composite(color, over: bar, style), rgba(bar, style)!.prefix(3).map { $0 })
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	let ratio = contrast(composite(icon.withAlphaComponent(cylAnimatedItemDividerAlpha), over: bar, style), rgba(bar, style)!.prefix(3).map { $0 })
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	var components = URLComponents(url: fileURL, resolvingAgainstBaseURL: false)!
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemDefaultTintTests.swift	var components = URLComponents(url: try fixture("camera-one-color"), resolvingAgainstBaseURL: false)!
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemStackTintTests.swift	let window = stack.window!
+force_unwrapping	CYLTabBarControllerTests/CYLAnimatedItemTintStateTests.swift	let url = URL(string: file.absoluteString + "#tint=title")!
+force_unwrapping	CYLTabBarControllerTests/CYLAnimationEngineSwiftTests.swift	CYLAnimationEngines.reportTabAnimationFailure(url: URL(string: cylTestFileURL("cyl-tab-rive.riv").absoluteString + "#art #f668aef6a8fa
+force_unwrapping	CYLTabBarControllerTests/CYLAnimationEngineSwiftTests.swift	private let fileURL = cylTestRemoteURL(host: "example.com", path: "ending.ending")!
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![0])).cyl_badgeBackgroundColor), "#FF0000", "the own color still wins")
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![discover])).cyl_badgeBackgroundColor), "#FF9500", name)
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	XCTAssertEqual(host(controller.viewControllers![0])?.cyl_badgeAnimationType, CYLBadgeAnimationType.none)
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	XCTAssertEqual(try XCTUnwrap(host(controller.viewControllers![0])).cyl_badgeAnimationType, .shake, "the bar's animation")
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	XCTAssertEqual(try XCTUnwrap(host(controller.viewControllers![1])).cyl_badgeAnimationType, .none, "an item's own animation wins")
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	XCTAssertEqual(try XCTUnwrap(host(controller.viewControllers![2])).cyl_badgeAnimationType, .bounce)
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let host = try XCTUnwrap(host(controller.viewControllers![0]))
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let host = try XCTUnwrap(host(controller.viewControllers![0]))
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let message = try XCTUnwrap(host(controller.viewControllers![1]))
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let own = try XCTUnwrap(host(controller.viewControllers![0]))
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let skinned = try XCTUnwrap(host(controller.viewControllers![1]))
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let skinnedAfter = try XCTUnwrap(host(controller.viewControllers![1]))
+force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	settle(controller, until: { self.host(controller.viewControllers![1]).map { self.hex($0.cyl_badgeBackgroundColor) == "#0000FF" } ?? false })
+force_unwrapping	CYLTabBarControllerTests/CYLRemoteConfigInterfacesTests.swift	return result!
+force_unwrapping	CYLTabBarControllerTests/CYLSystemBarsTests.swift	bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+force_unwrapping	CYLTabBarControllerTests/CYLSystemBarsTests.swift	bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+force_unwrapping	Example-Swift-02/CYLTabBarController-Swift/Classes/Main/MainTabBarController.swift	.map { $0.tabBarItem! }
+force_unwrapping	Example-Swift-03/HealthyHome/Public/Extenstion/UIIamge+Extension.swift	return image!
+force_unwrapping	Example-Swift-03/HealthyHome/Public/Macros/PrefixPch.swift	let logStr = fileName.components(separatedBy: "/").last!.replacingOccurrences(of: "swift", with: "");
+force_unwrapping	Example-Swift-03/HealthyHome/Public/Root/ViewController.swift	let vces: Int = (self.navigationController?.viewControllers.count)!
+force_unwrapping	Example-Swift-03/HealthyHome/Public/Root/ViewController.swift	let vces: Int = (self.navigationController?.viewControllers.count)!
+unused_setter_value	CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/Swift/CYLFlatDesignTabBarHideTabBar.swift	set { super.isHidden = true }
+weak_delegate	CYLTabBarController/Swift/CYLPlusButton+CYLImplementation.swift	var reportsTapsToDelegate: Bool?

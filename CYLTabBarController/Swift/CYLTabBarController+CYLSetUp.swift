@@ -84,6 +84,13 @@ extension CYLTabBarController {
             viewControllers = nil
         }
         let viewControllersFromCode = viewControllers != nil
+        // [EN] `init()` loads the view before this runs, so the app may have assigned tabs in `viewDidLoad` already: a
+        //      configuration that names no tabs keeps them.
+        // [CN] `init()` 会在本方法之前加载 view，App 可能已在 `viewDidLoad` 中赋过 Tab：配置没有指定 Tab 时保留它们。
+        let namesNoTabs = !viewControllersFromCode && tabBarItemsAttributes.isEmpty
+        let appTabs: [UIViewController]? = namesNoTabs && !(self.viewControllers ?? []).isEmpty
+            ? cylViewControllersByRemovingPlusSlot(self.viewControllers) : nil
+        let appAttributes = appTabs == nil ? nil : self.tabBarItemsAttributes
         let skippedTabs = NSMutableArray()
         var pageRegistry: CYLTabBarPageProviding?
         var pageResolver: CYLTabBarPageProvider?
@@ -128,7 +135,7 @@ extension CYLTabBarController {
 
         self.imageInsets = imageInsets
         self.titlePositionAdjustment = titlePositionAdjustment
-        self.tabBarItemsAttributes = tabBarItemsAttributes
+        self.tabBarItemsAttributes = appAttributes ?? (tabBarItemsAttributes as [[AnyHashable: Any]])
         if plusButtonShowsSelection {
             objc_setAssociatedObject(self, CYLUtilsKeys.key("cyl_plusButtonShowsSelection"), NSNumber(value: true), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
@@ -171,7 +178,7 @@ extension CYLTabBarController {
         self.skippedTabs = (skippedTabs as? [CYLTabBarSkippedTab]) ?? []
         // [EN] Step 3, with the setter: after the style (the flat tab bar uses KVC). [CN] 步骤 3，必须用 setter：在样式之后（扁平 TabBar 使用 KVC）。
         let badgePages = viewControllers ?? []
-        self.viewControllers = viewControllers
+        self.viewControllers = appTabs ?? viewControllers
         cylAdoptPendingPages()
         // [EN] Badges from the configuration, once the tab buttons exist (PR #813, step 4). [CN] 配置中的角标，在 Tab 按钮创建后显示（PR #813 第 4 步）。
         cylApplyConfigurationBadges(normalized, items: tabBarItemsAttributes, pages: badgePages,
@@ -254,7 +261,9 @@ extension CYLTabBarController {
                 contentTabBarItem?.cyl_tabBarItemAnimationSizeValue = size
             }
         }
-        addChild(viewController)
+        if !cylSetsUpTabItemsOnly {
+            addChild(viewController)
+        }
     }
 }
 
