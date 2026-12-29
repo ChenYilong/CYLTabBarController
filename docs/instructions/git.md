@@ -84,7 +84,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   - **Shape.** A stack is one chain of pull requests of this repository: the bottom one targets `master`, each next one
     targets the head branch of the one below. A pull request that builds on another open pull request, or edits the same
     files, goes on top of it. A pull request that depends on none stays on `master` and is not stacked; this narrows the two
-    "Target branch" bullets. Siblings on one branch cannot all be in one stack.
+    "Target branch" bullets. Siblings on one branch cannot all be in one stack. Exception: a ready pull request whose
+    checks are queued or green on its head stays where it is until its head changes anyway (a `master` merge, a fix); then
+    it moves on top of the pull request it overlaps.
   - **Order.** Ready pull requests lower, drafts above them: a draft cannot be merged, and merging a pull request merges
     every one below it, so a draft below blocks all above. A tracking pull request goes only at the top. A release pull
     request is never in a stack.
@@ -97,7 +99,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     the branch above, from the bottom up, and push. The only merge commits allowed are the ones that bring `master` or the
     base branch of that pull request into it. A stack merges only with a linear history between its branches; GitHub's
     pages name a rebase as the way back to one and do not say whether such a merge commit counts. So check the merge box:
-    if it still shows **Rebase stack**, use that button (allowed, see below).
+    if it still shows **Rebase stack**, use that button (allowed, see below). A Gitar commit on a lower branch also makes
+    the stack non-linear, because the branches above lack it: merge the lower branch into each branch above, bottom up,
+    before relying on the **Rebase stack** button.
   - **Allowed by the owner (29 Dec 2026):** GitHub's own server-side rebase of a stack (after the bottom pull request is
     merged, or with the **Rebase stack** button). Our own pushes stay plain: never `gh stack rebase`, `push` or `sync`,
     never a force push from a clone. After a GitHub rebase, a clone runs `git fetch` and then
@@ -109,11 +113,13 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   - **Merge bottom up.** Merging an upper pull request merges every pull request below it, so each layer first needs its
     own independent review and green checks on its exact head. The synchronous merge endpoint, which `gh pr merge` uses,
     cannot merge a stack. Use `PUT /repos/ChenYilong/CYLTabBarController/pulls/<n>/merge-async` with `sha` (the reviewed
-    head of `<n>`; GitHub's pages do not say it pins the heads below, so check them just before),
-    `merge_method` `squash` and `merge_action` `direct_merge`, then poll `GET .../merge-async/<uuid>` until it reads `merged` or `failed`. Pass no title or body: the
-    squash message is the one of the repository setting. Or unstack first (**Unstack** on the website removes the open,
-    draft and closed pull requests from the stack; each keeps its base) and merge the usual way, bottom first,
-    changing the next pull request's base to `master` before merging it.
+    head of `<n>`; GitHub's pages do not say it pins the heads below, so check them just before), `merge_method` `squash`
+    and `merge_action` `direct_merge`, then poll `GET .../merge-async/<uuid>` while it reads `pending` (not finished yet).
+    The other results: `merged`, the pull request is in its base branch; `enqueued`, it was added to a merge queue, which
+    is final for that request and does not mean merged (this repository has no merge queue); `failed`, read the message
+    and do not retry blindly. Pass no title or body: the squash message is the one of the repository setting. Or unstack
+    first (**Unstack** on the website removes the open, draft and closed pull requests from the stack; each keeps its
+    base) and merge the usual way, bottom first, changing the next pull request's base to `master` before merging it.
   - **CI.** Every pull request of a stack runs the workflows as if it targeted `master`. Stack data is in
     `github.event.pull_request.stack` (`number`, `size`, `position`, `base`), present only for a stacked pull request.
 - **Every commit message carries the author line** `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written,
