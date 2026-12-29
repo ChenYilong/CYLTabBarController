@@ -59,9 +59,31 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **HTTP/1.1 first for HTTPS downloads (added 2026-12-02, owner)**: Pull git over HTTP/1.1, which has priority over HTTP/2: run `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...` (or set it once with `git config http.version HTTP/1.1`). It avoids the cancelled HTTP/2 streams ("RST_STREAM", "early EOF", "fetch-pack: invalid index-pack output") seen when the large CYLTabBarController repository (about 291 MB) or its source mirror is downloaded, for example by SwiftPM, CocoaPods or a plain clone. SSH remotes are not affected. The same rule is rule 12 of the `ci-cd` tag ([ci-cd.md](ci-cd.md)).
 - Branch from the latest `master` for each issue or feature.
 - **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`.
+- **Gitar auto-apply after each new pull request (added 2026-12-29, owner)**: after each new pull request, comment
+  `gitar auto-apply:on` on the new pull request and on each open pull request whose Gitar dashboard comment does not show
+  `Auto-apply is on`. Do not repeat it on later pushes. Gitar edits or reposts its dashboard comment; it can take more than
+  30 minutes after the command, so check later without short polling. Report any pull request that still does not show
+  `Auto-apply is on`.
+- **Before a push: bring in what Gitar committed (added 2026-12-29, owner)**: Gitar commits fixes onto pull request
+  branches, so run `git fetch`. If `origin/<branch>` has commits you lack:
+  - with nothing unpushed, use `git merge --ff-only origin/<branch>`;
+  - with ordinary unpushed commits, rebase only those onto `origin/<branch>`;
+  - with an unpushed merge of `master` or the base branch, do not rebase: note your ordinary unpushed commits with
+    `git log --first-parent --no-merges origin/<branch>..HEAD`, run `git reset --hard origin/<branch>` (clean tree), make
+    the merge again, then `git cherry-pick` those commits, oldest first (the merge of `master` or the base branch is the
+    only merge commit allowed).
+
+  Then push plainly (no force push). Finish this and push before a squash, and do not fetch between the squash and its
+  `--force-with-lease` push (a fetch refreshes the lease, and the push could overwrite a new Gitar commit). If the lease
+  is rejected, run `git fetch`, then `git reset --hard origin/<branch>` (clean tree; everything was pushed before the
+  squash), squash again and push with `--force-with-lease`. Keep Gitar's commit messages as they are, read each diff,
+  correct a wrong change in a new commit, and report a skip-CI marker.
 - **Every commit message carries the author line** `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written,
   two spaces after `By`) on its own line in the body, after the description and before any trailers such as
-  `Claude-Session:` or `Co-authored-by:`. A commit without it is incomplete: amend it before pushing.
+  `Claude-Session:` or `Co-authored-by:`. A commit without it is incomplete: amend it before pushing. Exception: commits
+  authored by Gitar (auto-apply fixes) are exempt from the message rules (author line, subject form) and are not amended;
+  the GitHub squash message lists every commit message, and the local squash is written by whoever squashes and keeps the
+  author line.
 - Commit messages are in English, Conventional Commits as configured for commitizen in `package.json`
   (`feat: ✨ …`, `fix: 🐛 …`, `docs: 📝 …`).
 - Follow the Commitizen defaults: emojis are enabled and the format is

@@ -216,6 +216,19 @@ extension CYLFlatDesignTabBar {
     @objc(cyl_flatDesignSetItems:)
     func cylFlatDesignSetItems(_ items: [CYLFlatDesignTabBarItem]?) {
         let storage = cylFlatDesignStorage
+        // [EN] An Objective-C caller can pass `UITabBarItem`s: its array is not type-checked until an element is read, which
+        //      traps. Read it as `NSArray` first; a `UITabBarItem` becomes a FlatDesign item (title, image, selected image),
+        //      any other object is skipped.
+        // [CN] Objective-C 调用方可能传入 `UITabBarItem`：其数组在读取元素前不做类型检查，读取时会崩溃。因此先按 `NSArray` 读取；
+        //      `UITabBarItem` 转为扁平样式 item（标题、图片、选中图片），其他对象忽略。
+        var items = items
+        if let objects = items as NSArray?, !objects.allSatisfy({ $0 is CYLFlatDesignTabBarItem }) {
+            items = objects.compactMap { object in
+                if let item = object as? CYLFlatDesignTabBarItem { return item }
+                guard let item = object as? UITabBarItem else { return nil }
+                return CYLFlatDesignTabBarItem(title: item.title, image: item.image, selectedImage: item.selectedImage)
+            }
+        }
         // [EN] As before: two equal arrays are skipped (nil always reloads). After a scroll mode change only the same item objects
         //      are: the tabs set again get new items that compare equal to the old ones and would never get a button.
         // [CN] 与以前相同：跳过两个相等的数组（nil 总会重新加载）。滚动模式改变过之后只跳过完全相同的对象：重新设置的 Tab 生成与旧 item “相等”的新

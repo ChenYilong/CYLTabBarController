@@ -135,3 +135,51 @@ final class CYLUnselectedTintLiquidGlassTests: XCTestCase {
         }
     }
 }
+
+/**
+ [EN] An Objective-C caller can set `UITabBarItem`s on the FlatDesign tab bar (docs/FlatDesign-StandardAppearance.md): they become
+      FlatDesign items instead of trapping. Called through the Objective-C selector, as Swift's typed `items` cannot pass them.
+ [CN] Objective-C 调用方可以向扁平样式 TabBar 传入 `UITabBarItem`（docs/FlatDesign-StandardAppearance.md）：它们被转为扁平样式 item，不再崩溃。
+      Swift 的带类型 `items` 传不了它们，因此通过 Objective-C selector 调用。
+ */
+final class CYLFlatDesignSystemItemsTests: XCTestCase {
+    private func icon(_ color: UIColor) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
+            color.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }
+    }
+
+    func testSystemTabBarItemsSetFromObjectiveCBecomeFlatDesignItems() throws {
+        let setItems = NSSelectorFromString("cyl_flatDesignSetItems:")
+        let systemItems = [
+            UITabBarItem(title: "A", image: icon(.blue), selectedImage: icon(.red)),
+            UITabBarItem(title: "B", image: icon(.green), selectedImage: icon(.yellow)),
+        ]
+        let bar = CYLFlatDesignTabBar()
+        XCTAssertTrue(bar.responds(to: setItems))
+
+        bar.perform(setItems, with: systemItems as NSArray)
+
+        let converted = try XCTUnwrap(bar.items)
+        XCTAssertEqual(converted.count, systemItems.count)
+        XCTAssertEqual(bar.tabBarButtons.count, systemItems.count)
+        for (item, systemItem) in zip(converted, systemItems) {
+            XCTAssertEqual(item.title, systemItem.title)
+            XCTAssertTrue(item.image === systemItem.image)
+            XCTAssertTrue(item.selectedImage === systemItem.selectedImage)
+        }
+
+        let flatItems = [
+            CYLFlatDesignTabBarItem(title: "C", image: icon(.blue)),
+            CYLFlatDesignTabBarItem(title: "D", image: icon(.red)),
+        ]
+        bar.perform(setItems, with: flatItems as NSArray)
+
+        let passed = try XCTUnwrap(bar.items)
+        XCTAssertEqual(passed.count, flatItems.count)
+        for (item, flatItem) in zip(passed, flatItems) {
+            XCTAssertTrue(item === flatItem, "an all-FlatDesign array passes through unchanged")
+        }
+    }
+}
