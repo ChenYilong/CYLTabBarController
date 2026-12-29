@@ -1,8 +1,8 @@
 /**
  * [EN] Which tab icons are tinted, as on iOS (item 58, 2026-12-27): names, paths and URLs stay original in "automatic"; "system:" names and
- *      "template" mode are templates, with the bar tint when no icon color is set; URL icons are never tinted; "alwaysOriginal" never tints.
+ *      "template" mode are templates, with the bar tint when no icon color is set; URL icons are never tinted; the animation option "alwaysOriginal" never tints the animation.
  * [CN] 哪些 Tab 图标着色，与 iOS 一致（第 58 项，2026-12-27）："automatic" 下名称、路径、URL 保持原图；"system:" 名称与 "template" 模式为模板，
- *      没有图标颜色时用 TabBar 着色；网络图标从不着色；"alwaysOriginal" 从不着色。
+ *      没有图标颜色时用 TabBar 着色；网络图标从不着色；动画选项 "alwaysOriginal" 从不给动画着色。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -67,12 +67,11 @@ for (const styleType of ['default', 'flatDesign', 'liquidGlass']) {
 }
 
 test('alwaysOriginal is not tinted by an explicit icon color', () => {
-  const base = { image: 'a.png', selectedImage: 'a-s.png', iconTint: '#111111', selectedIconTint: '#222222', animationRenderingMode: 'alwaysOriginal' }
+  const base = { image: 'a.png', selectedImage: 'a-s.png', iconTint: '#111111', selectedIconTint: '#222222', animationUrl: 'a.riv', animationRenderingMode: 'alwaysOriginal' }
   for (const selected of [false, true]) {
     const model = cylAnimatedItemModel({ ...base, selected })
-    assert.deepEqual([model.iconTint, model.still.normalTint, model.still.selectedTint], ['', '', ''])
+    assert.deepEqual([model.animationTint, model.still.normalTint, model.still.selectedTint], ['', '#111111', '#222222'])
   }
-  assert.equal(cylAnimatedItemModel({ ...base, animationRenderingMode: '' }).iconTint, '#111111')
 })
 
 // [EN] A tab with only an animation file shows the placeholder image while the file cannot play. The placeholder is a template in every
@@ -132,4 +131,27 @@ test('a state that shows a static image is not tinted as the placeholder', () =>
   const template = { ...animationOnly, ...colors }
   assert.deepEqual(drawn('flatDesign', { ...template, CYLTabBarItemImage: 'a.png' }), ['', ''])
   assert.deepEqual(drawn('default', { ...template, CYLTabBarItemSelectedImage: 'b.png' }), ['#111111', ''])
+})
+
+// [EN] The animation rendering mode decides the animation only: the still icon shown while the file cannot play keeps its own rule.
+// [CN] 动画渲染方式只决定动画：文件无法播放时显示的静态图标按自身规则着色。
+const originalAnimation = {
+  'the path option renderingMode=alwaysOriginal': { CYLTabBarAnimationFilePath: '/a/b.pag#renderingMode=alwaysOriginal' },
+  'the animationRenderingMode property': { CYLTabBarAnimationOptions: { renderingMode: 'alwaysOriginal' } },
+}
+
+for (const [name, option] of Object.entries(originalAnimation)) {
+  test(`a static template icon keeps the icon color with ${name}`, () => {
+    const attributes = { ...animationOnly, ...colors, ...option, CYLTabBarItemImage: 'a.png', CYLTabBarItemIconRenderingMode: 'template' }
+    const models = animatedModels('default', attributes, {})
+    assert.deepEqual(models.map((model) => model.fallbackImage), ['a.png', 'a.png'])
+    assert.deepEqual(models.map((model) => model.iconTint), ['#111111', '#222222'])
+  })
+}
+
+test('the built-in placeholder keeps the icon color with the animationRenderingMode property', () => {
+  const attributes = { ...animationOnly, ...colors, ...originalAnimation['the animationRenderingMode property'] }
+  const models = animatedModels('default', attributes, {})
+  assert.deepEqual(models.map((model) => model.fallbackImage), [CYL_ANIMATED_ITEM_PLACEHOLDER, CYL_ANIMATED_ITEM_PLACEHOLDER])
+  assert.deepEqual(models.map((model) => model.iconTint), ['#111111', '#222222'])
 })
