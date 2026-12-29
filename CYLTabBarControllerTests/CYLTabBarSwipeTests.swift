@@ -374,8 +374,8 @@ final class CYLTabBarSwipeTests: XCTestCase {
     }
 
     /// [EN] A disabled plus button under a finger or VoiceOver: UIKit's Liquid Glass gesture does not begin, a late touch on the
-    ///      slot does not select its page, and the button is dimmed for VoiceOver.
-    /// [CN] 手指或 VoiceOver 作用于被禁用的 PlusButton：系统液态玻璃手势不开始，延迟到达 slot 的触摸不选中其页面，且 VoiceOver 读作不可用。
+    ///      slot does not select its page, and activating the button selects nothing.
+    /// [CN] 手指或 VoiceOver 作用于被禁用的 PlusButton：系统液态玻璃手势不开始，延迟到达 slot 的触摸不选中其页面，激活该按钮也不选中任何页面。
     func testADisabledPlusButtonRefusesTheGlassTapTheLateTouchAndVoiceOver() throws {
         try XCTSkipUnless(CYLConstants.isLiquidGlassActive(), "Liquid Glass gestures")
         let (controller, pages) = makeController(.default, ["A", "B"], plus: .withPage)
@@ -415,13 +415,24 @@ final class CYLTabBarSwipeTests: XCTestCase {
         touch(at: point)
         XCTAssertTrue(tabBar.hitTest(tabBar.convert(point, from: nil), with: nil) === plusButton, "the button takes the touch")
         XCTAssertFalse(tabBar.cylTabBarGestureRecognizerShouldBegin(CYLEndedRecognizerWithoutTouch()), "glass tap, disabled")
-        XCTAssertTrue(plusButton.accessibilityTraits.contains(.notEnabled))
+        // [EN] A test bundle without a host app may not report `.notEnabled` at all: compare with a plain disabled button.
+        // [CN] 没有宿主 App 的测试包可能根本不上报 `.notEnabled`：与普通的禁用按钮比较。
+        let plain = UIButton(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
+        plain.isEnabled = false
+        controller.view.addSubview(plain)
+        defer { plain.removeFromSuperview() }
+        let slot = try XCTUnwrap(pages["plus"]?.cyl_tabButton)
+        NSLog("swipe test: traits, plain disabled button %llu (enabled %d), plus button %llu (enabled %d), tab under it %llu (enabled %d)",
+              plain.accessibilityTraits.rawValue, plain.isEnabled ? 1 : 0,
+              plusButton.accessibilityTraits.rawValue, plusButton.isEnabled ? 1 : 0,
+              slot.accessibilityTraits.rawValue, slot.isEnabled ? 1 : 0)
+        NSLog("swipe test: traits, .notEnabled is %llu, .button %llu, .selected %llu", UIAccessibilityTraits.notEnabled.rawValue,
+              UIAccessibilityTraits.button.rawValue, UIAccessibilityTraits.selected.rawValue)
+        XCTAssertTrue(plusButton.accessibilityTraits.isSuperset(of: plain.accessibilityTraits), "no trait of UIKit's is lost")
+        XCTAssertFalse(plusButton.accessibilityTraits.contains(.selected))
         _ = plusButton.accessibilityActivate()
         settle(controller)
         XCTAssertEqual(selectedName(controller, pages), "A", "VoiceOver activation, disabled")
-        let page = try XCTUnwrap(pages["plus"])
-        NSLog("swipe test: the slot under the disabled plus button is dimmed for VoiceOver %d",
-              page.cyl_tabButton?.accessibilityTraits.contains(.notEnabled) == true ? 1 : 0)
     }
 
     /// [EN] With a resolver that returns no page, selecting any view controller the controller knows neither crashes nor
