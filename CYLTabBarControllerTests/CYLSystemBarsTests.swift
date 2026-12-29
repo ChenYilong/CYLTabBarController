@@ -1925,11 +1925,12 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Pins a known gap, not a requirement: the library sets the flag only after the call, so this call is not covered.
-    /// [CN] 固定一个已知缺口而非需求：本库在调用之后才设置该属性，因此本调用未覆盖。
-    func testKnownGapSetViewControllersWithoutTheAppsFlagIsNotCovered() {
+    /// [EN] The app leaves the flag to the library, which sets it before the call.
+    /// [CN] App 把该属性交给本库设置，本库在调用之前设置它。
+    func testNonAnimatedSetViewControllersWithoutTheAppsFlagRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
         withTabbedNavigation { _, navigation in
-            XCTAssertEqual(setStack(navigation, hidingTheBar: false).animationsEnabledWhenAdded, true)
+            XCTAssertEqual(setStack(navigation, hidingTheBar: false).animationsEnabledWhenAdded, false)
         }
     }
 
