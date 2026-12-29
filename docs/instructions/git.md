@@ -19,7 +19,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 
 - **On any branch other than `master` or `main`, commit and push as soon as the work is written, without asking
   for confirmation.** A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). On `master` or `main`, ask first.
-- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch, so pushing carries no risk to worry about. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
+- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first.
 
 - **Never commit `._*` files.** macOS writes these AppleDouble metadata files next to every file on an external volume
   (e.g. `._.claude`, `._.git`, `._.github`, `._.gitignore`, `._.pullapprove.yml`, `._ChatKit`). `.gitignore` excludes
@@ -71,7 +71,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   - with an unpushed merge of `master` or the base branch, do not rebase: note your ordinary unpushed commits with
     `git log --first-parent --no-merges origin/<branch>..HEAD`, then, for a pull request that is in a stack, stop and
     report to the owner; otherwise run `git reset --hard origin/<branch>` (clean tree), make the merge again, then
-    `git cherry-pick` those commits, oldest first (the merge of `master` or the base branch is the only merge commit allowed).
+    `git cherry-pick` those commits, oldest first (the merge of `master` or the base branch is the only merge commit
+    allowed).
 
   Then push plainly (no force push). Finish this and push before a squash, and do not fetch between the squash and its
   `--force-with-lease` push (a fetch refreshes the lease, and the push could overwrite a new Gitar commit). If the lease
