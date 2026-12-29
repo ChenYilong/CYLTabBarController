@@ -2,9 +2,9 @@
 
 // [EN] The C++ plumbing of CyltabbarAnimationViewTests.swift (its bridging header). Fabric hands `CyltabbarAnimationView` C++ props
 //      and a C++ event emitter, which Swift cannot make without React's C++ headers, so this small Objective-C++ file does only that.
-//      No test logic and no assertion is here.
+//      No assertion is here; `updateView:changes:` maps the tests' prop names to the C++ props and raises on an unknown name.
 // [CN] CyltabbarAnimationViewTests.swift 的 C++ 部分（它的桥接头文件）。Fabric 交给 `CyltabbarAnimationView` 的是 C++ 属性与 C++ 事件
-//      发射器，没有 React 的 C++ 头文件时 Swift 无法构造，因此这个很小的 Objective-C++ 文件只做这件事。这里没有测试逻辑，也没有断言。
+//      发射器，没有 React 的 C++ 头文件时 Swift 无法构造，因此这个很小的 Objective-C++ 文件只做这件事。这里没有断言；`updateView:changes:` 把测试用的属性名映射到 C++ 属性，未知名称会抛出异常。
 
 NS_ASSUME_NONNULL_BEGIN
 
