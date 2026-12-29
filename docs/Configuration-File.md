@@ -44,6 +44,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [缺失的键](#cn缺失的键) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Missing keys](#enmissing-keys) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [缺少对应配置键的现有参数](#cn缺少对应配置键的现有参数) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Existing parameters that have no configuration key](#enexisting-parameters-that-have-no-configuration-key) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [初始化时指定角标（Android、HarmonyOS、小程序已实现）](#cn初始化时指定角标androidharmonyos小程序已实现) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Setting badges at initialization (built on Android, HarmonyOS and the Mini Program)](#ensetting-badges-at-initialization-built-on-android-harmonyos-and-the-mini-program) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [缺陷记录：iOS 27 皮肤角标丢失](#cn缺陷记录ios-27-皮肤角标丢失) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Bug: iOS 27 skin badges lost](#enbug-ios-27-skin-badges-lost) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [评分标准](#cn评分标准) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Scoring rubric](#enscoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [下一步步骤](#cn下一步步骤) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next steps](#ennext-steps) |
 | [限制](#cn限制) | [Limits](#enlimits) |
@@ -765,6 +766,50 @@ New `CYLBadge` API (design of `6764a4e1`) and the configuration. On iOS a config
 | `cylBadgeContentInsets` | `contentInsets` | `[top, left, bottom, right]`; replaces the margin once set | iOS: read by the parser; no configuration test yet. Note: the margin has no style key, so a file cannot set it either |
 | `cylBadgeAccessibilityDescription` | `accessibilityDescription` | String; missing keeps the default wording, `""` writes nothing. Localizable like the other accessibility texts | iOS: read by the parser; no configuration test yet. `""` has a meaning here, so it must survive parsing |
 | `cylBadgeTextAttributes` | none (native iOS only, by design) | Not in a file | Not applicable |
+
+### [CN]缺陷记录：iOS 27 皮肤角标丢失
+### [EN]Bug: iOS 27 skin badges lost
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Seen (2026-12-27, iOS 27.2 simulator).** A tab bar built from a configuration with a skin loses its configuration badges on the first layout: `badgeText` is `nil` on both tabs. The same tests pass on iOS 26.5. |
+| 本节按用户要求使用英文（见右列）。 | **Reproduce.** Build a `CYLTabBarController` from a configuration with a theme manager name, themes, a theme identifier and two tabs with `CYLTabBarItemBadgeValue` `"1"` and `"2"`, show it in a window on iOS 27.2 and read the badges. In tests: `CYLConfigurationBadgesTests.testBadgesAreShownWithSkins` without the fix (commit `4b3f00e9b`). |
+| 本节按用户要求使用英文（见右列）。 | **Cause, as far as shown.** A diagnostic build with temporary logging (not committed) on iOS 27.2: in a test with a skin, the readiness check ran before the controller had a window, the tab buttons were 54 x 0 points, the waiting blocks ran and showed the badges on them; later the same buttons were 94 x 54 in a window with no badge. On iOS 26.5 the buttons were 0 x 0 at that moment, so the blocks waited. The old check read only the width (more than 10). Why a badge shown on a 54 x 0 button is lost is not shown. |
+| 本节按用户要求使用英文（见右列）。 | **Fix.** `cylTabButtonsAreReadyForBadges` also requires a height above 0 (`CYLTabBarController+CYLReloadBadges.swift`, pull request 911). No public API change. |
+| 本节按用户要求使用英文（见右列）。 | **No screenshot.** The failure was found and checked by unit tests; the quoted output below replaces it. |
+
+Test output before the fix, iOS 27.2 (24B8117), macOS 27.4, the absolute part of each file path removed. The logs name the SDK `iphonesimulator27.2`, no Xcode version and no commit; each block was matched to a commit by its line numbers. The iOS build number comes from the run's result bundle.
+
+```text
+# testBadgesAreShownWithSkins, line numbers of 4b3f00e9b
+CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:297: error: -[CYLTabBarControllerTests.CYLConfigurationBadgesTests testBadgesAreShownWithSkins] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("1")")
+CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:298: error: -[CYLTabBarControllerTests.CYLConfigurationBadgesTests testBadgesAreShownWithSkins] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("2")")
+
+# testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle, line numbers of master at c55c475e6
+CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:303: error: -[CYLTabBarControllerTests.CYLConfigurationBadgesTests testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle] : XCTAssertEqual failed: ("(0.0, 0.0)") is not equal to ("(1.0, 1.0)") - the tab's own offset wins
+CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:304: error: -[CYLTabBarControllerTests.CYLConfigurationBadgesTests testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle] : XCTAssertEqual failed: ("Optional("#FF0000")") is not equal to ("Optional("#00FF00")") - the skin's color
+CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:305: error: -[CYLTabBarControllerTests.CYLConfigurationBadgesTests testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle] : XCTAssertEqual failed: ("(0.0, 0.0)") is not equal to ("(3.0, 4.0)") - the skin's offset
+CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:313: error: -[CYLTabBarControllerTests.CYLConfigurationBadgesTests testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("2")") - and keeps its value
+
+# testAReadyBlockWaitsForPlacedTabButtonsAndRunsOnce on a build with the old check, line numbers of 6f7794533
+CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:334: error: -[CYLTabBarControllerTests.CYLConfigurationBadgesTests testAReadyBlockWaitsForPlacedTabButtonsAndRunsOnce] : XCTAssertTrue failed - skins true, hidden bar false: [[(54.0, 0.0), (54.0, 0.0)]]
+CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift:334: error: -[CYLTabBarControllerTests.CYLConfigurationBadgesTests testAReadyBlockWaitsForPlacedTabButtonsAndRunsOnce] : XCTAssertTrue failed - skins true, hidden bar true: [[(54.0, 0.0), (54.0, 0.0)]]
+```
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **With the fix (local runs, not CI).** `CYLConfigurationBadgesTests` 18 of 18 on iOS 27.2 (24B8117), 26.5 (23F77) and 17.5 (21F79), at `6f7794533` (matched by run time and debug output; the logs name no commit). Full unit suite, run before the 18th test was added: 526 tests, 0 failures, 3 skipped on iOS 26.5 and 4 on iOS 27.2 (the fourth: "the 2 s safety net fired before the resume"). |
+
+#### [CN]TODO
+#### [EN]TODO
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | TODO: run iOS below 17.5 (not run), and the full unit suite on iOS 17.5 (only this test class ran there). |
+| 本节按用户要求使用英文（见右列）。 | TODO: a tab button host wider than 10 points with a height of 0 would now wait with no timeout. None was found in the library by reading it; this is not proven (FlatDesign custom heights and the iPad sidebar were not traced). |
+| 本节按用户要求使用英文（见右列）。 | TODO: no CI job runs iOS 27. `testAReadyBlockWaitsWhileTheBadgeHostHasNoHeight` (added 2026-12-28) builds a 54 x 0 host on any iOS version, so that CI guards the check. Its runs with and without the height condition are in the local dry run comment on pull request 911. |
+| 本节按用户要求使用英文（见右列）。 | DONE (2026-12-28, local runs, macOS 27.4, Xcode 27.2), at `1d2d00cba`: the full unit suite on iOS 26.5 (23F77), run on the merge of `1d2d00cba` into master `bc06ced00`, 527 tests, 3 skipped, 0 failures; `CYLConfigurationBadgesTests` 18 of 18, with the host count assertion, on iOS 27.2 (24B8117), 26.5 and 17.5 (21F79). A logged copy of the same sources showed the first readiness check: with a skin, outside a window, a tab button of 54 x 0 on iOS 27.2 and 0 x 0 on 26.5 (both now wait); without a skin, 94 x 54 in a window. At `64aff1980` (Xcode 27.2), which contains the later merge with master `7bfc66872`: `CYLConfigurationBadgesTests` 19 of 19 on iOS 27.2 (24B8117), 26.5 (23F77) and 17.5 (21F79), and the full unit suite on iOS 26.5, 532 tests, 3 skipped, 0 failures. |
+| 本节按用户要求使用英文（见右列）。 | TODO: run the full unit suite on iOS 27.2 with the 18th and 19th tests (the last full run there had 526 tests, before them). |
 
 ### [CN]评分标准
 ### [EN]Scoring rubric

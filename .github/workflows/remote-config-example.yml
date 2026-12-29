@@ -259,6 +259,9 @@ jobs:
       - name: Logcat 日志
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
+        # [EN] An upload that fails must not fail the job: a failed job cancels the other jobs of the run.
+        # [CN] 上传失败不应让 job 失败：job 失败会取消本次运行的其他 job。
+        continue-on-error: true
         with:
           name: remote-config-example-logcat
           path: |
@@ -316,6 +319,9 @@ jobs:
       - name: Demo log 演示日志
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
+        # [EN] An upload that fails must not fail the job: a failed job cancels the other jobs of the run.
+        # [CN] 上传失败不应让 job 失败：job 失败会取消本次运行的其他 job。
+        continue-on-error: true
         with:
           name: remote-config-example-ios-log
           path: |
@@ -400,6 +406,9 @@ jobs:
       - name: Logcat 日志
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
+        # [EN] An upload that fails must not fail the job: a failed job cancels the other jobs of the run.
+        # [CN] 上传失败不应让 job 失败：job 失败会取消本次运行的其他 job。
+        continue-on-error: true
         with:
           name: remote-config-example-flutter-logcat
           path: |
@@ -493,6 +502,9 @@ jobs:
       - name: Logcat 日志
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
+        # [EN] An upload that fails must not fail the job: a failed job cancels the other jobs of the run.
+        # [CN] 上传失败不应让 job 失败：job 失败会取消本次运行的其他 job。
+        continue-on-error: true
         with:
           name: remote-config-example-react-native-logcat
           path: |
@@ -604,6 +616,9 @@ jobs:
       - name: Demo log 演示日志
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
+        # [EN] An upload that fails must not fail the job: a failed job cancels the other jobs of the run.
+        # [CN] 上传失败不应让 job 失败：job 失败会取消本次运行的其他 job。
+        continue-on-error: true
         with:
           name: remote-config-example-flutter-ios
           path: |
@@ -672,6 +687,9 @@ jobs:
       - name: Demo log 演示日志
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
+        # [EN] An upload that fails must not fail the job: a failed job cancels the other jobs of the run.
+        # [CN] 上传失败不应让 job 失败：job 失败会取消本次运行的其他 job。
+        continue-on-error: true
         with:
           name: remote-config-example-react-native-ios
           path: |
@@ -679,3 +697,121 @@ jobs:
             build/remote-config-react-native-ios-build.log
             build/remote-config-example-react-native-ios-screen.png
           if-no-files-found: ignore
+
+  # [EN] Early stop (docs/instructions/ci-cd.md, rule 10): when a job fails, its `stop-<job>` cancels the rest of this run. It is a separate
+  #      job, so the failed job still reads "failure"; on a green run the stop jobs are skipped. A new job gets its own stop job.
+  #      A pull request from a fork has a read-only token and gets no early stop.
+  # [CN] 尽早停止（docs/instructions/ci-cd.md 规则 10）：某个 job 失败时，对应的 `stop-<job>` 取消本次运行的其余部分。它是单独的 job，
+  #      因此失败的 job 仍显示 "failure"；全部通过时 stop job 显示为 skipped。新增 job 要同时新增它的 stop job。
+  #      来自 fork 的 PR 只有只读令牌，不会提前停止。
+  stop-android:
+    needs: android
+    if: failure() && needs.android.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-ios:
+    needs: ios
+    if: failure() && needs.ios.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-flutter:
+    needs: flutter
+    if: failure() && needs.flutter.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-react-native:
+    needs: react-native
+    if: failure() && needs.react-native.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-web-rest:
+    needs: web-rest
+    if: failure() && needs.web-rest.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-swift-package-graph:
+    needs: swift-package-graph
+    if: failure() && needs.swift-package-graph.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-flutter-ios:
+    needs: flutter-ios
+    if: failure() && needs.flutter-ios.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  stop-react-native-ios:
+    needs: react-native-ios
+    if: failure() && needs.react-native-ios.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel the run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
