@@ -276,7 +276,7 @@ final class CYLIconTintTests: XCTestCase {
     }
 
     /// [EN] The fixtures' own pixels, the table of docs/Icon-Tint.md. [CN] 测试图标自身的像素，即 docs/Icon-Tint.md 中的表。
-    func testTheFixturesDrawTheDocumentedPixels() {
+    func testTheFixturesDrawTheDocumentedPixels() throws {
         let black = RGBA(r: 0, g: 0, b: 0, a: 255)
         let clear = RGBA(r: 0, g: 0, b: 0, a: 0)
         let white = RGBA(r: 255, g: 255, b: 255, a: 255)
@@ -296,7 +296,7 @@ final class CYLIconTintTests: XCTestCase {
             for fixture in Fixture.allCases {
                 let pixels = samples(bitmap(of: Self.image(fixture, scale: scale)))
                 for (index, pixel) in pixels.enumerated() {
-                    let wanted = expected[fixture]![index]
+                    let wanted = try XCTUnwrap(expected[fixture])[index]
                     XCTAssertTrue(pixel.isClose(to: wanted), "\(fixture.rawValue) @\(Int(scale))x \(Self.samples[index].name): \(pixel), wanted \(wanted)")
                 }
             }
