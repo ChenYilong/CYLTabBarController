@@ -90,8 +90,8 @@
 
 ### Behaviour changes: replacing tabs / 行为变化：替换 Tab
 
-- [EN] These can also reach apps that never hit a fault. Replacing the tabs, also with Liquid Glass, reports no `didSelect`; `replaceViewController(at:with:attributes:)` and a reload are the exception: they still select through `selectedIndex`, which reports. An assignment made from a page's `viewDidLoad` or `viewWillAppear` while UIKit still takes the earlier one is ignored, silently in Release builds. After new tabs the selected page stays selected if it is still a tab; otherwise the old index is kept if it is valid.
-- [CN] 从未遇到故障的 App 也可能受影响。替换 Tab（液态玻璃下也一样）不再上报 `didSelect`；`replaceViewController(at:with:attributes:)` 与 reload 例外：它们仍通过 `selectedIndex` 选中，会上报。在页面的 `viewDidLoad` 或 `viewWillAppear` 中、UIKit 仍在接收上一次赋值时再赋值会被忽略，Release 构建中没有任何提示。替换 Tab 后，原页面仍是 Tab 时保持选中的是原页面；原页面不在时保留有效的旧下标。
+- [EN] These can also reach apps that never hit a fault. Replacing the tabs, also with Liquid Glass, reports no `didSelect`; `replaceViewController(at:with:attributes:)` and a reload (`reloadTabBarItems(withAttributes:)`) are the exception: in classic and Liquid Glass they still select through `selectedIndex`, which reports. FlatDesign is different: `reloadTabBarItems(withAttributes:)` returns at once there, and `replaceViewController` selects through the FlatDesign bar's own path, whose reporting was not checked. An assignment made from a page's `viewDidLoad` or `viewWillAppear` while UIKit still takes the earlier one is ignored, silently in Release builds. After new tabs the selected page stays selected if it is still a tab; otherwise the old index is kept if it is valid.
+- [CN] 从未遇到故障的 App 也可能受影响。替换 Tab（液态玻璃下也一样）不再上报 `didSelect`；`replaceViewController(at:with:attributes:)` 与 reload（`reloadTabBarItems(withAttributes:)`）例外：经典样式与液态玻璃下它们仍通过 `selectedIndex` 选中，会上报。扁平样式不同：`reloadTabBarItems(withAttributes:)` 在扁平样式下直接返回；`replaceViewController` 走扁平样式 TabBar 自己的选中路径，是否上报未核对。在页面的 `viewDidLoad` 或 `viewWillAppear` 中、UIKit 仍在接收上一次赋值时再赋值会被忽略，Release 构建中没有任何提示。替换 Tab 后，原页面仍是 Tab 时保持选中的是原页面；原页面不在时保留有效的旧下标。
 
 ### Also fixed, not verified on 1.101.2 / 另外修复，未在 1.101.2 上验证
 
