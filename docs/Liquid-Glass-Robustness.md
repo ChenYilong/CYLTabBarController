@@ -37,6 +37,7 @@ flowchart LR
 | [「More」编辑](#more编辑--more-editing) | [More editing](#more编辑--more-editing) |
 | [演示](#演示--demo) | [Demo](#演示--demo) |
 | [限制与验证](#限制与验证--limits-and-verification) | [Limits and verification](#限制与验证--limits-and-verification) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO：拒绝点击 Tab 的测试在哪些 iOS 版本上真正执行](#cntodo拒绝点击-tab-的测试在哪些-ios-版本上真正执行) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO: Which iOS versions run the refused tab tap test](#entodo-which-ios-versions-run-the-refused-tab-tap-test) |
 | [任务记录](#任务记录--task-log) | [Task log](#任务记录--task-log) |
 | [玻璃透视效果对比（iOS）](#cn玻璃透视效果对比ios) | [How see-through the glass is (iOS)](#enhow-see-through-the-glass-is-ios) |
 
@@ -117,6 +118,17 @@ flowchart LR
 ![FlatDesign More icon before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/flat-design-more-icon-fix-ios.png)
 
 ![More editing: before, More list, editing, after Done](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/more-editing-done-star-comes-back-liquid-glass-ios.png)
+
+### [CN]TODO：拒绝点击 Tab 的测试在哪些 iOS 版本上真正执行
+### [EN]TODO: Which iOS versions run the refused tab tap test
+
+| 中文 | English |
+|:---|:---|
+| **状态：只在 iOS 26.5 上有记录。** 当 UIKit 没有它自己的点击方法时，`testRefusedTabTapWithMoreThanFiveTabsKeepsTheSelection`（`CYLTabBarControllerTests/CYLTabBarToolkitTests.m`）会跳过自身，因此它不代表在每个 iOS 版本上都通过。GitHub CI 在 `73677faf2` 上（Xcode 26.6，iOS 26.5 模拟器）执行并通过了该测试（[CI job](https://github.com/ChenYilong/CYLTabBarController/actions/runs/52534259868/job/162535531501)）。其他 iOS 版本没有记录。 | **Status: recorded on iOS 26.5 only.** `testRefusedTabTapWithMoreThanFiveTabsKeepsTheSelection` (`CYLTabBarControllerTests/CYLTabBarToolkitTests.m`) skips itself when UIKit's own tap selector is absent, so it does not count as a pass on every iOS version. GitHub CI on `73677faf2` (Xcode 26.6, iOS 26.5 simulator) ran it and it passed ([CI job](https://github.com/ChenYilong/CYLTabBarController/actions/runs/52534259868/job/162535531501)). No record exists for other iOS versions. |
+| **剩余工作：** 在每个要声明的 iOS 版本上单独运行该测试，并记录结果是通过还是跳过。 | **Remaining work:** run this test on each iOS version a claim is made for and record passed or skipped. |
+| **约束：** 每个要声明的 iOS 版本都需要模拟器；跳过不算通过。 | **Constraints:** a simulator is needed for each iOS version claimed; a skip is not a pass. |
+| **已知缺陷、API 与兼容性风险、优化机会：** 没有记录已知缺陷；本项不改公开 API。该测试依赖 UIKit 自身的点击 selector，在没有它的版本上不提供任何证据。没有记录优化机会。 | **Known defects, API and compatibility risks, optimization:** no known defect is recorded; this item changes no public API. The test relies on UIKit's own tap selector and gives no evidence on a version without it. No optimization is recorded. |
+| **需要的验证：** 测试日志或结果包按 iOS 版本写明该测试是 passed 还是 skipped。 | **Verification required:** a test log or result bundle that names the test as passed or skipped for each iOS version. |
 
 ## 任务记录 / Task log
 

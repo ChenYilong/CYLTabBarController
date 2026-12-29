@@ -36,6 +36,8 @@
 | [限制](#cn限制) | [Limits](#enlimits) |
 | [问题记录](#cn问题记录) | [Bug log](#enbug-log) |
 | [测试与截图](#cn测试与截图) | [Testing and screenshots](#entesting-and-screenshots) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO：1.120.0 的 Android Release 构建与 R8](#cntodo11200-的-android-release-构建与-r8) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO: Android release builds and R8 for 1.120.0](#entodo-android-release-builds-and-r8-for-11200) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO：Flutter 示例 wrapper 的生成步骤没有日志](#cntodoflutter-示例-wrapper-的生成步骤没有日志) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO: The Flutter example wrapper step is not logged](#entodo-the-flutter-example-wrapper-step-is-not-logged) |
 | [任务记录](#任务记录--task-log) | [Task log](#任务记录--task-log) |
 
 <!-- navigation:end -->
@@ -212,6 +214,28 @@ bar.setConfigurationJSON(assets.open("tabbar.json").bufferedReader().readText())
 | 中文 | English |
 |:---|:---|
 | 六个示例（基础、PAG、Rive，各有 React Native 与 Flutter 版本）各在 iOS 与 Android 上运行，在 iPhone 17 Pro 模拟器（iOS 26.5）与 Android 模拟器（API 35，arm64）上逐项验证：点击每个 Tab、PlusButton 与它的页面、角标递增、长按、样式切换、Rive 的 Play / Stop。单元测试：iOS `CYLTabBarHostViewTests`（17 个：透明区域的触摸与 `touchableRects`、PlusButton 键与每个 context 独立、新的 PlusButton 键与顶层键、Protobuf / JSON / 文本格式中的 PlusButton、宿主视图的创建、下标、PlusButton 页面、长按、角标、图片加载、高度）；Android `CYLTabBarHostViewTest`（14 个：另含配置的标题颜色、角标位置、透明区域）；Flutter `cyl_touch_regions_test.dart`。透明区域在 iOS 与 Android 上都实际点击验证：区域中的点击交给下方页面，PlusButton 伸入区域的部分可以点击。React Native Android 的 debug 版通过 `adb reverse tcp:8081 tcp:8081` 连接 Metro；Flutter 的 PAG 与 Rive 示例另以开启 R8 的发布版验证。没有在真机上运行。 | Six examples (basic, PAG and Rive, each in React Native and Flutter), each on iOS and Android, were checked one by one on an iPhone 17 Pro simulator (iOS 26.5) and an Android emulator (API 35, arm64): every tab, the plus button and its page, the badge counting up, long press, style switching, Rive's Play / Stop. Unit tests: iOS `CYLTabBarHostViewTests` (17: touches in the transparent strip and `touchableRects`, the plus button key and one per context, the new plus button and top-level keys, the plus button in Protobuf / JSON / text format, building the host view, indexes, the plus button's page, long press, badges, image loading, height); Android `CYLTabBarHostViewTest` (14: also the configured title color, the badge position, the strip); Flutter `cyl_touch_regions_test.dart`. The strip was tapped on iOS and Android: a tap in it reaches the page below, and the plus button's part in it can be tapped. React Native Android debug builds reach Metro through `adb reverse tcp:8081 tcp:8081`; the Flutter PAG and Rive demos were also checked as R8-minified release builds. Not run on a device. |
+
+### [CN]TODO：1.120.0 的 Android Release 构建与 R8
+### [EN]TODO: Android release builds and R8 for 1.120.0
+
+| 中文 | English |
+|:---|:---|
+| **状态：未运行。** 针对 1.120.0，基础的 Flutter 与 React Native 示例只以 Debug 构建（仅 arm64）在从 Maven Central 解析的 `cyl-tab-bar-controller` 1.110.0 下编译过。Release 构建与 R8 没有运行；上文记录的 Flutter PAG、Rive 示例的 R8 发布版验证也没有为本次发布重做。 | **Status: not run.** For 1.120.0 the basic Flutter and React Native examples were compiled only as debug builds (arm64 only) against `cyl-tab-bar-controller` 1.110.0 resolved from Maven Central. No release build and no R8 run was made, and the R8 release checks of the Flutter PAG and Rive examples recorded above were not repeated for this release. |
+| **剩余工作：** 用从 Maven Central 解析的库，对 Flutter 与 React Native 示例做开启 R8 的 Release 构建。 | **Remaining work:** release builds with R8 of the Flutter and React Native examples, with the library resolved from Maven Central. |
+| **约束：** 在干净的导出上构建，不用工作副本（macOS 的 `._` 元数据文件曾使两个示例编译失败）；把 `cylAndroidRoot` 指向不存在的目录，否则使用 `Example-Android` 下的本地源码而不是 Maven Central。 | **Constraints:** build on a clean export, not the working checkout (macOS `._` metadata files made both examples fail to compile there); point `cylAndroidRoot` at a folder that does not exist, or the local sources under `Example-Android` are used instead of Maven Central. |
+| **已知缺陷、API 与兼容性风险、优化机会：** 没有记录已知缺陷；本项不改 API。R8 是否保留运行所需的类尚未针对本次发布验证。没有记录优化机会。 | **Known defects, API and compatibility risks, optimization:** no known defect is recorded; this item changes no API. Whether R8 keeps every class needed at run time is not verified for this release. No optimization is recorded. |
+| **需要的验证：** 构建通过；安装后在模拟器或设备上打开 App，切换每个 Tab 并点击 PlusButton，没有崩溃或缺失的类。 | **Verification required:** the builds pass; the installed app, on an emulator or a device, opens, switches every tab and takes a tap on the plus button with no crash and no missing class. |
+
+### [CN]TODO：Flutter 示例 wrapper 的生成步骤没有日志
+### [EN]TODO: The Flutter example wrapper step is not logged
+
+| 中文 | English |
+|:---|:---|
+| **状态：未验证。** Flutter 示例没有受版本控制的 `gradlew`。上述 Android 运行中的 wrapper 是在准备阶段、`flutter pub get` 之后由 `flutter build apk --debug --config-only` 生成的；没有日志记录这一步。 | **Status: not verified.** The Flutter example has no tracked `gradlew`. The wrapper in the Android run above was generated during setup, after `flutter pub get`, by `flutter build apk --debug --config-only`; no log records that step. |
+| **剩余工作：** 在干净的导出上重新执行准备步骤，并保存完整输出。 | **Remaining work:** repeat the setup on a clean export and keep its full output. |
+| **约束：** 保存的日志必须包含 `--config-only` 这条命令本身的输出。 | **Constraints:** the saved log must cover the `--config-only` command itself. |
+| **已知缺陷、API 与兼容性风险、优化机会：** 没有记录已知缺陷；本项不涉及 API 或兼容性变化。没有记录优化机会。 | **Known defects, API and compatibility risks, optimization:** no known defect is recorded; this item involves no API or compatibility change. No optimization is recorded. |
+| **需要的验证：** 日志显示该命令成功结束，示例的 `android` 目录中出现 `gradlew`。 | **Verification required:** the log shows the command ending successfully, and `gradlew` appears in the example's `android` folder. |
 
 ## 任务记录 / Task log
 
