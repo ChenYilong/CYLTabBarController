@@ -59,21 +59,21 @@ scripts/harmonyos-api-map.json
 scripts/latest-cyl-commit.sh
 
 # Third-party skills synced from other repositories
-.agents/skills/github-actions/references/gha-workflow-and-downloads.md
-.agents/skills/ios-localization/references/string-catalogs.md
-.agents/skills/snapshot-test-setup/SKILL.md
-.agents/skills/xcode-build-fixer/references/recommendation-format.md
-.agents/skills/xcode-project-analyzer/SKILL.md
-.agents/skills/xcode-project-analyzer/references/project-audit-checks.md
-.agents/skills/xcode-project-analyzer/references/recommendation-format.md
+docs/instructions/skills/github-actions/references/gha-workflow-and-downloads.md
+docs/instructions/skills/ios-localization/references/string-catalogs.md
+docs/instructions/skills/snapshot-test-setup/SKILL.md
+docs/instructions/skills/xcode-build-fixer/references/recommendation-format.md
+docs/instructions/skills/xcode-project-analyzer/SKILL.md
+docs/instructions/skills/xcode-project-analyzer/references/project-audit-checks.md
+docs/instructions/skills/xcode-project-analyzer/references/recommendation-format.md
 
 # Descriptive text: what the repository publishes, history notes, "no Podfile" statements
-.agents/skills/cyl-api-map/SKILL.md
-.agents/skills/cyl-docs/SKILL.md
-.agents/skills/cyl-harmonyos-a11y-l10n/SKILL.md
-.agents/skills/cyl-new-project/SKILL.md
-.agents/skills/cyl-tab-animation/SKILL.md
-.agents/skills/cyl-verify/SKILL.md
+docs/instructions/skills/cyl-api-map/SKILL.md
+docs/instructions/skills/cyl-docs/SKILL.md
+docs/instructions/skills/cyl-harmonyos-a11y-l10n/SKILL.md
+docs/instructions/skills/cyl-new-project/SKILL.md
+docs/instructions/skills/cyl-tab-animation/SKILL.md
+docs/instructions/skills/cyl-verify/SKILL.md
 AGENTS.md
 Example-Android/cyltabbar/api-map.json
 Example-Android/example-pag/build.gradle.kts

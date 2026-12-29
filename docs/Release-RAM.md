@@ -15,8 +15,8 @@ when nobody is debugging on a simulator or emulator: it quits apps and restarts 
 
 | Platform | Script | Section |
 |:---|:---|:---|
-| macOS | [release-ram.sh](../release-ram.sh), with [release-ram-restart-simulators.sh](../scripts/release-ram-restart-simulators.sh) and [release-ram-mirror-displays.swift](../scripts/release-ram-mirror-displays.swift) | [macOS](#macos) |
-| Windows | [release-ram.ps1](../release-ram.ps1) | [Windows](#windows) |
+| macOS | [release-ram.sh](../scripts/release-ram.sh), with [release-ram-restart-simulators.sh](../scripts/release-ram-restart-simulators.sh) and [release-ram-mirror-displays.swift](../scripts/release-ram-mirror-displays.swift) | [macOS](#macos) |
+| Windows | [release-ram.ps1](../scripts/release-ram.ps1) | [Windows](#windows) |
 
 This is not [free-ram.sh](../scripts/free-ram.sh): that script only flushes the disk cache and never quits an app or a
 simulator, and AI agents run it before every simulator use. `release-ram.sh` quits things.
@@ -62,13 +62,13 @@ The first paragraph is the Windows section, the second the macOS section.
 2. Open a terminal in the repository root and look first (changes nothing):
 
    ```sh
-   ./release-ram.sh --dry-run
+   ./scripts/release-ram.sh --dry-run
    ```
 
 3. Run it. It asks you to type `yes` (or pass `--yes`). Name the simulators to restart and keep, at most two:
 
    ```sh
-   ./release-ram.sh --yes --keep <UDID> --keep <UDID>
+   ./scripts/release-ram.sh --yes --keep <UDID> --keep <UDID>
    ```
 
    `xcrun simctl list devices booted` shows the UDIDs. Without `--keep` the two most recently used booted simulators are
@@ -126,13 +126,13 @@ in 37 s to 67 s, twice. The other booted simulator stayed booted after the fix b
 2. Open PowerShell in the repository root and look first (changes nothing):
 
    ```powershell
-   .\release-ram.ps1 -DryRun
+   .\scripts\release-ram.ps1 -DryRun
    ```
 
 3. Run it. It asks you to type `yes` (or pass `-Yes`). Name the Android emulators to keep:
 
    ```powershell
-   .\release-ram.ps1 -Yes -KeepEmulator emulator-5556
+   .\scripts\release-ram.ps1 -Yes -KeepEmulator emulator-5556
    ```
 
 4. Tell every Windows and macOS session that the emulators were restarted (see "The task").
