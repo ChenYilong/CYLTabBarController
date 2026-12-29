@@ -2,8 +2,6 @@
 
 #import <objc/runtime.h>
 
-#import <CYLTabBarController/CYLTabBarController.h>
-
 #if __has_include(<CYLAnimatedItem/CYLAnimatedItemMacros.h>)
 #import <CYLAnimatedItem/CYLAnimatedItemMacros.h>
 #else
