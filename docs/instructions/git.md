@@ -132,8 +132,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
     each keeps its base; merged and queued ones stay in it. The pull requests are then ordinary again, with their usual
     merge rules (independent review, green checks, `--match-head-commit`): merge the bottom one with
     `gh pr merge <n> --squash --match-head-commit <sha>`, change the next one's base to `master`
-    (`gh pr edit <n> --base master`), merge `master` into its branch with a plain push (if that conflicts, stop and
-    report), and wait for fresh checks.
+    (`gh pr edit <n> --base master`), then stop and ask the owner before any merge of `master` into its branch (the
+    pull request was in a stack, so the no-merge rule still applies); do not merge `master` into it on your own, and wait
+    for fresh checks.
   - **CI.** Every pull request of a stack runs the workflows as if it targeted `master`; stack data is in
     `github.event.pull_request.stack` (`number`, `size`, `position`, `base`). GitHub's pages do not say what changing a
     base does to CI; our workflows trigger on `opened`, `synchronize`, `reopened` and `ready_for_review`, so none is
