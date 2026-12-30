@@ -86,10 +86,10 @@ Build and test tooling:
 | L1 | cylanimateditem/README.md says the module "depends on the lifecycle library cyldeallocblockexecutor ... and on no animation library"; its Index.ets header says it "depends on no other package"; oh-package.json5 says it depends on cyl-badge and cyl-utils (cyl-utils re-exports the lifecycle library). Three different statements. | checked in source |
 | L2 | scripts/harmonyos-build.sh comment says "cylanimateditem is a HAR no module depends on yet" but cyltabbar, the engines and entry all depend on it. The extra assembleHar loop still works (it builds the two HARs separately) but the comment is stale. | checked in source |
 | L3 | Root CrossPlatform/harmonyos-cyltabbar/README.md (22 lines) documents only cyltabbar and entry and one import line; it does not list the other 9 modules, the ohpm names, the x86_64 path, the classify-menu fetch, or the build script. | checked in source |
-| L4 | CrossPlatform/flutter_cyltabbar_ohos/.dart_tool/{package_config.json, package_graph.json, version} are tracked in git (generated files); no ignore rule matches them. | checked in source (git ls-files; grep of .gitignore) |
+| L4 | CrossPlatform/flutter_cyltabbar_ohos/.dart_tool/ files are no longer tracked: commit 04ecc3c69 removed them, and `.gitignore` line 136 ignores them. | checked in source (git ls-files; git check-ignore) |
 | L5 | cylanimateditemrive/src/main/ets/CYLAnimatedItemRiveOptions.ts header names the test as cylanimateditem/test/CYLAnimatedItemRiveOptions.test.mjs, but the file lives in cylanimateditemrive/test/. | checked in source |
 | L6 | .github/workflows/harmonyos.yml uses node-version "22" while its comment says Node 22.18 or later is needed to run .ts directly; a runner image with an older 22.x would fail all module tests at import. | unverified |
-| L7 | cyldeallocblockexecutor version 1.4.0 while all other published modules are 1.120.0; the vendored copy is expected, but the version policy is not written anywhere I read. | unverified |
+|  | cyldeallocblockexecutor version 1.4.0 while all other published modules are 1.120.0; the vendored copy is expected, but the version policy is not written anywhere I read. | unverified |
 | L8 | CYLAnimatedItemColorCount.ts lottieColor: the doc/comment says a fully transparent color is ignored; code returns undefined for alpha 0 only when the array has 4 values; arrays with 3 values are always used. Probably intended. | unverified (only the head was read) |
 | L9 | CYLAnimatedItemEngine.cylEnqueueCreate: the queue timer callback has no try/catch; one create() that throws would stop the interval callback for that tick but the timer stays registered until the queue empties; a thrown create leaves later creates delayed by one interval. Low impact. | unverified (guess from code read) |
 | L10 | CYLAnimatedItemGIFView.cylLoad does not release frames if the view disappears while cylDecode is running other than the url check (it checks url equality, not "still mounted"); a view removed mid-decode and not re-created keeps its decoded PixelMaps until GC. | unverified (guess) |
@@ -114,7 +114,7 @@ Build and test tooling:
 
 1. Is Node 22 on the CI runner new enough to import .ts directly (>= 22.18)? Does any workflow step verify it?
 2. Should the vendored dealloc library keep its own version or follow 1.120.0?
-3. Should .dart_tool be removed from git and ignored?
+3. `.dart_tool/`: nothing open; it is ignored and no longer tracked.
 4. Was the Remote Config skin demo, the Flutter plugin and the badge attribute parser ever built after their "written statically" notes (2026-12-05 to 12-09)? The notes still say not built.
 5. Which statement about cylanimateditem dependencies is right for docs (README, Index.ets header or oh-package.json5)? (The last is authoritative for builds.)
 6. API 24 system glass material: nothing in the area uses it; docs/HarmonyOS-Liquid-Glass-Parity.md is the tracking place (not read by me).
