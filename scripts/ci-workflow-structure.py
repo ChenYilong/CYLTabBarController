@@ -1,23 +1,22 @@
 #!/usr/bin/env python3
-# Run: python3 scripts/ci-workflow-structure.py <workflow.yml> <output-directory>
+# Run: python3 scripts/ci-workflow-structure.py < .github/workflows/ios.yml
 #
 # [EN] Reads the block YAML of .github/workflows/ios.yml as a tree (mappings, sequences, `|` and `>` scalars, flow lists and flow maps, quotes,
 #      trailing comments, any indent, CRLF) and checks the merge gate (rule 25 of docs/instructions/ci-cd.md). Standard library only.
-#      Writes to the output directory: structure.out (one "ok ..." or "FAIL ..." line per check), gate-name (name of the job conflict-gate) and
-#      gate.sh (the run block of the merge step). Exit 0: the file was read, check structure.out; exit 3: the merge step was not found.
+#      Reads the file on standard input and prints one JSON object: "checks" (one "ok ..." or "FAIL ..." line per check), "gate_name" (name of the job
+#      conflict-gate) and "gate_sh" (the run block of the merge step, or null when that step is missing). It opens no file.
 #      Used by scripts/test-ci-merge-conflicts.sh and scripts/test-ci-changes.sh. It reads the forms ios.yml uses and their cheap equivalents; any
 #      other YAML form (anchors, a multi-line flow collection, a tab) is not read and shows as a FAIL, never as a pass.
 # [CN] 把 .github/workflows/ios.yml 的块式 YAML 读成树（映射、序列、`|` 与 `>` 标量、流式列表与流式映射、引号、行尾注释、任意缩进、CRLF），
-#      并检查合并门禁（docs/instructions/ci-cd.md 规则 25）。仅用标准库。向输出目录写入：structure.out（每项检查一行 "ok ..." 或 "FAIL ..."）、
-#      gate-name（job conflict-gate 的名称）、gate.sh（合并步骤的 run 块）。退出码 0：文件已读取，看 structure.out；3：找不到合并步骤。
+#      并检查合并门禁（docs/instructions/ci-cd.md 规则 25）。仅用标准库。从标准输入读取文件，输出一个 JSON 对象："checks"（每项检查一行
+#      "ok ..." 或 "FAIL ..."）、"gate_name"（job conflict-gate 的名称）、"gate_sh"（合并步骤的 run 块；找不到该步骤时为 null）。不打开任何文件。
 #      供 scripts/test-ci-merge-conflicts.sh 与 scripts/test-ci-changes.sh 使用。读取 ios.yml 用到的写法及其简单等价写法；其他 YAML 写法
 #      （锚点、多行流式集合、制表符）不读取，显示为 FAIL，不会显示为通过。
-import os
+import json
 import re
 import sys
 
-path, outdir = sys.argv[1], sys.argv[2]
-raw = open(path, newline='').read().splitlines()
+raw = sys.stdin.read().splitlines()
 n = len(raw)
 
 
@@ -35,16 +34,41 @@ def nxt(i):
     return i
 
 
-KEY = re.compile(r'^([A-Za-z0-9_.$\-{}]+(?: [A-Za-z0-9_.$\-{}]+)*):(?:\s+(.*))?$')
-QUOTED = re.compile(r'''^("(?:[^"\\]|\\.)*"|'[^']*')\s*(?:#.*)?$''')
+BLOCK_STYLES = ('|', '|-', '|+', '>', '>-', '>+')
+KEYCHARS = re.compile(r'^[A-Za-z0-9_.$\-{} ]+$')
+
+
+def split_key(text):
+    """(key, value) of a `key: value` or `key:` line, or None when the line is not a mapping entry."""
+    if text.endswith(':'):
+        key, value = text[:-1], None
+    else:
+        key, sep, value = text.partition(': ')
+        if not sep:
+            return None
+        value = value.strip()
+    return (key, value) if key and KEYCHARS.match(key) else None
+
+
+def unquote(v):
+    """The text of a quoted scalar (a comment after the closing quote is dropped), or None when v is not quoted."""
+    if not v or v[0] not in '"\'':
+        return None
+    end = v.find(v[0], 1)
+    while v[0] == '"' and end > 0 and v[end - 1] == '\\':
+        end = v.find('"', end + 1)
+    if end < 0:
+        return None
+    rest = v[end + 1:].strip()
+    return v[1:end] if rest == '' or rest.startswith('#') else None
 
 
 def scalar(v):
     v = v.strip()
-    m = QUOTED.match(v)
-    if m:
-        return m.group(1)[1:-1]
-    v = re.split(r'\s+#', v)[0].strip()
+    q = unquote(v)
+    if q is not None:
+        return q
+    v = v.split(' #')[0].split('\t#')[0].strip()
     if v.startswith('[') and v.endswith(']'):
         return [x.strip().strip('"\'') for x in v[1:-1].split(',') if x.strip()]
     if v.startswith('{') and v.endswith('}'):
@@ -62,36 +86,42 @@ def parse(i, level):
     return parse_seq(i, level) if raw[i].strip().startswith('-') else parse_map(i, level)
 
 
+def block_scalar(i, level, style):
+    """Read the lines of a `|` or `>` scalar that starts after line i; returns (text, next line)."""
+    j = i + 1
+    body = []
+    while j < n and (raw[j].strip() == '' or ind(raw[j]) > level):
+        body.append(raw[j])
+        j += 1
+    base = min([ind(x) for x in body if x.strip()] or [0])
+    lines = [x[base:] if x.strip() else '' for x in body]
+    if style.startswith('>'):
+        return ' '.join(x.strip() for x in lines if x.strip()), j
+    return '\n'.join(lines).rstrip('\n') + '\n', j
+
+
+def nested(i, level):
+    """The value of a key with nothing after the colon: a nested block, or None; returns (value, next line)."""
+    j = nxt(i + 1)
+    if j < n and (ind(raw[j]) > level or (ind(raw[j]) == level and raw[j].strip().startswith('-'))):
+        return parse(j, ind(raw[j]))
+    return None, i + 1
+
+
 def parse_map(i, level):
     d = {}
     while True:
         i = nxt(i)
         if i >= n or ind(raw[i]) != level or raw[i].strip().startswith('-'):
             return d, i
-        m = KEY.match(raw[i].strip())
-        if not m:
+        entry = split_key(raw[i].strip())
+        if not entry:
             return d, i
-        key, val = m.group(1), m.group(2)
-        if val is not None and re.match(r'^[|>][-+]?\s*(#.*)?$', val):
-            j = i + 1
-            body = []
-            while j < n and (raw[j].strip() == '' or ind(raw[j]) > level):
-                body.append(raw[j])
-                j += 1
-            base = min([ind(x) for x in body if x.strip()] or [0])
-            lines = [x[base:] if x.strip() else '' for x in body]
-            if val.startswith('>'):
-                d[key] = ' '.join(x.strip() for x in lines if x.strip())
-            else:
-                d[key] = '\n'.join(lines).rstrip('\n') + '\n'
-            i = j
+        key, val = entry
+        if val is not None and val.split('#')[0].strip() in BLOCK_STYLES:
+            d[key], i = block_scalar(i, level, val.strip())
         elif val is None or val == '' or val.startswith('#'):
-            j = nxt(i + 1)
-            if j < n and (ind(raw[j]) > level or (ind(raw[j]) == level and raw[j].strip().startswith('-'))):
-                d[key], i = parse(j, ind(raw[j]))
-            else:
-                d[key] = None
-                i += 1
+            d[key], i = nested(i, level)
         else:
             d[key] = scalar(val)
             i += 1
@@ -107,7 +137,7 @@ def parse_seq(i, level):
         rest = text[1:].lstrip()
         newlevel = level + (len(text) - len(rest))
         raw[i] = ' ' * newlevel + rest
-        if KEY.match(rest):
+        if split_key(rest):
             item, i = parse_map(i, newlevel)
         else:
             item = scalar(rest)
@@ -119,8 +149,10 @@ def norm(v):
     """An expression without its `${{ }}` and with single spaces; `base.ref` read as `base_ref`."""
     if not isinstance(v, str):
         return v
-    v = re.sub(r'^\$\{\{\s*(.*?)\s*\}\}$', r'\1', v.strip())
-    v = re.sub(r'\s+', ' ', v)
+    v = v.strip()
+    if v.startswith('${{') and v.endswith('}}'):
+        v = v[3:-2]
+    v = ' '.join(v.split())
     return v.replace('github.event.pull_request.base.ref', 'github.base_ref')
 
 
@@ -192,10 +224,5 @@ for script in ('test-ci-merge-conflicts.sh', 'test-ci-changes.sh'):
 types = ((tree.get('on') or {}).get('pull_request') or {}).get('types')
 chk('the pull_request trigger has ready_for_review (found %s)' % types, isinstance(types, list) and 'ready_for_review' in types)
 
-os.makedirs(outdir, exist_ok=True)
-open(os.path.join(outdir, 'structure.out'), 'w').write('\n'.join(res) + '\n')
-open(os.path.join(outdir, 'gate-name'), 'w').write(str(g.get('name', '')))
-if mg.get('name') == STEP and isinstance(mg.get('run'), str):
-    open(os.path.join(outdir, 'gate.sh'), 'w').write(mg['run'])
-else:
-    sys.exit(3)
+gate_sh = mg['run'] if mg.get('name') == STEP and isinstance(mg.get('run'), str) else None
+print(json.dumps({'checks': res, 'gate_name': str(g.get('name', '')), 'gate_sh': gate_sh}))

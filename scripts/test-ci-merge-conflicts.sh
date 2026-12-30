@@ -49,25 +49,29 @@ for tool in shellcheck jq python3 git; do
 done
 
 # ---------- 1. Structure 结构 ----------
-# [EN] scripts/ci-workflow-structure.py reads the workflow as a tree and writes the run block of the merge step to $T/gate.sh, the job name to
-#      $T/gate-name and one "ok ..." or "FAIL ..." line per check to $T/structure.out. It takes the two steps of the job `conflict-gate` by position
-#      and needs the second one to be named as STEP below; exit 3: not found.
-# [CN] scripts/ci-workflow-structure.py 把工作流读成树，把合并步骤的 run 块写入 $T/gate.sh，job 名称写入 $T/gate-name，每项检查一行 "ok ..." 或
-#      "FAIL ..." 写入 $T/structure.out。它按位置取 job `conflict-gate` 的两个步骤，并要求第二个步骤名为下面的 STEP；退出码 3：找不到。
-mkdir "$T/structure"
-if ! python3 -I "$SRC/scripts/ci-workflow-structure.py" "$WORKFLOW" "$T/structure"; then
-    cat "$T/structure/structure.out" 2> /dev/null
+# [EN] scripts/ci-workflow-structure.py reads the workflow (standard input) as a tree and prints JSON: one "ok ..." or "FAIL ..." line per check, the job
+#      name and the run block of the merge step. It takes the two steps of the job `conflict-gate` by position and needs the second one to be named
+#      "Merge the base branch into the pull request head"; otherwise gate_sh is null and the test stops.
+# [CN] scripts/ci-workflow-structure.py 从标准输入把工作流读成树并输出 JSON：每项检查一行 "ok ..." 或 "FAIL ..."、job 名称、合并步骤的 run 块。
+#      它按位置取 job `conflict-gate` 的两个步骤，并要求第二个步骤名为 "Merge the base branch into the pull request head"；否则 gate_sh 为 null，测试停止。
+python3 -I "$SRC/scripts/ci-workflow-structure.py" < "$WORKFLOW" > "$T/structure.json" 2> "$T/structure.err"
+if ! jq -e '.checks' "$T/structure.json" > /dev/null 2>&1; then
+    echo "FAIL: scripts/ci-workflow-structure.py could not read $WORKFLOW: $(cat "$T/structure.err")"
+    exit 1
+fi
+if ! jq -e '.gate_sh != null' "$T/structure.json" > /dev/null; then
+    jq -r '.checks[]' "$T/structure.json"
     echo "FAIL: the second step of the job conflict-gate in $WORKFLOW is not 'Merge the base branch into the pull request head' with a run block"
     exit 1
 fi
-cp "$T/structure/gate.sh" "$T/gate.sh"
-gate_name="$(cat "$T/structure/gate-name")"
+jq -j '.gate_sh' "$T/structure.json" > "$T/gate.sh"
+gate_name="$(jq -r '.gate_name' "$T/structure.json")"
 while IFS= read -r line; do
     case "$line" in
         "ok "*) ok ;;
         *) bad "structure: ${line#FAIL }" ;;
     esac
-done < "$T/structure/structure.out"
+done < <(jq -r '.checks[]' "$T/structure.json")
 # [EN] The gate step's commands under shellcheck, as bash. [CN] 用 shellcheck 按 bash 检查门禁步骤的命令。
 { echo "# shellcheck shell=bash"; cat "$T/gate.sh"; } > "$T/gate-lint.sh"
 if shellcheck "$T/gate-lint.sh" > "$T/shellcheck.out" 2>&1; then ok; else bad "the run block of the gate step fails shellcheck: $(cat "$T/shellcheck.out")"; fi

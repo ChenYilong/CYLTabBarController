@@ -88,9 +88,7 @@ done
 #      WORKFLOW=<file> tests a copy; the name is read by scripts/ci-workflow-structure.py (any indent, quotes stripped). [CN] 名称从 ios.yml（job `conflict-gate`）读取而不是在此手写：改了 job 名称而没有改 ci-changes.sh 中的前缀，这些用例会变红。
 #      WORKFLOW=<文件> 用于测试副本。
 WORKFLOW="${WORKFLOW:-$SRC/../.github/workflows/ios.yml}"
-mkdir "$T/structure"
-python3 -I "$SRC/ci-workflow-structure.py" "$WORKFLOW" "$T/structure" > /dev/null 2>&1
-GATE_NAME="$(cat "$T/structure/gate-name" 2> /dev/null)"
+GATE_NAME="$(python3 -I "$SRC/ci-workflow-structure.py" < "$WORKFLOW" 2> /dev/null | jq -r .gate_name 2> /dev/null)"
 if [[ -z "$GATE_NAME" ]]; then echo "FAIL the job conflict-gate has no name in $WORKFLOW"; fail=1; fi
 for job in "$GATE_NAME" "$GATE_NAME (android.yml)"; do
     decide "a run whose only success is the gate '$job' is not a reference" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" NAMED_SHAS="$TB" NAMED_JOB="$job"
