@@ -82,6 +82,25 @@ jobs:
         run: sh scripts/test-publish-jdk.sh
       - name: "HarmonyOS release rewrites file: dependencies in HAR copies (offline)"
         run: sh scripts/test-harmonyos-release-hars.sh
+
+  # [EN] The offline test of the example screenshot scripts and of their wiring in this file (docs/instructions/ci-cd.md, "Example screenshots as
+  #      one pull request comment"). A job of its own, with no stop job (rule 10): a failure of this test, which has never run on ubuntu-latest,
+  #      must not cancel the macOS jobs of the run the way a failure of `shellcheck` does through `stop-shellcheck`. It needs bash, jq, python3 and
+  #      git (expected on ubuntu-latest, not verified).
+  # [CN] 示例截图脚本及其在本文件中接线的离线测试（docs/instructions/ci-cd.md，“Example screenshots as one pull request comment”）。独立的 job，
+  #      没有 stop job（规则 10）：这个测试从未在 ubuntu-latest 上运行过，它的失败不应像 `shellcheck` 通过 `stop-shellcheck` 那样取消本次运行的 macOS job。
+  #      需要 bash、jq、python3 和 git（预期 ubuntu-latest 上有，未验证）。
+  screenshot-tests:
+    name: Example screenshot scripts (offline test)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-screenshot-tests', github.ref) || format('ios-skip-{0}-screenshot-tests', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
       - name: Example screenshot scripts (fake gh and xcrun; needs jq)
         run: sh scripts/test-ci-publish-screenshots.sh
 
@@ -318,28 +337,30 @@ jobs:
       - name: Each SwiftPM product alone
         if: needs.changes.outputs.code == 'true' && matrix.demo == 'Example-Swift-SwiftManager'
         run: scripts/ci-spm-products.sh
-      # [EN] Example screenshots (docs/instructions/ci-cd.md, "Example screenshots as one pull request comment"): on pull requests from this
-      #      repository, two demos launch on a simulator right after their build (no second build): the Liquid Glass one and the FlatDesign one,
-      #      both with the plus button. After the SwiftPM products step, so that a stuck capture cannot take that gate down. A capture that
-      #      exits with a failure does not fail the job (`continue-on-error`); one that hangs is ended by the step timeout of 8 minutes
-      #      (the capture needs a boot, an install and up to two launches of the finished app: 8 minutes is meant to be generous for
-      #      that, not measured, and far below the job's 60). A pull request from a fork gets neither the capture nor the comment: its token is
-      #      read-only.
-      # [CN] 示例截图（docs/instructions/ci-cd.md，“Example screenshots as one pull request comment”）：对来自本仓库的 PR，两个 Demo 编译后立即在
-      #      模拟器上启动（不重复编译）：液态玻璃 Demo 与 FlatDesign Demo，都带 PlusButton。放在 SwiftPM 产品步骤之后，卡住的截图不会拖垮那个检查。
-      #      截图以失败退出不会让 job 失败（`continue-on-error`）；卡住则由 8 分钟的步骤超时结束（截图只需要启动、安装和最多两次启动已编译好的 App：
-      #      8 分钟意在留有余量，未测量，又远低于 job 的 60 分钟）。来自 fork 的 PR 既不截图也不评论：它的令牌是只读的。
+      # [EN] Example screenshots (docs/instructions/ci-cd.md, "Example screenshots as one pull request comment"): on non-draft pull requests of
+      #      this repository (not from a fork, not opened by Dependabot: both are expected to run without the secret and with a read-only token, so nothing could be published or written), two demos
+      #      launch on a simulator right after their build (no second build): the Liquid Glass one and the FlatDesign one; each PNG is scaled down
+      #      (`sips -Z`) before the upload. After the SwiftPM
+      #      products step, so that a stuck capture cannot take that gate down. A capture that exits with a failure is expected not to fail the job
+      #      (`continue-on-error`), and one that hangs is expected to be ended by the step timeout of 8 minutes; neither has run on GitHub yet (not
+      #      verified). The capture needs a boot, an install and up to two launches of the finished app on two of the 11 legs; the extra time is
+      #      not measured, and neither is the time the job has already used when the capture starts.
+      # [CN] 示例截图（docs/instructions/ci-cd.md，“Example screenshots as one pull request comment”）：对来自本仓库的非草稿 PR（不含 fork，不含
+      #      Dependabot 发起的 PR：预期它们没有 secret 且令牌只读，什么都发布不了、写不了），两个 Demo 编译后立即在模拟器上启动（不重复编译）：液态玻璃 Demo 与 FlatDesign Demo；每个 PNG 上传前用 `sips -Z` 缩小。
+      #      放在 SwiftPM 产品步骤之后，卡住的截图不会拖垮那个检查。截图以失败退出预期不会让 job 失败（`continue-on-error`），卡住预期由 8 分钟的
+      #      步骤超时结束；两者都还没有在 GitHub 上运行过（未验证）。截图需要启动、安装和最多两次启动已编译好的 App，发生在 11 个分支中的两个；额外时间
+      #      未测量，截图开始时 job 已用掉的时间也未测量。
       - name: Screenshot
-        if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (matrix.demo == 'Example-Swift-SwiftManager' || matrix.demo == 'Example-Swift-SwiftManager-FlatDesign')
+        if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && github.event.pull_request.user.login != 'dependabot[bot]' && (matrix.demo == 'Example-Swift-SwiftManager' || matrix.demo == 'Example-Swift-SwiftManager-FlatDesign')
         continue-on-error: true
         timeout-minutes: 8
         run: scripts/ci-example-screenshot.sh "${{ matrix.demo }}"
       - name: Upload screenshot
         uses: actions/upload-artifact@v4
-        # [EN] A file that cannot be uploaded must not fail the job. `overwrite` because a re-run of the job uploads the same name again (v4 answers 409 otherwise).
-        # [CN] 上传失败不应让 job 失败。用 `overwrite`，因为重新运行 job 会再次上传同名文件（否则 v4 返回 409）。
+        # [EN] A file that cannot be uploaded should not fail the job. `overwrite: true` because a re-run of the job uploads the same name again.
+        # [CN] 上传失败不应让 job 失败。用 `overwrite: true`，因为重新运行 job 会再次上传同名文件。
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (matrix.demo == 'Example-Swift-SwiftManager' || matrix.demo == 'Example-Swift-SwiftManager-FlatDesign')
+        if: always() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && github.event.pull_request.user.login != 'dependabot[bot]' && (matrix.demo == 'Example-Swift-SwiftManager' || matrix.demo == 'Example-Swift-SwiftManager-FlatDesign')
         with:
           name: example-screenshot-ios-${{ matrix.demo }}
           path: build/screenshots/*.png
@@ -356,23 +377,30 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # [EN] Example screenshots as ONE pull request comment per lane (docs/instructions/ci-cd.md, "Example screenshots as one pull request comment"):
-  #      `scripts/ci-publish-screenshots.sh` lists the `example-screenshot-ios-*` artifact files of THIS run and creates, then updates in place,
-  #      the comment found by its marker. Nothing is committed anywhere. Only for pull requests of this repository that change code (`changes`),
-  #      never for a draft (rule 24), never on a cancelled run. It runs after the whole `examples` matrix, so the comment can arrive hours after
-  #      the push. Permissions: `pull-requests: write` to comment, `actions: read` to list this run's artifact files, `contents: read` for
-  #      the checkout. The job is informational: `continue-on-error: true` keeps a failure of it (a missing permission, a gh error) from
-  #      failing the run; a failure of the runner or of the `if` expression itself can still show on the run (not verified). No stop job: it runs
-  #      after the last demo, so there is normally nothing left to cancel (rule 10; a sample, not a rule).
+  #      the job downloads the `example-screenshot-ios-*` artifact files of THIS run, `scripts/ci-publish-screenshots.sh` pushes the PNGs to the image
+  #      repository (branch `ci-screenshots`, folder `CYLTabBarController/pr-<number>/ios/`) and creates, then updates in place, the comment
+  #      found by its marker; a run whose number is older than the one recorded in the comment leaves everything alone. Nothing is committed to
+  #      this repository. Only for non-draft pull requests of this repository that change code (`changes`), not opened by Dependabot (no secrets),
+  #      never on a cancelled run. It needs the whole `examples` matrix, so the comment can arrive hours after the push.
+  #      Permissions: `pull-requests: write` to comment, `actions: read` to list and download this run's artifact files, `contents: read` for the
+  #      checkout; the GITHUB_TOKEN has no `contents: write`. The secret SWIFT_MIRROR_TOKEN (a fine-grained token that can also write the Swift mirror
+  #      repositories) is in the `env` of the one step that runs the script, nowhere else in this file; this job runs the branch's own script with
+  #      it, a risk the owner accepted (rule 25). Without the secret the script lists links only. The job is informational: `continue-on-error: true`
+  #      is expected to keep a failure of it from failing the run (not verified). No stop job: it needs the whole `examples` matrix, so normally
+  #      nothing is left to cancel (rule 10).
   # [CN] 每个通道一条 PR 评论的示例截图（docs/instructions/ci-cd.md，“Example screenshots as one pull request comment”）：
-  #      `scripts/ci-publish-screenshots.sh` 列出本次运行的 `example-screenshot-ios-*` artifact 文件，创建并之后原地更新用标记找到的评论。不向任何
-  #      地方提交文件。只用于改动代码的、来自本仓库的 PR（`changes`），草稿不运行（规则 24），已取消的运行不运行。它在整个 `examples` 矩阵之后运行，
-  #      所以评论可能在推送数小时后才出现。权限：`pull-requests: write` 用于评论，`actions: read` 用于列出本次运行的 artifact 文件，`contents: read`
-  #      用于检出。该 job 只提供信息：`continue-on-error: true` 使它自身的失败（缺少权限、gh 报错）不会让运行失败；runner 本身或 `if` 表达式的失败仍可能
-  #      显示在运行上（未验证）。没有 stop job：它在最后一个 Demo 之后运行，通常没有可取消的东西（规则 10；这是抽样，不是规则）。
+  #      本 job 下载本次运行的 `example-screenshot-ios-*` artifact 文件，`scripts/ci-publish-screenshots.sh` 把 PNG 推送到图片仓库（分支 `ci-screenshots`，
+  #      目录 `CYLTabBarController/pr-<编号>/ios/`），并创建、之后原地更新用标记找到的评论；运行序号比评论中记录的更旧的运行什么都不改。不向本仓库
+  #      提交任何东西。只用于改动代码的、来自本仓库的非草稿 PR（`changes`），不含 Dependabot 发起的 PR（没有 secrets），已取消的运行不运行。它需要整个
+  #      `examples` 矩阵，所以评论可能在推送数小时后才出现。权限：`pull-requests: write` 用于评论，`actions: read` 用于列出和下载本次运行的 artifact 文件，
+  #      `contents: read` 用于检出；GITHUB_TOKEN 没有 `contents: write`。secret SWIFT_MIRROR_TOKEN（还能写 Swift 镜像仓库的细粒度令牌）只放在运行脚本的那一个
+  #      步骤的 `env` 中，本文件其他地方都没有；本 job 用它运行分支自己的脚本，这是所有者已接受的风险（规则 25）。没有 secret 时脚本只列链接。
+  #      该 job 只提供信息：`continue-on-error: true` 预期使它自身的失败不会让运行失败（未验证）。没有 stop job：它需要整个 `examples` 矩阵，
+  #      通常没有可取消的东西（规则 10）。
   comment-screenshots:
     name: Example screenshots comment
     needs: [changes, examples]
-    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false && github.event.pull_request.user.login != 'dependabot[bot]' }}
     continue-on-error: true
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-comment-screenshots', github.ref) || format('ios-skip-{0}-comment-screenshots', github.run_id) }}
@@ -387,6 +415,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      # [EN] The PNGs of this run; a failed download only means the comment lists links. [CN] 本次运行的 PNG；下载失败只意味着评论只列链接。
+      - name: Download the screenshots
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: example-screenshot-ios-*
+          path: screenshots
+          merge-multiple: true
       - name: Comment the screenshot list
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -394,13 +430,15 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           SCREENSHOT_LANE: ios
+          SCREENSHOT_DIR: screenshots
+          IMAGE_REPO_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
         run: bash scripts/ci-publish-screenshots.sh
 
   # [EN] Early stop (docs/instructions/ci-cd.md, rule 10): when a job fails, its `stop-<job>` cancels the rest of this run. It is a separate
-  #      job, so the failed job still reads "failure"; on a green run the stop jobs are skipped. A new job gets its own stop job; `examples` and `comment-screenshots` have none (rule 10).
+  #      job, so the failed job still reads "failure"; on a green run the stop jobs are skipped. A new job gets its own stop job; `examples`, `comment-screenshots` and `screenshot-tests` have none (rule 10).
   #      A pull request from a fork has a read-only token and gets no early stop.
   # [CN] 尽早停止（docs/instructions/ci-cd.md 规则 10）：某个 job 失败时，对应的 `stop-<job>` 取消本次运行的其余部分。它是单独的 job，
-  #      因此失败的 job 仍显示 "failure"；全部通过时 stop job 显示为 skipped。新增 job 要同时新增它的 stop job；`examples` 与 `comment-screenshots` 没有（规则 10）。
+  #      因此失败的 job 仍显示 "failure"；全部通过时 stop job 显示为 skipped。新增 job 要同时新增它的 stop job；`examples`、`comment-screenshots` 与 `screenshot-tests` 没有（规则 10）。
   #      来自 fork 的 PR 只有只读令牌，不会提前停止。
   stop-shellcheck:
     needs: shellcheck
