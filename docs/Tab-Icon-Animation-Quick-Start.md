@@ -56,7 +56,7 @@ cd Example-Swift && pod install && open *.xcworkspace
 
 | 动画库 / Library | Demo | 集成方式 / Integration | 代码位置 / Where to look |
 |:---|:---|:---|:---|
-| Lottie | [Example](../Example)（Objective-C，根目录的 `CYLTabBarController.xcodeproj`） | `CYLFlatDesignTabBar`（含 Lottie 4.x / includes Lottie 4.x） | [Example/MainTabBarController.m](../Example/MainTabBarController.m) |
+| Lottie | [Example](../Example)（Objective-C，根目录的 `CYLTabBarController.xcodeproj`） | `CYLFlatDesignTabBar`（含 Lottie 4.x / includes Lottie 4.x） | [Example/MainTabBarController.swift](../Example/MainTabBarController.swift) |
 | Lottie 4.x | [Example-Swift](../Example-Swift) | `LottieSwift` | [Example-Swift/MainTabBarController.swift](../Example-Swift/MainTabBarController.swift) |
 | Lottie 4 | [Example-Swift-02](../Example-Swift-02) | `Lottie` | [MainRootNavigationViewController.swift](../Example-Swift-02/CYLTabBarController-Swift/Classes/Main/MainRootNavigationViewController.swift) |
 | PAG | [Example-PAG](../Example-PAG) | `PAG` | [TabBarCommon.swift](../Example-Swift-03/HealthyHome/Tool/TabBarCommon.swift) (`#if CYL_DEMO_PAG`) |
