@@ -32,6 +32,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Objective-C](#objective-c) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Objective-C](#objective-c) |
 | [相关 API](#cn相关-api) | [Related API](#enrelated-api) |
 | [测试与截图](#cn测试与截图) | [Testing and screenshots](#entesting-and-screenshots) |
+| [TODO：iOS 27.1 竖向栏（issue #653）](#cntodoios-271-竖向栏issue-653) | [TODO: the iOS 27.1 vertical bar (issue #653)](#entodo-the-ios-271-vertical-bar-issue-653) |
 
 <!-- navigation:end -->
 
@@ -165,3 +166,10 @@ class MainTabBarController: CYLTabBarController {
 | ![点击 PlusButton 前](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-badge-before.png) | ![Before tapping the plus button](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-badge-before.png) |
 | 连续点击 3 次后（角标 4，选中 PlusButton 页面）： | After three taps (badge 4, the plus button's page selected): |
 | ![点击 PlusButton 3 次后](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-badge-after-3-taps.png) | ![After three taps on the plus button](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-badge-after-3-taps.png) |
+
+## [CN]TODO：iOS 27.1 竖向栏（issue #653）
+## [EN]TODO: the iOS 27.1 vertical bar (issue #653)
+
+| 中文 | English |
+|:---|:---|
+| TODO（未验证）：角标锚点与浮层现在按 frame 放置，不再使用约束，目的是让 TabBar 不进入 Auto Layout。只做过语法检查。待验证：类型检查与单元测试；iPhone Duo 展开与折叠、横屏与竖屏下 TabBar 是否进入竖向栏；各状态下角标位置。限制：目标视图若嵌套在控件的多层子视图中，只跟随目标与控件本身的移动。 | TODO (not verified): the badge anchor and overlay are now placed by frame instead of constraints, to keep the tab bar out of Auto Layout. Only a syntax check was run. To verify: type check and unit tests; whether the tab bar moves to the vertical bar on the iPhone Duo, unfolded and folded, landscape and portrait; badge positions in each state. Limit: for a target nested several levels inside its control, only moves of the target and of the control are followed. |
