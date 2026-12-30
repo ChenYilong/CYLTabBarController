@@ -375,7 +375,7 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
   (no library "More" on the bar) iOS keeps the previous release. An item gesture receiver
   (`CYLTabBarItemGestureLongPress`) gets no callback on the library "More". On the Mini Program the component
   fires `longpress` (`isMore: true`, `index` -1, `identifier` empty, the title of "More") and opens the card of the
-  folded tabs, because it cannot see whether the page binds `longpress`; the lift selects nothing and opens no sheet.
+  folded tabs, because it cannot see whether the page binds `longpress`; the lift does not change the current tab and opens no sheet.
 - Only one card at a time.
 - Haptic on open, only when the app turned the library's tab haptics on
   (`cyl_tabButtonHapticFeedbackEnabled`, or the platform's spelling of it). [I]
@@ -626,11 +626,11 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | D9 | Dark mode | the dark colors |
 | D10 | Right to left | mirrored content, dot at the left, inside the card |
 | D12 | VoiceOver, Reduce Motion, text size Accessibility XXXL | focus on the first row; fade only; rows grow; note any Large Content Viewer collision |
-| D13 | Long press the library "More" (3 tabs): with a supplier set; with no listener and no supplier; with only an item gesture receiver; lift | each time the card of the folded tabs, nothing selected and no sheet; the first also calls the long-press callbacks that are set. On the Mini Program the three cases are one, because the component cannot see a listener: a long press of "More" (default 0.5 s) fires `longpress` (`isMore: true`) and opens the card of the folded tabs, and its lift selects nothing and opens no sheet. A hold of 340 to 499 ms with a host `bind:longpress` is recovered as a tap and opens the More sheet ([E23](PlusButton-Symmetry.md)) |
+| D13 | Long press the library "More" (3 tabs): with a supplier set; with no listener and no supplier; with only an item gesture receiver; lift | each time the card of the folded tabs, the current tab does not change, "More" is drawn selected until the card closes, and no sheet; the first also calls the long-press callbacks that are set. On the Mini Program the three cases are one, because the component cannot see a listener: a long press of "More" (default 0.5 s) fires `longpress` (`isMore: true`) and opens the card of the folded tabs, and its lift does not change the current tab and opens no sheet. A hold of 340 to 499 ms with a host `bind:longpress` is recovered as a tap and opens the More sheet ([E23](PlusButton-Symmetry.md)) |
 | D15 | Press a row; a disabled row; keyboard or Full Keyboard Access | pressed fill; 40 % and no action; note what focus and Escape do |
 | D16 | Light mode: sample each role of the colors table | the light colors |
 | D17 | Record the screen while opening and closing | 200 ms in, 150 ms out, the scale from the near corner |
-| D18 | Liquid Glass, 3 tabs: long press the library "More" several times, lift, close the card, then drag across the tabs | the card opens, nothing selected on lift, no sheet, no stutter, and no `cannot handle … dropping` line in the console |
+| D18 | Liquid Glass, 3 tabs: long press the library "More" several times, lift, close the card, then drag across the tabs | the card opens, the current tab does not change, "More" is drawn selected until the card closes on lift, no sheet, no stutter, and no `cannot handle … dropping` line in the console |
 | D19 | Mini Program, a phone: open a card and drag, starting on the card's surface | whether the page behind scrolls; it should not |
 | D20 | Mini Program, a phone with a screen reader: swipe through the rows of the "More" card | whether the row of the current tab is spoken as selected (role `menuitem` with `aria-selected`) |
 

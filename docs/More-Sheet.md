@@ -105,7 +105,7 @@ Dropped when a system sheet was chosen:
 2. The user reorders the tabs there. The first tab stays first. The order decides which tabs have a bar slot.
 3. A tap on "More" selects nothing on every path. Presenting the sheet, and dismissing it without a choice, change no
    selection and send no delegate report.
-4. A long press on the library "More" opens the card of the folded tabs and selects nothing. On every other tab, with
+4. A long press on the library "More" opens the card of the folded tabs; the current tab does not change, "More" is drawn selected until the card closes. On every other tab, with
    nothing supplied, the long-press callbacks behave as before.
 5. With `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, untouched except
    the fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
@@ -372,7 +372,7 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | E11 | iOS reorder | The divider shifts during a drag | accepted, S3 |
 | E13 | Apps that index tabs by position | They see display positions after a reorder. Android: save `cyl_selectedTabBarItemIdentifier`, not `selectedIndex`, and restore with `selectedIndex = cyl_indexOfTabBarItemIdentifier(saved)` | accepted, 25 Dec 2026 |
 | E14 | A tab hidden while the user reorders | It loses its saved place | accepted, 25 Dec 2026, S15 |
-| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | accepted, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions) Q8 |
+| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap on "More" selects nothing, and a long press on it does not change the current tab, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | accepted, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions) Q8 |
 | E16 | Another controller presented | No sheet | accepted, 25 Dec 2026; unverified |
 | E18 | React Native and Flutter | Plain list only in the first version | accepted, 25 Dec 2026 |
 | E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (simulator version Stable 2.02.0, base library 3.18.1, simulated app version 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; a phone is not checked; known limit, simulator only; accepted on 28 Dec 2026 (as reported) |
@@ -397,7 +397,7 @@ does not mean the behaviour seen on the iOS reference was built.
 | S9 | Hairlines | the system table's |
 | S10 | Lock and grip alignment | the system's |
 | S11 | A tap on the bar while open | closed by option A |
-| S12 | Long press on "More" opens the card | closed: answered yes. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). |
+| S12 | Long press on "More" opens the card | closed: answered yes. A tap on "More" selects nothing, and a long press on it does not change the current tab, except when the app installs its own tab bar delegate object that returns true for "More" (E15). |
 | S13 | A tap on the current tab's row | only dismisses |
 | S14 | Badge on "More" | a dot |
 | S15 | Hidden tabs | lose their saved place |
@@ -509,10 +509,10 @@ fails or any platform row is not verified, and at 59 while repository text carri
 
 ## Acceptance criteria
 
-1. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). A tap presents the sheet once, shows no card, selects nothing and sends no `didSelect`, `didSelectControl`
+1. A tap on "More" selects nothing, and a long press on it does not change the current tab, except when the app installs its own tab bar delegate object that returns true for "More" (E15). A tap presents the sheet once, shows no card, selects nothing and sends no `didSelect`, `didSelectControl`
    or `onTabSelect`. A second request while it is open is ignored.
 2. With false, without a PlusButton, or when no tab folds: UIKit's "More" and Edit as before, the saved order untouched.
-3. A long press on the library "More" opens the card of the folded tabs and selects nothing (except E15); a long press on another tab
+3. A long press on the library "More" opens the card of the folded tabs; the current tab does not change, "More" is drawn selected until the card closes (except E15); a long press on another tab
    shows the card only with a supplier.
 4. The order model passes every group of the case file that iOS implements.
 5. A drop saves a changed order and reports it once; an unchanged one does neither.
