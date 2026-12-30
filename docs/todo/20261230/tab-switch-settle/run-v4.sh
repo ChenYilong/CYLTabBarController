@@ -51,20 +51,27 @@ ustate_gate() {   # stop only on 3 ps hangs in a row, or on 3 samples in a row a
 }
 ustate_check() { ustate_gate; }   # same gate at every call site
 
-xcodebuild -version | grep -q "Build version 27C47" || die "Xcode is not 27C47"
+xcodebuild -version | grep "Build version 27C47" > /dev/null || die "Xcode is not 27C47"
 [ "$(git -C "$REPO" rev-parse HEAD)" = "$SHA" ] || die "wrong sha"
 [ -z "$(git -C "$REPO" status --porcelain -uno)" ] || die "worktree not clean"
 mkdir -p "$OUT"
 [ -z "$(ls -A "$OUT")" ] || die "OUT is not empty"
 ustate_check; PRE=0
 timeout -k 5 60 xcrun simctl list runtimes > "$OUT/runtimes.txt" || die "simctl list runtimes failed or hung"
-grep -E "$RT([[:space:]]|$)" "$OUT/runtimes.txt" | grep -vq unavailable || die "no iOS 27.2 runtime"
+grep -E "$RT([[:space:]]|$)" "$OUT/runtimes.txt" | grep -v unavailable > /dev/null || die "no iOS 27.2 runtime"
 
-FILES="CYLTabBarController/Swift/CYLTabBarController+CYLSelection.swift Example-Shared/CYLDemoTagList.swift
-Example/Classes/Module/CYLDemoBadgeTableViewController.swift Example/Classes/Gallery/CYLGalleryModel.swift
-Example/Classes/Gallery/CYLGallerySupport.swift Example/SceneDelegate.swift Package.swift Package.resolved"
-for f in $FILES; do mkdir -p "$OUT/orig/$(dirname "$f")"; cp "$REPO/$f" "$OUT/orig/$f"; done
-restore() { for f in $FILES; do cp "$OUT/orig/$f" "$REPO/$f"; done; }
+FILES=(
+  CYLTabBarController/Swift/CYLTabBarController+CYLSelection.swift
+  Example-Shared/CYLDemoTagList.swift
+  Example/Classes/Module/CYLDemoBadgeTableViewController.swift
+  Example/Classes/Gallery/CYLGalleryModel.swift
+  Example/Classes/Gallery/CYLGallerySupport.swift
+  Example/SceneDelegate.swift
+  Package.swift
+  Package.resolved
+)
+for f in "${FILES[@]}"; do mkdir -p "$OUT/orig/$(dirname "$f")"; cp "$REPO/$f" "$OUT/orig/$f"; done
+restore() { for f in "${FILES[@]}"; do cp "$OUT/orig/$f" "$REPO/$f"; done; }
 
 UDID=""; CREATE_TRIED=""
 cleanup() {
@@ -73,7 +80,7 @@ cleanup() {
   [ -n "$CREATE_TRIED" ] || return 0
   if [ -z "$UDID" ]; then echo "NO UDID, no simctl call; DELETE BY HAND: $NAME" >&2; return 0; fi
   if [ "$DONE" = 1 ]; then                          # normal end only: any other exit (die, failed command, signal) makes no simctl call except the delete below
-    rc=0; timeout -k 5 60 xcrun simctl terminate "$UDID" $BUNDLE || rc=$?
+    rc=0; timeout -k 5 60 xcrun simctl terminate "$UDID" "$BUNDLE" || rc=$?
     case $rc in 124|137) ;; *) timeout -k 5 60 xcrun simctl shutdown "$UDID";; esac   # shutdown unless terminate timed out
   fi
   timeout -k 5 60 xcrun simctl delete "$UDID" || echo "DELETE BY HAND: $UDID"
@@ -90,7 +97,7 @@ build() {   # variant configuration
   restore
 }
 # Core builds and Release, before the device exists. The badge build is in the reserve branch.
-for v in none reload dissolve delegate; do build $v Debug; done
+for v in none reload dissolve delegate; do build "$v" Debug; done
 build none Release
 [ -z "$(git -C "$REPO" status --porcelain -uno)" ] || die "patched files not restored"
 
@@ -102,19 +109,19 @@ timeout -k 5 180 xcrun simctl bootstatus "$UDID" -b
 # axe with the 60 s stop rule. Returns axe's status; a timeout ends the run.
 ax() { local rc=0; timeout -k 5 60 axe "$@" || rc=$?; case $rc in 124|137) die "axe over 60 s: $1";; esac; return $rc; }
 install_app() {   # variant configuration
-  timeout -k 5 60 xcrun simctl uninstall "$UDID" $BUNDLE || { case $? in 124|137) die "simctl over 60 s";; esac; }
+  timeout -k 5 60 xcrun simctl uninstall "$UDID" "$BUNDLE" || { case $? in 124|137) die "simctl over 60 s";; esac; }
   timeout -k 5 60 xcrun simctl install "$UDID" "$OUT/dd-$1-$2/Build/Products/$2-iphonesimulator/CYLTabBarController.app"
 }
 launch() {   # extra launch arguments; sets PID
   local args=(-CYLDemoSelectedTab home -AppleLanguages "(en)") line
   case " $* " in *" -CYLDemoFlatStyle "*) ;; *) args+=(-CYLDemoFlatStyle NO) ;; esac   # one value only
   [ $# = 0 ] || args+=("$@")
-  line=$(timeout -k 5 60 xcrun simctl launch --terminate-running-process "$UDID" $BUNDLE "${args[@]}")
+  line=$(timeout -k 5 60 xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" "${args[@]}")
   PID=${line##* }
   sleep 5
 }
 rec_start() { timeout -k 2 57 axe record-video --udid "$UDID" --fps 30 --output "$1" & REC=$!; sleep 2; }
-rec_stop() { pkill -TERM -P $REC || die "recording ended early (57 s limit)"; local rc=0; wait $REC || rc=$?; [ "$rc" != 137 ] || die "recording hit the 57 s limit and did not finish 2 s after TERM"; }
+rec_stop() { pkill -TERM -P "$REC" || die "recording ended early (57 s limit)"; local rc=0; wait "$REC" || rc=$?; [ "$rc" != 137 ] || die "recording hit the 57 s limit and did not finish 2 s after TERM"; }
 
 # frame of an element by identifier: prints "cx cy x y w h"
 frame_of() {   # ui.json id|PLUS [home_cy]
@@ -147,8 +154,7 @@ PY
 tap() { ax tap -x "$1" -y "$2" --tap-style physical --udid "$UDID" > /dev/null; }
 
 plus_cycle() {   # three times: plus, close the sheet, Home
-  local i
-  for i in 1 2 3; do                      # three, to stay under the 58 s recording limit
+  for _ in 1 2 3; do                      # three, to stay under the 58 s recording limit
     tap "$PX" "$PY"; sleep 2
     ax tap --label Cancel --wait-timeout 2 --tap-style physical --udid "$UDID" || tap 201 100
     sleep 0.5
@@ -192,7 +198,7 @@ row() {   # RUN variant configuration second_tab_id plus(yes/no) extra launch ar
   awk '/CYLTRACE tap/{if (n) print "tap", n, c; n++; c=0; next} /Lottie view added/{c++} END{if (n) print "tap", n, c}' "$OUT/$RUN.log" > "$OUT/$RUN.lottie"
   local part cx
   for part in first a b; do   # measure-v4 needs the x of the item selected at the END of each video
-    cx=$HX; [ $part != a ] || cx=$CX
+    cx=$HX; [ "$part" != a ] || cx=$CX
     python3 -I "$W/measure-v4.py" "$cx" "$IY" "$IH" < "$OUT/$RUN.$part.mp4" > "$OUT/$RUN.$part.settle" 2>&1 || true
   done
   cat "$OUT/$RUN.a.settle" "$OUT/$RUN.b.settle" > "$OUT/$RUN.settle"   # the 10 measured taps, for median
@@ -206,12 +212,12 @@ profile() {   # RUN variant configuration: one Time Profiler pass, after the mea
   install_app "$2" "$3"; launch
   timeout -k 5 300 xcrun xctrace record --template 'Time Profiler' --device "$UDID" --attach "$PID" \
     --time-limit 40s --no-prompt --output "$OUT/$RUN.trace" > "$OUT/$RUN.xctrace.log" 2>&1 &
-  local xc=$! i sampler=""
+  local xc=$! sampler=""
   sleep 5
-  if ! kill -0 $xc 2>/dev/null; then sample "$PID" 30 1 -file "$OUT/$RUN.sample.txt" & sampler=$!; fi
-  for i in 1 2 3 4 5; do tap "$CX" "$CY"; sleep 2.5; tap "$HX" "$HY"; sleep 2.5; done
-  wait $xc || echo "xctrace failed, see $RUN.xctrace.log"
-  [ -z "$sampler" ] || wait $sampler || true
+  if ! kill -0 "$xc" 2>/dev/null; then sample "$PID" 30 1 -file "$OUT/$RUN.sample.txt" & sampler=$!; fi
+  for _ in 1 2 3 4 5; do tap "$CX" "$CY"; sleep 2.5; tap "$HX" "$HY"; sleep 2.5; done
+  wait "$xc" || echo "xctrace failed, see $RUN.xctrace.log"
+  [ -z "$sampler" ] || wait "$sampler" || true
   log_load "$RUN" end
 }
 
@@ -221,16 +227,16 @@ v=[float(l.split()[1]) for l in open(sys.argv[1]) if l.split()[:1] and l.split()
 print(round(statistics.median(v)) if len(v) >= 8 else "")' "$OUT/$1.settle"
 }
 
-S="-CYLDemoStaticGradient YES"
+STATIC_ARGS=(-CYLDemoStaticGradient YES)
 # core rows
 row D1  none     Debug city yes
 profile D1-profile none Debug
-row D2  none     Debug city no  $S
-row DG1 none     Debug find no  $S -CYLDemoGalleryScene 1.4
-row D4  reload   Debug city no  $S
-row D5  dissolve Debug city no  $S
-row DC1 delegate Debug find no  $S -CYLDemoGalleryScene 1.4
-row D2b none     Debug city no  $S                              # drift check: D2 again
+row D2  none     Debug city no  "${STATIC_ARGS[@]}"
+row DG1 none     Debug find no  "${STATIC_ARGS[@]}" -CYLDemoGalleryScene 1.4
+row D4  reload   Debug city no  "${STATIC_ARGS[@]}"
+row D5  dissolve Debug city no  "${STATIC_ARGS[@]}"
+row DC1 delegate Debug find no  "${STATIC_ARGS[@]}" -CYLDemoGalleryScene 1.4
+row D2b none     Debug city no  "${STATIC_ARGS[@]}"                              # drift check: D2 again
 
 VERDICT=$(python3 -I -c 'import sys
 try: d2, g, d4, d5, c1, d2b = (float(x) for x in sys.argv[1:7])
@@ -245,13 +251,13 @@ echo "$VERDICT" | tee "$OUT/verdict.txt"
 
 case $VERDICT in unsettled*)
   build badge Debug                                   # reserve only
-  row D6  badge    Debug city no  $S
-  row DG2 none     Debug find yes $S -CYLDemoGalleryScene 9.5
-  row DC2 delegate Debug find yes $S -CYLDemoGalleryScene 9.5
+  row D6  badge    Debug city no  "${STATIC_ARGS[@]}"
+  row DG2 none     Debug find yes "${STATIC_ARGS[@]}" -CYLDemoGalleryScene 9.5
+  row DC2 delegate Debug find yes "${STATIC_ARGS[@]}" -CYLDemoGalleryScene 9.5
   row R1  none     Release city no
   profile R1-profile none Release
-  row R2  none     Release city no $S
-  row D3  none     Debug city no  $S -CYLDemoFlatStyle YES   # last: the flat bar may lack the ids and stop the run
+  row R2  none     Release city no "${STATIC_ARGS[@]}"
+  row D3  none     Debug city no  "${STATIC_ARGS[@]}" -CYLDemoFlatStyle YES   # last: the flat bar may lack the ids and stop the run
 ;; esac
 for f in "$OUT"/*.settle; do case $f in *.a.settle|*.b.settle) continue ;; esac; n=${f##*/}; echo "${n%.settle} median_ms=$(median "${n%.settle}")"; done | tee "$OUT/medians.txt"
 DONE=1
