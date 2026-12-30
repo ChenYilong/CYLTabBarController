@@ -68,8 +68,16 @@ public func cylLocalizationLanguage() -> String {
 }
 
 // MARK: - The C entry points for Objective-C callers
+// [EN] FIX: outside Swift Package Manager, the three C names that return a string are Objective-C forwarders (CYLLocalizedString.m):
+//      a `@_cdecl` string return under the C name crashes the Swift 6.2 compiler (Xcode 26.2, 26.3) in another module that calls it.
+// [CN] FIX：在 Swift Package Manager 之外，返回字符串的三个 C 名称是 Objective-C 转发函数（CYLLocalizedString.m）：以 C 名称直接导出
+//      返回字符串的 `@_cdecl`，会使调用它的其他模块在 Swift 6.2 编译器（Xcode 26.2、26.3）上崩溃。
 
+#if SWIFT_PACKAGE
 @_cdecl("CYLLocalizedString")
+#else
+@_cdecl("_CYLLocalizedStringSwift")
+#endif
 public func cylLocalizedStringEntryPoint(_ key: NSString?) -> NSString {
     cylLocalizedString((key ?? "") as String) as NSString
 }
@@ -89,12 +97,20 @@ public func cylSetLocalizationLanguageEntryPoint(_ language: NSString?) {
     cylSetLocalizationLanguage(language as String?)
 }
 
+#if SWIFT_PACKAGE
 @_cdecl("CYLLocalizedStringForLanguage")
+#else
+@_cdecl("_CYLLocalizedStringForLanguageSwift")
+#endif
 public func cylLocalizedStringForLanguageEntryPoint(_ key: NSString?, _ language: NSString?) -> NSString {
     cylLocalizedStringForLanguage((key ?? "") as String, language as String?) as NSString
 }
 
+#if SWIFT_PACKAGE
 @_cdecl("CYLLocalizationLanguage")
+#else
+@_cdecl("_CYLLocalizationLanguageSwift")
+#endif
 public func cylLocalizationLanguageEntryPoint() -> NSString {
     cylLocalizationLanguage() as NSString
 }
