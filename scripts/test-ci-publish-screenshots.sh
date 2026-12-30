@@ -161,6 +161,7 @@ has() { _st=$1; _id=$2; _tx=$3; body "$_st" "$_id" | grep -q -F -- "$_tx"; }
 no() { _st=$1; _id=$2; _tx=$3; ! has "$_st" "$_id" "$_tx"; }
 infile() { _fl=$1; _tx=$2; grep -q -F -- "$_tx" "$_fl"; }
 notinfile() { _fl=$1; _tx=$2; ! infile "$_fl" "$_tx"; }
+BOTLOGIN="github-actions[bot]"
 R=https://github.com/octo/repo/actions/runs
 
 # (a) the first run of the iOS lane: ONE comment; paginated list; expired, other lane, other prefix skipped; of two files with one name the newest
@@ -211,7 +212,7 @@ reset d
 page d 1001 1 "$(art 31 example-screenshot-ios-A false 1024 2027-01-13T10:00:00Z)"
 comment d 1 5 alice "first"
 comment d 2 5 bob "second"
-comment d 3 5 "github-actions[bot]" "<!-- cyl-example-screenshots:ios -->
+comment d 3 5 "$BOTLOGIN" "<!-- cyl-example-screenshots:ios -->
 old"
 run d ios 5 1001
 check "(d) exits 0" eq "$rc" 0
@@ -222,9 +223,9 @@ check "(d) the comment list was read with --paginate" infile "$tmp/d/log" "GET r
 # (e) two comments of the Actions token with the marker: the first is updated, the second reported
 reset e
 page e 1001 1 "$(art 31 example-screenshot-ios-A false 1024 2027-01-13T10:00:00Z)"
-comment e 3 5 "github-actions[bot]" "<!-- cyl-example-screenshots:ios -->
+comment e 3 5 "$BOTLOGIN" "<!-- cyl-example-screenshots:ios -->
 one"
-comment e 4 5 "github-actions[bot]" "<!-- cyl-example-screenshots:ios -->
+comment e 4 5 "$BOTLOGIN" "<!-- cyl-example-screenshots:ios -->
 two"
 run e ios 5 1001
 check "(e) the first is updated" has e 3 "artifacts/31"
@@ -267,7 +268,7 @@ run h ios 4 1001
 check "(h) exits 0" eq "$rc" 0
 check "(h) no comment is created" eq "$(posts h)" 0
 check "(h) the summary says so" infile "$tmp/h/summary" "No example screenshot was produced"
-comment h 9 4 "github-actions[bot]" "<!-- cyl-example-screenshots:ios -->
+comment h 9 4 "$BOTLOGIN" "<!-- cyl-example-screenshots:ios -->
 old links"
 run h ios 4 1001
 check "(h) an existing comment is updated" has h 9 "produced no example screenshot"
@@ -291,7 +292,7 @@ check "(i) a 404 is a listing failure, not an empty run" infile "$tmp/i/summary"
 # (j) the comment list fails (500, 404): a warning, nothing is written, never a second comment
 reset j
 page j 1001 1 "$(art 31 example-screenshot-ios-A false 1024 2027-01-13T10:00:00Z)"
-comment j 9 4 "github-actions[bot]" "<!-- cyl-example-screenshots:ios -->
+comment j 9 4 "$BOTLOGIN" "<!-- cyl-example-screenshots:ios -->
 old"
 run j ios 4 1001 "GH_FAIL=comments:500"
 check "(j) 500: exits 0" eq "$rc" 0
@@ -312,7 +313,7 @@ check "(k) a warning with the reason" infile "$tmp/err" "Could not write the com
 check "(k) no comment exists" eq "$(ncomments k 9)" 0
 check "(k) the summary has the link" infile "$tmp/k/summary" "artifacts/31"
 check "(k) the summary has the reason" infile "$tmp/k/summary" "HTTP 403"
-comment k 9 9 "github-actions[bot]" "<!-- cyl-example-screenshots:ios -->
+comment k 9 9 "$BOTLOGIN" "<!-- cyl-example-screenshots:ios -->
 old"
 run k ios 9 1001 "GH_FAIL=patch:404"
 check "(k) a failing update is a warning too" infile "$tmp/err" "Could not update the comment"
@@ -358,7 +359,7 @@ check "(n) the summary has the link" infile "$tmp/n/summary" "artifacts/31"
 # (o) unsafe names are skipped
 reset o
 page o 1001 1 "$(art 61 "example-screenshot-ios-ok" false 1024 2027-01-13T10:00:00Z)" "$(art 62 "example-screenshot-ios-a b" false 1024 2027-01-13T10:00:00Z)" \
-  "$(art 63 "example-screenshot-ios-<img>" false 1024 2027-01-13T10:00:00Z)" "$(art 64 "example-screenshot-ios-x](http://evil)" false 1024 2027-01-13T10:00:00Z)"
+  "$(art 63 "example-screenshot-ios-<img>" false 1024 2027-01-13T10:00:00Z)" "$(art 64 "example-screenshot-ios-x](evil-link)" false 1024 2027-01-13T10:00:00Z)"
 run o ios 3 1001
 check "(o) the safe name is listed" has o 1000 "artifacts/61"
 check "(o) a name with a space is skipped" no o 1000 "artifacts/62"
