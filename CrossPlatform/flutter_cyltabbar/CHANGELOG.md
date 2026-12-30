@@ -1,3 +1,7 @@
+## 1.120.0
+
+* Released with CYLTabBarController 1.120.0. (placeholder: describe the release)
+
 ## 1.101.2
 
 * No Flutter change. Released with the HarmonyOS fix: `cyltabbar` imports the GIF timing file from the renamed `cyl-animated-item` package

@@ -108,6 +108,20 @@ enum CYLTabBarMinimizeEnvironment {
     }
 
     /**
+     * [CN] 选中的视图控制器在屏幕上对应的控制器。UIKit 会把从代码选中的“更多”之后的页面放在“更多”导航控制器中（位于列表之后）显示：此时选中的
+     *      视图控制器没有 window，页面是“更多”导航控制器的栈顶。
+     * [EN] The controller on screen for the selected one. UIKit shows a page selected by code behind "More" inside the More navigation
+     *      controller, after its list: the selected controller then has no window, and the page is the More navigation controller's top.
+     */
+    static func onScreenViewController(_ selectedViewController: UIViewController?, in tabBarController: UITabBarController?) -> UIViewController? {
+        guard let selectedViewController, selectedViewController.viewIfLoaded?.window == nil,
+              let more = tabBarController?.moreNavigationController,
+              let topPage = more.topViewController, topPage !== more.viewControllers.first,
+              topPage.viewIfLoaded?.window != nil else { return selectedViewController }
+        return topPage
+    }
+
+    /**
      * [EN] The scroll view that drives the tab bar, chosen as UIKit does: the page's bottom content scroll view, otherwise the first
      *      visible scroll view that scrolls vertically (breadth first, so a list inside a horizontal pager wins over the pager), otherwise
      *      the first scroll view. Never loads a view.
@@ -200,6 +214,8 @@ final class CYLTabBarMinimizeScrollTracker: NSObject, UIGestureRecognizerDelegat
     private var scrolledDistance: CGFloat = 0
     /// [EN] YES when the tab bar was hidden by scrolling, not by the app. [CN] TabBar 是滚动隐藏的，而不是 App 自己隐藏的。
     private var hiddenByScroll = false
+    /// [EN] YES while the handler holds the bar shrunk instead of hidden. [CN] 处理闭包以缩小代替隐藏期间为 YES。
+    private var shrunkByHandler = false
     /// [EN] Liquid Glass: the minimized state the tab bar was last laid out for. [CN] 液态玻璃：上次布局时 TabBar 的缩小状态。
     private var laidOutMinimized = false
     private var checkTimer: Timer?
@@ -420,7 +436,7 @@ final class CYLTabBarMinimizeScrollTracker: NSObject, UIGestureRecognizerDelegat
         hideSessionActive = true
         sessionScrollView = scrollView
         sessionSelectedViewController = selectedViewController
-        sessionPage = Env.visibleViewController(selectedViewController)
+        sessionPage = Env.visibleViewController(Env.onScreenViewController(selectedViewController, in: tabBarController))
         sessionWindow = tabBarController?.viewIfLoaded?.window
         sessionBehavior = tabBarController?.cyl_tabBarMinimizeBehavior ?? .automatic
         sessionMode = mode
@@ -450,7 +466,7 @@ final class CYLTabBarMinimizeScrollTracker: NSObject, UIGestureRecognizerDelegat
         if selectedViewController == nil || selectedViewController !== sessionSelectedViewController {
             return "tab changed"
         }
-        if sessionPage == nil || Env.visibleViewController(selectedViewController) !== sessionPage {
+        if sessionPage == nil || Env.visibleViewController(Env.onScreenViewController(selectedViewController, in: tabBarController)) !== sessionPage {
             return "page changed (push / pop)"
         }
         if sessionWindow == nil || tabBarController?.viewIfLoaded?.window !== sessionWindow {
@@ -483,7 +499,7 @@ final class CYLTabBarMinimizeScrollTracker: NSObject, UIGestureRecognizerDelegat
         // [CN] 已被 App 或 UIKit 重新显示：不再是滚动隐藏状态。我们自己的隐藏进行中时不判断：调用期间及之后 0.5 秒内，扁平样式可能仍报告 TabBar 为显示
         //      （在 iOS 26.5 上出现）。
         let ownHideUnderWay = settingTabBarHidden || (lastOwnRequestHidden && CACurrentMediaTime() - lastOwnRequestTime < 0.5)
-        if hiddenByScroll && !(tabBarController?.isTabBarHidden ?? false) && !ownHideUnderWay {
+        if hiddenByScroll && !shrunkByHandler && !(tabBarController?.isTabBarHidden ?? false) && !ownHideUnderWay {
             Env.log("no longer hidden by scrolling", "the tab bar was shown again by the app or UIKit")
             hiddenByScroll = false
         }
@@ -593,14 +609,15 @@ final class CYLTabBarMinimizeScrollTracker: NSObject, UIGestureRecognizerDelegat
      * [CN] 要跟随的滚动视图。当前页面不变且所跟随的滚动视图仍在屏幕上时，在一段时间内直接复用，不必每次布局都遍历视图层级。新页面总会立即查找。
      */
     func scrollView(forSelectedViewController selectedViewController: UIViewController?) -> UIScrollView? {
-        let page = Env.visibleViewController(selectedViewController)
+        let onScreen = Env.onScreenViewController(selectedViewController, in: tabBarController)
+        let page = Env.visibleViewController(onScreen)
         let now = CACurrentMediaTime()
         if let page, page === resolvedPage, now - resolvedAt < Constants.resolveCacheDuration, scrollView == nil || scrollView?.window != nil {
             return scrollView
         }
         resolvedPage = page
         resolvedAt = now
-        return Env.scrollView(for: selectedViewController)
+        return Env.scrollView(for: onScreen)
     }
 
     /// [EN] Runs the check timer while it is needed: always for the classic path, and for every path while the bar is hidden or minimized.
@@ -826,7 +843,7 @@ final class CYLTabBarMinimizeScrollTracker: NSObject, UIGestureRecognizerDelegat
         }
         hiddenByScroll = false
         guard mode == .flatDesign || mode == .classic else { return }
-        if tabBarController?.isTabBarHidden ?? false {
+        if shrunkByHandler || (tabBarController?.isTabBarHidden ?? false) {
             setTabBarHiddenFromScroll(false)
         }
         updateCheckTimer()
@@ -835,6 +852,15 @@ final class CYLTabBarMinimizeScrollTracker: NSObject, UIGestureRecognizerDelegat
     /// [EN] Scroll hiding's own call of the public `-setTabBarHidden:animated:`, marked so it is not taken for the app's.
     /// [CN] 滚动隐藏自己调用公开的 `-setTabBarHidden:animated:`，做上标记，避免被当作 App 的调用。
     private func setTabBarHiddenFromScroll(_ hidden: Bool) {
+        if mode == .classic, let handler = tabBarController?.cylScrollMinimizeHandler {
+            // [EN] Set before the call: the handler lays out, which runs `validateHideSession()` while the bar is not hidden.
+            // [CN] 调用前先置位：处理方会触发布局，进而在 TabBar 未隐藏的情况下执行 `validateHideSession()`。
+            shrunkByHandler = hidden
+            if handler(hidden) {
+                return
+            }
+        }
+        shrunkByHandler = false
         settingTabBarHidden = true
         lastOwnRequestHidden = hidden
         lastOwnRequestTime = CACurrentMediaTime()
@@ -860,6 +886,14 @@ final class CYLTabBarMinimizeScrollTracker: NSObject, UIGestureRecognizerDelegat
         // [EN] Any accepted app request: the safety net in `minimizeTabBar()` no longer takes the bar back.
         // [CN] 任何被接受的 App 请求：`minimizeTabBar()` 中的安全网不再收回 TabBar。
         appTookTabBarOver = true
+        // [EN] The handler is called last: it lays out, which runs `validateHideSession()`. [CN] 处理方放在最后调用：它会触发布局并执行 `validateHideSession()`。
+        let expandsBar = shrunkByHandler
+        defer {
+            if expandsBar {
+                _ = tabBarController?.cylScrollMinimizeHandler?(false)
+            }
+        }
+        shrunkByHandler = false
         guard hiddenByScroll || hideSessionActive else { return }
         Env.log("the app takes the tab bar over", hidden ? "setTabBarHidden:YES" : "setTabBarHidden:NO")
         hiddenByScroll = false
@@ -896,6 +930,8 @@ final class CYLTabBarMinimizeSettings: NSObject {
     var tracker: CYLTabBarMinimizeScrollTracker?
     /// [EN] Liquid Glass: `Never` is held to expand the bar until the user starts a new drag. [CN] 液态玻璃：为恢复 TabBar 保持 `Never`，直到用户开始新的拖动。
     var holdsSystemNever = false
+    /// [EN] See `cylScrollMinimizeHandler`. [CN] 见 `cylScrollMinimizeHandler`。
+    var minimizeHandler: ((Bool) -> Bool)?
 }
 
 private enum CYLTabBarMinimizeKeys {
@@ -933,6 +969,25 @@ extension CYLTabBarController {
         let settings = CYLTabBarMinimizeSettings()
         objc_setAssociatedObject(self, CYLTabBarMinimizeKeys.settings, settings, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         return settings
+    }
+
+    /**
+     * [EN] For `CYLTabBarControllerLegacyGlass`: called where scrolling would hide (true) or show (false) the classic tab bar.
+     *      Returning true means the handler shrank or expanded the bar itself, so it is not hidden.
+     * [CN] 供 `CYLTabBarControllerLegacyGlass` 使用：滚动本应隐藏（true）或显示（false）经典 TabBar 时调用。返回 true 表示已自行缩小或恢复，
+     *      不再隐藏 TabBar。
+     */
+    @_spi(CYLLegacyGlass) public var cylScrollMinimizeHandler: ((Bool) -> Bool)? {
+        get { cylMinimize.minimizeHandler }
+        set { cylMinimize.minimizeHandler = newValue }
+    }
+
+    /**
+     * [EN] For `CYLTabBarControllerLegacyGlass`: brings back a bar that scrolling shrank, as a restore does.
+     * [CN] 供 `CYLTabBarControllerLegacyGlass` 使用：恢复被滚动缩小的 TabBar。
+     */
+    @_spi(CYLLegacyGlass) public func cylRestoreScrollMinimizedTabBar() {
+        cylMinimize.tracker?.restoreTabBar(reason: "the shrunk bar was tapped")
     }
 
     @objc(cyl_tabBarMinimizeScrollViewForViewController:)

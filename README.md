@@ -342,10 +342,11 @@ Preview of the latest version on iOS 27+
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.2"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.120.0"),
     // The thin source mirror (a few MB, not the whole repository).
     // No animation library: add `traits: []` to the package line. lottie-spm and rive-ios stay out of the download only with Swift 6.3+ / Xcode 27; older toolchains still fetch them (docs/Swift-Package-On-Demand-Engines.md, "Consumer troubleshooting").
     // Rive: `traits: [.trait(name: "Rive")]`; Lottie and Rive together: `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` (naming a trait replaces the default one).
+    // Glass tab bar on iOS 15 to 25 (off by default): trait `LegacyGlass` and product `CYLTabBarControllerLegacyGlass`; the `.liquidGlass` style then turns it on (docs/Liquid-Glass-Robustness.md, "Fluid style parity").
     // Use ONE of the two URLs in the whole app: both together fail to resolve (same target names). If you also use CYLTableViewPlaceHolder or CYLSearchViewController through SwiftPM, use the URL they use.
 ],
 targets: [

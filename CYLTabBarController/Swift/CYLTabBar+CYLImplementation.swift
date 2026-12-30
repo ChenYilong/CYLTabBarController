@@ -59,6 +59,11 @@ final class CYLTabBarStorage: NSObject {
     var tabBarItemWidth: CGFloat = 0
     var tabImageViewDefaultOffset: CGFloat = 0
     var itemEdgeInsets: UIEdgeInsets = .zero
+    /// [EN] Set by the legacy glass, see `cylPassesThroughTouch` and `cylPlusButtonAlignmentOffset`. [CN] 由旧系统玻璃设置。
+    var passesThroughTouch: ((CGPoint) -> Bool)?
+    var standardAppearanceDidChange: (() -> Void)?
+    var plusButtonAlignmentOffset: CGFloat = 0
+    var legacyMovedControl: (view: UIView, originX: CGFloat)?
     var tabBarButtonArray: [UIControl] = []
     var plusButton: CYLPlusButton?
 
@@ -611,6 +616,8 @@ extension CYLTabBar {
 
     private func cylLayoutTabBarSubviews() {
         let storage = cylTabBarStorage
+        // [EN] Super just placed the buttons again. [CN] super 刚重新摆放了按钮。
+        storage.legacyMovedControl = nil
         storage.tabBarButtonArray = cylOriginalTabBarButtons().compactMap { $0 as? UIControl }
         cylPresetUnselectedItemTintColor()
         if let firstButton = storage.tabBarButtonArray.first {
@@ -1180,8 +1187,15 @@ extension CYLTabBar {
         if !CYLConstants.isLiquidGlassActive() {
             let multiplierOfTabBarHeight = cylMultiplierOfTabBarHeight()
             let constantOfPlusButtonCenterYOffset = cylConstantOfPlusButtonCenterYOffset(forTabBarHeight: tabBarHeight)
-            cylTabBarStorage.plusButton?.center = CGPoint(x: tabBarWidth * 0.5,
-                                                          y: tabBarHeight * multiplierOfTabBarHeight + constantOfPlusButtonCenterYOffset)
+            var centerY = tabBarHeight * multiplierOfTabBarHeight + constantOfPlusButtonCenterYOffset + cylTabBarStorage.plusButtonAlignmentOffset
+            // [EN] Legacy glass: as on Liquid Glass, a plus button without a title sits on the capsule's middle.
+            // [CN] 旧系统玻璃：与液态玻璃一致，没有标题的 PlusButton 位于胶囊中线。
+            if cylLegacyPlatterView != nil, let button = registeredPlusButton, (button.currentTitle ?? "").isEmpty,
+               (button.currentAttributedTitle?.length ?? 0) == 0, !button.cylPlusButtonAppliesCenterYOffsetWithoutTitle() {
+                // [EN] From the offset, not the capsule view: the capsule is not laid out on the first pass. [CN] 由偏移计算：首次布局时胶囊尚未排版。
+                centerY = tabBarHeight * 0.5 + cylTabBarStorage.plusButtonAlignmentOffset
+            }
+            cylTabBarStorage.plusButton?.center = CGPoint(x: tabBarWidth * 0.5, y: centerY)
             if let plusButton {
                 let storage = cylTabBarStorage
                 let childViewX = storage.itemLayoutLeading + CGFloat(plusButtonIndex) * (cyl_tabBarItemWidth + storage.itemLayoutSpacing)
@@ -1553,8 +1567,10 @@ extension CYLTabBar {
         if clipsToBounds && !self.point(inside: point, with: event) {
             return superHitTest(point)
         }
-        // [EN] Guard: only with a plus button. [CN] 仅在有 PlusButton 时处理。
-        if let plusButton = cylTabBarPlusButton() {
+        // [EN] Guard: only with a plus button. Not while the legacy glass hides it (shrunk bar, search field): the accessory or
+        //      the search field is in its place and gets the touch.
+        // [CN] 仅在有 PlusButton 时处理。旧系统玻璃隐藏它期间（缩小的 TabBar、搜索框）除外：它的位置上是附件视图或搜索框，触摸交给它们。
+        if let plusButton = cylTabBarPlusButton(), cylLegacyPlatterView == nil || !plusButton.cylIsInvisiable() {
             // [EN] FIX: issue #202 — a subview of the plus button that takes touches (a control, or a view with a gesture
             //      recognizer) gets the touch first; it used to be swallowed by the plus button.
             // [CN] PlusButton 中自己接收触摸的子视图（控件，或带手势的视图）优先获得触摸；以前会被 PlusButton 拦截。
@@ -1567,6 +1583,15 @@ extension CYLTabBar {
             //      reaches here, so an area above or below the bar takes the touch instead of the page behind.
             // [CN] 可点击区域位于 PlusButton 父视图坐标系；液态玻璃下父视图是 platter 而不是本 TabBar，需要先转换（与 #653 的 Tab 按钮相同）。
             //      本 TabBar 之外的点也会走到这里，因此 TabBar 上方或下方的扩展区域会接收点击，而不再穿透到后面的页面。
+            // [EN] Legacy glass only: the inline accessory, added above the PlusButton, takes the touch where it covers the
+            //      PlusButton's touchable area; the PlusButton keeps every other point of that area, tab buttons included.
+            // [CN] 仅旧系统玻璃：添加在 PlusButton 之上的行内附件在覆盖其可点击区域处优先获得触摸；PlusButton 保留该区域的其余位置（包括 Tab 按钮）。
+            if let accessory = cylLegacyAccessoryView, accessory.superview === self, accessory.isUserInteractionEnabled,
+               !accessory.cylIsInvisiable(), let plusIndex = subviews.firstIndex(of: plusButton),
+               let accessoryIndex = subviews.firstIndex(of: accessory), accessoryIndex > plusIndex,
+               let hitView = accessory.hitTest(accessory.convert(point, from: self), with: event) {
+                return hitView
+            }
             if plusButton.touchableRect(in: self).contains(point) {
                 return plusButton
             }

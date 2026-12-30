@@ -3679,6 +3679,9 @@ private final class CYLAnimatedItemStillCache: @unchecked Sendable {
     }
 }
 
+#if CYL_ANIMATION_ENGINE_AVAILABLE
+// [CN] 只有引擎路径会把条目加入这里，因此本队列仅在有引擎时编译。
+// [EN] Only the engine path adds items here, so this queue is compiled only with the engine.
 /// [EN] The engine views that stills stood in for while a list scrolled, built after the scroll: a few per frame, items on screen first,
 ///      so the end of a scroll has no long frame. Main thread only.
 /// [CN] 列表滚动期间由静帧代替的引擎视图，在滚动结束后创建：每帧少量，屏幕上的条目优先，滚动结束时不会出现长帧。仅主线程使用。
@@ -3717,6 +3720,7 @@ private final class CYLAnimatedItemDeferredBuilds {
 private struct CYLAnimatedItemWeakView {
     weak var view: CYLAnimatedItemView?
 }
+#endif
 
 /// [EN] The view's own copy of its last frame, for engines that draw with the GPU and offer one (PAG `makeSnapshot`, a 32-bit BGRA
 ///      `CVPixelBuffer`); nil otherwise. [CN] 视图自身提供的最后一帧副本，用于用 GPU 绘制且提供该方法的引擎（PAG `makeSnapshot`，32 位 BGRA

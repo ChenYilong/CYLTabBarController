@@ -27,6 +27,11 @@ let package = Package(
         //      每一层的 Objective-C 声明是各自独立的 C target（CYLUtilsObjC、CYLBadgeObjC），都不依赖 TabBar。
         .library(name: "CYLUtilsKit", targets: ["CYLUtilsKit"]),
         .library(name: "CYLBadge", targets: ["CYLBadge"]),
+        // [EN] The glass tab bar for iOS 15 to 25 (docs/Liquid-Glass-Robustness.md, "Fluid style parity"). Add this product and enable the trait
+        //      `LegacyGlass`; without the trait it has no code. No other product depends on it.
+        // [CN] iOS 15 至 25 的玻璃 TabBar（docs/Liquid-Glass-Robustness.md，"Fluid style parity"）。需添加本产品并开启 trait `LegacyGlass`；
+        //      未开启时没有任何代码。其他产品都不依赖它。
+        .library(name: "CYLTabBarControllerLegacyGlass", targets: ["CYLTabBarControllerLegacyGlass"]),
     ],
     // [EN] `Lottie` (on by default): the Lottie 4 player and its package lottie-spm. A consumer that wants no Lottie writes `traits: []`; the tab bar then
     //      shows static images and the other engines' animators stay inactive, as with the CocoaPods core without an animation subspec.
@@ -45,6 +50,9 @@ let package = Package(
         //      带来 ZipArchive 2.4.3 与静态的 ProtobufObjC.xcframework；其 LICENSE 与 NOTICE 要求署名）。
         .trait(name: "PAG", description: "The PAG animation player (package pag-ios)."),
         .trait(name: "SVGA", description: "The SVGA animation player (package SVGAPlayer-Lite)."),
+        // [EN] `LegacyGlass` (off by default): the source of the product `CYLTabBarControllerLegacyGlass`. No package dependency.
+        // [CN] `LegacyGlass`（默认关闭）：产品 `CYLTabBarControllerLegacyGlass` 的代码。不引入任何依赖包。
+        .trait(name: "LegacyGlass", description: "The glass tab bar for iOS 15 to 25 (product CYLTabBarControllerLegacyGlass)."),
     ],
     dependencies: [
         // Same requirement as the podspec's `LottieSwift` subspec: 'lottie-ios', '>= 4.5.1' (`removeValueProvider(for:)`).
@@ -175,6 +183,14 @@ let package = Package(
             path: "CYLTabBarController/RiveSwift",
             swiftSettings: [.define("CYL_RIVE", .when(traits: ["Rive"]))]
         ),
+        // [EN] The glass tab bar for iOS 15 to 25; the files compile only with the trait `LegacyGlass`, so without it the target is empty.
+        // [CN] iOS 15 至 25 的玻璃 TabBar；文件仅在开启 trait `LegacyGlass` 时编译，未开启时本 target 为空。
+        .target(
+            name: "CYLTabBarControllerLegacyGlass",
+            dependencies: ["CYLTabBarController", "CYLTabBarControllerObjC", "CYLAnimatedItem", "CYLAnimatedItemViews", "CYLBadge", "CYLUtilsKit"],
+            path: "CYLTabBarController/LegacyGlass",
+            swiftSettings: [.define("CYL_LEGACY_GLASS", .when(traits: ["LegacyGlass"]))]
+        ),
         // [EN] Swift migration (docs/Swift-Migration.md): SwiftPM cannot mix Swift and Objective-C in one target, so the
         //      translated files (the `Swift/` folders) are a lower target the Objective-C target depends on.
         // [CN] Swift 迁移（docs/Swift-Migration.md）：SwiftPM 不能在一个 target 中混用 Swift 与 Objective-C，因此已翻译的文件
@@ -215,7 +231,7 @@ let package = Package(
                 .product(name: "Lottie", package: "lottie-spm", condition: .when(traits: ["Lottie"])),
             ],
             path: "CYLTabBarController",
-            exclude: ["Package"],
+            exclude: ["Package", "LegacyGlass"],
             // [EN] The CYLUtils and CYLBadgeView Swift folders are the CYLUtilsKit and CYLBadge targets now; the resource bundle went with CYLUtilsKit; the lifecycle
             //      library comes through it (D8). [CN] CYLUtils 与 CYLBadgeView 的 Swift 目录现在是 CYLUtilsKit 与 CYLBadge 两个 target；资源包随 CYLUtilsKit 走；生命周期库经由它得到（D8）。
             sources: ["Swift", "CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/Swift"],

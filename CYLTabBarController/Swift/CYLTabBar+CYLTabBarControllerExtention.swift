@@ -320,8 +320,14 @@ extension CYLTabBar {
                 return abs(firstY - secondY) >= 0.5 && firstY < secondY
             }
         }
+        // [EN] A button the legacy glass moved keeps its place in the order. [CN] 旧系统玻璃移动过的按钮保持原有顺序。
+        let moved = cylTabBarStorage.legacyMovedControl
+        let originX: (UIView) -> CGFloat = { view in
+            if let moved, view === moved.view { return moved.originX }
+            return view.frame.origin.x
+        }
         return { first, second in
-            isRightToLeft ? first.frame.origin.x > second.frame.origin.x : first.frame.origin.x < second.frame.origin.x
+            isRightToLeft ? originX(first) > originX(second) : originX(first) < originX(second)
         }
     }
 
@@ -607,7 +613,7 @@ extension UITabBar {
 
     /** [EN] The platter view, kept weakly. [CN] platter 视图，弱引用。 */
     @objc open weak var cyl_platterView: UIView? {
-        @objc(cyl_platterView) get { cylPlatterView() }
+        @objc(cyl_platterView) get { cylPlatterView() ?? (self as? CYLTabBar)?.cylLegacyPlatterView }
         @objc(cyl_setPlatterView:) set { cylSetPlatterView(newValue) }
     }
     /** [EN] The portal view, kept weakly. [CN] portal 视图，弱引用。 */
@@ -627,7 +633,7 @@ extension UITabBar {
     }
     /** [EN] The platter's size, boxed. [CN] platter 的尺寸（包装形式）。 */
     @objc open var cyl_platterViewSize: NSValue! {
-        @objc(cyl_platterViewSize) get { cylPlatterViewSize() }
+        @objc(cyl_platterViewSize) get { cylPlatterViewSize() ?? (self as? CYLTabBar)?.cylLegacyPlatterView.map { NSValue(cgSize: $0.bounds.size) } }
         @objc(cyl_setPlatterViewSize:) set { cylSetPlatterViewSize(newValue) }
     }
     /** [EN] The portal layer, kept weakly. [CN] portal 图层，弱引用。 */

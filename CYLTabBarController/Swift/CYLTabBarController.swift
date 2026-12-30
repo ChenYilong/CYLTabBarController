@@ -406,6 +406,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         // [EN] The core's work is the keyed `.afterSuper` block `cyl.core.viewWillAppear` (CYLDeallocBlockExecutor), fired inside `super`. [CN] 核心的工作是带 key 的 `.afterSuper` block `cyl.core.viewWillAppear`（CYLDeallocBlockExecutor），在 `super` 内触发。
         cylRegisterViewWillAppearCallback()
         super.viewWillAppear(animated)
+        cylEnableLegacyGlassForRequestedStyle()
     }
 
     open override func viewDidAppear(_ animated: Bool) {

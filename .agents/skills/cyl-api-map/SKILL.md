@@ -11,6 +11,7 @@ Read the document for the feature before using its API. The public API is in the
 |:---|:---|
 | Installing, Swift, `import` failures | [Swift-Guide](../../../docs/Swift-Guide.md) |
 | SwiftUI | [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md) |
+| Glass tab bar on iOS 15 to 25: SwiftPM product `CYLTabBarControllerLegacyGlass` with the trait `LegacyGlass`, `cylEnableLegacyGlass(_:)`, `CYLLegacyGlassItemView` | [Fluid style parity](../../../docs/Liquid-Glass-Robustness.md#fluid-style-parity-ios-26-and-ios-15-25) |
 | Subclassing the library's classes in Swift (CYLTabBarController, CYLPlusButton, the base view controllers; Objective-C subclasses move to Swift) | [Subclassing-In-Swift](../../../docs/Subclassing-In-Swift.md) |
 | SwiftPM consumer problems: `traits: []` still downloads Lottie or Rive, binary target 'Lottie' error | [Consumer troubleshooting](../../../docs/Swift-Package-On-Demand-Engines.md) |
 | CocoaPods installation (moved from the README; PAGEnterprise needs it; Lottie 2.x is no longer supported) | [CocoaPods](../../../docs/CocoaPods.md) |

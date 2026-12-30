@@ -338,7 +338,7 @@ extension UIView {
     @objc(cyl_addPlatterViewThenBringSubviewToFront:)
     public func cylAddPlatterViewThenBringSubview(toFront view: UIView) {
         let tabBar = cylTabBarController?.tabBar as? CYLTabBar
-        if tabBar?.cyl_platterContentView != nil, let platterView = tabBar?.cyl_platterView {
+        if tabBar?.cyl_platterContentView != nil, let platterView = tabBar?.cylPlatterView() {
             platterView.addSubview(view)
         } else {
             addSubview(view)
@@ -360,7 +360,7 @@ extension UIView {
      */
     @objc(cyl_bringSubviewToFront:)
     public func cylBringSubview(toFront view: UIView) {
-        if let platterView = (cylTabBarController?.tabBar as? CYLTabBar)?.cyl_platterView {
+        if let platterView = (cylTabBarController?.tabBar as? CYLTabBar)?.cylPlatterView() {
             insertSubview(view, belowSubview: platterView)
         } else {
             cylBringSubview(toTop: view)
@@ -378,7 +378,7 @@ extension UIView {
 
     @objc(cyl_takeSnapshot)
     public func cylTakeSnapshot() -> UIImage? {
-        guard let platterView = (cylTabBarController?.tabBar as? CYLTabBar)?.cyl_platterView else {
+        guard let platterView = (cylTabBarController?.tabBar as? CYLTabBar)?.cylPlatterView() else {
             return nil
         }
         return cylTakeSnapshot(withoutViews: [platterView])
