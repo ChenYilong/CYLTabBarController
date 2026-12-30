@@ -168,10 +168,10 @@ jobs:
   # [EN] Screenshots of the Android example apps, as artifacts only (scripts/ci-android-example-screenshots.sh): nothing is committed, commented or
   #      published. It runs after `android`, on a pull request that is not a draft, never after a failed or cancelled build; being sequential, it needs
   #      no stop job (docs/instructions/ci-cd.md, rule 10). A failed debug build, KVM setup, capture or upload is a warning and the job stays green.
-  #      What can still turn it red: checkout, Java setup, Gradle setup, the job's 50-minute limit, or a lost runner.
+  #      For example, checkout, Java setup, Gradle setup, the job's 50-minute limit, or a lost runner can still turn it red.
   # [CN] Android 示例应用截图，仅作为 artifact（scripts/ci-android-example-screenshots.sh）：不提交、不评论、不发布。在 `android` 之后运行，仅限非草稿
   #      PR，构建失败或取消后不运行；因为是串行的，不需要 stop job（docs/instructions/ci-cd.md，规则 10）。debug 构建、KVM 设置、截图或上传失败只给出警告，job 仍为绿色。
-  #      仍会让 job 变红的只有：checkout、Java 设置、Gradle 设置、job 的 50 分钟时限，或 runner 丢失。
+  #      例如 checkout、Java 设置、Gradle 设置、job 的 50 分钟时限，或 runner 丢失，仍会让 job 变红。
   screenshots:
     name: Example screenshots 示例截图
     needs: [changes, android]
@@ -194,25 +194,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: "8.14.3"
-      # [EN] Debug APKs: the release builds have no signing config and cannot be installed. Any failure is tried up to three times.
-      # [CN] 使用 debug APK：release 构建没有签名配置，无法安装。任何失败最多尝试三次。
+      # [EN] Debug APKs: the release builds have no signing config and cannot be installed. Any failure is tried up to three times, within 15 minutes.
+      # [CN] 使用 debug APK：release 构建没有签名配置，无法安装。任何失败在 15 分钟内最多尝试三次。
       - name: Build the example apps (retried) 构建示例应用（重试）
         id: build
         continue-on-error: true
+        timeout-minutes: 15
         shell: bash
         run: |
           for attempt in 1 2 3; do
             if gradle -p Example-Android --console=plain :app:assembleDebug :example-gif:assembleDebug :example-pag:assembleDebug :example-rive:assembleDebug :example-remoteconfig:assembleDebug; then
               exit 0
             fi
-            echo "Gradle failed (attempt ${attempt}); retrying in $((attempt * 30)) s"
-            sleep $((attempt * 30))
+            if ((attempt < 3)); then
+              echo "Gradle failed (attempt ${attempt}); retrying in $((attempt * 30)) s"
+              sleep $((attempt * 30))
+            fi
           done
           echo "::warning::Step 'Build the example apps' failed; no screenshots."
           exit 1
       - name: Enable KVM 启用 KVM
         id: kvm
         continue-on-error: true
+        timeout-minutes: 15
         run: |
           {
             echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules &&

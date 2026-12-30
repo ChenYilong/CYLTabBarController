@@ -67,11 +67,14 @@ for x, y in plus[:1]:
 PYTHON
 }
 
-# [EN] One screenshot, only while the app still runs; a file without the PNG signature is removed. [CN] 仅当应用仍在运行时截图；没有 PNG 文件头的文件会被删除。
+# [EN] One screenshot, only while the app still runs; a file without the PNG signature is removed, one under 20000 bytes gets a warning.
+#      Neither check can tell the example from a launcher or a lock screen.
+# [CN] 仅当应用仍在运行时截图；没有 PNG 文件头的文件会被删除，小于 20000 字节的给出警告。这两项检查都无法区分示例界面与桌面或锁屏界面。
 shot() {
     adb shell pidof "$1" > /dev/null || { echo "$1 is not running: crashed?" >&2; return 1; }
     if adb exec-out screencap -p > "$2" && [[ -s "$2" && "$(head -c 8 "$2" | od -An -tx1 | tr -d ' \n')" == 89504e470d0a1a0a ]]; then
         echo "Saved $2"
+        (($(wc -c < "$2") >= 20000)) || echo "::warning::$2 is smaller than 20000 bytes: probably a blank screen."
     else
         rm -f "$2"
         echo "screencap failed for $2" >&2
@@ -82,8 +85,9 @@ shot() {
 # [EN] Every step returns on failure: `set -e` does not apply in a function called with `||`. [CN] 每一步失败即返回：以 `||` 调用的函数中 `set -e` 不生效。
 capture() {
     local example="$1" package="$2" number=1 x y
-    adb install -r -g "Example-Android/$example/build/outputs/apk/debug/$example-debug.apk" || return 1
-    adb logcat -c || return 1
+    adb install -r -g "Example-Android/$example/build/outputs/apk/debug/$example-debug.apk" \
+        || adb install -r -g "Example-Android/$example/build/outputs/apk/debug/$example-debug.apk" || return 1
+    adb logcat -c || true
     adb shell am start -W -n "$package/.MainActivity" || return 1
     # [EN] Lets the first screen settle; the PAG example's guide counts down 5 s (GuideActivity.kt). [CN] 等首屏稳定；PAG 示例的引导页倒计时 5 秒（GuideActivity.kt）。
     sleep 15
@@ -99,35 +103,45 @@ capture() {
     done 3< "$WORK/points.txt"
 }
 
-# [EN] Bounds, inside the step limit of 35 minutes: SDK install 300 s, AVD 60 s, boot 300 s, then 240 s for each of the five examples.
-# [CN] 各项时限都在步骤的 35 分钟之内：安装 SDK 300 秒、创建 AVD 60 秒、启动 300 秒，之后五个示例各 240 秒。
 # [EN] One summary row per example, and a warning when its PNG count differs from the expected one. [CN] 每个示例在 summary 中写一行，PNG 数量与应有数量不同时给出警告。
 report() {
-    local example package expected count
+    local example package expected count how="$2"
+    [[ ! "$2" =~ ^[0-9]+$ ]] || how="exit code $2"
     IFS=: read -r example package expected <<< "$1"
     count=$(find "$OUT/$example" -name '*.png' 2> /dev/null | wc -l | tr -d ' ')
     echo "| $example | $count | $expected |" >> "$SUMMARY"
     REPORTED=$((REPORTED + 1))
     if ((count != expected)); then
-        echo "::warning::Screenshots of $example differ from the expected count: $count PNGs, expected $expected, exit code $2."
+        echo "::warning::Screenshots of $example differ from the expected count: $count PNGs, expected $expected, $how."
         return 1
     fi
+    [[ "$how" != "exit code"* || "$2" == 0 ]] || echo "::warning::Capture of $example failed with $how, although it has all $count PNGs."
 }
 
+# [EN] Bounds: SDK install 300 s, AVD 60 s, boot 300 s, then 240 s for each of the five examples. With the `-k` graces, the two adb calls after the
+#      boot, and the logcat and force-stop of each example, the worst case is about 37 minutes: the step limit of 35 minutes can cut the last example.
+# [CN] 时限：安装 SDK 300 秒、创建 AVD 60 秒、启动 300 秒，之后五个示例各 240 秒。加上 `-k` 宽限时间、启动后的两次 adb 调用，以及每个示例的
+#      logcat 和 force-stop，最坏情况约 37 分钟：步骤的 35 分钟时限可能截断最后一个示例。
 main() {
     REPORTED=0
     EMULATOR=""
     rm -rf "${OUT:?}"
     printf '| Example | PNGs | Expected |\n|:---|---:|---:|\n' >> "$SUMMARY"
     trap cleanup EXIT
+    # [EN] Names whatever else makes `set -e` leave. [CN] 指明其他导致 `set -e` 退出的命令。
+    set -E
+    trap 'echo "::warning::Command failed with exit code $?: $BASH_COMMAND"' ERR
 
     # [EN] The AVD is kept in the work folder. [CN] AVD 放在工作目录中。
     export ANDROID_AVD_HOME="$WORK/avd"
     mkdir -p "$ANDROID_AVD_HOME" "$OUT"
 
+    local status
     # [EN] Process substitution, not a pipe: `yes` ends with SIGPIPE, which `pipefail` would report. [CN] 用进程替换而不是管道：`yes` 以 SIGPIPE 结束，`pipefail` 会把它当作失败。
-    timeout -k 5 300 "$SDK/cmdline-tools/latest/bin/sdkmanager" --install platform-tools emulator "$IMAGE" < <(yes) > /dev/null
-    echo no | timeout -k 5 60 "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name cyl --package "$IMAGE" --device pixel_6
+    timeout -k 5 300 "$SDK/cmdline-tools/latest/bin/sdkmanager" --install platform-tools emulator "$IMAGE" < <(trap - ERR; yes) > /dev/null \
+        || { status=$?; echo "::warning::Step 'SDK install' failed with exit code $status."; exit "$status"; }
+    echo no | timeout -k 5 60 "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name cyl --package "$IMAGE" --device pixel_6 \
+        || { status=$?; echo "::warning::Step 'AVD create' failed with exit code $status."; exit "$status"; }
 
     "$SDK/emulator/emulator" -avd cyl -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$WORK/emulator.log" 2>&1 &
     EMULATOR=$!
@@ -136,22 +150,22 @@ main() {
     until [[ "$(timeout -k 5 10 "$ADB" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" == 1 ]]; do
         # [EN] A dead emulator fails at once. [CN] 模拟器进程已退出时立即失败。
         if ! kill -0 "$EMULATOR" 2> /dev/null && ! pgrep -f qemu-system > /dev/null 2>&1; then
-            echo "::warning::The emulator process exited before it booted."
+            echo "::warning::Step 'emulator boot' failed with exit code 1: the emulator process exited before it booted."
             tail -n 50 "$WORK/emulator.log" >&2
             exit 1
         fi
         if ((SECONDS >= deadline)); then
-            echo "::warning::The emulator did not boot in 300 s."
+            echo "::warning::Step 'emulator boot' failed with exit code 1: the emulator did not boot in 300 s."
             tail -n 50 "$WORK/emulator.log" >&2
             exit 1
         fi
         sleep 2
     done
     # [EN] Turns error dialogs off and unlocks the screen. [CN] 关闭错误对话框并解锁屏幕。
-    adb shell settings put global hide_error_dialogs 1
-    adb shell input keyevent 82
+    adb shell settings put global hide_error_dialogs 1 || true
+    adb shell input keyevent 82 || true
 
-    local entry example package status failed=0
+    local entry example package failed=0
     for entry in "${ENTRIES[@]}"; do
         IFS=: read -r example package _ <<< "$entry"
         mkdir -p "$OUT/$example"
@@ -171,7 +185,7 @@ main() {
 cleanup() {
     local entry
     for entry in "${ENTRIES[@]:$REPORTED}"; do
-        report "$entry" "not run" || true
+        report "$entry" "its capture did not finish" || true
     done
     if [[ -n "$EMULATOR" ]]; then
         timeout -k 5 10 "$ADB" emu kill > /dev/null 2>&1 || true
