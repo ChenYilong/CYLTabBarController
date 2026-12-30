@@ -80,7 +80,13 @@ done
 #      tests no code, so it never makes a run a reference. The name is matched as a prefix, so a copy named after its workflow counts as the gate too.
 # [CN] 门禁 `Merge conflicts`（ios.yml，ci-cd.md 规则 25）在每次到达它且没有冲突的非草稿运行中都成功，其他 job 全部跳过时也一样；它不测试代码，所以不能让运行成为参照。
 #      按前缀匹配名称，因此以所属 workflow 命名的副本同样算门禁。
-for job in "Merge conflicts" "Merge conflicts (android.yml)"; do
+# [EN] The name is read from ios.yml (job `conflict-gate`), not typed here: renaming the job without the prefix in ci-changes.sh turns these cases red.
+#      WORKFLOW=<file> tests a copy. [CN] 名称从 ios.yml（job `conflict-gate`）读取而不是在此手写：改了 job 名称而没有改 ci-changes.sh 中的前缀，这些用例会变红。
+#      WORKFLOW=<文件> 用于测试副本。
+WORKFLOW="${WORKFLOW:-$SRC/../.github/workflows/ios.yml}"
+GATE_NAME="$(awk '/^  conflict-gate:$/ { on = 1; next } on && /^    name: / { sub(/^    name: /, ""); print; exit }' "$WORKFLOW")"
+if [[ -z "$GATE_NAME" ]]; then echo "FAIL the job conflict-gate has no name in $WORKFLOW"; fail=1; fi
+for job in "$GATE_NAME" "$GATE_NAME (android.yml)"; do
     decide "a run whose only success is the gate '$job' is not a reference" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" NAMED_SHAS="$TB" NAMED_JOB="$job"
 done
 # [EN] Each alone: stop at the first green commit, and an identical tree. [CN] 单独覆盖：停在第一个绿色提交；文件树相同。
