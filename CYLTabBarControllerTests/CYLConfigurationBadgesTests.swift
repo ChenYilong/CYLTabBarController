@@ -431,7 +431,11 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         let text = hex(badgeHost.cyl_badgeTextColor)
         let page = try XCTUnwrap(controller.viewControllers?[1])
         for theme in CYLDemoThemes.all {
-            apply(theme, to: controller)
+            // [EN] The network skin downloads its icons: a copy with the same colors and no URLs keeps the test offline.
+            // [CN] 网络皮肤会下载图标：使用颜色相同、不含 URL 的副本，使测试可离线运行。
+            let offline = theme.iconURLs.isEmpty && theme.plusButtonIconURLs.isEmpty
+                ? theme : CYLDemoTheme(theme.identifier, tint: theme.tintColor, bar: theme.barColor, normal: theme.normalColor)
+            apply(offline, to: controller)
             // [EN] A skin can rebuild the tab buttons: read the host again. [CN] 皮肤可能重建 Tab 按钮：重新读取宿主。
             let badgeHost = try XCTUnwrap(host(page), theme.identifier)
             XCTAssertEqual(hex(badgeHost.cyl_badgeBackgroundColor), background, theme.identifier)
