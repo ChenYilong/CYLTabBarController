@@ -425,6 +425,20 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         settle(controller)
     }
 
+    func testTintedSkinColorsTabsButNotBadges() throws {
+        let (controller, _) = try flatBadge()
+        let skin = CYLDemoTheme("Tinted", tint: .white)
+        let appearance = try XCTUnwrap(skin.cyl_tabBarAppearance(for: controller))
+        let untouched = UITabBarAppearance()
+        untouched.configureWithOpaqueBackground()
+        let expected = hex(untouched.stackedLayoutAppearance.normal.badgeBackgroundColor)
+        for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+            XCTAssertEqual(item.selected.iconColor, .white)
+            XCTAssertEqual(item.selected.titleTextAttributes[.foregroundColor] as? UIColor, .white)
+            XCTAssertEqual(hex(item.normal.badgeBackgroundColor), expected)
+        }
+    }
+
     func testEveryBuiltInSkinLeavesTheDefaultBadgeColors() throws {
         let (controller, badgeHost) = try flatBadge()
         let background = hex(badgeHost.cyl_badgeBackgroundColor)
