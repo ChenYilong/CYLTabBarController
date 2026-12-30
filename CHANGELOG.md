@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Behaviour change: a skin no longer colors badges on iOS / 行为变化：iOS 上皮肤不再给角标着色
+
+- **[EN]** `CYLTabBarItemBadgeBackgroundColor`, in a skin or at the top level of a configuration, no longer changes a `CYLBadge` color on iOS, in any tab bar style. The key is still accepted; `CYLTabBarItemBadgePositionAdjustment` still applies. To color a badge, use the `color` of the tab's badge style or the `CYLBadge` API: `cyl_badgeBackgroundColor`, `cyl_badgeTextColor` or `CYLBadgeAppearance`.
+- **[CN]** 写在皮肤或配置顶层的 `CYLTabBarItemBadgeBackgroundColor` 在 iOS 上不再改变任何 TabBar 样式中 `CYLBadge` 的颜色。该键仍被接受；`CYLTabBarItemBadgePositionAdjustment` 仍然生效。要设置角标颜色，请使用 Tab 角标样式的 `color` 或 `CYLBadge` 的 API：`cyl_badgeBackgroundColor`、`cyl_badgeTextColor` 或 `CYLBadgeAppearance`。
+
 ### Behaviour change: the FlatDesign tab bar no longer colors badges from the appearance / 行为变化：扁平样式 TabBar 不再按 appearance 给角标着色
 
 - **[EN]** `UITabBarItemStateAppearance.badgeBackgroundColor` and the foreground color of `badgeTextAttributes`, set on `standardAppearance` by an app or a skin, no longer change a `CYLBadge` color on the FlatDesign tab bar. With a skin whose tint is white, badges with white text showed blank. The badge font and `badgePositionAdjustment` still apply. To color a badge, use the `CYLBadge` API: `cyl_badgeBackgroundColor`, `cyl_badgeTextColor` or `CYLBadgeAppearance`.

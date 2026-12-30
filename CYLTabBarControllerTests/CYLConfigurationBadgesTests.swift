@@ -380,14 +380,15 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         let skinned = try XCTUnwrap(host(controller.viewControllers![1]))
         XCTAssertEqual(hex(own.cyl_badgeBackgroundColor), "#FF0000", "the tab's own color wins")
         XCTAssertEqual(own.cyl_badgeCenterOffset, CGPoint(x: 1, y: 1), "the tab's own offset wins")
-        XCTAssertEqual(hex(skinned.cyl_badgeBackgroundColor), "#00FF00", "the skin's color")
+        let untouched = hex(CYLBadgeAppearance.global.backgroundColor)
+        XCTAssertEqual(hex(skinned.cyl_badgeBackgroundColor), untouched, "a skin never colors a badge")
         XCTAssertEqual(skinned.cyl_badgeCenterOffset, CGPoint(x: 3, y: 4), "the skin's offset")
         switchSkin(controller, manager: manager, to: "dark")
         // [EN] Wait for the restyled badge instead of a fixed pause: a loaded full run can be slower than 1.2 s.
         // [CN] 等待角标完成重新着色，而不是固定等待：负载高的完整测试可能慢于 1.2 秒。
-        settle(controller, until: { self.host(controller.viewControllers![1]).map { self.hex($0.cyl_badgeBackgroundColor) == "#0000FF" } ?? false })
+        settle(controller, until: { self.host(controller.viewControllers![1])?.cyl_badgeCenterOffset == CGPoint(x: 5, y: 6) })
         let skinnedAfter = try XCTUnwrap(host(controller.viewControllers![1]))
-        XCTAssertEqual(hex(skinnedAfter.cyl_badgeBackgroundColor), "#0000FF", "a skin switch restyles the badge")
+        XCTAssertEqual(hex(skinnedAfter.cyl_badgeBackgroundColor), untouched, "nor does a skin switch")
         XCTAssertEqual(skinnedAfter.cyl_badgeCenterOffset, CGPoint(x: 5, y: 6))
         XCTAssertEqual(badgeText(controller, 1), "2", "and keeps its value")
         XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![0])).cyl_badgeBackgroundColor), "#FF0000", "the own color still wins")
@@ -399,7 +400,7 @@ final class CYLConfigurationBadgesTests: XCTestCase {
             cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeValue: "1"]), tab("B")],
         ])
         let host = try XCTUnwrap(host(controller.viewControllers![0]))
-        XCTAssertEqual(hex(host.cyl_badgeBackgroundColor), "#00FF00")
+        XCTAssertEqual(hex(host.cyl_badgeBackgroundColor), hex(CYLBadgeAppearance.global.backgroundColor))
         XCTAssertEqual(host.cyl_badgeCenterOffset, CGPoint(x: 2, y: -2))
     }
 
@@ -464,6 +465,33 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         XCTAssertEqual(hex(badgeHost.cyl_badgeTextColor), text)
         XCTAssertEqual(badgeHost.cyl_badgeFont, font)
         XCTAssertEqual(badgeHost.cyl_badgeCenterOffset, CGPoint(x: 2, y: -2))
+    }
+
+    /// [EN] The skin key and a skin switch leave the badge's default color and a color set through the API alone; UIKit's own
+    ///      badge color still follows a skin that sets it on the appearance.
+    /// [CN] 皮肤键与换肤不改变角标的默认颜色和通过 API 设置的颜色；在 appearance 上设置角标颜色的皮肤仍决定 UIKit 自带角标的颜色。
+    func testASkinSwitchKeepsBadgeColorsAndStillStylesTheUIKitBadge() throws {
+        let manager = UUID().uuidString
+        let controller = shown([
+            cylTabBarControllerThemeManagerName: manager,
+            cylTabBarControllerThemes: ["light": [skinBadgeColor: "#00FF00"], "dark": [skinBadgeColor: "#0000FF"]],
+            cylTabBarControllerThemeIdentifier: "light",
+            cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeValue: "1"]), tab("B", [badgeValue: "2"])],
+        ])
+        let untouched = hex(CYLBadgeAppearance.global.backgroundColor)
+        try XCTUnwrap(host(controller.viewControllers![1])).cyl_badgeBackgroundColor = .purple
+        switchSkin(controller, manager: manager, to: "dark")
+        settle(controller)
+        XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![0])).cyl_badgeBackgroundColor), untouched)
+        XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![1])).cyl_badgeBackgroundColor), hex(.purple))
+
+        let skin = try XCTUnwrap(CYLDemoThemes.all.first { $0.identifier == "Grapefruit" })
+        controller.cyl_themeDidChange(by: CYLThemeManagerCenter.themeManager(withName: manager as NSString),
+                                      identifier: skin.identifier as NSString, theme: skin)
+        settle(controller)
+        XCTAssertEqual(hex(controller.tabBar.standardAppearance.stackedLayoutAppearance.normal.badgeBackgroundColor),
+                       hex(skin.tintColor))
+        XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![1])).cyl_badgeBackgroundColor), hex(.purple))
     }
 
     // MARK: Protocol Buffers: map values are strings
