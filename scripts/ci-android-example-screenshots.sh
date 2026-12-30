@@ -13,7 +13,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-SDK="${ANDROID_HOME:?ANDROID_HOME is not set}"
+[[ -n "${ANDROID_HOME:-}" ]] || { echo "::warning::ANDROID_HOME is not set."; exit 1; }
+SDK="$ANDROID_HOME"
 IMAGE="system-images;android-34;default;x86_64"
 WORK="${RUNNER_TEMP:-$(mktemp -d)}"
 export RUNNER_TEMP="$WORK"
@@ -34,8 +35,9 @@ adb() {
 #      hierarchy (`dumpsys activity top`).
 # [CN] 要点击的位置，每行一个 "tab x y" 或 "plus x y"：从第 2 个起的 Tab 按钮（从左到右），然后是 PlusButton。从视图层级（`dumpsys activity top`）读取。
 tap_points() {
+    local package="$1"
     adb shell dumpsys activity top > "$WORK/activity.txt" || return 1
-    python3 - "$1" "$WORK/activity.txt" <<'PYTHON'
+    python3 - "$package" "$WORK/activity.txt" <<'PYTHON'
 import re, sys
 package, path = sys.argv[1], sys.argv[2]
 view = re.compile(r"^(\s*)([\w.$]+)\{\w+ ([VIG])\S* \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)")
@@ -67,17 +69,17 @@ for x, y in plus[:1]:
 PYTHON
 }
 
-# [EN] One screenshot, only while the app still runs; a file without the PNG signature is removed, one under 20000 bytes gets a warning.
+# [EN] One screenshot, only while the app still runs; a file without the PNG signature is removed; `report` warns about small ones.
 #      Neither check can tell the example from a launcher or a lock screen.
-# [CN] 仅当应用仍在运行时截图；没有 PNG 文件头的文件会被删除，小于 20000 字节的给出警告。这两项检查都无法区分示例界面与桌面或锁屏界面。
+# [CN] 仅当应用仍在运行时截图；没有 PNG 文件头的文件会被删除；过小的文件由 `report` 给出警告。这两项检查都无法区分示例界面与桌面或锁屏界面。
 shot() {
-    adb shell pidof "$1" > /dev/null || { echo "$1 is not running: crashed?" >&2; return 1; }
-    if adb exec-out screencap -p > "$2" && [[ -s "$2" && "$(head -c 8 "$2" | od -An -tx1 | tr -d ' \n')" == 89504e470d0a1a0a ]]; then
-        echo "Saved $2"
-        (($(wc -c < "$2") >= 20000)) || echo "::warning::$2 is smaller than 20000 bytes: probably a blank screen."
+    local package="$1" file="$2"
+    adb shell pidof "$package" > /dev/null || { echo "$package is not running: crashed?" >&2; return 1; }
+    if adb exec-out screencap -p > "$file" && [[ -s "$file" && "$(head -c 8 "$file" | od -An -tx1 | tr -d ' \n')" == 89504e470d0a1a0a ]]; then
+        echo "Saved $file"
     else
-        rm -f "$2"
-        echo "screencap failed for $2" >&2
+        rm -f "$file"
+        echo "screencap failed for $file" >&2
         return 1
     fi
 }
@@ -85,9 +87,12 @@ shot() {
 # [EN] Every step returns on failure: `set -e` does not apply in a function called with `||`. [CN] 每一步失败即返回：以 `||` 调用的函数中 `set -e` 不生效。
 capture() {
     local example="$1" package="$2" number=1 x y
-    adb install -r -g "Example-Android/$example/build/outputs/apk/debug/$example-debug.apk" \
-        || adb install -r -g "Example-Android/$example/build/outputs/apk/debug/$example-debug.apk" || return 1
-    adb logcat -c || true
+    local apk="Example-Android/$example/build/outputs/apk/debug/$example-debug.apk"
+    if ! adb install -r -g "$apk"; then
+        adb install -r -g "$apk" || return 1
+        echo "::warning::$example: adb install needed a second try."
+    fi
+    adb logcat -c || echo "::warning::$example: adb logcat -c failed, the example run continues."
     adb shell am start -W -n "$package/.MainActivity" || return 1
     # [EN] Lets the first screen settle; the PAG example's guide counts down 5 s (GuideActivity.kt). [CN] 等首屏稳定；PAG 示例的引导页倒计时 5 秒（GuideActivity.kt）。
     sleep 15
@@ -105,32 +110,37 @@ capture() {
 
 # [EN] One summary row per example, and a warning when its PNG count differs from the expected one. [CN] 每个示例在 summary 中写一行，PNG 数量与应有数量不同时给出警告。
 report() {
-    local example package expected count how="$2"
-    [[ ! "$2" =~ ^[0-9]+$ ]] || how="exit code $2"
-    IFS=: read -r example package expected <<< "$1"
+    local entry="$1" status="$2" example package expected count small how
+    how="$status"
+    [[ ! "$status" =~ ^[0-9]+$ ]] || how="exit code $status"
+    IFS=: read -r example package expected <<< "$entry"
     count=$(find "$OUT/$example" -name '*.png' 2> /dev/null | wc -l | tr -d ' ')
     echo "| $example | $count | $expected |" >> "$SUMMARY"
     REPORTED=$((REPORTED + 1))
+    # [EN] One warning per example, not one per PNG: GitHub shows only 10 warnings of a step. [CN] 每个示例只给一条警告，而不是每个 PNG 一条：GitHub 每个步骤只显示 10 条。
+    small=$(find "$OUT/$example" -name '*.png' -size -20000c 2> /dev/null | wc -l | tr -d ' ')
+    ((small == 0)) || echo "::warning::$example: $small of $count PNGs are smaller than 20000 bytes: probably blank screens."
     if ((count != expected)); then
         echo "::warning::Screenshots of $example differ from the expected count: $count PNGs, expected $expected, $how."
         return 1
     fi
-    [[ "$how" != "exit code"* || "$2" == 0 ]] || echo "::warning::Capture of $example failed with $how, although it has all $count PNGs."
+    [[ "$how" != "exit code"* || "$status" == 0 ]] || echo "::warning::Capture of $example failed with $how, although it has all $count PNGs."
 }
 
 # [EN] Bounds: SDK install 300 s, AVD 60 s, boot 300 s, then 240 s for each of the five examples. With the `-k` graces, the two adb calls after the
-#      boot, and the logcat and force-stop of each example, the worst case is about 37 minutes: the step limit of 35 minutes can cut the last example.
+#      boot, and the logcat and force-stop of each example, the worst case is about 37 minutes, inside the step limit of 40 minutes.
 # [CN] 时限：安装 SDK 300 秒、创建 AVD 60 秒、启动 300 秒，之后五个示例各 240 秒。加上 `-k` 宽限时间、启动后的两次 adb 调用，以及每个示例的
-#      logcat 和 force-stop，最坏情况约 37 分钟：步骤的 35 分钟时限可能截断最后一个示例。
+#      logcat 和 force-stop，最坏情况约 37 分钟，在步骤的 40 分钟时限之内。
 main() {
     REPORTED=0
     EMULATOR=""
-    rm -rf "${OUT:?}"
-    printf '| Example | PNGs | Expected |\n|:---|---:|---:|\n' >> "$SUMMARY"
     trap cleanup EXIT
-    # [EN] Names whatever else makes `set -e` leave. [CN] 指明其他导致 `set -e` 退出的命令。
+    # [EN] Names every failed command after the setup: whatever else makes `set -e` leave (an unset variable under `set -u` does not fire it).
+    # [CN] 指明准备工作之后每个失败的命令：其他导致 `set -e` 退出的情况（`set -u` 下的未定义变量不会触发它）。
     set -E
     trap 'echo "::warning::Command failed with exit code $?: $BASH_COMMAND"' ERR
+    printf '| Example | PNGs | Expected |\n|:---|---:|---:|\n' >> "$SUMMARY"
+    rm -rf "${OUT:?}"
 
     # [EN] The AVD is kept in the work folder. [CN] AVD 放在工作目录中。
     export ANDROID_AVD_HOME="$WORK/avd"
@@ -162,8 +172,8 @@ main() {
         sleep 2
     done
     # [EN] Turns error dialogs off and unlocks the screen. [CN] 关闭错误对话框并解锁屏幕。
-    adb shell settings put global hide_error_dialogs 1 || true
-    adb shell input keyevent 82 || true
+    adb shell settings put global hide_error_dialogs 1 || echo '::warning::adb shell settings put failed, the example run continues.'
+    adb shell input keyevent 82 || echo '::warning::adb shell input keyevent failed, the example run continues.'
 
     local entry example package failed=0
     for entry in "${ENTRIES[@]}"; do

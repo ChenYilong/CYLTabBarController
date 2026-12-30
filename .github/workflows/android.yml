@@ -168,10 +168,12 @@ jobs:
   # [EN] Screenshots of the Android example apps, as artifacts only (scripts/ci-android-example-screenshots.sh): nothing is committed, commented or
   #      published. It runs after `android`, on a pull request that is not a draft, never after a failed or cancelled build; being sequential, it needs
   #      no stop job (docs/instructions/ci-cd.md, rule 10). A failed debug build, KVM setup, capture or upload is a warning and the job stays green.
-  #      For example, checkout, Java setup, Gradle setup, the job's 50-minute limit, or a lost runner can still turn it red.
+  #      For example, checkout, Java setup, Gradle setup, the job's 70-minute limit, or a lost runner can still turn it red.
+  #      A build or KVM step killed by its timeout shows only as a red step, because its own `echo` dies with it.
   # [CN] Android 示例应用截图，仅作为 artifact（scripts/ci-android-example-screenshots.sh）：不提交、不评论、不发布。在 `android` 之后运行，仅限非草稿
   #      PR，构建失败或取消后不运行；因为是串行的，不需要 stop job（docs/instructions/ci-cd.md，规则 10）。debug 构建、KVM 设置、截图或上传失败只给出警告，job 仍为绿色。
-  #      例如 checkout、Java 设置、Gradle 设置、job 的 50 分钟时限，或 runner 丢失，仍会让 job 变红。
+  #      例如 checkout、Java 设置、Gradle 设置、job 的 70 分钟时限，或 runner 丢失，仍会让 job 变红。
+  #      因超时被终止的构建或 KVM 步骤只显示为红色步骤，因为它自己的 `echo` 也随之终止。
   screenshots:
     name: Example screenshots 示例截图
     needs: [changes, android]
@@ -180,7 +182,7 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('android-{0}-screenshots', github.ref) || format('android-skip-{0}-screenshots', github.run_id) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 70
     permissions:
       contents: read
     env:
@@ -216,7 +218,7 @@ jobs:
       - name: Enable KVM 启用 KVM
         id: kvm
         continue-on-error: true
-        timeout-minutes: 15
+        timeout-minutes: 5
         run: |
           {
             echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules &&
@@ -225,7 +227,7 @@ jobs:
       - name: Capture on an emulator 在模拟器上截图
         if: steps.build.outcome == 'success' && steps.kvm.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 35
+        timeout-minutes: 40
         run: bash scripts/ci-android-example-screenshots.sh
       - name: Upload app 上传 app
         if: ${{ !cancelled() }}
