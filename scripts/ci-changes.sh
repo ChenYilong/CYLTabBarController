@@ -39,9 +39,9 @@ green() {
     # [CN] 任务全部跳过的运行同样以成功结束，但什么都没测：除 `changes` 外必须至少有一个任务成功。
     # [EN] Nor does the summary job `lint summary` (lint.yml) count: it succeeds when every language job was skipped.
     # [CN] 汇总 job `lint summary`（lint.yml）也不计：语言 job 全部跳过时它同样成功。
-    # [EN] Nor does the gate `Merge conflicts` (ios.yml, ci-cd.md rule 25): it succeeds in every non-draft run that reaches it without a conflict, whatever else was skipped.
+    # [EN] Nor does the gate `Merge conflicts` (ios.yml, ci-cd.md rule 25): it succeeds when the base merges, whatever else was skipped.
     #      It is matched as a prefix, so a copy named after its workflow does not count either.
-    # [CN] 门禁 `Merge conflicts`（ios.yml，ci-cd.md 规则 25）同样不计：在每次到达它且没有冲突的非草稿运行中都成功，不管其他 job 是否被跳过。
+    # [CN] 门禁 `Merge conflicts`（ios.yml，ci-cd.md 规则 25）同样不计：在基准分支能合并时就成功，不管其他 job 是否被跳过。
     #      按前缀匹配，因此以所属 workflow 命名的副本也不计。
     for id in $ids; do
         [[ "$id" =~ ^[0-9a-f]+$ ]] || continue
