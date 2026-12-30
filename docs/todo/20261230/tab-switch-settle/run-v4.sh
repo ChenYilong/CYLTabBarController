@@ -1,12 +1,12 @@
 #!/bin/bash
 # RUNPLAN-v4. Usage (under lockf): run-v4.sh REPO OUT   (OUT: a new, empty folder)
-# Stop cap (holder, 30 Dec 20:44 and reply to 30-try question): before the device exists, the U-state gate stops after 30 tries in total.
+# Stop cap: before the device exists, the U-state gate stops after 30 tries in total.
 # Hold cap: 120 min from the start of this script, checked at every gate call. After the device exists there is no try cap; alternating hangs and high samples wait, and the hold cap ends the run.
 set -euo pipefail
 REPO=$1; OUT=$2
 W=$HOME/.orca/bots/ios-dev/work/tab-switch-delay
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-ITEM_PREFIX=cyl256
+ITEM_PREFIX=cyl
 SHA=e09a915185b2c8c27a35e310647a7cd18ddc53a2
 RT=com.apple.CoreSimulator.SimRuntime.iOS-27-2
 BUNDLE=CYL.CYLTabBarController

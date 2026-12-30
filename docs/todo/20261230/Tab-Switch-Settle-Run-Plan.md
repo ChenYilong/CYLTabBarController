@@ -23,7 +23,7 @@
 
 ### Files
 
-The scripts in [tab-switch-settle](tab-switch-settle/) are copies of the queued ones. One line differs: in `run-v4.sh` the home folder path is replaced by `$HOME`. The table gives the SHA-256 of the queued files; the copy of `run-v4.sh` here has `e882dc5fadf5c978bf65b8241c2fc565d6c42dfb6380b96fa0a98a7c0fcc2d3a`.
+The scripts in [tab-switch-settle](tab-switch-settle/) are the work-folder files with these edits, all in `run-v4.sh`: the home folder path is `$HOME`, one comment is reworded, and the simulator name prefix is `cyl`. `patches-v4.py` and `measure-v4.py` are unchanged. The table gives the SHA-256 of the work-folder files; the copy of `run-v4.sh` here has `41b8e12277fb6aaa16b4bf0bc7fa5407e218561369d240fc66100f60fa2a5144`.
 
 | File | Purpose | SHA-256 |
 |:---|:---|:---|
@@ -100,6 +100,13 @@ Check one tap of D2 in the same way.
 
 ### Order and cleanup
 
+Before queueing, delete the `._*` files in the worktree and check that the count is 0. On an exFAT volume macOS writes them next to the public headers, and the build compiles them as headers.
+
+```sh
+find "$WORKTREE" -name '._*' -not -path '*/.git/*' -delete
+find "$WORKTREE" -name '._*' -not -path '*/.git/*' | wc -l   # must print 0
+```
+
 1. Checks: Xcode build, source revision, clean tracked files, empty output folder, process gate, and the iOS 27.2 runtime.
 2. Build Debug `none`, `reload`, `dissolve`, `delegate` and Release `none` before a simulator exists. A build failure stops the run. `badge` is built only for the reserve rows.
 3. Create and boot one simulator for this run.
@@ -153,7 +160,7 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 
 ### 文件
 
-[tab-switch-settle](tab-switch-settle/) 里的脚本复制自排队运行的脚本，只有一行不同：`run-v4.sh` 中的个人主目录路径改为 `$HOME`。上面英文表格是排队文件的 SHA-256；此处 `run-v4.sh` 副本为 `e882dc5fadf5c978bf65b8241c2fc565d6c42dfb6380b96fa0a98a7c0fcc2d3a`。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
+[tab-switch-settle](tab-switch-settle/) 里的脚本是工作目录中的文件加上以下改动，全部在 `run-v4.sh` 中：个人主目录路径改为 `$HOME`，改写一行注释，模拟器名称前缀改为 `cyl`。`patches-v4.py` 和 `measure-v4.py` 未改动。上面英文表格是工作目录文件的 SHA-256；此处 `run-v4.sh` 副本为 `41b8e12277fb6aaa16b4bf0bc7fa5407e218561369d240fc66100f60fa2a5144`。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
 
 ### 构建变体
 
@@ -216,6 +223,13 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 D2 同样检查一次点击。
 
 ### 顺序与清理
+
+排队前先删除 worktree 中的 `._*` 文件，并确认数量为 0。exFAT 卷上 macOS 会在公开头文件旁写入这些文件，构建时它们会被当作头文件编译。
+
+```sh
+find "$WORKTREE" -name '._*' -not -path '*/.git/*' -delete
+find "$WORKTREE" -name '._*' -not -path '*/.git/*' | wc -l   # 必须输出 0
+```
 
 1. 检查 Xcode 版本、源码版本、已跟踪文件干净、输出目录为空、进程闸门、iOS 27.2 运行时。
 2. 创建模拟器之前构建 Debug 的 `none`、`reload`、`dissolve`、`delegate` 和 Release 的 `none`；任一失败即停止。`badge` 只在备用行前构建。
