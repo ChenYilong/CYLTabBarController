@@ -14,7 +14,7 @@
 #         not under GITHUB_ACTIONS=true). After a run that is not refused the checkout is as it was. Git runs with LC_ALL=C, messages are compared as English.
 #      Accepted extras: `persist-credentials: false` on the checkout, `bash ./scripts/...` in the test steps. Rejected on purpose, so a new key is looked at once:
 #      any other key on the job, on a step or in the checkout `with`, and any other `permissions`. No job except the stop-* jobs may use always(), cancelled() or failure().
-#      It needs git, python3, jq and shellcheck; without shellcheck or jq it stops with exit 2.
+#      It needs git, python3, jq and shellcheck; without any of them it stops with exit 2.
 # [CN] 离线测试 ios.yml 的 "Merge conflicts" job，分两部分。
 #      1. 结构，由 scripts/ci-workflow-structure.py 读取（读成树而不是逐行；它能读的写法见该文件）：job 与步骤的键、`permissions: contents: read`、
 #         草稿判断、`shell: bash`、`changes` 的 `needs: conflict-gate` 与恰为草稿判断的 `if`、其他每个 job 经 `needs` 到达 `changes`、没有
@@ -35,10 +35,12 @@ WORKFLOW="${WORKFLOW:-$SRC/.github/workflows/ios.yml}"
 CI_CHANGES="${CI_CHANGES:-$SRC/scripts/ci-changes.sh}"
 T="$(mktemp -d "${TMPDIR:-/tmp}/cyl-merge-test.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
-# [EN] Hermetic git: no global or system config and an empty HOME, so a git identity of the machine cannot hide a missing `-c user.name=... -c user.email=...` in the step.
-# [CN] 隔离 git：无全局与系统配置，HOME 为空目录，这样本机的 git 身份不会掩盖步骤里缺少 `-c user.name=... -c user.email=...`。
+# [EN] Hermetic git: no global or system config, an empty HOME, and user.useConfigOnly=true, so git never guesses an identity: a step without its own
+#      `-c user.name=...` or `-c user.email=...` fails here whatever identity the machine has.
+# [CN] 隔离 git：无全局与系统配置、HOME 为空目录、user.useConfigOnly=true，git 不会猜测身份：步骤里缺少自己的 `-c user.name=...` 或 `-c user.email=...`，
+#      无论本机有什么身份，都会在这里失败。
 mkdir "$T/home"
-export HOME="$T/home" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export HOME="$T/home" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.useConfigOnly GIT_CONFIG_VALUE_0=true
 pass=0
 fail=0
 ok() { pass=$((pass + 1)); }
@@ -74,6 +76,9 @@ if ! jq -e '.gate_sh != null' "$T/structure.json" > /dev/null; then
 fi
 jq -j '.gate_sh' "$T/structure.json" > "$T/gate.sh"
 gate_name="$(jq -r '.gate_name' "$T/structure.json")"
+# [EN] The helper prints one check per line; fewer than MIN_CHECKS means it checked less than it should (it prints 33 today). [CN] 辅助脚本每项检查一行；少于 MIN_CHECKS 表示检查得比应有的少（目前输出 33 项）。
+MIN_CHECKS=33
+if [[ "$(jq '.checks | length' "$T/structure.json")" -ge "$MIN_CHECKS" ]]; then ok; else bad "structure: the helper printed fewer than $MIN_CHECKS checks"; fi
 while IFS= read -r line; do
     case "$line" in
         "ok "*) ok ;;

@@ -5,19 +5,21 @@
 #      trailing comments, any indent, CRLF) and checks the merge gate (rule 25 of docs/instructions/ci-cd.md). Standard library only.
 #      Reads the file on standard input and prints one JSON object: "checks" (one "ok ..." or "FAIL ..." line per check), "gate_name" (name of the job
 #      conflict-gate) and "gate_sh" (the run block of the merge step, or null when that step is missing). It opens no file.
-#      Used by scripts/test-ci-merge-conflicts.sh and scripts/test-ci-changes.sh. It reads the forms ios.yml uses and their cheap equivalents; any
-#      other YAML form (anchors, a multi-line flow collection, a tab) is not read and shows as a FAIL, never as a pass.
+#      Used by scripts/test-ci-merge-conflicts.sh and scripts/test-ci-changes.sh. It reads the forms ios.yml uses and their cheap equivalents.
+#      A tab in the indent, an anchor, an alias, a tag, a `<<` merge key and a flow collection that does not close on its line are found and
+#      shown as a FAIL. Other YAML forms are not detected and may be misread.
 # [CN] 把 .github/workflows/ios.yml 的块式 YAML 读成树（映射、序列、`|` 与 `>` 标量、流式列表与流式映射、引号、行尾注释、任意缩进、CRLF），
 #      并检查合并门禁（docs/instructions/ci-cd.md 规则 25）。仅用标准库。从标准输入读取文件，输出一个 JSON 对象："checks"（每项检查一行
 #      "ok ..." 或 "FAIL ..."）、"gate_name"（job conflict-gate 的名称）、"gate_sh"（合并步骤的 run 块；找不到该步骤时为 null）。不打开任何文件。
 #      供 scripts/test-ci-merge-conflicts.sh 与 scripts/test-ci-changes.sh 使用。读取 ios.yml 用到的写法及其简单等价写法；其他 YAML 写法
-#      （锚点、多行流式集合、制表符）不读取，显示为 FAIL，不会显示为通过。
+#      缩进中的制表符、锚点、别名、标签、`<<` 合并键、以及不在本行闭合的流式集合会被发现并显示为 FAIL。其他 YAML 写法不会被检测，可能被误读。
 import json
 import re
 import sys
 
 raw = sys.stdin.read().splitlines()
 n = len(raw)
+inblock = set()  # [EN] lines inside `|` and `>` scalars [CN] `|` 与 `>` 标量内部的行
 
 
 def ind(line):
@@ -39,7 +41,7 @@ KEYCHARS = re.compile(r'^[A-Za-z0-9_.$\-{} ]+$')
 
 
 def split_key(text):
-    """(key, value) of a `key: value` or `key:` line, or None when the line is not a mapping entry."""
+    """[EN] (key, value) of a `key: value` or `key:` line, or None when the line is not a mapping entry. [CN] `key: value` 或 `key:` 行的 (键, 值)；不是映射项时为 None。"""
     if text.endswith(':'):
         key, value = text[:-1], None
     else:
@@ -51,7 +53,7 @@ def split_key(text):
 
 
 def unquote(v):
-    """The text of a quoted scalar (a comment after the closing quote is dropped), or None when v is not quoted."""
+    """[EN] The text of a quoted scalar (a comment after the closing quote is dropped), or None when v is not quoted. [CN] 带引号标量的文本（结束引号后的注释被丢弃）；不带引号时为 None。"""
     if not v or v[0] not in '"\'':
         return None
     end = v.find(v[0], 1)
@@ -87,12 +89,13 @@ def parse(i, level):
 
 
 def block_scalar(i, level, style):
-    """Read the lines of a `|` or `>` scalar that starts after line i; returns (text, next line)."""
+    """[EN] Read the lines of a `|` or `>` scalar that starts after line i; returns (text, next line). [CN] 读取第 i 行之后开始的 `|` 或 `>` 标量的各行；返回 (文本, 下一行)。"""
     j = i + 1
     body = []
     while j < n and (raw[j].strip() == '' or ind(raw[j]) > level):
         body.append(raw[j])
         j += 1
+    inblock.update(range(i + 1, j))
     base = min([ind(x) for x in body if x.strip()] or [0])
     lines = [x[base:] if x.strip() else '' for x in body]
     if style.startswith('>'):
@@ -101,7 +104,7 @@ def block_scalar(i, level, style):
 
 
 def nested(i, level):
-    """The value of a key with nothing after the colon: a nested block, or None; returns (value, next line)."""
+    """[EN] The value of a key with nothing after the colon: a nested block, or None; returns (value, next line). [CN] 冒号后没有内容的键的值：嵌套块或 None；返回 (值, 下一行)。"""
     j = nxt(i + 1)
     if j < n and (ind(raw[j]) > level or (ind(raw[j]) == level and raw[j].strip().startswith('-'))):
         return parse(j, ind(raw[j]))
@@ -146,7 +149,7 @@ def parse_seq(i, level):
 
 
 def norm(v):
-    """An expression without its `${{ }}` and with single spaces; `base.ref` read as `base_ref`."""
+    """[EN] An expression without its `${{ }}` and with single spaces; `base.ref` read as `base_ref`. [CN] 去掉 `${{ }}` 并把空白合并为单个空格的表达式；`base.ref` 按 `base_ref` 读取。"""
     if not isinstance(v, str):
         return v
     v = v.strip()
@@ -165,6 +168,19 @@ def chk(what, cond):
 
 
 chk('the whole file is read (parsing stopped at line %d)' % (end + 1), nxt(end) >= n)
+# [EN] Forms this reader does not read: reported, never accepted silently. [CN] 本读取器不读取的写法：报告出来，不会被悄悄接受。
+unread = []
+for no, line in enumerate(raw):
+    text = line.strip()
+    if no in inblock or text == '' or text.startswith('#'):
+        continue
+    if '\t' in line[:len(line) - len(line.lstrip())]:
+        unread.append((no + 1, 'tab in the indent'))
+    entry = split_key(text[1:].strip() if text.startswith('-') else text)
+    val = (entry[1] or '') if entry else text.lstrip('- ').strip()
+    if (entry and entry[0] == '<<') or val[:1] in ('&', '*', '!') or (val[:1] in ('[', '{') and not val.split(' #')[0].rstrip().endswith((']', '}'))):
+        unread.append((no + 1, 'anchor, alias, tag, merge key or unclosed flow collection'))
+chk('no form the reader cannot read (found %s)' % unread[:3], not unread)
 
 DRAFT = "github.event_name != 'pull_request' || github.event.pull_request.draft == false"
 EVENT = "github.event_name == 'pull_request'"
@@ -227,14 +243,24 @@ chk('the shellcheck job runs on ubuntu, needs changes and has the changes condit
     str(sc.get('runs-on', '')).startswith('ubuntu-') and 'changes' in needs_of('shellcheck') and norm(sc.get('if')) == "needs.changes.outputs.code == 'true'")
 # [EN] A job that runs after a failed or cancelled job would run after a failed gate: only the stop-* jobs (and changes, which has the draft guard) may use these functions.
 # [CN] 在失败或取消的 job 之后仍运行的 job，也会在门禁失败后运行：只有 stop-* job（以及带草稿判断的 changes）可以使用这些函数。
-status = [j for j in names if j not in ('changes',) and not j.startswith('stop-') and re.search(r'always\(\)|cancelled\(\)|failure\(\)', str((jobs[j] or {}).get('if', '')))]
-chk('no job except the stop-* jobs uses always(), cancelled() or failure() in its if (found: %s)' % status, not status)
+status = [j for j in names if j != 'changes' and not j.startswith('stop-') and re.search(r'always\(\)|cancelled\(\)|failure\(\)|success\(\)', str((jobs[j] or {}).get('if', '')), re.I)]
+chk('no job except the stop-* jobs uses always(), cancelled(), failure() or success() in its if (found: %s)' % status, not status)
+STOP_IF = ("failure() && needs.%s.result == 'failure' && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && "
+           "github.event.pull_request.head.repo.full_name == github.repository))")
+badstop = [j for j in names if j.startswith('stop-') and (needs_of(j) != [j[5:]] or norm((jobs[j] or {}).get('if')) != STOP_IF % j[5:])]
+chk('every stop-* job needs only its own job and has the exact stop condition (found: %s)' % badstop, not badstop)
 for script in ('test-ci-merge-conflicts.sh', 'test-ci-changes.sh'):
     found = [s for s in (sc.get('steps') or []) if isinstance(s.get('run'), str) and s['run'].strip() in ('bash scripts/' + script, 'bash ./scripts/' + script)]
     chk('the shellcheck job runs `bash scripts/%s` as its own step, no `|| true` (found %d)' % (script, len(found)),
         len(found) == 1 and 'continue-on-error' not in found[0] and 'if' not in found[0])
-types = ((tree.get('on') or {}).get('pull_request') or {}).get('types')
-chk('the pull_request trigger has ready_for_review (found %s)' % types, isinstance(types, list) and 'ready_for_review' in types)
+on = tree.get('on') or {}
+pr = on.get('pull_request') or {}
+types = pr.get('types')
+chk('pull_request has exactly the types opened, synchronize, reopened, ready_for_review (found %s)' % types,
+    isinstance(types, list) and sorted(types) == ['opened', 'ready_for_review', 'reopened', 'synchronize'])
+chk('pull_request has no branches or paths filter (found %s)' % sorted(pr), set(pr) <= {'types'})
+chk('push is limited to branches [master] and workflow_dispatch is present (found %s)' % on.get('push'),
+    on.get('push') == {'branches': ['master']} and 'workflow_dispatch' in on)
 
 gate_sh = mg['run'] if mg.get('name') == STEP and isinstance(mg.get('run'), str) else None
 print(json.dumps({'checks': res, 'gate_name': str(g.get('name', '')), 'gate_sh': gate_sh}))

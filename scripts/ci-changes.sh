@@ -40,9 +40,9 @@ green() {
     # [EN] Nor does the summary job `lint summary` (lint.yml) count: it succeeds when every language job was skipped.
     # [CN] 汇总 job `lint summary`（lint.yml）也不计：语言 job 全部跳过时它同样成功。
     # [EN] Nor does the gate `Merge conflicts` (ios.yml, ci-cd.md rule 25): it succeeds when the base merges, whatever else was skipped.
-    #      It is matched as a prefix, so a copy named after its workflow does not count either.
+    #      It is matched as a prefix, so a copy named `Merge conflicts (<workflow>)` in another workflow does not count either.
     # [CN] 门禁 `Merge conflicts`（ios.yml，ci-cd.md 规则 25）同样不计：在基准分支能合并时就成功，不管其他 job 是否被跳过。
-    #      按前缀匹配，因此以所属 workflow 命名的副本也不计。
+    #      按前缀匹配，因此其他 workflow 中名为 `Merge conflicts (<workflow>)` 的副本也不计。
     for id in $ids; do
         [[ "$id" =~ ^[0-9a-f]+$ ]] || continue
         n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "success" and (.name | startswith("changes") | not) and (.name | startswith("Merge conflicts") | not) and .name != "lint summary")] | length' 2> /dev/null)" || { FAILED=$((FAILED + 1)); continue; }

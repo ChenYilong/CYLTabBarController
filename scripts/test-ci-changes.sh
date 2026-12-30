@@ -81,9 +81,9 @@ for job in "lint" "SwiftPM lint"; do
     decide "a run whose only success is the job '$job' is a reference" false HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" NAMED_SHAS="$TB" NAMED_JOB="$job"
 done
 # [EN] The gate `Merge conflicts` (ios.yml, rule 25 of ci-cd.md) succeeds when the base merges, also when every other job was skipped; it
-#      tests no code, so it never makes a run a reference. The name is matched as a prefix, so a copy named after its workflow counts as the gate too.
+#      tests no code, so it never makes a run a reference. The name is matched as a prefix, so a copy named `Merge conflicts (<workflow>)` in another workflow counts as the gate too.
 # [CN] 门禁 `Merge conflicts`（ios.yml，ci-cd.md 规则 25）在基准分支能合并时就成功，其他 job 全部跳过时也一样；它不测试代码，所以不能让运行成为参照。
-#      按前缀匹配名称，因此以所属 workflow 命名的副本同样算门禁。
+#      按前缀匹配名称，因此其他 workflow 中名为 `Merge conflicts (<workflow>)` 的副本同样算门禁。
 # [EN] The name is read from ios.yml (job `conflict-gate`), not typed here: renaming the job without the prefix in ci-changes.sh turns these cases red.
 #      WORKFLOW=<file> tests a copy; the name is read by scripts/ci-workflow-structure.py (any indent, quotes stripped). [CN] 名称从 ios.yml（job `conflict-gate`）读取而不是在此手写：改了 job 名称而没有改 ci-changes.sh 中的前缀，这些用例会变红。
 #      WORKFLOW=<文件> 用于测试副本。
