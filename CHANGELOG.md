@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed: the HarmonyOS Liquid Glass bar is see-through from the start ([#951](https://github.com/ChenYilong/CYLTabBarController/pull/951)) / 变更：鸿蒙液态玻璃 TabBar 从一开始就透明
+
+- **[EN]** HarmonyOS: the default Liquid Glass capsule is no longer filled, so the bar is see-through from the start. Before, it was solid white in light mode (dark grey in dark mode) until a tab was tapped. Unselected icons can be hard to read over very dark pages. Set `barTintColor` (an opaque color) for a solid bar; a tint now stays after a tap.
+- **[CN]** 鸿蒙：默认的液态玻璃胶囊不再填充，TabBar 从一开始就是透明的。此前在点击 Tab 之前，浅色模式下是纯白色（深色模式下是深灰色）。在很暗的页面上，未选中的图标可能难以看清。需要实色的 TabBar 时请设置 `barTintColor`（不透明的颜色）；着色在点击后现在也会保留。
+
 ### Fixed: a page pushed with `animated: false` grew on screen from the top left corner ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)) / 修复：以 `animated: false` push 的页面在屏幕上从左上角放大
 
 - **[EN]** Cause: from iOS 27, when a push without animation hides the tab bar, UIKit can size the pushed page on screen with an animation (seen with a table page on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5). Fix: `CYLBaseNavigationController` runs a change with animations disabled when all of this is true: iOS 27 or later; `animated` is `false`; the page (pushed, or the last one of `setViewControllers`) has `hidesBottomBarWhenPushed` before the call reaches UIKit; the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call. Every iOS 27 or later device takes this path for such a change, whether or not UIKit would have grown that page, and there is no switch to turn it off. Outside such a change, every other push takes the same path as before.
