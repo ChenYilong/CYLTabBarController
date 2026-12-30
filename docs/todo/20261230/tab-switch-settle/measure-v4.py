@@ -10,23 +10,27 @@ import sys
 SCREEN_W_PT = 402.0  # iPhone 18 Pro: 1206 px at 3x in the device type's profile.plist
 
 
+# The video is passed as standard input (the seekable fd: protocol), so no command line argument comes from the caller's path.
 def probe(path):
-    out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                                   "stream=width,height", "-of", "csv=p=0", path], text=True)
+    with open(path, "rb") as video:
+        out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                       "stream=width,height", "-of", "csv=p=0", "-fd", "0", "-i", "fd:"],
+                                      stdin=video, text=True)
     width, height = out.strip().split(",")[:2]
     return int(width), int(height)
 
 
 def frames(path, x, y, w, h):
-    proc = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, "-vf",
-                             f"fps=30,format=gray,crop={w}:{h}:{x}:{y}", "-f", "rawvideo", "-"],
-                            stdout=subprocess.PIPE)
-    while True:
-        data = proc.stdout.read(w * h)
-        if len(data) < w * h:
-            break
-        yield data
-    proc.wait()
+    crop = f"fps=30,format=gray,crop={int(w)}:{int(h)}:{int(x)}:{int(y)}"
+    with open(path, "rb") as video:
+        proc = subprocess.Popen(["ffmpeg", "-v", "error", "-fd", "0", "-i", "fd:", "-vf", crop, "-f", "rawvideo", "-"],
+                                stdin=video, stdout=subprocess.PIPE)
+        while True:
+            data = proc.stdout.read(w * h)
+            if len(data) < w * h:
+                break
+            yield data
+        proc.wait()
 
 
 def longest_run(frame, width, row, gap):
@@ -43,6 +47,42 @@ def longest_run(frame, width, row, gap):
     return best
 
 
+def indicator_row(last, width, band_h, cx, s):
+    """Row of the capsule's top edge in the last frame."""
+    gap, lo, hi = int(2 * s), 40 * s, 130 * s
+    candidates = []
+    for row in range(3, band_h):
+        run = longest_run(last, width, row, gap)
+        if run and lo <= run[1] - run[0] <= hi and abs((run[0] + run[1]) / 2 - cx * s) <= 25 * s:
+            candidates.append((run[1] - run[0], row))
+    if not candidates:
+        sys.exit("unmeasured: indicator edge not found in the last frame; read the video by hand")
+    return max(candidates)[1]
+
+
+def edge_positions(band, width, band_h, row, s):
+    """Left and right edge of the indicator in each frame, or None."""
+    gap, lo, hi = int(2 * s), 40 * s, 130 * s
+    positions = []
+    for frame in band:
+        runs = [longest_run(frame, width, r, gap) for r in range(max(3, row - 2), min(band_h, row + 3))]
+        runs = [r for r in runs if r and lo <= r[1] - r[0] <= hi]
+        positions.append(max(runs, key=lambda r: r[1] - r[0]) if runs else None)
+    return positions
+
+
+def settle_frames(window):
+    """Frames from the tap to the settled indicator, or None when it cannot be measured."""
+    tail = [p for p in window[-5:] if p]
+    if len(tail) < 3:
+        return None
+    final = sorted(tail)[len(tail) // 2]
+    moving = [i for i, p in enumerate(window)
+              if p is None or abs(p[0] - final[0]) > 2 or abs(p[1] - final[1]) > 2]
+    settle = moving[-1] + 1 if moving else 0
+    return None if settle > len(window) - 3 else settle
+
+
 def main():
     path, cx, iy, ih = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
     width, height = probe(path)
@@ -55,33 +95,13 @@ def main():
     band = list(frames(path, 0, top, width, band_h))
     if not band or not taps:
         sys.exit("unmeasured: no frames or no tap marker")
-    gap, lo, hi = int(2 * s), 40 * s, 130 * s
-    candidates = []
-    for row in range(3, band_h):
-        run = longest_run(band[-1], width, row, gap)
-        if run and lo <= run[1] - run[0] <= hi and abs((run[0] + run[1]) / 2 - cx * s) <= 25 * s:
-            candidates.append((run[1] - run[0], row))
-    if not candidates:
-        sys.exit("unmeasured: indicator edge not found in the last frame; read the video by hand")
-    row = max(candidates)[1]
+    row = indicator_row(band[-1], width, band_h, cx, s)
     print(f"indicator row {(top + row) / s:.1f}pt")
-    positions = []
-    for frame in band:
-        runs = [longest_run(frame, width, r, gap) for r in range(max(3, row - 2), min(band_h, row + 3))]
-        runs = [r for r in runs if r and lo <= r[1] - r[0] <= hi]
-        positions.append(max(runs, key=lambda r: r[1] - r[0]) if runs else None)
+    positions = edge_positions(band, width, band_h, row, s)
     for n, tap in enumerate(taps):
         end = taps[n + 1] if n + 1 < len(taps) else len(positions)
-        window = positions[tap:end]
-        tail = [p for p in window[-5:] if p]
-        if len(tail) < 3:
-            print(n, "unmeasured", tap)
-            continue
-        final = sorted(tail)[len(tail) // 2]
-        moving = [i for i, p in enumerate(window)
-                  if p is None or abs(p[0] - final[0]) > 2 or abs(p[1] - final[1]) > 2]
-        settle = moving[-1] + 1 if moving else 0
-        if settle > len(window) - 3:
+        settle = settle_frames(positions[tap:end])
+        if settle is None:
             print(n, "unmeasured", tap)
         else:
             print(n, f"{settle * 1000 / 30:.0f}", tap, tap + settle)
