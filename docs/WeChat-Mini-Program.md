@@ -198,7 +198,7 @@
 | `badgeColor` | ✅ `badgeColor`（16：Badge） |
 | `cylflatdesign_tabBarController` | ✅ `cylTabBarController()`：所属的 `cyl-tab-bar`，单独使用时为 null / the owning `cyl-tab-bar`, null alone（evaluate） |
 | `titlePositionAdjustment` | ✅ `titlePositionAdjustment`（16：Offset） |
-| `standardAppearance` | ✅ `standardAppearance`（`stackedLayoutAppearance.normal/selected` 的 / its `iconColor`、`titleTextAttributes`、`badgeBackgroundColor`、`badgeTextAttributes`；16：Appear） |
+| `standardAppearance` | ✅ `standardAppearance`（`stackedLayoutAppearance.normal/selected` 的 / its `iconColor`、`titleTextAttributes`、`badgeTextAttributes`；`badgeBackgroundColor` 与 `badgeTextAttributes` 中的颜色接受但不给角标上色（字体仍生效），角标颜色用 `badgeColor` / `badgeBackgroundColor` and the color in `badgeTextAttributes` are accepted and color no badge (the font applies), use `badgeColor`；16：Appear） |
 | `-setTitleTextAttributes:forState:` | ✅ `titleTextAttributes` 属性 / property + `cylSetTitleTextAttributes(attributes, state)`（16：Styled，evaluate） |
 | `-titleTextAttributesForState:` | ✅ `cylTitleTextAttributesForState(state)`（evaluate） |
 | `-setBadgeTextAttributes:forState:` | ✅ `badgeTextAttributes` + `cylSetBadgeTextAttributes(attributes, state)`（16：Inset） |
