@@ -26,15 +26,20 @@ const CYLTabBarStyleType = { Default: 0, LiquidGlass: 3 };
 const evaluate = (expression, self) => new Function('Color', 'CYLTabBarStyleType', `return (${expression});`).call(self, Color, CYLTabBarStyleType);
 
 function fills(barTintColor, dark) {
-  const self = { tabBarStyleType: CYLTabBarStyleType.LiquidGlass, barTintColor, dark };
+  const self = {
+    tabBarStyleType: CYLTabBarStyleType.LiquidGlass,
+    barTintColor,
+    cylIsDarkBar: () => dark
+  };
   const updated = evaluate(chain, self);
   return { shown: modifier === undefined ? updated : evaluate(modifier, self), updated };
 }
 
 for (const dark of [false, true]) {
   const mode = dark ? 'dark' : 'light';
-  test(`Liquid Glass, ${mode}: the first show has no fill, as after an update`, () => {
-    assert.deepEqual(fills(undefined, dark), { shown: 'transparent', updated: 'transparent' });
+  const defaultFill = dark ? '#C21C1C1E' : '#DBFAFAFC';
+  test(`Liquid Glass, ${mode}: the default fill is consistent on first show and after an update`, () => {
+    assert.deepEqual(fills(undefined, dark), { shown: defaultFill, updated: defaultFill });
   });
   test(`Liquid Glass, ${mode}: a barTintColor fills the first show and stays after an update`, () => {
     assert.deepEqual(fills('#166534', dark), { shown: '#166534', updated: '#166534' });

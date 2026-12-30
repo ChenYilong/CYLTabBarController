@@ -4,11 +4,11 @@
  *      21 vp from the sides and from the screen's bottom, 61 vp high; a neutral glass lens behind the selected tab that slides
  *      on a spring, stretches in flight, lifts when touched and follows a drag; the plus button raised in its slot; minimized
  *      on scroll (`tabBarMinimizeBehavior`) into a ball with the selected tab. API 12 to 21 have no system glass material, so the
- *      glass is a light or dark blur (filled only by the app's `barTintColor`), a soft shadow and a light rim.
+ *      glass is a light or dark blur with a default light/dark fill (overridden by the app's `barTintColor`), a soft shadow and a light rim.
  * [CN] 鸿蒙 CYLTabBarController 的液态玻璃（`CYLTabBarStyleTypeLiquidGlass`），一比一复刻 iOS 26 上的 iOS 版本（在 iOS Objective-C 示例、
  *      iPhone 17 Pro 上测得）：悬浮在页面之上的玻璃胶囊，距两侧与屏幕底部各 21 vp，高 61 vp；选中 Tab 后的中性玻璃镜片，以弹簧曲线滑动、
  *      飞行中拉伸、触摸时抬起并跟随拖动；加号按钮在其槽位中凸起；滚动时（`tabBarMinimizeBehavior`）缩小成只含选中 Tab 的球。API 12 到 21
- *      没有系统玻璃材质，因此玻璃使用浅色或深色模糊（仅由 App 的 `barTintColor` 填充）、柔和阴影与浅色描边。
+ *      没有系统玻璃材质，因此玻璃使用浅色或深色模糊与默认的浅色 / 深色填充（可由 App 的 `barTintColor` 覆盖）、柔和阴影与浅色描边。
  */
 
 import { CYLLiquidGlass } from 'cyl-animated-item';
@@ -76,10 +76,10 @@ export class CYLLiquidGlassMaterial {
 
 /**
  * [EN] The glass capsule (the expanded bar and the minimized ball): the fallback blur and the material's shadow; the radius makes
- *      it a capsule at any height. It sets no background color: the controller's row does (the app's `barTintColor`, else none),
- *      because a modifier value is not applied again when the row updates.
+ *      it a capsule at any height. It sets no background color: the controller's row does (the app's `barTintColor`, else the default
+ *      light/dark fill), because a modifier value is not applied again when the row updates.
  * [CN] 玻璃胶囊（展开的 TabBar 与缩小后的球）：退化模糊与材质阴影；圆角使其在任何高度都是胶囊。它不设置背景色：由控制器的行设置
- *      （App 的 `barTintColor`，否则无），因为行更新时 modifier 的值不会重新应用。
+ *      （App 的 `barTintColor`，否则使用默认的浅色 / 深色填充），因为行更新时 modifier 的值不会重新应用。
  */
 export class CYLLiquidGlassCapsuleModifier implements AttributeModifier<RowAttribute> {
   height: number;
