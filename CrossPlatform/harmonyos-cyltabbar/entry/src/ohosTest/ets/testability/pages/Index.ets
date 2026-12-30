@@ -1,17 +1,18 @@
 import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLBadge, CYLBadgeView, CYLTabBarController,
   CYLTabBarItemAttributes, CYLTabBarStyleType } from 'cyl-tab-bar-controller';
+import { CYL_TEST_ICON } from '../CYLTestIcon';
 
 /** [EN] Two tabs of CYLPlusButtonTitleBadgeAnchor.test; the second title is longer than its slot. [CN] 该测试的两个 Tab；第二个标题超出槽位宽度。 */
 const CYL_TEST_PLUS_TABS: CYLTabBarItemAttributes[] = [
-  { title: 'Home', image: $r('app.media.startIcon'), identifier: 'cylTestHome' },
-  { title: '收藏夹与历史浏览记录', image: $r('app.media.startIcon'), identifier: 'cylTestLong' },
+  { title: 'Home', image: CYL_TEST_ICON, identifier: 'cylTestHome' },
+  { title: '收藏夹与历史浏览记录', image: CYL_TEST_ICON, identifier: 'cylTestLong' },
 ];
 
 /** [EN] The Liquid Glass tabs of CYLTabSlotWidths.test, the second with a short or a long title. [CN] 该测试的液态玻璃 Tab，第二个标题可短可长。 */
 function cylTestSlotTabs(longTitle: boolean): CYLTabBarItemAttributes[] {
   return [
-    { title: 'Home', image: $r('app.media.startIcon'), identifier: 'cylTestSlotHome' },
-    { title: longTitle ? '场景二：搜索分类历史' : 'Me', image: $r('app.media.startIcon'), identifier: 'cylTestSlotOther' },
+    { title: 'Home', image: CYL_TEST_ICON, identifier: 'cylTestSlotHome' },
+    { title: longTitle ? '场景二：搜索分类历史' : 'Me', image: CYL_TEST_ICON, identifier: 'cylTestSlotOther' },
   ];
 }
 
@@ -72,7 +73,7 @@ struct Index {
     Column({ space: 8 }) {
       CYLAnimatedItemView({
         isBare: true,
-        image: $r('app.media.startIcon'),
+        image: CYL_TEST_ICON,
         animationUrl: 'rive/cyl_test.riv',
         iconSize: 48,
         isItemSelected: true,
@@ -83,7 +84,7 @@ struct Index {
         .id('cyl-test-rive-item')
       CYLAnimatedItemView({
         isBare: true,
-        image: $r('app.media.startIcon'),
+        image: CYL_TEST_ICON,
         animationUrl: 'lottie/cyl_test.json',
         iconSize: 48,
         isItemSelected: true,
