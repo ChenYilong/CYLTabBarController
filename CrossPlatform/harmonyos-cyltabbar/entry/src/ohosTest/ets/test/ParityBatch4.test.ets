@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver, Point, Rect } from '@kit.TestKit';
 import { display } from '@kit.ArkUI';
-import { cylBounds, cylClick, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
+import { cylBounds, cylClick, cylContinueScreen, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /**
  * [EN] How much the field `field` grew from the text `before` to the text `after`. The page's counts only go up within one page instance; a case reads `before` after `cylOpenScreen` because a page opened again starts at 0.
@@ -274,8 +274,17 @@ export default function parityBatch4Test() {
       done();
     });
 
+    // [EN] Setup for the tap case after it: keeps the page that the slow press case left (its `cyl-p4-unset` label is at the top, so the page is not loaded again), and scrolls the gesture item on screen, which is further down. [CN] 其后点击用例的准备：保留慢按用例留下的页面（其 `cyl-p4-unset` 标签在顶部，因此不再加载页面），并把位于更下方的手势条目滚到屏幕上。
+    it('a page with the gesture item shown for the tap case', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-unset');
+      const item = await cylShown(driver, 'cyl-p4-gestures-item');
+      cylExpect('the gesture item is on screen for the tap case', item.bottom > item.top, `top ${item.top}, bottom ${item.bottom}`);
+      done();
+    });
+
     it('a tap calls its own callback once and no other', 0, async (done: Function) => {
-      const driver = await cylFreshPage();
+      // [EN] Continues the page the setup case left with the gesture item shown: the probe is checked at once, without a reload. [CN] 继续准备用例留下、已显示手势条目的页面：探测条目立即检查，不重新加载。
+      const driver = await cylContinueScreen('cyl-p4-gestures-item');
       const item = await cylShown(driver, 'cyl-p4-gestures-item');
       const x = Math.round(item.left + 30);
       const y = Math.round((item.top + item.bottom) / 2);

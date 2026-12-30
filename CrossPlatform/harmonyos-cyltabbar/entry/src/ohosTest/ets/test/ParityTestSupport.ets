@@ -116,12 +116,35 @@ export async function cylOpenScreen(url: string, probeId: string, params?: Recor
     if (probe === null || probe === undefined) {
       const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
       expect(uiContext !== undefined).assertTrue();
+      // [EN] Logged so the device log shows which case loads the page again, and why. [CN] 记入日志，使设备日志显示哪个用例重新加载了页面，以及原因。
+      console.info(`[ParityTestSupport] cylOpenScreen loads ${url} again: probe ${probeId} is not on screen`);
       await uiContext!.getRouter().replaceUrl({ url: url, params: params });
       await driver.delayMs(2000);
     }
     return driver;
   } catch (error) {
     console.error(`[ParityTestSupport] cylOpenScreen ${url} threw: ${error}`);
+    throw error as Error;
+  }
+}
+
+/**
+ * [EN] Continues on the page that the case before it left: sets the case start and deadline as `cylOpenScreen` does, then checks that the probe label `probeId` is on screen, without a scroll search and without loading the page. A probe that is not on screen fails the case at once with that reason: a page load would drop the probe item that the case before showed, and a scroll search would use up the case budget.
+ * [CN] 在前一个用例留下的页面上继续：与 `cylOpenScreen` 一样设置用例的开始时间与截止时间，然后检查探测标签 `probeId` 在屏幕上，不经滚动查找，也不加载页面。探测标签不在屏幕上时用例立即以该原因失败：加载页面会丢掉前一个用例显示的探测条目，滚动查找则会耗尽用例预算。
+ */
+export async function cylContinueScreen(probeId: string): Promise<Driver> {
+  try {
+    cylCaseStart = Date.now();
+    const driver = Driver.create();
+    cylDeadlines.set(driver, cylCaseStart + CYL_CASE_LIMIT_MS);
+    const probe = await driver.findComponent(ON.id(probeId));
+    const present = probe !== null && probe !== undefined;
+    console.info(`[ParityTestSupport] cylContinueScreen ${probeId}: ${present ? 'on screen' : 'not on screen'} at the case start`);
+    cylExpect(`the probe ${probeId} is on screen at the start of this case`, present,
+      'not on screen: the page of the case before is gone, and this case does not load it again');
+    return driver;
+  } catch (error) {
+    console.error(`[ParityTestSupport] cylContinueScreen ${probeId} threw: ${error}`);
     throw error as Error;
   }
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver } from '@kit.TestKit';
 import { CYLAnimatedItemPlayback, CYLAnimatedItemPlaybackDriver, CYLAnimatedItemPlayer, CYLAnimatedItemSource } from 'cyl-animated-item';
-import { cylClick, cylExpect, cylOpenScreen, cylReadMoved, cylText, cylWaitText } from './ParityTestSupport';
+import { cylClick, cylContinueScreen, cylExpect, cylFind, cylOpenScreen, cylReadMoved, cylText, cylWaitText } from './ParityTestSupport';
 
 /** [EN] Opens the page of this suite (or keeps it when it is on screen). [CN] 打开本套件的页面（已在屏幕上则沿用）。 */
 async function cylOpenBatch5(): Promise<Driver> {
@@ -188,12 +188,12 @@ class CYLP5Recorder extends CYLAnimatedItemPlayer {
  *      buttons with the UI driver and reads them. A third item plays once and shows its still image when the pass ends (`cyl-p5-once-*`): two cases let it end, call `showAnimationLastFrame()` or `stopAnimation()` and read from the component tree of the test window (`getFilteredInspectorTree`) whether its still image is drawn (opacity 1) or hidden (opacity 0). Tolerance 0.05 of progress (Lottie rounds to whole frames).
  *      The cases added on 2026-12-24 use probe items that the page shows one at a time (`cyl-p5-show-<kind>`), a new item on every show.
  *      A case opens the page when its probe label is not on screen (`cyl-p5-progress`; for a probe item its button `cyl-p5-show-<kind>`) and otherwise keeps the open page; the cases may run in any order, except the two pairs named here: every case starts by putting the item it
- *      checks into the state it needs with a button of its own, and none depends on the state a previous case left. The two pairs are a setup case (`a new play-once probe is shown for the looping case`, `a new probe is shown for the last-frame flag case`) and the case right after it (`didStop follows looping turned on after an ended pass`, `didStop follows the last-frame flag turned on while playing`), which continues on the probe the setup case left on screen without showing it again; each pair runs back to back in file order.
+ *      checks into the state it needs with a button of its own, and none depends on the state a previous case left. The two pairs are a setup case (`a new play-once probe is shown for the looping case`, `a new probe is shown for the last-frame flag case`) and the case right after it (`didStop follows looping turned on after an ended pass`, `didStop follows the last-frame flag turned on while playing`), which continues on the probe the setup case left on screen without showing it again; each pair runs back to back in file order. The continuing case opens with `cylContinueScreen`, which never loads the page again and fails at once when the probe is not on screen, so it cannot run without its setup case.
  * [CN] `CYLAnimatedItemController.stopAnimation()`、`showAnimationLastFrame()` 与 `restartAnimation()`。该页，即
  *      ohosTest 模块的夹具页面 `testability/pages/ParityBatch5`（在测试 ability 的窗口中显示 entry 应用的演示内容），显示两个选中、循环播放的 Lottie 条目的引擎播放器进度与播放标志：一个 `animationRestingProgress` 为 0.5（`cyl-p5-*`），
  *      一个没有（`cyl-p5-plain-*`，静止进度 0）；本套件用 UI 驱动点击按钮并读取。第三个条目只播放一次，结束时显示静态图片（`cyl-p5-once-*`）：两个用例让它播放结束，调用 `showAnimationLastFrame()` 或 `stopAnimation()`，并从测试窗口的组件树（`getFilteredInspectorTree`）读取其静态图片是被绘制（不透明度 1）还是被隐藏（不透明度 0）。进度容差 0.05（Lottie 取整到帧）。
  *      2026-12-24 新增的用例使用页面一次只显示一个的探测条目（`cyl-p5-show-<kind>`），每次显示都是新条目。
- *      用例在其探测标签（`cyl-p5-progress`；探测条目为其按钮 `cyl-p5-show-<kind>`）不在屏幕上时打开该页面，否则沿用已打开的页面；用例可任意顺序运行，但下面两对除外：每个用例先用自己的按钮把所检查的条目放入所需状态，不依赖上一个用例留下的状态。两对分别是一个准备用例（`a new play-once probe is shown for the looping case`、`a new probe is shown for the last-frame flag case`）与紧随其后的用例（`didStop follows looping turned on after an ended pass`、`didStop follows the last-frame flag turned on while playing`）：后者沿用准备用例留在屏幕上的探测条目，不再重新显示；每对按文件顺序紧邻运行。
+ *      用例在其探测标签（`cyl-p5-progress`；探测条目为其按钮 `cyl-p5-show-<kind>`）不在屏幕上时打开该页面，否则沿用已打开的页面；用例可任意顺序运行，但下面两对除外：每个用例先用自己的按钮把所检查的条目放入所需状态，不依赖上一个用例留下的状态。两对分别是一个准备用例（`a new play-once probe is shown for the looping case`、`a new probe is shown for the last-frame flag case`）与紧随其后的用例（`didStop follows looping turned on after an ended pass`、`didStop follows the last-frame flag turned on while playing`）：后者沿用准备用例留在屏幕上的探测条目，不再重新显示；每对按文件顺序紧邻运行。续接的用例以 `cylContinueScreen` 开始：它从不重新加载页面，探测条目不在屏幕上时立即失败，因此没有准备用例就无法运行。
  */
 export default function parityBatch5Test() {
   describe('ParityBatch5', () => {
@@ -325,16 +325,20 @@ export default function parityBatch5Test() {
 
     // [EN] Setup for the case after it: shows a new play-once looping probe, which that case continues. [CN] 其后用例的准备：显示一个新的只播放一次的循环探测条目，该用例继续使用它。
     it('a new play-once probe is shown for the looping case', 0, async (done: Function) => {
-      const driver = await cylShowProbe('loop');
-      const progress = await cylProgress(driver, 'cyl-p5-loop-progress');
-      cylExpect('the loop probe is on screen with a progress', Number.isFinite(progress), `progress ${progress}`);
+      // [EN] Shows the probe and brings its label on screen. It does not wait 2000 ms as `cylShowProbe` does: that wait runs in the case after it. [CN] 显示探测条目并把其标签移到屏幕上。它不像 `cylShowProbe` 那样等待 2000 毫秒：该等待在其后的用例中进行。
+      const driver = await cylOpenScreen('testability/pages/ParityBatch5', 'cyl-p5-show-loop');
+      await cylClick(driver, 'cyl-p5-show-loop');
+      await cylP5Delay(driver, 500);
+      const label = await cylFind(driver, 'cyl-p5-loop-progress');
+      cylExpect('the loop probe appears and its label is on screen', label !== undefined, 'cyl-p5-loop-progress not found');
       done();
     });
 
     it('didStop follows looping turned on after an ended pass', 0, async (done: Function) => {
-      // [EN] Continues the probe the case before it showed, without a new show: the keep check is the probe's own label, which the setup case has just read and so is on screen. [CN] 沿用前一个用例显示的探测条目，不重新显示：保留检查使用探测条目自己的标签，准备用例刚读过它，因此它在屏幕上。
+      // [EN] Continues the probe the setup case showed. cylContinueScreen checks its label, which the setup case has just brought on screen, and fails at once if it is not; the 2000 ms wait that followed the show now runs here. [CN] 继续准备用例显示的探测条目。cylContinueScreen 检查其标签（准备用例刚把它移到屏幕上）；不在屏幕上则立即失败；显示之后的 2000 毫秒等待现在在这里进行。
       // [EN] Looping turned on after a pass ended plays again, so Stop posts once. [CN] 一遍播放结束后开启循环会再次播放，因此 Stop 发出一次。
-      const driver = await cylOpenScreen('testability/pages/ParityBatch5', 'cyl-p5-loop-progress');
+      const driver = await cylContinueScreen('cyl-p5-loop-progress');
+      await cylP5Delay(driver, 2000);
       const ended = await cylWaitText(driver, 'cyl-p5-loop-playing', 'false', 2000);
       cylExpect('the play-once pass ended first', ended === 'false', `playing ${ended}`);
       const loop = await cylPressProbe(driver, 'loop', 'loop');
@@ -353,9 +357,9 @@ export default function parityBatch5Test() {
     });
 
     it('didStop follows the last-frame flag turned on while playing', 0, async (done: Function) => {
-      // [EN] Continues the probe the case before it showed, without a new show: the keep check is the probe's own label, which the setup case has just read and so is on screen. [CN] 沿用前一个用例显示的探测条目，不重新显示：保留检查使用探测条目自己的标签，准备用例刚读过它，因此它在屏幕上。
+      // [EN] Continues the probe the setup case showed. cylContinueScreen checks its label, which the setup case has just read and so is on screen, and fails at once if it is not. [CN] 继续准备用例显示的探测条目。cylContinueScreen 检查其标签（准备用例刚读过它，因此它在屏幕上）；不在屏幕上则立即失败。
       // [EN] The last-frame flag turned on while playing ends the pass. [CN] 播放中开启最后一帧标志会结束这一遍。
-      const driver = await cylOpenScreen('testability/pages/ParityBatch5', 'cyl-p5-post-progress');
+      const driver = await cylContinueScreen('cyl-p5-post-progress');
       await cylPressProbe(driver, 'post', 'restart');
       const rested = await cylPressProbe(driver, 'post', 'flag');
       cylExpect('flag on while playing: not playing', rested[1] === 'false', `playing ${rested[1]}`);
