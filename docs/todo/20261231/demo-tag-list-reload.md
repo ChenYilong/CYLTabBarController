@@ -27,15 +27,54 @@ the second run, so it says nothing about a first visit.
 选中调用从 339-370 ms 降到 178-211 ms。注意：两次测量时主机负载都在数百且并不相同，差值中可能有一部分来自负载；第二次测量时
 两个页面都已访问过，因此不能说明首次访问的情况。
 
+## Is the delay fixed? / 延迟解决了吗？
+
+[EN] Partly. Mean main-thread time per later switch (6 switches before, 8 after):
+
+| | Before (`21c159de`) | After (`aae76a85b`) |
+|:---|---:|---:|
+| All / 全部 | 554 ms | 365 ms |
+| Selection call / 选中调用 | 354 ms | 193 ms |
+| `CYLDemoTagList.reload()` | 135 ms | 0 ms |
+
+This is CPU time, not the time until the selection visibly settles, which was not measured. Example-Swift-04 builds.
+
+[CN] 部分解决。上表为之后每次切换的主线程时间均值（修改前 6 次，修改后 8 次）。这是 CPU 时间，不是选中状态在屏幕上稳定下来所需的
+时间（未测量）。Example-Swift-04 编译通过。
+
+## Loading a large tag list / 大数据量 TagList 的加载
+
+[EN] After the fix, about 139 ms per switch (1114 ms in 8 switches) is spent in `-[UICollectionView _didMoveFromWindow:toWindow:]`.
+This is very likely the tag list: its cells hold `CYLAnimatedItemView`, which shows up under those samples. The list does not
+scroll by itself and is as tall as its content, inside one table cell, so every cell exists at once and none is reused. The first
+visit also pays `applyConfiguration` (about 400 ms in the first trace). Options, none built or measured:
+
+1. Paging (owner's idea): show 5 sections at first and add more when the page is scrolled near its end. It works in the example
+   alone, but each addition applies the whole configuration again.
+2. A CollectionViewClassifyMenu feature request: append sections without rebuilding (`appendSections`) and a "will reach the
+   end" callback, as `UITableView` allows.
+3. Let the tag list be the scrolling view, so UIKit reuses its cells and only the visible ones exist. No paging is needed, but
+   pull to refresh and the placeholders, which now belong to the table, must move.
+
+Paging or reuse can lower the collection view's share. The rest of the switch time is not from this list and stays.
+
+[CN] 修复后，每次切换仍有约 139 ms（8 次共 1114 ms）花在 `-[UICollectionView _didMoveFromWindow:toWindow:]`。很可能就是 TagList：
+这些采样下出现了其 cell 持有的 `CYLAnimatedItemView`。列表自身不滚动、高度等于内容高度并放在一个表格 cell 里，因此所有 cell 同时
+存在，没有复用。首次访问还要执行 `applyConfiguration`（第一次测量中约 400 ms）。可选方案（均未实现、未测量）：
+
+1. 分页（owner 的想法）：先显示 5 个分组，滚动接近底部时再增加。只改示例即可，但每次增加都要重新应用整份配置。
+2. 向 CollectionViewClassifyMenu 提功能需求：不重建即可追加分组（`appendSections`）和“即将到达底部”回调，类似 `UITableView`。
+3. 让 TagList 自己作为滚动视图，由 UIKit 复用 cell，只保留可见部分。无需分页，但现在属于表格的下拉刷新与占位图要一起迁移。
+
+分页或复用只能降低 collection view 这部分耗时，切换中的其余时间与此列表无关，仍然存在。
+
 ## TODO
 
 [EN] Not verified.
-- Build Example-Swift-04.
 - Check by hand: a setting toggled on one tab shows on the next; a choice in the scroll hiding action sheet shows after
   switching away and back; a change on a pushed settings page shows after going back; a skin change reaches every tab; a tapped
   badge tag clears; light / dark redraws the icons; logging in from the login page updates the login row.
 
 [CN] 未验证。
-- 编译 Example-Swift-04。
 - 手动检查：在一个 Tab 切换的设置在另一个 Tab 上可见；滚动隐藏操作表中的选择在切走再切回后可见；推入的设置页中的修改在返回后可见；
   切换皮肤作用于所有 Tab；点击的角标 Tag 清除角标；浅色 / 深色切换重绘图标；在登录页登录后登录状态行更新。
