@@ -635,7 +635,7 @@ check "(u) another lane of the same pull request: both folders exist" eq "$(file
 irun u4 1 ios 8 2002
 check "(u) another pull request has its own folder" eq "$(files_of 1 | tr ' ' '\n' | grep -c 'pr-8/ios/')" 2
 check "(u) ... and pr-7 is untouched" eq "$(files_of 1 | tr ' ' '\n' | grep -c 'pr-7/ios/')" 2
-check "(u) ... and another folder of the shared branch is kept (another repository's folder)" eq "$(cd "$tmp" && rm -rf other && "$REAL_GIT" clone -q -b ci-screenshots "$(img 1)" other && mkdir -p other/Other && echo x > other/Other/f.txt && "$REAL_GIT" -C other add -A && "$REAL_GIT" -C other -c user.name=o -c user.email=o@example.invalid commit -q -m other && "$REAL_GIT" -C other push -q origin HEAD:ci-screenshots 2> /dev/null; irun u4 1 ios 9 2002; files_of 1 | tr ' ' '\n' | grep -c '^Other/f.txt$')" 1
+check "(u) ... and another folder of the shared branch, and a file next to the pr folders, are kept" eq "$(cd "$tmp" && rm -rf other && "$REAL_GIT" clone -q -b ci-screenshots "$(img 1)" other && mkdir -p other/Other && echo x > other/Other/f.txt && echo n > other/CYLTabBarController/note.txt && "$REAL_GIT" -C other add -A && "$REAL_GIT" -C other -c user.name=o -c user.email=o@example.invalid commit -q -m other && "$REAL_GIT" -C other push -q origin HEAD:ci-screenshots 2> /dev/null; irun u4 1 ios 9 2002; files_of 1 | tr ' ' '\n' | grep -c -e '^Other/f.txt$' -e '^CYLTabBarController/note.txt$')" 2
 
 # u5 no token (a fork, Dependabot): links only, the repository is not touched
 # [CN] u5 没有令牌（fork、Dependabot）：只列链接，不碰图片仓库
@@ -646,6 +646,7 @@ irun u5 5 ios 7 1001 IMAGE_REPO_TOKEN=
 check "(u) no token: exit 0" eq "$rc" 0
 check "(u) ... the image repository is untouched" eq "$(refs_of 5)" ""
 check "(u) ... the comment has no image" no u5 1000 "<img"
+check "(u) ... no image table header and no claim that images are stored" eq "$(no u5 1000 "| Example | Screenshot |" && no u5 1000 "stored in the image repository" && echo ok)" ok
 check "(u) ... but the artifact links" has u5 1000 "artifacts/81"
 check "(u) ... the summary says why" infile "$tmp/u5/summary" "No token for the image repository"
 check "(u) ... git was not called for the image repository" eq "$(glog_count 'ls-remote\|fetch\|push')" 0
@@ -791,6 +792,17 @@ for step in init remote read-tree rm add write-tree commit-tree fetch ls-remote 
   check "(u) the step '$step' fails: exit 0" eq "$rc" 0
   check "(u) ... the comment is written, with links and no image" eq "$(has u14 1000 "artifacts/83" && no u14 1000 "<img" && has u14 1000 "[run $n14]" && echo ok)" ok
   check "(u) ... an annotation and a reason in the summary" eq "$(grep -c 'were not published to the image repository' "$tmp/u14/summary")" 1
+  case "$step" in
+    init|remote) _why="the local repository could not be created" ;;
+    read-tree|rm) _why="the tree of the image repository could not be read" ;;
+    add) _why="the images could not be staged" ;;
+    write-tree) _why="the new tree could not be written" ;;
+    commit-tree) _why="the commit for the image repository could not be made" ;;
+    fetch) _why="the fetch from the image repository failed" ;;
+    ls-remote) _why="the branch list of the image repository failed" ;;
+    *) _why="the push to the image repository failed" ;;
+  esac
+  check "(u) ... the reason names the step that failed" infile "$tmp/u14/summary" "$_why"
   check "(u) ... the branch is unchanged" eq "$(branch_sha 14)" "$HEAD14"
   check "(u) ... the token and the header are not in the summary or the output" eq "$(cat "$tmp/u14/summary" "$tmp/out" "$tmp/err" | grep -v '^::add-mask::' | grep -c -e "$TOKEN_TEXT" -e "$B64_TEXT" -e AUTHORIZATION)" 0
 done
@@ -968,7 +980,7 @@ esac
 case "$cmd" in
   list)
     if [ -n "$X_MULTI" ]; then
-      printf '{"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-17-5":[{"udid":"UDID-I17","name":"iPhone 15","state":"Shutdown"}],"com.apple.CoreSimulator.SimRuntime.watchOS-11-0":[{"udid":"UDID-W","name":"Apple Watch","state":"Shutdown"}],"com.apple.CoreSimulator.SimRuntime.iOS-18-2":[{"udid":"UDID-IPAD18","name":"iPad Pro","state":"Shutdown"},{"udid":"UDID-I18","name":"iPhone 16","state":"Shutdown"},{"udid":"UDID-I18B","name":"iPhone 16 Pro","state":"Shutdown"}]}}\n'
+      printf '{"devices":{"com.apple.CoreSimulator.SimRuntime.iOS-17-5":[{"udid":"UDID-I17","name":"iPhone 15","state":"Shutdown"}],"com.apple.CoreSimulator.SimRuntime.watchOS-11-0":[{"udid":"UDID-W","name":"iPhone Mirror (watch)","state":"Shutdown"}],"com.apple.CoreSimulator.SimRuntime.iOS-18-2":[{"udid":"UDID-IPAD18","name":"iPad Pro","state":"Shutdown"},{"udid":"UDID-I18","name":"iPhone 16","state":"Shutdown"},{"udid":"UDID-I18B","name":"iPhone 16 Pro","state":"Shutdown"}]}}\n'
     else
       printf '{"devices":{"iOS-18":[{"udid":"UDID-1","name":"iPhone","state":"%s"}]}}\n' "$(cat "$X_STATE")"
     fi ;;
