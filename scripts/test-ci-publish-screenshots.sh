@@ -432,7 +432,7 @@ shot() {
   rc=$?
 }
 count() { _cmd=$1; _n=$(grep -c "^$_cmd\$" "$tmp/xlog"); echo "${_n:-0}"; }
-shot Shutdown Demo-A
+shot Shutdown Demo-A CI=
 check "(r) no simulator given, outside CI: exit 2" eq "$rc" 2
 check "(r) ... and no simulator was touched" eq "$(wc -c < "$tmp/xlog" | tr -d ' ')" 0
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1
