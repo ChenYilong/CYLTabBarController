@@ -19,9 +19,9 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
 6. **Reading results.** Ask for the runs of the full head SHA (`mcp__github__actions_list`); an eight-character SHA matches nothing.
    Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head, but `cancelled` alone
    does not mean superseded: a failed job that has a stop job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its
-   run (rule 10). No stop job: the job `conflict-gate` of `ios.yml` (rule 25), the five matrix jobs (`language`, `test`, `self-test`, `screenshots`, `examples`),
-   `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `android.yml`, `animation-tests.yml`, `harmonyos.yml`) and
-   `wechat-miniprogram.yml`. The failed job reads `failure`; read the job results before judging a cancelled run.
+   run (rule 10). No stop job: the job `conflict-gate` of `ios.yml` (rule 25), the five matrix jobs (`language`, `test`, `self-test`, the `screenshots` job of
+   `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `animation-tests.yml`, `harmonyos.yml`), `android.yml` and
+   `wechat-miniprogram.yml` (their jobs run one after the other). The failed job reads `failure`; read the job results before judging a cancelled run.
 7. **Stuck queue.** If jobs stay queued for a long time, the local results stand in for them; say so in the report and keep checking.
 8. **Report.** Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version), with the result line.
    A task is done only when the final head has every required run `success`, or when the report names the run that is still
@@ -56,8 +56,8 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       `scripts/ci-changes.sh` counts only succeeded jobs, so they do not count as tested work.
     - **No early stop.** The job `conflict-gate` of `ios.yml` has no stop job: every other job of `ios.yml` runs after it, nothing beside it (rule 25). `publish-platforms.yml` is never stopped: its publish jobs run in parallel and must not be cancelled
       halfway, so a failure on one registry must not cancel the npm, Maven or pub.dev publish. `release.yml`,
-      `docs-navigation.yml`, `android.yml`, `animation-tests.yml` and `harmonyos.yml` have one job (besides `changes`), and the
-      jobs of `wechat-miniprogram.yml` run one after the other: nothing runs beside a failed job. Four matrix jobs are the only
+      `docs-navigation.yml`, `animation-tests.yml` and `harmonyos.yml` have one job (besides `changes`), and the
+      jobs of `android.yml` and of `wechat-miniprogram.yml` run one after the other: nothing runs beside a failed job. Four matrix jobs are the only
       job with work in their workflow, so a stop job would have nothing to stop: `lint.yml` (`language`; `lint summary` only reads
       its result), `plus-child-theme-test.yml` (`test`), `scroll-hide-self-test.yml` (`self-test`) and `theme-screenshots.yml`
       (`screenshots`). A fifth matrix job, `examples` of `ios.yml`, has no stop job for another reason: in 8 of 8 sampled
