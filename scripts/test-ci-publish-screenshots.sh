@@ -524,7 +524,7 @@ FAKE
 # The tools that the script (or the fake gh) starts get a wrapper that, when ENVLOG is set, writes the WHOLE environment to $ENVLOG/<tool>.<pid> and the
 # argument list to $ENVLOG/argv; the git shim and the fake gh do the same. They run the real tool afterwards.
 # [CN] 脚本（或假 gh）启动的工具有一个包装器：设置了 ENVLOG 时，把完整环境写入 $ENVLOG/<工具>.<pid>，把参数写入 $ENVLOG/argv；git shim 和假 gh 也这样做，之后运行真正的工具。
-for _tool in jq sed sort base64 rm sleep tr awk mktemp head tail od cut wc grep pkill cp mkdir date cat; do
+for _tool in jq sed sort base64 rm sleep tr awk mktemp head tail od cut wc grep pkill cp mkdir date cat env timeout; do
   _real=$(command -v "$_tool") || continue
   [ -x "$_real" ] || continue
   cat > "$tmp/bin/$_tool" <<WRAP
