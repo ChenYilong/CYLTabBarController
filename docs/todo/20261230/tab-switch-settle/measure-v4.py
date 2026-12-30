@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Settle time of the Liquid Glass selection indicator, per tap, from an axe recording.
-Usage: measure-v4.py VIDEO.mp4 ITEM_CX ITEM_Y ITEM_H   (points; the item selected at the END of the video)
+Usage: measure-v4.py ITEM_CX ITEM_Y ITEM_H < VIDEO.mp4   (points; the item selected at the END of the video)
 Needs ffmpeg and ffprobe only (no numpy, no PIL). Prints one line per tap: index, settle_ms or unmeasured, tap frame, settle frame (30 fps, from 0).
 Tap frame: the marker at (30,80,16,16) pt flips. Indicator: the top edge of the selection capsule, the longest
 horizontal run of pixels that differ from the pixel 3 rows above. Icons, titles and the gradient are not on it."""
@@ -11,36 +11,26 @@ import sys
 SCREEN_W_PT = 402.0  # iPhone 18 Pro: 1206 px at 3x in the device type's profile.plist
 
 
-# The video is passed as standard input (the seekable fd: protocol), so no command line argument comes from the caller's path.
-def video_path(argument):
-    """The resolved video path. Only files under the home folder are read."""
-    base = os.path.realpath(os.path.expanduser("~"))
-    path = os.path.realpath(argument)
-    if not path.startswith(base + os.sep):
-        sys.exit("unmeasured: the video must be under the home folder")
-    return path
-
-
-def probe(path):
-    with open(path, "rb") as video:
-        out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                                       "stream=width,height", "-of", "csv=p=0", "-fd", "0", "-i", "fd:"],
-                                      stdin=video, text=True)
+# The video is this script's standard input, a file (the seekable fd: protocol), so the script opens no caller's path.
+def probe():
+    os.lseek(0, 0, os.SEEK_SET)
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                   "stream=width,height", "-of", "csv=p=0", "-fd", "0", "-i", "fd:"], text=True)
     width, height = out.strip().split(",")[:2]
     return int(width), int(height)
 
 
-def frames(path, x, y, w, h):
+def frames(x, y, w, h):
     crop = f"fps=30,format=gray,crop={int(w)}:{int(h)}:{int(x)}:{int(y)}"
-    with open(path, "rb") as video:
-        proc = subprocess.Popen(["ffmpeg", "-v", "error", "-fd", "0", "-i", "fd:", "-vf", crop, "-f", "rawvideo", "-"],
-                                stdin=video, stdout=subprocess.PIPE)
-        while True:
-            data = proc.stdout.read(w * h)
-            if len(data) < w * h:
-                break
-            yield data
-        proc.wait()
+    os.lseek(0, 0, os.SEEK_SET)
+    proc = subprocess.Popen(["ffmpeg", "-v", "error", "-fd", "0", "-i", "fd:", "-vf", crop, "-f", "rawvideo", "-"],
+                            stdout=subprocess.PIPE)
+    while True:
+        data = proc.stdout.read(w * h)
+        if len(data) < w * h:
+            break
+        yield data
+    proc.wait()
 
 
 def longest_run(frame, width, row, gap):
@@ -94,15 +84,15 @@ def settle_frames(window):
 
 
 def main():
-    path, cx, iy, ih = video_path(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
-    width, height = probe(path)
+    cx, iy, ih = float(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3])
+    width, height = probe()
     s = width / SCREEN_W_PT
     print(f"scale {s:.2f} video {width}x{height}")
-    marker = [f[len(f) // 2] > 128 for f in frames(path, int(34 * s), int(84 * s), int(8 * s), int(8 * s))]
+    marker = [f[len(f) // 2] > 128 for f in frames(int(34 * s), int(84 * s), int(8 * s), int(8 * s))]
     taps = [i for i in range(1, len(marker)) if marker[i] != marker[i - 1]]
     top = max(0, int((iy - 30) * s))
     band_h = min(height - top, int((30 + ih / 2) * s))
-    band = list(frames(path, 0, top, width, band_h))
+    band = list(frames(0, top, width, band_h))
     if not band or not taps:
         sys.exit("unmeasured: no frames or no tap marker")
     row = indicator_row(band[-1], width, band_h, cx, s)

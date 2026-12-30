@@ -191,7 +191,7 @@ row() {   # RUN variant configuration second_tab_id plus(yes/no) extra launch ar
   local part cx
   for part in first a b; do   # measure-v4 needs the x of the item selected at the END of each video
     cx=$HX; [ $part != a ] || cx=$CX
-    python3 -I "$W/measure-v4.py" "$OUT/$RUN.$part.mp4" "$cx" "$IY" "$IH" > "$OUT/$RUN.$part.settle" 2>&1 || true
+    python3 -I "$W/measure-v4.py" "$cx" "$IY" "$IH" < "$OUT/$RUN.$part.mp4" > "$OUT/$RUN.$part.settle" 2>&1 || true
   done
   cat "$OUT/$RUN.a.settle" "$OUT/$RUN.b.settle" > "$OUT/$RUN.settle"   # the 10 measured taps, for median
   log_load "$RUN" end
