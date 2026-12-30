@@ -103,12 +103,12 @@ Legend: **S** = checked in source (file text read or script-checked), **U** = un
 
 ### 4.1 Wrong or stale statements in docs and skills (S)
 
-1. **docs/Usage-Guide.md**: the CocoaPods blocks now pin the pods by git tag 1.120.0 (fixed). Still open: lines 107 and 119 keep `pod search` and `pod repo update`, and the guide still starts with CocoaPods while README says SwiftPM first. (S)
+1. **docs/Usage-Guide.md**: the CocoaPods blocks now pin the pods by git tag 1.120.0. Lines 107 and 119 keep `pod search` and `pod repo update`, and the guide starts with CocoaPods while README says SwiftPM first. (S)
 2. **docs/Usage-Guide.md** line 273, **docs/Carthage.md** (lines 66, 72, 95, 108), **docs/Carthage-Example.md** line 63, and 12 more mentions across Animated-Item.md, Animated-Item-Badge.md, Mac-CI-CD.md, Swift-Migration.md name `scripts/pod-lint.sh` (bump, carthage, xcframework) and `scripts/pod-lint.xcconfig`. Neither exists; release.sh and release.xcconfig replaced them. (S, script-checked: scripts/pod-lint.sh referenced in 4 docs, 12 times; pod-lint.xcconfig in 4 docs)
 3. **docs/Carthage.md** says the zip holds CYLTabBarController.xcframework and CYLAnimatedItem.xcframework and tells the user to drag both; docs/Usage-Guide.md tells to drag only CYLTabBarController.xcframework; scripts/release.sh builds and zips **four** (adds CYLBadge, CYLUtilsKit), and ios.yml has a carthage job. (S)
-4. **README.md** SwiftPM table row: fixed. The "only in this branch" text is gone and line 346 shows `from: "1.120.0"`. (S)
-5. **docs/CocoaPods.md**: fixed. Line 35 pins `:tag => '1.120.0'` and the branch lines are gone. (S)
-6. **docs/Android-Library.md**: line 168 is fixed (1.110.0, the latest on Maven Central). Still open: line 163 keeps the `--version 1.100.1` example. (S)
+4. **README.md** SwiftPM table row: line 346 shows `from: "1.120.0"`. (S)
+5. **docs/CocoaPods.md**: line 35 pins `:tag => '1.120.0'` and there are no branch lines. (S)
+6. **docs/Android-Library.md**: line 168 shows 1.110.0, the latest on Maven Central. Line 163 has the `--version 1.100.1` example. (S)
 7. **docs/Flutter-Component.md**: line 126 shows `from: "1.120.0"`. Line 105 says `from: "1.100.4"`, which is the minimum in the plugin's Package.swift (line 20), so the two do not conflict. (S)
 8. **.agents/skills/cyl-new-project/SKILL.md** table: "podspec 12.0; use 15.0", "package iOS 13", "subspec 14.0" (Rive), "Swift Package Manager ... (Core + FlatDesign + Lottie 4.x; no PAG or Rive)". Package.swift is `.iOS(.v15)`; every podspec subspec is 15.0; SwiftPM has PAG, SVGA and Rive traits. (S)
 9. **Skills cite AGENTS.md sections that no longer exist** (AGENTS.md is a tag index now; the text moved to docs/instructions/<tag>.md): "Git and pull requests", "Commit messages", "CI/CD and where tests run", "Localization (i18n / l10n) file structure", "No copied sources", "How the examples set CYLTabBarController up", "Comments on public API", "License notice in every published package", "Code rules" (this one still exists as a heading). Affected: cyl-verify, cyl-docs, cyl-new-project, cyl-plus-button, cyl-xcode-compat, cyl-harmonyos-*. The same pattern is in scripts (local-run-environment.sh, check-public-api-comments.py, check-license-notices.py) and docs (Mac-CI-CD, Example-Layer-Fixes, CYLTableViewPlaceHolder-Integration-Issues, Cross-Platform-Components, Animated-Item, WeChat-Mini-Program). (S)
@@ -116,7 +116,7 @@ Legend: **S** = checked in source (file text read or script-checked), **U** = un
 11. **AGENTS.md** breaks its own rule "no part may contain links except the final table": line 107 has a Markdown link and line 126 has raw URLs. (S)
 12. **NO_AUTO_SYNC path**: AGENTS.md and docs/instructions/git.md say `touch .git/NO_AUTO_SYNC`; docs/Animated-Item-Badge.md line 893 says `.git/hooks/NO_AUTO_SYNC`. In a linked worktree `.git` is a file, so `touch .git/NO_AUTO_SYNC` fails there (U). (S for the mismatch)
 13. **docs/Swift-Guide.md** links ../Example-Swift/Podfile; docs/PlusButton-Badge.md and docs/Tab-Icon-Animation-Quick-Start.md link ../Example/MainTabBarController.m. Neither file exists in git (Example/ has MainTabBarController.swift). (S)
-14. Comment in Example-Swift-Carthage/Cartfile about 1.100.0: fixed, the comment is gone. (S)
+14. Comment in Example-Swift-Carthage/Cartfile about 1.100.0: the file has no such comment. (S)
 15. Package.swift line 7: "SPM mirrors the CocoaPods CYLFlatDesignTabBar subspec: Core + FlatDesign + LottieSwift ... there is no Core-only variant" is outdated now that traits and component products exist (U: partly still true for the CYLTabBarController product).
 
 ### 4.2 Missing files referenced by tracked text (S, script-checked)
@@ -145,7 +145,7 @@ Legend: **S** = checked in source (file text read or script-checked), **U** = un
 4. Is the README row 363 intentionally kept as a record, or should it be rewritten now that the mirror has the four products and traits?
 5. Should cyl-new-project be added to plugin.json (README and the mirror README both recommend it)?
 6. Do the pod-lint.sh references in 6 docs refer to a script removed on purpose (CocoaPods removal, 2026-12-06)? If yes, the docs need a rename to release.sh.
-7. Which Flutter iOS pin is right: answered. The plugin's Package.swift keeps the minimum `from: "1.100.4"`; install lines show 1.120.0.
+7. Flutter iOS pins: the plugin's Package.swift keeps the minimum `from: "1.100.4"`; install lines show 1.120.0.
 
 ## 6. Hand-over facts for skill and README writers
 

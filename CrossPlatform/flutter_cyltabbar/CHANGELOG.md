@@ -2,8 +2,8 @@
 
 * Android: the default version of the library taken from Maven Central (`cylAndroidVersion`, used when the local Android sources are not there) is now
   1.110.0 (was 1.101.1).
-* No Dart API change. Goes with the pending iOS core tag `1.120.0`, which fixes tab bar crashes (a tap on a title that is too wide with Liquid Glass, a refused
-  tab tap with more than five tabs, a plus button page on the first place) and missing tabs and badges.
+* No Dart API change. The iOS fixes for tab bar crashes (a tap on a title that is too wide with Liquid Glass, a refused tab tap with more than five tabs,
+  a plus button page on the first place) and for missing tabs and badges come from the iOS core tag `1.120.0`.
 
 ## 1.110.0
 

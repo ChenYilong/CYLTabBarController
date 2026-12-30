@@ -30,8 +30,8 @@ Moved from `README.md` on 2026-12-04 (owner: examples, CI and README demos use S
 
 
 ```ruby
-# [CN] CocoaPods Trunk 只读，trunk 上没有 1.120.0（2026-12-30 通过 trunk API 查询）：四个 pod 都按 git tag 引用。
-# [EN] CocoaPods Trunk is read-only and does not have 1.120.0 (read on 2026-12-30 from the trunk API): name all four pods by git tag.
+# [CN] CocoaPods Trunk 只读，trunk 上没有 1.120.0（2026-12-29 UTC 通过 trunk API 查询）：四个 pod 都按 git tag 引用。
+# [EN] CocoaPods Trunk is read-only and does not have 1.120.0 (read on 2026-12-29 UTC from the trunk API): name all four pods by git tag.
 cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.120.0' }
 pod 'CYLUtils', cyl
 pod 'CYLBadge', cyl
