@@ -4,6 +4,7 @@ Usage: measure-v4.py VIDEO.mp4 ITEM_CX ITEM_Y ITEM_H   (points; the item selecte
 Needs ffmpeg and ffprobe only (no numpy, no PIL). Prints one line per tap: index, settle_ms or unmeasured, tap frame, settle frame (30 fps, from 0).
 Tap frame: the marker at (30,80,16,16) pt flips. Indicator: the top edge of the selection capsule, the longest
 horizontal run of pixels that differ from the pixel 3 rows above. Icons, titles and the gradient are not on it."""
+import os
 import subprocess
 import sys
 
@@ -11,6 +12,15 @@ SCREEN_W_PT = 402.0  # iPhone 18 Pro: 1206 px at 3x in the device type's profile
 
 
 # The video is passed as standard input (the seekable fd: protocol), so no command line argument comes from the caller's path.
+def video_path(argument):
+    """The resolved video path. Only files under the home folder are read."""
+    base = os.path.realpath(os.path.expanduser("~"))
+    path = os.path.realpath(argument)
+    if not path.startswith(base + os.sep):
+        sys.exit("unmeasured: the video must be under the home folder")
+    return path
+
+
 def probe(path):
     with open(path, "rb") as video:
         out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -84,7 +94,7 @@ def settle_frames(window):
 
 
 def main():
-    path, cx, iy, ih = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
+    path, cx, iy, ih = video_path(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
     width, height = probe(path)
     s = width / SCREEN_W_PT
     print(f"scale {s:.2f} video {width}x{height}")

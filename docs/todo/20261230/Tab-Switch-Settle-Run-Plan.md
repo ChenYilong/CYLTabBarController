@@ -23,7 +23,7 @@
 
 ### Files
 
-The scripts in [tab-switch-settle](tab-switch-settle/) are the work-folder files with these edits. In `run-v4.sh` the home folder path is `$HOME`, one comment is reworded, and the simulator name prefix is `cyl`. `measure-v4.py` passes the video to `ffmpeg` and `ffprobe` as standard input and is split into smaller functions; its copy here has `30c9f3de96b216ff30772d7b463e1adb363ee7769a65794dea32b7879174015e`. `patches-v4.py` is unchanged. The table gives the SHA-256 of the work-folder files; the copy of `run-v4.sh` here has `41b8e12277fb6aaa16b4bf0bc7fa5407e218561369d240fc66100f60fa2a5144`.
+The scripts in [tab-switch-settle](tab-switch-settle/) are the work-folder files with these edits. In `run-v4.sh` the home folder path is `$HOME`, one comment is reworded, and the simulator name prefix is `cyl`. `measure-v4.py` passes the video to `ffmpeg` and `ffprobe` as standard input reads only a video under the home folder, and is split into smaller functions; its copy here has `648531f44ffe44a8c1a6a38abb176901e9d7319285ac46f20f6d7d64112138eb`. `patches-v4.py` is unchanged. The table gives the SHA-256 of the work-folder files; the copy of `run-v4.sh` here has `41b8e12277fb6aaa16b4bf0bc7fa5407e218561369d240fc66100f60fa2a5144`.
 
 | File | Purpose | SHA-256 |
 |:---|:---|:---|
@@ -160,7 +160,7 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 
 ### 文件
 
-[tab-switch-settle](tab-switch-settle/) 里的脚本是工作目录中的文件加上以下改动。`run-v4.sh`：个人主目录路径改为 `$HOME`，改写一行注释，模拟器名称前缀改为 `cyl`。`measure-v4.py`：视频改为通过标准输入传给 `ffmpeg` 和 `ffprobe`，并拆分为更小的函数；此处副本的 SHA-256 为 `30c9f3de96b216ff30772d7b463e1adb363ee7769a65794dea32b7879174015e`。`patches-v4.py` 未改动。上面英文表格是工作目录文件的 SHA-256；此处 `run-v4.sh` 副本为 `41b8e12277fb6aaa16b4bf0bc7fa5407e218561369d240fc66100f60fa2a5144`。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
+[tab-switch-settle](tab-switch-settle/) 里的脚本是工作目录中的文件加上以下改动。`run-v4.sh`：个人主目录路径改为 `$HOME`，改写一行注释，模拟器名称前缀改为 `cyl`。`measure-v4.py`：视频改为通过标准输入传给 `ffmpeg` 和 `ffprobe`，只读取个人主目录下的视频，并拆分为更小的函数；此处副本的 SHA-256 为 `648531f44ffe44a8c1a6a38abb176901e9d7319285ac46f20f6d7d64112138eb`。`patches-v4.py` 未改动。上面英文表格是工作目录文件的 SHA-256；此处 `run-v4.sh` 副本为 `41b8e12277fb6aaa16b4bf0bc7fa5407e218561369d240fc66100f60fa2a5144`。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
 
 ### 构建变体
 
