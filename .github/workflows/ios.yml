@@ -76,6 +76,8 @@ jobs:
         run: sh scripts/test-publish-jdk.sh
       - name: "HarmonyOS release rewrites file: dependencies in HAR copies (offline)"
         run: sh scripts/test-harmonyos-release-hars.sh
+      - name: Example screenshots comment (local bare repository, fake gh; rule 25)
+        run: sh scripts/test-ci-publish-screenshots.sh
 
   # [EN] Swift Package Manager lint (owner 2026-12-04): undeclared imports, then an explicit-module build.
   # [CN] Swift Package Manager 检查（owner 2026-12-04）：未声明的 import，以及显式模块构建。
@@ -305,6 +307,23 @@ jobs:
       - name: Build
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-example.sh "${{ matrix.demo }}"
+      # [EN] Example screenshots (docs/instructions/ci-cd.md, rule 25): on pull requests, two demos launch on a simulator right after their build (no
+      #      second build): the Liquid Glass one and the FlatDesign one, both with the plus button. A failed capture never fails the job.
+      # [CN] 示例截图（docs/instructions/ci-cd.md，规则 25）：在 PR 上，两个 Demo 编译后立即在模拟器上启动（不重复编译）：
+      #      液态玻璃 Demo 与 FlatDesign Demo，都带 PlusButton。截图失败不会让 job 失败。
+      - name: Screenshot
+        if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && (matrix.demo == 'Example-Swift-SwiftManager' || matrix.demo == 'Example-Swift-SwiftManager-FlatDesign')
+        continue-on-error: true
+        run: scripts/ci-example-screenshot.sh "${{ matrix.demo }}"
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        # [EN] A file that cannot be uploaded must not fail the job. [CN] 上传失败不应让 job 失败。
+        continue-on-error: true
+        if: always() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && (matrix.demo == 'Example-Swift-SwiftManager' || matrix.demo == 'Example-Swift-SwiftManager-FlatDesign')
+        with:
+          name: example-screenshot-${{ matrix.demo }}
+          path: build/screenshots/*.png
+          if-no-files-found: ignore
       # [EN] Each library product of Package.swift must build alone (CYLUtilsKit, CYLBadge, CYLAnimatedItem, CYLTabBarController).
       # [CN] Package.swift 的每个库产品都必须能单独编译（CYLUtilsKit、CYLBadge、CYLAnimatedItem、CYLTabBarController）。
       - name: Each SwiftPM product alone
@@ -318,6 +337,49 @@ jobs:
             echo "|:---|:---|:---:|---:|"
             cat build/summary.md 2>/dev/null || echo "| ${{ matrix.demo }} | - | ❌ | - |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # [EN] Example screenshots as ONE pull request comment (docs/instructions/ci-cd.md, rule 25): `scripts/ci-publish-screenshots.sh` commits the
+  #      PNGs of the `examples` jobs to the orphan branch `ci-screenshots` (folder pr-<number>) and creates or updates the comment found by its
+  #      marker, posted with this job's own token (no personal token, no secret). Only for pull requests that change code (`changes`), never for a draft
+  #      (rule 24), never on a cancelled run (a partial set would replace the folder). The write permissions are on this job only. A pull request
+  #      from a fork has a read-only token: the script then only links the artifact files and still exits 0. No stop job: it runs after the last
+  #      demo and there is nothing left to cancel (rule 10).
+  # [CN] 示例截图汇总成一条 PR 评论（docs/instructions/ci-cd.md，规则 25）：`scripts/ci-publish-screenshots.sh` 把 `examples` job 的 PNG 提交到孤儿分支
+  #      `ci-screenshots`（文件夹 pr-<编号>），并创建或更新用标记找到的评论，用本 job 自己的令牌发布（没有个人令牌，没有 secret）。只用于改动代码的 PR
+  #      （`changes`），草稿不运行（规则 24），已取消的运行不运行（不完整的一组会替换整个文件夹）。写权限只在本 job。来自 fork 的 PR 令牌只读：
+  #      脚本只链接 artifact，仍以 0 退出。没有 stop job：它在最后一个 Demo 之后运行，没有可取消的东西（规则 10）。
+  comment-screenshots:
+    name: Example screenshots comment
+    needs: [changes, examples]
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    concurrency:
+      group: ${{ format('ios-{0}-comment-screenshots', github.ref) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        # [EN] No screenshot artifact (every capture failed) is not an error here: the script reports it. [CN] 没有截图 artifact（所有截图都失败）在这里不是错误：脚本会报告。
+        continue-on-error: true
+        with:
+          pattern: example-screenshot-*
+          merge-multiple: true
+          path: build/screenshots
+      - name: Comment the screenshots
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir -p build/screenshots
+          bash scripts/ci-publish-screenshots.sh build/screenshots
 
   # [EN] Early stop (docs/instructions/ci-cd.md, rule 10): when a job fails, its `stop-<job>` cancels the rest of this run. It is a separate
   #      job, so the failed job still reads "failure"; on a green run the stop jobs are skipped. A new job gets its own stop job; `examples` has none (rule 10).
