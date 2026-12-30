@@ -10,7 +10,7 @@
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
                title = "Delete AppleDouble files"
-               scriptText = "if [ -n &quot;$SRCROOT&quot; ]; then cd &quot;$SRCROOT/..&quot; &amp;&amp; find CYLTabBarController Example -name '._*' -not -path '*/.git/*' -delete; fi&#10;">
+               scriptText = "if [ -n &quot;$SRCROOT&quot; ]; then cd &quot;$SRCROOT/..&quot; &amp;&amp; find CYLTabBarController Example Example-Shared -name '._*' -not -path '*/.git/*' -delete; fi&#10;">
                <EnvironmentBuildable>
                <BuildableReference
                   BuildableIdentifier = "primary"
