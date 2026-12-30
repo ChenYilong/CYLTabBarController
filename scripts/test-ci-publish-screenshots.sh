@@ -259,17 +259,17 @@ check "(e) the first is updated" has e 3 "artifacts/31"
 check "(e) the second is not touched" eq "$(body e 4 | tail -n 1)" two
 check "(e) the second is reported" infile "$tmp/err" "more than one"
 
-# (f) a person's comment that starts with the marker is never touched; the job writes its own. A comment of the bot that holds the marker
+# (f) a person's comment that starts with the marker is never touched; the job writes its own. A comment of the Actions token that holds the marker
 #     only in the middle is not ours either (the lookup is `startswith`, not `contains`).
 reset f
 page f 1001 1 "$(art 31 example-screenshot-ios-A false 1024 2027-01-13T10:00:00Z)"
 comment f 1 5 alice "$MARK
 mine"
-comment f 2 5 "$BOTLOGIN" "a note from the bot that quotes $MARK in the middle"
+comment f 2 5 "$BOTLOGIN" "a note from the Actions token that quotes $MARK in the middle"
 comment f 3 5 alice "see $MARK in the middle"
 run f ios 5 1001
 check "(f) the person's comment is unchanged" eq "$(body f 1 | tail -n 1)" mine
-check "(f) the bot's comment with the marker in the middle is unchanged" eq "$(body f 2)" "a note from the bot that quotes $MARK in the middle"
+check "(f) the Actions token's comment with the marker in the middle is unchanged" eq "$(body f 2)" "a note from the Actions token that quotes $MARK in the middle"
 check "(f) the person's comment with the marker in the middle is unchanged" eq "$(body f 3)" "see $MARK in the middle"
 check "(f) the job made its own comment" eq "$(posts f)" 1
 check "(f) no PATCH" eq "$(patches f)" 0
@@ -346,7 +346,7 @@ check "(j) 404: no POST" eq "$(posts j)" 0
 check "(j) 404: no PATCH" eq "$(patches j)" 0
 check "(j) 404: the reason is kept" infile "$tmp/err" "HTTP 404"
 
-# (k) a read-only token (a fork or a bot): the write fails with 403; a warning, the links are in the summary, exit 0
+# (k) a read-only token (a fork or Dependabot): the write fails with 403; a warning, the links are in the summary, exit 0
 reset k
 page k 1001 1 "$(art 31 example-screenshot-ios-A false 1024 2027-01-13T10:00:00Z)"
 run k ios 9 1001 "GH_FAIL=post:403:Resource not accessible by integration"
@@ -523,19 +523,19 @@ check "(u) the branch ci-screenshots exists and is the only ref" eq "$(refs_of 1
 check "(u) the layout: CYLTabBarController/pr-<n>/<lane>/<example>.png" eq "$(files_of 1)" "CYLTabBarController/pr-7/ios/A.png CYLTabBarController/pr-7/ios/B.png "
 check "(u) one commit" eq "$(commits 1)" 1
 check "(u) the commit is an orphan (no parent)" eq "$("$REAL_GIT" --git-dir="$(img 1)" rev-list --parents -n 1 "$SHA1" | wc -w | tr -d ' ')" 1
-check "(u) the picture is inline, pinned to the commit that was pushed" has u1 1000 "<img src=\"https://raw.example/img/$SHA1/CYLTabBarController/pr-7/ios/A.png\" width=\"260\" alt=\"A\">"
+check "(u) the image is inline, pinned to the commit that was pushed" has u1 1000 "<img src=\"https://raw.example/img/$SHA1/CYLTabBarController/pr-7/ios/A.png\" width=\"260\" alt=\"A\">"
 check "(u) a row for the second example" has u1 1000 "| B | <img src=\"https://raw.example/img/$SHA1/CYLTabBarController/pr-7/ios/B.png\""
 check "(u) the artifact links stay below as the fallback list" has u1 1000 "[example-screenshot-ios-A]($R/1001/artifacts/81)"
 check "(u) the marker and the record are the first two lines" eq "$(body u1 1000 | sed -n 1,2p | tr '\n' '|')" "$MARK|$(key 1001 1)|"
 check "(u) every call to the remote had the header in its environment" eq "$(sort -u "$tmp/gitlog.env" | tr '\n' ' ')" "header-set "
-check "(u) the picture file is the screenshot (byte for byte)" eq "$("$REAL_GIT" --git-dir="$(img 1)" show "$SHA1:CYLTabBarController/pr-7/ios/A.png" | cmp - "$shots/A.png" && echo same)" same
+check "(u) the image file is the screenshot (byte for byte)" eq "$("$REAL_GIT" --git-dir="$(img 1)" show "$SHA1:CYLTabBarController/pr-7/ios/A.png" | cmp - "$shots/A.png" && echo same)" same
 
 # u2 the same files again: nothing to commit, no new commit, the URL uses the current head
 irun u1 1 ios 7 1001
 check "(u) the same files again: exit 0" eq "$rc" 0
 check "(u) ... no new commit" eq "$(commits 1)" 1
 check "(u) ... the head is the same" eq "$(branch_sha 1)" "$SHA1"
-check "(u) ... the comment still shows the pictures with that commit" has u1 1000 "$SHA1/CYLTabBarController/pr-7/ios/A.png"
+check "(u) ... the comment still shows the images with that commit" has u1 1000 "$SHA1/CYLTabBarController/pr-7/ios/A.png"
 check "(u) ... no push was tried" eq "$(cat "$tmp/gitlog.pushes" 2> /dev/null || echo 0)" 0
 
 # u3 a changed set: the folder is replaced as a whole (B gone, C in), one new commit, a new pinned commit
@@ -565,7 +565,7 @@ art2 u5 1001 ios
 irun u5 5 ios 7 1001 IMAGE_REPO_TOKEN=
 check "(u) no token: exit 0" eq "$rc" 0
 check "(u) ... the image repository is untouched" eq "$(refs_of 5)" ""
-check "(u) ... the comment has no picture" no u5 1000 "<img"
+check "(u) ... the comment has no image" no u5 1000 "<img"
 check "(u) ... but the artifact links" has u5 1000 "artifacts/81"
 check "(u) ... the summary says why" infile "$tmp/u5/summary" "No token for the image repository"
 check "(u) ... git was not called for the image repository" eq "$(glog_count 'ls-remote\|clone\|push')" 0
@@ -578,7 +578,7 @@ reset u6
 art2 u6 1001 ios
 irun u6 6 ios 7 1001
 check "(u) a denied push: exit 0" eq "$rc" 0
-check "(u) ... the comment has no picture" no u6 1000 "<img"
+check "(u) ... the comment has no image" no u6 1000 "<img"
 check "(u) ... the comment lists the artifact files" has u6 1000 "artifacts/82"
 check "(u) ... an annotation says the screenshots were not published" infile "$tmp/out" "::warning title=Example screenshots (ios)::The screenshots were not published to the image repository"
 check "(u) ... the reason is in the summary" infile "$tmp/u6/summary" "the push to the image repository failed"
@@ -598,7 +598,7 @@ check "(u) a PNG over the limit: exit 0" eq "$rc" 0
 check "(u) ... only the small one is pushed" eq "$(files_of 7)" "CYLTabBarController/pr-7/ios/A.png "
 check "(u) ... the small one is shown" has u7 1000 "pr-7/ios/A.png"
 check "(u) ... the big one stays a link" has u7 1000 "[example-screenshot-ios-Big]"
-check "(u) ... and has no picture" no u7 1000 "pr-7/ios/Big.png"
+check "(u) ... and has no image" no u7 1000 "pr-7/ios/Big.png"
 check "(u) ... the summary says why" infile "$tmp/u7/summary" "over the limit"
 irun u7 7 ios 7 1001 IMAGE_MAX_BYTES=10
 check "(u) every PNG over the limit: no push at all" eq "$(cat "$tmp/gitlog.pushes" 2> /dev/null || echo 0)" 0
@@ -853,7 +853,7 @@ check "(r) ... the simulator it booted is shut down" eq "$(count shutdown)" 1
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1 CYL_SCREENSHOT_SETTLE=1
 check "(r) the settle time is really waited (1 s settle + 2 s before the screenshot)" le 3 "$elapsed"
 
-# (r) the PNG is scaled down with sips -Z before the upload (the pictures go to the image repository); a failure keeps the original
+# (r) the PNG is scaled down with sips -Z before the upload (the images go to the image repository); a failure keeps the original
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1 CYL_SCREENSHOT_MAX_EDGE=640
 check "(r) sips is called with the edge, the file and a temporary output" eq "$(cat "$tmp/xsips")" "-Z 640 build/screenshots/Demo-A.png --out build/screenshots/Demo-A.png.small"
 check "(r) the default edge is 1000" eq "$(shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1; cut -d' ' -f2 "$tmp/xsips")" 1000
@@ -984,7 +984,7 @@ check "(t) ... timeout-minutes: 8" chas "$shot_step" "timeout-minutes: 8"
 check "(t) ... only for pull requests" csub "$shot_step" "github.event_name == 'pull_request'"
 check "(t) ... the fork guard" csub "$shot_step" "$FORK"
 check "(t) ... the draft guard" csub "$shot_step" "$DRAFT"
-check "(t) ... the guard for a pull request of a bot with a read-only token" csub "$shot_step" "$BOT_PR"
+check "(t) ... the guard for a Dependabot pull request" csub "$shot_step" "$BOT_PR"
 check "(t) ... only when changes says code" csub "$shot_step" "needs.changes.outputs.code == 'true'"
 check "(t) the job examples has the step Upload screenshot" test -n "$up_step"
 check "(t) the upload uses upload-artifact@v4" chas "$up_step" "uses: actions/upload-artifact@v4"
@@ -994,7 +994,7 @@ check "(t) ... continue-on-error: true" chas "$up_step" "continue-on-error: true
 check "(t) ... retention-days from the one env" chas "$up_step" "retention-days: ${D}{{ env.SCREENSHOT_RETENTION_DAYS }}"
 check "(t) ... the fork guard" csub "$up_step" "$FORK"
 check "(t) ... the draft guard" csub "$up_step" "$DRAFT"
-check "(t) ... the guard for a pull request of a bot" csub "$up_step" "$BOT_PR"
+check "(t) ... the guard for a Dependabot pull request" csub "$up_step" "$BOT_PR"
 check "(t) ... only for pull requests" csub "$up_step" "github.event_name == 'pull_request'"
 # the name and the path are derived from the scripts: the publish script lists PREFIX, the capture script writes OUT
 lane=$(yq step comment-screenshots "Comment the screenshot list" | sed -n 's/^SCREENSHOT_LANE: //p')
@@ -1016,7 +1016,7 @@ check "(t) continue-on-error: true" chas "$com_head" "continue-on-error: true"
 check "(t) not on a cancelled run" csub "$com_head" "!cancelled()"
 check "(t) the fork guard" csub "$com_head" "$FORK"
 check "(t) the draft guard" csub "$com_head" "$DRAFT"
-check "(t) the guard for a pull request of a bot" csub "$com_head" "$BOT_PR"
+check "(t) the guard for a Dependabot pull request" csub "$com_head" "$BOT_PR"
 check "(t) only when changes says code" csub "$com_head" "needs.changes.outputs.code == 'true'"
 check "(t) permissions: exactly actions read, contents read, pull-requests write" eq "$(yq perms comment-screenshots | sort | tr '\n' ',')" "actions: read,contents: read,pull-requests: write,"
 check "(t) no contents: write anywhere in the job" eq "$(yq job comment-screenshots | grep -c 'contents: write')" 0

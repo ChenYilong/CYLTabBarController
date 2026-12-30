@@ -14,7 +14,7 @@
 #      script; empty or unset means no image is published and the comment lists links only). Optional: GITHUB_RUN_ATTEMPT (default 1),
 #      GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY, IMAGE_REPO (default ChenYilong/ChenYilong), IMAGE_REPO_URL (default https://github.com/<IMAGE_REPO>.git),
 #      IMAGE_RAW_BASE (default https://raw.githubusercontent.com/<IMAGE_REPO>), IMAGE_BRANCH (ci-screenshots), IMAGE_FOLDER (CYLTabBarController),
-#      IMAGE_MAX_BYTES (512000: a larger PNG stays a link), IMAGE_WIDTH (260, the width of the picture in the comment), IMAGE_PUSH_TRIES (3).
+#      IMAGE_MAX_BYTES (512000: a larger PNG stays a link), IMAGE_WIDTH (260, the width of the image in the comment), IMAGE_PUSH_TRIES (3).
 #      The exit code is 0 whenever the pull request must not fail because of this script (see 4); 2 means a wrong configuration.
 #      1. Lists the artifact files of this run (`gh api repos/<repo>/actions/runs/<run>/artifacts`, all pages) whose name starts with
 #         `example-screenshot-<lane>-`; of two files with one name the newest. Expired files are counted, not linked.
@@ -27,7 +27,7 @@
 #      3. Pushes the images (only the PNGs that are complete and not larger than IMAGE_MAX_BYTES) to the image repository: a fresh clone of the
 #         branch (an orphan branch is created on the first push), the folder of this pull request and lane replaced as a whole, one new commit
 #         (nothing to commit: the current head is used), a plain push; on a rejection by a concurrent push the whole step is redone, up to
-#         IMAGE_PUSH_TRIES times. The comment links each picture to the commit that holds it: `<IMAGE_RAW_BASE>/<commit>/<folder>/pr-<n>/<lane>/
+#         IMAGE_PUSH_TRIES times. The comment links each image to the commit that holds it: `<IMAGE_RAW_BASE>/<commit>/<folder>/pr-<n>/<lane>/
 #         <example>.png`. The token goes to git only through the environment of the git calls (an extra HTTP header, never in a URL or an
 #         argument), is masked in the log, and is removed from every message this script prints.
 #      4. Never fails the pull request: a failure of the image push (no token, denied, rejected, no network), of the artifact list, of the comment
@@ -85,7 +85,7 @@ fi
 MARKER="<!-- cyl-example-screenshots:$LANE -->"
 KEY="<!-- cyl-example-screenshots-run:$RUN_NUMBER:$ATTEMPT -->"
 PREFIX="example-screenshot-$LANE-"
-BOT="github-actions[bot]"
+POSTER="github-actions[bot]"
 SERVER_URL=${GITHUB_SERVER_URL:-https://github.com}
 RUN_URL="$SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/null}
@@ -189,7 +189,7 @@ while IFS=$'\t' read -r id name size expired days expires; do
   COUNT=$((COUNT + 1))
 done <<< "$LISTING"
 
-# [EN] The text. IMAGE_ROWS ("<example> TAB <url>" per line, empty when no image was published) decides whether the pictures are shown.
+# [EN] The text. IMAGE_ROWS ("<example> TAB <url>" per line, empty when no image was published) decides whether the images are shown.
 #      Sets HEADING, BODY and SUMMARY_TEXT. [CN] 文本。IMAGE_ROWS（每行 "<示例> TAB <url>"，没有发布图片时为空）决定是否显示图片。设置 HEADING、BODY、SUMMARY_TEXT。
 IMAGE_ROWS=""
 IMAGE_SHA=""
@@ -216,7 +216,7 @@ compose() {
   intro="Files uploaded by $what."
   table=""
   if [[ -n "$IMAGE_ROWS" ]]; then
-    intro+=" The pictures are stored in the image repository \`$IMAGE_REPO\` (branch \`$IMAGE_BRANCH\`) and linked to the commit that holds them."
+    intro+=" The images are stored in the image repository \`$IMAGE_REPO\` (branch \`$IMAGE_BRANCH\`) and linked to the commit that holds them."
     table="| Example | Screenshot |"$'\n'"|:---|:---|"$'\n'
     while IFS=$'\t' read -r example url; do
       [[ -n "$example" ]] || continue
@@ -256,7 +256,7 @@ fi
 #      A failing lookup writes nothing: it must never make a duplicate.
 # [CN] 2. 本通道的评论：标记且作者是 github-actions[bot]（某人写的以标记开头的评论不是我们的）。每条评论一行："<id> TAB <正文第二行>"。
 #      更新第一条（最早的）；第二条只报告。查找失败时什么都不写：绝不能产生重复评论。
-LOOKUP='.[] | select(.user.login == "'"$BOT"'") | select(.body | startswith("'"$MARKER"'")) | "\(.id)\t\(.body | split("\n")[1] // "-")"'
+LOOKUP='.[] | select(.user.login == "'"$POSTER"'") | select(.body | startswith("'"$MARKER"'")) | "\(.id)\t\(.body | split("\n")[1] // "-")"'
 if ! EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate --jq "$LOOKUP" 2> "$ERRFILE"); then
   emit_summary
   problem "Could not list the comments of pull request $PR_NUMBER, so no comment was written and no image was published: $(oneline)"
@@ -265,7 +265,7 @@ fi
 FOUND=$(printf '%s\n' "$EXISTING" | sed -n 1p)
 ID=${FOUND%%$'\t'*}
 if [[ "$(printf '%s\n' "$EXISTING" | grep -c '[0-9]' || true)" -gt 1 ]]; then
-  echo "warning: more than one $BOT comment with the marker of the lane $LANE; updating the first" >&2
+  echo "warning: more than one $POSTER comment with the marker of the lane $LANE; updating the first" >&2
 fi
 if [[ -z "$ID" && "$COUNT" -eq 0 ]]; then
   emit_summary
@@ -351,10 +351,10 @@ publish_images() {
     cp "$dest"/*.png "$clone/$folder/"
     git -C "$clone" add -A -- "$folder" > /dev/null 2>&1
     if git -C "$clone" diff --cached --quiet; then
-      # [EN] Nothing changed since the last publish: the picture is already in the branch; no commit, the current head is used. [CN] 自上次发布以来没有变化：图片已在分支中；不提交，使用当前的 head。
+      # [EN] Nothing changed since the last publish: the image is already in the branch; no commit, the current head is used. [CN] 自上次发布以来没有变化：图片已在分支中；不提交，使用当前的 head。
       sha=$(git -C "$clone" rev-parse HEAD 2> /dev/null || true)
     else
-      if ! git -C "$clone" -c user.name="$BOT" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q \
+      if ! git -C "$clone" -c user.name="$POSTER" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q \
         -m "ci: example screenshots of pull request $PR_NUMBER ($LANE), run $GITHUB_RUN_ID attempt $ATTEMPT" > /dev/null 2> "$ERRFILE"; then
         reason="the commit in the image repository failed: $(oneline)"
         break

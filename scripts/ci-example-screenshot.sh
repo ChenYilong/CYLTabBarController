@@ -15,7 +15,7 @@
 #      CYL_SIMCTL_TRAP_TIMEOUT (default 20) for the terminate and shutdown of the exit trap. A call that hangs ends the script with exit code
 #      124 after about that time (a hang in the exit trap does not change the exit code). A screenshot that is not a complete PNG is deleted.
 #      The PNG is then scaled down with `sips -Z` (macOS) so that its longer edge is at most CYL_SCREENSHOT_MAX_EDGE pixels (default 1000): the
-#      pictures go into the image repository, where size counts. When that fails the original is kept with a warning (the publish script leaves
+#      images go into the image repository, where size counts. When that fails the original is kept with a warning (the publish script leaves
 #      a file over its size limit as a link). The size after scaling has not been measured on a real screenshot.
 #      Exit 1: no screenshot. Exit 2: no simulator given. Exit 124: a simctl call was cut. Not verified on a real simulator.
 # [CN] CI 辅助脚本（docs/instructions/ci-cd.md，“Example screenshots as one pull request comment”）：在 iOS 模拟器上启动
