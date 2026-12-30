@@ -183,3 +183,88 @@ final class CYLFlatDesignSystemItemsTests: XCTestCase {
         }
     }
 }
+
+/**
+ [EN] A build without the FlatDesign subspec has none of the `cyl_flatDesign…` methods on `CYLTabBarController`. The test target
+      has the subspec compiled in, so this subclass answers `responds(to:)` for them as such a build does.
+ [CN] 不含扁平样式子库的构建中，`CYLTabBarController` 没有任何 `cyl_flatDesign…` 方法。测试目标编译了该子库，因此本子类对这些方法的
+      `responds(to:)` 按这种构建回答。
+ */
+private final class CYLTabBarControllerWithoutFlatDesign: CYLTabBarController {
+    override func responds(to aSelector: Selector!) -> Bool {
+        if let aSelector, NSStringFromSelector(aSelector).hasPrefix("cyl_flatDesign") {
+            return false
+        }
+        return super.responds(to: aSelector)
+    }
+}
+
+/**
+ [EN] The FlatDesign style set in code in a build without the subspec: the tabs set afterwards are still set up, in the default
+      style, as with a configuration that asks for it (docs/Configuration-File.md, B10).
+ [CN] 在不含扁平样式子库的构建中用代码设置扁平样式：之后设置的 Tab 仍按默认样式设置，与请求扁平样式的配置文件一致
+      （docs/Configuration-File.md，B10）。
+ */
+@MainActor
+final class CYLTabBarWithoutFlatDesignTests: XCTestCase {
+    private let attributes: [[AnyHashable: Any]] = [[cylTabBarItemTitle: "A"], [cylTabBarItemTitle: "B"], [cylTabBarItemTitle: "C"]]
+
+    private func makePages() -> [UIViewController] {
+        (0..<3).map { _ in UIViewController() }
+    }
+
+    private func show(_ controller: UIViewController) -> UIWindow {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        return window
+    }
+
+    private func assertTabs(_ pages: [UIViewController], of controller: CYLTabBarController,
+                            file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(controller.tabBarStyleType, .default, "FlatDesign is not taken", file: file, line: line)
+        XCTAssertEqual(controller.viewControllers, pages, "the new pages are the tabs", file: file, line: line)
+        XCTAssertTrue(pages.allSatisfy { $0.parent === controller }, "UIKit holds the pages", file: file, line: line)
+        XCTAssertEqual(controller.tabBar.items?.compactMap { $0.title }, ["A", "B", "C"], file: file, line: line)
+    }
+
+    func testTabsReplacedAfterFlatDesignIsSetInCodeAreShown() {
+        let controller = CYLTabBarControllerWithoutFlatDesign(viewControllers: makePages(), tabBarItemsAttributes: attributes,
+                                                              styleType: .default, context: UUID().uuidString)
+        let window = show(controller)
+        defer { window.isHidden = true }
+
+        controller.tabBarStyleType = .flatDesign
+        let pages = makePages()
+        controller.viewControllers = pages
+        controller.view.layoutIfNeeded()
+
+        assertTabs(pages, of: controller)
+    }
+
+    func testFirstTabsSetAfterFlatDesignIsSetInCodeAreShown() {
+        let controller = CYLTabBarControllerWithoutFlatDesign(viewControllers: [], tabBarItemsAttributes: [],
+                                                              styleType: .default, context: UUID().uuidString)
+        controller.tabBarStyleType = .flatDesign
+        controller.tabBarItemsAttributes = attributes
+        let pages = makePages()
+        controller.viewControllers = pages
+        let window = show(controller)
+        defer { window.isHidden = true }
+
+        assertTabs(pages, of: controller)
+    }
+
+    func testFlatDesignIsStillTakenWithTheSubspec() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else {
+            throw XCTSkip("FlatDesign is not compiled into this target")
+        }
+        let controller = CYLTabBarController(viewControllers: [], tabBarItemsAttributes: [],
+                                             styleType: .default, context: UUID().uuidString)
+        controller.tabBarStyleType = .flatDesign
+        XCTAssertEqual(controller.tabBarStyleType, .flatDesign)
+    }
+}
