@@ -221,6 +221,7 @@ jobs:
           name: example-screenshot-android-app
           path: build/screenshots/app/*.png
           if-no-files-found: warn
+          overwrite: true
       - name: Upload example-gif 上传 example-gif
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -229,6 +230,7 @@ jobs:
           name: example-screenshot-android-example-gif
           path: build/screenshots/example-gif/*.png
           if-no-files-found: warn
+          overwrite: true
       - name: Upload example-pag 上传 example-pag
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -237,6 +239,7 @@ jobs:
           name: example-screenshot-android-example-pag
           path: build/screenshots/example-pag/*.png
           if-no-files-found: warn
+          overwrite: true
       - name: Upload example-rive 上传 example-rive
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -245,6 +248,7 @@ jobs:
           name: example-screenshot-android-example-rive
           path: build/screenshots/example-rive/*.png
           if-no-files-found: warn
+          overwrite: true
       - name: Upload example-remoteconfig 上传 example-remoteconfig
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -253,3 +257,4 @@ jobs:
           name: example-screenshot-android-example-remoteconfig
           path: build/screenshots/example-remoteconfig/*.png
           if-no-files-found: warn
+          overwrite: true
