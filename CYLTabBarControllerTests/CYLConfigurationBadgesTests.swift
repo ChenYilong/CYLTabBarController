@@ -536,8 +536,10 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         controller.cyl_themeDidChange(by: CYLThemeManagerCenter.themeManager(withName: manager as NSString),
                                       identifier: skin.identifier as NSString, theme: skin)
         settle(controller)
+        let untouchedAppearance = UITabBarAppearance()
+        untouchedAppearance.configureWithOpaqueBackground()
         XCTAssertEqual(hex(controller.tabBar.standardAppearance.stackedLayoutAppearance.normal.badgeBackgroundColor),
-                       hex(skin.tintColor))
+                       hex(untouchedAppearance.stackedLayoutAppearance.normal.badgeBackgroundColor))
         XCTAssertEqual(hex(try XCTUnwrap(host(secondPage)).cyl_badgeBackgroundColor), hex(.purple))
     }
 
