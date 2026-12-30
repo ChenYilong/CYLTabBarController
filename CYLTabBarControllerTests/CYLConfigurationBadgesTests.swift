@@ -386,7 +386,10 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         switchSkin(controller, manager: manager, to: "dark")
         // [EN] Wait for the restyled badge instead of a fixed pause: a loaded full run can be slower than 1.2 s.
         // [CN] 等待角标完成重新着色，而不是固定等待：负载高的完整测试可能慢于 1.2 秒。
-        settle(controller, until: { self.host(controller.viewControllers![1])?.cyl_badgeCenterOffset == CGPoint(x: 5, y: 6) })
+        settle(controller, until: {
+            guard let page = controller.viewControllers?.dropFirst().first else { return false }
+            return self.host(page)?.cyl_badgeCenterOffset == CGPoint(x: 5, y: 6)
+        })
         let skinnedAfter = try XCTUnwrap(host(controller.viewControllers![1]))
         XCTAssertEqual(hex(skinnedAfter.cyl_badgeBackgroundColor), untouched, "nor does a skin switch")
         XCTAssertEqual(skinnedAfter.cyl_badgeCenterOffset, CGPoint(x: 5, y: 6))
@@ -410,7 +413,7 @@ final class CYLConfigurationBadgesTests: XCTestCase {
     private func flatBadge() throws -> (CYLTabBarController, UIView) {
         let controller = shown([cylTabBarControllerStyleType: "flatDesign", cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")]])
         XCTAssertTrue(controller.cyl_tabBar is CYLFlatDesignTabBar)
-        let page = controller.viewControllers![1]
+        let page = try XCTUnwrap(controller.viewControllers?[1])
         page.cyl_showBadgeValue("100", animationType: .none)
         settle(controller)
         return (controller, try XCTUnwrap(host(page)))
@@ -426,10 +429,11 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         let (controller, badgeHost) = try flatBadge()
         let background = hex(badgeHost.cyl_badgeBackgroundColor)
         let text = hex(badgeHost.cyl_badgeTextColor)
+        let page = try XCTUnwrap(controller.viewControllers?[1])
         for theme in CYLDemoThemes.all {
             apply(theme, to: controller)
             // [EN] A skin can rebuild the tab buttons: read the host again. [CN] 皮肤可能重建 Tab 按钮：重新读取宿主。
-            let badgeHost = try XCTUnwrap(host(controller.viewControllers![1]), theme.identifier)
+            let badgeHost = try XCTUnwrap(host(page), theme.identifier)
             XCTAssertEqual(hex(badgeHost.cyl_badgeBackgroundColor), background, theme.identifier)
             XCTAssertEqual(hex(badgeHost.cyl_badgeTextColor), text, theme.identifier)
             XCTAssertEqual(hex(visibleBadges(in: badgeHost).first?.backgroundColor), background, theme.identifier)
@@ -438,11 +442,12 @@ final class CYLConfigurationBadgesTests: XCTestCase {
 
     func testAColorFromTheBadgeAPISurvivesASkin() throws {
         let (controller, badgeHost) = try flatBadge()
+        let page = try XCTUnwrap(controller.viewControllers?[1])
         badgeHost.cyl_badgeBackgroundColor = .purple
         badgeHost.cyl_badgeTextColor = .yellow
         for name in ["Grapefruit", "Ocean"] {
             apply(try XCTUnwrap(CYLDemoThemes.all.first { $0.identifier == name }), to: controller)
-            let badgeHost = try XCTUnwrap(host(controller.viewControllers![1]), name)
+            let badgeHost = try XCTUnwrap(host(page), name)
             XCTAssertEqual(hex(badgeHost.cyl_badgeBackgroundColor), hex(.purple), name)
             XCTAssertEqual(hex(badgeHost.cyl_badgeTextColor), hex(.yellow), name)
         }
@@ -479,11 +484,13 @@ final class CYLConfigurationBadgesTests: XCTestCase {
             cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeValue: "1"]), tab("B", [badgeValue: "2"])],
         ])
         let untouched = hex(CYLBadgeAppearance.global.backgroundColor)
-        try XCTUnwrap(host(controller.viewControllers![1])).cyl_badgeBackgroundColor = .purple
+        let firstPage = try XCTUnwrap(controller.viewControllers?[0])
+        let secondPage = try XCTUnwrap(controller.viewControllers?[1])
+        try XCTUnwrap(host(secondPage)).cyl_badgeBackgroundColor = .purple
         switchSkin(controller, manager: manager, to: "dark")
         settle(controller)
-        XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![0])).cyl_badgeBackgroundColor), untouched)
-        XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![1])).cyl_badgeBackgroundColor), hex(.purple))
+        XCTAssertEqual(hex(try XCTUnwrap(host(firstPage)).cyl_badgeBackgroundColor), untouched)
+        XCTAssertEqual(hex(try XCTUnwrap(host(secondPage)).cyl_badgeBackgroundColor), hex(.purple))
 
         let skin = try XCTUnwrap(CYLDemoThemes.all.first { $0.identifier == "Grapefruit" })
         controller.cyl_themeDidChange(by: CYLThemeManagerCenter.themeManager(withName: manager as NSString),
@@ -491,7 +498,7 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         settle(controller)
         XCTAssertEqual(hex(controller.tabBar.standardAppearance.stackedLayoutAppearance.normal.badgeBackgroundColor),
                        hex(skin.tintColor))
-        XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![1])).cyl_badgeBackgroundColor), hex(.purple))
+        XCTAssertEqual(hex(try XCTUnwrap(host(secondPage)).cyl_badgeBackgroundColor), hex(.purple))
     }
 
     // MARK: Protocol Buffers: map values are strings
