@@ -5,11 +5,11 @@
 #      Pixel 6), installs each Android example and saves build/screenshots/<example>/NN.png: the launch screen (the first tab), then one per further
 #      tab from left to right, then one after a tap on the plus button (that shows the plus button's page where the example gives it one). The entry
 #      list `ENTRIES` holds the expected PNG count of each example; the counts go to the step summary. It builds nothing and publishes nothing.
-#      A failed or incomplete example is a warning and the others still run; the exit code is then 1.
+#      A failed example, or one with another count than expected, is a warning and the others still run; the exit code is then 1.
 # [CN] .github/workflows/android.yml 中 `screenshots` job 的辅助脚本。用 runner 自带的 Android SDK 启动模拟器（API 34、x86_64、Pixel 6），安装每个
 #      Android 示例并保存 build/screenshots/<示例>/NN.png：启动页（第 1 个 Tab）、其余每个 Tab 从左到右各一张、点击 PlusButton 后一张（示例给
 #      PlusButton 配了页面时显示该页面）。`ENTRIES` 列表给出每个示例应有的 PNG 数量，实际数量写入 step summary。本脚本不编译、不发布任何东西。
-#      某个示例失败或不完整只给出警告，其他示例继续；此时退出码为 1。
+#      某个示例失败或数量与应有数量不同时只给出警告，其他示例继续；此时退出码为 1。
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -101,15 +101,15 @@ capture() {
 
 # [EN] Bounds, inside the step limit of 35 minutes: SDK install 300 s, AVD 60 s, boot 300 s, then 240 s for each of the five examples.
 # [CN] 各项时限都在步骤的 35 分钟之内：安装 SDK 300 秒、创建 AVD 60 秒、启动 300 秒，之后五个示例各 240 秒。
-# [EN] One summary row per example, and a warning when it has fewer PNGs than expected. [CN] 每个示例在 summary 中写一行，PNG 少于应有数量时给出警告。
+# [EN] One summary row per example, and a warning when its PNG count differs from the expected one. [CN] 每个示例在 summary 中写一行，PNG 数量与应有数量不同时给出警告。
 report() {
     local example package expected count
     IFS=: read -r example package expected <<< "$1"
     count=$(find "$OUT/$example" -name '*.png' 2> /dev/null | wc -l | tr -d ' ')
     echo "| $example | $count | $expected |" >> "$SUMMARY"
     REPORTED=$((REPORTED + 1))
-    if ((count < expected)); then
-        echo "::warning::Screenshots of $example are incomplete: $count of $expected PNGs, exit code $2."
+    if ((count != expected)); then
+        echo "::warning::Screenshots of $example differ from the expected count: $count PNGs, expected $expected, exit code $2."
         return 1
     fi
 }
