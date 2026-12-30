@@ -135,8 +135,9 @@ main() {
     REPORTED=0
     EMULATOR=""
     trap cleanup EXIT
-    # [EN] Names every failed command after the setup: whatever else makes `set -e` leave (an unset variable under `set -u` does not fire it).
-    # [CN] 指明准备工作之后每个失败的命令：其他导致 `set -e` 退出的情况（`set -u` 下的未定义变量不会触发它）。
+    # [EN] Names every failed command in main after the setup (the capture child names the example and the exit code): whatever else makes `set -e`
+    #      leave (an unset variable under `set -u` does not fire it).
+    # [CN] 指明准备工作之后 main 中每个失败的命令（截图子进程给出示例名和退出码）：其他导致 `set -e` 退出的情况（`set -u` 下的未定义变量不会触发它）。
     set -E
     trap 'echo "::warning::Command failed with exit code $?: $BASH_COMMAND"' ERR
     printf '| Example | PNGs | Expected |\n|:---|---:|---:|\n' >> "$SUMMARY"
@@ -147,7 +148,7 @@ main() {
     mkdir -p "$ANDROID_AVD_HOME" "$OUT"
 
     local status
-    # [EN] Process substitution, not a pipe: `yes` ends with SIGPIPE, which `pipefail` would report. [CN] 用进程替换而不是管道：`yes` 以 SIGPIPE 结束，`pipefail` 会把它当作失败。
+    # [EN] Process substitution, not a pipe: `yes` ends with a write error (EPIPE, "Broken pipe" in the log), which `pipefail` would report. [CN] 用进程替换而不是管道：`yes` 以写入错误结束（EPIPE，日志中为 "Broken pipe"），`pipefail` 会把它当作失败。
     timeout -k 5 300 "$SDK/cmdline-tools/latest/bin/sdkmanager" --install platform-tools emulator "$IMAGE" < <(trap - ERR; yes) > /dev/null \
         || { status=$?; echo "::warning::Step 'SDK install' failed with exit code $status."; exit "$status"; }
     echo no | timeout -k 5 60 "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force --name cyl --package "$IMAGE" --device pixel_6 \
