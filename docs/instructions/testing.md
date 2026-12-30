@@ -81,7 +81,7 @@ it.
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
 | Carthage | `scripts/release.sh xcframework`, then the job's `unzip` and JSON checks |
 | Demo jobs | `scripts/ci-build-example.sh <demo>` for each demo (the SwiftPM demos may fail, as on CI) |
-| Android example screenshots (`android.yml`, job `screenshots`, added 2026-12-30; warning-only) | static checks only: `bash -n` and `shellcheck` of `scripts/ci-android-example-screenshots.sh`. The capture itself needs the five debug APKs, an Android SDK and a KVM-capable Linux machine |
+| Android example screenshots (`android.yml`, job `screenshots`, added 2026-12-31; warning-only) | static checks only: `bash -n` and `shellcheck` of `scripts/ci-android-example-screenshots.sh`. The capture itself needs the five debug APKs, an Android SDK and a KVM-capable Linux machine |
 | Docs navigation (`docs-navigation.yml`, added 2026-12-07) | the six checks of the workflow, with `bash`: `python3 scripts/update-docs-navigation.py --check`, `python3 scripts/sync-agent-skills.py --check`, `python3 scripts/sync-example-shared.py --check`, `python3 scripts/android-library-strings.py --check`, `python3 scripts/android-demo-strings.py --check`, `python3 scripts/check-swift-protocol-bodies.py CYLTabBarController`. Run them whenever `docs/`, `.agents/`, `README.md` or a public header changes; every one must exit 0 |
 
 - `animation-tests` and `plus-child-theme-test` run here when they are macOS jobs; the docs navigation checks run here
