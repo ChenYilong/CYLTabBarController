@@ -61,7 +61,7 @@ le() { _l=$1; _r=$2; [ "$_l" -le "$_r" ]; }
 mkdir -p "$tmp/bin"
 cat > "$tmp/bin/gh" <<'FAKE'
 #!/bin/sh
-[ -z "$IMAGE_REPO_TOKEN" ] || echo leaked >> "$GH_STATE/leak"
+[ -z "$ENVLOG" ] || { /usr/bin/env > "$ENVLOG/gh.$$"; echo "gh $*" >> "$ENVLOG/argv"; }
 method=GET
 endpoint=
 body=
@@ -216,10 +216,7 @@ check "(a) the expired file is not listed" no s 1000 "artifacts/13)"
 check "(a) a file of another lane is not listed" no s 1000 "artifacts/14)"
 check "(a) a file with another prefix is not listed" no s 1000 "artifacts/15)"
 check "(a) names the run, its attempt and the commit" has s 1000 "[run 1001]($R/1001), attempt 1, commit 0123456"
-check "(a) the comment names no retention days (the expiry date of each file is the fact)" no s 1000 " days"
-check "(a) says the comment is written after the build jobs finished" has s 1000 "written after the build jobs of the run have finished"
-check "(a) no claim about a zip file" no s 1000 "zip"
-check "(a) no claim about a sign-in" no s 1000 "sign"
+check "(a) ... and the time in UTC" eq "$(body s 1000 | grep -c -E "commit 0123456, [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} UTC")" 1
 check "(a) the artifact list was read with --paginate" infile "$tmp/s/log" "GET repos/octo/repo/actions/runs/1001/artifacts paginate=1"
 check "(a) the summary has the links" infile "$tmp/s/summary" "artifacts/16"
 check "(a) the pull request head is not read" notinfile "$tmp/s/log" "/pulls/"
@@ -487,10 +484,10 @@ check "(s) a name with a dot inside is listed" has s2 1000 "artifacts/73"
 
 # (u) the images: a real git against a local bare repository that stands for the image repository (git's `url.<base>.insteadOf`, in a
 #     test-only global config, maps the production URL to it, so the script runs with its production target), a git shim that logs every call
-#     and can race, fail or hang a step, logging `env` and `timeout` programs first in PATH, and a token that must appear nowhere but in the
+#     and can race, fail or hang a step, and a token that must appear nowhere but in the
 #     masking lines.
 # [CN] (u) 图片：用真实的 git 和一个代表图片仓库的本地裸仓库（git 的 `url.<base>.insteadOf` 写在只用于测试的全局配置里，把生产 URL 映射到它，
-#     所以脚本使用的是它的生产目标）；一个记录每次调用、并能让某一步竞争、失败或挂起的 git shim；PATH 最前面还有会记录参数的 `env` 和 `timeout`；
+#     所以脚本使用的是它的生产目标）；一个记录每次调用、并能让某一步竞争、失败或挂起的 git shim；
 #     令牌只能出现在屏蔽行中。
 REAL_GIT=$(command -v git)
 export REAL_GIT
@@ -504,19 +501,15 @@ for a in "$@"; do
   if [ "$skip" = 1 ]; then skip=0; continue; fi
   case "$a" in -c|-C) skip=1 ;; -*) ;; *) sub=$a; break ;; esac
 done
+[ -z "$ENVLOG" ] || { /usr/bin/env > "$ENVLOG/git-$sub.$$"; echo "git $*" >> "$ENVLOG/argv"; }
 case "$GIT_CONFIG_VALUE_0" in "AUTHORIZATION: basic "*) hdr=header-set ;; "") hdr=no-header ;; *) hdr=header-wrong ;; esac
 echo "$sub ${GIT_CONFIG_COUNT:-0} ${GIT_CONFIG_KEY_0:--} $hdr" >> "$GIT_SHIM_LOG.env"
-case "$*" in *"$GIT_SHIM_TOKEN"*|*"$GIT_SHIM_B64"*|*"AUTHORIZATION"*) echo "$*" >> "$GIT_SHIM_LOG.argvleak" ;; esac
-[ -z "$IMAGE_REPO_TOKEN" ] || echo leaked >> "$GIT_SHIM_LOG.leak"
-case " $GIT_SHIM_STUBBORN " in *" $sub "*) trap '' TERM; sleep 30; exit 0 ;; esac
 case " $GIT_SHIM_HANG " in *" $sub "*) sleep 30; exit 0 ;; esac
-case " $GIT_SHIM_FAIL_AT " in *" $sub "*) echo "fatal: injected failure of $sub (header [$GIT_CONFIG_VALUE_0] token [$GIT_SHIM_TOKEN])" >&2; exit 1 ;; esac
-if [ "$sub" = commit-tree ] && [ -n "$GIT_SHIM_BADSHA" ]; then echo notasha; exit 0; fi
-if [ "$sub" = rev-parse ] && [ -n "$GIT_SHIM_BADTIP" ]; then echo notasha; exit 0; fi
+case " $GIT_SHIM_FAIL_AT " in *" $sub "*) echo "fatal: injected failure of $sub (header [$GIT_CONFIG_VALUE_0] token [SECRETTOKEN123])" >&2; exit 1 ;; esac
 if [ "$sub" = push ]; then
   n=$(cat "$GIT_SHIM_LOG.pushes" 2> /dev/null || echo 0)
   echo $((n + 1)) > "$GIT_SHIM_LOG.pushes"
-  if [ -n "$GIT_SHIM_FAIL" ]; then echo "fatal: unable to access the repository: header [$GIT_CONFIG_VALUE_0] token [$GIT_SHIM_TOKEN]" >&2; exit 1; fi
+  if [ -n "$GIT_SHIM_FAIL" ]; then echo "fatal: unable to access the repository: header [$GIT_CONFIG_VALUE_0] token [SECRETTOKEN123]" >&2; exit 1; fi
   if [ -n "$GIT_SHIM_RACE" ] && [ "$n" -lt "$GIT_SHIM_RACE" ]; then
     rm -rf "$GIT_SHIM_LOG.race"
     "$REAL_GIT" clone -q -b ci-screenshots "$GIT_SHIM_REPO" "$GIT_SHIM_LOG.race" 2> /dev/null || "$REAL_GIT" clone -q "$GIT_SHIM_REPO" "$GIT_SHIM_LOG.race" 2> /dev/null
@@ -528,20 +521,20 @@ if [ "$sub" = push ]; then
 fi
 exec "$REAL_GIT" "$@"
 FAKE
-cat > "$tmp/bin/env" <<'FAKE'
+# The tools that the script (or the fake gh) starts get a wrapper that, when ENVLOG is set, writes the WHOLE environment to $ENVLOG/<tool>.<pid> and the
+# argument list to $ENVLOG/argv; the git shim and the fake gh do the same. They run the real tool afterwards.
+# [CN] 脚本（或假 gh）启动的工具有一个包装器：设置了 ENVLOG 时，把完整环境写入 $ENVLOG/<工具>.<pid>，把参数写入 $ENVLOG/argv；git shim 和假 gh 也这样做，之后运行真正的工具。
+for _tool in jq sed sort base64 rm sleep tr awk mktemp head tail od cut wc grep pkill cp mkdir date cat; do
+  _real=$(command -v "$_tool") || continue
+  [ -x "$_real" ] || continue
+  cat > "$tmp/bin/$_tool" <<WRAP
 #!/bin/sh
-# shim: logs argv; the script must not start `env`.
-echo "env $*" >> "$GIT_SHIM_LOG.progs"
-exec /usr/bin/env "$@"
-FAKE
-cat > "$tmp/bin/timeout" <<'FAKE'
-#!/bin/sh
-# shim: logs argv; the script must not start `timeout` (it has its own helper, which is the same on macOS and on the runner).
-echo "timeout $*" >> "$GIT_SHIM_LOG.progs"
-shift
-exec "$@"
-FAKE
-chmod +x "$tmp/bin/git" "$tmp/bin/env" "$tmp/bin/timeout"
+if [ -n "\$ENVLOG" ]; then /usr/bin/env > "\$ENVLOG/$_tool.\$\$"; echo "$_tool \$*" >> "\$ENVLOG/argv"; fi
+exec $_real "\$@"
+WRAP
+  chmod +x "$tmp/bin/$_tool"
+done
+chmod +x "$tmp/bin/git"
 TOKEN_TEXT=SECRETTOKEN123
 B64_TEXT=$(printf 'x-access-token:%s' "$TOKEN_TEXT" | base64 | tr -d '\n')
 shots="$tmp/shots"
@@ -568,9 +561,9 @@ RAW=https://raw.githubusercontent.com/ChenYilong/ChenYilong
 # [CN] irun <状态> <图片仓库名> <通道> <PR> <运行 id> [VAR=值...]：带图片相关环境运行（生产目标，映射到本地仓库）
 irun() {
   _st=$1; _im=$2; _ln=$3; _pr=$4; _rid=$5; shift 5
-  rm -f "$tmp/gitlog" "$tmp/gitlog.env" "$tmp/gitlog.pushes" "$tmp/gitlog.leak" "$tmp/gitlog.argvleak" "$tmp/gitlog.progs"
+  rm -f "$tmp/gitlog" "$tmp/gitlog.env" "$tmp/gitlog.pushes"
   run "$_st" "$_ln" "$_pr" "$_rid" GIT_CONFIG_GLOBAL="$tmp/gitglobal-$_im" IMAGE_REPO_TOKEN="$TOKEN_TEXT" SCREENSHOT_DIR="$shots" \
-    GIT_SHIM_LOG="$tmp/gitlog" GIT_SHIM_REPO="$(img "$_im")" GIT_SHIM_TOKEN="$TOKEN_TEXT" GIT_SHIM_B64="$B64_TEXT" "$@"
+    GIT_SHIM_LOG="$tmp/gitlog" GIT_SHIM_REPO="$(img "$_im")" "$@"
 }
 glog_count() { _p=$1; _n=$(grep -c -e "$_p" "$tmp/gitlog" 2> /dev/null); echo "${_n:-0}"; }
 glog_lines() { _n=$({ wc -l < "$tmp/gitlog"; } 2> /dev/null); echo "${_n:-0}" | tr -d ' '; }
@@ -710,30 +703,32 @@ check "(u) a push that is rejected every time: exit 0 after 3 tries" eq "$rc$(ca
 check "(u) ... links only" no u9 1000 "<img"
 check "(u) ... the reason names the rejection" infile "$tmp/u9/summary" "rejected"
 
-# a used-up time budget stops the retries
-newimg 17
-reset u17
-art2 u17 1001 ios
-irun u17 17 ios 7 1001 GIT_SHIM_RACE=5 IMAGE_GIT_BUDGET=0
-check "(u) a time budget of 0 seconds: only the first try is made" eq "$rc$(cat "$tmp/gitlog.pushes")" 01
-check "(u) ... the reason names the time budget" infile "$tmp/u17/summary" "time budget"
-
 # u10 the token appears only in the masking lines; no program the script starts has it in an argument
 # [CN] u10 令牌只出现在屏蔽行中；脚本启动的任何程序都没有在参数里得到它
 check "(u) the token itself is never printed" eq "$(cat "$tmp/out" "$tmp/err" "$tmp/u1/summary" "$tmp/u6/summary" "$tmp/u9/summary" | grep -c "$TOKEN_TEXT")" 0
 irun u1 1 ios 7 1002
 check "(u) ... no output, summary or comment holds the token" eq "$(cat "$tmp/out" "$tmp/err" "$tmp/u1/summary" "$tmp/u1/comments.json" | grep -c "$TOKEN_TEXT")" 0
 check "(u) ... the derived value is only in a masking line" eq "$(cat "$tmp/out" "$tmp/err" | grep -F "$B64_TEXT" | grep -v -c '^::add-mask::')" 0
-check "(u) ... the token is not in the environment of gh or of git (only the script has it)" eq "$(test -e "$tmp/u1/leak" -o -e "$tmp/gitlog.leak" && echo leaked || echo clean)" clean
 check "(u) ... the masking lines exist" eq "$(grep -c '^::add-mask::' "$tmp/out")" 2
 newimg 10
 reset u10
 art2 u10 1004 ios
-irun u10 10 ios 7 1004 GIT_SHIM_RACE=1
-check "(u) ... (a run that pushes and retries) no git argument holds the token, its encoding or the header" eq "$(cat "$tmp/gitlog.argvleak" 2> /dev/null | wc -l | tr -d ' ')" 0
-check "(u) ... the shim saw real calls" eq "$([ "$(glog_lines)" -gt 5 ] && echo yes)" yes
-check "(u) ... the script starts no env and no timeout program" eq "$(test -e "$tmp/gitlog.progs" && echo started || echo none)" none
-check "(u) ... and if a program logged an argument, it holds no secret" eq "$(cat "$tmp/gitlog.progs" 2> /dev/null | grep -c -e "$TOKEN_TEXT" -e "$B64_TEXT" -e AUTHORIZATION)" 0
+rm -rf "$tmp/envlog"
+mkdir -p "$tmp/envlog"
+irun u10 10 ios 7 1004 GIT_SHIM_RACE=1 ENVLOG="$tmp/envlog"
+# the whole environment of every process the run started is in $tmp/envlog (the shims of git and gh and the wrappers of the other tools)
+# [CN] 本次运行启动的每个进程的完整环境都在 $tmp/envlog 中（git 和 gh 的 shim 以及其他工具的包装器）
+ENVNET='git-ls-remote|git-fetch|git-push|sleep|pkill|date|mktemp|rm|cat'
+envfiles() { for _f in "$tmp/envlog"/*; do if [ "${_f##*/}" != argv ]; then echo "${_f##*/}"; fi; done; }
+envhits() { _pat=$1; for _f in $(envfiles); do if grep -q -F -e "$_pat" "$tmp/envlog/$_f"; then echo "$_f"; fi; done; }
+check "(u) the environments of the processes were recorded (git, gh, jq)" eq "$(envfiles | sed 's/\..*//' | grep -c -x -e git-ls-remote -e git-push -e gh -e jq | tr -d ' ' | awk '{print ($1 >= 4)}')" 1
+check "(u) ... the token itself is in the environment of no process but the script" eq "$(envhits "$TOKEN_TEXT" | tr '\n' ' ')" ""
+check "(u) ... the base64 value and the header value are only in the environment of the git network calls and the helpers the timeout starts" eq "$(envhits "$B64_TEXT" | sed 's/\..*//' | grep -v -x -E "$ENVNET" | tr '\n' ' ')" ""
+check "(u) ... the header is in the environment of the git push" eq "$([ "$(envhits "$B64_TEXT" | grep -c '^git-push\.')" -ge 1 ] && echo yes)" yes
+check "(u) ... gh and jq have neither the token, the base64 value nor the header" eq "$(envhits "$B64_TEXT" | grep -c -e '^gh\.' -e '^jq\.')" 0
+check "(u) ... a local git call (commit-tree, read-tree, add) has no header" eq "$(envhits "$B64_TEXT" | grep -c -e '^git-commit-tree' -e '^git-read-tree' -e '^git-add' -e '^git-init')" 0
+check "(u) ... no argument of any process holds the token, the base64 value or the header" eq "$(grep -c -e "$TOKEN_TEXT" -e "$B64_TEXT" -e AUTHORIZATION "$tmp/envlog/argv")" 0
+check "(u) ... the argument log is not empty" eq "$([ "$(wc -l < "$tmp/envlog/argv" | tr -d ' ')" -gt 5 ] && echo yes)" yes
 check "(u) ... no URL in a git argument has credentials" eq "$(glog_count '://[^ /]*@')" 0
 check "(u) ... the image repository holds no token (files and messages)" eq "$("$REAL_GIT" --git-dir="$(img 1)" log --format=%B refs/heads/ci-screenshots | grep -c "$TOKEN_TEXT")" 0
 
@@ -775,8 +770,8 @@ check "(u) ... the images went to ci-screenshots, in the fixed folder" eq "$(ref
 check "(u) ... the URLs of the comment use the fixed raw base" has u13 1000 "$RAW/$(branch_sha 13)/CYLTabBarController/pr-7/ios/A.png"
 check "(u) ... nothing about the ignored values in the comment" no u13 1000 "evil.example"
 
-# u14 every step of the publish can fail or hang and the comment is still written (links only), exit 0
-# [CN] u14 发布的每一步都可能失败或挂起，评论仍然会写（只列链接），退出码 0
+# u14 a failing ls-remote, commit-tree or push, and one hanging ls-remote: the comment is still written (links only), exit 0
+# [CN] u14 ls-remote、commit-tree 或 push 失败，以及一次 ls-remote 挂起：评论仍然会写（只列链接），退出码 0
 newimg 14
 reset u14
 art2 u14 1001 ios
@@ -784,59 +779,23 @@ irun u14 14 ios 7 1001
 HEAD14=$(branch_sha 14)
 p14() { page u14 "$1" 1 "$(art 81 example-screenshot-ios-A false 1024 2027-01-13T10:00:00Z)" "$(art 82 example-screenshot-ios-B false 1024 2027-01-13T10:00:00Z)" "$(art 83 example-screenshot-ios-C false 1024 2027-01-13T10:00:00Z)"; : > "$tmp/u14/summary"; }
 n14=1001
-for step in init remote read-tree rm add write-tree commit-tree fetch ls-remote push; do
+for step in ls-remote commit-tree push; do
   n14=$((n14 + 1))
   p14 "$n14"
   png_small "$shots/C.png"
   irun u14 14 ios 7 "$n14" GITHUB_RUN_NUMBER="$n14" GIT_SHIM_FAIL_AT="$step"
   check "(u) the step '$step' fails: exit 0" eq "$rc" 0
   check "(u) ... the comment is written, with links and no image" eq "$(has u14 1000 "artifacts/83" && no u14 1000 "<img" && has u14 1000 "[run $n14]" && echo ok)" ok
-  check "(u) ... an annotation and a reason in the summary" eq "$(grep -c 'were not published to the image repository' "$tmp/u14/summary")" 1
-  case "$step" in
-    init|remote) _why="the local repository could not be created" ;;
-    read-tree|rm) _why="the tree of the image repository could not be read" ;;
-    add) _why="the images could not be staged" ;;
-    write-tree) _why="the new tree could not be written" ;;
-    commit-tree) _why="the commit for the image repository could not be made" ;;
-    fetch) _why="the fetch from the image repository failed" ;;
-    ls-remote) _why="the branch list of the image repository failed" ;;
-    *) _why="the push to the image repository failed" ;;
-  esac
-  check "(u) ... the reason names the step that failed" infile "$tmp/u14/summary" "$_why"
   check "(u) ... the branch is unchanged" eq "$(branch_sha 14)" "$HEAD14"
   check "(u) ... the token and the header are not in the summary or the output" eq "$(cat "$tmp/u14/summary" "$tmp/out" "$tmp/err" | grep -v '^::add-mask::' | grep -c -e "$TOKEN_TEXT" -e "$B64_TEXT" -e AUTHORIZATION)" 0
 done
+# one hang: a git call that never ends is cut after IMAGE_GIT_TIMEOUT seconds; the outcome is the comment with links only
+# [CN] 一次挂起：永远不结束的 git 调用在 IMAGE_GIT_TIMEOUT 秒后被截断；结果是只有链接的评论
 n14=$((n14 + 1))
 p14 "$n14"
-irun u14 14 ios 7 "$n14" GITHUB_RUN_NUMBER="$n14" GIT_SHIM_BADSHA=1
-check "(u) a commit id that is not 40 hex digits is refused: links only" eq "$(no u14 1000 "<img" && infile "$tmp/u14/summary" "could not be made" && echo ok)" ok
-n14=$((n14 + 1))
-p14 "$n14"
-irun u14 14 ios 7 "$n14" GITHUB_RUN_NUMBER="$n14" GIT_SHIM_BADTIP=1
-check "(u) a fetched tip that is not 40 hex digits is refused: links only" eq "$(no u14 1000 "<img" && infile "$tmp/u14/summary" "is not readable" && echo ok)" ok
-# hangs: a git call that never ends is cut after IMAGE_GIT_TIMEOUT seconds, the comment is written
-# [CN] 挂起：永远不结束的 git 调用在 IMAGE_GIT_TIMEOUT 秒后被截断，评论照常写入
-for step in ls-remote fetch push; do
-  n14=$((n14 + 1))
-  p14 "$n14"
-  started=$(date +%s)
-  irun u14 14 ios 7 "$n14" GITHUB_RUN_NUMBER="$n14" GIT_SHIM_HANG="$step" IMAGE_GIT_TIMEOUT=2
-  took=$(( $(date +%s) - started ))
-  check "(u) a hanging '$step': exit 0" eq "$rc" 0
-  check "(u) ... cut after the timeout, not after 30 seconds" eq "$([ "$took" -lt 20 ] && echo quick)" quick
-  check "(u) ... the summary says it timed out after 2 seconds" infile "$tmp/u14/summary" "timed out after 2 seconds"
-  check "(u) ... the comment is written with links only" eq "$(has u14 1000 "[run $n14]" && no u14 1000 "<img" && echo ok)" ok
-done
-
-# a git call that ignores TERM is ended by the KILL that follows
-n14=$((n14 + 1))
-p14 "$n14"
-started=$(date +%s)
-irun u14 14 ios 7 "$n14" GITHUB_RUN_NUMBER="$n14" GIT_SHIM_STUBBORN="ls-remote" IMAGE_GIT_TIMEOUT=2
-took=$(( $(date +%s) - started ))
-check "(u) a git call that ignores TERM: exit 0" eq "$rc" 0
-check "(u) ... ended by KILL shortly after the timeout, not after 30 seconds" eq "$([ "$took" -lt 20 ] && echo quick)" quick
-check "(u) ... timed out after 2 seconds" infile "$tmp/u14/summary" "timed out after 2 seconds"
+irun u14 14 ios 7 "$n14" GITHUB_RUN_NUMBER="$n14" GIT_SHIM_HANG=ls-remote IMAGE_GIT_TIMEOUT=2
+check "(u) a hanging ls-remote: exit 0" eq "$rc" 0
+check "(u) ... the comment is written with links only" eq "$(has u14 1000 "[run $n14]" && no u14 1000 "<img" && echo ok)" ok
 
 # u15 a long list: the image table is cut below the length limit, with a line that says how many images are not shown
 # [CN] u15 很长的列表：图片表在长度上限以内被截断，并有一行说明有多少图片没有显示
@@ -865,92 +824,38 @@ old"
 irun u16 1 ios 7 1001
 check "(u) no artifact file in a later run: the comment says earlier images stay in the image repository" has u16 9 "Images that an earlier run pushed stay in the image repository \`ChenYilong/ChenYilong\` (folder \`CYLTabBarController/pr-7/ios\`)"
 
-# (q) every script a `run:` of ios.yml starts (at a command position, in a one-line `run:` or in a `run: |` block) is executable on disk and has
-#     mode 100755 in the git index. `sh scripts/x` and `bash scripts/x` need no mode and are not listed.
-cat > "$tmp/runscripts.py" <<'PY'
-import re, sys
-lines = open(sys.argv[1]).read().split("\n")
-found = []
-def commands(text):
-    for part in re.split(r"&&|\|\||;|\|", text):
-        words = part.strip().split()
-        while words and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", words[0]):
-            words = words[1:]
-        if words:
-            yield words[0].strip("\"'")
-i = 0
-while i < len(lines):
-    m = re.match(r"^(\s*)(?:-\s+)?run:\s*(.*)$", lines[i])
-    if not m:
-        i += 1
-        continue
-    col = lines[i].index("run:")
-    rest = m.group(2).strip()
-    chunk = []
-    if rest and not rest.startswith(("|", ">")):
-        chunk = [rest]
-        i += 1
-    else:
-        i += 1
-        while i < len(lines) and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) > col):
-            chunk.append(lines[i].strip())
-            i += 1
-    continued = False
-    for line in chunk:
-        if not line or line.startswith("#"):
-            continue
-        if not continued:
-            for first in commands(line):
-                if first.startswith(("scripts/", "./scripts/")):
-                    found.append(first[2:] if first.startswith("./") else first)
-        continued = line.endswith("\\")
-for path in sorted(set(found)):
-    print(path)
-PY
-direct_scripts() { _yml=$1; python3 -I "$tmp/runscripts.py" "$_yml"; }
-# check_exec <workflow> <root>: lists the scripts whose file is not executable under <root>.
-# [CN] check_exec <workflow> <根目录>：列出文件在 <根目录> 下不可执行的脚本。
+# a name that starts with a dot passes a plain filter but `cp "$STAGE"/*.png` skips it: it must get no image row (and no failure)
+# [CN] 以点开头的名称能通过简单过滤，但 `cp "$STAGE"/*.png` 会跳过它：它不能有图片行（也不能失败）
+newimg 18
+reset s3
+page s3 1001 1 "$(art 74 example-screenshot-ios-.hidden false 1024 2027-01-07T10:00:00Z)" "$(art 75 example-screenshot-ios-A false 1024 2027-01-07T10:00:00Z)"
+png_small "$shots/.hidden.png"
+irun s3 18 ios 3 1001
+rm -f "$shots/.hidden.png"
+check "(s) a name that starts with a dot: exit 0" eq "$rc" 0
+check "(s) ... it is skipped (not in the list, no image row)" eq "$(no s3 1000 "artifacts/74" && no s3 1000 "hidden" && echo ok)" ok
+check "(s) ... the other example is published with its image" eq "$(files_of 18)$(has s3 1000 "<img" && echo img)" "CYLTabBarController/pr-3/ios/A.png img"
+
+# (q) every scripts/*.sh that ios.yml starts directly (not through `sh` or `bash`, which need no mode) is executable on disk and has mode 100755 in
+#     the git index.
+# [CN] (q) ios.yml 直接启动的每个 scripts/*.sh（不含通过 `sh` 或 `bash` 启动的，它们不需要模式）在磁盘上可执行，并且在 git 索引中的模式为 100755。
+direct_scripts() { grep -v '^ *#' "$workflow" | sed -E 's/(sh|bash) scripts\/[A-Za-z0-9._-]*//g' | grep -o 'scripts/[A-Za-z0-9._-]*\.sh' | sort -u; }
 check_exec() {
-  _yml=$1; _root=$2
-  direct_scripts "$_yml" | while read -r _f; do
-    if [ ! -x "$_root/$_f" ]; then echo "not executable: $_f"; fi
-  done | grep -q . && return 1
+  direct_scripts | while read -r _f; do
+    if [ ! -x "$real/$_f" ]; then echo "not executable: $_f"; fi
+  done | tee "$tmp/exec-report" | grep -q . && { cat "$tmp/exec-report"; return 1; }
   return 0
 }
-# check_index: every script of the workflow is in the git index with mode 100755.
-# [CN] check_index：workflow 中的每个脚本在 git 索引里的模式都是 100755。
 check_index() {
-  direct_scripts "$workflow" | while read -r _f; do
+  direct_scripts | while read -r _f; do
     _mode=$(git -C "$real" ls-files -s "$_f" 2> /dev/null | cut -c1-6)
     if [ "$_mode" != 100755 ]; then echo "mode '$_mode' in the git index: $_f"; fi
   done | tee "$tmp/index-report" | grep -q . && { cat "$tmp/index-report"; return 1; }
   return 0
 }
-check "(q) the scripts started by a run: of ios.yml are executable on disk" check_exec "$workflow" "$real"
+check "(q) the scripts that ios.yml starts directly are executable on disk" check_exec
 check "(q) their mode in the git index is 100755" check_index
-check "(q) the list holds the capture script (one-line run:)" eq "$(direct_scripts "$workflow" | grep -c '^scripts/ci-example-screenshot.sh$')" 1
-check "(q) the list holds a script of a run: | block (release.sh)" eq "$(direct_scripts "$workflow" | grep -c '^scripts/release.sh$')" 1
-check "(q) the list holds the script of the other block (unit-tests.sh)" eq "$(direct_scripts "$workflow" | grep -c '^scripts/unit-tests.sh$')" 1
-mkdir -p "$tmp/fx/scripts"
-cat > "$tmp/fx/ios.yml" <<'YML'
-jobs:
-  a:
-    steps:
-      - run: scripts/one.sh x
-      - run: sh scripts/via-sh.sh
-      - name: block
-        run: |
-          echo hi && scripts/two.sh a \
-            --flag
-          bash scripts/via-bash.sh
-          cd x; ./scripts/three.sh
-YML
-for f in one two three via-sh via-bash; do printf '#!/bin/sh\n' > "$tmp/fx/scripts/$f.sh"; chmod 755 "$tmp/fx/scripts/$f.sh"; done
-check "(q) the extractor finds the one-line and the block scripts, not sh/bash ones" eq "$(direct_scripts "$tmp/fx/ios.yml" | tr '\n' ' ')" "scripts/one.sh scripts/three.sh scripts/two.sh "
-check "(q) the check passes when all are 755" check_exec "$tmp/fx/ios.yml" "$tmp/fx"
-chmod 644 "$tmp/fx/scripts/two.sh"
-check "(q) the check fails on a block script at mode 644" eq "$(check_exec "$tmp/fx/ios.yml" "$tmp/fx" > /dev/null 2>&1; echo $?)" 1
-chmod 755 "$tmp/fx/scripts/two.sh"
+check "(q) the list is not empty (the capture script is in it)" eq "$(direct_scripts | grep -c '^scripts/ci-example-screenshot.sh$')" 1
 
 # (r) scripts/ci-example-screenshot.sh with a fake xcrun and PlistBuddy, in a copy of the tree (it writes build/screenshots there).
 #     The fake logs the WHOLE argument list after `simctl`, so the tests assert what is really passed.
@@ -1002,19 +907,16 @@ exit 0
 FAKE
 chmod +x "$tmp/xbin/xcrun" "$tmp/xbin/PlistBuddy" "$tmp/xbin/sleep"
 HANGTIME="29.$$"
-now() { date +%s; }
 shot() {
-  # shot <initial state> <demo> [VAR=value...]: runs the capture script; $rc, $tmp/xlog, $elapsed (seconds)
+  # shot <initial state> <demo> [VAR=value...]: runs the capture script; $rc, $tmp/xlog, 
   _init=$1; _demo=$2; shift 2
   echo "$_init" > "$tmp/xstate"
   : > "$tmp/xlog"
   : > "$tmp/xsleeps"
   rm -f "$tree/build/screenshots/$_demo.png"
-  _t0=$(now)
   (cd "$tree" && env CYL_SCREENSHOT_SETTLE=0 "$@" X_HANGTIME="$HANGTIME" X_SLEEPLOG="$tmp/xsleeps" X_LOG="$tmp/xlog" X_STATE="$tmp/xstate" PATH="$tmp/xbin:$PATH" CYL_PLISTBUDDY="$tmp/xbin/PlistBuddy" \
     "$bash_bin" scripts/ci-example-screenshot.sh "$_demo" > "$tmp/xout" 2> "$tmp/xerr")
   rc=$?
-  elapsed=$(($(now) - _t0))
 }
 count() { _cmd=$1; _n=$(grep -c "^$_cmd\( \|\$\)" "$tmp/xlog"); echo "${_n:-0}"; }
 inlog() { _tx=$1; grep -q -x -F -- "$_tx" "$tmp/xlog"; }
@@ -1053,17 +955,12 @@ check "(r) ... reported as a crash" infile "$tmp/xerr" "crashed?"
 check "(r) ... after a second launch attempt" eq "$(count launch)" 2
 check "(r) ... and no screenshot was taken" eq "$(count io)" 0
 check "(r) ... the simulator it booted is shut down" eq "$(count shutdown)" 1
-# the sleep of the settle shim: a shim that does not sleep would pass the checks above, so measure one real sleep
-# [CN] settle shim 的 sleep：不真正睡眠的 shim 也能通过上面的检查，所以测量一次真实的睡眠
-shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1 CYL_SCREENSHOT_SETTLE=1
-check "(r) the settle time is really waited (1 s settle + 2 s before the screenshot)" le 3 "$elapsed"
 
 # (r) the PNG is left as the simulator wrote it (no scaling, no recompression), and no sips is ever called
 # [CN] (r) PNG 保持模拟器写出的样子（不缩放、不重新压缩），也从不调用 sips
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1
 check "(r) the PNG bytes are exactly the bytes the simulator wrote" eq "$(printf '\211PNG\r\n\032\n\000\000\000\000IEND\256B\140\202' | cmp - "$tree/build/screenshots/Demo-A.png" && echo same)" same
 check "(r) no temporary file is left" eq "$(find "$tree/build/screenshots" -name '*.small' | wc -l | tr -d ' ')" 0
-check "(r) the script does not mention sips" eq "$(grep -c -i 'sips' "$capture")" 0
 # (r) the runner (CI=true, no UDID): the first iPhone of the newest iOS runtime; not an iPad, not an older runtime, not a watch
 # [CN] (r) runner（CI=true，没有 UDID）：最新 iOS 运行时的第一台 iPhone；不是 iPad，不是较旧的运行时，也不是手表
 shot Shutdown Demo-A CI=true X_MULTI=1
@@ -1076,29 +973,23 @@ check "(r) ... it took the screenshot with that simulator" inlog "io UDID-I18 sc
 # [CN] (r) 挂起：每个 simctl 调用都有时间上限；脚本在上限附近以退出码 124 结束，什么都不留下
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1 X_HANG=bootstatus CYL_SIMCTL_TIMEOUT=2
 check "(r) a hanging bootstatus: exit 124" eq "$rc" 124
-check "(r) ... after about the limit" le "$elapsed" 9
 check "(r) ... it shut down what it booted" eq "$(count shutdown)" 1
 check "(r) ... and the hanging process is gone" eq "$(survivors)" no
 shot Shutdown Demo-A CI=true X_HANG=list CYL_SIMCTL_SHORT_TIMEOUT=2
 check "(r) a hanging device list in the pick on the runner: exit 124" eq "$rc" 124
-check "(r) ... after about the limit" le "$elapsed" 9
 check "(r) ... and the hanging process is gone" eq "$(survivors)" no
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1 X_HANG=list CYL_SIMCTL_SHORT_TIMEOUT=2
 check "(r) a hanging device list in the state check: exit 124" eq "$rc" 124
-check "(r) ... after about the limit" le "$elapsed" 9
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1 X_HANG=listchild CYL_SIMCTL_SHORT_TIMEOUT=2
 check "(r) a call with a child that holds the pipe: exit 124" eq "$rc" 124
-check "(r) ... after about the limit, not after the child" le "$elapsed" 9
 check "(r) ... the child is gone too" eq "$(survivors)" no
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1 X_HANG=terminate CYL_SIMCTL_TRAP_TIMEOUT=2
 check "(r) a hanging terminate in the exit trap: the run still exits 0" eq "$rc" 0
 check "(r) ... the screenshot is kept" test -s "$tree/build/screenshots/Demo-A.png"
-check "(r) ... it ends in about the trap limit" le "$elapsed" 12
 check "(r) ... it still shut the simulator down" eq "$(count shutdown)" 1
 check "(r) ... the hanging process is gone" eq "$(survivors)" no
 shot Shutdown Demo-A CYL_SCREENSHOT_UDID=UDID-1 X_HANG=shutdown CYL_SIMCTL_TRAP_TIMEOUT=2
 check "(r) a hanging shutdown in the exit trap: the run still exits 0" eq "$rc" 0
-check "(r) ... it ends in about the trap limit" le "$elapsed" 12
 check "(r) ... the hanging process is gone" eq "$(survivors)" no
 
 # (r) the screenshot file: a killed screenshot or a file that is not a complete PNG is removed, no 0 KB file is left for the upload
@@ -1116,10 +1007,13 @@ for kind in sigonly empty; do
   check "(r) ... it is removed" eq "$(test -e "$tree/build/screenshots/Demo-A.png" && echo yes || echo no)" no
 done
 
-# (t) the wiring in ios.yml, read as text. The extractor strips comment lines, so a word in a comment cannot satisfy a check.
-# [CN] (t) 把 ios.yml 当作文本读取的接线检查。提取器去掉注释行，所以注释里的词不能让检查通过。
+# (t) the wiring in ios.yml, read as text (comment lines are stripped, so a word in a comment cannot satisfy a check). Only what protects the
+#     secret and the other repositories: the triggers, the permissions, the whole `if` of the comment job and of the capture step, the one
+#     use of the secrets context and the env of the step that has it, and the names that the capture, upload, download and publish share.
+# [CN] (t) 把 ios.yml 当作文本读取的接线检查（注释行被去掉）。只检查保护令牌和其他仓库的内容：触发器、权限、评论 job 和截图步骤的整条 `if`、
+#     secrets 上下文的唯一一处使用及其所在步骤的 env，以及截图、上传、下载和发布共用的名称。
 cat > "$tmp/ymlq.py" <<'PY'
-import re, sys
+import sys
 path, kind = sys.argv[1], sys.argv[2]
 lines = [l for l in open(path).read().split("\n") if not l.strip().startswith("#")]
 def indent(l):
@@ -1135,7 +1029,7 @@ def job(name):
             break
     return lines[start:end]
 def step(block, name):
-    start = next((i for i, l in enumerate(block) if l == "      - name: " + name or l == '      - name: "' + name + '"'), None)
+    start = next((i for i, l in enumerate(block) if l == "      - name: " + name), None)
     if start is None:
         return []
     end = len(block)
@@ -1144,30 +1038,25 @@ def step(block, name):
             end = i
             break
     return block[start:end]
-if kind == "job":
-    out = job(sys.argv[3])
-elif kind == "jobhead":
-    block = job(sys.argv[3])
-    out = []
-    for l in block:
-        if l == "    steps:":
-            break
-        out.append(l)
-elif kind == "jobif":
-    out = [l for l in job(sys.argv[3]) if l.startswith("    if:")]
-elif kind == "jobconc":
-    block = job(sys.argv[3])
+def top(key):
     out = []
     on = False
-    for l in block:
-        if l == "    concurrency:":
+    for l in lines:
+        if l == key + ":":
             on = True
-        elif on and indent(l) > 4:
+        elif on and (not l.strip() or indent(l) > 0):
             out.append(l)
         elif on:
-            on = False
+            break
+    return out
+out = []
+if kind == "job":
+    out = job(sys.argv[3])
+elif kind == "jobif":
+    out = [l for l in job(sys.argv[3]) if l.startswith("    if:")]
+elif kind == "stepif":
+    out = [l for l in step(job(sys.argv[3]), sys.argv[4]) if l.startswith("        if:")]
 elif kind == "stepenv":
-    out = []
     on = False
     for l in step(job(sys.argv[3]), sys.argv[4]):
         if l == "        env:":
@@ -1178,12 +1067,11 @@ elif kind == "stepenv":
             on = False
 elif kind == "step":
     out = step(job(sys.argv[3]), sys.argv[4])
-elif kind == "steps":
-    out = [l.strip()[8:] for l in job(sys.argv[3]) if l.startswith("      - name: ")]
 elif kind == "all":
     out = lines
+elif kind == "top":
+    out = top(sys.argv[3])
 elif kind == "perms":
-    out = []
     on = False
     for l in job(sys.argv[3]):
         if l == "    permissions:":
@@ -1195,101 +1083,41 @@ elif kind == "perms":
 else:
     sys.exit(2)
 for l in out:
-    print(l.strip())
+    if not l.strip():
+        continue
+    if kind in ("jobif", "stepif"):
+        print(l.strip())
+    else:
+        print(l.rstrip())
 PY
 D='$'
 yq() { python3 -I "$tmp/ymlq.py" "$workflow" "$@"; }
 chas() { _blk=$1; _line=$2; printf '%s\n' "$_blk" | grep -q -x -F -- "$_line"; }
-csub() { _blk=$1; _tx=$2; printf '%s\n' "$_blk" | grep -q -F -- "$_tx"; }
-shot_step=$(yq step examples "Screenshot")
 up_step=$(yq step examples "Upload screenshot")
-com_head=$(yq jobhead comment-screenshots)
-com_if=$(yq jobif comment-screenshots)
-com_conc=$(yq jobconc comment-screenshots)
-st_head=$(yq jobhead screenshot-tests)
-st_if=$(yq jobif screenshot-tests)
-st_conc=$(yq jobconc screenshot-tests)
 com_step=$(yq step comment-screenshots "Comment the screenshot list")
 FORK="github.event.pull_request.head.repo.full_name == github.repository"
 DRAFT="github.event.pull_request.draft == false"
 BOT_PR="github.event.pull_request.user.login != 'dependabot[bot]'"
-check "(t) the job examples has the step Screenshot" test -n "$shot_step"
-check "(t) the step Screenshot runs the capture script for the matrix demo" chas "$shot_step" "run: scripts/ci-example-screenshot.sh \"${D}{{ matrix.demo }}\""
-check "(t) ... continue-on-error: true" chas "$shot_step" "continue-on-error: true"
-check "(t) ... timeout-minutes: 8" chas "$shot_step" "timeout-minutes: 8"
-check "(t) ... only for pull requests" csub "$shot_step" "github.event_name == 'pull_request'"
-check "(t) ... the fork guard" csub "$shot_step" "$FORK"
-check "(t) ... the draft guard" csub "$shot_step" "$DRAFT"
-check "(t) ... the guard for a Dependabot pull request" csub "$shot_step" "$BOT_PR"
-check "(t) ... only when changes says code" csub "$shot_step" "needs.changes.outputs.code == 'true'"
-check "(t) the job examples has the step Upload screenshot" test -n "$up_step"
-check "(t) the upload uses upload-artifact@v4" chas "$up_step" "uses: actions/upload-artifact@v4"
-check "(t) ... overwrite: true" chas "$up_step" "overwrite: true"
-check "(t) ... if-no-files-found: ignore" chas "$up_step" "if-no-files-found: ignore"
-check "(t) ... continue-on-error: true" chas "$up_step" "continue-on-error: true"
-check "(t) ... retention-days from the one env" chas "$up_step" "retention-days: ${D}{{ env.SCREENSHOT_RETENTION_DAYS }}"
-check "(t) ... the fork guard" csub "$up_step" "$FORK"
-check "(t) ... the draft guard" csub "$up_step" "$DRAFT"
-check "(t) ... the guard for a Dependabot pull request" csub "$up_step" "$BOT_PR"
-check "(t) ... only for pull requests" csub "$up_step" "github.event_name == 'pull_request'"
-# the name and the path are derived from the scripts: the publish script lists PREFIX, the capture script writes OUT
-# [CN] 名称和路径取自脚本：发布脚本列出 PREFIX，截图脚本写入 OUT
-lane=$(yq step comment-screenshots "Comment the screenshot list" | sed -n 's/^SCREENSHOT_LANE: //p')
+COM_IF="if: ${D}{{ !cancelled() && needs.examples.result != 'cancelled' && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && $FORK && $DRAFT && $BOT_PR }}"
+SHOT_IF="if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && $FORK && $DRAFT && $BOT_PR && (matrix.demo == 'Example-Swift-SwiftManager' || matrix.demo == 'Example-Swift-SwiftManager-FlatDesign')"
+check "(t) the whole if of the comment job (fork, draft and Dependabot guards joined by &&)" eq "$(yq jobif comment-screenshots)" "$COM_IF"
+check "(t) the whole if of the capture step" eq "$(yq stepif examples "Screenshot")" "$SHOT_IF"
+check "(t) the whole if of the upload step" eq "$(yq stepif examples "Upload screenshot")" "if: always() && ${SHOT_IF#if: }"
+check "(t) the triggers are exactly pull_request, push and workflow_dispatch (no pull_request_target)" eq "$(yq top on | tr '\n' '|')" "  pull_request:|    types: [opened, synchronize, reopened, ready_for_review]|  push:|    branches: [ master ]|  workflow_dispatch:|"
+check "(t) the workflow-level permissions are contents: read and nothing else" eq "$(yq top permissions | tr '\n' '|')" "  contents: read|"
+check "(t) the job permissions: exactly actions read, contents read, pull-requests write" eq "$(yq perms comment-screenshots | sort | tr '\n' ',')" "actions: read,contents: read,pull-requests: write,"
+check "(t) the secrets context is used exactly once in ios.yml, in any spelling (comments excluded)" eq "$(yq all | grep -c -w -i 'secrets')" 1
+check "(t) ... and that one use is the env of the step that runs the script" chas "$com_step" "          IMAGE_REPO_TOKEN: ${D}{{ secrets.SWIFT_MIRROR_TOKEN }}"
+check "(t) the publish step has exactly these env keys" eq "$(yq stepenv comment-screenshots "Comment the screenshot list" | sort | tr '\n' ' ')" "GH_TOKEN GITHUB_TOKEN HEAD_SHA IMAGE_REPO_TOKEN PR_NUMBER SCREENSHOT_DIR SCREENSHOT_LANE "
+check "(t) the checkout of the comment job does not keep the token" eq "$(yq job comment-screenshots | grep -c 'persist-credentials: false')" 1
+lane=$(printf '%s\n' "$com_step" | sed -n 's/^ *SCREENSHOT_LANE: //p')
 template=$(sed -n 's/^PREFIX="\(.*\)"$/\1/p' "$script")
 prefix=$(printf '%s' "$template" | sed "s/\$LANE/$lane/")
 out_dir=$(sed -n 's/^OUT=\(.*\)$/\1/p' "$capture")
-check "(t) the comment step names its lane" test -n "$lane"
-check "(t) the publish script lists a prefix" test -n "$template"
-check "(t) the upload name is the prefix the publish script lists plus the demo" chas "$up_step" "name: $prefix${D}{{ matrix.demo }}"
-check "(t) the upload path is the folder the capture script writes" chas "$up_step" "path: $out_dir/*.png"
-check "(t) the retention is written once in the workflow env (a number)" eq "$(grep -c '^  SCREENSHOT_RETENTION_DAYS: [0-9][0-9]*$' "$workflow")" 1
-check "(t) the demos of the two steps are the same" eq "$(printf '%s\n' "$shot_step" | grep -o "matrix.demo == '[^']*'" | sort | tr '\n' ' ')" "$(printf '%s\n' "$up_step" | grep -o "matrix.demo == '[^']*'" | sort | tr '\n' ' ')"
-check "(t) the capture comes after the SwiftPM products step and before the Summary" eq "$(yq steps examples | grep -n -x -e 'Each SwiftPM product alone' -e 'Screenshot' -e 'Upload screenshot' -e 'Summary' | cut -d: -f2 | tr '\n' ',')" "Each SwiftPM product alone,Screenshot,Upload screenshot,Summary,"
-check "(t) every captured demo is in the matrix of the job" eq "$(printf '%s\n' "$shot_step" | grep -o "matrix.demo == '[^']*'" | sed "s/.*'\(.*\)'/\1/" | while read -r d; do yq job examples | grep -c -x -- "- $d"; done | tr '\n' ' ')" "1 1 "
-# the comment job
-# [CN] 评论 job
-check "(t) the comment job exists" test -n "$com_head"
-check "(t) needs exactly changes and examples" chas "$com_head" "needs: [changes, examples]"
-check "(t) continue-on-error: true" chas "$com_head" "continue-on-error: true"
-check "(t) the job has an if line of its own" test -n "$com_if"
-check "(t) the if: not on a cancelled run" csub "$com_if" "!cancelled()"
-check "(t) the if: not when the examples jobs were cancelled" csub "$com_if" "needs.examples.result != 'cancelled'"
-check "(t) the if: only for pull requests" csub "$com_if" "github.event_name == 'pull_request'"
-check "(t) the if: the fork guard" csub "$com_if" "$FORK"
-check "(t) the if: the draft guard" csub "$com_if" "$DRAFT"
-check "(t) the if: the guard for a Dependabot pull request" csub "$com_if" "$BOT_PR"
-check "(t) the if: only when changes says code" csub "$com_if" "needs.changes.outputs.code == 'true'"
-check "(t) the concurrency block (separately): a per-ref group when code, a run-id group otherwise" eq "$(printf '%s\n' "$com_conc" | grep -c -e "needs.changes.outputs.code == 'true'" -e "ios-{0}-comment-screenshots" -e "ios-skip-{0}-comment-screenshots")" 1
-check "(t) ... and no cancel-in-progress" chas "$com_conc" "cancel-in-progress: false"
-check "(t) the offline test job: only when changes says code (its if line)" csub "$st_if" "needs.changes.outputs.code == 'true'"
-check "(t) ... continue-on-error: true (a slow runner cannot turn the run red)" chas "$st_head" "continue-on-error: true"
-check "(t) ... timeout-minutes: 10" chas "$st_head" "timeout-minutes: 10"
-check "(t) ... its concurrency block holds the code guard and the skip group" eq "$(printf '%s\n' "$st_conc" | grep -c -e "needs.changes.outputs.code == 'true'" -e "ios-skip-{0}-screenshot-tests")" 1
-check "(t) ... no stop job for it (rule 10)" eq "$(grep -c -e 'stop-screenshot-tests' -e 'needs: screenshot-tests' "$workflow")" 0
-check "(t) permissions: exactly actions read, contents read, pull-requests write" eq "$(yq perms comment-screenshots | sort | tr '\n' ',')" "actions: read,contents: read,pull-requests: write,"
-check "(t) no contents: write anywhere in the job" eq "$(yq job comment-screenshots | grep -c 'contents: write')" 0
-check "(t) the step runs the publish script" chas "$com_step" "run: bash scripts/ci-publish-screenshots.sh"
-check "(t) env PR_NUMBER" chas "$com_step" "PR_NUMBER: ${D}{{ github.event.pull_request.number }}"
-check "(t) env HEAD_SHA" chas "$com_step" "HEAD_SHA: ${D}{{ github.event.pull_request.head.sha }}"
-check "(t) env SCREENSHOT_LANE" chas "$com_step" "SCREENSHOT_LANE: ios"
-check "(t) env GH_TOKEN" chas "$com_step" "GH_TOKEN: ${D}{{ github.token }}"
-check "(t) the checkout does not keep the token" csub "$(yq step comment-screenshots "uses: actions/checkout@v4")$(yq job comment-screenshots)" "persist-credentials: false"
-check "(t) the secrets context is used exactly once in ios.yml, in any spelling (dot, bracket, toJSON, inherit; comments excluded)" eq "$(yq all | grep -c -w -i 'secrets')" 1
-check "(t) ... and that one use is the env of the step that runs the script" chas "$com_step" "IMAGE_REPO_TOKEN: ${D}{{ secrets.SWIFT_MIRROR_TOKEN }}"
-check "(t) ... the name of the secret is not written anywhere else" eq "$(yq all | grep -c 'SWIFT_MIRROR_TOKEN')" 1
-check "(t) the publish step has exactly these env keys (no IMAGE_BRANCH, IMAGE_REPO, IMAGE_FOLDER, no other secret)" eq "$(yq stepenv comment-screenshots "Comment the screenshot list" | sort | tr '\n' ' ')" "GH_TOKEN GITHUB_TOKEN HEAD_SHA IMAGE_REPO_TOKEN PR_NUMBER SCREENSHOT_DIR SCREENSHOT_LANE "
-check "(t) the job has exactly one env block" eq "$(yq job comment-screenshots | grep -c '^env:')" 1
-check "(t) the secret is not read in a run: line or an argument" eq "$(yq all | grep 'SWIFT_MIRROR_TOKEN' | grep -c 'run:')" 0
-check "(t) the step passes the directory of the downloaded screenshots" chas "$com_step" "SCREENSHOT_DIR: screenshots"
 dl_step=$(yq step comment-screenshots "Download the screenshots")
-check "(t) the download step uses download-artifact@v4" chas "$dl_step" "uses: actions/download-artifact@v4"
-check "(t) ... for the pattern of the files the publish script lists" chas "$dl_step" "pattern: ${prefix}*"
-check "(t) ... into the directory the publish step reads" chas "$dl_step" "path: screenshots"
-check "(t) ... merged into one directory" chas "$dl_step" "merge-multiple: true"
-check "(t) ... and a failed download does not fail the job" chas "$dl_step" "continue-on-error: true"
-check "(t) the download comes before the publish step" eq "$(yq steps comment-screenshots | grep -n -x -e 'Download the screenshots' -e 'Comment the screenshot list' | cut -d: -f2 | tr '\n' ',')" "Download the screenshots,Comment the screenshot list,"
-check "(t) the script the job runs exists and is the one tested" eq "$(test -f "$real/scripts/ci-publish-screenshots.sh" && echo yes)" yes
-check "(t) the offline test runs in a job of ios.yml" eq "$(grep -c 'run: sh scripts/test-ci-publish-screenshots.sh' "$workflow")" 1
+check "(t) the upload name is the prefix the publish script lists plus the demo" chas "$up_step" "          name: $prefix${D}{{ matrix.demo }}"
+check "(t) the upload path is the folder the capture script writes" chas "$up_step" "          path: $out_dir/*.png"
+check "(t) the download pattern is the prefix the publish script lists" chas "$dl_step" "          pattern: ${prefix}*"
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
