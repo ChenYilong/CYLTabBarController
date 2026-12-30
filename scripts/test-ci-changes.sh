@@ -12,6 +12,8 @@ command -v jq > /dev/null || { echo "error: jq is required: the stand-in gh runs
 SRC="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d "${TMPDIR:-/tmp}/cyl-ci-test.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
+# [EN] The stand-in gh writes here when the job filter gives no number: a failed lookup would run CI, which is also the expected answer of some cases. [CN] 过滤表达式没有给出数字时，替身 gh 写入此文件：查询失败会运行 CI，而这也是部分用例的期望值，会让用例空过。
+export GH_MARK="$T/gh-mark"
 mkdir -p "$T/bin" "$T/repo/scripts" "$T/repo/docs" "$T/repo/Sources"
 cat > "$T/bin/gh" <<'EOG'
 #!/bin/bash
@@ -23,7 +25,9 @@ case "$2" in
       language=skipped; grep -qx "$c" <<<"${LINTED_SHAS:-}" && language=success
       printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"lint swift","conclusion":"%s"},{"name":"lint summary","conclusion":"success"}]}' "$language" | jq "$4"
     elif grep -qx "$c" <<<"${NAMED_SHAS:-}"; then
-      printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"%s","conclusion":"success"}]}' "$NAMED_JOB" | jq "$4"
+      n="$(jq -n --arg n "$NAMED_JOB" '{jobs: [{name: "changes (documents only?)", conclusion: "success"}, {name: $n, conclusion: "success"}]}' | jq "$4")"
+      [[ "$n" =~ ^[0-9]+$ ]] || { echo "$NAMED_JOB: $n" >> "$GH_MARK"; exit 1; }
+      echo "$n"
     elif grep -qx "$c" <<<"${SKIPPED_SHAS:-}"; then echo 0; else echo 1; fi ;;
 esac
 exit 0
@@ -81,14 +85,17 @@ done
 # [CN] 门禁 `Merge conflicts`（ios.yml，ci-cd.md 规则 25）在基准分支能合并时就成功，其他 job 全部跳过时也一样；它不测试代码，所以不能让运行成为参照。
 #      按前缀匹配名称，因此以所属 workflow 命名的副本同样算门禁。
 # [EN] The name is read from ios.yml (job `conflict-gate`), not typed here: renaming the job without the prefix in ci-changes.sh turns these cases red.
-#      WORKFLOW=<file> tests a copy. [CN] 名称从 ios.yml（job `conflict-gate`）读取而不是在此手写：改了 job 名称而没有改 ci-changes.sh 中的前缀，这些用例会变红。
+#      WORKFLOW=<file> tests a copy; the name is read by scripts/ci-workflow-structure.py (any indent, quotes stripped). [CN] 名称从 ios.yml（job `conflict-gate`）读取而不是在此手写：改了 job 名称而没有改 ci-changes.sh 中的前缀，这些用例会变红。
 #      WORKFLOW=<文件> 用于测试副本。
 WORKFLOW="${WORKFLOW:-$SRC/../.github/workflows/ios.yml}"
-GATE_NAME="$(awk '/^  conflict-gate:$/ { on = 1; next } on && /^    name: / { sub(/^    name: /, ""); print; exit }' "$WORKFLOW")"
+mkdir "$T/structure"
+python3 -I "$SRC/ci-workflow-structure.py" "$WORKFLOW" "$T/structure" > /dev/null 2>&1
+GATE_NAME="$(cat "$T/structure/gate-name" 2> /dev/null)"
 if [[ -z "$GATE_NAME" ]]; then echo "FAIL the job conflict-gate has no name in $WORKFLOW"; fail=1; fi
 for job in "$GATE_NAME" "$GATE_NAME (android.yml)"; do
     decide "a run whose only success is the gate '$job' is not a reference" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" NAMED_SHAS="$TB" NAMED_JOB="$job"
 done
+if [[ -s "$GH_MARK" ]]; then echo "FAIL the job filter gave no number: $(cat "$GH_MARK")"; fail=1; else echo "ok   the job filter gave a number for every job list"; fi
 # [EN] Each alone: stop at the first green commit, and an identical tree. [CN] 单独覆盖：停在第一个绿色提交；文件树相同。
 git checkout -q -b rv "$TB"; echo x >> Sources/A.swift; X="$(commit x)"; git revert --no-edit "$X" > /dev/null; echo z >> README.md; Z="$(commit docs-after-revert)"
 decide "an older green commit with the same code behind a newer green one with other code" false HEAD_SHA="$Z" GREEN_SHAS="$X

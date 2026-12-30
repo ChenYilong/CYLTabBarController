@@ -44,9 +44,9 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
       # [EN] The commands are inline, not in a script of the repository: the checkout is the pull request head, and a head cut before this job existed has no
-      #      such script. scripts/test-ci-merge-conflicts.sh runs this very run block (found by the step name), so keep the name.
+      #      such script. scripts/test-ci-merge-conflicts.sh runs this very run block: it takes the second step of this job and needs this name.
       # [CN] 命令写在这里而不是仓库脚本里：检出的是 PR head，在本 job 出现之前切出的 head 没有那个脚本。scripts/test-ci-merge-conflicts.sh 直接运行本 run 块
-      #      （按步骤名称查找，名称不要改）。
+      #      （取本 job 的第二个步骤，并要求使用这个名称）。
       - name: Merge the base branch into the pull request head
         if: github.event_name == 'pull_request'
         shell: bash
@@ -63,9 +63,16 @@ jobs:
             echo "::error::Merge conflicts: could not test, no conflict was found: origin/$BASE_REF not found; fetch the base branch first (checkout with fetch-depth: 0)."
             exit 2
           fi
-          # [EN] Refuse before the trap exists: a merge in progress is not ours to abort (this protects a local run of the block; a CI checkout has none). [CN] 在设置 trap 之前拒绝：进行中的合并不归我们撤销（保护本地运行；CI 检出里没有）。
+          # [EN] Refuse before the trap exists: a merge in progress is not ours to abort. A local run of this block on a tree with uncommitted edits to tracked files
+          #      would also risk them in `git merge --abort`, so it refuses that too; an Actions checkout is always clean and has no merge in progress, so neither refusal runs there.
+          # [CN] 在设置 trap 之前拒绝：进行中的合并不归我们撤销。在有未提交的已跟踪文件改动的工作区本地运行本块，`git merge --abort` 也可能丢失这些改动，所以同样拒绝；
+          #      Actions 的检出总是干净的、没有进行中的合并，所以这两项拒绝都不会在那里运行。
           if git rev-parse --verify --quiet MERGE_HEAD > /dev/null; then
             echo "::error::Merge conflicts: could not test, no conflict was found: a merge is in progress in this checkout; nothing was changed."
+            exit 2
+          fi
+          if [ "${GITHUB_ACTIONS:-}" != "true" ] && [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: tracked files have uncommitted changes that a merge abort could lose; nothing was changed."
             exit 2
           fi
           # [EN] Undo the merge on every way out; it fails when no merge is pending (already up to date). [CN] 任何退出都撤销合并；没有进行中的合并（已是最新）时它会失败，忽略。

@@ -1,36 +1,31 @@
 #!/bin/bash
 # Run: bash scripts/test-ci-merge-conflicts.sh        (WORKFLOW=<file> and CI_CHANGES=<file> test copies, for example mutated ones)
 #
-# [EN] Offline test of the "Merge conflicts" gate of ios.yml. Three parts.
-#      1. Structure of the workflow file (parsed, not matched line by line, so a re-indent, a quoted name, a comment, an action version bump or a job
-#         inserted between the gate and `changes` stay green): the gate is the first job; its keys are exactly name, if, runs-on, timeout-minutes,
-#         permissions and steps; its permissions are `contents: read`; it has the draft guard, an ubuntu runner, a short timeout, and two steps (a
-#         checkout of the head sha with full history, and the merge step with `shell: bash` and BASE_REF from github.base_ref) whose keys are within
-#         name, uses, if, with, env, shell, run, so no `continue-on-error`; both steps carry the event test; `changes` needs the gate (scalar or list),
-#         keeps the draft guard and has no always(), failure() or cancelled() in its `if`. The run block of the merge step is checked with shellcheck
-#         (it is not under scripts/, so the shellcheck job does not see it). The job name is the one the jq filter of scripts/ci-changes.sh leaves out:
-#         the real filter is run on a job list that holds the gate under the name read from the workflow file.
-#      2. Behavior: that run block is run, as GitHub does, with `bash -eo pipefail` and BASE_REF set, in throw-away repositories: a bare `origin` and
-#         clones that play the pull request head (detached HEAD, as the checkout of a head sha is). No fixture has a scripts/ folder: the gate must
-#         work for a head cut before it existed. Cases: clean merge; conflict (the list under "Conflicting files:" is compared exactly); a base that
-#         moved on after a clean run; head already up to date; head strictly behind the base (a fast-forward must not move HEAD); no base given or an
-#         empty one; a base on origin that was not fetched; a base nowhere; unrelated histories; a merge in progress (refused, kept); an untracked
-#         file (not refused). After a run that is not refused the checkout must be as it was (same HEAD, clean tree, no pending merge).
-#      It needs git, python3, jq and shellcheck; without shellcheck or jq it stops with exit 2 and says so.
-# [CN] 离线测试 ios.yml 的 "Merge conflicts" 门禁，分三部分。
-#      1. 工作流文件的结构（解析而不是逐行匹配，所以重新缩进、带引号的名称、注释、action 版本升级、在门禁与 `changes` 之间插入 job 都保持通过）：
-#         门禁是第一个 job；键恰为 name、if、runs-on、timeout-minutes、permissions、steps；权限为 `contents: read`；有草稿判断、ubuntu runner、
-#         较短的超时和两个步骤（按 head sha 检出完整历史；带 `shell: bash` 且 BASE_REF 来自 github.base_ref 的合并步骤），步骤的键只在
-#         name、uses、if、with、env、shell、run 之内，因此没有 `continue-on-error`；两个步骤都有事件判断；`changes` 需要门禁（标量或列表）、保留
-#         草稿判断，且其 `if` 中没有 always()、failure()、cancelled()。合并步骤的 run 块用 shellcheck 检查（它不在 scripts/ 下，shellcheck job 看不到）。
-#         job 名称与 scripts/ci-changes.sh 的 jq 过滤所排除的名称一致：用真实的过滤表达式处理一个按工作流文件中的名称命名门禁的 job 列表。
-#      2. 行为：像 GitHub 一样用 `bash -eo pipefail` 并设置 BASE_REF，在一次性仓库中运行该 run 块：裸仓库 `origin`，以及扮演 PR head 的克隆
-#         （分离 HEAD，与按 sha 检出一致）。所有夹具都没有 scripts/ 目录：门禁必须能用于在它出现之前切出的 head。用例：干净合并；冲突（"Conflicting
-#         files:" 下的列表逐字比较）；干净运行后基准分支前进；head 已是最新；head 严格落后于基准分支（快进不得移动 HEAD）；未给或为空的基准分支；
-#         基准分支在 origin 上存在但未取到；基准分支哪里都没有；历史不相关；进行中的合并（拒绝并保留）；未跟踪文件（不拒绝）。未被拒绝的运行结束后，
-#         检出目录必须保持原样（HEAD 不变、工作区干净、没有进行中的合并）。
-#      需要 git、python3、jq 和 shellcheck；没有 shellcheck 或 jq 时以退出码 2 停止并说明。
+# [EN] Offline test of the "Merge conflicts" job of ios.yml. Two parts.
+#      1. Structure, read by scripts/ci-workflow-structure.py (a tree, not lines; the forms it reads are listed in that file): the job keys and step
+#         keys, `permissions: contents: read`, the draft guard, `shell: bash`, `changes` with `needs: conflict-gate` and exactly the draft guard,
+#         every other job reaching `changes` through `needs`, no `continue-on-error`, the `shellcheck` job running both gate tests, and
+#         `ready_for_review` in the trigger. The run block of the merge step goes through shellcheck, and the real jq filter of scripts/ci-changes.sh
+#         is run on a job list that holds the gate under the name read from the workflow.
+#      2. Behavior: that run block runs with `bash -eo pipefail` and BASE_REF set in throw-away repositories (a bare `origin`, clones with a detached
+#         HEAD as the checkout of a head sha has). No fixture has a scripts/ folder. Cases: clean merge; conflict (the list is compared exactly);
+#         base moved on; up to date; strictly behind (HEAD must not move); no base or an empty one; base not fetched; base nowhere; unrelated
+#         histories; merge in progress (refused, kept); untracked file (not refused); uncommitted edit of a tracked file (refused in a local run,
+#         not under GITHUB_ACTIONS=true). After a run that is not refused the checkout is as it was. Git runs with LC_ALL=C, messages are compared as English.
+#      It needs git, python3, jq and shellcheck; without shellcheck or jq it stops with exit 2.
+# [CN] 离线测试 ios.yml 的 "Merge conflicts" job，分两部分。
+#      1. 结构，由 scripts/ci-workflow-structure.py 读取（读成树而不是逐行；它能读的写法见该文件）：job 与步骤的键、`permissions: contents: read`、
+#         草稿判断、`shell: bash`、`changes` 的 `needs: conflict-gate` 与恰为草稿判断的 `if`、其他每个 job 经 `needs` 到达 `changes`、没有
+#         `continue-on-error`、`shellcheck` job 运行两个门禁测试、触发类型含 `ready_for_review`。合并步骤的 run 块用 shellcheck 检查，并用
+#         scripts/ci-changes.sh 中真实的 jq 过滤处理一个门禁名称取自工作流的 job 列表。
+#      2. 行为：用 `bash -eo pipefail` 并设置 BASE_REF，在一次性仓库（裸 `origin`、HEAD 分离的克隆，与按 sha 检出一致）中运行该 run 块。夹具没有 scripts/
+#         目录。用例：干净合并；冲突（列表逐字比较）；基准分支前进；已是最新；严格落后（HEAD 不得移动）；无基准分支或为空；基准分支未取到；
+#         基准分支不存在；历史不相关；进行中的合并（拒绝并保留）；未跟踪文件（不拒绝）；已跟踪文件有未提交改动（本地运行时拒绝，
+#         GITHUB_ACTIONS=true 时不拒绝）。未被拒绝的运行结束后，检出目录保持原样。git 使用 LC_ALL=C，提示信息按英文比较。
+#      需要 git、python3、jq 和 shellcheck；没有 shellcheck 或 jq 时以退出码 2 停止。
 set -u
+# [EN] Git messages are compared as English text: run everything with LC_ALL=C. [CN] 按英文文本比较 git 的提示信息：全程使用 LC_ALL=C。
+export LC_ALL=C
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 WORKFLOW="${WORKFLOW:-$SRC/.github/workflows/ios.yml}"
 CI_CHANGES="${CI_CHANGES:-$SRC/scripts/ci-changes.sh}"
@@ -54,121 +49,25 @@ for tool in shellcheck jq python3 git; do
 done
 
 # ---------- 1. Structure 结构 ----------
-# [EN] A small parser for the block YAML of a workflow (mappings, sequences, block scalars, flow lists); it writes the run block of the gate's merge step
-#      to $T/gate.sh, the job name to $T/gate-name, and one "ok ..." or "FAIL ..." line per check to $T/structure.out. Exit 3: no such step.
-# [CN] 解析工作流块式 YAML 的小解析器（映射、序列、块标量、流式列表）；把门禁合并步骤的 run 块写入 $T/gate.sh，job 名称写入 $T/gate-name，每项检查
-#      一行 "ok ..." 或 "FAIL ..." 写入 $T/structure.out。退出码 3：找不到该步骤。
-cat > "$T/structure.py" <<'PYEOF'
-import re, sys
-path, out = sys.argv[1], sys.argv[2]
-raw = open(path).read().split('\n')
-n = len(raw)
-def ind(l): return len(l) - len(l.lstrip(' '))
-def skip(l): return l.strip() == '' or l.strip().startswith('#')
-def nxt(i):
-    while i < n and skip(raw[i]): i += 1
-    return i
-KEY = re.compile(r'^([A-Za-z0-9_.$\-{}]+(?: [A-Za-z0-9_.$\-{}]+)*):(?:\s+(.*))?$')
-def scalar(v):
-    v = v.strip()
-    if len(v) >= 2 and v[0] == v[-1] and v[0] in '"\'': return v[1:-1]
-    if v.startswith('[') and v.endswith(']'): return [x.strip().strip('"\'') for x in v[1:-1].split(',') if x.strip()]
-    return v
-def parse(i, level):
-    i = nxt(i)
-    return parse_seq(i, level) if raw[i].strip().startswith('-') else parse_map(i, level)
-def parse_map(i, level):
-    d = {}
-    while True:
-        i = nxt(i)
-        if i >= n or ind(raw[i]) != level or raw[i].strip().startswith('-'): return d, i
-        m = KEY.match(raw[i].strip())
-        if not m: return d, i
-        key, val = m.group(1), m.group(2)
-        if val in ('|', '|-', '|+', '>', '>-'):
-            j = i + 1; body = []
-            while j < n and (raw[j].strip() == '' or ind(raw[j]) > level): body.append(raw[j]); j += 1
-            base = min([ind(l) for l in body if l.strip()] or [0])
-            d[key] = '\n'.join(l[base:] if l.strip() else '' for l in body).rstrip('\n') + '\n'
-            i = j
-        elif val is None or val == '' or val.startswith('#'):
-            j = nxt(i + 1)
-            if j < n and (ind(raw[j]) > level or (ind(raw[j]) == level and raw[j].strip().startswith('-'))):
-                d[key], i = parse(j, ind(raw[j]))
-            else:
-                d[key] = None; i = i + 1
-        else:
-            d[key] = scalar(val); i += 1
-def parse_seq(i, level):
-    items = []
-    while True:
-        i = nxt(i)
-        if i >= n or ind(raw[i]) != level or not raw[i].strip().startswith('-'): return items, i
-        text = raw[i].strip()
-        rest = text[1:].lstrip()
-        newlevel = level + (len(text) - len(rest))
-        raw[i] = ' ' * newlevel + rest
-        if KEY.match(rest):
-            item, i = parse_map(i, newlevel)
-        else:
-            item = scalar(rest); i += 1
-        items.append(item)
-tree, _ = parse(nxt(0), 0)
-res = []
-def chk(what, cond): res.append(('ok ' if cond else 'FAIL ') + what)
-DRAFT = "github.event_name != 'pull_request' || github.event.pull_request.draft == false"
-EVENT = "github.event_name == 'pull_request'"
-jobs = tree.get('jobs') or {}
-names = list(jobs)
-chk('the gate is the first job (jobs: %s)' % names[:2], names[:1] == ['conflict-gate'])
-g = jobs.get('conflict-gate') or {}
-chk('gate keys are exactly name, if, runs-on, timeout-minutes, permissions, steps (found %s)' % sorted(g), set(g) == {'name', 'if', 'runs-on', 'timeout-minutes', 'permissions', 'steps'})
-chk('gate name starts with "Merge conflicts"', str(g.get('name', '')).startswith('Merge conflicts'))
-chk('gate has the draft guard', g.get('if') == DRAFT)
-chk('gate runs on ubuntu', str(g.get('runs-on', '')).startswith('ubuntu-'))
-t = str(g.get('timeout-minutes', ''))
-chk('gate has a timeout of 1 to 30 minutes', t.isdigit() and 1 <= int(t) <= 30)
-chk('gate permissions are exactly contents: read (found %s)' % g.get('permissions'), g.get('permissions') == {'contents': 'read'})
-steps = g.get('steps') or []
-chk('gate has two steps', len(steps) == 2)
-ALLOWED = {'name', 'uses', 'if', 'with', 'env', 'shell', 'run'}
-for k, st in enumerate(steps):
-    chk('step %d keys are within name, uses, if, with, env, shell, run (found %s)' % (k, sorted(st)), set(st) <= ALLOWED)
-    chk('step %d has the event test' % k, st.get('if') == EVENT)
-co = steps[0] if steps else {}
-chk('step 0 is the checkout action', str(co.get('uses', '')).startswith('actions/checkout@'))
-chk('step 0 checks out the head sha with full history (found %s)' % co.get('with'), co.get('with') == {'ref': '${{ github.event.pull_request.head.sha }}', 'fetch-depth': '0'})
-mg = steps[1] if len(steps) > 1 else {}
-STEP = 'Merge the base branch into the pull request head'
-chk('step 1 is "%s"' % STEP, mg.get('name') == STEP)
-chk('step 1 runs with shell: bash', mg.get('shell') == 'bash')
-chk('step 1 env is exactly BASE_REF from github.base_ref (found %s)' % mg.get('env'), mg.get('env') == {'BASE_REF': '${{ github.base_ref }}'})
-chk('step 1 has a run block', isinstance(mg.get('run'), str) and mg.get('run').strip() != '')
-ch = jobs.get('changes') or {}
-needs = ch.get('needs')
-chk('changes needs conflict-gate (found %s)' % needs, needs == 'conflict-gate' or (isinstance(needs, list) and 'conflict-gate' in needs))
-chk('changes keeps the draft guard and has no always(), failure() or cancelled() (found %s)' % ch.get('if'),
-    isinstance(ch.get('if'), str) and DRAFT in ch['if'] and not re.search(r'always\(\)|failure\(\)|cancelled\(\)', ch['if']))
-chk('changes has no continue-on-error', 'continue-on-error' not in ch)
-open(out, 'w').write('\n'.join(res) + '\n')
-if isinstance(mg.get('run'), str) and mg.get('name') == STEP:
-    open(out + '.gate.sh', 'w').write(mg['run'])
-open(out + '.gate-name', 'w').write(str(g.get('name', '')))
-if mg.get('name') != STEP: sys.exit(3)
-PYEOF
-if ! python3 -I "$T/structure.py" "$WORKFLOW" "$T/structure.out"; then
-    cat "$T/structure.out" 2> /dev/null
-    echo "FAIL: no step 'Merge the base branch into the pull request head' with a run block in the second job of $WORKFLOW"
+# [EN] scripts/ci-workflow-structure.py reads the workflow as a tree and writes the run block of the merge step to $T/gate.sh, the job name to
+#      $T/gate-name and one "ok ..." or "FAIL ..." line per check to $T/structure.out. It takes the two steps of the job `conflict-gate` by position
+#      and needs the second one to be named as STEP below; exit 3: not found.
+# [CN] scripts/ci-workflow-structure.py 把工作流读成树，把合并步骤的 run 块写入 $T/gate.sh，job 名称写入 $T/gate-name，每项检查一行 "ok ..." 或
+#      "FAIL ..." 写入 $T/structure.out。它按位置取 job `conflict-gate` 的两个步骤，并要求第二个步骤名为下面的 STEP；退出码 3：找不到。
+mkdir "$T/structure"
+if ! python3 -I "$SRC/scripts/ci-workflow-structure.py" "$WORKFLOW" "$T/structure"; then
+    cat "$T/structure/structure.out" 2> /dev/null
+    echo "FAIL: the second step of the job conflict-gate in $WORKFLOW is not 'Merge the base branch into the pull request head' with a run block"
     exit 1
 fi
-mv "$T/structure.out.gate.sh" "$T/gate.sh"
-gate_name="$(cat "$T/structure.out.gate-name")"
+cp "$T/structure/gate.sh" "$T/gate.sh"
+gate_name="$(cat "$T/structure/gate-name")"
 while IFS= read -r line; do
     case "$line" in
         "ok "*) ok ;;
         *) bad "structure: ${line#FAIL }" ;;
     esac
-done < "$T/structure.out"
+done < "$T/structure/structure.out"
 # [EN] The gate step's commands under shellcheck, as bash. [CN] 用 shellcheck 按 bash 检查门禁步骤的命令。
 { echo "# shellcheck shell=bash"; cat "$T/gate.sh"; } > "$T/gate-lint.sh"
 if shellcheck "$T/gate-lint.sh" > "$T/shellcheck.out" 2>&1; then ok; else bad "the run block of the gate step fails shellcheck: $(cat "$T/shellcheck.out")"; fi
@@ -178,9 +77,9 @@ filter="$(sed -n "s/.*--jq '\(\[\.jobs.*length\)'.*/\1/p" "$CI_CHANGES")"
 if [[ -z "$filter" ]]; then
     bad "no jq filter found in $CI_CHANGES"
 else
-    counted="$(printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"%s","conclusion":"success"}]}' "$gate_name" | jq "$filter" 2>&1)"
+    counted="$(jq -n --arg n "$gate_name" '{jobs: [{name: "changes (documents only?)", conclusion: "success"}, {name: $n, conclusion: "success"}]}' | jq "$filter" 2>&1)"
     if [[ "$counted" = "0" ]]; then ok; else bad "ci-changes.sh counts the gate '$gate_name' as a succeeded job (jq gave '$counted', want 0)"; fi
-    counted="$(printf '{"jobs":[{"name":"changes (documents only?)","conclusion":"success"},{"name":"SwiftPM lint","conclusion":"success"}]}' | jq "$filter" 2>&1)"
+    counted="$(jq -n '{jobs: [{name: "changes (documents only?)", conclusion: "success"}, {name: "SwiftPM lint", conclusion: "success"}]}' | jq "$filter" 2>&1)"
     if [[ "$counted" = "1" ]]; then ok; else bad "ci-changes.sh no longer counts an ordinary job (jq gave '$counted', want 1)"; fi
 fi
 
@@ -234,9 +133,9 @@ run() { # name directory base_ref
     local name="$1" dir="$2" base="$3" before after
     before="$(git_t -C "$dir" rev-parse HEAD)"
     if [[ "$base" = "-" ]]; then
-        out="$(cd "$dir" && env -u BASE_REF bash -eo pipefail "$T/gate.sh" 2>&1)"
+        out="$(cd "$dir" && env -u BASE_REF -u GITHUB_ACTIONS bash -eo pipefail "$T/gate.sh" 2>&1)"
     else
-        out="$(cd "$dir" && env BASE_REF="$base" bash -eo pipefail "$T/gate.sh" 2>&1)"
+        out="$(cd "$dir" && env -u GITHUB_ACTIONS BASE_REF="$base" bash -eo pipefail "$T/gate.sh" 2>&1)"
     fi
     rc=$?
     after="$(git_t -C "$dir" rev-parse HEAD)"
@@ -325,7 +224,7 @@ git_t -C "$T/h10" merge -q --no-commit --no-ff origin/master > /dev/null 2>&1
 printf 'resolved by hand\n' > "$T/h10/a.txt"
 git_t -C "$T/h10" add a.txt
 before="$(git_t -C "$T/h10" status --porcelain)"
-out="$(cd "$T/h10" && env BASE_REF=master bash -eo pipefail "$T/gate.sh" 2>&1)"
+out="$(cd "$T/h10" && env -u GITHUB_ACTIONS BASE_REF=master bash -eo pipefail "$T/gate.sh" 2>&1)"
 rc=$?
 if [[ $rc -eq 2 ]] && grep -q 'a merge is in progress in this checkout; nothing was changed' <<< "$out"; then ok; else bad "merge in progress: exit $rc, want 2 with the message: $out"; fi
 if [[ -e "$T/h10/.git/MERGE_HEAD" && "$(cat "$T/h10/a.txt")" = "resolved by hand" && "$(git_t -C "$T/h10" status --porcelain)" = "$before" ]]; then ok; else bad "merge in progress: the user's merge or resolution was lost"; fi
@@ -336,7 +235,7 @@ base_commit "base: b.txt for the clean pending merge" b.txt "theirs again"
 git_t -C "$T/h10b" fetch -q origin
 git_t -C "$T/h10b" merge -q -s ours --no-commit origin/master > /dev/null 2>&1
 if [[ -e "$T/h10b/.git/MERGE_HEAD" && -z "$(git_t -C "$T/h10b" status --porcelain)" ]]; then ok; else bad "fixture: want a pending merge with a clean tree"; fi
-out="$(cd "$T/h10b" && env BASE_REF=master bash -eo pipefail "$T/gate.sh" 2>&1)"
+out="$(cd "$T/h10b" && env -u GITHUB_ACTIONS BASE_REF=master bash -eo pipefail "$T/gate.sh" 2>&1)"
 rc=$?
 if [[ $rc -eq 2 && -e "$T/h10b/.git/MERGE_HEAD" ]]; then ok; else bad "merge in progress, clean tree: exit $rc, want 2 and the merge kept: $out"; fi
 
@@ -347,6 +246,19 @@ git_t -C "$T/h12" fetch -q origin
 printf 'scratch\n' > "$T/h12/untracked.txt"
 run "untracked file" "$T/h12" master
 if [[ $rc -eq 0 && "$(cat "$T/h12/untracked.txt")" = "scratch" ]]; then ok; else bad "untracked file: exit $rc, want 0 and the file kept: $out"; fi
+
+# 12. A local run on a tree with an uncommitted edit of a tracked file is refused (exit 2, the edit kept); under GITHUB_ACTIONS=true the refusal does not run.
+#     本地运行时，已跟踪文件有未提交改动：拒绝（退出码 2，改动保留）；GITHUB_ACTIONS=true 时不运行这项拒绝。
+newhead "$T/h13" || exit 1
+git_t -C "$T/h13" fetch -q origin
+printf 'edited\n' >> "$T/h13/d.txt"
+before="$(git_t -C "$T/h13" status --porcelain)"
+out="$(cd "$T/h13" && env -u GITHUB_ACTIONS BASE_REF=master bash -eo pipefail "$T/gate.sh" 2>&1)"
+rc=$?
+if [[ $rc -eq 2 ]] && grep -q 'tracked files have uncommitted changes' <<< "$out" && [[ "$(git_t -C "$T/h13" status --porcelain)" = "$before" ]]; then ok; else bad "uncommitted edit: exit $rc, want 2, the edit kept: $out"; fi
+out="$(cd "$T/h13" && env GITHUB_ACTIONS=true BASE_REF=master bash -eo pipefail "$T/gate.sh" 2>&1)"
+rc=$?
+if [[ $rc -eq 0 ]]; then ok; else bad "GITHUB_ACTIONS=true: exit $rc, want 0 (the refusal must not run in Actions): $out"; fi
 
 echo "$pass passed, $fail failed"
 [[ "$fail" -eq 0 ]]
