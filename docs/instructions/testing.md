@@ -75,6 +75,7 @@ it.
 | shellcheck | `shellcheck scripts/*.sh` |
 | Lint gate (`lint.yml`, one job per language; [Lint](../Lint.md)) | as the job does: `bash scripts/lint.sh --self-test --only <language>`, then `bash scripts/lint.sh --only <language>`; without `--only`, every language |
 | Lint summary (`lint.yml`, job `lint summary`) | none: it only reads the results of the other jobs |
+| Merge conflicts (`ios.yml`, job `conflict-gate`; rule 25 of [ci-cd.md](ci-cd.md)) | `bash scripts/test-ci-merge-conflicts.sh` (the `shellcheck` job runs it, and `scripts/test-ci-changes.sh`; it runs the step's own commands and reads the structure of the workflow; needs git, python3, jq and shellcheck). By hand on a branch: `git -c http.version=HTTP/1.1 fetch origin <base>`, then `git merge-tree --write-tree origin/<base> HEAD` (git 2.38; exit 1 on a conflict) |
 | SwiftPM lint | `scripts/spm-lint.sh` |
 | Framework build and analyze | its two `xcodebuild` commands, then its warning count, which must be 0 |
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
