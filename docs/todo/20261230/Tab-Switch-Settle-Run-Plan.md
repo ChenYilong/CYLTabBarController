@@ -23,7 +23,7 @@
 
 ### Files
 
-The scripts in [tab-switch-settle](tab-switch-settle/) are the work-folder files with these edits. In `run-v4.sh` the home folder path is `$HOME`, one comment is reworded, and the simulator name prefix is `cyl`. `measure-v4.py` takes the video as standard input, not as a path argument (`run-v4.sh` calls it that way), and is split into smaller functions; its copy here has `d2b62f880ac6c96e135a640e2fd489ab1b28f576f4f7f57862c8ab8166454dd5`. `patches-v4.py` is unchanged. The table gives the SHA-256 of the work-folder files; the copy of `run-v4.sh` here has `30952f4d77d6b626bbd31fc685c2614e0bfcaac23320336cb5ce9d05b9a28647`.
+The scripts in [tab-switch-settle](tab-switch-settle/) are the work-folder files with these edits. In `run-v4.sh` the home folder path is `$HOME`, one comment is reworded, and the simulator name prefix is `cyl`; the copy here also stops if `._*` files exist in the worktree. `measure-v4.py` takes the video as standard input, not as a path argument (`run-v4.sh` calls it that way), and is split into smaller functions; its copy here has `d2b62f880ac6c96e135a640e2fd489ab1b28f576f4f7f57862c8ab8166454dd5`. `patches-v4.py` is unchanged. The table gives the SHA-256 of the work-folder files.
 
 | File | Purpose | SHA-256 |
 |:---|:---|:---|
@@ -100,11 +100,11 @@ Check one tap of D2 in the same way.
 
 ### Order and cleanup
 
-Before queueing, delete the `._*` files in the worktree and check that the count is 0. On an exFAT volume macOS writes them next to the public headers, and the build compiles them as headers.
+Before queueing, delete any `._*` files in the worktree and confirm none remain; `run-v4.sh` now stops before running if any remain. On an exFAT volume macOS writes them next to the public headers, and the build compiles them as headers.
 
 ```sh
-find "$WORKTREE" -name '._*' -not -path '*/.git/*' -delete
-find "$WORKTREE" -name '._*' -not -path '*/.git/*' | wc -l   # must print 0
+find "$REPO" -name '._*' -not -path '*/.git/*' -delete
+find "$REPO" -name '._*' -not -path '*/.git/*' | wc -l   # must print 0
 ```
 
 1. Checks: Xcode build, source revision, clean tracked files, empty output folder, process gate, and the iOS 27.2 runtime.
@@ -137,6 +137,19 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 - Run the plan, check two taps by eye, and add the numbers per row here.
 - Name the cause or record that it is still unsettled. A fix is a separate change.
 
+#### Run-plan maintenance task
+
+- **Score: 60/100. Branch and other-session status could not be queried because the terminal/session-list tools are unavailable.** 100 points requires the guard and plan commands to be updated and validated, then committed. 60 points requires the guard and plan commands to be updated.
+- **User prompt (verbatim):**
+  > Documented ._* cleanup is undefined and the script does not check it
+  > Location: file://docs/todo/20261230/Tab-Switch-Settle-Run-Plan.md:103-108
+  > Location: file://docs/todo/20261230/tab-switch-settle/run-v4.sh:20-21
+  > Suggested fix (Add a guard to run-v4.sh that stops the run when ._* files exist, and use $REPO in the plan's commands.):
+  > ```
+  > [ -z "$(find "$REPO" -name '._*' -not -path '*/.git/*' -print -quit)" ] || die "._* files in worktree; delete them first"
+  > ```
+- The script guard and the English/Chinese plan commands are updated. **TODO:** run relevant validation and commit; the terminal tool currently returns `NOT AVAILABLE`, so neither has been verified or completed.
+
 ## [CN] 运行计划
 
 ### 状态（2026-12-30）
@@ -160,7 +173,7 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 
 ### 文件
 
-[tab-switch-settle](tab-switch-settle/) 里的脚本是工作目录中的文件加上以下改动。`run-v4.sh`：个人主目录路径改为 `$HOME`，改写一行注释，模拟器名称前缀改为 `cyl`。`measure-v4.py`：视频改为从标准输入读取，不再用路径参数（`run-v4.sh` 按此调用），并拆分为更小的函数；此处副本的 SHA-256 为 `d2b62f880ac6c96e135a640e2fd489ab1b28f576f4f7f57862c8ab8166454dd5`。`patches-v4.py` 未改动。上面英文表格是工作目录文件的 SHA-256；此处 `run-v4.sh` 副本为 `30952f4d77d6b626bbd31fc685c2614e0bfcaac23320336cb5ce9d05b9a28647`。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
+[tab-switch-settle](tab-switch-settle/) 里的脚本是工作目录中的文件加上以下改动。`run-v4.sh`：个人主目录路径改为 `$HOME`，改写一行注释，模拟器名称前缀改为 `cyl`；此处副本还会在 worktree 中存在 `._*` 文件时停止。`measure-v4.py`：视频改为从标准输入读取，不再用路径参数（`run-v4.sh` 按此调用），并拆分为更小的函数；此处副本的 SHA-256 为 `d2b62f880ac6c96e135a640e2fd489ab1b28f576f4f7f57862c8ab8166454dd5`。`patches-v4.py` 未改动。上面英文表格是工作目录文件的 SHA-256。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
 
 ### 构建变体
 
@@ -224,11 +237,11 @@ D2 同样检查一次点击。
 
 ### 顺序与清理
 
-排队前先删除 worktree 中的 `._*` 文件，并确认数量为 0。exFAT 卷上 macOS 会在公开头文件旁写入这些文件，构建时它们会被当作头文件编译。
+排队前先删除 worktree 中所有 `._*` 文件，并确认没有剩余；`run-v4.sh` 现在会在运行前发现此类文件并停止。exFAT 卷上 macOS 会在公开头文件旁写入这些文件，构建时它们会被当作头文件编译。
 
 ```sh
-find "$WORKTREE" -name '._*' -not -path '*/.git/*' -delete
-find "$WORKTREE" -name '._*' -not -path '*/.git/*' | wc -l   # 必须输出 0
+find "$REPO" -name '._*' -not -path '*/.git/*' -delete
+find "$REPO" -name '._*' -not -path '*/.git/*' | wc -l   # 必须输出 0
 ```
 
 1. 检查 Xcode 版本、源码版本、已跟踪文件干净、输出目录为空、进程闸门、iOS 27.2 运行时。
@@ -260,3 +273,12 @@ find "$WORKTREE" -name '._*' -not -path '*/.git/*' | wc -l   # 必须输出 0
 
 - 执行计划，肉眼核对两次点击，把每行数字补到本文。
 - 确定原因，或记录仍未定论；修复另做改动。
+
+#### 运行计划维护任务
+
+- **得分：60/100。终端与会话列表工具不可用，无法查询分支及其他会话状态。** 100 分要求更新并验证防护逻辑和计划命令，然后提交；60 分要求更新防护逻辑和计划命令。
+- **用户原始请求：**“文档中的 `._*` 清理流程未定义，脚本也没有检查。建议在 `run-v4.sh` 中添加防护，发现 `._*` 文件时停止运行，并在计划命令中使用 `$REPO`：
+  ```sh
+  [ -z "$(find "$REPO" -name '._*' -not -path '*/.git/*' -print -quit)" ] || die "._* files in worktree; delete them first"
+  ```”
+- 脚本防护及计划中的中英文命令已更新。**TODO：**运行相关验证并提交；当前终端工具返回 `NOT AVAILABLE`，因此尚未验证或完成提交。

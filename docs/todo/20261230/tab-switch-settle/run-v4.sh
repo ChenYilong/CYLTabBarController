@@ -15,6 +15,8 @@ DONE=0
 START=$(date +%s); PRE=1; PRE_TRIES=0
 die() { echo "STOP: $*" >&2; exit 1; }
 
+[ -z "$(find "$REPO" -name '._*' -not -path '*/.git/*' -print -quit)" ] || die "._* files in worktree; delete them first"
+
 U_LAST=0
 log_load() {   # ROW start|end: U-state gate, then one uptime.log line
   ustate_gate
