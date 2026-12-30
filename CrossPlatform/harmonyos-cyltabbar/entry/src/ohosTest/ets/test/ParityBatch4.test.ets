@@ -274,25 +274,42 @@ export default function parityBatch4Test() {
       done();
     });
 
-    it('a tap, a long press and an accessory tap each call their own callback once and no other', 0, async (done: Function) => {
+    it('a tap calls its own callback once and no other', 0, async (done: Function) => {
       const driver = await cylFreshPage();
       const item = await cylShown(driver, 'cyl-p4-gestures-item');
       const x = Math.round(item.left + 30);
       const y = Math.round((item.top + item.bottom) / 2);
-      let before = await cylText(driver, 'cyl-p4-gestures');
+      const before = await cylText(driver, 'cyl-p4-gestures');
       await driver.click(x, y);
       await driver.delayMs(600);
-      let after = await cylText(driver, 'cyl-p4-gestures');
+      const after = await cylText(driver, 'cyl-p4-gestures');
       cylExpect('tap: taps only', cylGrew(before, after, 'taps') === 1 && cylGrew(before, after, 'longs') === 0 && cylGrew(before, after, 'accessory') === 0, `${before} -> ${after}`);
-      before = after;
+      done();
+    });
+
+    // [EN] The next two cases open the page that the case before left on screen: its gesture item is still shown, so the page is not loaded again and the search does not start from the top.
+    //      Each reads its own `before`, so each also passes on a freshly loaded page. [CN] 接下来的两个用例打开前一个用例留在屏幕上的页面：其手势条目仍然显示，因此不重新加载页面，查找也不从顶部开始。
+    //      每个用例都读取自己的 `before`，因此在重新加载的页面上同样通过。
+    it('a long press calls its own callback once and no other', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-gestures-item');
+      const item = await cylShown(driver, 'cyl-p4-gestures-item');
+      const x = Math.round(item.left + 30);
+      const y = Math.round((item.top + item.bottom) / 2);
+      const before = await cylText(driver, 'cyl-p4-gestures');
       await driver.longClick(x, y);
       await driver.delayMs(600);
-      after = await cylText(driver, 'cyl-p4-gestures');
+      const after = await cylText(driver, 'cyl-p4-gestures');
       cylExpect('long press: longs only', cylGrew(before, after, 'longs') === 1 && cylGrew(before, after, 'taps') === 0 && cylGrew(before, after, 'accessory') === 0, `${before} -> ${after}`);
-      before = after;
+      done();
+    });
+
+    it('an accessory tap calls its own callback once and no other', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-gestures-item');
+      await cylShown(driver, 'cyl-p4-gestures-item');
+      const before = await cylText(driver, 'cyl-p4-gestures');
       await cylClick(driver, 'cyl-p4-gestures-item-accessory');
       await driver.delayMs(600);
-      after = await cylText(driver, 'cyl-p4-gestures');
+      const after = await cylText(driver, 'cyl-p4-gestures');
       cylExpect('accessory: accessory only', cylGrew(before, after, 'accessory') === 1 && cylGrew(before, after, 'taps') === 0 && cylGrew(before, after, 'longs') === 0, `${before} -> ${after}`);
       done();
     });
@@ -313,7 +330,7 @@ export default function parityBatch4Test() {
     });
 
     it('after a handled long press the same touch begins no drag', 0, async (done: Function) => {
-      const driver = await cylFreshPage();
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-gestures-item');
       const item = await cylShown(driver, 'cyl-p4-gestures-item');
       const before = await cylText(driver, 'cyl-p4-gestures');
       const y = Math.round((item.top + item.bottom) / 2);
@@ -323,14 +340,26 @@ export default function parityBatch4Test() {
       const held = await cylText(driver, 'cyl-p4-gestures');
       cylExpect('held: a long press', cylGrew(before, held, 'longs') === 1, `longs grew by ${cylGrew(before, held, 'longs')}`);
       cylExpect('held: the veto is not asked and no drag starts', cylGrew(before, held, 'asked') === 0 && cylGrew(before, held, 'starts') === 0, `${before} -> ${held}`);
+      done();
+    });
+
+    it('the next swipe after a handled long press starts a drag', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-gestures-item');
+      const item = await cylShown(driver, 'cyl-p4-gestures-item');
+      const y = Math.round((item.top + item.bottom) / 2);
+      // [EN] The long press of the case before, without assertions of its own; the swipe below follows it. [CN] 前一个用例中的长按，本身不做断言；下面的滑动紧随其后。
+      await driver.drag(Math.round(item.left + 10), y, Math.round(item.left + 110), y, 300);
+      await driver.delayMs(800);
+      const held = await cylText(driver, 'cyl-p4-gestures');
       await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-gestures-item'), 10, 100);
       const swiped = await cylText(driver, 'cyl-p4-gestures');
       cylExpect('the next swipe starts a drag', cylGrew(held, swiped, 'starts') === 1, `starts grew by ${cylGrew(held, swiped, 'starts')}`);
       done();
     });
 
-    it('a countdown reports start once, ticks, and finish once', 0, async (done: Function) => {
-      const driver = await cylFreshPage();
+    it('a countdown reports one start and at least one tick', 0, async (done: Function) => {
+      // [EN] Opens on the gesture item the case before left on screen, so the count item (the next row) is found by a short search. [CN] 在前一个用例留在屏幕上的手势条目处打开，因此从紧邻的计数条目开始的查找很短。
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-gestures-item');
       await cylShown(driver, 'cyl-p4-count-item');
       const before = await cylText(driver, 'cyl-p4-count');
       await cylClick(driver, 'cyl-p4-count-item');
@@ -339,12 +368,25 @@ export default function parityBatch4Test() {
       console.info(`[ParityBatch4] countdown: ${after}`);
       cylExpect('countdown: one start', cylGrew(before, after, 'cdStarts') === 1, `cdStarts grew by ${cylGrew(before, after, 'cdStarts')}`);
       cylExpect('countdown: it ticks', cylGrew(before, after, 'cdTicks') >= 1, `cdTicks grew by ${cylGrew(before, after, 'cdTicks')}`);
+      done();
+    });
+
+    it('a countdown reports one finish', 0, async (done: Function) => {
+      // [EN] Opens on the count item the case before left on screen. [CN] 在前一个用例留在屏幕上的计数条目处打开。
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-count-item');
+      await cylShown(driver, 'cyl-p4-count-item');
+      const before = await cylText(driver, 'cyl-p4-count');
+      await cylClick(driver, 'cyl-p4-count-item');
+      await driver.delayMs(4500);
+      const after = await cylText(driver, 'cyl-p4-count');
+      console.info(`[ParityBatch4] countdown: ${after}`);
       cylExpect('countdown: one finish', cylGrew(before, after, 'cdFinishes') === 1, `cdFinishes grew by ${cylGrew(before, after, 'cdFinishes')}`);
       done();
     });
 
     it('isDragEnabled turned false during a drag ends it at once with cancelled true and springs back', 0, async (done: Function) => {
-      const driver = await cylFreshPage();
+      // [EN] Opens on the count item the countdown case left on screen; the midoff item is the next row. [CN] 在倒计时用例留在屏幕上的计数条目处打开；midoff 条目是下一行。
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-count-item');
       const density = display.getDefaultDisplaySync().densityPixels;
       const before = await cylText(driver, 'cyl-p4-midoff');
       await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-midoff-item'), 10, 400);
@@ -355,6 +397,13 @@ export default function parityBatch4Test() {
       cylExpect('midoff: one end with cancel', cylGrew(before, first, 'endsWithCancel') === 1 && first.indexOf('cancelled true') >= 0, first);
       cylExpect('midoff: it followed the finger first', cylCount(first, 'maxShift') > 0, `maxShift ${cylCount(first, 'maxShift')} px`);
       cylExpect('midoff: back in place when the finger lifts', Math.abs(cylCount(first, 'shift')) <= 2 * density, `shift ${cylCount(first, 'shift')} px`);
+      done();
+    });
+
+    it('isDragEnabled switched on again starts the next drag', 0, async (done: Function) => {
+      // [EN] The drag after the case before, on the same item. [CN] 前一个用例之后，同一条目上的拖动。
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-midoff-item');
+      const first = await cylText(driver, 'cyl-p4-midoff');
       await cylSwipeRight(driver, await cylBounds(driver, 'cyl-p4-midoff-item'), 10, 120);
       const second = await cylText(driver, 'cyl-p4-midoff');
       cylExpect('midoff: switched on again, the next drag starts', cylGrew(first, second, 'starts') === 1, `starts grew by ${cylGrew(first, second, 'starts')}`);
@@ -375,7 +424,9 @@ export default function parityBatch4Test() {
     });
 
     it('dragMovesView switched off during a drag: the item stays where it was, as on iOS', 0, async (done: Function) => {
-      const driver = await cylFreshPage();
+      // [EN] Opens on the item the switched-on case left on screen; this item is the next row, so the search starts next to it.
+      // [CN] 在开启用例留在屏幕上的条目处打开；本条目是下一行，因此查找从它旁边开始。
+      const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-switchon-item');
       const density = display.getDefaultDisplaySync().densityPixels;
       const before = await cylText(driver, 'cyl-p4-switchoff');
       await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-switchoff-item'), 10, 400);
