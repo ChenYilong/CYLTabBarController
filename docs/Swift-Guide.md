@@ -80,8 +80,7 @@ target 'YourApp' do
   pod 'CYLBadge', cyl
   pod 'CYLAnimatedItem', cyl
   pod 'CYLTabBarController', cyl                  # [CN] 默认 Core，不依赖 Lottie        [EN] Core only, no Lottie
-  # pod 'CYLTabBarController/LottieSwift', cyl    # [CN] + Lottie 4.x（Swift 版）         [EN] + Lottie 4.x (Swift)
-  # pod 'CYLTabBarController/LottieSwift', cyl    # [CN] + Lottie 4（不再支持 Lottie 2.x）  [EN] + Lottie 4 (Lottie 2.x is no longer supported)
+  # pod 'CYLTabBarController/LottieSwift', cyl    # [CN] + Lottie 4.x（Swift 版；不支持 2.x） [EN] + Lottie 4.x (Swift; 2.x is not supported)
   # pod 'CYLTabBarController/CYLFlatDesignTabBar', cyl # [CN] 扁平样式，含 Lottie 4.x           [EN] flat design style, includes Lottie 4.x
   # pod 'CYLTabBarController/CYLBadgeView', cyl   # [CN] 只要角标组件，不含 TabBar         [EN] badges only, no tab bar
 end
