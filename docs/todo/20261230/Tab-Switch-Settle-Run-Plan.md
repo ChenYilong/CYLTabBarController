@@ -23,7 +23,7 @@
 
 ### Files
 
-The scripts in [tab-switch-settle](tab-switch-settle/) are exact copies of the queued ones. They hold paths of the machine that runs them.
+The scripts in [tab-switch-settle](tab-switch-settle/) are copies of the queued ones. One line differs: in `run-v4.sh` the home folder path is replaced by `$HOME`. The table gives the SHA-256 of the queued files; the copy of `run-v4.sh` here has `e882dc5fadf5c978bf65b8241c2fc565d6c42dfb6380b96fa0a98a7c0fcc2d3a`.
 
 | File | Purpose | SHA-256 |
 |:---|:---|:---|
@@ -153,7 +153,7 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 
 ### 文件
 
-[tab-switch-settle](tab-switch-settle/) 里的脚本与排队运行的脚本逐字节相同，含运行机器上的本地路径。SHA-256 见上面英文表格。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
+[tab-switch-settle](tab-switch-settle/) 里的脚本复制自排队运行的脚本，只有一行不同：`run-v4.sh` 中的个人主目录路径改为 `$HOME`。上面英文表格是排队文件的 SHA-256；此处 `run-v4.sh` 副本为 `e882dc5fadf5c978bf65b8241c2fc565d6c42dfb6380b96fa0a98a7c0fcc2d3a`。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
 
 ### 构建变体
 

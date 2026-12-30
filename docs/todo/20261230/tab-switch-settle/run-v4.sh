@@ -4,7 +4,7 @@
 # Hold cap: 120 min from the start of this script, checked at every gate call. After the device exists there is no try cap; alternating hangs and high samples wait, and the hold cap ends the run.
 set -euo pipefail
 REPO=$1; OUT=$2
-W=/Users/chenyilong/.orca/bots/ios-dev/work/tab-switch-delay
+W=$HOME/.orca/bots/ios-dev/work/tab-switch-delay
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 ITEM_PREFIX=cyl256
 SHA=e09a915185b2c8c27a35e310647a7cd18ddc53a2
