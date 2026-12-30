@@ -1,0 +1,94 @@
+# Copies the repository secret SWIFT_MIRROR_TOKEN to other ChenYilong repositories. Manual only.
+#
+# GitHub never shows a secret value, not in the UI and not in the API, so the copy has to run inside a job of this
+# repository, which can read the secret. The value is passed through environment variables and piped into
+# `gh secret set` on stdin; it is never written to a file or printed (GitHub also masks it in the log).
+#
+# Prerequisite (the owner creates it, it is not in the repository): the repository secret SECRET_SYNC_TOKEN, a
+# fine-grained personal access token with "Secrets: read and write" on each target repository. The job's own
+# GITHUB_TOKEN cannot write another repository's secrets, so this token is required.
+#
+# Scope note: the copied token keeps its own permissions (SWIFT_MIRROR_TOKEN is a token for the SwiftPM mirror
+# repositories). Every target repository's workflows can then use it.
+
+name: Copy SWIFT_MIRROR_TOKEN
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Target repositories as owner/name, comma separated"
+        required: true
+        default: "ChenYilong/CYLWebViewController,ChenYilong/ChenYilong"
+
+permissions: {}
+
+jobs:
+  copy:
+    name: Copy SWIFT_MIRROR_TOKEN
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the source secret, the sync token and the target names
+        env:
+          SOURCE_VALUE: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+          SYNC_TOKEN: ${{ secrets.SECRET_SYNC_TOKEN }}
+          TARGETS: ${{ inputs.targets }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SOURCE_VALUE" ]; then
+            echo "::error::SWIFT_MIRROR_TOKEN is not visible to this job (it is not set in this repository)"
+            exit 1
+          fi
+          if [ -z "$SYNC_TOKEN" ]; then
+            echo "::error::SECRET_SYNC_TOKEN is not set: the owner creates it first (see the header of this file)"
+            exit 1
+          fi
+          for R in $(echo "$TARGETS" | tr ',' ' '); do
+            if ! echo "$R" | grep -Eq '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'; then
+              echo "::error::target $R is not owner/name"
+              exit 1
+            fi
+            case "$R" in
+              ChenYilong/*) ;;
+              *) echo "::error::target $R is outside the ChenYilong account"; exit 1 ;;
+            esac
+          done
+          echo "Source secret is set. Targets: $TARGETS"
+
+      - name: Copy the secret to each target
+        env:
+          SOURCE_VALUE: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+          GH_TOKEN: ${{ secrets.SECRET_SYNC_TOKEN }}
+          TARGETS: ${{ inputs.targets }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SOURCE_VALUE" ] || [ -z "$GH_TOKEN" ]; then
+            echo "::error::the source secret or the sync token is empty: nothing is copied"
+            exit 1
+          fi
+          for R in $(echo "$TARGETS" | tr ',' ' '); do
+            if ! echo "$R" | grep -Eq '^ChenYilong/[A-Za-z0-9._-]+$'; then
+              echo "::error::target $R is not ChenYilong/name: nothing is copied"
+              exit 1
+            fi
+          done
+          for R in $(echo "$TARGETS" | tr ',' ' '); do
+            printf '%s' "$SOURCE_VALUE" | gh secret set SWIFT_MIRROR_TOKEN --repo "$R"
+            echo "SWIFT_MIRROR_TOKEN written to $R"
+          done
+
+      - name: Confirm the secret name on each target
+        env:
+          GH_TOKEN: ${{ secrets.SECRET_SYNC_TOKEN }}
+          TARGETS: ${{ inputs.targets }}
+        run: |
+          set -euo pipefail
+          for R in $(echo "$TARGETS" | tr ',' ' '); do
+            if gh secret list --repo "$R" | awk '{print $1}' | grep -qx SWIFT_MIRROR_TOKEN; then
+              echo "$R: SWIFT_MIRROR_TOKEN is listed"
+            else
+              echo "::error::$R: SWIFT_MIRROR_TOKEN is not listed after the copy"
+              exit 1
+            fi
+          done
