@@ -156,13 +156,15 @@ def norm(v):
     return v.replace('github.event.pull_request.base.ref', 'github.base_ref')
 
 
-tree, _ = parse(nxt(0), 0)
+tree, end = parse(nxt(0), 0)
 res = []
 
 
 def chk(what, cond):
     res.append(('ok ' if cond else 'FAIL ') + what)
 
+
+chk('the whole file is read (parsing stopped at line %d)' % (end + 1), nxt(end) >= n)
 
 DRAFT = "github.event_name != 'pull_request' || github.event.pull_request.draft == false"
 EVENT = "github.event_name == 'pull_request'"
