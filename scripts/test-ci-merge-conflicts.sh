@@ -12,6 +12,8 @@
 #         base moved on; up to date; strictly behind (HEAD must not move); no base or an empty one; base not fetched; base nowhere; unrelated
 #         histories; merge in progress (refused, kept); untracked file (not refused); uncommitted edit of a tracked file (refused in a local run,
 #         not under GITHUB_ACTIONS=true). After a run that is not refused the checkout is as it was. Git runs with LC_ALL=C, messages are compared as English.
+#      Accepted extras: `persist-credentials: false` on the checkout, `bash ./scripts/...` in the test steps. Rejected on purpose, so a new key is looked at once:
+#      any other key on the job, on a step or in the checkout `with`, and any other `permissions`. No job except the stop-* jobs may use always(), cancelled() or failure().
 #      It needs git, python3, jq and shellcheck; without shellcheck or jq it stops with exit 2.
 # [CN] 离线测试 ios.yml 的 "Merge conflicts" job，分两部分。
 #      1. 结构，由 scripts/ci-workflow-structure.py 读取（读成树而不是逐行；它能读的写法见该文件）：job 与步骤的键、`permissions: contents: read`、
@@ -22,6 +24,8 @@
 #         目录。用例：干净合并；冲突（列表逐字比较）；基准分支前进；已是最新；严格落后（HEAD 不得移动）；无基准分支或为空；基准分支未取到；
 #         基准分支不存在；历史不相关；进行中的合并（拒绝并保留）；未跟踪文件（不拒绝）；已跟踪文件有未提交改动（本地运行时拒绝，
 #         GITHUB_ACTIONS=true 时不拒绝）。未被拒绝的运行结束后，检出目录保持原样。git 使用 LC_ALL=C，提示信息按英文比较。
+#      接受的额外写法：检出步骤的 `persist-credentials: false`、测试步骤中的 `bash ./scripts/...`。有意拒绝（以便立刻留意新增的键）：job、步骤或
+#      检出 `with` 中的任何其他键，以及任何其他 `permissions`。除 stop-* job 外，任何 job 的 `if` 都不得使用 always()、cancelled()、failure()。
 #      需要 git、python3、jq 和 shellcheck；没有 shellcheck 或 jq 时以退出码 2 停止。
 set -u
 # [EN] Git messages are compared as English text: run everything with LC_ALL=C. [CN] 按英文文本比较 git 的提示信息：全程使用 LC_ALL=C。
@@ -31,6 +35,10 @@ WORKFLOW="${WORKFLOW:-$SRC/.github/workflows/ios.yml}"
 CI_CHANGES="${CI_CHANGES:-$SRC/scripts/ci-changes.sh}"
 T="$(mktemp -d "${TMPDIR:-/tmp}/cyl-merge-test.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
+# [EN] Hermetic git: no global or system config and an empty HOME, so a git identity of the machine cannot hide a missing `-c user.name=... -c user.email=...` in the step.
+# [CN] 隔离 git：无全局与系统配置，HOME 为空目录，这样本机的 git 身份不会掩盖步骤里缺少 `-c user.name=... -c user.email=...`。
+mkdir "$T/home"
+export HOME="$T/home" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 pass=0
 fail=0
 ok() { pass=$((pass + 1)); }
@@ -263,6 +271,18 @@ if [[ $rc -eq 2 ]] && grep -q 'tracked files have uncommitted changes' <<< "$out
 out="$(cd "$T/h13" && env GITHUB_ACTIONS=true BASE_REF=master bash -eo pipefail "$T/gate.sh" 2>&1)"
 rc=$?
 if [[ $rc -eq 0 ]]; then ok; else bad "GITHUB_ACTIONS=true: exit $rc, want 0 (the refusal must not run in Actions): $out"; fi
+
+# 13. A base branch that is not master: `release` conflicts with the head, master does not. A merge of origin/master instead of origin/$BASE_REF would pass.
+#     基准分支不是 master：`release` 与 head 冲突，master 不冲突。若合并的是 origin/master 而不是 origin/$BASE_REF，用例会通过。
+newhead "$T/h14" || exit 1
+head_commit "$T/h14" c.txt "head c"
+(
+    cd "$T/seed" || exit 1
+    git_t checkout -q -b release && printf 'release c\n' > c.txt && git_t add . && git_t commit -q -m "release: c.txt" && git_t push -q origin release && git_t checkout -q master
+) || { echo "fixture setup failed (release)"; exit 1; }
+git_t -C "$T/h14" fetch -q origin
+run "other base" "$T/h14" release
+if [[ $rc -eq 1 ]] && grep -q '^::error::Cannot merge release into this pull request head' <<< "$out" && grep -q '^  c.txt$' <<< "$out"; then ok; else bad "base release: exit $rc, want 1 with the error naming release and c.txt: $out"; fi
 
 echo "$pass passed, $fail failed"
 [[ "$fail" -eq 0 ]]

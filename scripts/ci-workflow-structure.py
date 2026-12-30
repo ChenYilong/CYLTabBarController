@@ -189,8 +189,12 @@ for k, st in enumerate(steps):
     chk('step %d has the event test' % k, norm(st.get('if')) == EVENT)
 co = steps[0] if steps else {}
 chk('step 0 is the checkout action', str(co.get('uses', '')).startswith('actions/checkout@'))
+# [EN] `persist-credentials: false` is the one extra key accepted (hardening). [CN] 唯一额外接受的键是 `persist-credentials: false`（加固）。
+cw = {k: norm(v) for k, v in co['with'].items()} if isinstance(co.get('with'), dict) else None
+if cw is not None and cw.get('persist-credentials') == 'false':
+    del cw['persist-credentials']
 chk('step 0 checks out the head sha with full history (found %s)' % co.get('with'),
-    isinstance(co.get('with'), dict) and {k: norm(v) for k, v in co['with'].items()} == {'ref': 'github.event.pull_request.head.sha', 'fetch-depth': '0'})
+    cw == {'ref': 'github.event.pull_request.head.sha', 'fetch-depth': '0'})
 mg = steps[1] if len(steps) > 1 else {}
 chk('step 1 is "%s"' % STEP, mg.get('name') == STEP)
 chk('step 1 runs with shell: bash', mg.get('shell') == 'bash')
@@ -219,8 +223,14 @@ chk('every other job needs changes, directly or through another job (without: %s
 # [EN] CI runs both tests, with no way to ignore a failure. [CN] CI 运行这两个测试，且失败不能被忽略。
 sc = jobs.get('shellcheck') or {}
 chk('the shellcheck job has no continue-on-error', 'continue-on-error' not in sc)
+chk('the shellcheck job runs on ubuntu, needs changes and has the changes condition (found %s, %s, %s)' % (sc.get('runs-on'), sc.get('needs'), sc.get('if')),
+    str(sc.get('runs-on', '')).startswith('ubuntu-') and 'changes' in needs_of('shellcheck') and norm(sc.get('if')) == "needs.changes.outputs.code == 'true'")
+# [EN] A job that runs after a failed or cancelled job would run after a failed gate: only the stop-* jobs (and changes, which has the draft guard) may use these functions.
+# [CN] 在失败或取消的 job 之后仍运行的 job，也会在门禁失败后运行：只有 stop-* job（以及带草稿判断的 changes）可以使用这些函数。
+status = [j for j in names if j not in ('changes',) and not j.startswith('stop-') and re.search(r'always\(\)|cancelled\(\)|failure\(\)', str((jobs[j] or {}).get('if', '')))]
+chk('no job except the stop-* jobs uses always(), cancelled() or failure() in its if (found: %s)' % status, not status)
 for script in ('test-ci-merge-conflicts.sh', 'test-ci-changes.sh'):
-    found = [s for s in (sc.get('steps') or []) if isinstance(s.get('run'), str) and s['run'].strip() == 'bash scripts/' + script]
+    found = [s for s in (sc.get('steps') or []) if isinstance(s.get('run'), str) and s['run'].strip() in ('bash scripts/' + script, 'bash ./scripts/' + script)]
     chk('the shellcheck job runs `bash scripts/%s` as its own step, no `|| true` (found %d)' % (script, len(found)),
         len(found) == 1 and 'continue-on-error' not in found[0] and 'if' not in found[0])
 types = ((tree.get('on') or {}).get('pull_request') or {}).get('types')

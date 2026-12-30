@@ -243,7 +243,8 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       include `ready_for_review`.
     - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job other than `changes`
       and the job `Merge conflicts` succeeded, so a run skipped for a draft never makes an untested head look green (rule 13).
-    - **TODO.** `wrappers.yml` (pull request 895) is not on `master` yet and needs the guard in its own pull request.
+    - **TODO.** `wrappers.yml` (pull request 895) and `lint.yml` (pull request 908) are not on `master` yet; each needs the guard
+      in its own pull request (the `lint summary` job runs with `if: always()`, so it gets the guard itself).
 
 25. **Merge conflict job (added 2026-12-30, owner).** The owner asked for a first CI job named `Merge conflicts`, like the one in the `ios.yml` of
     `ChenYilong/CYLTableViewPlaceHolder` (its `docs/instructions/ci.md`, section "Merge conflict gate"). `ios.yml` starts with the job `conflict-gate`, named
@@ -254,40 +255,40 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       merge. It approximates the merge GitHub does; the merge box stays authoritative. Exit 1: a conflict (`::error::Cannot merge <base> into this pull request
       head...` and the conflicting files), or a merge that failed without a conflicting file (unrelated histories). Exit 2: the test could not run (no base given,
       `origin/<base>` not fetched, a merge in progress, or, in a local run, uncommitted edits of tracked files that `git merge --abort` could lose; nothing is
-      touched); an Actions checkout is always clean, so only the first three can happen there. Exit 2 shows a red check although no conflict was found; its
+      touched); an Actions checkout is fresh and clean, so only the first two can happen there. Exit 2 shows a red check although no conflict was found; its
       `::error::` line starts "Merge conflicts: could not test, no conflict was found:" and names the cause.
-    - **Order.** `changes` has `needs: conflict-gate`, so when the job fails every job behind it is skipped, and the `stop-<job>` jobs, which read only their
-      own job, are skipped too (rule 10). The job has no `stop-` job. A draft runs neither the job nor `changes` (rule 24); `ready_for_review` runs the job first.
+    - **Order.** `changes` has `needs: conflict-gate`, so when the job fails every job that needs `changes` is skipped (directly or through another job), and the `stop-<job>` jobs, which read only
+      their own job, are skipped too (rule 10). No job except the `stop-<job>` jobs uses `always()`, `failure()` or `cancelled()` in its `if`. The job has no `stop-` job. A draft runs neither the job nor `changes` (rule 24); `ready_for_review` runs the job first.
     - **Inline commands.** The step checks out the pull request head, which holds only the files of the head: a script of the repository would be missing in a
       head cut before the script existed (exit 127, deduced from how the checkout works, not seen in a run). So the commands are inline.
       `scripts/test-ci-merge-conflicts.sh` takes the second step of the job (it must be named as above), runs its run block in throw-away repositories without a
       `scripts/` folder, and reads the structure of the workflow through `scripts/ci-workflow-structure.py` (job and step keys, permissions, the draft guard,
-      `needs: conflict-gate` on `changes` without `always()`, `failure()` or `cancelled()`, every other job reaching `changes`, no `continue-on-error`, the
-      `shellcheck` job running both tests, `ready_for_review` in the trigger). The `shellcheck` job runs it and `scripts/test-ci-changes.sh`.
+      `needs: conflict-gate` on `changes` without `always()`, `failure()` or `cancelled()`, every other job reaching `changes`, no job but the stop jobs
+      with `always()`, `failure()` or `cancelled()`, no `continue-on-error`, the `shellcheck` job (`if`, `needs`, `runs-on`) running both tests,
+      `ready_for_review` in the trigger). The `shellcheck` job runs it and `scripts/test-ci-changes.sh`.
     - **Event test on the steps.** On `push` and `workflow_dispatch` there is no base to merge. The job runs with its steps skipped
       (`if: github.event_name == 'pull_request'` on each step) and succeeds: a job-level `if` that is false would skip `changes` and every job behind it on `master`.
+      Such a run starts an ubuntu runner and fetches nothing; its green `Merge conflicts` check tested nothing.
     - **Before a push or any CI step by hand.** `git -c http.version=HTTP/1.1 fetch origin <base>` (rule 12), then `git merge-tree --write-tree origin/<base> HEAD`
       (git 2.38 or newer): exit 0 when it merges, 1 on a conflict, with the files in its output. Resolve a conflict before pushing; on a stack member follow
       `git.md`, "Stacked pull requests" (never merge the base branch into a stack member).
     - **Limits.** GitHub documents that "Workflows will not run on `pull_request` activity if the pull request has a merge conflict. The merge conflict must be
-      resolved first." (Events that trigger workflows, `pull_request`): no run starts for a head that already conflicts, so the job can fail only a run that starts
-      while the base does not merge, mainly a full re-run ("Re-run all jobs") after the base moved on. "Re-run failed jobs" does not run a job that passed (GitHub:
-      jobs that are not re-run "keep their outputs from the previous attempt"). The job tests the base as fetched at its start, finds textual conflicts only,
-      and only `ios.yml` has it. A timeout (5 minutes) or a cancel skips all CI of the run, and a fetch that fails (rule 12) is not retried. The full history is
-      fetched in front of every run: a `git clone --no-checkout` on 2026-12-30 gave a 156.53 MiB pack in 22.75 s on the development machine (not a runner; rule 12's
-      "about 291 MB" has no date or command).
+      resolved first." (Events that trigger workflows, `pull_request`): no run starts for a head that already conflicts. The job fails a run that starts while the base
+      does not merge (mainly a full re-run, "Re-run all jobs", after the base moved on) and, with exit 2, a run in which the merge could not be tested. "Re-run failed jobs" does
+      not run a job that passed (GitHub: jobs that are not re-run "keep their outputs from the previous attempt"). The job tests the base as fetched at its start, finds
+      textual conflicts only, and only `ios.yml` has it. A pull request run fetches the full history before `changes`: a `git clone --no-checkout` on 2026-12-30 on the
+      development machine (not a runner) gave a 156.53 MiB pack in 22.75 s; rule 12's "about 291 MB" has no date or command. A push or manual run pays only the runner
+      start. A failed fetch (rule 12, not retried), the 5-minute timeout, a cancel, or a runner or queue failure of this job skips all CI of the run, also on `master`.
     - **The job is not tested code.** It succeeds when the base merges, also when every other job is skipped. `scripts/ci-changes.sh` therefore does not count a
       job whose name starts with `Merge conflicts` as a succeeded job (rule 13), and `scripts/test-ci-changes.sh` has the case.
     - **Required checks.** If the owner makes checks required, `Merge conflicts` has to be required with them (and `changes (documents only?)`): a skipped
-      required check counts as passing, and a failed job skips everything behind it. GitHub itself blocks merging a pull request with conflicts; the job saves CI
-      minutes and says why, and it is not the protection of `master`. Changing settings is the owner's decision; an agent only reads them.
+      required check counts as passing, and a failed job skips everything behind it. GitHub itself blocks merging a pull request with conflicts; the job is not the
+      protection of `master`. Changing settings is the owner's decision; an agent only reads them.
     - **Other workflows.** Each other workflow with a `pull_request` trigger (`android.yml`, `harmonyos.yml`, `wechat-miniprogram.yml`, `lint.yml`,
       `animation-tests.yml`, `plus-child-theme-test.yml`, `scroll-hide-self-test.yml`, `theme-screenshots.yml`, `remote-config-example.yml`,
-      `docs-navigation.yml`) takes the same job when its lane changes it (rule 24 applies as well): copy `conflict-gate` from `ios.yml` as it is, keep the job
-      name and the draft guard, and add `needs: conflict-gate` to the job `changes` (`docs-navigation.yml` has no `changes`; its job `check` takes the line). A
+      `docs-navigation.yml`) takes the same job when its lane changes it (rule 24 applies as well): copy `conflict-gate` from `ios.yml` as it is, with its name `Merge conflicts` and its draft guard, and add `needs: conflict-gate` to the job `changes` (`docs-navigation.yml` has no `changes`; its job `check` takes the line). A
       job whose `if` uses `always()`, `failure()` or `cancelled()` (`lint summary` of `lint.yml`, rule 10) is not skipped when the job fails: add
-      `conflict-gate` to its `needs` and make it fail when `needs.conflict-gate.result` is `failure` or `cancelled`. Name each copy after its workflow before
-      checks are required; `scripts/ci-changes.sh` ignores any name that starts with `Merge conflicts`.
+      `conflict-gate` to its `needs` and make it fail when `needs.conflict-gate.result` is `failure` or `cancelled`. `scripts/ci-changes.sh` ignores any job name that starts with `Merge conflicts`.
 
 ## What an early stop hides
 
