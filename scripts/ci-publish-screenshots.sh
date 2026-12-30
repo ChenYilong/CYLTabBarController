@@ -5,7 +5,7 @@
 #      `CYLTabBarController/pr-<number>/<lane>/`), and ONE pull request comment per lane shows them inline and lists the run's artifact files
 #      below (docs/instructions/ci-cd.md, "Example screenshots as one pull request comment"). Another lane, for example Android, can call the
 #      same script from its own workflow after it uploaded its files as run files.
-#      CONTRACT (environment). Required: GH_TOKEN (or GITHUB_TOKEN; reads the run's artifacts, writes the comment), GITHUB_REPOSITORY,
+#      CONTRACT (environment). Required: GH_TOKEN (or GITHUB_TOKEN; reads the run's files, writes the comment), GITHUB_REPOSITORY,
 #      GITHUB_RUN_ID, GITHUB_RUN_NUMBER. Lane: SCREENSHOT_LANE (lower case letters and digits, default ios); the artifact files of the run are
 #      named `example-screenshot-<lane>-<example>` and each holds `<example>.png`. The pull request: PR_NUMBER (digits only) and HEAD_SHA (its
 #      head; the comment names the short sha). Images: SCREENSHOT_DIR (the directory that holds `<example>.png` for every artifact file, for
@@ -31,9 +31,10 @@
 #         and lane inside its own new commit. The comment links each image to the commit that holds it:
 #         `https://raw.githubusercontent.com/ChenYilong/ChenYilong/<commit>/CYLTabBarController/pr-<n>/<lane>/<example>.png`.
 #      TOKEN. It goes to git only in the environment of the git process, as the extra header `http.https://github.com/.extraheader` (so only
-#      https://github.com/ gets it), set inside a subshell with `export` and no `env` program. No program this script starts gets the token,
-#      its base64 form or the header as an argument (scripts/test-ci-publish-screenshots.sh puts logging `env`, `timeout` and `git` first in
-#      PATH and checks it); `git` itself and the processes it starts have the header in their environment. The script masks the derived
+#      https://github.com/ gets it), set inside a subshell with `export`; the script starts no `env` and no `timeout` program. The token is no
+#      argument of any program: `base64` gets it on its standard input, `gh` does not get it, and git gets the header in its environment (the
+#      test puts logging `env`, `timeout` and `git` programs first in PATH and checks that none of them gets the token, its base64 form or
+#      the header in an argument). `git` and the processes it starts have the header in their environment. The script masks the derived
 #      values in the log (`::add-mask::`), removes the token from every message it prints, and never uses `set -x`.
 #      4. Never fails the pull request: a failure of the image push (no token, denied, rejected, no network, a git step failing or
 #         hanging), of the artifact list, of the comment list or of the write (a read-only token) is a warning annotation plus a line in the
@@ -65,9 +66,9 @@
 #         截断，并带 http.lowSpeedLimit/lowSpeedTime。除了在自己新提交里替换本 PR 本通道的目录，脚本不会删除图片仓库中的任何内容。评论中的每张图片
 #         链接到包含它的提交：`https://raw.githubusercontent.com/ChenYilong/ChenYilong/<提交>/CYLTabBarController/pr-<n>/<通道>/<示例>.png`。
 #      令牌。它只放在 git 进程的环境变量里，作为额外头 `http.https://github.com/.extraheader`（只有 https://github.com/ 会收到），在子 shell 里用
-#      `export` 设置，不使用 `env` 程序。本脚本启动的任何程序都不会在参数里得到令牌、它的 base64 形式或该头（scripts/test-ci-publish-screenshots.sh
-#      把会记录参数的 `env`、`timeout`、`git` 放在 PATH 最前面来检查）；`git` 自身及其启动的进程的环境中有该头。脚本在日志中屏蔽派生的值
-#      （`::add-mask::`），从打印的所有信息中去除令牌，且从不使用 `set -x`。
+#      `export` 设置；脚本不启动 `env` 和 `timeout` 程序。令牌不是任何程序的参数：`base64` 从标准输入得到它，`gh` 得不到它，git 在环境变量里得到
+#      该头（测试把会记录参数的 `env`、`timeout`、`git` 放在 PATH 最前面，检查它们的参数里没有令牌、它的 base64 形式或该头）。`git` 及其启动的进程的
+#      环境中有该头。脚本在日志中屏蔽派生的值（`::add-mask::`），从打印的所有信息中去除令牌，且从不使用 `set -x`。
 #      4. 绝不让 PR 失败：图片推送（没有令牌、被拒绝、被并发推送拒绝、没有网络、某个 git 步骤失败或挂起）、artifact 列表、评论列表或写入（只读令牌）
 #         失败时，只给出警告注解和 job summary 中的一行；评论（如果能写）只列 artifact 文件。缺少 PR_NUMBER 时只写 summary。
 #      评论写明运行、运行次数和提交；每个文件的名称、大小、过期日期（GitHub 列表返回的内容）。过长时截断在 GitHub 允许的 65536 字符以内，先截图片，
