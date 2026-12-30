@@ -135,8 +135,8 @@
 
 ### Fixed: Android logs a failed disk cache delete / 修复：Android 磁盘缓存删除失败时记录日志
 
-- **[EN]** `CYLImageCache.removeImageForURL` (Android) now logs a warning when `File.delete` fails and `exists()` still finds the file; a failure that `exists()` cannot see is not logged. The public signature and the memory removal are unchanged ([#941](https://github.com/ChenYilong/CYLTabBarController/pull/941), `8afae9e24`). The Gradle unit tests, lint and release build were not run for it; the image cache tests passed outside Gradle.
-- **[CN]** 当 `File.delete` 失败且 `exists()` 仍能找到文件时，`CYLImageCache.removeImageForURL`（Android）现在记录一条警告；`exists()` 看不到的失败不记录。公开签名与内存移除不变（[#941](https://github.com/ChenYilong/CYLTabBarController/pull/941)，`8afae9e24`）。该改动未运行 Gradle 单元测试、lint 与 release 构建；图片缓存测试在 Gradle 之外通过。
+- **[EN]** `CYLImageCache.removeImageForURL` (Android) now logs a warning when `File.delete` fails and `exists()` still finds the file; a failure that `exists()` cannot see is not logged. The public signature and the memory removal are unchanged ([#941](https://github.com/ChenYilong/CYLTabBarController/pull/941), `8afae9e24`). Its commit message says the Gradle unit tests, lint and release build were not run before the commit, and that the image cache tests passed outside Gradle. The `android.yml` job "Gradle build" (`testDebugUnitTest :tabpages:test lintDebug assembleRelease`) then passed on `8afae9e24` ([CI run 52644480272](https://github.com/ChenYilong/CYLTabBarController/actions/runs/52644480272)).
+- **[CN]** 当 `File.delete` 失败且 `exists()` 仍能找到文件时，`CYLImageCache.removeImageForURL`（Android）现在记录一条警告；`exists()` 看不到的失败不记录。公开签名与内存移除不变（[#941](https://github.com/ChenYilong/CYLTabBarController/pull/941)，`8afae9e24`）。其提交信息写明提交前未运行 Gradle 单元测试、lint 与 release 构建，图片缓存测试在 Gradle 之外通过。之后 `android.yml` 的 job "Gradle build"（`testDebugUnitTest :tabpages:test lintDebug assembleRelease`）在 `8afae9e24` 上通过（[CI 运行 52644480272](https://github.com/ChenYilong/CYLTabBarController/actions/runs/52644480272)）。
 
 ### Changed: HarmonyOS `attachWindow` no longer forwards window size changes / 变更：HarmonyOS `attachWindow` 不再转发窗口尺寸变化
 
