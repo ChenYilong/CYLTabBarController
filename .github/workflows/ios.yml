@@ -341,17 +341,17 @@ jobs:
   # [EN] Example screenshots as ONE pull request comment (docs/instructions/ci-cd.md, rule 25): `scripts/ci-publish-screenshots.sh` commits the
   #      PNGs of the `examples` jobs to the orphan branch `ci-screenshots` (folder pr-<number>) and creates or updates the comment found by its
   #      marker, posted with this job's own token (no personal token, no secret). Only for pull requests that change code (`changes`), never for a draft
-  #      (rule 24), never on a cancelled run (a partial set would replace the folder). The write permissions are on this job only. A pull request
-  #      from a fork has a read-only token: the script then only links the artifact files and still exits 0. No stop job: it runs after the last
-  #      demo and there is nothing left to cancel (rule 10).
+  #      (rule 24), never on a cancelled run. A failed or incomplete capture leaves the previously published screenshots and comment unchanged.
+  #      The write permissions are on this job only. A pull request from a fork has a read-only token: the script then only links the artifact files
+  #      and still exits 0. No stop job: it runs after the last demo and there is nothing left to cancel (rule 10).
   # [CN] 示例截图汇总成一条 PR 评论（docs/instructions/ci-cd.md，规则 25）：`scripts/ci-publish-screenshots.sh` 把 `examples` job 的 PNG 提交到孤儿分支
   #      `ci-screenshots`（文件夹 pr-<编号>），并创建或更新用标记找到的评论，用本 job 自己的令牌发布（没有个人令牌，没有 secret）。只用于改动代码的 PR
-  #      （`changes`），草稿不运行（规则 24），已取消的运行不运行（不完整的一组会替换整个文件夹）。写权限只在本 job。来自 fork 的 PR 令牌只读：
+  #      （`changes`），草稿不运行（规则 24），已取消的运行不运行。截图失败或不完整时，保留之前已发布的截图和评论不变。写权限只在本 job。来自 fork 的 PR 令牌只读：
   #      脚本只链接 artifact，仍以 0 退出。没有 stop job：它在最后一个 Demo 之后运行，没有可取消的东西（规则 10）。
   comment-screenshots:
     name: Example screenshots comment
     needs: [changes, examples]
-    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    if: ${{ always() && !cancelled() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
     concurrency:
       group: ${{ format('ios-{0}-comment-screenshots', github.ref) }}
       cancel-in-progress: false
@@ -377,6 +377,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_SCREENSHOTS: |
+            Example-Swift-SwiftManager.png
+            Example-Swift-SwiftManager-FlatDesign.png
         run: |
           mkdir -p build/screenshots
           bash scripts/ci-publish-screenshots.sh build/screenshots
