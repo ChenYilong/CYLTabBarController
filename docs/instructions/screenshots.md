@@ -10,6 +10,13 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 
 - Screenshots of a tab bar (added 2026-11-18, maintainer): crop with at least 24 pt (72 px at @3x) above the raised plus button (or the bar), measured on the image (the drawn plus button and its badge reach above its accessibility frame), so the plus button and badges are whole; the stitched image keeps a white gap (`scripts/stitch-screenshots.py --top-gap`, 24 px by default) between every header or caption band and the screenshot below. Full rule: docs/Screenshot-Guidelines.md, "Space above the tab bar and below the bands".
 
+- **CI preview screenshots of the Android examples**: on a pull request that is not a draft, the job `screenshots` of
+  `.github/workflows/android.yml` uploads one artifact per example, `example-screenshot-android-<example>` (`app`, `example-gif`,
+  `example-pag`, `example-rive`, `example-remoteconfig`), holding `01.png` (launch screen, first tab), then one PNG per further tab from left
+  to right, then one after a tap on the plus button. The files are the emulator's original PNGs without header, captions or footer, are not
+  committed, and are deleted after 7 days. They are previews and do not meet the rule above for CI screenshots: a screenshot used as
+  evidence is still committed and labelled as described here.
+
 ## From instructions.md (moved 2026-11-22)
 
 ### Screenshots (added 2026-11-18)

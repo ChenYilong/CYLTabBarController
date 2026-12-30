@@ -1,12 +1,12 @@
-# [EN] Android CI: the Gradle build of Example-Android (the `cyltabbar` library, `tabpages`, `demokit` and the four demo
+# [EN] Android CI: the Gradle build of Example-Android (the `cyltabbar` library, `tabpages`, `demokit` and the five demo
 #      apps) on a Linux runner: unit tests (Robolectric), lint, release builds (R8), and the Maven bundle of
 #      scripts/publish-android.sh (built and checked, not uploaded). See docs/Android-Library.md.
-#      On a pull request that is not a draft, the job `screenshots` then runs the example apps on an emulator and uploads one PNG per tab and plus
-#      button page as the artifacts example-screenshot-android-<example> (nothing is committed or commented).
+#      On a pull request that is not a draft, the job `screenshots` then runs the example apps on an emulator and uploads one PNG per tab and one
+#      after a tap on the plus button as the artifacts example-screenshot-android-<example> (nothing is committed or commented).
 #      Run the same locally with: cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease
-# [CN] Android CI：在 Linux runner 上用 Gradle 构建 Example-Android（`cyltabbar` 库、`tabpages`、`demokit` 与四个演示 App）：单元测试
+# [CN] Android CI：在 Linux runner 上用 Gradle 构建 Example-Android（`cyltabbar` 库、`tabpages`、`demokit` 与五个演示 App）：单元测试
 #      （Robolectric）、lint、release 构建（R8），以及 scripts/publish-android.sh 的 Maven 上传包（构建并检查，不上传）。见 docs/Android-Library.md。
-#      非草稿 PR 上，之后 `screenshots` job 在模拟器上运行示例应用，为每个 Tab 与 PlusButton 页面各截一张 PNG，作为 artifact
+#      非草稿 PR 上，之后 `screenshots` job 在模拟器上运行示例应用，为每个 Tab 各截一张 PNG，点击 PlusButton 后再截一张，作为 artifact
 #      example-screenshot-android-<示例> 上传（不提交、不评论）。
 #      本地运行：cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease
 name: Android
@@ -167,9 +167,11 @@ jobs:
 
   # [EN] Screenshots of the Android example apps, as artifacts only (scripts/ci-android-example-screenshots.sh): nothing is committed, commented or
   #      published. It runs after `android`, on a pull request that is not a draft, never after a failed or cancelled build; being sequential, it needs
-  #      no stop job (docs/instructions/ci-cd.md, rule 10). A failed capture never fails the job.
+  #      no stop job (docs/instructions/ci-cd.md, rule 10). A failed debug build, KVM setup, capture or upload is a warning and the job stays green.
+  #      What can still turn it red: checkout, Java setup, Gradle setup, the job's 50-minute limit, or a lost runner.
   # [CN] Android 示例应用截图，仅作为 artifact（scripts/ci-android-example-screenshots.sh）：不提交、不评论、不发布。在 `android` 之后运行，仅限非草稿
-  #      PR，构建失败或取消后不运行；因为是串行的，不需要 stop job（docs/instructions/ci-cd.md，规则 10）。截图失败不会让 job 失败。
+  #      PR，构建失败或取消后不运行；因为是串行的，不需要 stop job（docs/instructions/ci-cd.md，规则 10）。debug 构建、KVM 设置、截图或上传失败只给出警告，job 仍为绿色。
+  #      仍会让 job 变红的只有：checkout、Java 设置、Gradle 设置、job 的 50 分钟时限，或 runner 丢失。
   screenshots:
     name: Example screenshots 示例截图
     needs: [changes, android]
@@ -178,7 +180,7 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('android-{0}-screenshots', github.ref) || format('android-skip-{0}-screenshots', github.run_id) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     permissions:
       contents: read
     env:
@@ -192,9 +194,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: "8.14.3"
-      # [EN] Debug APKs: the release builds have no signing config and cannot be installed. Retried for Maven Central's 429, as above.
-      # [CN] 使用 debug APK：release 构建没有签名配置，无法安装。与上面一样，对 Maven Central 的 429 重试。
+      # [EN] Debug APKs: the release builds have no signing config and cannot be installed. Any failure is tried up to three times.
+      # [CN] 使用 debug APK：release 构建没有签名配置，无法安装。任何失败最多尝试三次。
       - name: Build the example apps (retried) 构建示例应用（重试）
+        id: build
+        continue-on-error: true
         shell: bash
         run: |
           for attempt in 1 2 3; do
@@ -204,14 +208,20 @@ jobs:
             echo "Gradle failed (attempt ${attempt}); retrying in $((attempt * 30)) s"
             sleep $((attempt * 30))
           done
+          echo "::warning::Step 'Build the example apps' failed; no screenshots."
           exit 1
       - name: Enable KVM 启用 KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Capture on an emulator 在模拟器上截图
+        id: kvm
         continue-on-error: true
-        timeout-minutes: 25
+        run: |
+          {
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules &&
+              sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          } || { echo "::warning::Step 'Enable KVM' failed; no screenshots."; exit 1; }
+      - name: Capture on an emulator 在模拟器上截图
+        if: steps.build.outcome == 'success' && steps.kvm.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 35
         run: bash scripts/ci-android-example-screenshots.sh
       - name: Upload app 上传 app
         if: ${{ !cancelled() }}
@@ -222,6 +232,7 @@ jobs:
           path: build/screenshots/app/*.png
           if-no-files-found: warn
           overwrite: true
+          retention-days: 7
       - name: Upload example-gif 上传 example-gif
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -231,6 +242,7 @@ jobs:
           path: build/screenshots/example-gif/*.png
           if-no-files-found: warn
           overwrite: true
+          retention-days: 7
       - name: Upload example-pag 上传 example-pag
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -240,6 +252,7 @@ jobs:
           path: build/screenshots/example-pag/*.png
           if-no-files-found: warn
           overwrite: true
+          retention-days: 7
       - name: Upload example-rive 上传 example-rive
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -249,6 +262,7 @@ jobs:
           path: build/screenshots/example-rive/*.png
           if-no-files-found: warn
           overwrite: true
+          retention-days: 7
       - name: Upload example-remoteconfig 上传 example-remoteconfig
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -258,3 +272,4 @@ jobs:
           path: build/screenshots/example-remoteconfig/*.png
           if-no-files-found: warn
           overwrite: true
+          retention-days: 7
