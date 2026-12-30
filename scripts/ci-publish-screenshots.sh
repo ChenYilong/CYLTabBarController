@@ -2,68 +2,77 @@
 # Run: scripts/ci-publish-screenshots.sh
 #
 # [EN] Publishes the example screenshots of ONE workflow run: the PNG files go to the image repository (branch `ci-screenshots`, folder
-#      `<IMAGE_FOLDER>/pr-<number>/<lane>/`), and ONE pull request comment per lane shows them inline and lists the run's artifact files below
-#      (docs/instructions/ci-cd.md, "Example screenshots as one pull request comment"). Platform neutral: another lane, for example Android, calls
-#      the same script from its own workflow after it uploaded its files as artifacts.
+#      `CYLTabBarController/pr-<number>/<lane>/`), and ONE pull request comment per lane shows them inline and lists the run's artifact files
+#      below (docs/instructions/ci-cd.md, "Example screenshots as one pull request comment"). Another lane, for example Android, can call the
+#      same script from its own workflow after it uploaded its files as run files.
 #      CONTRACT (environment). Required: GH_TOKEN (or GITHUB_TOKEN; reads the run's artifacts, writes the comment), GITHUB_REPOSITORY,
-#      GITHUB_RUN_ID, GITHUB_RUN_NUMBER, SCREENSHOT_RETENTION_DAYS (the retention-days of the upload step). Lane: SCREENSHOT_LANE (lower case
-#      letters and digits, default ios); the artifact files of the run are named `example-screenshot-<lane>-<example>` and each holds
-#      `<example>.png`. The pull request: PR_NUMBER and HEAD_SHA (its head; the comment names the short sha). Images: SCREENSHOT_DIR (the
-#      directory that holds `<example>.png` for every artifact file, for example the result of `actions/download-artifact` with
-#      `merge-multiple: true`) and IMAGE_REPO_TOKEN (a token with write access to the image repository: give it ONLY to the step that runs this
-#      script; empty or unset means no image is published and the comment lists links only). Optional: GITHUB_RUN_ATTEMPT (default 1),
-#      GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY, IMAGE_REPO (default ChenYilong/ChenYilong), IMAGE_REPO_URL (default https://github.com/<IMAGE_REPO>.git),
-#      IMAGE_RAW_BASE (default https://raw.githubusercontent.com/<IMAGE_REPO>), IMAGE_BRANCH (ci-screenshots), IMAGE_FOLDER (CYLTabBarController),
-#      IMAGE_MAX_BYTES (512000: a larger PNG stays a link), IMAGE_WIDTH (260, the width of the image in the comment), IMAGE_PUSH_TRIES (3).
+#      GITHUB_RUN_ID, GITHUB_RUN_NUMBER. Lane: SCREENSHOT_LANE (lower case letters and digits, default ios); the artifact files of the run are
+#      named `example-screenshot-<lane>-<example>` and each holds `<example>.png`. The pull request: PR_NUMBER (digits only) and HEAD_SHA (its
+#      head; the comment names the short sha). Images: SCREENSHOT_DIR (the directory that holds `<example>.png` for every artifact file, for
+#      example the result of `actions/download-artifact` with `merge-multiple: true`) and IMAGE_REPO_TOKEN (a token with write access to the
+#      image repository: give it ONLY to the step that runs this script; empty or unset means no image is published and the comment lists
+#      links only). Optional: GITHUB_RUN_ATTEMPT (default 1), GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY, IMAGE_MAX_BYTES (2097152: a larger PNG
+#      stays a link), IMAGE_WIDTH (220, the width of the image in the comment), IMAGE_PUSH_TRIES (3), IMAGE_GIT_TIMEOUT (40 seconds per
+#      network git call), IMAGE_GIT_BUDGET (240 seconds for all tries). The target is fixed in this script and cannot be set from the
+#      environment: repository ChenYilong/ChenYilong over https://github.com/, branch `ci-screenshots`, folder `CYLTabBarController`.
 #      The exit code is 0 whenever the pull request must not fail because of this script (see 4); 2 means a wrong configuration.
 #      1. Lists the artifact files of this run (`gh api repos/<repo>/actions/runs/<run>/artifacts`, all pages) whose name starts with
 #         `example-screenshot-<lane>-`; of two files with one name the newest. Expired files are counted, not linked.
 #      2. Looks for the comment of the lane: author github-actions[bot], first line `<!-- cyl-example-screenshots:<lane> -->`; a comment of
 #         another author, or with the marker anywhere but at the start, is never touched. Its second line is `<!-- cyl-example-screenshots-run:
 #         <run number>:<run attempt> -->`: a run goes on only when its (run number, run attempt) is not older than the recorded one (a comment
-#         without that line counts as older). A run that is not allowed to update neither pushes images nor writes the comment, so a newer list
-#         is never replaced by an older run, and an older run still writes when no newer list exists (for example when the newer run skipped
-#         the demos).
-#      3. Pushes the images (only the PNGs that are complete and not larger than IMAGE_MAX_BYTES) to the image repository: a fresh clone of the
-#         branch (an orphan branch is created on the first push), the folder of this pull request and lane replaced as a whole, one new commit
-#         (nothing to commit: the current head is used), a plain push; on a rejection by a concurrent push the whole step is redone, up to
-#         IMAGE_PUSH_TRIES times. The comment links each image to the commit that holds it: `<IMAGE_RAW_BASE>/<commit>/<folder>/pr-<n>/<lane>/
-#         <example>.png`. The token goes to git only through the environment of the git calls (an extra HTTP header, never in a URL or an
-#         argument), is masked in the log, and is removed from every message this script prints.
-#      4. Never fails the pull request: a failure of the image push (no token, denied, rejected, no network), of the artifact list, of the comment
-#         list or of the write (a read-only token) is a warning annotation plus a line in the job summary, and the comment, if it can be written,
-#         lists the artifact files only. A missing PR_NUMBER writes the summary only.
-#      The comment names the run, its attempt and the commit; for each file the name, size and expiry date as GitHub lists them; the days the
-#      files are kept come from the listing (expiry minus creation) and, when the listing has no dates, from SCREENSHOT_RETENTION_DAYS (the
-#      comment says which). It is cut below the 65536 characters GitHub allows.
-#      Needs bash 3.2 or newer, gh, git, base64. Nothing here has run on GitHub yet.
-# [CN] 发布同一次 workflow 运行的示例截图：PNG 文件推送到图片仓库（分支 `ci-screenshots`，目录 `<IMAGE_FOLDER>/pr-<编号>/<通道>/`），每个通道在
+#         without that line counts as older). A run that is not allowed to update neither pushes images nor writes the comment.
+#      3. Pushes the images (only the PNGs that are complete and not larger than IMAGE_MAX_BYTES; the bytes are not changed) to the image
+#         repository: `git fetch --depth 1 --filter=blob:none` of the branch into an empty repository (no checkout; an orphan branch is
+#         created on the first push), the folder of this pull request and lane replaced as a whole in a new tree, one new commit on the
+#         fetched tip (nothing changed: the tip is used), a plain push; on a rejection by a concurrent push everything is redone, up to
+#         IMAGE_PUSH_TRIES times and IMAGE_GIT_BUDGET seconds. Every network git call is cut after IMAGE_GIT_TIMEOUT seconds and has
+#         http.lowSpeedLimit/lowSpeedTime. The script never deletes anything in the image repository except the folder of this pull request
+#         and lane inside its own new commit. The comment links each image to the commit that holds it:
+#         `https://raw.githubusercontent.com/ChenYilong/ChenYilong/<commit>/CYLTabBarController/pr-<n>/<lane>/<example>.png`.
+#      TOKEN. It goes to git only in the environment of the git process, as the extra header `http.https://github.com/.extraheader` (so only
+#      https://github.com/ gets it), set inside a subshell with `export` and no `env` program. No program this script starts gets the token,
+#      its base64 form or the header as an argument (scripts/test-ci-publish-screenshots.sh puts logging `env`, `timeout` and `git` first in
+#      PATH and checks it); `git` itself and the processes it starts have the header in their environment. The script masks the derived
+#      values in the log (`::add-mask::`), removes the token from every message it prints, and never uses `set -x`.
+#      4. Never fails the pull request: a failure of the image push (no token, denied, rejected, no network, a git step failing or
+#         hanging), of the artifact list, of the comment list or of the write (a read-only token) is a warning annotation plus a line in the
+#         job summary, and the comment, if it can be written, lists the artifact files only. A missing PR_NUMBER writes the summary only.
+#      The comment names the run, its attempt and the commit; for each file the name, size and expiry date as GitHub lists them. Long lists are
+#      cut below the 65536 characters GitHub allows, images first, with a line that says how many are not shown. A PNG is checked by its first
+#      and last 8 bytes only (signature and IEND), not decoded.
+#      Needs bash 3.2 or newer, gh, git (2.32 or newer for the test), base64.
+# [CN] 发布同一次 workflow 运行的示例截图：PNG 文件推送到图片仓库（分支 `ci-screenshots`，目录 `CYLTabBarController/pr-<编号>/<通道>/`），每个通道在
 #      PR 中有一条评论，内联显示图片，并在下面列出本次运行的 artifact 文件（docs/instructions/ci-cd.md，“Example screenshots as one pull request
-#      comment”）。与平台无关：其他通道（例如 Android）在把文件上传为 artifact 之后，在自己的 workflow 里调用同一个脚本。
+#      comment”）。其他通道（例如 Android）在把文件上传为 artifact 之后，可以在自己的 workflow 里调用同一个脚本。
 #      约定（环境变量）。必需：GH_TOKEN（或 GITHUB_TOKEN；读取本次运行的 artifact、写评论）、GITHUB_REPOSITORY、GITHUB_RUN_ID、
-#      GITHUB_RUN_NUMBER、SCREENSHOT_RETENTION_DAYS（上传步骤的 retention-days）。通道：SCREENSHOT_LANE（小写字母和数字，默认 ios）；本次运行的
-#      artifact 文件名为 `example-screenshot-<通道>-<示例>`，其中是 `<示例>.png`。PR：PR_NUMBER 与 HEAD_SHA（PR 的 head，评论写短 sha）。
-#      图片：SCREENSHOT_DIR（存放每个 artifact 对应 `<示例>.png` 的目录，例如带 `merge-multiple: true` 的 `actions/download-artifact` 的结果）和
-#      IMAGE_REPO_TOKEN（对图片仓库有写权限的令牌：只给运行本脚本的那一个步骤；为空或未设置表示不发布图片，评论只列链接）。可选：GITHUB_RUN_ATTEMPT
-#      （默认 1）、GITHUB_SERVER_URL、GITHUB_STEP_SUMMARY、IMAGE_REPO（默认 ChenYilong/ChenYilong）、IMAGE_REPO_URL（默认
-#      https://github.com/<IMAGE_REPO>.git）、IMAGE_RAW_BASE（默认 https://raw.githubusercontent.com/<IMAGE_REPO>）、IMAGE_BRANCH（ci-screenshots）、
-#      IMAGE_FOLDER（CYLTabBarController）、IMAGE_MAX_BYTES（512000：更大的 PNG 只保留链接）、IMAGE_WIDTH（260，评论中图片的宽度）、
-#      IMAGE_PUSH_TRIES（3）。凡是不应让 PR 因本脚本失败的情况退出码都是 0（见 4）；2 表示配置错误。
+#      GITHUB_RUN_NUMBER。通道：SCREENSHOT_LANE（小写字母和数字，默认 ios）；本次运行的 artifact 文件名为 `example-screenshot-<通道>-<示例>`，其中是
+#      `<示例>.png`。PR：PR_NUMBER（只能是数字）与 HEAD_SHA（PR 的 head，评论写短 sha）。图片：SCREENSHOT_DIR（存放每个 artifact 对应
+#      `<示例>.png` 的目录，例如带 `merge-multiple: true` 的 `actions/download-artifact` 的结果）和 IMAGE_REPO_TOKEN（对图片仓库有写权限的令牌：
+#      只给运行本脚本的那一个步骤；为空或未设置表示不发布图片，评论只列链接）。可选：GITHUB_RUN_ATTEMPT（默认 1）、GITHUB_SERVER_URL、
+#      GITHUB_STEP_SUMMARY、IMAGE_MAX_BYTES（2097152：更大的 PNG 只保留链接）、IMAGE_WIDTH（220，评论中图片的宽度）、IMAGE_PUSH_TRIES（3）、
+#      IMAGE_GIT_TIMEOUT（每次网络 git 调用 40 秒）、IMAGE_GIT_BUDGET（所有尝试共 240 秒）。目标写死在本脚本中，不能由环境变量设置：
+#      https://github.com/ 上的仓库 ChenYilong/ChenYilong、分支 `ci-screenshots`、目录 `CYLTabBarController`。
+#      凡是不应让 PR 因本脚本失败的情况退出码都是 0（见 4）；2 表示配置错误。
 #      1. 列出本次运行中名称以 `example-screenshot-<通道>-` 开头的 artifact 文件（`gh api repos/<repo>/actions/runs/<run>/artifacts`，所有分页）；
 #         同名取最新的一个。已过期的只计数、不放链接。
 #      2. 查找本通道的评论：作者 github-actions[bot]，第一行 `<!-- cyl-example-screenshots:<通道> -->`；其他作者的评论、或标记不在开头的评论绝不修改。
 #         评论第二行是 `<!-- cyl-example-screenshots-run:<运行序号>:<运行次数> -->`：只有（运行序号，运行次数）不比记录的更旧才继续（没有这一行
-#         的评论视为更旧）。不允许更新的运行既不推送图片也不写评论，所以较新的列表不会被较旧的运行覆盖，而没有更新的列表时（例如更新的运行
-#         跳过了 Demo），较旧的运行仍会写入。
-#      3. 把图片（只含完整且不超过 IMAGE_MAX_BYTES 的 PNG）推送到图片仓库：重新克隆该分支（第一次推送时创建孤儿分支），整体替换本 PR 本通道的目录，
-#         一个新提交（没有变化时使用当前 head），普通推送；被并发推送拒绝时整个步骤重做，最多 IMAGE_PUSH_TRIES 次。评论中的每张图片链接到包含它的提交：
-#         `<IMAGE_RAW_BASE>/<提交>/<目录>/pr-<n>/<通道>/<示例>.png`。令牌只通过 git 调用的环境变量传给 git（额外的 HTTP 头，绝不放进 URL 或参数），
-#         在日志中被屏蔽，并从本脚本打印的所有信息中去除。
-#      4. 绝不让 PR 失败：图片推送（没有令牌、被拒绝、被并发推送拒绝、没有网络）、artifact 列表、评论列表或写入（只读令牌）失败时，只给出警告注解和
-#         job summary 中的一行；评论（如果能写）只列 artifact 文件。缺少 PR_NUMBER 时只写 summary。
-#      评论写明运行、运行次数和提交；每个文件的名称、大小、过期日期（GitHub 列表返回的内容）；保留天数取自列表（过期时间减创建时间），列表没有日期时
-#      取自 SCREENSHOT_RETENTION_DAYS（评论会说明来源）。长度截断在 GitHub 允许的 65536 字符以内。
-#      需要 bash 3.2 及以上、gh、git、base64。这里的内容还没有在 GitHub 上运行过。
+#         的评论视为更旧）。不允许更新的运行既不推送图片也不写评论。
+#      3. 把图片（只含完整且不超过 IMAGE_MAX_BYTES 的 PNG，字节不改动）推送到图片仓库：在空仓库中 `git fetch --depth 1 --filter=blob:none` 该分支
+#         （不检出；第一次推送时创建孤儿分支），在新的树中整体替换本 PR 本通道的目录，在取到的分支末端上做一个新提交（没有变化时使用该末端），
+#         普通推送；被并发推送拒绝时全部重做，最多 IMAGE_PUSH_TRIES 次且不超过 IMAGE_GIT_BUDGET 秒。每次网络 git 调用在 IMAGE_GIT_TIMEOUT 秒后被
+#         截断，并带 http.lowSpeedLimit/lowSpeedTime。除了在自己新提交里替换本 PR 本通道的目录，脚本不会删除图片仓库中的任何内容。评论中的每张图片
+#         链接到包含它的提交：`https://raw.githubusercontent.com/ChenYilong/ChenYilong/<提交>/CYLTabBarController/pr-<n>/<通道>/<示例>.png`。
+#      令牌。它只放在 git 进程的环境变量里，作为额外头 `http.https://github.com/.extraheader`（只有 https://github.com/ 会收到），在子 shell 里用
+#      `export` 设置，不使用 `env` 程序。本脚本启动的任何程序都不会在参数里得到令牌、它的 base64 形式或该头（scripts/test-ci-publish-screenshots.sh
+#      把会记录参数的 `env`、`timeout`、`git` 放在 PATH 最前面来检查）；`git` 自身及其启动的进程的环境中有该头。脚本在日志中屏蔽派生的值
+#      （`::add-mask::`），从打印的所有信息中去除令牌，且从不使用 `set -x`。
+#      4. 绝不让 PR 失败：图片推送（没有令牌、被拒绝、被并发推送拒绝、没有网络、某个 git 步骤失败或挂起）、artifact 列表、评论列表或写入（只读令牌）
+#         失败时，只给出警告注解和 job summary 中的一行；评论（如果能写）只列 artifact 文件。缺少 PR_NUMBER 时只写 summary。
+#      评论写明运行、运行次数和提交；每个文件的名称、大小、过期日期（GitHub 列表返回的内容）。过长时截断在 GitHub 允许的 65536 字符以内，先截图片，
+#      并写明有多少没有显示。PNG 只检查开头和结尾各 8 个字节（签名和 IEND），不解码。
+#      需要 bash 3.2 及以上、gh、git（测试需要 2.32 及以上）、base64。
 set -euo pipefail
 
 LANE=${SCREENSHOT_LANE:-ios}
@@ -71,15 +80,15 @@ if [[ ! "$LANE" =~ ^[a-z0-9]+$ ]]; then
   echo "error: SCREENSHOT_LANE must be lower case letters and digits (got '$LANE')" >&2
   exit 2
 fi
-DAYS=${SCREENSHOT_RETENTION_DAYS:-}
-if [[ ! "$DAYS" =~ ^[0-9]+$ ]]; then
-  echo "error: SCREENSHOT_RETENTION_DAYS (the retention-days of the upload step) must be set to a number" >&2
-  exit 2
-fi
 RUN_NUMBER=${GITHUB_RUN_NUMBER:-}
 ATTEMPT=${GITHUB_RUN_ATTEMPT:-1}
 if [[ ! "$RUN_NUMBER" =~ ^[0-9]+$ || ! "$ATTEMPT" =~ ^[0-9]+$ ]]; then
   echo "error: GITHUB_RUN_NUMBER must be a number (and GITHUB_RUN_ATTEMPT, when set)" >&2
+  exit 2
+fi
+PR_NUMBER=${PR_NUMBER:-}
+if [[ -n "$PR_NUMBER" && ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+  echo "error: PR_NUMBER must be digits only (got '$PR_NUMBER')" >&2
   exit 2
 fi
 MARKER="<!-- cyl-example-screenshots:$LANE -->"
@@ -91,14 +100,23 @@ RUN_URL="$SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/null}
 HEAD=${HEAD_SHA:-}
 MAX_BODY=60000
-IMAGE_REPO=${IMAGE_REPO:-ChenYilong/ChenYilong}
-IMAGE_REPO_URL=${IMAGE_REPO_URL:-https://github.com/$IMAGE_REPO.git}
-IMAGE_RAW_BASE=${IMAGE_RAW_BASE:-https://raw.githubusercontent.com/$IMAGE_REPO}
-IMAGE_BRANCH=${IMAGE_BRANCH:-ci-screenshots}
-IMAGE_FOLDER=${IMAGE_FOLDER:-CYLTabBarController}
-IMAGE_MAX_BYTES=${IMAGE_MAX_BYTES:-512000}
-IMAGE_WIDTH=${IMAGE_WIDTH:-260}
+# [EN] Where the images go: fixed here, never read from the environment. [CN] 图片的去向：写死在这里，不从环境变量读取。
+IMAGE_REPO=ChenYilong/ChenYilong
+IMAGE_REPO_URL=https://github.com/ChenYilong/ChenYilong.git
+IMAGE_RAW_BASE=https://raw.githubusercontent.com/ChenYilong/ChenYilong
+IMAGE_BRANCH=ci-screenshots
+IMAGE_FOLDER=CYLTabBarController
+IMAGE_MAX_BYTES=${IMAGE_MAX_BYTES:-2097152}
+IMAGE_WIDTH=${IMAGE_WIDTH:-220}
 IMAGE_PUSH_TRIES=${IMAGE_PUSH_TRIES:-3}
+GIT_TIMEOUT=${IMAGE_GIT_TIMEOUT:-40}
+GIT_BUDGET=${IMAGE_GIT_BUDGET:-240}
+for number in "$IMAGE_MAX_BYTES" "$IMAGE_WIDTH" "$IMAGE_PUSH_TRIES" "$GIT_TIMEOUT" "$GIT_BUDGET"; do
+  if [[ ! "$number" =~ ^[0-9]+$ ]]; then
+    echo "error: IMAGE_MAX_BYTES, IMAGE_WIDTH, IMAGE_PUSH_TRIES, IMAGE_GIT_TIMEOUT and IMAGE_GIT_BUDGET must be numbers (got '$number')" >&2
+    exit 2
+  fi
+done
 SHOT_DIR=${SCREENSHOT_DIR:-}
 TOKEN=${IMAGE_REPO_TOKEN:-}
 unset IMAGE_REPO_TOKEN
@@ -130,34 +148,68 @@ scrub() {
 oneline() { scrub "$(tr '\r\n' '  ' < "$ERRFILE" | sed -e 's/::/: :/g' -e 's/[[:space:]]*$//')" | cut -c1-300; }
 # [EN] A problem that is not a failure: the annotation, the summary line, the exit code stays 0. [CN] 不算失败的问题：注解、summary 行，退出码仍为 0。
 problem() {
-  echo "::warning title=Example screenshots ($LANE)::$1"
-  echo "warning: $1" >&2
-  printf '%s\n' "$1" >> "$SUMMARY"
+  local message=$1
+  echo "::warning title=Example screenshots ($LANE)::$message"
+  echo "warning: $message" >&2
+  printf '%s\n' "$message" >> "$SUMMARY"
 }
 # [EN] A note: the summary and stderr, no annotation. [CN] 提示：写入 summary 和 stderr，没有注解。
 note() {
-  echo "note: $1" >&2
-  printf '%s\n' "$1" >> "$SUMMARY"
+  local message=$1
+  echo "note: $message" >&2
+  printf '%s\n' "$message" >> "$SUMMARY"
 }
-# [EN] git with the token in the environment of the call only (an extra HTTP header; not in a URL, not in an argument). [CN] 令牌只放在这次调用的环境变量里（额外的 HTTP 头；不在 URL 或参数中）。
-git_auth() {
-  if [[ -n "$TOKEN" ]]; then
-    env GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="$HEADER" git "$@"
-  else
-    env GIT_TERMINAL_PROMPT=0 git "$@"
+
+# [EN] Runs a command and ends it, and every process it started, after N seconds (macOS has no `timeout`, the ubuntu runner has one: this
+#      helper is the same on both). The command runs in its own process group (`set -m`); the watcher kills the whole group. Returns 124 when
+#      the command was cut. [CN] 运行命令，N 秒后结束它及它启动的所有进程（macOS 没有 `timeout`，ubuntu runner 有：这个函数在两者上相同）。
+#      命令在自己的进程组中运行（`set -m`），监视进程杀掉整个进程组。命令被截断时返回 124。
+with_timeout() {
+  local seconds=$1 pid watcher dir status=0
+  shift
+  dir=$(mktemp -d)
+  set -m
+  "$@" &
+  pid=$!
+  set +m
+  ( sleep "$seconds"; [ -e "$dir/done" ] && exit 0; : > "$dir/cut"; kill -TERM -- "-$pid"; sleep 1; kill -KILL -- "-$pid" ) > /dev/null 2>&1 &
+  watcher=$!
+  wait "$pid" 2> /dev/null || status=$?
+  : > "$dir/done"
+  pkill -TERM -P "$watcher" 2> /dev/null || true
+  kill -TERM "$watcher" 2> /dev/null || true
+  wait "$watcher" 2> /dev/null || true
+  if [[ "$status" -ne 0 && -e "$dir/cut" ]]; then
+    status=124
   fi
+  rm -rf "$dir"
+  return "$status"
+}
+# [EN] A git call that talks to the image repository: cut after $GIT_TIMEOUT seconds, slow connections ended. The token is exported inside this
+#      subshell only, as the header of https://github.com/ (the form actions/checkout uses); there is no `env` and no `timeout` program, so it
+#      is in no argument of any process. [CN] 访问图片仓库的 git 调用：超过 $GIT_TIMEOUT 秒就被截断，过慢的连接被结束。令牌只在这个子 shell 里
+#      export，作为 https://github.com/ 的头（与 actions/checkout 相同的形式）；没有 `env` 和 `timeout` 程序，所以任何进程的参数里都没有它。
+git_net() {
+  (
+    export GIT_TERMINAL_PROMPT=0
+    if [[ -n "$TOKEN" ]]; then
+      export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" GIT_CONFIG_VALUE_0="$HEADER"
+    fi
+    with_timeout "$GIT_TIMEOUT" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 "$@"
+  )
 }
 # [EN] A complete PNG: the 8-byte signature first, the 8 bytes of the IEND chunk last. [CN] 完整的 PNG：开头是 8 字节签名，结尾是 IEND 块的 8 个字节。
 png_complete() {
-  [[ "$(head -c 8 "$1" | od -An -tx1 | tr -d ' \n')" == 89504e470d0a1a0a ]] || return 1
-  [[ "$(tail -c 8 "$1" | od -An -tx1 | tr -d ' \n')" == 49454e44ae426082 ]]
+  local file=$1
+  [[ "$(head -c 8 "$file" | od -An -tx1 | tr -d ' \n')" == 89504e470d0a1a0a ]] || return 1
+  [[ "$(tail -c 8 "$file" | od -An -tx1 | tr -d ' \n')" == 49454e44ae426082 ]]
 }
 
-# [EN] 1. The artifact files of this run (expired ones too, to tell "none" from "expired"), one "<id> TAB <name> TAB <size> TAB <expired> TAB <days>
-#      TAB <expires_at>" per line; days is the expiry minus the creation date in days, or "-". gh applies --jq to each page.
-# [CN] 1. 本次运行的 artifact 文件（含已过期的，以区分“没有”和“已过期”），每行 "<id> TAB <name> TAB <size> TAB <expired> TAB <days> TAB <expires_at>"；
-#      days 为过期时间减创建时间的天数，没有则为 "-"。gh 对每一页分别应用 --jq。
-FILTER='.artifacts[] | select(.name | startswith("'"$PREFIX"'")) | "\(.id)\t\(.name)\t\(.size_in_bytes)\t\(.expired)\t\(try (((.expires_at | fromdateiso8601) - (.created_at | fromdateiso8601)) / 86400 | round) catch "-")\t\(.expires_at // "-")"'
+# [EN] 1. The artifact files of this run (expired ones too, to tell "none" from "expired"), one "<id> TAB <name> TAB <size> TAB <expired> TAB
+#      <expires_at>" per line. gh applies --jq to each page; the filter uses no `try` and no date function, so it reads the same in jq and gojq.
+# [CN] 1. 本次运行的 artifact 文件（含已过期的，以区分“没有”和“已过期”），每行 "<id> TAB <name> TAB <size> TAB <expired> TAB <expires_at>"。
+#      gh 对每一页分别应用 --jq；过滤器不用 `try` 和日期函数，在 jq 与 gojq 中写法相同。
+FILTER='.artifacts[] | select(.name | startswith("'"$PREFIX"'")) | "\(.id)\t\(.name)\t\(.size_in_bytes)\t\(.expired)\t\(.expires_at // "-")"'
 if ! LISTING=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq "$FILTER" 2> "$ERRFILE"); then
   problem "Could not list the artifact files of the run: $(oneline)"
   exit 0
@@ -169,11 +221,10 @@ LINES=""
 EXAMPLES=""
 COUNT=0
 EXPIRED=0
-LISTED_DAYS=""
-while IFS=$'\t' read -r id name size expired days expires; do
+while IFS=$'\t' read -r id name size expired expires; do
   [[ -n "$id" ]] || continue
-  if [[ ! "$id" =~ ^[0-9]+$ || ! "$name" =~ ^example-screenshot-[A-Za-z0-9._-]+$ ]]; then
-    echo "warning: skipping the artifact file '$name' (id '$id'): the name may hold only letters, digits, dot, dash and underscore" >&2
+  if [[ ! "$id" =~ ^[0-9]+$ || ! "$name" =~ ^example-screenshot-[A-Za-z0-9._-]+$ || "${name#"$PREFIX"}" == "." || "${name#"$PREFIX"}" == ".." ]]; then
+    echo "warning: skipping the artifact file '$name' (id '$id'): the name may hold only letters, digits, dot, dash and underscore, and is not . or .." >&2
     continue
   fi
   if [[ "$expired" == "true" ]]; then
@@ -181,20 +232,16 @@ while IFS=$'\t' read -r id name size expired days expires; do
     continue
   fi
   [[ "$size" =~ ^[0-9]+$ ]] || size=0
-  if [[ -z "$LISTED_DAYS" && "$days" =~ ^[0-9]+$ ]]; then
-    LISTED_DAYS=$days
-  fi
   LINES+="- [$name]($RUN_URL/artifacts/$id) ($((size / 1024)) KB, expires ${expires:0:10})"$'\n'
   EXAMPLES+="${name#"$PREFIX"}"$'\n'
   COUNT=$((COUNT + 1))
 done <<< "$LISTING"
-
 # [EN] The text. IMAGE_ROWS ("<example> TAB <url>" per line, empty when no image was published) decides whether the images are shown.
 #      Sets HEADING, BODY and SUMMARY_TEXT. [CN] 文本。IMAGE_ROWS（每行 "<示例> TAB <url>"，没有发布图片时为空）决定是否显示图片。设置 HEADING、BODY、SUMMARY_TEXT。
 IMAGE_ROWS=""
 IMAGE_SHA=""
 compose() {
-  local detail what none kept_text intro table kept omitted line example url
+  local detail what none intro table kept omitted omitted_images row line example url
   detail="attempt $ATTEMPT${HEAD:+, commit ${HEAD:0:7}}"
   what="[run $GITHUB_RUN_ID]($RUN_URL), $detail"
   HEADING="$MARKER"$'\n'"$KEY"$'\n'"### Example screenshots ($LANE)"$'\n\n'
@@ -204,27 +251,32 @@ compose() {
     else
       none="no example screenshot file of the lane \`$LANE\` was found for this run"
     fi
-    BODY="${HEADING}[Run $GITHUB_RUN_ID]($RUN_URL), $detail: $none. Links of earlier runs may have expired."$'\n'
+    BODY="${HEADING}[Run $GITHUB_RUN_ID]($RUN_URL), $detail: $none. Images that an earlier run pushed stay in the image repository \`$IMAGE_REPO\` (folder \`$IMAGE_FOLDER/pr-${PR_NUMBER:-<number>}/$LANE\`); links of earlier runs may have expired."$'\n'
     SUMMARY_TEXT="[Run $GITHUB_RUN_ID]($RUN_URL), $detail: $none."
     return 0
   fi
-  if [[ -n "$LISTED_DAYS" ]]; then
-    kept_text="$LISTED_DAYS days after the upload (from the dates in the listing)"
-  else
-    kept_text="$DAYS days after the upload (the setting of the workflow; the listing had no dates)"
-  fi
   intro="Files uploaded by $what."
   table=""
+  omitted_images=0
   if [[ -n "$IMAGE_ROWS" ]]; then
     intro+=" The images are stored in the image repository \`$IMAGE_REPO\` (branch \`$IMAGE_BRANCH\`) and linked to the commit that holds them."
     table="| Example | Screenshot |"$'\n'"|:---|:---|"$'\n'
     while IFS=$'\t' read -r example url; do
       [[ -n "$example" ]] || continue
-      table+="| $example | <img src=\"$url\" width=\"$IMAGE_WIDTH\" alt=\"$example\"> |"$'\n'
+      row="| $example | <img src=\"$url\" width=\"$IMAGE_WIDTH\" alt=\"$example\"> |"$'\n'
+      # [EN] Room is kept for the notes and the first links. [CN] 为说明和前几个链接留出空间。
+      if [[ $((${#HEADING} + ${#intro} + ${#table} + ${#row} + 1500)) -gt $MAX_BODY ]]; then
+        omitted_images=$((omitted_images + 1))
+      else
+        table+="$row"
+      fi
     done <<< "$IMAGE_ROWS"
+    if [[ "$omitted_images" -gt 0 ]]; then
+      table+=$'\n'"$omitted_images more image(s) are not shown (the comment length limit); they are in the image repository and in the artifact files below."$'\n'
+    fi
     table+=$'\n'
   fi
-  intro+=" The artifact files of the run: name, size and expiry date are as GitHub lists them; they are kept $kept_text. The job that writes this comment waits for the build jobs of the run, so the comment can appear hours after the push."$'\n\n'
+  intro+=" The artifact files of the run: name, size and expiry date are as GitHub lists them. This comment is written after the build jobs of the run have finished."$'\n\n'
   # [EN] Cut below GitHub's 65536 characters: whole lines, then a note with the number left out. [CN] 在 GitHub 的 65536 字符以内截断：保留完整的行，再注明省略的数量。
   kept=""
   omitted=0
@@ -245,7 +297,7 @@ compose() {
 emit_summary() { printf '%s\n' "$SUMMARY_TEXT" >> "$SUMMARY"; }
 
 compose
-if [[ -z "${PR_NUMBER:-}" ]]; then
+if [[ -z "$PR_NUMBER" ]]; then
   emit_summary
   problem "PR_NUMBER is not set, so no comment was written and no image was published (the list is in this summary)."
   exit 0
@@ -291,10 +343,110 @@ if [[ -n "$ID" ]]; then
   fi
 fi
 
-# [EN] 3. The images. Every failure is a warning and leaves IMAGE_ROWS empty: the comment then lists the artifact files only.
-# [CN] 3. 图片。任何失败都只是警告，IMAGE_ROWS 保持为空：评论就只列 artifact 文件。
+# [EN] 3. The images. Sets IMAGE_SHA and returns 0 when the images are in the image repository; otherwise returns 1 with REASON set. Every
+#      command is checked by hand (this function runs inside `if`, where `set -e` does not apply). The folder of this pull request and lane is
+#      replaced in a new tree built from the fetched tip (blobless, depth 1, no checkout), so the work does not grow with the branch.
+# [CN] 3. 图片。图片已在图片仓库时设置 IMAGE_SHA 并返回 0；否则设置 REASON 并返回 1。每个命令都手动检查（本函数在 `if` 中运行，`set -e` 不起作用）。
+#      本 PR 本通道的目录在由取到的分支末端（无 blob、深度 1、不检出）构建的新树中被替换，所以工作量不随分支增长。
+REASON=""
+FOLDER="$IMAGE_FOLDER/pr-$PR_NUMBER/$LANE"
+STAGE="$WORKROOT/stage"
+push_images() {
+  local attempt=0 clone rc tip tree tip_tree sha started=$SECONDS
+  while [[ "$attempt" -lt "$IMAGE_PUSH_TRIES" ]]; do
+    if [[ "$attempt" -gt 0 && $((SECONDS - started)) -ge "$GIT_BUDGET" ]]; then
+      REASON="the time budget of $GIT_BUDGET seconds is used up (last problem: $REASON)"
+      return 1
+    fi
+    attempt=$((attempt + 1))
+    clone="$WORKROOT/clone-$attempt"
+    rc=0
+    git_net ls-remote --exit-code --heads "$IMAGE_REPO_URL" "refs/heads/$IMAGE_BRANCH" > /dev/null 2> "$ERRFILE" || rc=$?
+    if [[ "$rc" -eq 124 ]]; then
+      REASON="the branch list of the image repository timed out after $GIT_TIMEOUT seconds"
+      return 1
+    elif [[ "$rc" -ne 0 && "$rc" -ne 2 ]]; then
+      REASON="the branch list of the image repository failed: $(oneline)"
+      return 1
+    fi
+    if ! git init -q "$clone" > /dev/null 2> "$ERRFILE" || ! git -C "$clone" remote add origin "$IMAGE_REPO_URL" > /dev/null 2>> "$ERRFILE"; then
+      REASON="the local repository could not be created: $(oneline)"
+      return 1
+    fi
+    tip=""
+    if [[ "$rc" -eq 0 ]]; then
+      # [EN] An existing branch: fetch its tip only (one commit, the trees, no file contents). [CN] 分支已存在：只取末端（一个提交、树，没有文件内容）。
+      git -C "$clone" config remote.origin.promisor true
+      git -C "$clone" config remote.origin.partialclonefilter blob:none
+      git -C "$clone" config extensions.partialClone origin
+      rc=0
+      git_net -C "$clone" fetch -q --depth 1 --filter=blob:none origin "refs/heads/$IMAGE_BRANCH" > /dev/null 2> "$ERRFILE" || rc=$?
+      if [[ "$rc" -eq 124 ]]; then
+        REASON="the fetch from the image repository timed out after $GIT_TIMEOUT seconds"
+        return 1
+      elif [[ "$rc" -ne 0 ]]; then
+        REASON="the fetch from the image repository failed: $(oneline)"
+        return 1
+      fi
+      tip=$(git -C "$clone" rev-parse FETCH_HEAD 2> /dev/null || true)
+      if [[ ! "$tip" =~ ^[0-9a-f]{40}$ ]]; then
+        REASON="the fetched tip of the image repository is not readable"
+        return 1
+      fi
+      if ! git -C "$clone" read-tree "$tip" > /dev/null 2> "$ERRFILE" \
+        || ! git -C "$clone" rm -r -q --cached --ignore-unmatch -- "$FOLDER" > /dev/null 2>> "$ERRFILE"; then
+        REASON="the tree of the image repository could not be read: $(oneline)"
+        return 1
+      fi
+    fi
+    if ! mkdir -p "$clone/$FOLDER" || ! cp "$STAGE"/*.png "$clone/$FOLDER/" \
+      || ! git -C "$clone" add -- "$FOLDER" > /dev/null 2> "$ERRFILE"; then
+      REASON="the images could not be staged: $(oneline)"
+      return 1
+    fi
+    if ! tree=$(git -C "$clone" write-tree --missing-ok 2> "$ERRFILE") || [[ ! "$tree" =~ ^[0-9a-f]{40}$ ]]; then
+      REASON="the new tree could not be written: $(oneline)"
+      return 1
+    fi
+    tip_tree=""
+    if [[ -n "$tip" ]]; then
+      tip_tree=$(git -C "$clone" rev-parse "$tip^{tree}" 2> /dev/null || true)
+    fi
+    if [[ -n "$tip" && "$tree" == "$tip_tree" ]]; then
+      # [EN] Nothing changed since the last publish: the images are already in the branch; no commit, the fetched tip is used. [CN] 自上次发布以来没有变化：图片已在分支中；不提交，使用取到的末端。
+      sha=$tip
+    else
+      if [[ -n "$tip" ]]; then
+        sha=$(GIT_AUTHOR_NAME="$POSTER" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" GIT_COMMITTER_NAME="$POSTER" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" \
+          git -C "$clone" commit-tree "$tree" -p "$tip" -m "ci: example screenshots of pull request $PR_NUMBER ($LANE), run $GITHUB_RUN_ID attempt $ATTEMPT" 2> "$ERRFILE") || sha=""
+      else
+        sha=$(GIT_AUTHOR_NAME="$POSTER" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" GIT_COMMITTER_NAME="$POSTER" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" \
+          git -C "$clone" commit-tree "$tree" -m "ci: example screenshots of pull request $PR_NUMBER ($LANE), run $GITHUB_RUN_ID attempt $ATTEMPT" 2> "$ERRFILE") || sha=""
+      fi
+      if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+        REASON="the commit for the image repository could not be made: $(oneline)"
+        return 1
+      fi
+      rc=0
+      git_net -C "$clone" push -q origin "$sha:refs/heads/$IMAGE_BRANCH" > /dev/null 2> "$ERRFILE" || rc=$?
+      if [[ "$rc" -eq 124 ]]; then
+        REASON="the push to the image repository timed out after $GIT_TIMEOUT seconds"
+        return 1
+      elif [[ "$rc" -ne 0 ]]; then
+        REASON="the push to the image repository failed: $(oneline)"
+        if grep -q -i -e 'non-fast-forward' -e 'fetch first' -e 'failed to update ref' -e 'cannot lock ref' "$ERRFILE"; then
+          continue
+        fi
+        return 1
+      fi
+    fi
+    IMAGE_SHA=$sha
+    return 0
+  done
+  return 1
+}
 publish_images() {
-  local example file size rows="" staged=0 folder attempt clone reason url sha out dest
+  local example file size rows="" staged=0 url
   if [[ -z "$SHOT_DIR" || ! -d "$SHOT_DIR" ]]; then
     note "No directory of screenshots was given (SCREENSHOT_DIR): no image is published; the comment lists the artifact files."
     return 0
@@ -303,9 +455,7 @@ publish_images() {
     note "No token for the image repository (a pull request from a fork or Dependabot is expected to run without the secret): no image is published; the comment lists the artifact files."
     return 0
   fi
-  folder="$IMAGE_FOLDER/pr-$PR_NUMBER/$LANE"
-  dest="$WORKROOT/stage"
-  mkdir -p "$dest"
+  mkdir -p "$STAGE"
   while IFS= read -r example; do
     [[ -n "$example" ]] || continue
     file="$SHOT_DIR/$example.png"
@@ -321,70 +471,20 @@ publish_images() {
       note "The screenshot of $example is $((size / 1024)) KB, over the limit of $((IMAGE_MAX_BYTES / 1024)) KB: it stays a link."
       continue
     fi
-    cp "$file" "$dest/$example.png"
+    cp "$file" "$STAGE/$example.png"
     staged=$((staged + 1))
   done <<< "$EXAMPLES"
   if [[ "$staged" -eq 0 ]]; then
     note "No screenshot is small and complete enough to publish: the comment lists the artifact files."
     return 0
   fi
-  attempt=0
-  reason=""
-  while [[ "$attempt" -lt "$IMAGE_PUSH_TRIES" ]]; do
-    attempt=$((attempt + 1))
-    clone="$WORKROOT/clone-$attempt"
-    out=$(git_auth ls-remote --exit-code --heads "$IMAGE_REPO_URL" "$IMAGE_BRANCH" 2> "$ERRFILE" || echo "rc=$?")
-    if [[ "$out" == "rc=2" ]]; then
-      mkdir -p "$clone"
-      git -C "$clone" init -q . > /dev/null 2>&1
-      git -C "$clone" checkout -q --orphan "$IMAGE_BRANCH" > /dev/null 2>&1
-      git -C "$clone" remote add origin "$IMAGE_REPO_URL"
-    elif [[ "$out" == rc=* ]]; then
-      reason="the branch list of the image repository failed: $(oneline)"
-      break
-    elif ! git_auth clone -q --depth 1 --branch "$IMAGE_BRANCH" "$IMAGE_REPO_URL" "$clone" > /dev/null 2> "$ERRFILE"; then
-      reason="the clone of the image repository failed: $(oneline)"
-      break
-    fi
-    rm -rf "${clone:?}/$folder"
-    mkdir -p "$clone/$folder"
-    cp "$dest"/*.png "$clone/$folder/"
-    git -C "$clone" add -A -- "$folder" > /dev/null 2>&1
-    if git -C "$clone" diff --cached --quiet; then
-      # [EN] Nothing changed since the last publish: the image is already in the branch; no commit, the current head is used. [CN] 自上次发布以来没有变化：图片已在分支中；不提交，使用当前的 head。
-      sha=$(git -C "$clone" rev-parse HEAD 2> /dev/null || true)
-    else
-      if ! git -C "$clone" -c user.name="$POSTER" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q \
-        -m "ci: example screenshots of pull request $PR_NUMBER ($LANE), run $GITHUB_RUN_ID attempt $ATTEMPT" > /dev/null 2> "$ERRFILE"; then
-        reason="the commit in the image repository failed: $(oneline)"
-        break
-      fi
-      sha=$(git -C "$clone" rev-parse HEAD 2> /dev/null || true)
-      if git_auth -C "$clone" push -q origin "HEAD:refs/heads/$IMAGE_BRANCH" > /dev/null 2> "$ERRFILE"; then
-        reason=""
-      else
-        reason="the push to the image repository failed: $(oneline)"
-        if grep -q -i -e 'non-fast-forward' -e 'fetch first' -e 'failed to update ref' -e 'cannot lock ref' "$ERRFILE"; then
-          continue
-        fi
-        break
-      fi
-    fi
-    if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
-      reason="the commit id of the image repository is not readable"
-      break
-    fi
-    IMAGE_SHA=$sha
-    reason=""
-    break
-  done
-  if [[ -z "$IMAGE_SHA" ]]; then
-    problem "The screenshots were not published to the image repository (${reason:-no attempt was made}); the comment lists the artifact files only."
+  if ! push_images; then
+    problem "The screenshots were not published to the image repository (${REASON:-no reason}); the comment lists the artifact files only."
     return 0
   fi
   while IFS= read -r example; do
-    [[ -n "$example" && -f "$dest/$example.png" ]] || continue
-    url="$IMAGE_RAW_BASE/$IMAGE_SHA/$folder/$example.png"
+    [[ -n "$example" && -f "$STAGE/$example.png" ]] || continue
+    url="$IMAGE_RAW_BASE/$IMAGE_SHA/$FOLDER/$example.png"
     rows+="$example"$'\t'"$url"$'\n'
   done <<< "$EXAMPLES"
   IMAGE_ROWS=$rows
