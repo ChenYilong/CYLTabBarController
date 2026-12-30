@@ -558,7 +558,7 @@
     "fix": "None yet [CN] 尚无"
   },
   {
-    "id": 63,
+    "id": 65,
     "status": "TODO need 模拟器截图验证",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
     "title": "Liquid Glass: the bar is solid white until a tab is tapped (owner report, 2026-12-30) [CN] 液态玻璃：点击 Tab 之前 TabBar 是纯白的（所有者报告，2026-12-30）",
