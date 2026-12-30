@@ -124,7 +124,7 @@ public struct CYLAnimationSource: Equatable {
 //      this function that name: Swift 6.2 (Xcode 26.2, 26.3) then crashes in every Swift module that calls it.
 // [CN] FIX：公开的 C 名称 `CYLTabBarAnimationOptionsFromURL` 在 CYLAnimationKeys.m 中定义并转发到这里。不要给本函数起这个名称：否则
 //      Swift 6.2（Xcode 26.2、26.3）在任何调用它的 Swift 模块中都会崩溃。
-@_cdecl("_CYLTabBarAnimationOptionsFromURLSwift")
+@_cdecl("CYLTabBarAnimationOptionsFromURL")
 public func cylTabBarAnimationOptionsFromURLEntryPoint(_ url: NSURL?) -> NSDictionary {
     guard let url = url as URL?, let components = URLComponents(url: url, resolvingAgainstBaseURL: true) else {
         return [:]
