@@ -323,6 +323,8 @@ jobs:
         with:
           name: example-screenshot-${{ matrix.demo }}
           path: build/screenshots/*.png
+          # [EN] Short on purpose: the pull request comment links these files (rule 25). [CN] 特意设得很短：PR 评论链接这些文件（规则 25）。
+          retention-days: 14
           if-no-files-found: ignore
       # [EN] Each library product of Package.swift must build alone (CYLUtilsKit, CYLBadge, CYLAnimatedItem, CYLTabBarController).
       # [CN] Package.swift 的每个库产品都必须能单独编译（CYLUtilsKit、CYLBadge、CYLAnimatedItem、CYLTabBarController）。
@@ -338,51 +340,41 @@ jobs:
             cat build/summary.md 2>/dev/null || echo "| ${{ matrix.demo }} | - | ❌ | - |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # [EN] Example screenshots as ONE pull request comment (docs/instructions/ci-cd.md, rule 25): `scripts/ci-publish-screenshots.sh` commits the
-  #      PNGs of the `examples` jobs to the orphan branch `ci-screenshots` (folder pr-<number>) and creates or updates the comment found by its
-  #      marker, posted with this job's own token (no personal token, no secret). Only for pull requests that change code (`changes`), never for a draft
-  #      (rule 24), never on a cancelled run. A failed or incomplete capture leaves the previously published screenshots and comment unchanged.
-  #      The write permissions are on this job only. A pull request from a fork has a read-only token: the script then only links the artifact files
-  #      and still exits 0. No stop job: it runs after the last demo and there is nothing left to cancel (rule 10).
-  # [CN] 示例截图汇总成一条 PR 评论（docs/instructions/ci-cd.md，规则 25）：`scripts/ci-publish-screenshots.sh` 把 `examples` job 的 PNG 提交到孤儿分支
-  #      `ci-screenshots`（文件夹 pr-<编号>），并创建或更新用标记找到的评论，用本 job 自己的令牌发布（没有个人令牌，没有 secret）。只用于改动代码的 PR
-  #      （`changes`），草稿不运行（规则 24），已取消的运行不运行。截图失败或不完整时，保留之前已发布的截图和评论不变。写权限只在本 job。来自 fork 的 PR 令牌只读：
-  #      脚本只链接 artifact，仍以 0 退出。没有 stop job：它在最后一个 Demo 之后运行，没有可取消的东西（规则 10）。
+  # [EN] Example screenshots as ONE pull request comment (docs/instructions/ci-cd.md, rule 25): `scripts/ci-publish-screenshots.sh` lists the
+  #      `example-screenshot-*` artifact files of this run and creates, then updates in place, the comment found by its marker. Nothing is
+  #      committed anywhere. Only for pull requests that change code (`changes`), never for a draft (rule 24), never on a cancelled run.
+  #      Permissions: `pull-requests: write` to comment, `actions: read` to list this run's artifact files, `contents: read` for the checkout.
+  #      A pull request from a fork has a read-only token: the script then writes the links to the job summary only and still exits 0.
+  #      No stop job: it runs after the last demo and there is nothing left to cancel (rule 10).
+  # [CN] 示例截图汇总成一条 PR 评论（docs/instructions/ci-cd.md，规则 25）：`scripts/ci-publish-screenshots.sh` 列出本次运行的
+  #      `example-screenshot-*` artifact 文件，创建并之后原地更新用标记找到的评论。不向任何地方提交文件。只用于改动代码的 PR（`changes`），
+  #      草稿不运行（规则 24），已取消的运行不运行。权限：`pull-requests: write` 用于评论，`actions: read` 用于列出本次运行的 artifact 文件，
+  #      `contents: read` 用于检出。来自 fork 的 PR 令牌只读：脚本只把链接写入 job summary，仍以 0 退出。没有 stop job：它在最后一个 Demo 之后运行（规则 10）。
   comment-screenshots:
     name: Example screenshots comment
     needs: [changes, examples]
-    if: ${{ always() && !cancelled() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
     concurrency:
       group: ${{ format('ios-{0}-comment-screenshots', github.ref) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
+      actions: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        # [EN] No screenshot artifact (every capture failed) is not an error here: the script reports it. [CN] 没有截图 artifact（所有截图都失败）在这里不是错误：脚本会报告。
-        continue-on-error: true
-        with:
-          pattern: example-screenshot-*
-          merge-multiple: true
-          path: build/screenshots
-      - name: Comment the screenshots
+      - name: Comment the screenshot links
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          EXPECTED_SCREENSHOTS: |
-            Example-Swift-SwiftManager.png
-            Example-Swift-SwiftManager-FlatDesign.png
-        run: |
-          mkdir -p build/screenshots
-          bash scripts/ci-publish-screenshots.sh build/screenshots
+          SCREENSHOT_RETENTION_DAYS: 14
+        run: bash scripts/ci-publish-screenshots.sh
 
   # [EN] Early stop (docs/instructions/ci-cd.md, rule 10): when a job fails, its `stop-<job>` cancels the rest of this run. It is a separate
   #      job, so the failed job still reads "failure"; on a green run the stop jobs are skipped. A new job gets its own stop job; `examples` has none (rule 10).

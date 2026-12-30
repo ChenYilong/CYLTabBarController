@@ -1,11 +1,10 @@
 #!/bin/sh
-# Offline test of scripts/ci-publish-screenshots.sh (docs/instructions/ci-cd.md, rule 25). Needs git and bash only: a local bare
-# repository stands in for GitHub (git's insteadOf maps the script's HTTPS remote to it) and a fake `gh` on PATH records its calls.
-# Run: sh scripts/test-ci-publish-screenshots.sh
-# Another script can be tested with CI_PUBLISH_SCRIPT=<path>, another bash with BASH_BIN=<path> (the bash 4 the old version needs).
-# [CN] 离线测试 scripts/ci-publish-screenshots.sh（docs/instructions/ci-cd.md，规则 25）。只需要 git 和 bash：本地裸仓库代替 GitHub
-#      （git 的 insteadOf 把脚本的 HTTPS 远端映射到它），PATH 上的假 `gh` 记录调用。运行：sh scripts/test-ci-publish-screenshots.sh
-#      用 CI_PUBLISH_SCRIPT=<路径> 可测试另一个脚本，用 BASH_BIN=<路径> 可换 bash（旧版本需要 bash 4）。
+# Offline test of scripts/ci-publish-screenshots.sh (docs/instructions/ci-cd.md, rule 25). Needs bash only: a fake `gh` on PATH answers the
+# artifact list and the comment list from files and records every call. Run: sh scripts/test-ci-publish-screenshots.sh
+# Another script can be tested with CI_PUBLISH_SCRIPT=<path>, another bash with BASH_BIN=<path>.
+# [CN] 离线测试 scripts/ci-publish-screenshots.sh（docs/instructions/ci-cd.md，规则 25）。只需要 bash：PATH 上的假 `gh` 从文件中回答
+#      artifact 列表与评论列表，并记录每次调用。运行：sh scripts/test-ci-publish-screenshots.sh
+#      用 CI_PUBLISH_SCRIPT=<路径> 可测试另一个脚本，用 BASH_BIN=<路径> 可换 bash。
 cd "$(dirname "$0")/.." || exit 1
 script=${CI_PUBLISH_SCRIPT:-$(pwd)/scripts/ci-publish-screenshots.sh}
 bash_bin=${BASH_BIN:-bash}
@@ -18,21 +17,17 @@ bad() { fail=$((fail + 1)); echo "FAIL: $1"; }
 # check <name> <command...>: passes when the command succeeds.
 check() { name=$1; shift; if "$@"; then ok; else bad "$name"; fi; }
 
-# [EN] Git as the script sees it: no global or system configuration of this machine (hooks, signing), and the remote redirected.
-# [CN] 脚本看到的 git：不使用本机的全局或系统配置（hooks、签名），并重定向远端。
-export GIT_CONFIG_NOSYSTEM=1
-export GIT_CONFIG_GLOBAL="$tmp/gitconfig"
-git config --global user.name tester
-git config --global user.email tester@example.com
-git config --global url."file://$tmp/remotes/".insteadOf "https://x-access-token:fake@github.com/"
-git config --global init.defaultBranch main
-
-# [EN] The fake gh: `api <endpoint> [-X METHOD] [-f body=TEXT] [--paginate] [--jq FILTER]`. A GET lists the ids of the comments whose body
-#      starts with the marker (the filter is ignored), or fails when GH_FAIL_LIST=1; a call with -f and no -X is a POST, as in gh, and adds a comment;
-#      a PATCH replaces one. Every call is logged.
-# [CN] 假 gh：`api <endpoint> [-X METHOD] [-f body=TEXT] [--paginate] [--jq FILTER]`。GET 列出正文以标记开头的评论 id（忽略过滤器），或在 GH_FAIL_LIST=1 时失败；
-#      POST 新增评论；PATCH 替换评论。每次调用都会记录。
-mkdir -p "$tmp/bin" "$tmp/remotes/octo"
+# [EN] The fake gh. `api <endpoint> [-X METHOD] [-f body=TEXT] [--paginate] [--jq FILTER]` (the filter is ignored):
+#      - .../actions/runs/<run>/artifacts: the lines of $GH_STATE/artifact-list ("<id><TAB><name>"), already filtered as the real --jq would;
+#      - GET .../issues/<n>/comments: the ids of the comments of that pull request whose body starts with the marker;
+#      - POST (a call with -f and no -X, as in gh) adds a comment, PATCH replaces one.
+#      GH_FAIL_ARTIFACTS, GH_FAIL_LIST and GH_FAIL_WRITE make that kind of call fail with HTTP 403 (a read-only token). Every call is logged.
+# [CN] 假 gh。`api <endpoint> [-X METHOD] [-f body=TEXT] [--paginate] [--jq FILTER]`（过滤器被忽略）：
+#      - .../actions/runs/<run>/artifacts：$GH_STATE/artifact-list 的各行（"<id><TAB><name>"），已按真实 --jq 的方式过滤；
+#      - GET .../issues/<n>/comments：该 PR 中正文以标记开头的评论 id；
+#      - POST（带 -f 而没有 -X，与 gh 相同）新增评论，PATCH 替换评论。
+#      GH_FAIL_ARTIFACTS、GH_FAIL_LIST、GH_FAIL_WRITE 使对应的调用以 HTTP 403 失败（只读令牌）。每次调用都会记录。
+mkdir -p "$tmp/bin"
 cat > "$tmp/bin/gh" <<'FAKE'
 #!/bin/sh
 method=GET
@@ -53,159 +48,143 @@ mkdir -p "$GH_STATE/comments"
 echo "$method $endpoint" >> "$GH_STATE/log"
 issue=$(echo "$endpoint" | sed -n 's|.*/issues/\([0-9]*\)/comments$|\1|p')
 marker='<!-- cyl-example-screenshots -->'
+deny() { echo "gh: HTTP 403 Resource not accessible by integration" >&2; exit 1; }
+case "$endpoint" in
+  */actions/runs/*/artifacts)
+    [ -z "$GH_FAIL_ARTIFACTS" ] || deny
+    cat "$GH_STATE/artifact-list" 2> /dev/null; exit 0 ;;
+esac
 case "$method" in
   GET)
-    if [ "${GH_FAIL_LIST:-}" = 1 ]; then echo "simulated comment listing failure" >&2; exit 1; fi
+    [ -z "$GH_FAIL_LIST" ] || deny
     for f in "$GH_STATE"/comments/*; do
       [ -f "$f" ] || continue
       if [ "$(head -n 1 "$f")" = "$marker" ] && [ "$(cat "$GH_STATE/pr-of-$(basename "$f")")" = "$issue" ]; then basename "$f"; fi
     done ;;
   POST)
+    [ -z "$GH_FAIL_WRITE" ] || deny
     id=$(($(find "$GH_STATE/comments" -type f | wc -l) + 1))
     printf '%s' "$body" > "$GH_STATE/comments/$id"
     echo "$issue" > "$GH_STATE/pr-of-$id"
     echo "{}" ;;
   PATCH)
+    [ -z "$GH_FAIL_WRITE" ] || deny
     printf '%s' "$body" > "$GH_STATE/comments/${endpoint##*/}"
     echo "{}" ;;
 esac
 FAKE
 chmod +x "$tmp/bin/gh"
 
-new_remote() { git init -q --bare "$tmp/remotes/octo/$1.git"; }
-# run <repo> <pr number or empty> <run id> <screenshot folder>: runs the script, keeps its output in $tmp/out and $tmp/err, sets $rc.
+# set_artifacts <state> <lines...>: the artifact list of a state ("<id> <name>" per argument)
+set_artifacts() { st=$1; shift; mkdir -p "$tmp/$st"; : > "$tmp/$st/artifact-list"; for a in "$@"; do printf '%s\t%s\n' "${a%% *}" "${a#* }" >> "$tmp/$st/artifact-list"; done; }
+# run <state> <pr number or empty> <run id> [VAR=value...]: runs the script; output in $tmp/out and $tmp/err, exit code in $rc.
 run() {
-  GH_STATE="$tmp/state-$1" PATH="$tmp/bin:$PATH" GITHUB_TOKEN=fake GH_TOKEN=fake GITHUB_REPOSITORY="octo/$1" \
-    GITHUB_RUN_ID=$3 GITHUB_SERVER_URL=https://github.com GITHUB_STEP_SUMMARY="$tmp/summary-$1" PR_NUMBER=$2 \
-    HEAD_SHA=0123456789abcdef0123456789abcdef01234567 GITHUB_REF_NAME=feature/x CI_SCREENSHOTS_RETRY_SLEEP=0 \
-    EXPECTED_SCREENSHOTS=${5:-} GH_FAIL_LIST=${6:-} "$bash_bin" "$script" "$4" > "$tmp/out" 2> "$tmp/err"
+  st=$1; pr=$2; rid=$3; shift 3
+  env "$@" GH_STATE="$tmp/$st" PATH="$tmp/bin:$PATH" GH_TOKEN=fake GITHUB_REPOSITORY=octo/repo GITHUB_RUN_ID="$rid" \
+    GITHUB_SERVER_URL=https://github.com GITHUB_STEP_SUMMARY="$tmp/$st/summary" PR_NUMBER="$pr" SCREENSHOT_RETENTION_DAYS=14 \
+    HEAD_SHA=0123456789abcdef0123456789abcdef01234567 "$bash_bin" "$script" > "$tmp/out" 2> "$tmp/err"
   rc=$?
 }
-head_of() { git --git-dir="$tmp/remotes/octo/$1.git" rev-parse --verify -q refs/heads/ci-screenshots; }
-files_of() { git --git-dir="$tmp/remotes/octo/$1.git" ls-tree -r --name-only refs/heads/ci-screenshots | tr '\n' ' '; }
-log_count() { n=$(grep -c "^$2 " "$tmp/state-$1/log" 2> /dev/null); echo "${n:-0}"; }
-comment_files() { find "$tmp/state-$1/comments" -type f 2> /dev/null | wc -l | tr -d ' '; }
-# Every image link of a comment must be https://raw.githubusercontent.com/<repo>/<40 hex>/<folder>/<name>.png, with nothing else in it.
-links_ok() {
-  body=$(cat "$tmp/state-$1/comments/$2")
-  n=$(printf '%s' "$body" | grep -o 'src="[^"]*"' | wc -l | tr -d ' ')
-  [ "$n" -gt 0 ] || return 1
-  m=$(printf '%s' "$body" | grep -o -E "src=\"https://raw\.githubusercontent\.com/octo/$1/[0-9a-f]{40}/$3/[A-Za-z0-9._/-]+\.png\"" | wc -l | tr -d ' ')
-  [ "$m" -eq "$n" ]
-}
-comment_sha() { sed -n 's|.*raw.githubusercontent.com/octo/'"$1"'/\([0-9a-f]\{40\}\)/.*|\1|p' "$tmp/state-$1/comments/$2" | sort -u; }
+log_count() { n=$(grep -c "^$2 " "$tmp/$1/log" 2> /dev/null); echo "${n:-0}"; }
+comment_files() { find "$tmp/$1/comments" -type f 2> /dev/null | wc -l | tr -d ' '; }
+comment() { cat "$tmp/$1/comments/$2"; }
+has() { grep -q -F -- "$3" "$tmp/$1/comments/$2"; }
+no() { ! has "$@"; }
 
-mkdir -p "$tmp/shots/nested" "$tmp/shots/other" "$tmp/empty"
-printf 'one' > "$tmp/shots/a.png"
-printf 'two' > "$tmp/shots/nested/b.png"
-printf 'four' > "$tmp/shots/other/b.png"
+R=https://github.com/octo/repo/actions/runs
 
-# (a) first run: the orphan branch with a README, the images in pr-7/, one new comment
-new_remote repo
-run repo 7 1001 "$tmp/shots"
+# (a) first run: ONE comment with a link per artifact file and the link to the run
+set_artifacts s "11 example-screenshot-Example-A" "12 example-screenshot-Example-B"
+run s 7 1001
 check "(a) exits 0" [ "$rc" -eq 0 ]
-head_a=$(head_of repo)
-check "(a) the branch exists" [ -n "$head_a" ]
-check "(a) README and same-named files in both nested folders" [ "$(files_of repo)" = "README.md pr-7/a.png pr-7/nested/b.png pr-7/other/b.png " ]
-check "(a) the branch is an orphan" [ "$(git --git-dir="$tmp/remotes/octo/repo.git" rev-list --count refs/heads/ci-screenshots)" = 1 ]
-check "(a) one comment created" [ "$(log_count repo POST)" = 1 ]
-check "(a) the image links are well formed" links_ok repo 1 pr-7
-check "(a) the links name the pushed commit" [ "$(comment_sha repo 1)" = "$head_a" ]
-check "(a) the comment starts with the marker" [ "$(head -n 1 "$tmp/state-repo/comments/1")" = "<!-- cyl-example-screenshots -->" ]
-check "(a) the job summary holds the images" grep -q 'raw.githubusercontent.com' "$tmp/summary-repo"
+check "(a) one comment created" [ "$(log_count s POST)" = 1 ]
+check "(a) one comment file" [ "$(comment_files s)" = 1 ]
+check "(a) starts with the marker" [ "$(head -n 1 "$tmp/s/comments/1")" = "<!-- cyl-example-screenshots -->" ]
+check "(a) link of the first artifact file" has s 1 "[example-screenshot-Example-A]($R/1001/artifacts/11)"
+check "(a) link of the second artifact file" has s 1 "[example-screenshot-Example-B]($R/1001/artifacts/12)"
+check "(a) link to the run" has s 1 "[run 1001]($R/1001)"
+check "(a) says the files are downloaded from the run page" has s 1 "downloads a zip file"
+check "(a) states the retention" has s 1 "expire 14 days"
+check "(a) the job summary has the links" grep -q -F "artifacts/11" "$tmp/s/summary"
+check "(a) nothing but links and text, no git output" no s 1 "nothing to commit"
 
-# (b) rerun with the same screenshots: "nothing to commit" must not reach the links; the comment is updated, not duplicated
-run repo 7 1002 "$tmp/shots"
+# (b) rerun, same artifact files: the same comment is updated (PATCH), no second POST
+run s 7 1001
 check "(b) exits 0" [ "$rc" -eq 0 ]
-check "(b) no new commit" [ "$(head_of repo)" = "$head_a" ]
-check "(b) the image links are well formed" links_ok repo 1 pr-7
-check "(b) the links name the branch head" [ "$(comment_sha repo 1)" = "$head_a" ]
-check "(b) no git message in the comment" sh -c "! grep -q -i 'nothing to commit' '$tmp/state-repo/comments/1'"
-check "(b) still one comment, updated in place" [ "$(comment_files repo)" = 1 ]
-check "(b) one PATCH" [ "$(log_count repo PATCH)" = 1 ]
+check "(b) still one POST" [ "$(log_count s POST)" = 1 ]
+check "(b) one PATCH" [ "$(log_count s PATCH)" = 1 ]
+check "(b) still one comment file" [ "$(comment_files s)" = 1 ]
+check "(b) same links" has s 1 "artifacts/11"
 
-# (c) changed screenshots: a changed, nested/b removed, c added; a new commit; the same comment updated
-printf 'one changed' > "$tmp/shots/a.png"
-rm -rf "$tmp/shots/nested"
-printf 'three' > "$tmp/shots/c.png"
-run repo 7 1003 "$tmp/shots"
-head_c=$(head_of repo)
+# (c) new run with a changed set: B gone, C added, new ids; the same comment is updated
+set_artifacts s "21 example-screenshot-Example-A" "23 example-screenshot-android-demo"
+run s 7 1002
 check "(c) exits 0" [ "$rc" -eq 0 ]
-check "(c) a new commit" [ "$head_c" != "$head_a" ]
-check "(c) the branch has a head" [ -n "$head_c" ]
-check "(c) nested b is gone, other/b and c are there" [ "$(files_of repo)" = "README.md pr-7/a.png pr-7/c.png pr-7/other/b.png " ]
-check "(c) the image links are well formed" links_ok repo 1 pr-7
-check "(c) the links name the new commit" [ "$(comment_sha repo 1)" = "$head_c" ]
-check "(c) still one comment" [ "$(comment_files repo)" = 1 ]
-check "(c) two PATCH calls in all" [ "$(log_count repo PATCH)" = 2 ]
-check "(c) one POST in all" [ "$(log_count repo POST)" = 1 ]
+check "(c) two PATCH calls in all" [ "$(log_count s PATCH)" = 2 ]
+check "(c) still one POST and one comment" [ "$(log_count s POST)" = 1 ] && [ "$(comment_files s)" = 1 ]
+check "(c) the new link" has s 1 "[example-screenshot-android-demo]($R/1002/artifacts/23)"
+check "(c) the old link is gone" no s 1 "artifacts/12"
+check "(c) the new run" has s 1 "[run 1002]($R/1002)"
 
-# (g) another pull request: its own folder and its own comment, pr-7 untouched
-run repo 8 1004 "$tmp/shots"
-check "(g) exits 0" [ "$rc" -eq 0 ]
-check "(g) both folders on the branch" [ "$(files_of repo)" = "README.md pr-7/a.png pr-7/c.png pr-7/other/b.png pr-8/a.png pr-8/c.png pr-8/other/b.png " ]
-check "(g) a second comment" [ "$(comment_files repo)" = 2 ]
-
-# (d) no screenshot at all: nothing pushed, no comment call, a note in the summary
-head_g=$(head_of repo)
-posts=$(log_count repo POST)
-patches=$(log_count repo PATCH)
-run repo 7 1005 "$tmp/empty"
+# (d) no artifact file at all (every capture failed): no comment is created and none is changed; a note in the summary
+posts=$(log_count s POST)
+patches=$(log_count s PATCH)
+set_artifacts s
+run s 7 1003
 check "(d) exits 0" [ "$rc" -eq 0 ]
-check "(d) the branch is unchanged" [ "$(head_of repo)" = "$head_g" ]
-check "(d) no new POST" [ "$(log_count repo POST)" = "$posts" ]
-check "(d) no new PATCH" [ "$(log_count repo PATCH)" = "$patches" ]
-check "(d) the summary says so" grep -q 'No screenshot was produced' "$tmp/summary-repo"
+check "(d) no POST" [ "$(log_count s POST)" = "$posts" ]
+check "(d) no PATCH" [ "$(log_count s PATCH)" = "$patches" ]
+check "(d) the earlier comment is unchanged" has s 1 "[run 1002]"
+check "(d) the summary says so" grep -q "No example screenshot was produced" "$tmp/s/summary"
+# the artifact list itself fails: same
+run s 7 1004 GH_FAIL_ARTIFACTS=1
+check "(d) a failing artifact list exits 0" [ "$rc" -eq 0 ]
+check "(d) a failing artifact list writes no comment" [ "$(log_count s POST)" = "$posts" ] && [ "$(log_count s PATCH)" = "$patches" ]
 
-# (e) a token that cannot push (a pull request from a fork): exit 0, only links the artifact files, no comment
-new_remote ro
-mkdir -p "$tmp/remotes/octo/ro.git/hooks"
-printf '#!/bin/sh\necho "remote: read-only token" >&2\nexit 1\n' > "$tmp/remotes/octo/ro.git/hooks/pre-receive"
-chmod +x "$tmp/remotes/octo/ro.git/hooks/pre-receive"
-run ro 9 2001 "$tmp/shots"
+# (e) a read-only token (a fork): the write fails with 403; a warning, the summary has the links, exit 0
+set_artifacts ro "31 example-screenshot-Example-A"
+run ro 9 2001 GH_FAIL_WRITE=1
 check "(e) exits 0" [ "$rc" -eq 0 ]
-check "(e) nothing on the branch" [ -z "$(head_of ro)" ]
-check "(e) no POST" [ "$(log_count ro POST)" = 0 ]
-check "(e) no PATCH" [ "$(log_count ro PATCH)" = 0 ]
-check "(e) the summary links the artifact files" grep -q 'example-screenshot-' "$tmp/summary-ro"
-check "(e) a warning, not a failure" grep -q 'warning' "$tmp/err"
+check "(e) a warning" grep -q "warning: could not comment" "$tmp/err"
+check "(e) no comment exists" [ "$(comment_files ro)" = 0 ]
+check "(e) the summary has the link" grep -q -F "$R/2001/artifacts/31" "$tmp/ro/summary"
 
-# (h) unsafe names and paths containing a .git component are skipped
-printf 'x' > "$tmp/shots/bad name.png"
-mkdir -p "$tmp/shots/.git"
-printf 'x' > "$tmp/shots/.git/hidden.png"
-run repo 10 1006 "$tmp/shots"
-check "(h) unsafe names and .git paths are skipped" [ "$(files_of repo)" = "README.md pr-10/a.png pr-10/c.png pr-10/other/b.png pr-7/a.png pr-7/c.png pr-7/other/b.png pr-8/a.png pr-8/c.png pr-8/other/b.png " ]
+# (f) a second pull request gets its own comment; the first keeps its own
+set_artifacts s "41 example-screenshot-Example-A"
+run s 8 1005
+check "(f) a second comment" [ "$(comment_files s)" = 2 ]
+check "(f) two POST in all" [ "$(log_count s POST)" = 2 ]
+check "(f) the first comment is unchanged" has s 1 "[run 1002]"
+run s 8 1006
+check "(f) its rerun updates it" [ "$(comment_files s)" = 2 ] && [ "$(log_count s POST)" = 2 ]
 
-# (i) a failed comment listing must not create a duplicate
-posts=$(log_count repo POST)
-patches=$(log_count repo PATCH)
-run repo 7 1007 "$tmp/shots" "" 1
+# (g) unsafe artifact names and ids are skipped; the safe one is linked; the other lane's name is kept
+set_artifacts u "51 example-screenshot-ok" "52 example-screenshot-a b" "53 example-screenshot-<img>" "x54 example-screenshot-id" "55 other-name" "56 example-screenshot-android-x.y_z"
+run u 3 3001
+check "(g) exits 0" [ "$rc" -eq 0 ]
+check "(g) the safe name is linked" has u 1 "artifacts/51"
+check "(g) the Android lane name is linked" has u 1 "artifacts/56"
+check "(g) a name with a space is skipped" no u 1 "a b"
+check "(g) a name with markup is skipped" no u 1 "<img>"
+check "(g) a non-numeric id is skipped" no u 1 "x54"
+check "(g) another prefix is skipped" no u 1 "other-name"
+
+# (h) a failing comment listing never leads to a second comment
+set_artifacts s "61 example-screenshot-Example-A"
+posts=$(log_count s POST)
+patches=$(log_count s PATCH)
+run s 7 1007 GH_FAIL_LIST=1
+check "(h) exits 0" [ "$rc" -eq 0 ]
+check "(h) no POST" [ "$(log_count s POST)" = "$posts" ]
+check "(h) no PATCH" [ "$(log_count s PATCH)" = "$patches" ]
+check "(h) a warning" grep -q "could not list the comments" "$tmp/err"
+
+# (i) without a pull request (a push or a manual run): the summary only
+set_artifacts n "71 example-screenshot-Example-A"
+run n "" 4001
 check "(i) exits 0" [ "$rc" -eq 0 ]
-check "(i) no duplicate comment on a listing failure" [ "$(log_count repo POST)" = "$posts" ]
-check "(i) no update when the listing fails" [ "$(log_count repo PATCH)" = "$patches" ]
-check "(i) listing failure is a warning" grep -q 'could not list the comments' "$tmp/err"
-
-# (j) an incomplete capture preserves the last complete published set and comment
-mkdir -p "$tmp/expected"
-printf 'first' > "$tmp/expected/first.png"
-printf 'second' > "$tmp/expected/second.png"
-new_remote partial
-expected_screenshots='first.png
-second.png'
-run partial 11 3001 "$tmp/expected" "$expected_screenshots"
-check "(j) complete expected set is published" [ "$(files_of partial)" = "README.md pr-11/first.png pr-11/second.png " ]
-partial_head=$(head_of partial)
-cp "$tmp/state-partial/comments/1" "$tmp/complete-comment"
-rm "$tmp/expected/second.png"
-run partial 11 3002 "$tmp/expected" "$expected_screenshots"
-check "(j) exits 0 for an incomplete set" [ "$rc" -eq 0 ]
-check "(j) incomplete set leaves branch unchanged" [ "$(head_of partial)" = "$partial_head" ]
-check "(j) incomplete set preserves all screenshots" [ "$(files_of partial)" = "README.md pr-11/first.png pr-11/second.png " ]
-check "(j) incomplete set leaves the comment unchanged" cmp -s "$tmp/complete-comment" "$tmp/state-partial/comments/1"
-check "(j) incomplete set does not comment" [ "$(log_count partial POST)" = 1 ]
-check "(j) incomplete set warns" grep -q 'left unchanged' "$tmp/err"
-check "(j) summary names the missing screenshot" grep -q 'second.png' "$tmp/summary-partial"
+check "(i) no comment call" [ "$(log_count n POST)" = 0 ] && [ "$(log_count n PATCH)" = 0 ]
+check "(i) the summary has the link" grep -q -F "artifacts/71" "$tmp/n/summary"
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
