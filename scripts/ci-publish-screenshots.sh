@@ -30,16 +30,16 @@
 #         http.lowSpeedLimit/lowSpeedTime. The script never deletes anything in the image repository except the folder of this pull request
 #         and lane inside its own new commit. The comment links each image to the commit that holds it:
 #         `https://raw.githubusercontent.com/ChenYilong/ChenYilong/<commit>/CYLTabBarController/pr-<n>/<lane>/<example>.png`.
-#      TOKEN. It goes to git only in the environment of the git process, as the extra header `http.https://github.com/.extraheader` (so only
-#      https://github.com/ gets it), set inside a subshell with `export`; the script starts no `env` and no `timeout` program. The token is no
-#      argument of any program: `base64` gets it on its standard input, `gh` does not get it, and git gets the header in its environment (the
-#      test puts logging `env`, `timeout` and `git` programs first in PATH and checks that none of them gets the token, its base64 form or
-#      the header in an argument). `git` and the processes it starts have the header in their environment. The script masks the derived
+#      TOKEN. The token goes to git only as the extra header `http.https://github.com/.extraheader` (so only https://github.com/ gets it), set
+#      with `export` inside a subshell around each git network call. The header is in the environment of that git process and of the processes it
+#      starts, including the helper processes of with_timeout (`sleep`, `pkill`, `mktemp`, `rm`, `cat`, `date`); no other process has it, and no
+#      process has the token itself in its environment. The token is no argument of any program: `base64` gets it on its standard input and `gh`
+#      does not get it (the test writes the whole environment of every process of a run to a log and checks this). The script masks the derived
 #      values in the log (`::add-mask::`), removes the token from every message it prints, and never uses `set -x`.
 #      4. Never fails the pull request: a failure of the image push (no token, denied, rejected, no network, a git step failing or
 #         hanging), of the artifact list, of the comment list or of the write (a read-only token) is a warning annotation plus a line in the
 #         job summary, and the comment, if it can be written, lists the artifact files only. A missing PR_NUMBER writes the summary only.
-#      The comment names the run, its attempt and the commit; for each file the name, size and expiry date as GitHub lists them. Long lists are
+#      The comment names the lane (the platform), the run, its attempt, the commit and the time (UTC); for each file the name, size and expiry date as GitHub lists them. Long lists are
 #      cut below the 65536 characters GitHub allows, images first, with a line that says how many are not shown. A PNG is checked by its first
 #      and last 8 bytes only (signature and IEND), not decoded.
 #      Needs bash 3.2 or newer, gh, git (2.32 or newer for the test), base64.
@@ -65,10 +65,10 @@
 #         普通推送；被并发推送拒绝时全部重做，最多 IMAGE_PUSH_TRIES 次且不超过 IMAGE_GIT_BUDGET 秒。每次网络 git 调用在 IMAGE_GIT_TIMEOUT 秒后被
 #         截断，并带 http.lowSpeedLimit/lowSpeedTime。除了在自己新提交里替换本 PR 本通道的目录，脚本不会删除图片仓库中的任何内容。评论中的每张图片
 #         链接到包含它的提交：`https://raw.githubusercontent.com/ChenYilong/ChenYilong/<提交>/CYLTabBarController/pr-<n>/<通道>/<示例>.png`。
-#      令牌。它只放在 git 进程的环境变量里，作为额外头 `http.https://github.com/.extraheader`（只有 https://github.com/ 会收到），在子 shell 里用
-#      `export` 设置；脚本不启动 `env` 和 `timeout` 程序。令牌不是任何程序的参数：`base64` 从标准输入得到它，`gh` 得不到它，git 在环境变量里得到
-#      该头（测试把会记录参数的 `env`、`timeout`、`git` 放在 PATH 最前面，检查它们的参数里没有令牌、它的 base64 形式或该头）。`git` 及其启动的进程的
-#      环境中有该头。脚本在日志中屏蔽派生的值（`::add-mask::`），从打印的所有信息中去除令牌，且从不使用 `set -x`。
+#      令牌。令牌只作为额外头 `http.https://github.com/.extraheader`（只有 https://github.com/ 会收到）交给 git，在每次网络 git 调用外面的子 shell 里
+#      用 `export` 设置。该头在这个 git 进程及其启动的进程的环境变量中，包括 with_timeout 的辅助进程（`sleep`、`pkill`、`mktemp`、`rm`、`cat`、
+#      `date`）；没有其他进程有它，也没有任何进程的环境变量里有令牌本身。令牌不是任何程序的参数：`base64` 从标准输入得到它，`gh` 得不到它（测试把
+#      一次运行中每个进程的完整环境写入日志并检查这一点）。脚本在日志中屏蔽派生的值（`::add-mask::`），从打印的所有信息中去除令牌，且从不使用 `set -x`。
 #      4. 绝不让 PR 失败：图片推送（没有令牌、被拒绝、被并发推送拒绝、没有网络、某个 git 步骤失败或挂起）、artifact 列表、评论列表或写入（只读令牌）
 #         失败时，只给出警告注解和 job summary 中的一行；评论（如果能写）只列 artifact 文件。缺少 PR_NUMBER 时只写 summary。
 #      评论写明运行、运行次数和提交；每个文件的名称、大小、过期日期（GitHub 列表返回的内容）。过长时截断在 GitHub 允许的 65536 字符以内，先截图片，
@@ -224,8 +224,8 @@ COUNT=0
 EXPIRED=0
 while IFS=$'\t' read -r id name size expired expires; do
   [[ -n "$id" ]] || continue
-  if [[ ! "$id" =~ ^[0-9]+$ || ! "$name" =~ ^example-screenshot-[A-Za-z0-9._-]+$ || "${name#"$PREFIX"}" == "." || "${name#"$PREFIX"}" == ".." ]]; then
-    echo "warning: skipping the artifact file '$name' (id '$id'): the name may hold only letters, digits, dot, dash and underscore, and is not . or .." >&2
+  if [[ ! "$id" =~ ^[0-9]+$ || ! "$name" =~ ^example-screenshot-[A-Za-z0-9._-]+$ || ! "${name#"$PREFIX"}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+    echo "warning: skipping the artifact file '$name' (id '$id'): the example name must start with a letter or digit and may hold only letters, digits, dot, dash and underscore" >&2
     continue
   fi
   if [[ "$expired" == "true" ]]; then
@@ -243,7 +243,7 @@ IMAGE_ROWS=""
 IMAGE_SHA=""
 compose() {
   local detail what none intro table kept omitted omitted_images row line example url
-  detail="attempt $ATTEMPT${HEAD:+, commit ${HEAD:0:7}}"
+  detail="attempt $ATTEMPT${HEAD:+, commit ${HEAD:0:7}}, $(date -u '+%Y-%m-%d %H:%M UTC')"
   what="[run $GITHUB_RUN_ID]($RUN_URL), $detail"
   HEADING="$MARKER"$'\n'"$KEY"$'\n'"### Example screenshots ($LANE)"$'\n\n'
   if [[ "$COUNT" -eq 0 ]]; then
