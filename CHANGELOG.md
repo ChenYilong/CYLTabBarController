@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Behaviour change: the FlatDesign tab bar no longer colors badges from the appearance / 行为变化：扁平样式 TabBar 不再按 appearance 给角标着色
+
+- **[EN]** `UITabBarItemStateAppearance.badgeBackgroundColor` and the foreground color of `badgeTextAttributes`, set on `standardAppearance` by an app or a skin, no longer change a `CYLBadge` color on the FlatDesign tab bar. With a skin whose tint is white, badges with white text showed blank. The badge font and `badgePositionAdjustment` still apply. To color a badge, use the `CYLBadge` API: `cyl_badgeBackgroundColor`, `cyl_badgeTextColor` or `CYLBadgeAppearance`.
+- **[CN]** 应用或皮肤在 `standardAppearance` 上设置的 `UITabBarItemStateAppearance.badgeBackgroundColor` 与 `badgeTextAttributes` 的前景色，不再改变扁平样式 TabBar 上 `CYLBadge` 的颜色。此前皮肤 tint 为白色时，白字角标显示为空白。角标字体与 `badgePositionAdjustment` 仍然生效。要设置角标颜色，请使用 `CYLBadge` 的 API：`cyl_badgeBackgroundColor`、`cyl_badgeTextColor` 或 `CYLBadgeAppearance`。
+
 ### Fixed: a page pushed with `animated: false` grew on screen from the top left corner ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)) / 修复：以 `animated: false` push 的页面在屏幕上从左上角放大
 
 - **[EN]** Cause: from iOS 27, when a push without animation hides the tab bar, UIKit can size the pushed page on screen with an animation (seen with a table page on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5). Fix: `CYLBaseNavigationController` runs a change with animations disabled when all of this is true: iOS 27 or later; `animated` is `false`; the page (pushed, or the last one of `setViewControllers`) has `hidesBottomBarWhenPushed` before the call reaches UIKit; the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call. Every iOS 27 or later device takes this path for such a change, whether or not UIKit would have grown that page, and there is no switch to turn it off. Outside such a change, every other push takes the same path as before.

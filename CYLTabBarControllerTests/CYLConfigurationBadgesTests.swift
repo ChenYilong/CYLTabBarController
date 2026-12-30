@@ -11,7 +11,7 @@
 
 import UIKit
 import XCTest
-import CYLTabBarController
+@testable import CYLTabBarController
 
 final class CYLConfigurationBadgesTests: XCTestCase {
 
@@ -401,6 +401,69 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         let host = try XCTUnwrap(host(controller.viewControllers![0]))
         XCTAssertEqual(hex(host.cyl_badgeBackgroundColor), "#00FF00")
         XCTAssertEqual(host.cyl_badgeCenterOffset, CGPoint(x: 2, y: -2))
+    }
+
+    // MARK: Skins, tint and appearance never color a FlatDesign badge
+
+    /// [EN] A FlatDesign tab bar with a shown badge "100" on its second tab. [CN] 第二个 Tab 带角标 "100" 的扁平样式 TabBar。
+    private func flatBadge() throws -> (CYLTabBarController, UIView) {
+        let controller = shown([cylTabBarControllerStyleType: "flatDesign", cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")]])
+        XCTAssertTrue(controller.cyl_tabBar is CYLFlatDesignTabBar)
+        let page = controller.viewControllers![1]
+        page.cyl_showBadgeValue("100", animationType: .none)
+        settle(controller)
+        return (controller, try XCTUnwrap(host(page)))
+    }
+
+    private func apply(_ theme: CYLDemoTheme, to controller: CYLTabBarController) {
+        let manager = CYLThemeManagerCenter.themeManager(withName: UUID().uuidString as NSString)
+        controller.cyl_themeDidChange(by: manager, identifier: theme.identifier as NSString, theme: theme)
+        settle(controller)
+    }
+
+    func testEveryBuiltInSkinLeavesTheDefaultBadgeColors() throws {
+        let (controller, badgeHost) = try flatBadge()
+        let background = hex(badgeHost.cyl_badgeBackgroundColor)
+        let text = hex(badgeHost.cyl_badgeTextColor)
+        for theme in CYLDemoThemes.all {
+            apply(theme, to: controller)
+            // [EN] A skin can rebuild the tab buttons: read the host again. [CN] 皮肤可能重建 Tab 按钮：重新读取宿主。
+            let badgeHost = try XCTUnwrap(host(controller.viewControllers![1]), theme.identifier)
+            XCTAssertEqual(hex(badgeHost.cyl_badgeBackgroundColor), background, theme.identifier)
+            XCTAssertEqual(hex(badgeHost.cyl_badgeTextColor), text, theme.identifier)
+            XCTAssertEqual(hex(visibleBadges(in: badgeHost).first?.backgroundColor), background, theme.identifier)
+        }
+    }
+
+    func testAColorFromTheBadgeAPISurvivesASkin() throws {
+        let (controller, badgeHost) = try flatBadge()
+        badgeHost.cyl_badgeBackgroundColor = .purple
+        badgeHost.cyl_badgeTextColor = .yellow
+        for name in ["Grapefruit", "Ocean"] {
+            apply(try XCTUnwrap(CYLDemoThemes.all.first { $0.identifier == name }), to: controller)
+            let badgeHost = try XCTUnwrap(host(controller.viewControllers![1]), name)
+            XCTAssertEqual(hex(badgeHost.cyl_badgeBackgroundColor), hex(.purple), name)
+            XCTAssertEqual(hex(badgeHost.cyl_badgeTextColor), hex(.yellow), name)
+        }
+    }
+
+    func testTheAppearanceStillGivesTheBadgeFontAndOffsetButNoColor() throws {
+        let (controller, badgeHost) = try flatBadge()
+        let background = hex(badgeHost.cyl_badgeBackgroundColor)
+        let text = hex(badgeHost.cyl_badgeTextColor)
+        let font = UIFont.systemFont(ofSize: 13, weight: .heavy)
+        let appearance = UITabBarAppearance()
+        for state in [appearance.stackedLayoutAppearance.normal, appearance.stackedLayoutAppearance.selected] {
+            state.badgeBackgroundColor = .white
+            state.badgeTextAttributes = [.foregroundColor: UIColor.green, .font: font]
+            state.badgePositionAdjustment = UIOffset(horizontal: 2, vertical: -2)
+        }
+        controller.tabBar.standardAppearance = appearance
+        settle(controller)
+        XCTAssertEqual(hex(badgeHost.cyl_badgeBackgroundColor), background)
+        XCTAssertEqual(hex(badgeHost.cyl_badgeTextColor), text)
+        XCTAssertEqual(badgeHost.cyl_badgeFont, font)
+        XCTAssertEqual(badgeHost.cyl_badgeCenterOffset, CGPoint(x: 2, y: -2))
     }
 
     // MARK: Protocol Buffers: map values are strings
