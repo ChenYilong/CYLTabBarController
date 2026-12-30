@@ -75,9 +75,18 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
 
     // MARK: - Public state
 
-    /// [EN] The style of the tab bar. [CN] TabBar 的样式。
+    /// [EN] The style of the tab bar. FlatDesign needs its subspec: without it, setting `.flatDesign` gives `.default`, as a
+    ///      configuration does, so the tabs are still set up.
+    /// [CN] TabBar 的样式。扁平样式需要其子库：没有该子库时，设置 `.flatDesign` 得到 `.default`（与配置文件一致），Tab 仍能正常设置。
     @objc open var tabBarStyleType: CYLTabBarStyleType = .default {
-        didSet { _ = oldValue }
+        didSet {
+            // [EN] Asked of `self`: the FlatDesign part of `-setViewControllers:` is what the style depends on.
+            // [CN] 询问 `self`：该样式依赖 `-setViewControllers:` 的扁平样式部分。
+            guard tabBarStyleType == .flatDesign,
+                  !responds(to: #selector(CYLFlatDesignTabSetup.cylFlatDesignSetViewControllers(_:))) else { return }
+            CYLConfigurationValues.debugLog("🔴 CYLTabBarController: flatDesign needs the CYLTabBarController/CYLFlatDesignTabBar subspec; the default style is used.")
+            tabBarStyleType = .default
+        }
     }
 
     /// [EN] The block run at the end of `-viewDidLayoutSubviews`. [CN] 在 `-viewDidLayoutSubviews` 末尾执行的 block。

@@ -218,8 +218,10 @@ extension CYLTabBarController {
            (Bundle.main.object(forInfoDictionaryKey: "UIDesignRequiresCompatibility") as? NSNumber)?.boolValue == true {
             styleType = .flatDesign
         }
-        noNeedUIDesignCompatibility = styleType != .flatDesign
         tabBarStyleType = styleType
+        // [EN] From the style that was taken: without the FlatDesign subspec it is not the one asked for.
+        // [CN] 按实际采用的样式判断：没有扁平样式子库时，它与请求的样式不同。
+        noNeedUIDesignCompatibility = tabBarStyleType != .flatDesign
     }
 
     // MARK: - Adding a tab (system styles)

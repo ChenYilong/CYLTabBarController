@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS without the FlatDesign subspec, `.flatDesign` set in code left the tabs out / 修复：iOS 未引入扁平样式子库时，在代码中设置 `.flatDesign` 后 Tab 丢失
+
+- **[EN]** In a build without the `CYLFlatDesignTabBar` subspec, `viewControllers` set after `tabBarStyleType = .flatDesign` was not set up: the tab bar could be left with the plus button only. The same style is chosen without any app code on iOS 27 with `UIDesignRequiresCompatibility` (read in the code, not reproduced). Now such a build does not take `.flatDesign`: the default style is used, as a configuration that asks for it already did, and `tabBarStyleType` reads back `.default`. Builds with the subspec do not change.
+- **[CN]** 未引入 `CYLFlatDesignTabBar` 子库时，在 `tabBarStyleType = .flatDesign` 之后设置的 `viewControllers` 不会生效：TabBar 上可能只剩 PlusButton。iOS 27 上启用 `UIDesignRequiresCompatibility` 时，无需任何 App 代码也会选中该样式（只读过代码，未复现）。现在这类构建不接受 `.flatDesign`：使用默认样式（与请求扁平样式的配置文件一直以来的行为一致），`tabBarStyleType` 读回 `.default`。引入了该子库的构建没有变化。
+
 ### Fixed: a page pushed with `animated: false` grew on screen from the top left corner ([#906](https://github.com/ChenYilong/CYLTabBarController/issues/906)) / 修复：以 `animated: false` push 的页面在屏幕上从左上角放大
 
 - **[EN]** Cause: from iOS 27, when a push without animation hides the tab bar, UIKit can size the pushed page on screen with an animation (seen with a table page on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5). Fix: `CYLBaseNavigationController` runs a change with animations disabled when all of this is true: iOS 27 or later; `animated` is `false`; the page (pushed, or the last one of `setViewControllers`) has `hidesBottomBarWhenPushed` before the call reaches UIKit; the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call. Every iOS 27 or later device takes this path for such a change, whether or not UIKit would have grown that page, and there is no switch to turn it off. Outside such a change, every other push takes the same path as before.

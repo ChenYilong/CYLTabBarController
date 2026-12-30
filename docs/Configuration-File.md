@@ -513,6 +513,11 @@ python3 scripts/export-tabbar-configurations.py --check               # exit 1 w
 | 17 | 100 | 81 | 新增 `CYLTabBarControllerLocalization`：配置中的文本作为键，在 App 的 `<语言>.lproj/<表名>.strings` 中查找（iOS、Android，以及经由宿主视图的 React Native 与 Flutter），字符串表的位置用位置路由指定（"bundle:"、"sandbox:"、"file:"、绝对路径、"~/"、相对路径）。新增并处理 L1–L5。 | New `CYLTabBarControllerLocalization`: the texts of a configuration are keys looked up in the app's `<language>.lproj/<table>.strings` (iOS, Android, and React Native and Flutter through the host view), with the location of the tables given as a location route ("bundle:", "sandbox:", "file:", an absolute path, "~/", a relative path). L1–L5 added and handled. | — |
 <!-- edge-cases:end -->
 
+| 中文 | English |
+|:---|:---|
+| B10 也适用于代码与系统设置（2026-12-31）：没有 `CYLFlatDesignTabBar` 子库时，在代码中设置 `tabBarStyleType = .flatDesign`，或 iOS 27 上因 `UIDesignRequiresCompatibility` 选中扁平样式，都得到默认样式；`tabBarStyleType` 读回 `.default`。此前之后设置的 `viewControllers` 不会生效，TabBar 上只剩 PlusButton。 | B10 also covers code and the system setting (31 Dec 2026): without the `CYLFlatDesignTabBar` subspec, `tabBarStyleType = .flatDesign` in code, or FlatDesign chosen on iOS 27 because of `UIDesignRequiresCompatibility`, gives the default style, and `tabBarStyleType` reads back `.default`. Before, `viewControllers` set afterwards were not set up, and the tab bar could be left with the plus button only. |
+| TODO：未在模拟器上运行单元测试，没有截图；iOS 27 的 `UIDesignRequiresCompatibility` 路径只读过代码，没有测试。 | TODO: the unit tests have not run on a simulator and there is no screenshot; the iOS 27 `UIDesignRequiresCompatibility` path was read in the code and has no test. |
+
 ## [CN]Firebase Remote Config（TODO）
 ## [EN]Firebase Remote Config (TODO)
 
