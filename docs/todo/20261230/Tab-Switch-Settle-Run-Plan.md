@@ -4,7 +4,9 @@
 
 ### Status (30 Dec 2026)
 
-- **The cause is not known, and no fix is included.** At 21:00 NZDT on 30 Dec the measured run was waiting for the machine lock. There is no result yet.
+- **The cause of the delay is not known, and no fix for it is included.**
+- The first run (22:10 NZDT) stopped at its first build: `._*` files next to the public headers were compiled as headers. The `CYLTabBarControllerDemo` scheme of `Example/` now deletes them before every build, with a build pre-action. This pre-action has not been tried in a build yet.
+- The second run (22:27 NZDT) deleted the files first and got past the first build. It had no numbers at 23:35.
 - The patches applied cleanly on copies of the files. The scripts had only syntax checks (`bash -n`, Python parse) when they were queued.
 - The owner set `-CYLDemoStaticGradient YES` in the scheme and reported that the delay stays. The report does not say that the background wave had stopped, so the moving gradient is not ruled out. Row D2 repeats this with a measurement.
 
@@ -137,24 +139,13 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 - Run the plan, check two taps by eye, and add the numbers per row here.
 - Name the cause or record that it is still unsettled. A fix is a separate change.
 
-#### Run-plan maintenance task
-
-- **Score: 60/100. Branch and other-session status could not be queried because the terminal/session-list tools are unavailable.** 100 points requires the guard and plan commands to be updated and validated, then committed. 60 points requires the guard and plan commands to be updated.
-- **User prompt (verbatim):**
-  > Documented ._* cleanup is undefined and the script does not check it
-  > Location: file://docs/todo/20261230/Tab-Switch-Settle-Run-Plan.md:103-108
-  > Location: file://docs/todo/20261230/tab-switch-settle/run-v4.sh:20-21
-  > Suggested fix (Add a guard to run-v4.sh that stops the run when ._* files exist, and use $REPO in the plan's commands.):
-  > ```
-  > [ -z "$(find "$REPO" -name '._*' -not -path '*/.git/*' -print -quit)" ] || die "._* files in worktree; delete them first"
-  > ```
-- The script guard and the English/Chinese plan commands are updated. **TODO:** run relevant validation and commit; the terminal tool currently returns `NOT AVAILABLE`, so neither has been verified or completed.
-
 ## [CN] 运行计划
 
 ### 状态（2026-12-30）
 
-- **原因尚未确定，本次不含修复。** 12-30 21:00（NZDT）测量运行在等待机器锁，尚无结果。
+- **延迟原因尚未确定，本次不含针对它的修复。**
+- 第一次运行（NZDT 22:10）在首个构建处停止：公开头文件旁的 `._*` 文件被当作头文件编译。`Example/` 的 `CYLTabBarControllerDemo` scheme 现在用构建前脚本（pre-action）在每次构建前删除它们；该脚本尚未在构建中试过。
+- 第二次运行（NZDT 22:27）先删除了这些文件，并通过了首个构建；23:35 时尚无数字。
 - 补丁已在文件副本上成功应用。排队时脚本只做过语法检查（`bash -n`、Python 解析）。
 - 仓库所有者在 scheme 里设置了 `-CYLDemoStaticGradient YES`，延迟仍在；反馈中未说明背景波浪是否已停，所以移动渐变尚未排除。D2 行会用测量值复查。
 
@@ -273,12 +264,3 @@ find "$REPO" -name '._*' -not -path '*/.git/*' | wc -l   # 必须输出 0
 
 - 执行计划，肉眼核对两次点击，把每行数字补到本文。
 - 确定原因，或记录仍未定论；修复另做改动。
-
-#### 运行计划维护任务
-
-- **得分：60/100。终端与会话列表工具不可用，无法查询分支及其他会话状态。** 100 分要求更新并验证防护逻辑和计划命令，然后提交；60 分要求更新防护逻辑和计划命令。
-- **用户原始请求：**“文档中的 `._*` 清理流程未定义，脚本也没有检查。建议在 `run-v4.sh` 中添加防护，发现 `._*` 文件时停止运行，并在计划命令中使用 `$REPO`：
-  ```sh
-  [ -z "$(find "$REPO" -name '._*' -not -path '*/.git/*' -print -quit)" ] || die "._* files in worktree; delete them first"
-  ```”
-- 脚本防护及计划中的中英文命令已更新。**TODO：**运行相关验证并提交；当前终端工具返回 `NOT AVAILABLE`，因此尚未验证或完成提交。
