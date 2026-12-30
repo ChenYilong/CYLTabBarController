@@ -1,4 +1,4 @@
-# Tab switch: the selection settles late / Tab 切换后选中态延迟就位
+# Tab 切换后选中态延迟就位 / Tab switch: the selection settles late
 
 ## [EN] Run plan
 
@@ -72,10 +72,13 @@ Reserve rows run in the same run, only when the rows above do not settle the que
 
 `G` is median(D2) minus median(DG1). The delay counts only if `G` is at least 100 ms. A row removes the delay when its median is at most DG1 + G/3. DC1 shows the delay when its median is at least DG1 + 2G/3. These thresholds are a proposal.
 
-1. If D2 and D2b differ by more than G/3, or D2b has no median, the result is **unsettled**.
-2. D5 removes the delay and DC1 shows it: **the cross dissolve**.
-3. D4 removes it and D5 does not: **the tag list reload**.
-4. Otherwise: read the D1 trace, run the reserve rows, and make **no fix**.
+The script checks in this order.
+
+1. Any of D2, DG1, D4, D5, DC1 or D2b has no median, or `G` is under 100 ms: **unsettled**.
+2. D2 and D2b differ by more than G/3: **unsettled**.
+3. D5 removes the delay and DC1 shows it: **the cross dissolve**.
+4. D4 removes it and D5 does not: **the tag list reload**.
+5. Otherwise: **unsettled**. On every unsettled result, read the D1 trace, run the reserve rows, and make **no fix**.
 
 A fix for the cross dissolve must keep the flash of issue #618 fixed. Deleting the dissolve is not an acceptable fix.
 
@@ -191,10 +194,13 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 
 `G` = D2 中位数 − DG1 中位数，`G` ≥ 100 ms 才认定有延迟。某行中位数 ≤ DG1 + G/3 表示它消除了延迟；DC1 ≥ DG1 + 2G/3 表示它出现延迟。阈值是建议值。
 
-1. D2 与 D2b 相差超过 G/3，或 D2b 无中位数：**未定论**。
-2. D5 消除且 DC1 出现：**淡入淡出**。
-3. D4 消除而 D5 没有：**标签列表刷新**。
-4. 否则：看 D1 的 trace，跑备用行，**不修**。
+脚本按以下顺序判断。
+
+1. D2、DG1、D4、D5、DC1、D2b 任一无中位数，或 `G` 小于 100 ms：**未定论**。
+2. D2 与 D2b 相差超过 G/3：**未定论**。
+3. D5 消除且 DC1 出现：**淡入淡出**。
+4. D4 消除而 D5 没有：**标签列表刷新**。
+5. 否则：**未定论**。凡未定论都看 D1 的 trace、跑备用行、**不修**。
 
 若原因是淡入淡出，修复必须保持 issue #618 的闪烁已修复；直接删掉淡入淡出不可接受。
 
