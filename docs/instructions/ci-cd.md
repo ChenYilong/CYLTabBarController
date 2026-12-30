@@ -19,7 +19,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
 6. **Reading results.** Ask for the runs of the full head SHA (`mcp__github__actions_list`); an eight-character SHA matches nothing.
    Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head, but `cancelled` alone
    does not mean superseded: a failed job that has a stop job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its
-   run (rule 10). No stop job: the five matrix jobs (`language`, `test`, `self-test`, `screenshots`, `examples`),
+   run (rule 10). No stop job: the gate `conflict-gate` of `ios.yml` (rule 25), the five matrix jobs (`language`, `test`, `self-test`, `screenshots`, `examples`),
    `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `android.yml`, `animation-tests.yml`, `harmonyos.yml`) and
    `wechat-miniprogram.yml`. The failed job reads `failure`; read the job results before judging a cancelled run.
 7. **Stuck queue.** If jobs stay queued for a long time, the local results stand in for them; say so in the report and keep checking.
@@ -33,9 +33,9 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
    after the hour is reported as "queued", not as a pass; local results stand in for it (rule 7).
 10. **Documents-only pushes skip the CI jobs (added 2026-12-02, owner; replaced the same day by the CollectionViewClassifyMenu rule, reference: `docs/prompts/ci-documents-only.md` on its `feat/harmony`, PR 32).** Goal: a push or pull request that changes only documents does not run the full CI, never stays pending, and leaves the pull request mergeable; code changes run the full CI; a documents commit never makes a red, cancelled or unfinished state look green.
     - **Documents** = any Markdown file, everything under `docs/`, and `LICENSE` (`scripts/ci-docs-only.sh <reference> <head>`, `git diff --no-renames`, so moving code into `docs/` or renaming it to `.md` is still code). Workflows, scripts, sources, resources, build and lock files are code. An empty, all-zero or unknown reference, or no change, gives `docs_only=false`.
-    - **`changes` job.** Every workflow that runs on push or pull request starts with the job `changes (documents only?)` (ubuntu-latest, permissions `contents: read` and `actions: read`, checkout with `fetch-depth: 0`); its first step `id: decide` runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with env `GH_TOKEN`, `BEFORE`, `HEAD_SHA`, `BASE_SHA`.
+    - **`changes` job.** Every workflow that runs on push or pull request starts with the job `changes (documents only?)` (ubuntu-latest, permissions `contents: read` and `actions: read`, checkout with `fetch-depth: 0`); its first step `id: decide` runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with env `GH_TOKEN`, `BEFORE`, `HEAD_SHA`, `BASE_SHA`. The one exception in order: `ios.yml` starts with the gate `conflict-gate`, which `changes` needs (rule 25).
     - **Decision (`scripts/ci-changes.sh`).** `code=false` only when every file changed since a **reference commit** is a document **and** that reference has a completed successful run of the same workflow. The reference is the nearest commit before the head whose run of this workflow succeeded: `before`, then the pull request's base (compared from the merge base when the base moved on; the base's own run must then be green), then up to 50 first-parent commits. So an unfinished or cancelled `before` (the macOS queue keeps it unfinished for hours) no longer forces the full CI: the walk goes back to the last green commit and checks that only documents changed since. `workflow_dispatch` always runs the CI.
-    - **Job-level `if`.** Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job, never only on its steps: a job skipped by its job-level `if` needs no runner and reports success. The `stop-<job>` jobs are different: each needs only its one job and runs only when that job failed. One more exception, on purpose (added 2026-12-27): the `lint summary` job of `lint.yml` runs with `if: always()`, so that a check that branch protection requires is never skipped.
+    - **Job-level `if`.** Every other job (not the gate `conflict-gate` of `ios.yml`, rule 25) has `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job, never only on its steps: a job skipped by its job-level `if` needs no runner and reports success. The `stop-<job>` jobs are different: each needs only its one job and runs only when that job failed. One more exception, on purpose (added 2026-12-27): the `lint summary` job of `lint.yml` runs with `if: always()`, so that a check that branch protection requires is never skipped.
     - **No workflow-level `concurrency`.** A workflow-level group keeps a whole new run, `changes` included, pending behind an older run (seen on 2026-12-02: new runs `pending` behind a queued head). Concurrency is on each gated job: `group: ${{ needs.changes.outputs.code == 'true' && format('<workflow>-{0}-<job>', github.ref) || format('<workflow>-skip-{0}-<job>', github.run_id) }}` (matrix jobs add the matrix value), `cancel-in-progress: false`, so a skipped job has a group of its own run.
     - **A newer push never cancels a running job, although its pending job replaces an older pending one; the only other automatic cancel is the stop job of a failed job.** Nobody cancels another run, another branch or a
       head's run by hand, and never a documents-only run (the one exception: the useless runs of rule 14). A watched job `<job>`
@@ -54,7 +54,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       skip.
     - **A skipped `stop-<job>` is expected.** Every green run shows the stop jobs as `skipped`: that is not a missing check.
       `scripts/ci-changes.sh` counts only succeeded jobs, so they do not count as tested work.
-    - **No early stop.** `publish-platforms.yml` is never stopped: its publish jobs run in parallel and must not be cancelled
+    - **No early stop.** The gate `conflict-gate` of `ios.yml` has no stop job: every other job of `ios.yml` runs after it, nothing beside it (rule 25). `publish-platforms.yml` is never stopped: its publish jobs run in parallel and must not be cancelled
       halfway, so a failure on one registry must not cancel the npm, Maven or pub.dev publish. `release.yml`,
       `docs-navigation.yml`, `android.yml`, `animation-tests.yml` and `harmonyos.yml` have one job (besides `changes`), and the
       jobs of `wechat-miniprogram.yml` run one after the other: nothing runs beside a failed job. Four matrix jobs are the only
@@ -81,7 +81,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     - **Unchanged on purpose.** Documents on top of code without a successful run still run the full CI (rule 10: unfinished never looks green).
     - **Correction, later on 2026-12-04 (owner, example CYLDeallocBlockExecutor pull request 54).** The fix above still ran the full CI for a documents-only pull request whose base had no successful run. Now `scripts/ci-changes.sh` first checks the pull request itself: only documents since its merge base means `code=false`, whatever state the base is in (its own checks show that). This replaces, for pull requests only, "documents on top of code without a successful run still run the full CI". Push events, and a documents push on a pull request that has code, still need a successful reference. Replay: documents-only pull request on a base without a green run, before `code=true`, now `code=false`.
     - **Merge parents, 2026-12-04 (from CYLSearchViewController pull request 24).** The walk followed first parents only, so a green pull request head behind a merge without a green run was missed. `scripts/ci-changes.sh` now walks every parent, tries every candidate, and counts an identical tree as no code. `scripts/test-ci-changes.sh` (7 cases) failed two merge cases before the change and passes all after it.
-    - **Skip-only runs and known limit, 2026-12-04.** A run whose jobs were all skipped ends in success without testing anything; after a documents-only pull request on untested code and its merge, the gate took that run as the reference and skipped. `green` now requires one succeeded job besides `changes` (case added to `scripts/test-ci-changes.sh`; it failed before). The summary job `lint summary` of `lint.yml` does not count either (added 2026-12-27): it succeeds when every language job was skipped. Release workflow check: commits and tags in temporary clones pass `-c user.name/email` (`scripts/sync-spm-mirror.sh`), so no defect there. **Known limit:** when a pull request passed and the base then got more code, a documents push on that pull request skips; the base branch's own run after the merge tests the combination. A documents-only pull request still skips on a base without a green run (owner's rule above).
+    - **Skip-only runs and known limit, 2026-12-04.** A run whose jobs were all skipped ends in success without testing anything; after a documents-only pull request on untested code and its merge, the gate took that run as the reference and skipped. `green` now requires one succeeded job besides `changes` (case added to `scripts/test-ci-changes.sh`; it failed before). The summary job `lint summary` of `lint.yml` does not count either (added 2026-12-27): it succeeds when every language job was skipped. Nor does the gate job `Merge conflicts` (rule 25; matched as a prefix, added 2026-12-30): it succeeds when the base merges, whatever else was skipped. Release workflow check: commits and tags in temporary clones pass `-c user.name/email` (`scripts/sync-spm-mirror.sh`), so no defect there. **Known limit:** when a pull request passed and the base then got more code, a documents push on that pull request skips; the base branch's own run after the merge tests the combination. A documents-only pull request still skips on a base without a green run (owner's rule above).
 14. **At every commit, check what CI is still worth running (added 2026-12-04, owner).** For **every open pull request**, list the runs that
     are not completed, **starting with the pull request of this commit**, and decide whether each still has a use. A run is useless when
     its head has been replaced, or this commit (once pushed) replaces it, or its pull request is closed, or nothing reads its result
@@ -206,7 +206,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     - **Read first.** Read this file in full before any CI or CD work (rule 15).
     - **Trigger types.** Under `pull_request`, set `types: [opened, synchronize, reopened, ready_for_review]` and keep `paths` and
       `branches` as they are. `ready_for_review` is not a default type: without it, marking a draft ready starts nothing.
-    - **Guard the root jobs:** every job without `needs` (`changes`; `check` in `docs-navigation.yml`). A job that needs a skipped
+    - **Guard the root jobs:** every job without `needs` (`conflict-gate` in `ios.yml` since rule 25, otherwise `changes`; `check` in `docs-navigation.yml`). A job that needs a skipped
       job is skipped too, so it needs no guard of its own. Exception: a job whose `if` uses `always()`, `failure()` or `cancelled()`
       is not skipped with the job it needs, so it gets the guard itself.
 
@@ -241,10 +241,86 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     - **A draft is never merged as a draft (added 2026-12-27, owner).** A draft pull request whose checks have not all passed is
       marked ready for review before it is merged, and the checks then run on the ready pull request; the trigger types therefore
       include `ready_for_review`.
-    - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job besides `changes`
-      succeeded, so a run skipped for a draft never makes an untested head look green (rule 13).
-    - **TODO.** `wrappers.yml` (pull request 895) and `lint.yml` (pull request 908) are not on `master` yet; each needs the guard
-      in its own pull request (the `lint summary` job runs with `if: always()`, so it gets the guard itself).
+    - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job other than `changes`
+      and the gate `Merge conflicts` succeeded, so a run skipped for a draft never makes an untested head look green (rule 13).
+    - **TODO.** `wrappers.yml` (pull request 895) is not on `master` yet and needs the guard in its own pull request; `lint.yml` is on
+      `master` (read 2026-12-30) with the guard on its jobs (the `lint summary` job runs with `if: always()`, so it has the guard itself).
+
+25. **Merge conflict gate (added 2026-12-30, owner: "learn from CYLTableViewPlaceHolder, learn how to append Merge conflicts to the ci flow").**
+    A run of `ios.yml` that starts when the base branch no longer merges into the pull request head runs none of the other jobs of `ios.yml`.
+    It is not a promise about every pull request: GitHub starts no `pull_request` run for a head that already conflicts, and only `ios.yml` has the
+    gate. Reference: the first job `conflict-gate` of `ChenYilong/CYLTableViewPlaceHolder`, `.github/workflows/ios.yml`, and the section "Merge conflict
+    gate" of its `docs/instructions/ci.md`.
+    - **Read first.** Read this file in full before any CI or CD work (rule 15).
+    - **The job.** `ios.yml` starts with `conflict-gate`, named `Merge conflicts` (ubuntu-latest, `permissions: contents: read`, 5 minutes,
+      `actions/checkout@v4`, no other action). On a pull request it checks out the head commit (`github.event.pull_request.head.sha`, with
+      `fetch-depth: 0`; the reference job's comment says a pull request with conflicts has no `refs/pull/N/merge`, not checked here) and runs the step "Merge the base branch into the pull request
+      head" with `BASE_REF` set to `github.base_ref`. The step merges `origin/<base>` into the head with `--no-commit --no-ff` (the throw-away
+      identity `-c user.name=ci -c user.email=ci@localhost`, no token, no write). This approximates the merge GitHub does; the merge box of the pull
+      request stays authoritative. On a conflict it prints `::error::Cannot merge <base> into this pull request head...` and the conflicting files,
+      and undoes the merge. Exit 1: a conflict, or a merge that failed without a conflicting file (unrelated histories). Exit 2: the test could not
+      run (no base given, `origin/<base>` not fetched, a merge already in progress: nothing is touched); never a pass. An
+      exit 2 shows as a red `Merge conflicts` check although no conflict was found; its `::error::` line starts "Merge conflicts: could not test, no
+      conflict was found:" and names the cause. The refusal on a merge in progress protects a local run of the block; a CI checkout has none.
+      `changes` has `needs: conflict-gate`, so a failed gate skips `changes` and every job behind it. The `stop-<job>` jobs keep reading only their own job and are skipped when the gate fails: the
+      run ends `failure`, not `cancelled`. The gate has no `stop-` job: no job runs beside it (rule 10, "No early stop"). Its job `name` is
+      `Merge conflicts`; no existing check name changed.
+    - **The commands are inline, on purpose.** The step checks out the pull request head, which holds the files of the head
+      only. A script of the repository would be missing in a head cut before it existed: exit 127, a red gate, every job skipped, with no conflict
+      at all (deduced from how the checkout works, not seen in a run; found while the pull request was still a draft). Inline commands need no file of the repository. `scripts/test-ci-merge-conflicts.sh`
+      takes the run block of that step out of the workflow file (by the step name, found at any indent; do not rename it) and runs it in throw-away repositories
+      without a `scripts/` folder, so the test and the workflow run the same lines. The same test reads the structure of the gate job and of `changes`
+      (the keys of the job, `permissions: contents: read`, `shell: bash`, the draft guard, `needs: conflict-gate` without `always()`, `failure()` or
+      `cancelled()`, no `continue-on-error`), matching actions and runners by prefix, so a version bump or a new job between the two stays green;
+      the `shellcheck` job runs it, and `scripts/test-ci-changes.sh` too.
+    - **Why the event test is on the steps.** On `push` and `workflow_dispatch` there is no base to merge. The job still runs, with its steps
+      skipped (`if: github.event_name == 'pull_request'` on each step), and succeeds. A job-level `if` that is false would skip the job, and
+      a job that needs a skipped job is skipped too: `changes` and every job behind it would never run on `master`.
+    - **Drafts (rule 24).** The job-level `if` is the draft guard `github.event_name != 'pull_request' || github.event.pull_request.draft ==
+      false`, as on `changes`. A draft skips the gate, `changes` is skipped with it, and so is every other job of `ios.yml` that needs `changes`.
+      Marking it ready (`ready_for_review`) runs the gate first.
+    - **Before a push or any CI step by hand.** Check that the branch merges with its base: `git -c http.version=HTTP/1.1 fetch origin <base>`
+      (rule 12), then `git merge-tree --write-tree origin/<base> HEAD` (git 2.38 or newer): exit 0 when it merges, 1 on a conflict, with the files in
+      its output. Resolve a conflict before pushing; on a stack member follow
+      `git.md`, "Stacked pull requests" (never merge the base branch into a stack member).
+    - **What the gate can and cannot catch.** GitHub documents that "workflows will not run on `pull_request` activity if the pull request has a merge
+      conflict" ("Events that trigger workflows", `pull_request`; the reference's `ci.md` says the same). So a run never starts for a head that
+      already conflicts. The gate fails a run that does start while the base does not merge: after the base moved on, a full re-run ("Re-run all
+      jobs") starts the job again: GitHub documents that a re-run "will also use the same `GITHUB_SHA` (commit SHA) and `GITHUB_REF` (git ref) of
+      the original event", and that when you re-run failed jobs "jobs that aren't included keep their outputs from the previous attempt" (re-run
+      page), so "Re-run failed jobs" does not run a gate that passed. That the re-run then checks out the head sha of the event and fetches the base
+      as it is now is how the job is written, not seen in a real re-run. It tests the base as fetched at the start of the job; it finds textual conflicts only, not a clean merge that breaks the build; and a conflict that
+      GitHub shows in the merge box is reported by GitHub, not by this job. A timeout (5 minutes) or a cancel of the gate skips all CI of the run;
+      the full-history fetch of this repository runs in front of every pull request run, one more serial step (a `--no-checkout` clone from
+      the development machine on 2026-12-30: 156.53 MiB pack, 22.75 s; not measured on a runner). The real workflow has not run the conflict path; the
+      offline test covers the commands only (clean merge, conflict with the clean files not listed, a base
+      that moved on after a clean run, up to date, strictly behind, no base, a base on origin that was not fetched, a base nowhere, unrelated
+      histories, a merge in progress; the checkout is as it was after each run that is not refused), and the first
+      `pull_request` run of the real workflow shows the clean path. Not verified: a pull request from a fork (whether the head sha can be fetched from
+      the base repository), a base other than `master` or a stacked branch, a deleted base branch on a re-run, a fetch that fails under the HTTP/2
+      early EOF of rule 12 (the gate has no retry), the new test on ubuntu-latest (the `shellcheck` job runs it, and a red there starts
+      `stop-shellcheck`), and the `needs` and `if` wiring in a real run (only the assertions of the test cover it).
+    - **The gate is not tested code.** It succeeds when the base merges, also when every other job is skipped; a draft run
+      skips it, and runs from before the gate existed have none. `scripts/ci-changes.sh` therefore does not count it as a succeeded job (rule 13): a run in which only `changes` and the gate
+      succeeded is never the reference of a documents-only push. `scripts/test-ci-changes.sh` has the case.
+    - **Required checks (read 2026-12-30).** `gh api repos/ChenYilong/CYLTabBarController/rulesets` returns `[]`, and
+      `branches/master/protection` returns 404 "Branch not protected": no check is required today. A skipped
+      required check counts as passing, and a failed gate skips every job behind it. If the owner makes checks required, `Merge conflicts` has to be
+      required with them (and `changes (documents only?)`), or a conflicting pull request shows the other required checks as passing while only the
+      gate is red. GitHub itself still blocks merging a pull request with conflicts, so the gate saves CI minutes and says why; it is not the
+      protection of `master`. The reference repository does not require the gate ("The gate is not a required context"); its one required job that must
+      not be skipped, `iOS 15 runtime`, needs the gate and runs on ubuntu to fail in its first step when the gate fails or is cancelled. This
+      repository has no such job. Changing settings is the owner's decision; an agent only reads them.
+    - **Other workflows, not gated by the pull request that added this rule.** These had a `pull_request` trigger on `master` when probed on 2026-12-30 and belong to the
+      lanes of their platforms; each takes the same job when its lane changes it (rule 24 applies as well): `android.yml`, `harmonyos.yml`,
+      `wechat-miniprogram.yml`, `lint.yml`, `animation-tests.yml`, `plus-child-theme-test.yml`, `scroll-hide-self-test.yml`, `theme-screenshots.yml`,
+      `remote-config-example.yml` and `docs-navigation.yml`. The job is self-contained: copy it as it is (the checkout step, the step with its
+      inline commands, keeping the job name and the draft guard) and add `needs: conflict-gate` to the job `changes` (`docs-navigation.yml` has no
+      `changes`; its job `check` takes the line). It needs no file of the repository, only git. A job whose `if` uses `always()`, `failure()` or
+      `cancelled()` (`lint summary` of `lint.yml`, rule 10) is not skipped when the gate fails: it would report success over skipped jobs. Add
+      `conflict-gate` to its `needs` and make it fail when `needs.conflict-gate.result` is `failure` or `cancelled`. Each copy reports a check
+      named `Merge conflicts` too: if checks are ever required, name each copy after its workflow first, and `scripts/ci-changes.sh` already ignores
+      any name that starts with `Merge conflicts`. The job to copy is `conflict-gate` in `.github/workflows/ios.yml`; the test reads only that file.
 
 ## What an early stop hides
 
