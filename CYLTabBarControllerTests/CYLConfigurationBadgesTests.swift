@@ -425,6 +425,28 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         settle(controller)
     }
 
+    func testSkinValueByNameDoesNotColorTheBadgeButALiteralStyleDoes() throws {
+        let style: [String: Any] = ["color": "#00FF00", "textColor": "#0000FF"]
+        let controller = shown([
+            cylTabBarControllerThemeManagerName: UUID().uuidString,
+            cylTabBarControllerThemes: ["light": ["alert": style]],
+            cylTabBarControllerThemeIdentifier: "light",
+            cylTabBarControllerTabBarItemsAttributes: [
+                tab("A", [badgeValue: "1", cylTabBarItemBadgeAttributes: "@alert"]),
+                tab("B", [badgeValue: "2", cylTabBarItemBadgeAttributes: style]),
+                tab("C", [badgeValue: "3"]),
+            ],
+        ])
+        let named = try XCTUnwrap(host(try XCTUnwrap(controller.viewControllers?[0])))
+        let literal = try XCTUnwrap(host(try XCTUnwrap(controller.viewControllers?[1])))
+        let plain = try XCTUnwrap(host(try XCTUnwrap(controller.viewControllers?[2])))
+        XCTAssertEqual(badgeText(controller, 0), "1")
+        XCTAssertEqual(hex(named.cyl_badgeBackgroundColor), hex(plain.cyl_badgeBackgroundColor))
+        XCTAssertEqual(hex(named.cyl_badgeTextColor), hex(plain.cyl_badgeTextColor))
+        XCTAssertEqual(hex(literal.cyl_badgeBackgroundColor), "#00FF00")
+        XCTAssertEqual(hex(literal.cyl_badgeTextColor), "#0000FF")
+    }
+
     func testTintedSkinColorsTabsButNotBadges() throws {
         let (controller, _) = try flatBadge()
         let skin = CYLDemoTheme("Tinted", tint: .white)
