@@ -62,7 +62,7 @@ flowchart LR
 | [用法](#用法--usage) | [Usage](#用法--usage) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [`items` 中的 `UITabBarItem`](#items-中的-uitabbaritem--uitabbaritem-in-items) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [`UITabBarItem` in `items`](#items-中的-uitabbaritem--uitabbaritem-in-items) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO](#todo) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO](#todo) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO：iOS 17.5 上 27 个单元测试用例失败](#todoios-175-上-27-个单元测试用例失败--todo-27-unit-cases-fail-on-ios-175) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO: 27 unit cases fail on iOS 17.5](#todoios-175-上-27-个单元测试用例失败--todo-27-unit-cases-fail-on-ios-175) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [已知缺口：iOS 17.5 上 27 个单元测试用例失败](#已知缺口ios-175-上-27-个单元测试用例失败--known-gap-27-unit-cases-fail-on-ios-175) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Known gap: 27 unit cases fail on iOS 17.5](#已知缺口ios-175-上-27-个单元测试用例失败--known-gap-27-unit-cases-fail-on-ios-175) |
 | [映射关系](#映射关系--mapping) | [Mapping](#映射关系--mapping) |
 | [Demo](#demo) | [Demo](#demo) |
 | [截图](#截图--screenshots) | [Screenshots](#截图--screenshots) |
@@ -117,7 +117,7 @@ tabBarController.tabBar.standardAppearance = appearance
 | 转换只复制标题、图片、选中图片；代理与 `selectedItem` 返回转换后的 item，之后对原 item 的修改不会同步。`tabBarItems` 仍静默丢弃 `UITabBarItem`。 | Only title, image and selected image are copied; the delegate and `selectedItem` return the converted item, and later changes to the original do not reach the bar. `tabBarItems` still silently drops `UITabBarItem`s. |
 | 单元测试：`CYLTabBarControllerTests/CYLFlatDesignDelegateTests.swift` 中的 `CYLFlatDesignSystemItemsTests`（数量、标题、图片、选中图片；全扁平数组原样传递）。未验证：Release 构建；其他 iOS 版本。`tabBarItems` 丢弃问题为 item 149。 | Unit test: `CYLFlatDesignSystemItemsTests` in `CYLTabBarControllerTests/CYLFlatDesignDelegateTests.swift` (count, title, image, selected image; an all-FlatDesign array passes through unchanged). Not verified: a Release build; other iOS versions. The `tabBarItems` drop is item 149. |
 
-### TODO：iOS 17.5 上 27 个单元测试用例失败 / TODO: 27 unit cases fail on iOS 17.5
+### 已知缺口：iOS 17.5 上 27 个单元测试用例失败 / Known gap: 27 unit cases fail on iOS 17.5
 
 | 中文 | English |
 |:---|:---|

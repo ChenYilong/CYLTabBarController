@@ -36,8 +36,8 @@
 | [限制](#cn限制) | [Limits](#enlimits) |
 | [问题记录](#cn问题记录) | [Bug log](#enbug-log) |
 | [测试与截图](#cn测试与截图) | [Testing and screenshots](#entesting-and-screenshots) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO：1.120.0 的 Android Release 构建与 R8](#cntodo11200-的-android-release-构建与-r8) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO: Android release builds and R8 for 1.120.0](#entodo-android-release-builds-and-r8-for-11200) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO：Flutter 示例 wrapper 的生成步骤没有日志](#cntodoflutter-示例-wrapper-的生成步骤没有日志) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO: The Flutter example wrapper step is not logged](#entodo-the-flutter-example-wrapper-step-is-not-logged) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [未验证：1.120.0 的 Android Release 构建与 R8](#cn未验证11200-的-android-release-构建与-r8) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Not run: Android release builds and R8 for 1.120.0](#ennot-run-android-release-builds-and-r8-for-11200) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [已知缺口：Flutter 示例 wrapper 的生成步骤没有日志](#cn已知缺口flutter-示例-wrapper-的生成步骤没有日志) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Known gap: The Flutter example wrapper step is not logged](#enknown-gap-the-flutter-example-wrapper-step-is-not-logged) |
 | [任务记录](#任务记录--task-log) | [Task log](#任务记录--task-log) |
 
 <!-- navigation:end -->
@@ -215,8 +215,8 @@ bar.setConfigurationJSON(assets.open("tabbar.json").bufferedReader().readText())
 |:---|:---|
 | 六个示例（基础、PAG、Rive，各有 React Native 与 Flutter 版本）各在 iOS 与 Android 上运行，在 iPhone 17 Pro 模拟器（iOS 26.5）与 Android 模拟器（API 35，arm64）上逐项验证：点击每个 Tab、PlusButton 与它的页面、角标递增、长按、样式切换、Rive 的 Play / Stop。单元测试：iOS `CYLTabBarHostViewTests`（17 个：透明区域的触摸与 `touchableRects`、PlusButton 键与每个 context 独立、新的 PlusButton 键与顶层键、Protobuf / JSON / 文本格式中的 PlusButton、宿主视图的创建、下标、PlusButton 页面、长按、角标、图片加载、高度）；Android `CYLTabBarHostViewTest`（14 个：另含配置的标题颜色、角标位置、透明区域）；Flutter `cyl_touch_regions_test.dart`。透明区域在 iOS 与 Android 上都实际点击验证：区域中的点击交给下方页面，PlusButton 伸入区域的部分可以点击。React Native Android 的 debug 版通过 `adb reverse tcp:8081 tcp:8081` 连接 Metro；Flutter 的 PAG 与 Rive 示例另以开启 R8 的发布版验证。没有在真机上运行。 | Six examples (basic, PAG and Rive, each in React Native and Flutter), each on iOS and Android, were checked one by one on an iPhone 17 Pro simulator (iOS 26.5) and an Android emulator (API 35, arm64): every tab, the plus button and its page, the badge counting up, long press, style switching, Rive's Play / Stop. Unit tests: iOS `CYLTabBarHostViewTests` (17: touches in the transparent strip and `touchableRects`, the plus button key and one per context, the new plus button and top-level keys, the plus button in Protobuf / JSON / text format, building the host view, indexes, the plus button's page, long press, badges, image loading, height); Android `CYLTabBarHostViewTest` (14: also the configured title color, the badge position, the strip); Flutter `cyl_touch_regions_test.dart`. The strip was tapped on iOS and Android: a tap in it reaches the page below, and the plus button's part in it can be tapped. React Native Android debug builds reach Metro through `adb reverse tcp:8081 tcp:8081`; the Flutter PAG and Rive demos were also checked as R8-minified release builds. Not run on a device. |
 
-### [CN]TODO：1.120.0 的 Android Release 构建与 R8
-### [EN]TODO: Android release builds and R8 for 1.120.0
+### [CN]未验证：1.120.0 的 Android Release 构建与 R8
+### [EN]Not run: Android release builds and R8 for 1.120.0
 
 | 中文 | English |
 |:---|:---|
@@ -226,8 +226,8 @@ bar.setConfigurationJSON(assets.open("tabbar.json").bufferedReader().readText())
 | **已知缺陷、API 与兼容性风险、优化机会：** 没有记录已知缺陷；本项不改 API。R8 是否保留运行所需的类尚未针对本次发布验证。没有记录优化机会。 | **Known defects, API and compatibility risks, optimization:** no known defect is recorded; this item changes no API. Whether R8 keeps every class needed at run time is not verified for this release. No optimization is recorded. |
 | **需要的验证：** 构建通过；安装后在模拟器或设备上打开 App，切换每个 Tab 并点击 PlusButton，没有崩溃或缺失的类。 | **Verification required:** the builds pass; the installed app, on an emulator or a device, opens, switches every tab and takes a tap on the plus button with no crash and no missing class. |
 
-### [CN]TODO：Flutter 示例 wrapper 的生成步骤没有日志
-### [EN]TODO: The Flutter example wrapper step is not logged
+### [CN]已知缺口：Flutter 示例 wrapper 的生成步骤没有日志
+### [EN]Known gap: The Flutter example wrapper step is not logged
 
 | 中文 | English |
 |:---|:---|
