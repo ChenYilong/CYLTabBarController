@@ -77,9 +77,9 @@ export class CYLLiquidGlassMaterial {
 /**
  * [EN] The glass capsule (the expanded bar and the minimized ball): the fallback blur and the material's shadow; the radius makes
  *      it a capsule at any height. It sets no background color: the controller's row does (the app's `barTintColor`, else none),
- *      because a modifier value is not applied again when the row updates.
+ *      so the bar is see-through from the start.
  * [CN] 玻璃胶囊（展开的 TabBar 与缩小后的球）：退化模糊与材质阴影；圆角使其在任何高度都是胶囊。它不设置背景色：由控制器的行设置
- *      （App 的 `barTintColor`，否则无），因为行更新时 modifier 的值不会重新应用。
+ *      （App 的 `barTintColor`，否则无），因此 TabBar 从一开始就是透明的。
  */
 export class CYLLiquidGlassCapsuleModifier implements AttributeModifier<RowAttribute> {
   height: number;

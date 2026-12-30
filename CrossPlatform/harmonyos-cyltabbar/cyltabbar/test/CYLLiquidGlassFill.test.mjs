@@ -1,11 +1,9 @@
-// [EN] The Liquid Glass bar must be filled the same on its first show as after an update. The row's chain sets `.backgroundColor` and
-//      the capsule's attributeModifier may set it too: on the first show the modifier wins, but on an update ArkUI applies the
-//      chain again and a modifier value only when it changed (arkui_ace_engine ArkComponent.ts, ModifierWithKey.applyStage), so
-//      the chain wins. This reads the two expressions from the source and evaluates them; the pixels are proved on a device.
+// [EN] The Liquid Glass bar is meant to be filled the same on its first show as after an update. These tests read the two
+//      `backgroundColor` expressions from the source and evaluate them under a model of ArkUI that we wrote. Passing tests do not
+//      prove ArkUI behaviour: the model has not been traced on a device, and no pixel is checked here.
 //      Run: node --test (in the harmonyos-cyltabbar folder).
-// [CN] 液态玻璃 TabBar 首次显示时的填充必须与更新后相同。行的链式调用设置 `.backgroundColor`，胶囊的 attributeModifier 也可能设置：
-//      首次显示时 modifier 生效，但更新时 ArkUI 重新执行链式调用，而 modifier 的值只在变化时才应用，因此链式调用生效。本测试从源码
-//      读取这两个表达式并求值；实际像素需在设备上验证。运行：在 harmonyos-cyltabbar 目录执行 node --test。
+// [CN] 液态玻璃 TabBar 首次显示时的填充应与更新后相同。本测试从源码读取两个 `backgroundColor` 表达式，并按我们自己编写的 ArkUI 模型求值。
+//      测试通过并不证明 ArkUI 的实际行为：该模型未在设备上跟踪，这里也不检查像素。运行：在 harmonyos-cyltabbar 目录执行 node --test。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

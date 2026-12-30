@@ -2338,12 +2338,11 @@ export struct CYLTabBarController {
         // [EN] Classic / FlatDesign: the container paints the bar color once, so a translucent theme color (e.g. #17203ACC)
         //      is the same above and under the gesture bar (painted twice, the row looked darker than the strip).
         // [CN] 经典 / 扁平样式：由容器统一绘制 TabBar 颜色，半透明主题色在手势条上下一致（绘制两次时 TabBar 比下方条带更深）。
-        // [EN] The row's fill has this one writer, also for Liquid Glass (`barTintColor`, or none). ArkUI applies this chain again
-        //      on every update of the row, but an attributeModifier value only when it changes: a fill set by the capsule
-        //      modifier was painted on the first show and wiped by the first tap (the bar looked solid white until then).
-        // [CN] 行的填充只在这里写入，液态玻璃也一样（`barTintColor`，否则无填充）。ArkUI 在行的每次更新时重新执行这条链式调用，
-        //      而 attributeModifier 的值只在变化时才重新应用：胶囊 modifier 设置的填充只在首次显示时绘制，第一次点击后即被覆盖
-        //      （在此之前 TabBar 看起来是纯白的）。
+        // [EN] The row's fill is set here, also for Liquid Glass (`barTintColor`, or none); the capsule modifier sets no background
+        //      color. While the modifier also set a default fill, the bar stayed white on the emulator until a tab was tapped; why
+        //      has not been traced.
+        // [CN] 行的填充在这里设置，液态玻璃也一样（`barTintColor`，否则无填充）；胶囊 modifier 不设置背景色。此前 modifier 也设置默认填充时，
+        //      模拟器上 TabBar 在点击 Tab 之前一直是白色的；原因尚未跟踪。
         .backgroundColor(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? (this.barTintColor ?? Color.Transparent) : Color.Transparent)
         // [EN] Liquid Glass: no border on the row (ArkUI paints a border over the children, a line across the raised plus
         //      button); the glass rim is drawn by cylGlassSheen, under the tabs. The classic top line would also leave the
