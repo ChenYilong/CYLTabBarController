@@ -332,9 +332,9 @@ export default function parityBatch5Test() {
     });
 
     it('didStop follows looping turned on after an ended pass', 0, async (done: Function) => {
-      // [EN] Continues the probe the case before it showed, without a new show. [CN] 沿用前一个用例显示的探测条目，不重新显示。
+      // [EN] Continues the probe the case before it showed, without a new show: the keep check is the probe's own label, which the setup case has just read and so is on screen. [CN] 沿用前一个用例显示的探测条目，不重新显示：保留检查使用探测条目自己的标签，准备用例刚读过它，因此它在屏幕上。
       // [EN] Looping turned on after a pass ended plays again, so Stop posts once. [CN] 一遍播放结束后开启循环会再次播放，因此 Stop 发出一次。
-      const driver = await cylOpenScreen('testability/pages/ParityBatch5', 'cyl-p5-show-loop');
+      const driver = await cylOpenScreen('testability/pages/ParityBatch5', 'cyl-p5-loop-progress');
       const ended = await cylWaitText(driver, 'cyl-p5-loop-playing', 'false', 2000);
       cylExpect('the play-once pass ended first', ended === 'false', `playing ${ended}`);
       const loop = await cylPressProbe(driver, 'loop', 'loop');
@@ -353,9 +353,9 @@ export default function parityBatch5Test() {
     });
 
     it('didStop follows the last-frame flag turned on while playing', 0, async (done: Function) => {
-      // [EN] Continues the probe the case before it showed, without a new show. [CN] 沿用前一个用例显示的探测条目，不重新显示。
+      // [EN] Continues the probe the case before it showed, without a new show: the keep check is the probe's own label, which the setup case has just read and so is on screen. [CN] 沿用前一个用例显示的探测条目，不重新显示：保留检查使用探测条目自己的标签，准备用例刚读过它，因此它在屏幕上。
       // [EN] The last-frame flag turned on while playing ends the pass. [CN] 播放中开启最后一帧标志会结束这一遍。
-      const driver = await cylOpenScreen('testability/pages/ParityBatch5', 'cyl-p5-show-post');
+      const driver = await cylOpenScreen('testability/pages/ParityBatch5', 'cyl-p5-post-progress');
       await cylPressProbe(driver, 'post', 'restart');
       const rested = await cylPressProbe(driver, 'post', 'flag');
       cylExpect('flag on while playing: not playing', rested[1] === 'false', `playing ${rested[1]}`);
