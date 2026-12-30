@@ -770,21 +770,6 @@ class _ExamplePageState extends State<CYLExamplePage> {
     final title = _plusPageSelected
         ? 'PlusChildViewController'
         : _items[_selectedIndex].title!;
-    // FlatDesign: a skin's tint colors the badges without a color of their own (`badgeBackgroundColor` of the appearance);
-    // Liquid Glass keeps them red. 扁平样式：皮肤的 tint 为没有自定颜色的角标着色（appearance 的 `badgeBackgroundColor`）；液态玻璃下仍为红色。
-    final tintsBadges = widget.styleType == 'flatDesign' && skin.tint != null;
-    final badges = [
-      for (final badge in _badges)
-        badge != null && badge.color == null && tintsBadges
-            ? CYLTabBarBadge(
-                badge.value,
-                color: skin.tint,
-                animation: badge.animation,
-                radius: badge.radius,
-                centerOffset: badge.centerOffset,
-              )
-            : badge,
-    ];
     return Scaffold(
       // The page scrolls under the floating bar, as in the Objective-C example. 页面在悬浮的 TabBar 下方滚动，与 Objective-C 示例相同。
       extendBody: true,
@@ -1005,7 +990,7 @@ class _ExamplePageState extends State<CYLExamplePage> {
         plusButton: _skinnedPlusButton(skin),
         configuration: _skinnedConfiguration(skin),
         selectedIndex: _plusPageSelected ? null : _selectedIndex,
-        badgeStyles: badges,
+        badgeStyles: _badges,
         plusButtonBadge: _decorated
             ? const CYLTabBarBadge(
                 '1',

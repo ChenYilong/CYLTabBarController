@@ -389,18 +389,6 @@ function homePageTitle(selectedIndex: number, styleType: CYLStyleType): string {
   return styleType === 'liquidGlass' ? `${t('Home')} (Liquid)` : t('Home');
 }
 
-/**
- * [EN] FlatDesign: a skin's tint colors the badges without a color of their own (`badgeBackgroundColor` of the
- *      appearance); Liquid Glass keeps them red.
- * [CN] 扁平样式：皮肤的 tint 为没有自定颜色的角标着色（appearance 的 `badgeBackgroundColor`）；液态玻璃下仍为红色。
- */
-function badgesInSkin(badges: (CYLTabBarBadge | null)[], styleType: CYLStyleType, skin: CYLSkin): (CYLTabBarBadge | null)[] {
-  if (styleType !== 'flatDesign' || !skin.tint) {
-    return badges;
-  }
-  return badges.map((badge) => (badge && !badge.color ? { ...badge, color: skin.tint } : badge));
-}
-
 /** [EN] The values the demo rows show, in the current language, as the Objective-C example. [CN] 演示列表各行显示的值，使用当前语言，与 Objective-C 示例相同。 */
 function demoValues(skinName: string, selectedIndex: number, titleOffset: number): Record<string, string> {
   const selectedTitle = selectedIndex === 0 ? 'Refresh' : (ITEMS[selectedIndex]!.title as string);
@@ -534,7 +522,6 @@ function CYLMainTabBar({
   // 角标样例副标题使用页面的 `title`；点击角标行只修改 `navigationItem.title`（「Home (n)」）。
   const pageTitle = homePageTitle(selectedIndex, styleType);
   const { skin } = skinPicker;
-  const skinnedBadges = badgesInSkin(badgeStyles, styleType, skin);
 
   const insetTop = useSafeAreaInsets().top;
 
@@ -633,7 +620,7 @@ function CYLMainTabBar({
         plusButton={skinnedPlusButton(skin)}
         configuration={skinnedConfiguration(skin)}
         selectedIndex={plusPageSelected ? -1 : selectedIndex}
-        badgeStyles={skinnedBadges}
+        badgeStyles={badgeStyles}
         plusButtonBadge={decorated ? { value: '1', animation: 'bounce' } : undefined}
         tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].light] : []}
         tabCoverDarkImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].dark] : []}

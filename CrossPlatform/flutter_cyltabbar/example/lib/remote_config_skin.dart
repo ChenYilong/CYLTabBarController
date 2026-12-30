@@ -9,7 +9,6 @@
 // 2026-12-09（Windows）只运行了这些单元测试；未在设备上运行。
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'cyl_skins.dart';
 
@@ -76,28 +75,11 @@ Map<String, Object?> skinValues(CYLSkin skin) {
     if (skin.name == kDarkSkin) 'CYLTabBarUserInterfaceStyle': 'dark',
     'CYLTabBarItemTitleColor': normal,
     'CYLTabBarItemSelectedTitleColor': skin.tint,
-    // [EN] The tint is also the badges' color, as in the iOS example, unless it is too light for the badge's white text (campaign's white tint
-    //      hid "NEW"); then the badge keeps its red. [CN] 强调色也是角标颜色，与 iOS 示例相同；但强调色太浅、角标的白色文字看不清时除外（campaign 的
-    //      白色强调色使 "NEW" 看不见），此时角标保持红色。
-    if (!isLightColor(skin.tint)) 'CYLTabBarItemBadgeBackgroundColor': skin.tint,
     if (skin.icons == null && skin.network == null) ...{
       'CYLTabBarItemIconColor': normal,
       'CYLTabBarItemSelectedIconColor': skin.tint,
     },
   };
-}
-
-/// [EN] Whether white text is hard to read on `color` (`#RRGGBB`; relative luminance above 0.6). Other forms count as dark. As in the React Native demo.
-/// [CN] `color`（`#RRGGBB`）上的白色文字是否难以看清（相对亮度大于 0.6）。其他格式视为深色。与 React Native 演示相同。
-bool isLightColor(String? color) {
-  final value = _hex(color);
-  if (value == null) return false;
-  double linear(int shift) {
-    final channel = ((value >> shift) & 0xFF) / 255;
-    return channel <= 0.03928 ? channel / 12.92 : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
-  }
-
-  return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0) > 0.6;
 }
 
 Map<String, Object?> _tab(String title, String image, String identifier) => {

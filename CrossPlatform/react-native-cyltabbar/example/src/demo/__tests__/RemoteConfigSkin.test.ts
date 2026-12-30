@@ -28,7 +28,6 @@ const {
   THEME_IDENTIFIER,
   THEMES,
   badgesLine,
-  isLightColor,
   overlayBadges,
   overlayOf,
   shownSkin,
@@ -110,18 +109,9 @@ describe('Remote Config skin demo', () => {
     const configuration = tabBarConfiguration(overlayFrom(bundled, 1), false);
     const campaign = (configuration[THEMES] as Record<string, Record<string, unknown>>).campaign;
     expect(campaign?.CYLTabBarBackgroundColor).toBe('#004D40');
-    // [EN] Its white tint would hide the badge's white text: the badge keeps its red. [CN] 其白色强调色会使角标的白色文字看不见：角标保持红色。
+    // [EN] A skin never colors a badge: the badge has its own colors. [CN] 皮肤从不给角标上色：角标有自己的颜色。
     expect(campaign?.CYLTabBarItemBadgeBackgroundColor).toBeUndefined();
-    expect(skinValues({ name: 'Dark tint', tint: '#004D40' } as Parameters<typeof skinValues>[0]).CYLTabBarItemBadgeBackgroundColor).toBe('#004D40');
-  });
-
-  it('white text is hard to read on light colors only', () => {
-    expect(isLightColor('#FFFFFF')).toBe(true);
-    expect(isLightColor('#fff')).toBe(true);
-    expect(isLightColor('#FFEB3B')).toBe(true);
-    expect(isLightColor('#004D40')).toBe(false);
-    expect(isLightColor('#FF3B30')).toBe(false);
-    expect(isLightColor('rgb(255,255,255)')).toBe(false);
+    expect(skinValues({ name: 'Dark tint', tint: '#004D40' } as Parameters<typeof skinValues>[0]).CYLTabBarItemBadgeBackgroundColor).toBeUndefined();
   });
 
   it('the client: pending becomes active at the next launch, button fetches are throttled for 3 s', () => {
