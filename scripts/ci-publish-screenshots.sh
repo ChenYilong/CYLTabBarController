@@ -300,7 +300,7 @@ publish_images() {
     return 0
   fi
   if [[ -z "$TOKEN" ]]; then
-    note "No token for the image repository (a pull request from a fork or Dependabot has no secrets): no image is published; the comment lists the artifact files."
+    note "No token for the image repository (a pull request from a fork or Dependabot is expected to run without the secret): no image is published; the comment lists the artifact files."
     return 0
   fi
   folder="$IMAGE_FOLDER/pr-$PR_NUMBER/$LANE"
