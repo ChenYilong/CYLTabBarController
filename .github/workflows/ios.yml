@@ -10,8 +10,8 @@ name: iOS
 
 on:
   pull_request:
-    # [EN] A draft pull request runs no job (guard on the job `changes`); marking it ready starts the checks (docs/instructions/ci-cd.md, rule 24).
-    # [CN] 草稿 PR 不运行任何 job（判断在 `changes` job 上）；标记为 ready 后开始检查（docs/instructions/ci-cd.md，规则 24）。
+    # [EN] A draft pull request runs no job (guard on the jobs `conflict-gate` and `changes`); marking it ready starts the checks (docs/instructions/ci-cd.md, rule 24).
+    # [CN] 草稿 PR 不运行任何 job（判断在 `conflict-gate` 与 `changes` job 上）；标记为 ready 后开始检查（docs/instructions/ci-cd.md，规则 24）。
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [ master ]
@@ -21,6 +21,32 @@ permissions:
   contents: read
 
 jobs:
+  # [EN] First job: no other job starts when the base branch does not merge into the pull request head (docs/instructions/ci-cd.md, rule 25).
+  #      A draft runs nothing (rule 24: the guard is on the job). On push and workflow_dispatch the job runs with its steps skipped: a job
+  #      skipped by its own `if` would also skip `changes` and every job behind it, so the event test is on the steps. Read-only token, no write.
+  # [CN] 第一个 job：基准分支无法合并进 PR head 时，其他 job 都不启动（docs/instructions/ci-cd.md，规则 25）。草稿 PR 什么都不运行
+  #      （规则 24：判断在 job 上）。push 与 workflow_dispatch 时 job 运行但跳过所有步骤：job 自己的 `if` 为假会连带跳过 `changes` 及其后的
+  #      所有 job，所以事件判断放在步骤上。只读令牌，不写入。
+  conflict-gate:
+    name: Merge conflicts
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # [EN] The head commit itself: a pull request with conflicts has no refs/pull/N/merge. [CN] 检出 head 提交本身：有冲突的 PR 没有 refs/pull/N/merge。
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Merge the base branch into the pull request head
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: bash scripts/ci-merge-conflicts.sh
+
   # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
   #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also when no commit near the head has a successful run of this
   #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md, rule 10). Never use a skip marker in a commit message.
@@ -29,6 +55,7 @@ jobs:
   changes:
     name: changes (documents only?)
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: conflict-gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -76,6 +103,8 @@ jobs:
         run: sh scripts/test-publish-jdk.sh
       - name: "HarmonyOS release rewrites file: dependencies in HAR copies (offline)"
         run: sh scripts/test-harmonyos-release-hars.sh
+      - name: Merge conflict gate script tests (docs/instructions/ci-cd.md, rule 25)
+        run: bash scripts/test-ci-merge-conflicts.sh
 
   # [EN] Swift Package Manager lint (owner 2026-12-04): undeclared imports, then an explicit-module build.
   # [CN] Swift Package Manager 检查（owner 2026-12-04）：未声明的 import，以及显式模块构建。
