@@ -19,8 +19,8 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
 6. **Reading results.** Ask for the runs of the full head SHA (`mcp__github__actions_list`); an eight-character SHA matches nothing.
    Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head, but `cancelled` alone
    does not mean superseded: a failed job that has a stop job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its
-   run (rule 10). No stop job: the job `conflict-gate` of `ios.yml` (rule 25), the five matrix jobs (`language`, `test`, `self-test`, `screenshots`, `examples`),
-   `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `animation-tests.yml`, `harmonyos.yml`), `android.yml` and
+   run (rule 10). No stop job: the job `conflict-gate` of `ios.yml` (rule 25), the five matrix jobs (`language`, `test`, `self-test`, the `screenshots` job of
+   `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `animation-tests.yml`, `harmonyos.yml`), `android.yml` and
    `wechat-miniprogram.yml` (their jobs run one after the other). The failed job reads `failure`; read the job results before judging a cancelled run.
 7. **Stuck queue.** If jobs stay queued for a long time, the local results stand in for them; say so in the report and keep checking.
 8. **Report.** Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version), with the result line.
