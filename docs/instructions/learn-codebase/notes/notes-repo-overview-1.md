@@ -2,7 +2,7 @@
 
 - commit read: e63965aa3 (branch master); previous snapshot read: 05448162
 - date: 2026-12-16
-- Nothing was built, run, installed or published. Registry state (what is really on Maven Central, npm, pub.dev, ohpm, CocoaPods trunk) was NOT queried; every "published" statement below comes from repository text only.
+- Nothing was built, run, installed or published. For the release, CocoaPods trunk (29 Dec 2026, UTC) and Maven Central (30 Dec 2026, UTC) were queried with read-only requests, as the release pull request reports. npm, pub.dev and ohpm were not queried; every other "published" statement below comes from repository text only.
 - scope: scripts, .github, .agents, .claude-plugin, root files, top-level docs/*.md, docs/instructions. Old content of this note (session chatter from the 2026-11-29 run) was replaced; the facts that stay valid are folded in.
 
 ## 0. Coverage (honest)
@@ -102,7 +102,7 @@ Everything is version **1.120.0** unless noted. "Documented" means the repositor
 ### 4.1 Wrong or stale statements in docs and skills
 
 - **docs/Usage-Guide.md**: the CocoaPods blocks now pin the pods by git tag 1.120.0. Lines 107 and 119 keep `pod search` and `pod repo update`, and the guide starts with CocoaPods while README says SwiftPM first.
-- `scripts/pod-lint.sh` and `scripts/pod-lint.xcconfig` do not exist; release.sh and release.xcconfig replaced them. Outside `docs/instructions/`, 9 documents still name `scripts/pod-lint.sh` on 45 lines: Agent-Rules-Tasks.md, Animated-Item-Badge.md, Animated-Item.md, Carthage-Example.md, Lifecycle-Library.md, Mac-CI-CD.md, Merge-To-Master.md, Swift-Migration.md and Swift-Package-Slimming.md (all under `docs/`). Animated-Item.md and Swift-Migration.md also name `scripts/pod-lint.xcconfig` (counted with `git grep`).
+- `scripts/pod-lint.sh` and `scripts/pod-lint.xcconfig` do not exist; release.sh and release.xcconfig replaced them. Outside `docs/instructions/`, 8 documents still name `scripts/pod-lint.sh` on 31 lines: Merge-To-Master.md (9), Animated-Item-Badge.md (6), Lifecycle-Library.md (5), Animated-Item.md (4), Swift-Package-Slimming.md (2), Mac-CI-CD.md (2), Carthage-Example.md (2) and Swift-Migration.md (1), all under `docs/`. Animated-Item.md and Swift-Migration.md also name `scripts/pod-lint.xcconfig` (counted with `git grep`).
 - **docs/Carthage.md** says the zip holds CYLTabBarController.xcframework and CYLAnimatedItem.xcframework and tells the user to drag both; docs/Usage-Guide.md tells to drag only CYLTabBarController.xcframework; scripts/release.sh builds and zips **four** (adds CYLBadge, CYLUtilsKit), and ios.yml has a carthage job.
 - **README.md** SwiftPM table row: line 346 shows `from: "1.120.0"`.
 - **docs/CocoaPods.md**: line 35 pins `:tag => '1.120.0'` and there are no branch lines.
@@ -113,7 +113,7 @@ Everything is version **1.120.0** unless noted. "Documented" means the repositor
 - **docs/instructions/dependencies.md**: the section "Depending on CYLTabBarController" still orders CocoaPods commit pins and `scripts/latest-cyl-commit.sh --sha/--podfile`; the script rejects those flags. A banner at the top says superseded, but the text is the opposite of the current rule.
 - **AGENTS.md** breaks its own rule "no part may contain links except the final table": line 107 has a Markdown link and line 126 has raw URLs.
 - **NO_AUTO_SYNC path**: AGENTS.md and docs/instructions/git.md say `touch .git/NO_AUTO_SYNC`; docs/Animated-Item-Badge.md line 894 says `.git/hooks/NO_AUTO_SYNC`. In a linked worktree `.git` is a file, so `touch .git/NO_AUTO_SYNC` fails there (not tried).
-- **docs/Swift-Guide.md** links ../Example-Swift/Podfile; docs/PlusButton-Badge.md and docs/Tab-Icon-Animation-Quick-Start.md link ../Example/MainTabBarController.m. Neither file exists in git (Example/ has MainTabBarController.swift).
+- **docs/Swift-Guide.md** line 70 links to `Example-Swift/Podfile` and **docs/PlusButton-Badge.md** line 110 links to `Example/MainTabBarController.m`, both as absolute GitHub blob URLs pinned to a commit (`9b206c66e4` and `fb9434a190`); neither file exists in git now. **docs/Tab-Icon-Animation-Quick-Start.md** line 107 names `Example/MainTabBarController.m` only in a code-block comment.
 - Comment in Example-Swift-Carthage/Cartfile about 1.100.0: the file has no such comment.
 - Package.swift line 7: "SPM mirrors the CocoaPods CYLFlatDesignTabBar subspec: Core + FlatDesign + LottieSwift ... there is no Core-only variant" is outdated now that traits and component products exist (it may still be partly true for the CYLTabBarController product; not checked).
 
@@ -142,7 +142,7 @@ Everything is version **1.120.0** unless noted. "Documented" means the repositor
 3. Should `release.sh bump` also set versions in package.json, pubspec.yaml, oh-package.json5 (and plugin.json)? Several scripts and docs claim it does.
 4. Is the README row 363 intentionally kept as a record, or should it be rewritten now that the mirror has the four products and traits?
 5. Should cyl-new-project be added to plugin.json (README and the mirror README both recommend it)?
-6. Do the pod-lint.sh references in 9 documents outside docs/instructions/ refer to a script removed on purpose (CocoaPods removal, 2026-12-06)? If yes, the docs need a rename to release.sh.
+6. Do the pod-lint.sh references in 8 documents outside docs/instructions/ refer to a script removed on purpose (CocoaPods removal, 2026-12-06)? If yes, the docs need a rename to release.sh.
 7. Flutter iOS pins: the plugin's Package.swift keeps the minimum `from: "1.100.4"`; install lines show 1.120.0.
 
 ## 6. Hand-over facts for skill and README writers
