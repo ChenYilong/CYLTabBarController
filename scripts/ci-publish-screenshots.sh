@@ -1,90 +1,157 @@
 #!/bin/bash
 # Run: scripts/ci-publish-screenshots.sh
 #
-# [EN] Links the example screenshots of a CI run in ONE pull request comment (docs/instructions/ci-cd.md, rule 25). Platform neutral.
-#      1. Lists the artifact files of this run (`gh api repos/<repo>/actions/runs/<run>/artifacts`) and keeps those whose name starts with
-#         `example-screenshot-` (iOS: `example-screenshot-<demo>`; another lane, for example Android: `example-screenshot-android-<example>`).
-#      2. Writes one link per artifact file and the link to the run to the job summary.
-#      3. Creates ONE comment on the pull request, found by the marker below, and updates it in place on every later run.
-#      Nothing is committed anywhere. GitHub shows no image inline from an artifact file: a link downloads a zip file from the run page
-#      (signed in to GitHub), and artifact files expire after SCREENSHOT_RETENTION_DAYS days (the retention-days of the upload step); the
-#      comment says so. A token that cannot comment (a pull request from a fork) only gets the summary; the script still exits 0.
-#      No artifact file: no comment is created or changed (the earlier comment keeps the links of the last run that had screenshots).
-#      Needs gh and bash 3.2 or newer. Environment: GH_TOKEN (or GITHUB_TOKEN), GITHUB_REPOSITORY, GITHUB_RUN_ID; optional
-#      GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY, PR_NUMBER, HEAD_SHA (the pull request's head), SCREENSHOT_RETENTION_DAYS (default 14).
-# [CN] 在一条 PR 评论中链接 CI 运行的示例截图（docs/instructions/ci-cd.md，规则 25）。与平台无关。
-#      1. 列出本次运行的 artifact 文件（`gh api repos/<repo>/actions/runs/<run>/artifacts`），保留名称以 `example-screenshot-` 开头的
-#         （iOS：`example-screenshot-<demo>`；其他平台，例如 Android：`example-screenshot-android-<example>`）。
-#      2. 把每个 artifact 文件的链接和运行页面的链接写入 job summary。
-#      3. 在 PR 上创建一条评论（用下面的标记查找），之后每次运行原地更新。
-#      不向任何地方提交文件。GitHub 不会在评论中内联显示 artifact 里的图片：链接会从运行页面下载 zip 文件（需登录 GitHub），
-#      artifact 文件在 SCREENSHOT_RETENTION_DAYS 天后过期（即上传步骤的 retention-days）；评论中会这样说明。令牌无法评论
-#      （来自 fork 的 PR）时只写 summary，脚本仍以 0 退出。没有 artifact 文件：不创建也不修改评论（之前的评论保留最近一次有截图的运行的链接）。
-#      需要 gh 与 bash 3.2 及以上。环境变量：GH_TOKEN（或 GITHUB_TOKEN）、GITHUB_REPOSITORY、GITHUB_RUN_ID；可选 GITHUB_SERVER_URL、
-#      GITHUB_STEP_SUMMARY、PR_NUMBER、HEAD_SHA（PR 的 head）、SCREENSHOT_RETENTION_DAYS（默认 14）。
+# [EN] Lists the example screenshots of ONE workflow run in ONE pull request comment per lane (docs/instructions/ci-cd.md, "Example
+#      screenshots as one pull request comment"). Platform neutral; nothing is committed anywhere.
+#      A lane is one workflow of the pull request (iOS: ios.yml, lane `ios`; another lane, for example Android, calls this script from its own
+#      workflow with SCREENSHOT_LANE=android). The script sees only the artifact files of its own run, so each lane has its own comment, found by
+#      the marker `<!-- cyl-example-screenshots:<lane> -->`, and neither touches the other.
+#      1. Lists the artifact files of this run (`gh api repos/<repo>/actions/runs/<run>/artifacts`, all pages) whose name starts with
+#         `example-screenshot-<lane>-`; unexpired ones only; of two files with one name the newest. Writes them to the job summary.
+#      2. Creates ONE comment (author github-actions[bot]) and updates it in place on every later run. A comment of another author with the
+#         marker is never touched. With no artifact file, an existing comment of the lane is updated to say so (earlier links may have expired);
+#         without one, nothing is created.
+#      3. Writes nothing when the listing of artifact files or of comments failed (the reason goes to the summary and a warning annotation),
+#         when the pull request head is no longer HEAD_SHA (a newer run owns the comment), or when the token cannot write (a pull request from
+#         a fork): the summary then has the links. The exit code is 0 in all these cases.
+#      The comment states what the listing returns (name, size, expiry date) and the retention of the workflow; it is cut below the 65536
+#      characters GitHub allows.
+#      Needs gh (its --jq is built in) and bash 3.2 or newer. Environment: GH_TOKEN (or GITHUB_TOKEN),
+#      GITHUB_REPOSITORY, GITHUB_RUN_ID, SCREENSHOT_RETENTION_DAYS (required: the retention-days of the upload step); optional
+#      SCREENSHOT_LANE (default ios), PR_NUMBER, HEAD_SHA (the pull request's head), GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY.
+# [CN] 每条 PR 评论按「通道」列出同一次 workflow 运行的示例截图（docs/instructions/ci-cd.md，“Example screenshots as one pull request comment”）。
+#      与平台无关；不向任何地方提交文件。
+#      一个通道对应 PR 的一个 workflow（iOS：ios.yml，通道 `ios`；其他通道，例如 Android，在自己的 workflow 中用 SCREENSHOT_LANE=android 调用本脚本）。
+#      脚本只看得到本次运行自己的 artifact 文件，所以每个通道有自己的评论，用标记 `<!-- cyl-example-screenshots:<通道> -->` 查找，互不影响。
+#      1. 列出本次运行中名称以 `example-screenshot-<通道>-` 开头的 artifact 文件（`gh api repos/<repo>/actions/runs/<run>/artifacts`，所有分页），
+#         只要未过期的；同名取最新的一个。写入 job summary。
+#      2. 创建一条评论（作者 github-actions[bot]），之后每次运行原地更新。其他作者带有标记的评论绝不修改。没有 artifact 文件时，已有的本通道评论
+#         更新为“本次没有产出”（之前的链接可能已过期）；没有评论时不创建。
+#      3. 以下情况不写评论：artifact 或评论的列表调用失败（原因写入 summary 与警告注解）、PR 的 head 已不是 HEAD_SHA（更新的运行负责评论）、
+#         令牌无写权限（来自 fork 的 PR），此时 summary 中有链接。这些情况退出码都是 0。
+#      评论只写列表返回的内容（名称、大小、过期日期）和 workflow 的保留天数；长度截断在 GitHub 允许的 65536 字符以内。
+#      需要 gh 与 bash 3.2 及以上。环境变量：GH_TOKEN（或 GITHUB_TOKEN）、GITHUB_REPOSITORY、GITHUB_RUN_ID、SCREENSHOT_RETENTION_DAYS
+#      （必填：上传步骤的 retention-days）；可选 SCREENSHOT_LANE（默认 ios）、PR_NUMBER、HEAD_SHA（PR 的 head）、GITHUB_SERVER_URL、GITHUB_STEP_SUMMARY。
 set -euo pipefail
 
-MARKER="<!-- cyl-example-screenshots -->"
-PREFIX="example-screenshot-"
+LANE=${SCREENSHOT_LANE:-ios}
+if [[ ! "$LANE" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+  echo "error: SCREENSHOT_LANE must be lower case letters, digits and dashes (got '$LANE')" >&2
+  exit 2
+fi
+DAYS=${SCREENSHOT_RETENTION_DAYS:-}
+if [[ ! "$DAYS" =~ ^[0-9]+$ ]]; then
+  echo "error: SCREENSHOT_RETENTION_DAYS (the retention-days of the upload step) must be set to a number" >&2
+  exit 2
+fi
+MARKER="<!-- cyl-example-screenshots:$LANE -->"
+PREFIX="example-screenshot-$LANE-"
+BOT="github-actions[bot]"
 SERVER_URL=${GITHUB_SERVER_URL:-https://github.com}
 RUN_URL="$SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/null}
-DAYS=${SCREENSHOT_RETENTION_DAYS:-14}
-HEAD=${HEAD_SHA:-${GITHUB_SHA:-unknown}}
+HEAD=${HEAD_SHA:-}
+MAX_BODY=60000
 export GH_TOKEN=${GH_TOKEN:-${GITHUB_TOKEN:-}}
+ERRFILE=$(mktemp)
+trap 'rm -f "$ERRFILE"' EXIT
 
-# [EN] The artifact files of this run, one "<id><TAB><name>" per line. A failed call is a warning: there is then nothing to link.
-#      Every line is checked (a numeric id, a name of letters, digits, dot, dash and underscore): the name goes into a comment.
-# [CN] 本次运行的 artifact 文件，每行 "<id><TAB><name>"。调用失败只是警告：此时没有可链接的内容。
-#      每一行都会检查（数字 id；名称只含字母、数字、点、短横线、下划线）：名称会写进评论。
-LISTING=""
-if ! LISTING=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate \
-  --jq ".artifacts[] | select(.expired | not) | select(.name | startswith(\"$PREFIX\")) | \"\\(.id)\\t\\(.name)\"" 2> /dev/null); then
-  echo "warning: could not list the artifact files of the run; nothing to link" >&2
-  LISTING=""
+# [EN] One line of gh's stderr, safe inside a summary line and a workflow command. [CN] gh 的 stderr 压成一行，可安全用于 summary 和 workflow 命令。
+oneline() { tr '\r\n' '  ' < "$ERRFILE" | sed -e 's/::/: :/g' -e 's/[[:space:]]*$//' | cut -c1-300; }
+# [EN] A problem that is not a failure: the annotation, the summary line, the exit code stays 0. [CN] 不算失败的问题：注解、summary 行，退出码仍为 0。
+problem() {
+  echo "::warning title=Example screenshots ($LANE)::$1"
+  echo "warning: $1" >&2
+  printf '%s\n' "$1" >> "$SUMMARY"
+}
+
+# [EN] 1. The artifact files of this run, one "<id> TAB <name> TAB <size> TAB <expires_at>" per line. gh applies --jq to each page.
+# [CN] 1. 本次运行的 artifact 文件，每行 "<id> TAB <name> TAB <size> TAB <expires_at>"。gh 对每一页分别应用 --jq。
+FILTER='.artifacts[] | select(.expired | not) | select(.name | startswith("'"$PREFIX"'")) | "\(.id)\t\(.name)\t\(.size_in_bytes)\t\(.expires_at)"'
+if ! LISTING=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq "$FILTER" 2> "$ERRFILE"); then
+  problem "Could not list the artifact files of the run: $(oneline)"
+  exit 0
 fi
-LINKS=""
+# [EN] Newest id per name (two uploads of one name), then by name. [CN] 每个名称取最新的 id（同名上传两次），再按名称排序。
+LISTING=$(printf '%s\n' "$LISTING" | sort -t $'\t' -k2,2 -k1,1nr | awk -F'\t' 'NF && !seen[$2]++')
+
+LINES=""
 COUNT=0
-while IFS=$'\t' read -r id name; do
+while IFS=$'\t' read -r id name size expires; do
   [[ -n "$id" ]] || continue
   if [[ ! "$id" =~ ^[0-9]+$ || ! "$name" =~ ^example-screenshot-[A-Za-z0-9._-]+$ ]]; then
-    echo "warning: skipping the artifact file '$name' (id '$id'): the id must be a number and the name only letters, digits, dot, dash and underscore" >&2
+    echo "warning: skipping the artifact file '$name' (id '$id'): the name may hold only letters, digits, dot, dash and underscore" >&2
     continue
   fi
-  LINKS+="- [$name]($RUN_URL/artifacts/$id)"$'\n'
+  [[ "$size" =~ ^[0-9]+$ ]] || size=0
+  LINES+="- [$name]($RUN_URL/artifacts/$id) ($((size / 1024)) KB, expires ${expires:0:10})"$'\n'
   COUNT=$((COUNT + 1))
-done < <(printf '%s\n' "$LISTING" | sort -t $'\t' -k2)
+done <<< "$LISTING"
 
+HEADING="$MARKER"$'\n'"### Example screenshots ($LANE)"$'\n\n'
 if [[ "$COUNT" -eq 0 ]]; then
-  printf '%s\n' "No example screenshot was produced; see the jobs of [this run]($RUN_URL)." >> "$SUMMARY"
-  echo "No example screenshot artifact file in this run; no comment written"
+  BODY="${HEADING}[Run $GITHUB_RUN_ID]($RUN_URL)${HEAD:+, commit ${HEAD:0:7},} produced no example screenshot for the lane \`$LANE\`. Links of earlier runs may have expired."$'\n'
+  SUMMARY_TEXT="No example screenshot was produced by [this run]($RUN_URL) for the lane $LANE."
+else
+  INTRO="Files uploaded by [run $GITHUB_RUN_ID]($RUN_URL)${HEAD:+ for commit ${HEAD:0:7}}, as GitHub lists them: name, size, expiry date. The files are kept $DAYS days after the upload. This list is written after the last job of the run has finished, which can take hours."$'\n\n'
+  # [EN] Cut below GitHub's 65536 characters: whole lines, then a note with the number left out. [CN] 在 GitHub 的 65536 字符以内截断：保留完整的行，再注明省略的数量。
+  KEPT=""
+  OMITTED=0
+  while IFS= read -r line; do
+    [[ -n "$line" ]] || continue
+    if [[ $((${#HEADING} + ${#INTRO} + ${#KEPT} + ${#line} + 1)) -gt $MAX_BODY ]]; then
+      OMITTED=$((OMITTED + 1))
+    else
+      KEPT+="$line"$'\n'
+    fi
+  done <<< "$LINES"
+  BODY="$HEADING$INTRO$KEPT"
+  if [[ "$OMITTED" -gt 0 ]]; then
+    BODY+=$'\n'"$OMITTED more file(s) are not listed (the comment length limit); see the artifact list of the [run]($RUN_URL)."$'\n'
+  fi
+  SUMMARY_TEXT=${BODY#"$HEADING"}
+fi
+printf '%s\n' "$SUMMARY_TEXT" >> "$SUMMARY"
+
+if [[ -z "${PR_NUMBER:-}" ]]; then
   exit 0
 fi
 
-BODY="$MARKER"$'\n'"### Example screenshots"$'\n\n'
-BODY+="From [run $GITHUB_RUN_ID]($RUN_URL), commit ${HEAD:0:7}. GitHub shows no image inline from a run's artifact file: each link downloads a zip file with the PNG screenshot from the run page (you must be signed in to GitHub). The files expire $DAYS days after the run."$'\n\n'
-BODY+="$LINKS"
-printf '%s\n' "$BODY" >> "$SUMMARY"
+# [EN] 2. The comment of this lane: the marker AND the author github-actions[bot] (a person's comment that starts with the marker is not ours).
+#      The first one is updated (the oldest); a second one is only reported. A failing lookup writes nothing: it must never make a duplicate.
+# [CN] 2. 本通道的评论：标记且作者是 github-actions[bot]（某人写的以标记开头的评论不是我们的）。更新第一条（最早的）；第二条只报告。
+#      查找失败时什么都不写：绝不能产生重复评论。
+LOOKUP='.[] | select(.user.login == "'"$BOT"'") | select(.body | startswith("'"$MARKER"'")) | .id'
+if ! EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate --jq "$LOOKUP" 2> "$ERRFILE"); then
+  problem "Could not list the comments of pull request $PR_NUMBER, so no comment was written: $(oneline)"
+  exit 0
+fi
+ID=$(printf '%s\n' "$EXISTING" | sed -n 1p)
+if [[ "$(printf '%s\n' "$EXISTING" | grep -c '[0-9]' || true)" -gt 1 ]]; then
+  echo "warning: more than one $BOT comment with the marker of the lane $LANE; updating the first" >&2
+fi
+if [[ -z "$ID" && "$COUNT" -eq 0 ]]; then
+  exit 0
+fi
 
-# [EN] One comment per pull request, found by the marker, updated in place. Not without a pull request. A listing that fails must not
-#      lead to a second comment: then nothing is written. A failure to write is a warning (a fork's read-only token): the summary has the links.
-# [CN] 每个 PR 一条评论，用标记查找，原地更新。没有 PR 时不写。列出评论失败时不能再创建第二条评论：此时什么都不写。
-#      写入失败只是警告（fork 的只读令牌）：summary 中有链接。
-if [[ -n "${PR_NUMBER:-}" ]]; then
-  if ! EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
-    --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" 2> /dev/null); then
-    echo "warning: could not list the comments of pull request $PR_NUMBER; no comment written" >&2
-  else
-    ID=$(printf '%s\n' "$EXISTING" | sed -n 1p)
-    if [[ -n "$ID" && ! "$ID" =~ ^[0-9]+$ ]]; then
-      echo "warning: unexpected comment id '$ID'; no comment written" >&2
-    elif [[ -n "$ID" ]]; then
-      gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -f body="$BODY" > /dev/null \
-        || echo "warning: could not update the comment (read-only token?); the links are in the job summary" >&2
-    else
-      gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f body="$BODY" > /dev/null \
-        || echo "warning: could not comment (read-only token?); the links are in the job summary" >&2
-    fi
+# [EN] A run for an older head must not overwrite the links of a newer one. [CN] 针对旧 head 的运行不能覆盖新 head 的链接。
+if [[ -n "$HEAD" ]]; then
+  if ! CURRENT=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.sha' 2> "$ERRFILE"); then
+    problem "Could not read the head of pull request $PR_NUMBER, so no comment was written: $(oneline)"
+    exit 0
   fi
+  if [[ "$CURRENT" != "$HEAD" ]]; then
+    problem "The head of pull request $PR_NUMBER is now ${CURRENT:0:7}, not ${HEAD:0:7}: this run does not write the comment."
+    exit 0
+  fi
+fi
+
+# [EN] Writing can fail (a read-only token on a fork pull request): a warning, the links are in the job summary. [CN] 写入可能失败（fork PR 的只读令牌）：警告，链接在 job summary 中。
+if [[ -n "$ID" ]]; then
+  gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -f body="$BODY" > /dev/null 2> "$ERRFILE" \
+    || problem "Could not update the comment (the links are in this summary): $(oneline)"
+else
+  gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f body="$BODY" > /dev/null 2> "$ERRFILE" \
+    || problem "Could not write the comment (the links are in this summary): $(oneline)"
 fi
 exit 0
