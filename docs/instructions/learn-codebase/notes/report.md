@@ -20,7 +20,7 @@ Other files: [notes-badge-task-1.md](notes-badge-task-1.md) and [notes-progress-
 ## Open leads from this run (all unverified unless marked)
 
 1. Android: the badge functions were renamed (`cyl_showBadge` to `cylShowBadge`, and others) with no deprecated alias; this conflicts with the "never remove a public API" rule (checked by diff and grep).
-2. `CrossPlatform/flutter_cyltabbar_ohos/.dart_tool/` is no longer tracked: commit 04ecc3c69 removed it, and `.gitignore` ignores it (checked with `git ls-files`).
+2. `CrossPlatform/flutter_cyltabbar_ohos/.dart_tool/` is tracked and its `package_config.json` holds a user-profile path: a privacy leak in a public repository (checked in source).
 3. `release.sh bump` does not update `package.json`, `pubspec.yaml` or `oh-package.json5`, but `publish-platforms.sh` requires them to equal the tag (checked in source). Fixed 2026-12-17: `release.sh bump` now updates the npm, pub.dev and ohpm packages (#862; the Flutter CHANGELOG entry is in #866).
 4. React Native `README.md` imports `CyltabbarView`; the package exports `CYLTabBar` (checked in source). Fixed 2026-12-17: the README uses the real component (#864).
 5. Flutter HarmonyOS: asset images likely broken (`flutter-asset:` versus a rewrite that matches `"asset:`). Open: needs a device (not run).

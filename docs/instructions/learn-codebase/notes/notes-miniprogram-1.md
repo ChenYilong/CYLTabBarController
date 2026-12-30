@@ -8,7 +8,7 @@
 
 ## 1. What the area is and how it is built
 
-Six npm packages, all version 1.120.0 (same as the podspec), under CrossPlatform/:
+Six npm packages, all version 1.101.2 (same as the podspec), under CrossPlatform/:
 
 | Package (npm name) | Folder | Role |
 |:---|:---|:---|
