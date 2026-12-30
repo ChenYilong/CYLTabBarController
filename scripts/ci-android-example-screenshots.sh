@@ -34,7 +34,7 @@ cleanup() {
 trap cleanup EXIT
 
 # shellcheck disable=SC2016  # [EN] The command substitution runs on the device. [CN] 命令替换在设备上执行。
-if ! timeout 300"$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
+if ! timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
     echo "error: the emulator did not boot" >&2
     tail -n 50 "$WORK/emulator.log" >&2
     exit 1
