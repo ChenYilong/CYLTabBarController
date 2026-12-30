@@ -21,10 +21,11 @@ import java.util.UUID
 
 /**
  * [EN] Badges set by a configuration (docs/Configuration-File.md, "Badges in a configuration"): `CYLTabBarItemBadgeValue`, `CYLTabBarItemBadgeAttributes`,
- *      the plus button's badge, `CYLTabBarControllerBadgeAnimationType`, the skin keys `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment`,
+ *      the plus button's badge, `CYLTabBarControllerBadgeAnimationType`, the skin keys `CYLTabBarItemBadgePositionAdjustment` (applied) and
+ *      `CYLTabBarItemBadgeBackgroundColor` (accepted, colors no badge),
  *      and rules (1)–(7) of that section.
  * [CN] 由配置设置的角标（docs/Configuration-File.md，“配置中的角标”）：`CYLTabBarItemBadgeValue`、`CYLTabBarItemBadgeAttributes`、PlusButton 的角标、
- *      `CYLTabBarControllerBadgeAnimationType`、皮肤键 `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment`，以及该节的规则 (1)–(7)。
+ *      `CYLTabBarControllerBadgeAnimationType`、皮肤键 `CYLTabBarItemBadgePositionAdjustment`（生效）与 `CYLTabBarItemBadgeBackgroundColor`（接受但不给任何角标上色），以及该节的规则 (1)–(7)。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -141,29 +142,160 @@ class CYLConfigurationBadgesTest : CYLRobolectricTestCase() {
         assertEquals("1", badgeText(controller, 0))
     }
 
+    /** [EN] Skins with the badge color key and the offset key, and a base skin with neither (the others fall back to it). [CN] 带角标颜色键与偏移键的皮肤，以及两者都没有的基础皮肤（其他皮肤回退到它）。 */
+    private fun badgeSkins(name: String): Map<String, Any?> = mapOf(
+        CYLConstants.CYLTabBarControllerThemeManagerName to name,
+        CYLConstants.CYLTabBarControllerThemeIdentifier to "plain",
+        CYLConstants.CYLTabBarControllerThemes to mapOf(
+            "plain" to mapOf(CYLConstants.CYLTabBarItemTitleColor to "#000000"),
+            "orange" to mapOf(CYLConstants.CYLTabBarItemBadgeBackgroundColor to "#FF9500", CYLConstants.CYLTabBarItemBadgePositionAdjustment to "{2, -2}"),
+            "green" to mapOf(CYLConstants.CYLTabBarItemBadgeBackgroundColor to "#00FF00"),
+        ),
+    )
+
+    private fun switchSkin(name: String, identifier: String) {
+        CYLThemeManagerCenter.themeManagerWithName(name).currentThemeIdentifier = identifier
+        idle()
+    }
+
+    /** [EN] The view that holds a tab's badge now (buttons are rebuilt, so ask again after every change). [CN] 当前持有 Tab 角标的视图（按钮会重建，每次变化后重新取）。 */
+    private fun badgeHost(controller: CYLTabBarController, index: Int): View =
+        controller.tabBar.tabBarButtonArray[index].let { if (it.cylBadge != null) it else it.badgeAnchorView }
+
     @Test
-    fun theSkinBadgeKeysStyleEveryTabUnderTheTabsOwnStyle() = withActivity { activity ->
+    fun theSkinBadgeColorKeyColorsNoBadgeAndTheOffsetKeyStillApplies() = withActivity { activity ->
         val name = UUID.randomUUID().toString()
         val controller = controller(activity, listOf(
             tab("Home", CYLConstants.CYLTabBarItemBadgeValue to "1"),
             tab("Chat", CYLConstants.CYLTabBarItemBadgeValue to "2", CYLConstants.CYLTabBarItemBadgeAttributes to mapOf("color" to "#0000FF")),
+        ), badgeSkins(name))
+        val plain = View(activity).cylBadgeBackgroundColor
+        switchSkin(name, "orange")
+        assertEquals("the skin's offset", CYLOffset(2f, -2f), badgeHost(controller, 0).cylBadgeCenterOffset)
+        for (skin in listOf("orange", "green", "plain", "orange")) {
+            switchSkin(name, skin)
+            assertEquals("$skin: the skin colors no badge", plain, badgeHost(controller, 0).cylBadgeBackgroundColor)
+            assertEquals("$skin: the tab's own color stays", Color.BLUE, badgeHost(controller, 1).cylBadgeBackgroundColor)
+        }
+        assertEquals("the badge stays", "1", badgeText(controller, 0))
+    }
+
+    @Test
+    fun aColorSetAtRunTimeSurvivesSkinSwitchesAndRebuilds() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val controller = controller(activity, listOf(tab("Home", CYLConstants.CYLTabBarItemBadgeValue to "1"), tab("Chat")), badgeSkins(name))
+        badgeHost(controller, 0).cylBadgeBackgroundColor = Color.MAGENTA
+        // [EN] "plain" after "green" also covers the reset path: a key the old skin set and the new one does not. [CN] "green" 之后的 "plain" 同时覆盖重置路径：旧皮肤设置而新皮肤没有的键。
+        for (skin in listOf("orange", "green", "plain", "orange")) {
+            switchSkin(name, skin)
+            assertEquals("$skin: the app's color stays", Color.MAGENTA, badgeHost(controller, 0).cylBadgeBackgroundColor)
+        }
+        controller.updateTabBarItemAtIndex(1, mapOf(CYLConstants.CYLTabBarItemTitle to "Messages"))
+        idle()
+        assertEquals("a rebuild keeps the app's color", Color.MAGENTA, badgeHost(controller, 0).cylBadgeBackgroundColor)
+    }
+
+    /** [EN] Skins that give a tab's whole `CYLTabBarItemBadgeAttributes` map by the name "look". [CN] 以名称 "look" 提供 Tab 整个 `CYLTabBarItemBadgeAttributes` map 的皮肤。 */
+    private fun badgeMapSkins(name: String): Map<String, Any?> = mapOf(
+        CYLConstants.CYLTabBarControllerThemeManagerName to name,
+        CYLConstants.CYLTabBarControllerThemeIdentifier to "purple",
+        CYLConstants.CYLTabBarControllerThemes to mapOf(
+            "purple" to mapOf("look" to mapOf("color" to "#800080", "textColor" to "#000000", "borderColor" to "#000000", "centerOffset" to "{2, -2}")),
+            "green" to mapOf("look" to mapOf("color" to "#00FF00", "textColor" to "#FF00FF", "borderColor" to "#FF00FF", "centerOffset" to "{2, -2}")),
+        ),
+    )
+
+    private fun badgeMapController(activity: FragmentActivity, name: String): CYLTabBarController = controller(activity, listOf(
+        tab("Home", CYLConstants.CYLTabBarItemBadgeValue to "1", CYLConstants.CYLTabBarItemBadgeAttributes to "@look"),
+        tab("Chat"),
+    ), badgeMapSkins(name))
+
+    @Test
+    fun aSkinsBadgeAttributesMapColorsNoBadgeAtStartupOrAfterASwitch() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val controller = badgeMapController(activity, name)
+        val plain = View(activity).cylBadgeBackgroundColor
+        val plainText = View(activity).cylBadgeTextColor
+        val plainBorder = View(activity).cylBadgeBorderColor
+        for (skin in listOf("purple", "green", "purple")) {
+            switchSkin(name, skin)
+            assertEquals("$skin: the skin colors no badge", plain, badgeHost(controller, 0).cylBadgeBackgroundColor)
+            assertEquals("$skin: the skin colors no badge text", plainText, badgeHost(controller, 0).cylBadgeTextColor)
+            assertEquals("$skin: the skin colors no badge border", plainBorder, badgeHost(controller, 0).cylBadgeBorderColor)
+            assertEquals("$skin: the attributes carry only the offset", mapOf("centerOffset" to "{2, -2}"),
+                controller.tabBarItemsAttributes[0][CYLConstants.CYLTabBarItemBadgeAttributes])
+        }
+        assertEquals("1", badgeText(controller, 0))
+    }
+
+    @Test
+    fun aSkinsBadgeAttributesMapStillAppliesItsOffset() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val controller = badgeMapController(activity, name)
+        for (skin in listOf("purple", "green", "purple")) {
+            switchSkin(name, skin)
+            assertEquals("$skin: the skin's offset", CYLOffset(2f, -2f), badgeHost(controller, 0).cylBadgeCenterOffset)
+        }
+        assertEquals("1", badgeText(controller, 0))
+    }
+
+    @Test
+    fun aSkinsBadgeAttributesMapKeepsItsNonColorKeys() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val look = mapOf("value" to "7", "font" to "14", "radius" to "3", "borderWidth" to "2", "maximumNumber" to "50", "color" to "#800080")
+        val controller = controller(activity, listOf(tab("Home", CYLConstants.CYLTabBarItemBadgeAttributes to "@look"), tab("Chat")), mapOf(
+            CYLConstants.CYLTabBarControllerThemeManagerName to name,
+            CYLConstants.CYLTabBarControllerThemeIdentifier to "first",
+            CYLConstants.CYLTabBarControllerThemes to mapOf("first" to mapOf("look" to look), "second" to mapOf("look" to look)),
+        ))
+        for (skin in listOf("first", "second")) {
+            switchSkin(name, skin)
+            assertEquals("$skin: value", "7", badgeText(controller, 0))
+            val host = badgeHost(controller, 0)
+            assertEquals("$skin: font", 14f, host.cylBadgeFont.size)
+            assertEquals("$skin: radius", 3f, host.cylBadgeRadius)
+            assertEquals("$skin: border width", 2f, host.cylBadgeBorderWidth)
+            assertEquals("$skin: maximum number", 50, host.cylBadgeMaximumBadgeNumber)
+        }
+    }
+
+    @Test
+    fun anInlineBadgeAttributesMapKeepsItsColors() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val inline = mapOf("color" to "#800080", "textColor" to "#00FF00", "borderColor" to "#0000FF", "borderWidth" to "2")
+        val controller = controller(activity, listOf(
+            tab("Home", CYLConstants.CYLTabBarItemBadgeValue to "1", CYLConstants.CYLTabBarItemBadgeAttributes to inline), tab("Chat"),
+        ), badgeSkins(name))
+        for (skin in listOf("plain", "orange", "plain")) {
+            switchSkin(name, skin)
+            val host = badgeHost(controller, 0)
+            assertEquals("$skin: color", Color.parseColor("#800080"), host.cylBadgeBackgroundColor)
+            assertEquals("$skin: text color", Color.GREEN, host.cylBadgeTextColor)
+            assertEquals("$skin: border color", Color.BLUE, host.cylBadgeBorderColor)
+        }
+    }
+
+    @Test
+    fun aNameInsideAnInlineBadgeAttributesMapIsNotResolved() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val inline = mapOf("color" to "@accent", "textColor" to "@accent", "borderColor" to "@accent", "radius" to "3")
+        val controller = controller(activity, listOf(
+            tab("Home", CYLConstants.CYLTabBarItemBadgeValue to "1", CYLConstants.CYLTabBarItemBadgeAttributes to inline), tab("Chat"),
         ), mapOf(
             CYLConstants.CYLTabBarControllerThemeManagerName to name,
-            CYLConstants.CYLTabBarControllerThemeIdentifier to "orange",
-            CYLConstants.CYLTabBarControllerThemes to mapOf(
-                "orange" to mapOf(CYLConstants.CYLTabBarItemBadgeBackgroundColor to "#FF9500", CYLConstants.CYLTabBarItemBadgePositionAdjustment to "{2, -2}"),
-                "plain" to mapOf(CYLConstants.CYLTabBarItemBadgeBackgroundColor to "#00FF00"),
-            ),
+            CYLConstants.CYLTabBarControllerThemeIdentifier to "first",
+            CYLConstants.CYLTabBarControllerThemes to mapOf("first" to mapOf("accent" to "#00FF00"), "second" to mapOf("accent" to "#FF00FF")),
         ))
-        idle()
-        fun state(index: Int) = controller.tabBar.tabBarButtonArray[index].let { if (it.cylBadge != null) it else it.badgeAnchorView }
-        assertEquals("the skin's color", Color.rgb(0xFF, 0x95, 0x00), state(0).cylBadgeBackgroundColor)
-        assertEquals("the skin's offset", CYLOffset(2f, -2f), state(0).cylBadgeCenterOffset)
-        assertEquals("the tab's own color wins", Color.BLUE, state(1).cylBadgeBackgroundColor)
-        CYLThemeManagerCenter.themeManagerWithName(name).currentThemeIdentifier = "plain"
-        idle()
-        assertEquals("the badge stays", "1", badgeText(controller, 0))
-        assertEquals("the new skin's color (a configuration skin falls back to the base skin, so each skin sets its own)", Color.GREEN, state(0).cylBadgeBackgroundColor)
+        val plain = View(activity)
+        for (skin in listOf("first", "second", "first")) {
+            switchSkin(name, skin)
+            val host = badgeHost(controller, 0)
+            assertEquals("$skin: color", plain.cylBadgeBackgroundColor, host.cylBadgeBackgroundColor)
+            assertEquals("$skin: text color", plain.cylBadgeTextColor, host.cylBadgeTextColor)
+            assertEquals("$skin: border color", plain.cylBadgeBorderColor, host.cylBadgeBorderColor)
+            assertEquals("$skin: the other keys apply", 3f, host.cylBadgeRadius)
+            assertEquals("$skin: the names stay as written", inline, controller.tabBarItemsAttributes[0][CYLConstants.CYLTabBarItemBadgeAttributes])
+        }
     }
 
     @Test
@@ -217,6 +349,23 @@ class CYLConfigurationBadgesTest : CYLRobolectricTestCase() {
         host.badgeValues = emptyList()
         idle()
         assertNull("a tab the host badged is cleared by the host", badgeText(controller, 0))
+    }
+
+    @Test
+    fun aHostViewBadgeColorSurvivesASkinSwitch() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val host = hostView(activity)
+        host.configuration = mapOf<String, Any?>(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to listOf(tab("A"), tab("B"))) + badgeSkins(name)
+        val controller = waitForController(host)
+        idle()
+        host.badgeAttributes = listOf(mapOf("value" to "3", "color" to "#0000FF"), mapOf("value" to "4"))
+        idle()
+        val plain = View(activity).cylBadgeBackgroundColor
+        for (skin in listOf("orange", "plain", "green")) {
+            switchSkin(name, skin)
+            assertEquals("$skin: the host's color stays", Color.BLUE, badgeHost(controller, 0).cylBadgeBackgroundColor)
+            assertEquals("$skin: a host badge without a color is not colored", plain, badgeHost(controller, 1).cylBadgeBackgroundColor)
+        }
     }
 
     // MARK: - The sample files (Example-Shared/Configurations)

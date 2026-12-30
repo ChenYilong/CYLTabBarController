@@ -40,8 +40,6 @@ const CYL_THEME_KEYS = [
   'CYLTabBarItemSelectedIconColor',
   // [EN] UITabBarAppearance shadowColor: the line on top of the bar. [CN] UITabBarAppearance 的 shadowColor：TabBar 顶部的线。
   'CYLTabBarShadowColor',
-  // [EN] UITabBarItemStateAppearance badgeBackgroundColor: badges without a color of their own. [CN] 没有自定颜色的角标的背景色。
-  'CYLTabBarItemBadgeBackgroundColor',
 ];
 
 const CYL_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
@@ -837,8 +835,6 @@ function cylReadConfiguration(configuration, environment) {
     themeIdentifiers: Object.keys(themes).sort((a, b) => String(a).localeCompare(String(b))),
     backgroundColor: themeValues.CYLTabBarBackgroundColor,
     shadowColor: themeValues.CYLTabBarShadowColor,
-    // [EN] The skin's value, else the top level's, as on Android and HarmonyOS. [CN] 先取皮肤的值，否则取顶层的值，与 Android、HarmonyOS 相同。
-    badgeBackgroundColor: themeValues.CYLTabBarItemBadgeBackgroundColor || cylColor(source.CYLTabBarItemBadgeBackgroundColor),
     // [EN] UITabBarItemStateAppearance badgePositionAdjustment, "{x, y}" (also [x, y]). [CN] 角标偏移，"{x, y}"（也接受 [x, y]）。
     badgePositionAdjustment: cylOffsetText(theme.CYLTabBarItemBadgePositionAdjustment) || cylOffsetText(source.CYLTabBarItemBadgePositionAdjustment),
     badgeAnimationType: defaults.badgeAnimationType,

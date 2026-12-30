@@ -49,6 +49,12 @@ internal object CYLConfigurationBadges {
         return style
     }
 
+    private val colorKeys = setOf<Any?>(CYLBadgeAttributeKey.COLOR, CYLBadgeAttributeKey.TEXT_COLOR, CYLBadgeAttributeKey.BORDER_COLOR)
+
+    /** [EN] The badge attributes in `value` without their color keys. [CN] `value` 中的角标属性，去掉颜色键。 */
+    fun withoutColors(value: Any?): Map<Any?, Any?> = attributeMap(value)?.entries
+        ?.filterNot { it.key in colorKeys }?.associate { it.key to it.value }.orEmpty()
+
     /**
      * [EN] `CYLTabBarItemBadgeAttributes` as a dictionary. Protocol Buffers text format writes a map as entries (`{key: "color" value: "#…"}`), one
      *      entry as one {key, value} dictionary and several as a list of them; both become the dictionary they stand for.
@@ -62,14 +68,13 @@ internal object CYLConfigurationBadges {
     }
 
     /**
-     * [EN] The style a skin gives every tab's badge: `CYLTabBarItemBadgeBackgroundColor` as `color`, `CYLTabBarItemBadgePositionAdjustment`
-     *      as `centerOffset`; empty when the skin sets neither.
-     * [CN] 皮肤给所有 Tab 角标的样式：`CYLTabBarItemBadgeBackgroundColor` 作为 `color`，`CYLTabBarItemBadgePositionAdjustment` 作为
-     *      `centerOffset`；皮肤两者都没有设置时为空。
+     * [EN] The style a skin gives every tab's badge: `CYLTabBarItemBadgePositionAdjustment` as `centerOffset`; empty when the skin does not set it.
+     *      Never a color: the CYLBadge has its own colors, set only through its own API, so `CYLTabBarItemBadgeBackgroundColor` is accepted and ignored.
+     * [CN] 皮肤给所有 Tab 角标的样式：`CYLTabBarItemBadgePositionAdjustment` 作为 `centerOffset`；皮肤没有设置时为空。
+     *      从不包含颜色：CYLBadge 有自己的颜色，只能通过它自己的 API 设置，因此 `CYLTabBarItemBadgeBackgroundColor` 被接受但忽略。
      */
     fun themeStyle(values: (String) -> Any?): Map<String, Any?> {
         val style = LinkedHashMap<String, Any?>()
-        values(CYLConstants.CYLTabBarItemBadgeBackgroundColor)?.let { style[CYLBadgeAttributeKey.COLOR] = it }
         values(CYLConstants.CYLTabBarItemBadgePositionAdjustment)?.let { style[CYLBadgeAttributeKey.CENTER_OFFSET] = it }
         return style
     }

@@ -66,7 +66,10 @@ test('standardAppearance while selected, tint, accessibility label, helpers', ()
   const model = cylItemModel({ title: 'A', image: 'a', selected: true, standardAppearance: appearance, badgeValue: '2' });
   assert.equal(model.iconTint, '#AF52DE');
   assert.match(model.titleStyle, /color: #AF52DE;/);
-  assert.match(model.badgeStyle, /background-color: #AF52DE;/);
+  // [EN] The badge has its own color: the appearance's `badgeBackgroundColor` colors nothing, `badgeColor` does. [CN] 角标有自己的颜色：appearance 的 `badgeBackgroundColor` 不上色，`badgeColor` 上色。
+  assert.doesNotMatch(model.badgeStyle, /background-color/);
+  assert.match(cylItemModel({ image: 'a', selected: true, standardAppearance: appearance, badgeValue: '2', badgeColor: '#0000FF' }).badgeStyle,
+    /background-color: #0000FF;/);
   assert.equal(cylItemModel({ title: 'A', standardAppearance: appearance }).iconTint, '');
   assert.equal(cylItemModel({ image: 'a', iconTint: '#111111', selectedIconTint: '#222222', selected: true }).iconTint, '#222222');
   assert.equal(model.accessibilityLabel, 'A, 2');
@@ -139,5 +142,18 @@ test('cyl-tab-bar passes every icon color option to cyl-tab-bar-item (B28)', () 
   for (const [attribute, key] of [['animation-tint', 'animationTint'], ['animation-dark-tint', 'animationDarkTint'], ['icon-tint', 'iconTint'],
     ['selected-icon-tint', 'selectedIconTint'], ['animation-colors', 'animationColors']]) {
     assert.ok(item.includes(`${attribute}="{{item.item.${key}}}"`), `${attribute} is not bound`);
+  }
+});
+
+test('standardAppearance badgeTextAttributes: the font and the badge position apply, the color colors no badge', () => {
+  for (const colorKey of ['color', 'foregroundColor', 'NSForegroundColorAttributeName']) {
+    const state = { badgeTextAttributes: { [colorKey]: '#FFFF00', font: 'bold:9' } };
+    const appearance = { stackedLayoutAppearance: { normal: state, selected: state } };
+    for (const selected of [false, true]) {
+      const model = cylItemModel({ badgeValue: '2', selected, standardAppearance: appearance, badgePositionAdjustment: '{4, -2}' });
+      assert.doesNotMatch(model.badgeStyle, /#FFFF00/, `${colorKey}, selected ${selected}`);
+      assert.match(model.badgeStyle, /font-size: 9px;/);
+      assert.match(model.badgeStyle, /margin-left: 4px; margin-top: -2px;/);
+    }
   }
 });

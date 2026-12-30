@@ -46,6 +46,14 @@ function cylTextStyle(attributes) {
 }
 
 /**
+ * [EN] Only the font of text attributes: an appearance never colors a badge (cyl-badge has its own colors).
+ * [CN] 仅取文本属性中的字体：appearance 从不给角标上色（cyl-badge 有自己的颜色）。
+ */
+function cylFontAttributes(attributes) {
+  return attributes && { NSFontAttributeName: attributes.NSFontAttributeName, font: attributes.font };
+}
+
+/**
  * [EN] One CSS declaration, "name: value;", or '' without a value. [CN] 一条 CSS 声明「name: value;」，没有值时为 ''。
  */
 function cylDeclaration(name, value) {
@@ -132,9 +140,9 @@ function cylBadgeStyleParts(p, appearance, badge) {
   const padding = `padding: ${inset.top}px ${inset.right}px ${inset.bottom}px ${inset.left}px;`;
   const host = offset.horizontal || offset.vertical ? ` margin-left: ${offset.horizontal}px; margin-top: ${offset.vertical}px;` : '';
   const sizeStyle = size ? ` width: ${size.width}px; height: ${size.height}px; min-width: 0; padding: 0;` : '';
-  const look = (reader.cylColor(appearance.badgeBackgroundColor || p.badgeColor)
-    ? ` background-color: ${reader.cylColor(appearance.badgeBackgroundColor || p.badgeColor)};` : '')
-    + cylTextStyle(attributes) + cylTextStyle(appearance.badgeTextAttributes);
+  // [EN] Only the item's `badgeColor` colors the badge; the appearance's `badgeBackgroundColor` is accepted and ignored. [CN] 只有 Item 的 `badgeColor` 给角标上色；appearance 的 `badgeBackgroundColor` 被接受但忽略。
+  const look = (reader.cylColor(p.badgeColor) ? ` background-color: ${reader.cylColor(p.badgeColor)};` : '')
+    + cylTextStyle(attributes) + cylTextStyle(cylFontAttributes(appearance.badgeTextAttributes));
   return { padding, host, size: sizeStyle, look };
 }
 

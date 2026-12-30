@@ -28,10 +28,18 @@ test('the value wins over the value inside the attributes and keeps the style', 
   assert.equal(cylBadgeStyle({ CYLTabBarItemBadgeAttributes: [1, 2] }), undefined, 'a list is not a style');
 });
 
-test('the skin badge keys: the skin first, then the top level', () => {
-  assert.deepEqual(cylThemeBadgeStyle({ CYLTabBarItemBadgeBackgroundColor: '#FF9500' }, { CYLTabBarItemBadgePositionAdjustment: '{2, -2}' }),
-    { color: '#FF9500', centerOffset: '{2, -2}' });
+test('the skin badge color key colors no badge; the offset key applies, the skin first, then the top level', () => {
+  assert.deepEqual(cylThemeBadgeStyle({ CYLTabBarItemBadgeBackgroundColor: '#FF9500', CYLTabBarItemBadgePositionAdjustment: '{2, -2}' },
+    { CYLTabBarItemBadgeBackgroundColor: '#123456', CYLTabBarItemBadgePositionAdjustment: '{1, 1}' }), { centerOffset: '{2, -2}' });
+  assert.deepEqual(cylThemeBadgeStyle(undefined, { CYLTabBarItemBadgeBackgroundColor: '#123456', CYLTabBarItemBadgePositionAdjustment: '{1, 1}' }),
+    { centerOffset: '{1, 1}' });
   assert.deepEqual(cylThemeBadgeStyle(undefined, {}), {});
+});
+
+test('the color of a tab\'s own badge style stays', () => {
+  const skin = cylThemeBadgeStyle({ CYLTabBarItemBadgeBackgroundColor: '#FF9500' }, {});
+  assert.deepEqual(cylMergedBadgeStyle(skin, { value: '1', color: '#0000FF' }), { value: '1', color: '#0000FF' });
+  assert.deepEqual(cylMergedBadgeStyle(skin, { value: '1' }), { value: '1' });
 });
 
 test('the tab style goes over the skin look', () => {
@@ -73,7 +81,34 @@ test('the sample configuration carries the badges of every format', async () => 
   const styles = Object.fromEntries(configuration.CYLTabBarControllerTabBarItemsAttributes.map((item) => [item.CYLTabBarItemIdentifier, cylBadgeStyle(item)]));
   assert.deepEqual(styles, { home: undefined, message: { value: '99+' }, discover: { color: '#FF9500', value: 'NEW' }, me: { value: 'dot' } });
   assert.equal(cylBadgeAnimationIndexOfName(configuration.CYLTabBarControllerBadgeAnimationType), 9, 'scaleOnce');
-  assert.deepEqual(cylThemeBadgeStyle(configuration.CYLTabBarControllerThemes.dark, configuration), { color: '#FF453A' });
+  assert.deepEqual(cylThemeBadgeStyle(configuration.CYLTabBarControllerThemes.dark, configuration), {}, 'the dark skin\'s badge color colors nothing');
   const shared = new URL('../../../../Example-Shared/Configurations/cyl_tabbar_configuration.json', import.meta.url);
   assert.deepEqual(configuration, JSON.parse(readFileSync(shared, 'utf8')), 'the copy is the shared file');
+});
+
+// [EN] "@name" in badge attributes: the HarmonyOS configuration reader resolves no "@name" (only the manifest's images do).
+// [CN] 角标属性中的 "@name"：HarmonyOS 配置读取器不解析 "@name"（只有清单的图片解析）。
+test('badge attributes "@name" is not resolved: no key of a skin map reaches the badge', () => {
+  const style = cylBadgeStyle({ CYLTabBarItemBadgeValue: '1', CYLTabBarItemBadgeAttributes: '@look' });
+  assert.deepEqual(style, { value: '1' });
+  const skin = cylThemeBadgeStyle({ look: { color: '#800080', textColor: '#000000', borderColor: '#000000', radius: '3' } }, {});
+  assert.deepEqual(cylMergedBadgeStyle(skin, style), { value: '1' });
+});
+
+test('an inline badge attributes map keeps its colors', () => {
+  const inline = { color: '#800080', textColor: '#112233', borderColor: '#445566' };
+  assert.deepEqual(cylBadgeStyle({ CYLTabBarItemBadgeValue: '1', CYLTabBarItemBadgeAttributes: inline }), { ...inline, value: '1' });
+});
+
+test('"@name" inside an inline badge attributes map is not resolved', async () => {
+  const { cylParseBadgeAttributes } = await import('../../cylbadge/src/main/ets/CYLBadgeAttributeParser.ts');
+  const inline = { color: '@accent', textColor: '@accent', borderColor: '@accent' };
+  const skin = cylThemeBadgeStyle({ accent: '#00FF00' }, {});
+  const style = cylMergedBadgeStyle(skin, cylBadgeStyle({ CYLTabBarItemBadgeValue: '1', CYLTabBarItemBadgeAttributes: inline }));
+  assert.deepEqual(style, { ...inline, value: '1' }, 'the names stay as written');
+  const parsed = cylParseBadgeAttributes(style);
+  const plain = cylParseBadgeAttributes({ value: '1' });
+  assert.equal(parsed.color, plain.color);
+  assert.equal(parsed.textColor, plain.textColor);
+  assert.equal(parsed.borderColor, plain.borderColor);
 });

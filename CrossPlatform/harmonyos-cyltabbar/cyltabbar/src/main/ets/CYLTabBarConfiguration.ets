@@ -67,10 +67,10 @@ export interface CYLTabBarConfigurationResult {
   plusButton?: CYLConfiguredPlusButton;
   /**
    * [EN] One badge per tab of `items` from `CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes` (a tab without either: no badge), with the
-   *      skin's `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment` under the tab's own style. Pass it as the controller's `badges`; a
+   *      skin's `CYLTabBarItemBadgePositionAdjustment` (never a color) under the tab's own style. Pass it as the controller's `badges`; a
    *      badge the app changes afterwards wins (the result is not applied again). docs/Configuration-File.md, "Badges in a configuration".
    * [CN] `items` 中每个 Tab 一个角标，来自 `CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes`（两者都没有的 Tab：无角标），皮肤的
-   *      `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment` 位于 Tab 自己的样式之下。作为控制器的 `badges` 传入；之后 App 修改的角标优先
+   *      `CYLTabBarItemBadgePositionAdjustment`（不含颜色）位于 Tab 自己的样式之下。作为控制器的 `badges` 传入；之后 App 修改的角标优先
    *      （结果不会再次应用）。见 docs/Configuration-File.md，“配置中的角标”。
    */
   badges: CYLBadge[];
