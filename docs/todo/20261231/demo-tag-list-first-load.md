@@ -27,6 +27,31 @@ The demo tag list is as tall as its content inside one table cell, so the first 
 - Move the `Example-Swift` pin to the released commit.
 - Build and run all three examples, measure step 3, and check by hand that the footer loads every section.
 
+## [EN] One consolidated test session (31 Dec 2026)
+
+Order from the owner: write all code first, then test once. The advisor was asked for the criteria and was rate-limited, so
+the criteria below are the writing session's own.
+
+**Gate A, the session starts only when all hold:** (1) every code change is written, committed and pushed; (2) this list is
+written; (3) no build or simulator job of this task is running; (4) the machine lock can be taken; (5) at least 20 GB is free.
+
+**Scope.** Verified by the session: the three iOS examples, CollectionViewClassifyMenu (its local CI dry run) and
+`release.sh 1.120.0 --dry-run`. **UNVERIFIED (written statically, the owner checks by hand):** 5-section paging in
+`Example-Android` (`DemoList`, `DemoTagList`), HarmonyOS `entry` (`Index.ets`) and the Mini Program home page. Flutter and
+React Native demos have no sectioned tag list: nothing to page. The remote config skin pages outside iOS stay unpaged.
+
+| Step | What | Expected |
+|:---|:---|:---|
+| 1 | `check-localization-macros.py`, `check-license-notices.py`, `check-resource-parity.py`, `update-docs-navigation.py` | exit 0, no new diff |
+| 2 | Build `Example`, `Example-Swift`, `Example-Swift-04` (CVCM pinned to the pull request head in a scratch copy) | BUILD SUCCEEDED, no warning in a changed file |
+| 3 | `Example`, own simulator, first tab, no scroll | the "Tab Bar Gallery" tag is on screen |
+| 4 | Scroll the first tab to the end | "No more data"; no stuck "Loading..."; the "Badges" section appears |
+| 5 | Open the second tab | the "Default tint" tag is on screen |
+| 6 | CollectionViewClassifyMenu local CI dry run on the pull request head | every job passes |
+| 7 | `scripts/release.sh 1.120.0 --dry-run` | every package's dry run passes; no tag, nothing published |
+
+Not in the session: a physical device (no signing identity on this Mac), switch timing on a quiet machine.
+
 ## [CN] 计划
 
 演示 TagList 放在一个表格 cell 中、高度等于内容高度，因此首次进入某个 Tab 时会一次性构建全部分组。
@@ -52,3 +77,26 @@ The demo tag list is as tall as its content inside one table cell, so the first 
 - 发布 CollectionViewClassifyMenu 1.120.0 后更新 `Package.resolved`。
 - 把 `Example-Swift` 的固定提交移到正式发布的提交。
 - 编译运行三个示例，完成第 3 步测量，并手动确认上拉加载能加载全部分组。
+
+## [CN] 一次性集中测试（2026-12-31）
+
+所有者要求：先写完全部代码，再统一测试一次。已请顾问给出标准，但顾问被限流，下面的标准由编写会话自行制定。
+
+**门槛 A（全部满足才开始）：**（1）所有代码改动已编写、提交并推送；（2）本清单已写好；（3）本任务没有正在运行的编译或模拟器任务；
+（4）可以拿到机器锁；（5）至少 20 GB 空闲。
+
+**范围。** 本次验证：三个 iOS 示例、CollectionViewClassifyMenu（本地 CI 预演）以及 `release.sh 1.120.0 --dry-run`。
+**未验证（静态编写，由所有者手动确认）：** `Example-Android`（`DemoList`、`DemoTagList`）、鸿蒙 `entry`（`Index.ets`）与小程序首页的
+每页 5 个分组。Flutter 与 React Native 示例没有分组 TagList，无需分页。非 iOS 的远程配置换肤页未分页。
+
+| 步骤 | 内容 | 预期 |
+|:---|:---|:---|
+| 1 | `check-localization-macros.py`、`check-license-notices.py`、`check-resource-parity.py`、`update-docs-navigation.py` | 退出码 0，无新增差异 |
+| 2 | 编译 `Example`、`Example-Swift`、`Example-Swift-04`（临时副本中把 CVCM 固定到 PR 最新提交） | 编译成功，改动文件无警告 |
+| 3 | `Example`，独立模拟器，第一个 Tab，不滚动 | 屏幕上有 “Tab Bar Gallery” Tag |
+| 4 | 第一个 Tab 滚到底 | 显示 “No more data”，不停留在 “Loading...”，出现 “Badges” 分组 |
+| 5 | 打开第二个 Tab | 屏幕上有 “Default tint” Tag |
+| 6 | 对 PR 最新提交做 CollectionViewClassifyMenu 本地 CI 预演 | 全部 job 通过 |
+| 7 | `scripts/release.sh 1.120.0 --dry-run` | 各包预演通过；不打 tag、不发布 |
+
+本次不做：真机（本机没有签名身份）、安静机器上的切换耗时测量。
