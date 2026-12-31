@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: a titled plus button image taller than the tab bar no longer rises above its formula position on HarmonyOS / 修复：鸿蒙端高于 TabBar 的带标题加号图片不再超出公式位置
+
+- **[EN]** With a title and `alignsTitle`, a plus image taller than the slot (for example 66 vp in the 56 vp bar) was centred in a container only as tall as the slot, so it rose by half the difference and left a gap above the title. It now keeps its top where the layout puts it, as `cyl_plusButtonOverhang` computes. Images that fit the slot do not move.
+- **[CN]** 带标题且 `alignsTitle` 时，高于槽位的加号图片（例如 56 vp TabBar 中的 66 vp 图片）会在仅与槽位同高的容器中居中，因而上移一半差值，并在标题上方留下空隙。现在图片顶部保持在布局指定处，与 `cyl_plusButtonOverhang` 的计算一致。能放进槽位的图片位置不变。
+
 ### Changed: `cylPush` with `animated: false` and `hidesBottomBarWhenPushed` set before the call avoids page growth on iOS 27 (refs [#671](https://github.com/ChenYilong/CYLTabBarController/issues/671)) / 变更：调用前设置 `hidesBottomBarWhenPushed`，以 `animated: false` 调用 `cylPush` 可避免 iOS 27 上页面放大
 
 - **[EN]** The released `UIViewController` method `cylPush(_:animated:)` (Objective-C `cyl_pushViewController:animated:`) now pushes through `cylPerformStackChange(showing:animated:change:)`, so no wrap is needed around it. When the conditions of that method hold (iOS 27 or later, `animated: false`, `hidesBottomBarWhenPushed` set before the call, visible tab bar, the tab bar controller's view in a window, animations enabled), the push runs with animations disabled: `UIView` animations started in its callbacks apply at once. No new name. The duplicate-page guard is unchanged, so a second page of the class on top is still skipped. This does not fix the animated jump reported in #671. Not covered: `HBDNavigationController` (HBDNavigationBar); a table page still grows there with `cylPush` and with `cylPerformStackChange` (measured on the iOS 27.2 simulator).
