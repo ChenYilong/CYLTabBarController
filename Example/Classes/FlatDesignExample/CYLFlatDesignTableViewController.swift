@@ -123,10 +123,6 @@ class CYLFlatDesignTableViewController: UITableViewController {
             vc.view.backgroundColor = .systemBackground
             self?.navigationController?.pushViewController(vc, animated: true)
         })
-        demoTagList?.installListRefresh = { [weak self] scrollView in
-            guard let self else { return }
-            CYLDemoPlaceholder.install(on: scrollView, in: self, animation: .lottie, refresh: nil)
-        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -368,6 +364,7 @@ private let cylScrollHideSimulationMenuSettingsRow = 21
 /// [EN] Key of the associated object that remembers whether the simulation list is expanded.
 /// [CN] 关联对象的 key，记录模拟列表是否展开。
 private var cylScrollHideSimulationListExpandedKey: UInt8 = 0
+private var cylDemoSectionsCacheKey: UInt8 = 0
 
 /*!
  * [EN] The demo rows of every page, Liquid Glass and FlatDesign alike, grouped by function into sections with headers:
@@ -432,6 +429,18 @@ extension UIViewController {
      *      （issue #13；外观分组中有这些模拟的菜单行），最后一个 section 放跳转与对比的行。
      */
     private func cyl_demoSections() -> [(title: String, rows: [CYLDemoRow])] {
+        (objc_getAssociatedObject(self, &cylDemoSectionsCacheKey) as? [(title: String, rows: [CYLDemoRow])]) ?? cyl_buildDemoSections()
+    }
+
+    /// [EN] Builds the sections once for all the reads in `body` (a tag list reading every row), instead of once per row.
+    /// [CN] 为 `body` 内的所有读取（TagList 读取各行）只构建一次分组，而不是每行构建一次。
+    @nonobjc func cyl_demoReading(_ body: () -> Void) {
+        objc_setAssociatedObject(self, &cylDemoSectionsCacheKey, cyl_buildDemoSections(), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        defer { objc_setAssociatedObject(self, &cylDemoSectionsCacheKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+        body()
+    }
+
+    private func cyl_buildDemoSections() -> [(title: String, rows: [CYLDemoRow])] {
         var sections: [(title: String, rows: [CYLDemoRow])] = []
         for group in cylSettingsGroups() {
             guard let settingsGroup = CYLSettingsGroup(rawValue: group.intValue) else { continue }

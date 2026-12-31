@@ -75,10 +75,6 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
         }, didSelectBadgeRow: { [weak self] row in
             self?.didSelectPageRow(at: IndexPath(row: row, section: badgeSection))
         })
-        demoTagList?.installListRefresh = { [weak self] scrollView in
-            guard let self else { return }
-            CYLDemoPlaceholder.install(on: scrollView, in: self, animation: self.placeholderAnimation, refresh: nil)
-        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -88,12 +84,9 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
 
     /// [EN] Refreshes the list for a second. [CN] 刷新列表一秒钟。
     @objc func refresh() {
-        // [EN] The header is on the tag list when the list scrolls itself. [CN] 列表自身滚动时，刷新头在列表上。
-        var list: UIScrollView = tableView
-        if #available(iOS 15.0, *) { list = contentScrollView(for: .bottom) ?? tableView }
-        list.cylHeader?.beginRefreshing()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak list] in
-            list?.cylHeader?.endRefreshing()
+        tableView.cylHeader?.beginRefreshing()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            self?.tableView.cylHeader?.endRefreshing()
         }
     }
 
@@ -120,9 +113,8 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
 
     // MARK: - UITableViewDataSource / UITableViewDelegate
 
-    /// [EN] This page's own rows are tags too (the first sections of the tag list), so the list can scroll itself. [CN] 本页自有行也是 Tag（TagList 的前几个分组），列表因此可以自身滚动。
     override func numberOfSections(in _: UITableView) -> Int {
-        tagListSectionCount
+        tagListSectionCount + pageSectionCount
     }
 
     override func tableView(_ _: UITableView, titleForHeaderInSection _: Int) -> String? {
@@ -160,45 +152,19 @@ private final class CYLDemoObjCSectionSource: NSObject, CYLDemoTagSectionSource 
         self.host = host
     }
 
-    /// [EN] The page's own rows come first (they are on screen at once), then the demo sections. [CN] 本页自有行在前（首屏可见），然后是演示 section。
-    private var page: CYLDemoBadgeTableViewController? { host as? CYLDemoBadgeTableViewController }
-    private var pageSections: Int { page?.pageSectionCount ?? 0 }
-
-    private func pagePath(_ indexPath: IndexPath) -> IndexPath {
-        IndexPath(row: indexPath.row, section: (page?.tagListSectionCount ?? 0) + indexPath.section)
+    func demoReading(_ body: () -> Void) {
+        if let host { host.cyl_demoReading(body) } else { body() }
     }
 
-    private func demoPath(_ indexPath: IndexPath) -> IndexPath {
-        IndexPath(row: indexPath.row, section: indexPath.section - pageSections)
-    }
-
-    func demoSectionCount() -> Int { pageSections + (host?.cyl_demoSectionCount() ?? 0) }
-
-    func demoRowCount(inSection section: Int) -> Int {
-        if let page, section < pageSections {
-            return page.tableView(page.tableView, numberOfRowsInSection: page.tagListSectionCount + section)
-        }
-        return host?.cyl_demoRowCount(inSection: section - pageSections) ?? 0
-    }
-
-    func demoTitle(forSection section: Int) -> String? {
-        guard let page, section < pageSections else { return host?.cyl_demoTitle(forSection: section - pageSections) }
-        let path = IndexPath(row: 0, section: page.tagListSectionCount + section)
-        // [EN] A section header needs a title; a row without one above it gives its own. [CN] 分组标题必填；上方没有标题的行使用自身标题。
-        return page.tableView(page.tableView, titleForHeaderInSection: path.section) ?? page.pageCell(for: page.tableView, at: path).textLabel?.text
-    }
+    func demoSectionCount() -> Int { host?.cyl_demoSectionCount() ?? 0 }
+    func demoRowCount(inSection section: Int) -> Int { host?.cyl_demoRowCount(inSection: section) ?? 0 }
+    func demoTitle(forSection section: Int) -> String? { host?.cyl_demoTitle(forSection: section) }
 
     func demoCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
-        if let page, indexPath.section < pageSections { return page.pageCell(for: page.tableView, at: pagePath(indexPath)) }
-        return host?.cyl_demoCell(for: tableView, indexPath: demoPath(indexPath)) ?? UITableViewCell()
+        host?.cyl_demoCell(for: tableView, indexPath: indexPath) ?? UITableViewCell()
     }
-
     func demoDidSelectRow(at indexPath: IndexPath, in tableView: UITableView) {
-        if let page, indexPath.section < pageSections {
-            page.didSelectPageRow(at: pagePath(indexPath))
-            return
-        }
-        host?.cyl_demoDidSelectRow(at: demoPath(indexPath), in: tableView)
+        host?.cyl_demoDidSelectRow(at: indexPath, in: tableView)
     }
 }
 

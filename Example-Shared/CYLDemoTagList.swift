@@ -23,6 +23,13 @@ protocol CYLDemoTagSectionSource: AnyObject {
     func demoTitle(forSection section: Int) -> String?
     func demoCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell
     func demoDidSelectRow(at indexPath: IndexPath, in tableView: UITableView)
+    /// [EN] Runs `body`, which reads several rows; a source may build its sections once for all of them.
+    /// [CN] 执行读取多行的 `body`；来源可在其中只构建一次分组。
+    func demoReading(_ body: () -> Void)
+}
+
+extension CYLDemoTagSectionSource {
+    func demoReading(_ body: () -> Void) { body() }
 }
 
 /**
@@ -75,22 +82,17 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     private let sourceTable = UITableView(frame: .zero, style: .insetGrouped)
     /// [EN] The table's row 0 of section 0. [CN] 表格第 0 个 section 的唯一一行。
     @objc let cell = CYLDemoTagListCell()
-    private var signature: String?
+    /// [EN] One entry per section the list shows, then the cleared badges and the appearance. [CN] 列表中每个分组一项，最后是已清除的角标与外观。
+    private var signature: [String]?
     /// [EN] One page: how many sections are shown at first and added by each load from the table's footer; 0 shows all.
     /// [CN] 一页的分组数：首次显示以及表格上拉加载每次追加的数量；0 表示全部显示。
     private var pageSize = 0
-    /// [EN] The load-more footer (it stays after the last page and then shows "no more data"), and the scroll view it is on.
-    /// [CN] 上拉加载控件（最后一页后仍保留并显示“没有更多数据”）及其所在的滚动视图。
+    /// [EN] The load-more footer (it stays after the last page and then shows "no more data").
+    /// [CN] 上拉加载控件（最后一页后仍保留并显示“没有更多数据”）。
     private weak var footer: CYLRefreshFooter?
-    private weak var footerScrollView: UIScrollView?
-    private weak var host: UIViewController?
-    /// [EN] Installs the host's pull to refresh on the list when the list scrolls itself (the table's header then moves there); set by a host
-    ///      whose table has one. A closure, so this file needs no placeholder code in the examples without pull to refresh.
-    /// [CN] 列表自身滚动时，在列表上安装宿主的下拉刷新（表格的刷新头随之移到列表）；由表格带刷新头的宿主设置。使用闭包，没有下拉刷新的示例无需引入占位图代码。
-    var installListRefresh: ((UIScrollView) -> Void)?
-    private var listHasRefresh = false
-    /// [EN] All sections, and how many of them the list shows. [CN] 全部分组，以及列表当前显示的数量。
-    private var allSections: [[String: Any]] = []
+    /// [EN] How many sections there are, and how many of them the list shows; rows are read only for shown sections.
+    /// [CN] 分组总数，以及列表当前显示的数量；只读取已显示分组的行。
+    private var totalSections = 0
     private var loadedCount = 0
     /**
      [EN] Grows when what a row shows may have changed: a tag tap on any page, a skin, the login state. A new way for a row's
@@ -119,7 +121,6 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         _ = contentObservers
         let list = CYLDemoTagList()
         list.pageSize = pageSize
-        list.host = host
         list.source = source
         list.badgeRowCount = badgeRowCount
         list.badgeCell = badgeCell
@@ -129,12 +130,14 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         list.tableView = tableView
         list.cell.tableView = tableView
         list.cell.list.menuDelegate = list
-        list.cell.scrollModeDidChange = { [weak list] in list?.applyScrollMode() }
         // [EN] A skin picked from the menu or the sheet changes the rows' subtitles. [CN] 从菜单或弹出列表选择皮肤会改变各行的副标题。
         host.view.cyl_themeDidChangeBlock = { [weak list] in list?.reload() }
         // [EN] Row icons depend on the appearance: build the tags again in light / dark. [CN] 行图标取决于外观：浅色 / 深色切换时重新生成 Tag。
         list.cell.colorAppearanceDidChange = { [weak list] in list?.reload() }
         list.reload()
+        // [EN] Read once: without this, the first `viewWillAppear` reads every row again. A theme or login change still moves
+        //      `contentVersion`. [CN] 只读取一次：否则首次 `viewWillAppear` 会重新读取所有行。主题或登录状态变化仍会改变 `contentVersion`。
+        list.builtVersion = contentVersion
         list.showsFirstPageOnRefresh(tableView)
         return list
     }
@@ -157,13 +160,15 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     }
 
     /// [EN] Whether `loadMoreSections()` has sections left to add. [CN] `loadMoreSections()` 是否还有分组可追加。
-    @objc var hasMoreSections: Bool { loadedCount < allSections.count }
+    @objc var hasMoreSections: Bool { loadedCount < totalSections }
 
     /// [EN] Adds the next `pageSize` sections; the shown ones are not rebuilt. [CN] 追加接下来的 `pageSize` 个分组，已显示的分组不重建。
     @objc func loadMoreSections() {
         guard hasMoreSections else { return }
-        let next = Array(allSections[loadedCount..<min(loadedCount + pageSize, allSections.count)])
+        var next: [[String: Any]] = []
+        source?.demoReading { next = (loadedCount..<min(loadedCount + pageSize, totalSections)).map(section(at:)) }
         loadedCount += next.count
+        if let count = signature?.count { signature?.insert(contentsOf: next.map(Self.signature(of:)), at: count - 1) }
         cell.list.appendSections(next)
         cell.setNeedsLayout()
     }
@@ -188,76 +193,60 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
 
     /// [EN] Builds the tags again when a row's title, subtitle or checkmark changed; the sections the user expanded stay expanded. [CN] 行的标题、副标题或勾号变化时重新生成 Tag；用户已展开的分组保持展开。
     @objc func reload() {
+        source?.demoReading { readSections() }
+    }
+
+    private func readSections() {
         guard let source else { return }
         let sectionCount = source.demoSectionCount()
-        var sections: [[String: Any]] = []
-        var counts: [Int] = []
-        for section in 0..<sectionCount {
-            let rows = source.demoRowCount(inSection: section)
-            counts.append(rows)
-            let items: [[String: Any]] = (0..<rows).map { row in
-                Self.item(from: source.demoCell(for: sourceTable, at: IndexPath(row: row, section: section)), identifier: "\(section)-\(row)")
-            }
-            sections.append([CYLTagSectionKey.title: source.demoTitle(forSection: section) ?? "", CYLTagSectionKey.items: items])
-        }
-        let traits = tableView?.traitCollection ?? UITraitCollection(userInterfaceStyle: .light)
-        // [EN] The badge samples are tags too (docs/instructions/examples.md): the sample's title, its page, its icon and its badge. [CN] 角标样例也是 Tag（docs/instructions/examples.md）：样例的标题、页面、图标与角标。
-        if let badgeCell, badgeRowCount > 0 {
-            counts.append(badgeRowCount)
-            sections.append([CYLTagSectionKey.title: cylDemoLocalizedString("角标"),
-                             CYLTagSectionKey.items: (0..<badgeRowCount).map { Self.badgeItem(from: badgeCell($0), row: $0, cleared: clearedBadgeRows.contains($0)) }])
-        }
-        let newSignature = sections.map { section in
-            let items = (section[CYLTagSectionKey.items] as? [[String: Any]]) ?? []
-            return ((section[CYLTagSectionKey.title] as? String) ?? "") + "|" + items.map {
-                "\($0[CYLTagItemKey.title] ?? "")-\($0[CYLTagItemKey.subtitle] ?? "")"
-            }.joined(separator: "|")
-        }.joined(separator: "||") + "|cleared:" + clearedBadgeRows.sorted().map(String.init).joined(separator: ",") + "|style:\(traits.userInterfaceStyle.rawValue)"
-        guard newSignature != signature else { return }
-        let expanded = (0..<sectionCount).filter { signature != nil && cell.list.isSectionExpanded($0) }
-        signature = newSignature
+        // [EN] Row counts of every section (for taps); rows are read below only for the sections shown.
+        // [CN] 记录全部分组的行数（供点击使用）；下面只读取要显示分组的行。
+        var counts = (0..<sectionCount).map { source.demoRowCount(inSection: $0) }
+        if badgeCell != nil, badgeRowCount > 0 { counts.append(badgeRowCount) }
         rowCounts = counts
-        allSections = sections
+        totalSections = counts.count
         // [EN] A rebuild keeps the pages already loaded. [CN] 重建时保留已加载的分页。
-        loadedCount = pageSize > 0 ? min(max(loadedCount, pageSize), sections.count) : sections.count
-        cell.list.applyConfiguration(Self.configuration(sections: Array(sections.prefix(loadedCount))))
-        // [EN] The configuration turns scrolling off; keep the current mode. [CN] 配置会关闭滚动；保持当前模式。
-        cell.list.isScrollEnabled = cell.scrollsItself
+        let shown = pageSize > 0 ? min(max(loadedCount, pageSize), totalSections) : totalSections
+        let sections = (0..<shown).map(section(at:))
+        let traits = tableView?.traitCollection ?? UITraitCollection(userInterfaceStyle: .light)
+        let newSignature = sections.map(Self.signature(of:))
+            + ["cleared:" + clearedBadgeRows.sorted().map(String.init).joined(separator: ",") + "|style:\(traits.userInterfaceStyle.rawValue)"]
+        guard newSignature != signature else { return }
+        let expanded = (0..<max((signature?.count ?? 1) - 1, 0)).filter { $0 < shown && cell.list.isSectionExpanded($0) }
+        signature = newSignature
+        loadedCount = shown
+        cell.list.applyConfiguration(Self.configuration(sections: sections))
         expanded.forEach { cell.list.setExpanded(true, forSection: $0, animated: false) }
         cell.setNeedsLayout()
         updateFooter()
     }
 
-    /**
-     [EN] When the list scrolls itself (it then reuses its cells, so a tab switch lays out only what is on screen), pull to
-          refresh, the load-more footer and the tab bar's scroll hiding follow the list instead of the table.
-     [CN] 列表自身滚动时（此时复用 cell，切换 Tab 只需布局屏幕上的内容），下拉刷新、上拉加载与 TabBar 滚动隐藏跟随列表而非表格。
-     */
-    private func applyScrollMode() {
-        let scrolls = cell.scrollsItself
-        cell.list.isScrollEnabled = scrolls
-        if let host, #available(iOS 15.0, *) {
-            host.setContentScrollView(scrolls ? cell.list.scrollView : nil, for: [.top, .bottom])
+    /// [EN] One section of the list, its rows read now; the badge samples are the section after the source's last one.
+    /// [CN] 列表的一个分组，此时读取其行；角标样例是来源最后一个分组之后的分组。
+    private func section(at section: Int) -> [String: Any] {
+        guard let source else { return [:] }
+        // [EN] The badge samples are tags too (docs/instructions/examples.md): the sample's title, its page, its icon and its badge. [CN] 角标样例也是 Tag（docs/instructions/examples.md）：样例的标题、页面、图标与角标。
+        if section == source.demoSectionCount(), let badgeCell {
+            return [CYLTagSectionKey.title: cylDemoLocalizedString("角标"),
+                    CYLTagSectionKey.items: (0..<badgeRowCount).map { Self.badgeItem(from: badgeCell($0), row: $0, cleared: clearedBadgeRows.contains($0)) }]
         }
-        if scrolls, !listHasRefresh, let installListRefresh {
-            listHasRefresh = true
-            tableView?.cylHeader = nil
-            installListRefresh(cell.list.scrollView)
-            showsFirstPageOnRefresh(cell.list.scrollView)
+        let items: [[String: Any]] = (0..<source.demoRowCount(inSection: section)).map { row in
+            Self.item(from: source.demoCell(for: sourceTable, at: IndexPath(row: row, section: section)), identifier: "\(section)-\(row)")
         }
-        updateFooter()
+        return [CYLTagSectionKey.title: source.demoTitle(forSection: section) ?? "", CYLTagSectionKey.items: items]
+    }
+
+    private static func signature(of section: [String: Any]) -> String {
+        let items = (section[CYLTagSectionKey.items] as? [[String: Any]]) ?? []
+        return ((section[CYLTagSectionKey.title] as? String) ?? "") + "|" + items.map {
+            "\($0[CYLTagItemKey.title] ?? "")-\($0[CYLTagItemKey.subtitle] ?? "")"
+        }.joined(separator: "|")
     }
 
     /// [EN] Adds the footer when sections remain; it stays attached after the last one and is re-armed if a rebuild adds sections.
     /// [CN] 有分组剩余时添加上拉加载控件；耗尽后仍保留，重建增加分组时重新启用。
     private func updateFooter() {
-        guard let tableView else { return }
-        let target: UIScrollView = cell.scrollsItself ? cell.list.scrollView : tableView
-        if footer != nil, footerScrollView !== target {
-            footerScrollView?.cylFooter = nil
-            footer = nil
-        }
-        guard hasMoreSections else { return }
+        guard hasMoreSections, let tableView else { return }
         if let footer {
             if footer.isNoMoreData { footer.resetNoMoreData() }
             return
@@ -276,9 +265,8 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
                 }
             }
         }
-        target.cylFooter = footer
+        tableView.cylFooter = footer
         self.footer = footer
-        footerScrollView = target
     }
 
     /// [EN] A tag from a row's cell: its main title and icon, its subtitle (and a checkmark) as the callout. [CN] 由一行的 cell 生成 Tag：主标题与图标，副标题（及勾号）为浮层。
@@ -370,11 +358,6 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
 final class CYLDemoTagListCell: UITableViewCell {
     let list = CYLTagListView(frame: .zero)
     weak var tableView: UITableView?
-    /// [EN] Whether the list is as tall as the page at most and scrolls itself; `-CYLDemoListScroll NO` keeps it as tall as its content. [CN] 列表是否最高为页面高度并自身滚动；`-CYLDemoListScroll NO` 保持与内容等高。
-    private(set) var scrollsItself = false
-    var scrollModeDidChange: (() -> Void)?
-    private static let allowsListScroll = UserDefaults.standard.object(forKey: "CYLDemoListScroll") == nil
-        || UserDefaults.standard.bool(forKey: "CYLDemoListScroll")
     var colorAppearanceDidChange: (() -> Void)?
     private var heightConstraint: NSLayoutConstraint!
 
@@ -406,20 +389,7 @@ final class CYLDemoTagListCell: UITableViewCell {
         super.layoutSubviews()
         let width = contentView.bounds.width
         guard width > 0 else { return }
-        var height = ceil(max(list.heightThatFitsWidth(width), list.contentHeight))
-        // [EN] Only when the tag list is the table's one section: rows below it could not be reached. The table then has nothing
-        //      to scroll.
-        // [CN] 仅当 TagList 是表格唯一的 section 时：否则其下方的行无法到达。此时表格无需滚动。
-        if Self.allowsListScroll, let tableView, tableView.numberOfSections == 1 {
-            let page = floor(tableView.bounds.height - tableView.safeAreaInsets.top - tableView.safeAreaInsets.bottom)
-            if page > 0 {
-                height = min(height, page)
-                if !scrollsItself {
-                    scrollsItself = true
-                    DispatchQueue.main.async { [weak self] in self?.scrollModeDidChange?() }
-                }
-            }
-        }
+        let height = ceil(max(list.heightThatFitsWidth(width), list.contentHeight))
         guard height > 0, abs(heightConstraint.constant - height) > 0.5 else { return }
         heightConstraint.constant = height
         // [EN] The table measures its rows again (after this layout pass). [CN] 表格重新测量各行（在本次布局之后）。
