@@ -57,7 +57,7 @@ final class CYLLiquidGlassView: UIVisualEffectView {
      * [CN] 玻璃的着色，例如标签的背景色；`nil` 表示不着色。
      */
     var glassTintColor: UIColor? {
-        didSet { applyEffect() }
+        didSet { if oldValue != glassTintColor { applyEffect() } }
     }
 
     /**
@@ -84,6 +84,10 @@ final class CYLLiquidGlassView: UIVisualEffectView {
      */
     private(set) var isGlassDrawn = false
 
+    /// [EN] The style and tint of the current effect. [CN] 当前效果的样式与着色。
+    private var appliedStyle: CYLAnimatedItemGlassStyle?
+    private var appliedTint: UIColor?
+
     init() {
         super.init(effect: nil)
         isUserInteractionEnabled = false
@@ -104,6 +108,11 @@ final class CYLLiquidGlassView: UIVisualEffectView {
     func applyEffect() {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *), CYLLiquidGlass.isActive() {
+            // [EN] A new effect only when the style or the tint changed: a layout pass must not rebuild the glass.
+            // [CN] 仅当样式或着色变化时创建新效果：布局过程不应重建玻璃。
+            if effect != nil, appliedStyle == glassStyle, appliedTint == glassTintColor { return }
+            appliedStyle = glassStyle
+            appliedTint = glassTintColor
             // [EN] The regular style by default (owner, 2026-12-14), because `clear` (the choice of 2026-11-30) has no visible edge on a plain white page;
             //      `clear` on request. [CN] 默认 regular 样式（所有者，2026-12-14），因为 clear（2026-11-30 的选择）在纯白页面上边缘不可见；按需用 clear。
             let glass = UIGlassEffect(style: glassStyle == .clear ? .clear : .regular)

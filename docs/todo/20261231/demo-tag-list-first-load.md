@@ -26,6 +26,8 @@ The demo tag list is as tall as its content inside one table cell, so the first 
 - Release CollectionViewClassifyMenu 1.120.0, then update `Package.resolved`.
 - Move the `Example-Swift` pin to the released commit.
 - Build and run all three examples, measure step 3, and check by hand that the footer loads every section.
+- The tag glass effect is now rebuilt only when its style or tint changes (`CYLLiquidGlass.swift`). Not built or tested,
+  and no speed gain is measured. Apps that use the `CYLTabBarController-Swift` mirror get it only with a mirror release.
 
 ## [EN] One consolidated test session (31 Dec 2026)
 
@@ -92,6 +94,8 @@ HarmonyOS emulator (release build).
 - 发布 CollectionViewClassifyMenu 1.120.0 后更新 `Package.resolved`。
 - 把 `Example-Swift` 的固定提交移到正式发布的提交。
 - 编译运行三个示例，完成第 3 步测量，并手动确认上拉加载能加载全部分组。
+- 标签玻璃效果现在仅在样式或着色变化时重建（`CYLLiquidGlass.swift`）。未编译、未测试，也没有测到提速。使用
+  `CYLTabBarController-Swift` 镜像的应用需等镜像发布新版本。
 
 ## [CN] Android 与鸿蒙分页（2026-12-31）
 
