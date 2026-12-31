@@ -90,7 +90,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 标题由 TabBarItem 显示时（#636），PlusButton 与替身都去掉自己的标题；iOS 27.1 竖向栏中替身的父视图链上没有 `UITabBar`，按它位于 platter 选中图层判断（#653）。全部移除与保留情况见 skill `cyl-plus-button`。 | When the tab item shows the title (#636), the plus button and its stand-in both drop their own; in the iOS 27.1 vertical bar the stand-in has no `UITabBar` above it and is recognized by being in the platter's selected layer (#653). All the removed and kept cases: the `cyl-plus-button` skill. |
+| 标题由 TabBarItem 显示时（#636），PlusButton 与替身都去掉自己的标题；iOS 27.1 竖向栏中替身的父视图链上没有 `UITabBar`，按它位于 platter 选中图层判断（#653）。全部移除与保留情况见 skill `cyl-plus-button`。TODO：竖向栏标题只在 iOS 27.2 折叠姿态验证过；展开、27.3 与切换 Tab 后未验证。 | When the tab item shows the title (#636), the plus button and its stand-in both drop their own; in the iOS 27.1 vertical bar the stand-in has no `UITabBar` above it and is recognized by being in the platter's selected layer (#653). All the removed and kept cases: the `cyl-plus-button` skill. TODO: the vertical-bar title is verified on iOS 27.2 folded only; not unfolded, on 27.3, or after switching tabs. |
 
 ## [CN]替身的创建时机与布局 block
 ## [EN]When the stand-in is made, and the layout blocks

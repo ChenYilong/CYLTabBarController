@@ -1520,7 +1520,10 @@ extension CYLTabBar {
     /// [EN] The plus button's picture in this tab bar's coordinates: its image, else (a background image) its frame.
     /// [CN] PlusButton 的图片在本 TabBar 坐标系中的范围：有图片时为图片，否则（背景图）为按钮 frame。
     private func cylPictureFrame(of plusButton: CYLPlusButton) -> CGRect {
-        guard let imageView = plusButton.imageView, imageView.image != nil else { return cylConvertFrame(of: plusButton) }
+        // [EN] An empty image (one that arrives later) has an empty rect: the frame then. [CN] 空图片（稍后才到）范围为空：此时用 frame。
+        guard let imageView = plusButton.imageView, imageView.image != nil, !imageView.bounds.isEmpty else {
+            return cylConvertFrame(of: plusButton)
+        }
         return cylConvertFrame(of: imageView)
     }
 
