@@ -81,6 +81,12 @@ class CYLFlatDesignMainTabBarController: CYLTabBarController, CYLFlatDesignUITab
         if let flatTabBar = cyl_tabBar as? CYLFlatDesignTabBar, index < flatTabBar.tabBarButtons.count {
             springAnimation(on: flatTabBar.tabBarButtons[index].imageView)
         }
+        // [EN] Debug launch argument `-CYLDemoColdSwitch YES`: a simulated memory warning before every tab switch unloads the other
+        //      tabs, so each switch builds its page as the first visit does.
+        // [CN] 调试启动参数 `-CYLDemoColdSwitch YES`：每次切换 Tab 前模拟内存警告卸载其他 Tab，使每次切换都像首次进入一样构建页面。
+        if UserDefaults.standard.bool(forKey: "CYLDemoColdSwitch"), viewController !== selectedViewController {
+            CYLTabBarController.cylSimulateMemoryWarning(for: self)
+        }
         // [EN] The middle tab opens a modal page instead (`-tabBar:didSelectItem:`). [CN] 中间的 Tab 改为打开模态页面（`-tabBar:didSelectItem:`）。
         return index != 2
     }

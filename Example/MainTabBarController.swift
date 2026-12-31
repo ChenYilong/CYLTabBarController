@@ -371,6 +371,12 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
 
     override func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
         let shouldSelect = super.tabBarController(tabBarController, shouldSelect: viewController)
+        // [EN] Debug launch argument `-CYLDemoColdSwitch YES`: a simulated memory warning before every tab switch unloads the other
+        //      tabs, so each switch builds its page as the first visit does.
+        // [CN] 调试启动参数 `-CYLDemoColdSwitch YES`：每次切换 Tab 前模拟内存警告卸载其他 Tab，使每次切换都像首次进入一样构建页面。
+        if UserDefaults.standard.bool(forKey: "CYLDemoColdSwitch"), viewController !== selectedViewController {
+            CYLTabBarController.cylSimulateMemoryWarning(for: self)
+        }
         #if DEBUG
         NSLog(cylDemoLocalizedString("🔴类名与方法名：%@（在第%@行）, 描述：index%@ title%@"), "\(#function)", "\(#line)",
               "\(viewControllers?.firstIndex(of: viewController) ?? NSNotFound)", viewController.title ?? "")
