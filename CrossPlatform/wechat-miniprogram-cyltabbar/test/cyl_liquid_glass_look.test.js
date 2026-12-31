@@ -269,6 +269,8 @@ test('the animated item title is 15 pt, as the iOS reference', () => {
 
 test('the glass item inset is 14 pt from the border to the content, and an explicit inset is the inset itself', () => {
   assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item \{[^}]*padding: 4px var\(--cyl-item-inset, 4px\);/)
+  // [EN] The bare item (no background) takes the same default: 4 px unset, the inset when set. [CN] 无背景的 bare 条目使用相同的默认值：未设置为 4 px，设置后为该内缩。
+  assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item-bare \{[^}]*padding: 0 var\(--cyl-item-inset, 4px\);/)
   const { cylAnimatedItemLiquidGlassContentInset, cylAnimatedItemBackground } = require('../src/cyl-animated-item/cyl_animated_item_model.js')
   assert.equal(cylAnimatedItemLiquidGlassContentInset, 14)
   assert.match(cylAnimatedItemBackground('liquidGlass', '', -1, 0, '', false, 0.75, -1, false).css, /--cyl-item-inset:14px;/)
