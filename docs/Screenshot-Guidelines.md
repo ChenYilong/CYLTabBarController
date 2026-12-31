@@ -35,7 +35,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 本节按用户要求使用英文（见右列）。 | The single, complete rule set for every screenshot of this repository (iOS, Android, React Native, Flutter, HarmonyOS, WeChat Mini Program; CI and local runs; `docs/` and `README.md`). `AGENTS.md`, `docs/instructions.md`, `instructions.md` and the skills `cyl-docs` and `cyl-verify` summarize it and point here; when they differ, this document wins, and the other copy is fixed in the same change. Rules are written in English. |
+| 本节按用户要求使用英文（见右列）。 | The single, complete rule set for every screenshot of this repository (iOS, Android, React Native, Flutter, HarmonyOS, WeChat Mini Program; CI and local runs; `docs/` and `README.md`). `AGENTS.md`, `docs/instructions.md`, `instructions.md` and the skills `cyl-docs` and `cyl-verify` summarize it and point here; when they differ, this document wins, and the other copy is fixed in the same change. One exception (added 2026-12-31): the Android example screenshot artifacts of the job `screenshots` in `.github/workflows/android.yml` are unlabelled previews that live only in the CI run; a screenshot used as evidence still follows this document. Rules are written in English. |
 
 ## [CN]任务记录
 ## [EN]Task log

@@ -88,6 +88,10 @@
 | 每次换肤后（液态玻璃 guard 内）都会请求一次布局，由 `-viewDidLayoutSubviews` 调用 `-cyl_layOutPlusButtonInLiquidGlassLayers`；异步下载的图片到达后再调用一次。 | After every theme change (inside a Liquid Glass guard) a layout pass is requested, and `-viewDidLayoutSubviews` runs `-cyl_layOutPlusButtonInLiquidGlassLayers`; it runs once more when a downloaded image arrives. |
 | 图片同步在以下时机执行：设置普通状态图片、更新 `configuration`、`-cyl_updateTitle:image:selectedImage:`、创建替身，以及每次布局。放在每次布局中是为了自愈：`-cyl_layOutPlusButtonInLiquidGlassLayers` 发现替身已在按钮中就会提前返回，图片同步位于这个返回之前。 | The image sync runs when the normal image is set, when `configuration` changes, in `-cyl_updateTitle:image:selectedImage:`, when the stand-in is made, and on every layout pass. Every layout pass, so it heals itself: `-cyl_layOutPlusButtonInLiquidGlassLayers` returns early when the stand-in is already in its button, and the sync comes before that return. |
 
+| 中文 | English |
+|:---|:---|
+| 标题由 TabBarItem 显示时（#636），PlusButton 与替身都去掉自己的标题；iOS 27.1 竖向栏中替身的父视图链上没有 `UITabBar`，按它位于 platter 选中图层判断（#653）。全部移除与保留情况见 skill `cyl-plus-button`。TODO：竖向栏标题只在 iOS 27.2 折叠姿态验证过；展开、27.3 与切换 Tab 后未验证。 | When the tab item shows the title (#636), the plus button and its stand-in both drop their own; in the iOS 27.1 vertical bar the stand-in has no `UITabBar` above it and is recognized by being in the platter's selected layer (#653). All the removed and kept cases: the `cyl-plus-button` skill. TODO: the vertical-bar title is verified on iOS 27.2 folded only; not unfolded, on 27.3, or after switching tabs. |
+
 ## [CN]替身的创建时机与布局 block
 ## [EN]When the stand-in is made, and the layout blocks
 
