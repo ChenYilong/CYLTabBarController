@@ -28,10 +28,12 @@ Component({
     animated: { type: Boolean, value: true },
     /**
      * [EN] The px offset the lens starts from, the previous tab's left minus its own (cyl-tab-bar sets it for a tap to a
-     *      neighbour; 0 = no travel). The lens travels to its place in 0.77 s (cyl-glass-lens/index.wxss).
+     *      neighbour; 0 = no travel). The lens travels to its place in 0.77 s for a neighbour, longer for further tabs (cyl-glass-lens/index.wxss).
      * [CN] 透镜开始移动的 px 偏移：上一个 Tab 的左边缘减去自己的（cyl-tab-bar 在点击相邻 Tab 时设置；0 = 不移动）。
      *      透镜在 0.77 s 内移到自己的位置（cyl-glass-lens/index.wxss）。
      */
     travelX: { type: Number, value: 0 },
+    /** [EN] The duration of the travel, ms (0 = the default 770 ms of a neighbour). [CN] 移动的时长，毫秒（0 = 相邻 Tab 的默认 770 ms）。 */
+    travelMs: { type: Number, value: 0 },
   },
 });

@@ -639,7 +639,7 @@ Component({
 
     /** [EN] Pressed look on / off for `itemHighlightedBackgroundColor`. [CN] `itemHighlightedBackgroundColor` 的按下外观开 / 关。 */
     cylSetPressed(pressed) {
-      if (!this.data.itemHighlightedBackgroundColor || !!this.data.itemPressed === pressed) return
+      if ((!this.data.itemHighlightedBackgroundColor && this.data.itemStyle !== 'countdown') || !!this.data.itemPressed === pressed) return
       this.setData({ itemPressed: pressed })
       this.cylRefreshBackground()
       // [EN] The pressed color is the flat fill the colors are judged against. [CN] 按下颜色是颜色所对照的扁平填充。

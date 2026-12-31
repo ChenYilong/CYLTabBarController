@@ -105,7 +105,7 @@
   margin: 0 !important;
 }
 .cyl-animated-item-title {
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -153,4 +153,11 @@
   flex: none;
   min-height: 0;
   padding: 0;
+}
+
+/* [EN] A pressed countdown fades its icon and title to half, as the iOS reference (no pressed colour is needed).
+ * [CN] 按下的倒计时把图标与标题淡到一半，与 iOS 参考一致（不需要按下颜色）。 */
+.cyl-animated-item-countdown.cyl-animated-item-pressed .cyl-animated-item-icon,
+.cyl-animated-item-countdown.cyl-animated-item-pressed .cyl-animated-item-title {
+  opacity: 0.5;
 }

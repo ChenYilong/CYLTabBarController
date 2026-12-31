@@ -262,7 +262,7 @@ function cylGIFImageStillShows(p, hasSource, fallbackImage) {
  */
 function cylAnimatedItemCountdownTitleWidth(p) {
   if (p.itemStyle !== 'countdown') return 0
-  const fontSize = Number(p.titleFontSize) > 0 ? Number(p.titleFontSize) : 14
+  const fontSize = Number(p.titleFontSize) > 0 ? Number(p.titleFontSize) : 15
   const digits = String(Math.max(1, Math.ceil(Number(p.countdownDuration) || 60))).length
   const widest = Number('8'.repeat(digits))
   const width = (text) => Array.from(text).reduce((sum, ch) => sum + (/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(ch) ? 1 : 0.6), 0) * fontSize
@@ -968,11 +968,12 @@ const cylAnimatedItemCornerRadiusCapsule = 1000
 /**
  * [EN] The space (px) between the outer border and the content, left and right, that an item with the drawn Liquid Glass gets while
  *      `itemContentHorizontalInset` is not set (-1): a capsule's round ends take room from the content, so the unset glass inset is wider; the
- *      unset flat inset is 0. The same condition as the unset `itemCornerRadius`. Use the name, never the literal.
+ *      unset flat inset is 0. The same condition as the unset `itemCornerRadius`. Use the name, never the literal. The 4 px layout padding adds to it: 14 pt in all, as iOS.
+ *      [CN] 布局的 4 px 内边距与之相加：共 14 pt，与 iOS 一致。
  * [CN] 绘制液态玻璃的条目在未设置（-1）`itemContentHorizontalInset` 时，外侧边框与内容之间左右的间距（px）：胶囊的圆端会占去内容的空间，所以未设置时
  *      玻璃的间距更宽；未设置时扁平的间距为 0。与未设置的 `itemCornerRadius` 条件相同。请用名称，不要写字面量。
  */
-const cylAnimatedItemLiquidGlassContentInset = 14
+const cylAnimatedItemLiquidGlassContentInset = 10
 
 const cylLiquidGlassState = { activeOverride: undefined }
 

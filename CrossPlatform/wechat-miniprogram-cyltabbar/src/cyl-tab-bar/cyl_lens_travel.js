@@ -32,4 +32,18 @@ function cylLensTravelOffset(lefts, fromIndex, toIndex) {
   return Math.round((from - to) * 100) / 100;
 }
 
-module.exports = { cylLensTravelOffset, CYL_LENS_TRAVEL_MS, CYL_LENS_TRAVEL_STRETCH };
+/** [EN] Extra time per slot beyond the first, ms (iOS: 0.77 s for one slot, 1.5 s for three, so 0.365 s each more). [CN] 第一个槽位之后每多一个槽位的时长，毫秒（iOS：一个槽位 0.77 s，三个槽位 1.5 s，因此每多一个 0.365 s）。 */
+const CYL_LENS_TRAVEL_MS_PER_SLOT = 365;
+
+/**
+ * [EN] The duration (ms) of a travel over `hops` slots: CYL_LENS_TRAVEL_MS for a neighbour, longer for further tabs. The iOS reference
+ *      gives one and three slots; two are interpolated. At least one slot.
+ * [CN] 跨越 `hops` 个槽位的移动时长（毫秒）：相邻 Tab 为 CYL_LENS_TRAVEL_MS，更远的 Tab 更长。iOS 参考给出一个与三个槽位；
+ *      两个槽位为插值。至少一个槽位。
+ */
+function cylLensTravelDuration(hops) {
+  const extra = Math.max(1, Math.round(Number(hops) || 1)) - 1;
+  return CYL_LENS_TRAVEL_MS + extra * CYL_LENS_TRAVEL_MS_PER_SLOT;
+}
+
+module.exports = { cylLensTravelOffset, cylLensTravelDuration, CYL_LENS_TRAVEL_MS, CYL_LENS_TRAVEL_STRETCH };

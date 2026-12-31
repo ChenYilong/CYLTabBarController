@@ -18,7 +18,7 @@ const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } 
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
-const { cylLensTravelOffset } = require('./cyl_lens_travel');
+const { cylLensTravelOffset, cylLensTravelDuration } = require('./cyl_lens_travel');
 
 /**
  * [EN] Heights in px from the stylesheets: the bar (index.wxss `.cyl-tab`, Liquid Glass `.cyl-style-liquidGlass .cyl-tab`),
@@ -448,6 +448,7 @@ Component({
     // [EN] The tab a tap travels its lens to, and the px offset it starts from (0 = no travel). [CN] 点击移动透镜到达的 Tab，以及透镜开始的 px 偏移（0 = 不移动）。
     cylLensTravelKey: '',
     cylLensTravelX: 0,
+    cylLensTravelMs: 0,
     // [EN] The key of the tab or plus button a touch holds, '' when none: the lens moves to it (cyl-tab-bar-item `lens-on`). [CN] 被触摸按住的 Tab 或 PlusButton 的 key，没有时为 ''：透镜移到它上面（cyl-tab-bar-item 的 `lens-on`）。
     cylHeldKey: '',
     cylTapAnimation: 'none',
@@ -655,7 +656,7 @@ Component({
         ? 0
         : cylLensTravelOffset(lefts, keys.indexOf(fromKey), keys.indexOf(toKey));
       if (x) {
-        return { cylLensTravelKey: toKey, cylLensTravelX: x };
+        return { cylLensTravelKey: toKey, cylLensTravelX: x, cylLensTravelMs: cylLensTravelDuration(Math.abs(keys.indexOf(fromKey) - keys.indexOf(toKey))) };
       }
       return this.data.cylLensTravelX ? { cylLensTravelX: 0 } : {};
     },
@@ -995,7 +996,12 @@ Component({
     cylOnTouchStart(event) {
       const key = event.currentTarget.dataset.key;
       const model = this.cylModel;
-      if (key !== this.data.cylHeldKey) this.setData({ cylHeldKey: key });
+      if (key !== this.data.cylHeldKey) {
+        // [EN] A press moves the lens from the selected tab to the held one, as a tap does (cylTravelPatch); holding the selected tab starts none.
+        // [CN] 按下时透镜像点击一样从选中的 Tab 移到被按住的 Tab（cylTravelPatch）；按住选中的 Tab 则不移动。
+        const travel = this.cylTravelPatch(this.cylSelectedKey, key);
+        this.setData({ cylHeldKey: key, ...(travel.cylLensTravelX ? { cylLensAnimated: true } : {}), ...travel });
+      }
       clearTimeout(this.cylLongPressTimer);
       this.cylLongPressed = false;
       if (!model) {

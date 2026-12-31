@@ -128,6 +128,8 @@ Component({
      * [CN] 透镜移动的起点 px 偏移（cyl-glass-lens 的 `travelX`）；由 TabBar 为点击移动到的 Tab 设置。
      */
     lensTravelX: { type: Number, value: 0 },
+    /** [EN] The duration of that travel, ms (cyl-tab-bar sets it with the offset: longer for further tabs). [CN] 该移动的时长，毫秒（与偏移一同由 TabBar 设置：更远的 Tab 更长）。 */
+    lensTravelMs: { type: Number, value: 0 },
     /** [EN] Whether this tab carries the glass lens, set by the bar: the selected tab, or the tab held by a touch (the lens moves to it, and the selected tab loses it). null: the selected state decides. [CN] 此 Tab 是否带有玻璃透镜，由 TabBar 设置：选中的 Tab，或被触摸按住的 Tab（透镜移到它上面，选中的 Tab 失去透镜）。null：由选中状态决定。 */
     lensOn: { type: Boolean, value: null },
     /** [EN] Playback speed of the icon animation, above 0, applied live. [CN] 图标动画的播放速度，大于 0，实时生效。 */

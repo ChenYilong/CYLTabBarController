@@ -120,7 +120,7 @@ test('the flat bar keeps its own title colors', () => {
   assert.equal(computed(BAR, ['cyl-title'], ['cyl-tab-bar', 'cyl-style-default', 'cyl-tab'], 'color'), '#8e8e93')
 })
 
-// [EN] The values of docs/iOS-Liquid-Glass-Look.md (branch docs/ios-liquid-glass-reference, 6770c659d), measured at 402 pt. [CN] 取值来自 docs/iOS-Liquid-Glass-Look.md（分支 docs/ios-liquid-glass-reference，6770c659d），在 402 pt 宽度下测得。
+// [EN] The values of docs/iOS-Liquid-Glass-Look.md (branch docs/ios-liquid-glass-reference, fe07a6200), measured at 402 pt. [CN] 取值来自 docs/iOS-Liquid-Glass-Look.md（分支 docs/ios-liquid-glass-reference，fe07a6200），在 402 pt 宽度下测得。
 /** [EN] `top` drawn over the opaque `under`, as [r, g, b]. [CN] 将 `top` 叠加在不透明的 `under` 上，结果为 [r, g, b]。 */
 const over = (top, under) => {
   const [r, g, b, a] = /rgba\(([^)]*)\)/.exec(top)[1].split(',').map(Number)
@@ -139,7 +139,7 @@ const paint = (value, under) => {
 }
 
 test('the glass bar fill composites to the iOS bar colors', () => {
-  near(over(fill(false), [249, 249, 250]), [246, 246, 248], 2, 'light bar')
+  near(over(fill(false), [255, 255, 255]), [249, 249, 249], 0.5, 'light bar over white (iOS #F9F9F9 at fe07a6200)')
   near(over(fill(false), [112, 106, 232]), [184, 178, 252], 14, 'light bar over purple (approximate)')
   near(over(fill(true), [0, 0, 0]), [43, 43, 43], 2, 'dark bar (#2B2B2B on the reference)')
   near(over(fill(true), [23, 32, 58]), [62, 70, 91], 10, 'dark bar over blue (approximate; 0.17 white over the blue)')
@@ -243,4 +243,38 @@ test('on glass an unconfigured title and its animated icon get the iOS colors', 
 test('a glass tab spans the height of the capsule', () => {
   const height = (selector) => rules(BAR).find((rule) => rule.selector === selector).declarations.height
   assert.equal(height('.cyl-style-liquidGlass > .cyl-tab'), 'auto')
+})
+
+// [EN] Rows of the iOS comparison at fe07a6200 that the stylesheets and the model keep: the glass PlusButton badge, the title size,
+//      the glass inset and the countdown press.
+// [CN] fe07a6200 的 iOS 对照中由样式表与模型保持的行：玻璃 PlusButton 角标、标题字号、玻璃内缩与倒计时按下。
+test('the glass PlusButton badge is the glass tab badge (19 pt, radius 9.5, 9 pt Semibold), and only on glass', () => {
+  const BADGE = 'cyl-badge/index.wxss'
+  const glassPlus = ['cyl-badge-text', 'cyl-badge-plus', 'cyl-badge-glass']
+  assert.equal(computed(BADGE, glassPlus, [], 'min-width'), '19px')
+  assert.equal(computed(BADGE, glassPlus, [], 'height'), '19px')
+  assert.equal(computed(BADGE, glassPlus, [], 'border-radius'), '9.5px')
+  assert.equal(computed(BADGE, glassPlus, [], 'font-size'), '9px')
+  assert.equal(computed(BADGE, glassPlus, [], 'font-weight'), '600')
+  assert.equal(computed(BADGE, ['cyl-badge-text', 'cyl-badge-plus'], [], 'min-width'), '18px')
+  // [EN] Both PlusButton badges (on the image and on the title) carry the class on glass.
+  // [CN] 图片上与标题上的两个 PlusButton 角标在玻璃样式上都带有此类。
+  const glassClass = read('cyl-tab-bar/index.wxml').match(/class-text="\{\{item\.badge\.className\}\} \{\{cylStyleType === 'liquidGlass' \? 'cyl-badge-glass' : ''\}\}"/g) || []
+  assert.equal(glassClass.length, 2)
+})
+
+test('the animated item title is 15 pt, as the iOS reference', () => {
+  assert.equal(computed('cyl-animated-item/index.wxss', ['cyl-animated-item-title'], [], 'font-size'), '15px')
+})
+
+test('the glass item inset is 14 pt in all: the 4 px layout padding plus the glass default', () => {
+  assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item \{[^}]*padding: 4px calc\(4px \+ var\(--cyl-item-inset, 0px\)\);/)
+  const { cylAnimatedItemLiquidGlassContentInset } = require('../src/cyl-animated-item/cyl_animated_item_model.js')
+  assert.equal(4 + cylAnimatedItemLiquidGlassContentInset, 14)
+})
+
+test('a pressed countdown fades its icon and title to half, as the iOS reference, with no pressed colour needed', () => {
+  assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item-countdown\.cyl-animated-item-pressed \.cyl-animated-item-icon,\s*\.cyl-animated-item-countdown\.cyl-animated-item-pressed \.cyl-animated-item-title \{\s*opacity: 0\.5;/)
+  assert.match(read('cyl-animated-item/index.wxml'), /cyl-animated-item-pressed/)
+  assert.match(read('cyl-animated-item/index.js'), /itemStyle !== 'countdown'/)
 })

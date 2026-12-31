@@ -64,7 +64,7 @@
  * [CN] 点击相邻 Tab 时的移动：从上一个 Tab 的位置开始（--cyl-travel-x，由 cyl-tab-bar 设置），峰值处按 iOS 参考形变（水平 1.10、
  *      垂直 0.86，在 1.08–1.13 与 0.83–0.89 之内），0.77 s 内稳定到自己的位置。 */
 .cyl-glass-lens-travel {
-  animation: cyl-glass-lens-travel 0.77s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  animation: cyl-glass-lens-travel var(--cyl-travel-ms, 0.77s) cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 @keyframes cyl-glass-lens-travel {

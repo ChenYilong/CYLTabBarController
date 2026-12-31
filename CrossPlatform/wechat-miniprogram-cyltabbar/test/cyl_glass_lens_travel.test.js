@@ -38,7 +38,7 @@ test('the timing and the stretch are the iOS reference values', () => {
 
 test('the lens stylesheet travels by the offset and stretches at its peak, then settles on its own place', () => {
   const css = read('cyl-glass-lens/index.wxss').replace(/\/\*[\s\S]*?\*\//g, '')
-  assert.match(css, /\.cyl-glass-lens-travel\s*\{[^}]*animation:\s*cyl-glass-lens-travel\s+0\.77s/)
+  assert.match(css, /\.cyl-glass-lens-travel\s*\{[^}]*animation:\s*cyl-glass-lens-travel\s+var\(--cyl-travel-ms,\s*0\.77s\)/)
   const block = css.match(/@keyframes cyl-glass-lens-travel\s*\{([\s\S]*?)\n\}/)
   assert.ok(block, 'keyframes cyl-glass-lens-travel exists')
   assert.match(block[1], /0%\s*\{\s*transform:\s*translateX\(var\(--cyl-travel-x\)\)/)
@@ -51,7 +51,7 @@ test('the lens stylesheet travels by the offset and stretches at its peak, then 
 
 test('the lens gets its offset as a custom property and only animates when the tap animates the lens', () => {
   const wxml = read('cyl-glass-lens/index.wxml')
-  assert.match(wxml, /style="--cyl-travel-x:\s*\{\{travelX\}\}px;"/)
+  assert.match(wxml, /style="--cyl-travel-x:\s*\{\{travelX\}\}px;\s*--cyl-travel-ms:\s*\{\{travelMs \|\| 770\}\}ms;"/)
   assert.match(wxml, /\{\{travelX && animated \? 'cyl-glass-lens-travel' : ''\}\}/)
   const js = read('cyl-glass-lens/index.js')
   assert.match(js, /travelX:\s*\{\s*type:\s*Number,\s*value:\s*0\s*\}/)
@@ -61,13 +61,25 @@ test('the selected tab item passes the offset to its lens, and the bar sets it o
   const itemJs = read('cyl-tab-bar-item/index.js')
   assert.match(itemJs, /lensTravelX:\s*\{\s*type:\s*Number,\s*value:\s*0\s*\}/)
   const itemWxml = read('cyl-tab-bar-item/index.wxml')
-  assert.match(itemWxml, /travel-x="\{\{lensTravelX\}\}"/)
+  assert.match(itemWxml, /travel-x="\{\{lensTravelX\}\}" travel-ms="\{\{lensTravelMs\}\}"/)
   const barWxml = read('cyl-tab-bar/index.wxml')
   assert.match(barWxml, /lens-travel-x="\{\{cylLensTravelKey === item\.key \? cylLensTravelX : 0\}\}"/)
+  assert.match(barWxml, /lens-travel-ms="\{\{cylLensTravelKey === item\.key \? cylLensTravelMs : 0\}\}"/)
   const barJs = read('cyl-tab-bar/index.js')
   assert.match(barJs, /cylSelect\(key, animateLens, followed\) \{[\s\S]*?this\.cylTravelPatch\(fromKey, key\)/)
   assert.match(barJs, /cylTravelPatch\(fromKey, toKey, source\) \{[\s\S]*?cylLensTravelOffset\(/)
   assert.match(barJs, /cylFollowSelection\(context, key\) \{[\s\S]*?this\.cylSelect\(key, false, followed\)/)
   assert.match(barJs, /cylLastSelection = \{[^}]*from: ''/)
   assert.match(barJs, /cylMeasureSlots\(/)
+})
+
+test('a travel lasts 0.77 s for one slot and 1.5 s for three, as the iOS reference (linear between, one slot more adds 0.365 s)', () => {
+  const { cylLensTravelDuration } = travel()
+  assert.strictEqual(cylLensTravelDuration(1), 770)
+  assert.strictEqual(cylLensTravelDuration(2), 1135)
+  assert.strictEqual(cylLensTravelDuration(3), 1500)
+})
+
+test('the item declares its travel duration as a Number, next to the offset', () => {
+  assert.match(read('cyl-tab-bar-item/index.js'), /lensTravelMs:\s*\{\s*type:\s*Number,\s*value:\s*0\s*\}/)
 })
