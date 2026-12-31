@@ -544,9 +544,7 @@ extension UIViewController {
                 // [CN] `-popToViewController:animated:` 的目标不在栈中时会抛异常：此时改为 push。
                 if shouldPop, !sameClassViewControllers.isEmpty, let viewControllerPopTo,
                    let currentNavigationController, currentNavigationController.viewControllers.contains(viewControllerPopTo) {
-                    currentNavigationController.cylPushInStackChange(viewControllerPopTo, animated: animated) {
-                        currentNavigationController.popToViewController(viewControllerPopTo, animated: animated)
-                    }
+                    currentNavigationController.cylPopInStackChange(to: viewControllerPopTo, animated: animated)
                     return
                 }
                 guard shouldPopSelect else {
@@ -615,6 +613,16 @@ extension UINavigationController {
             cylPushInStackChange(page, animated: animated) {
                 pushViewController(page, animated: animated)
             }
+        }
+    }
+
+    /**
+     * [EN] Pops to `page`, which is in the stack, inside one stack change.
+     * [CN] 在一次栈变化中 pop 到栈中的 `page`。
+     */
+    fileprivate func cylPopInStackChange(to page: UIViewController, animated: Bool) {
+        cylPushInStackChange(page, animated: animated) {
+            popToViewController(page, animated: animated)
         }
     }
 
