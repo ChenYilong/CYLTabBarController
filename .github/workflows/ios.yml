@@ -501,7 +501,10 @@ jobs:
         run: |
           sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
           xcodebuild -version
-          bash probe/loc.sh
+          mkdir -p build
+          bash probe/loc.sh | tee build/probe-output.txt
+          grep '^RESULT' build/probe-output.txt >> "$GITHUB_STEP_SUMMARY"
+          if grep -q 'CRASH' build/probe-output.txt; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
