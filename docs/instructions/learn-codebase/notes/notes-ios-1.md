@@ -1,6 +1,6 @@
 # iOS core, tests and iOS examples (notes-ios-1)
 
-commit read: e63965aa3 (branch master; previous snapshot 05448162)
+commit read: e63965aa3 (branch master; previous snapshot 05448162) · update of 2026-12-31 read at c83110378 (section at the end)
 date: 2026-12-16
 status: unverified. Nothing was built, run or tested. Static reading of a diff only; see "Coverage" for what was and was not read.
 
@@ -117,3 +117,18 @@ Titles of the earlier claude-mem observations (bodies dropped to keep the file s
 - #471 — PAG views render on the main thread on every target
 - #472 — PAG remote animations download to caches and fall back to static images
 - #473 — PAG player separates two libpag configurations for the PAGEnterprise subspec
+
+## Update 2026-12-31: e63965aa3..c83110378 (master)
+
+Unverified: static reading of the diff of `CYLTabBarController/` and the podspec (22 source files plus `CYLTabBarController.podspec`); nothing was built, run or tested. Tests, `Example/` and `Example-Shared/` changes were listed by name only. `notes-ios-2.md` was not refreshed.
+
+- New public API `cylPerformStackChange(showing:animated:change:)` (issue #906), `CYLTabBarController/Swift/UIViewController+CYLTabBarControllerExtention.swift`; the condition that disables animations is `cylCanGrowOnScreen` (line 699: iOS 27+, `animated` false, page hides the bar, bar visible, view in a window). `cylPush` and `cylPushOrPop` go through `cylPushInStackChange` (line 636).
+- Replacing tabs: UIKit's own setter does it in one call (`CYLTabBarController/Swift/CYLTabBarController.swift`, `cylHandToUIKit` line 385, `cylReplaceTabsInUIKit` line 451). While it runs, assigning `viewControllers`, reloading or replacing is ignored (`CYLTabBarController/Swift/CYLTabBarController+CYLTabSetup.swift` lines 135, 194, 435, 507). These guards were added after tag 1.110.0; checked in master commit `c83110378`.
+- The library does not select the plus slot after it changes tabs (`cylIndexAvoidingPlusSlot`, `CYLTabBarController/Swift/CYLTabBarController.swift` line 427).
+- A configuration that names no tabs keeps the tabs the app assigned in `viewDidLoad` (`CYLTabBarController/Swift/CYLTabBarController+CYLSetUp.swift` line 90).
+- FlatDesign push / pop hooks install when a FlatDesign-style controller installs its tab bar (`CYLTabBarController+CYLFlatDesignTabBarAccessors.swift` line 44) and act only in that style (issue #671); checked in master commit `c83110378`. FlatDesign items also accept `UITabBarItem` objects from Objective-C (`CYLFlatDesignTabBar+CYLImplementation.swift` lines 214-222).
+- `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE`: lottie-ios 2.x counts as absent (`CYLTabBarController/CYLAnimatedItem/CYLAnimatedItemMacros.h` line 45).
+- Badges are placed by frame and KVO, not by constraints (`CYLTabBarController/Swift/UIControl+CYLBadgeExtention.swift`, `CYLBadgeAnchorView` line 57). In the classic style a badge follows its tab when tabs are replaced (`CYLBadgeView/Swift/UITabBarItem+CYLBadgeExtention.swift` line 262).
+- iOS 27.1 vertical bar: the plus button takes touches only inside its picture (`CYLTabBarController/Swift/CYLTabBar+CYLImplementation.swift` line 1583).
+- `CYLTabBarHostView` uses a UUID context and removes its plus button registration when released (`CYLTabBarController/Swift/CYLTabBarHostView.swift` lines 582 and 616).
+- The podspec says `1.130.0` (line 3); no tag with that number existed on 2026-12-31 (`git ls-remote --tags origin`: newest 1.110.0).

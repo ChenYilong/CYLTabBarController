@@ -638,10 +638,11 @@ public let cylTabBarItemBadgeValue = "CYLTabBarItemBadgeValue"
 public let cylTabBarItemBadgeAttributes = "CYLTabBarItemBadgeAttributes"
 
 /**
- * [EN] Skin key (since 2026-12-09, PR #813), in a skin of `CYLTabBarControllerThemes` or at the top level: the background color of
- *      every tab's badge from the configuration (`#RRGGBB`). A tab's own `color` wins; a skin switch restyles, never the value.
- * [CN] 皮肤键（2026-12-09 起，PR #813），写在 `CYLTabBarControllerThemes` 的皮肤中或顶层：配置中所有 Tab 角标的背景色（`#RRGGBB`）。Tab 自身的
- *      `color` 优先；换肤只更新样式，不恢复值。
+ * [EN] Skin key (since 2026-12-09, PR #813), in a skin of `CYLTabBarControllerThemes` or at the top level: a badge background
+ *      color (`#RRGGBB`). iOS ignores it: a skin never changes a badge's color. Use the `color` of a tab's badge style or the
+ *      `CYLBadge` API.
+ * [CN] 皮肤键（2026-12-09 起，PR #813），写在 `CYLTabBarControllerThemes` 的皮肤中或顶层：角标背景色（`#RRGGBB`）。iOS 忽略它：皮肤从不改变角标颜色。
+ *      请使用 Tab 角标样式的 `color` 或 `CYLBadge` 的 API。
  */
 public let cylTabBarItemBadgeBackgroundColor = "CYLTabBarItemBadgeBackgroundColor"
 

@@ -19,3 +19,13 @@
 - Skills updated (each fix checked in the source): `cyl-api-map` (`cylAnimatedItemPlayer()`), `cyl-tab-animation` (SVGA package), `cyl-harmonyos-a11y-l10n` (`badgeAccessibilityText`), `cyl-harmonyos-setup` (x86_64 guard removed 2026-11-23), `cyl-new-project` (iOS 15, SwiftPM traits). Not fixed: the `AGENTS.md` section citations in six skills (open lead 8).
 - Also: `README.md` (stale SwiftPM product text) and `docs/Agent-Skills.md` (new section "Integrating with the skills: step by step").
 - Watch root: the claude-mem entry for this repository points at the main checkout's `docs/learn-codebase` (added 2026-12-16); notes reach claude-mem after that checkout pulls this change.
+
+## 2026-12-31: incremental run (partial coverage)
+
+- Commit read: `c83110378` (`master`), from `e63965aa3`. Local branch `docs/learn-codebase-skills`; done by hand, without the `learn-codebase` skill; Android and HarmonyOS by one read-only reader.
+- Notes: an "Update 2026-12-31" section added to the iOS (`notes-ios-1.md`), Android, HarmonyOS, Mini Program, cross-platform and repository notes; `report.md` updated.
+- Skills: `cyl-api-map` got two rows (changing tabs at run time; FlatDesign hooks), each checked in the source. Other skills unchanged: `cyl-plus-button` already covers the vertical bar touch rule, `cyl-api-map` already covers `cylPerformStackChange` and the end of Lottie 2.x. The new Android and HarmonyOS API from the notes was not checked line by line, so no skill got it (hand-off: `cyl-api-map` owner).
+- Also: `docs/Agent-Skills.md` (reading order, Objective-C and CocoaPods, documentation checks, known limits) and a pointer in `README.md`.
+- Watch root: the preflight (section 0) printed MISSING for the worktree (the entry points at the main checkout). The claude-mem settings were not changed and the worker was not restarted.
+- Mirror: not synced; `scripts/spm-mirror-README.md` unchanged (the plugin's skill list did not change; its versions and commands were not re-checked). `claude plugin validate` not run.
+- Provenance of the two `cyl-api-map` rows, kept here and not in the skill: checked in master `c83110378`; the run-time tab change guards are not in tag 1.110.0.
