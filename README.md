@@ -448,7 +448,7 @@ PlusButton.register()
 | 深色模式、本地化、横竖屏 / Dark Mode, localization, orientation | [使用指南](docs/Usage-Guide.md) |
 | 换肤 / Skins | [换肤](docs/Theme-Switching.md) |
 | 滚动时缩小或隐藏 TabBar / Minimize or hide the bar on scroll | [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md) |
-| iOS 27+：以 `animated: false` push 且隐藏 TabBar 的页面不再从左上角放大（`CYLBaseNavigationController` 或 `cylPerformStackChange`，限制见说明） / iOS 27+: a page pushed with `animated: false` that hides the tab bar no longer grows from the top left corner (`CYLBaseNavigationController` or `cylPerformStackChange`; limits in the note) | [说明 / note](docs/Subclassing-In-Swift.md) |
+| iOS 27+：以 `animated: false` push 且隐藏 TabBar 的页面不再从左上角放大（`CYLBaseNavigationController`、`cylPush` 或 `cylPerformStackChange`，限制见说明） / iOS 27+: a page pushed with `animated: false` that hides the tab bar no longer grows from the top left corner (`CYLBaseNavigationController`, `cylPush` or `cylPerformStackChange`; limits in the note) | [说明 / note](docs/Subclassing-In-Swift.md) |
 | 全部文档 / Every document | 见上方「文档索引」/ see the documentation index above |
 
 ## [CN]跨平台

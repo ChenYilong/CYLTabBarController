@@ -1517,6 +1517,16 @@ extension CYLTabBar {
 
     // MARK: - [EN] Hit testing [CN] 点击判定
 
+    /// [EN] The plus button's picture in this tab bar's coordinates: its image, else (a background image) its frame.
+    /// [CN] PlusButton 的图片在本 TabBar 坐标系中的范围：有图片时为图片，否则（背景图）为按钮 frame。
+    private func cylPictureFrame(of plusButton: CYLPlusButton) -> CGRect {
+        // [EN] An empty image (one that arrives later) has an empty rect: the frame then. [CN] 空图片（稍后才到）范围为空：此时用 frame。
+        guard let imageView = plusButton.imageView, imageView.image != nil, !imageView.bounds.isEmpty else {
+            return cylConvertFrame(of: plusButton)
+        }
+        return cylConvertFrame(of: imageView)
+    }
+
     /**
      * FIX: issue #653
      * [EN] `view.frame` converted from its superview's coordinate space to this tab bar's; `.null` if `view` is nil.
@@ -1567,7 +1577,12 @@ extension CYLTabBar {
             //      reaches here, so an area above or below the bar takes the touch instead of the page behind.
             // [CN] 可点击区域位于 PlusButton 父视图坐标系；液态玻璃下父视图是 platter 而不是本 TabBar，需要先转换（与 #653 的 Tab 按钮相同）。
             //      本 TabBar 之外的点也会走到这里，因此 TabBar 上方或下方的扩展区域会接收点击，而不再穿透到后面的页面。
-            if plusButton.touchableRect(in: self).contains(point) {
+            // [EN] In the iOS 27.1 vertical bar the tabs are stacked, so the button's frame and outsets cover its neighbours:
+            //      there it takes a touch only inside its picture.
+            // [CN] iOS 27.1 竖向栏中 Tab 上下排列，PlusButton 的 frame 与扩展区域会盖住相邻 Tab：此时只在图片范围内接收触摸。
+            let plusTouchRect = cylTabBarShowsVerticalBar() ? cylPictureFrame(of: plusButton)
+                : plusButton.touchableRect(in: self)
+            if plusTouchRect.contains(point) {
                 return plusButton
             }
         }
