@@ -59,7 +59,7 @@ final class CYLBadgeAnchorView: UIView {
     // [EN] The anchor is as wide as its title or icon: laid out is enough. Other views still need more than 10 pt.
     // [CN] 锚点与标题或图标同宽：已布局即可。其他视图仍需宽于 10 pt。
     override func cyl_isReady() -> Bool {
-        !bounds.isEmpty
+        !bounds.isEmpty && cylTitleButtonHasHeight
     }
 
     /**

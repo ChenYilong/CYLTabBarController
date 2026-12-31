@@ -1177,8 +1177,10 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
             button.addSubview(anchor)
             anchor.cylFollow(label, unitRect: CGRect(x: 0, y: 0, width: 1, height: 1), in: button)
             XCTAssertEqual(anchor.bounds.width, width, accuracy: 0.01)
+            XCTAssertFalse(anchor.cyl_isReady(), "\(width) pt title, not ready before placement")
             XCTAssertFalse(CYLTabBarController.cylIsPlacedBadgeHost(anchor), "\(width) pt title, no height")
             button.frame.size.height = 49
+            XCTAssertTrue(anchor.cyl_isReady(), "\(width) pt title, ready after placement")
             XCTAssertTrue(CYLTabBarController.cylIsPlacedBadgeHost(anchor), "\(width) pt title, placed")
         }
     }
