@@ -75,6 +75,18 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     /// [EN] The table's row 0 of section 0. [CN] 表格第 0 个 section 的唯一一行。
     @objc let cell = CYLDemoTagListCell()
     private var signature: String?
+    /**
+     [EN] Grows when what a row shows may have changed: a tag tap on any page, a skin, the login state. A new way for a row's
+          state to change must raise it too, or `reloadIfChanged(for:)` leaves the old tags on screen.
+     [CN] 行显示的内容可能变化时增加：任一页面点击 Tag、切换皮肤、登录状态变化。行状态新增的变化途径也必须增加它，否则
+          `reloadIfChanged(for:)` 会保留旧的 Tag。
+     */
+    private static var contentVersion = 0
+    private static let contentObservers: [NSObjectProtocol] = [Notification.Name.cylThemeDidChange, .cylTabBarLoginStateDidChange].map { name in
+        NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in contentVersion += 1 }
+    }
+    /// [EN] The `contentVersion` that `reloadIfChanged(for:)` last built. [CN] `reloadIfChanged(for:)` 上次构建时的 `contentVersion`。
+    private var builtVersion: Int?
     private var rowCounts: [Int] = []
     private var badgeRowCount = 0
     private var badgeCell: ((Int) -> UITableViewCell)?
@@ -86,6 +98,7 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     @discardableResult
     static func install(on tableView: UITableView, host: UIViewController, source: CYLDemoTagSectionSource, badgeRowCount: Int,
                         badgeCell: @escaping (Int) -> UITableViewCell, didSelectBadgeRow: @escaping (Int) -> Void) -> CYLDemoTagList {
+        _ = contentObservers
         let list = CYLDemoTagList()
         list.source = source
         list.badgeRowCount = badgeRowCount
@@ -102,6 +115,23 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         list.cell.colorAppearanceDidChange = { [weak list] in list?.reload() }
         list.reload()
         return list
+    }
+
+    /**
+     [EN] For `viewWillAppear`: a tab switch alone changes no row, and reading every row again delays the switch, so `reload()`
+          runs only when `contentVersion` moved since the last time here (and the first time).
+     [CN] 用于 `viewWillAppear`：仅切换 Tab 不会改变任何行，而重新读取所有行会拖慢切换，因此只有 `contentVersion` 在上次调用后
+          变化时（以及首次）才执行 `reload()`。
+     */
+    @objc(reloadIfChangedForHost:) func reloadIfChanged(for host: UIViewController) {
+        let version = Self.contentVersion
+        guard builtVersion != version else { return }
+        reload()
+        // [EN] A cancelled swipe back stays on the pushed page, which may still change rows. [CN] 取消的侧滑返回仍停留在推入的页面，该页面还可能改变行。
+        let waits = host.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] context in
+            if !context.isCancelled { self?.builtVersion = version }
+        } ?? false
+        if !waits { builtVersion = version }
     }
 
     /// [EN] Builds the tags again when a row's title, subtitle or checkmark changed; the sections the user expanded stay expanded. [CN] 行的标题、副标题或勾号变化时重新生成 Tag；用户已展开的分组保持展开。
@@ -205,6 +235,8 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
 
     func menu(_: Any, didSelectItemAt indexPath: IndexPath) {
         guard let source, indexPath.section < rowCounts.count, indexPath.item < rowCounts[indexPath.section] else { return }
+        // [EN] A row may change state now or later (an action sheet, a pushed page), also state other tabs show. [CN] 行可能立即或稍后（操作表、推入的页面）改变状态，其他 Tab 也会显示这些状态。
+        Self.contentVersion += 1
         if indexPath.section == source.demoSectionCount() {
             // [EN] As tapping the old row did: its badge is cleared first, then the host's action runs. [CN] 与点击旧行相同：先清除其角标，再执行宿主的动作。
             clearedBadgeRows.insert(indexPath.item)
