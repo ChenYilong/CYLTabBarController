@@ -25,7 +25,7 @@
 
 ### Files
 
-The scripts in [tab-switch-settle](tab-switch-settle/) are the work-folder files with these edits. In `run-v4.sh` the home folder path is `$HOME`, one comment is reworded, and the simulator name prefix is `cyl`; the copy here also stops if `._*` files exist in the worktree. `measure-v4.py` takes the video as standard input, not as a path argument (`run-v4.sh` calls it that way), and is split into smaller functions; its copy here has `d2b62f880ac6c96e135a640e2fd489ab1b28f576f4f7f57862c8ab8166454dd5`. `patches-v4.py` is unchanged. The table gives the SHA-256 of the work-folder files.
+The scripts in [tab-switch-settle](tab-switch-settle/) are the work-folder files with these edits. In `run-v4.sh` the home folder path is `$HOME`, one comment is reworded, and the simulator name prefix is `cyl`; the copy here also stops if `._*` files exist in the worktree, and is restyled for SonarCloud (`[[ ]]` tests, a default branch in each `case`, named function parameters), checked with `bash -n` and `shellcheck` only, not run. `measure-v4.py` takes the video as standard input, not as a path argument (`run-v4.sh` calls it that way), and is split into smaller functions; its copy here has `d2b62f880ac6c96e135a640e2fd489ab1b28f576f4f7f57862c8ab8166454dd5`. `patches-v4.py` is unchanged. The table gives the SHA-256 of the work-folder files.
 
 | File | Purpose | SHA-256 |
 |:---|:---|:---|
@@ -164,7 +164,7 @@ The run takes a machine-wide lock, so that no other build or simulator run is ac
 
 ### 文件
 
-[tab-switch-settle](tab-switch-settle/) 里的脚本是工作目录中的文件加上以下改动。`run-v4.sh`：个人主目录路径改为 `$HOME`，改写一行注释，模拟器名称前缀改为 `cyl`；此处副本还会在 worktree 中存在 `._*` 文件时停止。`measure-v4.py`：视频改为从标准输入读取，不再用路径参数（`run-v4.sh` 按此调用），并拆分为更小的函数；此处副本的 SHA-256 为 `d2b62f880ac6c96e135a640e2fd489ab1b28f576f4f7f57862c8ab8166454dd5`。`patches-v4.py` 未改动。上面英文表格是工作目录文件的 SHA-256。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
+[tab-switch-settle](tab-switch-settle/) 里的脚本是工作目录中的文件加上以下改动。`run-v4.sh`：个人主目录路径改为 `$HOME`，改写一行注释，模拟器名称前缀改为 `cyl`；此处副本还会在 worktree 中存在 `._*` 文件时停止，并按 SonarCloud 调整了写法（`[[ ]]` 判断、每个 `case` 有默认分支、函数参数命名），只用 `bash -n` 和 `shellcheck` 检查过，未运行。`measure-v4.py`：视频改为从标准输入读取，不再用路径参数（`run-v4.sh` 按此调用），并拆分为更小的函数；此处副本的 SHA-256 为 `d2b62f880ac6c96e135a640e2fd489ab1b28f576f4f7f57862c8ab8166454dd5`。`patches-v4.py` 未改动。上面英文表格是工作目录文件的 SHA-256。这些是测试工具：没有任何 target 编译它们，库和示例源码不变。
 
 ### 构建变体
 
