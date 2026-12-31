@@ -300,7 +300,11 @@ extension UIViewController {
         viewController.cylDeselectPlusButtonIfNeeded(in: tabBarController, forIndex: Int(index))
         let navigationController = viewController.cylPopSelectNavigationController(in: tabBarController)
         tabBarController.selectedIndex = Int(index)
-        navigationController?.popToRootViewController(animated: animated)
+        if let navigationController, let root = navigationController.viewControllers.first {
+            navigationController.cylPushInStackChange(root, animated: animated) {
+                navigationController.popToRootViewController(animated: animated)
+            }
+        }
         navigationController?.view.setNeedsLayout()
         navigationController?.view.layoutIfNeeded()
         let selectedViewController = tabBarController.selectedViewController
@@ -429,15 +433,7 @@ extension UIViewController {
         if stack.contains(viewController) || stack.last?.isKind(of: type(of: viewController)) == true {
             return
         }
-        guard let navigationController else { return }
-        if navigationController is CYLBaseNavigationController {
-            // [EN] Its override makes the stack change. [CN] 栈变化由它重写的方法完成。
-            navigationController.pushViewController(viewController, animated: animated)
-        } else {
-            navigationController.cylPushInStackChange(viewController, animated: animated) {
-                navigationController.pushViewController(viewController, animated: animated)
-            }
-        }
+        navigationController?.cylPushWithOneStackChange(viewController, animated: animated)
     }
 
     /**
@@ -531,7 +527,7 @@ extension UIViewController {
         // [CN] `self` 可能就是导航控制器本身，它的 `navigationController` 为 nil，此时什么都不会 push。
         let currentNavigationController = cylGetViewControllerInsteadOfNavigation().navigationController
         guard let callback else {
-            currentNavigationController?.pushViewController(viewController, animated: animated)
+            currentNavigationController?.cylPushWithOneStackChange(viewController, animated: animated)
             return
         }
         let pushAfterSelecting: CYLPopSelectCompletion = { selected in
@@ -539,7 +535,7 @@ extension UIViewController {
             //      current stack then.
             // [CN] 无效 Tab 时什么都不选（nil），Tab 也可能不在导航控制器中：此时 push 到当前导航栈。
             let navigationController = selected?.navigationController ?? currentNavigationController
-            navigationController?.pushViewController(viewController, animated: animated)
+            navigationController?.cylPushWithOneStackChange(viewController, animated: animated)
         }
         let sameClassViewControllers = cylOtherViewControllersInStack(ofClassOf: viewController)
         let completionHandler: CYLPushOrPopHandler = { shouldPop, viewControllerPopTo, shouldPopSelect, index in
@@ -547,12 +543,14 @@ extension UIViewController {
                 // [EN] `-popToViewController:animated:` raises for a page that is not in the stack: push then.
                 // [CN] `-popToViewController:animated:` 的目标不在栈中时会抛异常：此时改为 push。
                 if shouldPop, !sameClassViewControllers.isEmpty, let viewControllerPopTo,
-                   currentNavigationController?.viewControllers.contains(viewControllerPopTo) == true {
-                    currentNavigationController?.popToViewController(viewControllerPopTo, animated: animated)
+                   let currentNavigationController, currentNavigationController.viewControllers.contains(viewControllerPopTo) {
+                    currentNavigationController.cylPushInStackChange(viewControllerPopTo, animated: animated) {
+                        currentNavigationController.popToViewController(viewControllerPopTo, animated: animated)
+                    }
                     return
                 }
                 guard shouldPopSelect else {
-                    currentNavigationController?.pushViewController(viewController, animated: animated)
+                    currentNavigationController?.cylPushWithOneStackChange(viewController, animated: animated)
                     return
                 }
                 if let identifier {
@@ -601,15 +599,31 @@ extension UIViewController {
     }
 }
 
-// MARK: - UINavigationController: the push inside a stack change
+// MARK: - UINavigationController: a push or pop inside a stack change
 
 extension UINavigationController {
 
     /**
-     * [EN] Runs `push`, the push of `page`, inside the stack change of `cylPerformStackChange(showing:animated:change:)`. Shared by
-     *      `cylPush(_:animated:)` and the `pushViewController` override of `CYLBaseNavigationController`.
-     * [CN] 在 `cylPerformStackChange(showing:animated:change:)` 的栈变化中执行 `push`（即 `page` 的 push）。由
-     *      `cylPush(_:animated:)` 与 `CYLBaseNavigationController` 重写的 `pushViewController` 共用。
+     * [EN] Pushes `page` with one stack change: a `CYLBaseNavigationController` makes it in its `pushViewController` override, any
+     *      other navigation controller gets it here.
+     * [CN] 以一次栈变化 push `page`：`CYLBaseNavigationController` 在其重写的 `pushViewController` 中完成，其他导航控制器在此处完成。
+     */
+    fileprivate func cylPushWithOneStackChange(_ page: UIViewController, animated: Bool) {
+        if self is CYLBaseNavigationController {
+            pushViewController(page, animated: animated)
+        } else {
+            cylPushInStackChange(page, animated: animated) {
+                pushViewController(page, animated: animated)
+            }
+        }
+    }
+
+    /**
+     * [EN] Runs `push`, the push of or pop to `page`, inside the stack change of `cylPerformStackChange(showing:animated:change:)`.
+     *      Used by `cylPush`, `cylPushOrPop`, `cylPopSelectTabBarChildViewController` and the `pushViewController` override of
+     *      `CYLBaseNavigationController`.
+     * [CN] 在 `cylPerformStackChange(showing:animated:change:)` 的栈变化中执行 `push`（push 或 pop 到 `page`）。用于 `cylPush`、
+     *      `cylPushOrPop`、`cylPopSelectTabBarChildViewController` 与 `CYLBaseNavigationController` 重写的 `pushViewController`。
      */
     func cylPushInStackChange(_ page: UIViewController, animated: Bool, push: () -> Void) {
         cylPerformStackChange(showing: page, animated: animated, change: push)
