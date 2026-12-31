@@ -2027,6 +2027,10 @@ final class CYLNonAnimatedPushTests: XCTestCase {
             }
             spin(1)
             XCTAssertEqual(navigation.enabledAtPopToRoot, [false])
+            // [EN] The push after the pop keeps animations: the bar is already hidden, so no page grows.
+            // [CN] pop 之后的 push 保留动画：TabBar 已经隐藏，页面不会放大。
+            XCTAssertEqual(navigation.barVisibleAtPush, [false])
+            XCTAssertEqual(navigation.enabledAtPush, [true])
         }
     }
 
@@ -2056,6 +2060,19 @@ final class CYLNonAnimatedPushTests: XCTestCase {
             top.cylPopSelectTabBarChildViewController(at: 0, animated: false)
             XCTAssertEqual(navigation.enabledAtPopToRoot, [false])
             XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+        }
+    }
+
+    /// [EN] A pop to a root that shows the bar keeps animations enabled.
+    /// [CN] pop 回显示 TabBar 的根页面时保留动画。
+    func testCylPopSelectToARootThatShowsTheBarKeepsAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            XCTAssertFalse(navigation.viewControllers[0].hidesBottomBarWhenPushed)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
+            top.cylPopSelectTabBarChildViewController(at: 0, animated: false)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [true])
         }
     }
 
