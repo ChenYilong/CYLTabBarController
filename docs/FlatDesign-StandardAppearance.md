@@ -35,7 +35,7 @@ flowchart LR
         direction TB
         I1["titleTextAttributes · iconColor"]
         I2["titlePositionAdjustment"]
-        I3["badgeBackgroundColor · badgeTextAttributes"]
+        I3["badgeTextAttributes (font)"]
         I4["badgePositionAdjustment"]
         I1 ~~~ I2 ~~~ I3 ~~~ I4
     end
@@ -132,12 +132,12 @@ tabBarController.tabBar.standardAppearance = appearance
 | `stackedLayoutAppearance.{normal, selected, disabled}.titleTextAttributes` | 标题字体、颜色等。字体等属性覆盖 item 自身的设置；前景色例外：item 为当前状态设置的颜色优先（2026-11-26，见 [Animated-Item.md](Animated-Item.md) 的 Tab 着色优先级） | Title font, color and other attributes. The font and other attributes override the item's own; the foreground color is the exception: the color the item sets for the current state wins (2026-11-26, see the tab tint priority in [Animated-Item.md](Animated-Item.md)) |
 | `… .iconColor` | 图标颜色（模板图片）；Tab 的 `CYLTabBarItemIconColor` / `CYLTabBarItemSelectedIconColor` 优先 | Icon color (template images); a tab's `CYLTabBarItemIconColor` / `CYLTabBarItemSelectedIconColor` come first |
 | `… .titlePositionAdjustment` | Tab 没有自身偏移时使用；`CYLTabBarController.titlePositionAdjustment` 优先，与系统 TabBar 一致 | Used when the tab has no offset of its own; `CYLTabBarController.titlePositionAdjustment` wins, as on the system tab bar |
-| `… .badgeBackgroundColor` | 角标背景色 | Badge background color |
-| `… .badgeTextAttributes` | 角标文字颜色与字体 | Badge text color and font |
+| `… .badgeTextAttributes` | 只用角标字体 | Badge font only |
 | `… .badgePositionAdjustment` | 角标中心偏移 | Badge center offset |
 
 | 中文 | English |
 |:---|:---|
+| 角标颜色从不取自 appearance、tint 或主题：`badgeBackgroundColor` 与文字前景色被忽略。请用 `CYLBadge` 的 API（`cyl_badgeBackgroundColor`、`cyl_badgeTextColor`、`CYLBadgeAppearance`）设置。 | A badge's colors never come from the appearance, a tint or a theme: `badgeBackgroundColor` and the text's foreground color are ignored. Set them with the `CYLBadge` API (`cyl_badgeBackgroundColor`, `cyl_badgeTextColor`, `CYLBadgeAppearance`). |
 | 未映射：inline / compactInline 布局（扁平样式始终为 stacked）、`scrollEdgeAppearance`、`badgeTitlePositionAdjustment`、focused 状态。 | Not mapped: the inline / compact inline layouts (FlatDesign is always stacked), `scrollEdgeAppearance`, `badgeTitlePositionAdjustment`, the focused state. |
 | 角标值只有在与新建的 `UITabBarAppearance` 不同时才生效，不会覆盖 `CYLBadgeAppearance` 等全局设置。 | Badge values apply only when they differ from a new `UITabBarAppearance`, so they do not override `CYLBadgeAppearance` and other global settings. |
 | 未设置 appearance（或恢复为系统默认值）时，扁平样式保持原有外观，`barTintColor` / `backgroundImage` / `shadowImage` 继续生效。 | Without an appearance (or back to the system default), FlatDesign keeps its own look, and `barTintColor` / `backgroundImage` / `shadowImage` still apply. |
