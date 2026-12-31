@@ -297,7 +297,7 @@ Each verdict is same, fixed in this change, or kept with the reason.
 
 | 中文 | English |
 |:---|:---|
-| 平台：微信小程序。环境：WeChat DevTools 2.02.2609250 模拟器（iPhone 17，402 × 874 pt），Windows 11 23H2，基础库 latest。示例 `wechat-miniprogram-cyltabbar`，代码：[`782aa4280`](https://github.com/ChenYilong/CYLTabBarController/commit/782aa4280)。时间：2026-12-31 13:36–13:41（NZDT，UTC+13）。四张截图带页眉、说明与页脚，保留原始像素；两张对比图把 DevTools 部分从 314 px 放大，页脚有说明。图片存放在图片仓库 [ChenYilong/ChenYilong](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets)（提交 [`44de1d7e4`](https://github.com/ChenYilong/ChenYilong/commit/44de1d7e4898c08de2753c9fdb382f4a7b130330)）。 | Platform: WeChat Mini Program. Environment: WeChat DevTools 2.02.2609250 simulator (iPhone 17, 402 × 874 pt), Windows 11 23H2, base library latest. Example `wechat-miniprogram-cyltabbar`, code: [`782aa4280`](https://github.com/ChenYilong/CYLTabBarController/commit/782aa4280). Time: 2026-12-31 13:36–13:41 (NZDT, UTC+13). The four screenshots carry a header, captions and a footer and keep their original pixels; the two comparisons enlarge the DevTools part from its 314 px capture, as their footers say. The images live in the image repository [ChenYilong/ChenYilong](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets) (commit [`44de1d7e4`](https://github.com/ChenYilong/ChenYilong/commit/44de1d7e4898c08de2753c9fdb382f4a7b130330)). |
+| 平台：微信小程序。环境：WeChat DevTools 2.02.2609250 模拟器（iPhone 17，402 × 874 pt），Windows 11 23H2，基础库 latest。示例 `wechat-miniprogram-cyltabbar`，代码：[`782aa4280`](https://github.com/ChenYilong/CYLTabBarController/commit/782aa4280)。时间：2026-12-31 13:36–13:41（NZDT，UTC+13）。四张截图带页眉、说明与页脚，保留原始像素；两张对比图是 iOS 参考图与 DevTools 截图的原始像素裁剪，按原像素拼接、不缩放：DevTools 部分保持 314 px，不放大，页脚有说明。图片存放在图片仓库 [ChenYilong/ChenYilong](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets)（提交 [`44de1d7e4`](https://github.com/ChenYilong/ChenYilong/commit/44de1d7e4898c08de2753c9fdb382f4a7b130330) 与 [`56046f4b1`](https://github.com/ChenYilong/ChenYilong/commit/56046f4b1f5874308a4fa35f96aab1ae20198e81)）。 | Platform: WeChat Mini Program. Environment: WeChat DevTools 2.02.2609250 simulator (iPhone 17, 402 × 874 pt), Windows 11 23H2, base library latest. Example `wechat-miniprogram-cyltabbar`, code: [`782aa4280`](https://github.com/ChenYilong/CYLTabBarController/commit/782aa4280). Time: 2026-12-31 13:36–13:41 (NZDT, UTC+13). The four screenshots carry a header, captions and a footer and keep their original pixels; the two comparisons with the iOS reference are crops of original pixels stitched without scaling: the DevTools part stays at its 314 px capture, not enlarged, as their footers say. The images live in the image repository [ChenYilong/ChenYilong](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets) (commits [`44de1d7e4`](https://github.com/ChenYilong/ChenYilong/commit/44de1d7e4898c08de2753c9fdb382f4a7b130330) and [`56046f4b1`](https://github.com/ChenYilong/ChenYilong/commit/56046f4b1f5874308a4fa35f96aab1ae20198e81)). |
 
 <details open>
 <summary>首页，浅色，选中第一个 Tab / Home, light, first tab selected</summary>
@@ -328,18 +328,22 @@ Each verdict is same, fixed in this change, or kept with the reason.
 </details>
 
 <details open>
-<summary>与 iOS 参考对比，浅色（DevTools 部分放大） / Compared with the iOS reference, light (DevTools part enlarged)</summary>
+<summary>与 iOS 参考对比，浅色（DevTools 原始像素） / Compared with the iOS reference, light (DevTools at native pixels)</summary>
 
-![与 iOS 参考对比，浅色（DevTools 部分放大）](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-tabbar-compare-light.png)
+![与 iOS 参考对比，浅色（DevTools 原始像素）](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-tabbar-native-light.png)
 
 </details>
 
 <details open>
-<summary>与 iOS 参考对比，深色（DevTools 部分放大） / Compared with the iOS reference, dark (DevTools part enlarged)</summary>
+<summary>与 iOS 参考对比，深色（DevTools 原始像素） / Compared with the iOS reference, dark (DevTools at native pixels)</summary>
 
-![与 iOS 参考对比，深色（DevTools 部分放大）](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-tabbar-compare-dark.png)
+![与 iOS 参考对比，深色（DevTools 原始像素）](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-tabbar-native-dark.png)
 
 </details>
+
+| 中文 | English |
+|:---|:---|
+| 以上截图中的背景、标签、角标数值和绿色 `selectedColor` 来自示例的演示数据，不是组件的差异：示例页面的渐变背景（浅色 `#A6FFE8` → `#B8B8C9`，深色 `#00033F` → `#005B6B`，按示例规则设置；iOS 参考页面为纯色，浅色 `#FFFFFF`、深色 `#000000`）、标签文字（Nearby，iOS 参考为 Pond）、角标数值（8、99+、1、NEW；iOS 参考为 1）、示例 `app.json` 中的绿色 `selectedColor`（`#34c759`，iOS 参考浅色标题为 `#0088FF`）。这些值来自示例，不来自组件。 | The background, labels, badge values and green `selectedColor` in the screenshots above are demo data, not differences of the component: the example pages' gradient backdrop (light `#A6FFE8` → `#B8B8C9`, dark `#00033F` → `#005B6B`, set by the example rule; the iOS reference pages are plain, `#FFFFFF` in light mode and `#000000` in dark mode), the tab titles (Nearby, where the iOS reference has Pond), the badge values (8, 99+, 1, NEW; the iOS reference has 1), and the green `selectedColor` (`#34c759` in the example's `app.json`; the iOS reference's light selected title is `#0088FF`). These values come from the example, not from the component. |
 
 ## [CN]动画方案评估
 ## [EN]Animation approach evaluation
