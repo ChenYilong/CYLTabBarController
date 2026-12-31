@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-[EN] Vendors the third-party agent skills listed in .agents/skills.json into .agents/skills, at the pinned commits, and
+[EN] Vendors the third-party agent skills listed in .agents/skills.json into docs/instructions/skills (.agents/skills
+     is a symlink to it), at the pinned commits, and
      records each one's hash in .agents/skills.lock.json. cyl-* skills are this project's own and are only checked.
        python3 scripts/sync-agent-skills.py                 # vendor again from the manifest
        python3 scripts/sync-agent-skills.py --check         # offline: exit 1 on drift or a broken skill (CI runs this)
        python3 scripts/sync-agent-skills.py --update REPO   # move REPO's pin to its default branch's latest commit, then vendor
      Python 3 standard library and git only. Untrusted input: nothing from a skill is ever executed here.
-[CN] 按 .agents/skills.json 中固定的 commit，把第三方 agent skills 拷贝到 .agents/skills，并在 .agents/skills.lock.json 中记录每个 skill 的哈希。
+[CN] 按 .agents/skills.json 中固定的 commit，把第三方 agent skills 拷贝到 docs/instructions/skills（.agents/skills 是指向它的符号链接），并在 .agents/skills.lock.json 中记录每个 skill 的哈希。
      cyl-* 是本项目自己的 skill，只做检查。只依赖 Python 3 标准库和 git。第三方内容不可信：这里不会执行 skill 中的任何内容。
 """
 import argparse
@@ -23,7 +24,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AGENTS = ROOT / ".agents"
-SKILLS = AGENTS / "skills"
+SKILLS = ROOT / "docs" / "instructions" / "skills"
 MANIFEST = AGENTS / "skills.json"
 LOCK = AGENTS / "skills.lock.json"
 NAME_LINE_RE = re.compile(r"^name:(.*)$", re.M)
@@ -148,7 +149,7 @@ def coverage_problems():
     problems = []
     api_map = (SKILLS / "cyl-api-map" / SKILL_FILE).read_text(encoding="utf-8")
     for document in sorted((ROOT / "docs").glob("*.md")):
-        if document.name != "README.md" and not ignored(document.name) and "docs/%s)" % document.name not in api_map:
+        if document.name != "README.md" and not ignored(document.name) and "(../../../%s)" % document.name not in api_map:
             problems.append("docs/%s: no row in the cyl-api-map skill" % document.name)
     new_project = (SKILLS / "cyl-new-project" / SKILL_FILE).read_text(encoding="utf-8")
     output = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z", "Example*"], text=True)
@@ -188,9 +189,9 @@ def check():
     entries = json.loads(LOCK.read_text())["skills"] if LOCK.exists() else {}
     on_disk = {p.name for p in SKILLS.iterdir() if p.is_dir()}
     problems = lock_problems(entries) + folder_problems(on_disk, entries) + coverage_problems()
-    link = ROOT / ".claude" / "skills"
-    if not link.is_symlink() or link.resolve() != SKILLS.resolve():
-        problems.append(".claude/skills must be a symlink to ../.agents/skills")
+    for link in (AGENTS / "skills", ROOT / ".claude" / "skills"):
+        if not link.is_symlink() or link.resolve() != SKILLS.resolve():
+            problems.append("%s must be a symlink that leads to docs/instructions/skills" % link.relative_to(ROOT).as_posix())
     for problem in problems:
         print("error: " + problem)
     print("Checked %d skills: %s." % (len(on_disk), "%d problems" % len(problems) if problems else "OK"))

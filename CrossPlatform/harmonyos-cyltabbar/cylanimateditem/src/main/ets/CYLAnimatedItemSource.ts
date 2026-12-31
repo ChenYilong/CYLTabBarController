@@ -99,8 +99,12 @@ export class CYLAnimatedItemSource {
       return source;
     }
     // [EN] Flutter sends assets as `flutter-asset:` (Android strips it itself): same as `asset:`. [CN] Flutter 以 `flutter-asset:` 传递资源（Android 自行去掉前缀）：与 `asset:` 相同。
-    const raw = trimmed.startsWith('asset:') ? trimmed.substring('asset:'.length)
-      : (trimmed.startsWith('flutter-asset:') ? trimmed.substring('flutter-asset:'.length) : trimmed);
+    let raw: string = trimmed;
+    if (trimmed.startsWith('asset:')) {
+      raw = trimmed.substring('asset:'.length);
+    } else if (trimmed.startsWith('flutter-asset:')) {
+      raw = trimmed.substring('flutter-asset:'.length);
+    }
     const fileAndOptions = cylAnimatedItemFileAndOptions(raw);
     source.path = fileAndOptions[0];
     source.options = fileAndOptions[1];

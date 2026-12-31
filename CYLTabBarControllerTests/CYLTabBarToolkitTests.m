@@ -35,6 +35,18 @@
 }
 @end
 
+/// [EN] A delegate that refuses every tab. [CN] 拒绝所有 Tab 的代理。
+@interface CYLTabRefusingDelegate : NSObject <CYLTabBarControllerDelegate>
+@property (nonatomic, assign) NSUInteger refusals;
+@end
+
+@implementation CYLTabRefusingDelegate
+- (BOOL)tabBarController:(UITabBarController *)tabBarController shouldSelectViewController:(UIViewController *)viewController {
+    self.refusals += 1;
+    return NO;
+}
+@end
+
 @interface CYLTabBarToolkitTests : XCTestCase
 @end
 
@@ -484,6 +496,42 @@
     XCTAssertEqual(delegate.controls.firstObject, button);
     tabBarController.delegate = nil;
     window.hidden = YES;
+}
+
+/// [EN] A refused tap with more than five tabs ended the app (seen on iOS 26.5). Objective-C: Swift cannot catch UIKit's
+///      NSException. Without an application UIKit does not raise here, so what turns this red without the fix is the broken
+///      selection that led to the exception.
+/// [CN] 超过五个 Tab 时拒绝一次点击曾使 App 崩溃（在 iOS 26.5 上出现）。使用 Objective-C：Swift 无法捕获 UIKit 的 NSException。
+///      没有应用时 UIKit 在此不会抛出异常，因此未修复时使本测试变红的是导致异常的错误选中状态。
+- (void)testRefusedTabTapWithMoreThanFiveTabsKeepsTheSelection {
+    SEL tap = NSSelectorFromString(@"_didSelectButtonForItem:");
+    for (NSNumber *count in @[ @6, @8 ]) {
+        NSMutableArray<UIViewController *> *pages = [NSMutableArray array];
+        NSMutableArray<NSDictionary *> *attributes = [NSMutableArray array];
+        for (NSUInteger index = 0; index < count.unsignedIntegerValue; index++) {
+            [pages addObject:[UIViewController new]];
+            [attributes addObject:@{ CYLTabBarItemTitle : [NSString stringWithFormat:@"T%@", @(index)] }];
+        }
+        CYLTabBarController *controller = [[CYLTabBarController alloc] initWithViewControllers:pages tabBarItemsAttributes:attributes];
+        CYLTabRefusingDelegate *delegate = [CYLTabRefusingDelegate new];
+        controller.delegate = (id)delegate;
+        UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+        window.rootViewController = controller;
+        [window makeKeyAndVisible];
+        [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]];
+        XCTAssertEqual(controller.selectedIndex, 0u, @"%@ tabs", count);
+        UITabBar *tabBar = controller.tabBar;
+        if (![tabBar respondsToSelector:tap]) {
+            window.hidden = YES;
+            XCTSkip(@"UIKit's own tap entry is not there on this iOS version");
+        }
+        UITabBarItem *item = tabBar.items[1];
+        XCTAssertNoThrow(((void (*)(id, SEL, id))[tabBar methodForSelector:tap])(tabBar, tap, item), @"%@ tabs", count);
+        XCTAssertEqual(delegate.refusals, 1u, @"%@ tabs", count);
+        XCTAssertEqual(controller.selectedViewController, pages[0], @"%@ tabs", count);
+        controller.delegate = nil;
+        window.hidden = YES;
+    }
 }
 
 #pragma mark - Tab icon setters (Swift since step 67, issue #601)
