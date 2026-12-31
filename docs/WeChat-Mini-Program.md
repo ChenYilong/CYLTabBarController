@@ -28,6 +28,7 @@
 | [cyl-tab-bar-item 与 CYLFlatDesignTabBarItem](#cncyl-tab-bar-item-与-cylflatdesigntabbaritem) | [cyl-tab-bar-item and CYLFlatDesignTabBarItem](#encyl-tab-bar-item-and-cylflatdesigntabbaritem) |
 | [液态玻璃外观](#cn液态玻璃外观) | [Liquid Glass look](#enliquid-glass-look) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [对照结果（iOS fe07a6200）](#cn对照结果ios-fe07a6200) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Comparison result (iOS fe07a6200)](#encomparison-result-ios-fe07a6200) |
+| [液态玻璃截图（DevTools）](#cn液态玻璃截图devtools) | [Liquid Glass screenshots (DevTools)](#enliquid-glass-screenshots-devtools) |
 | [动画方案评估](#cn动画方案评估) | [Animation approach evaluation](#enanimation-approach-evaluation) |
 | [Example 截图](#cnexample-截图) | [Example screenshots](#enexample-screenshots) |
 | [截图（63 / 100 时）](#cn截图63--100-时) | [Screenshots (at 63 / 100)](#enscreenshots-at-63--100) |
@@ -290,6 +291,55 @@ Each verdict is same, fixed in this change, or kept with the reason.
 | 最小触控高度 / Minimum touch height | 保留 / kept | 小程序保留 44 px 的最小触控高度；iOS 参考没有给出相同的最小值 / the Mini Program keeps a 44 px minimum touch height; the iOS reference gives no matching minimum |
 | 拖动 / Drag | 保留 / kept | `dragEnabled` 默认关闭；小程序发出拖动事件，但不移动条目 / off by default; the Mini Program emits the drag events and does not move the item |
 | 清除玻璃变体 / Clear glass variant | 保留 / kept | 小程序没有 iOS 的清除变体 / the Mini Program has no iOS clear variant |
+
+## [CN]液态玻璃截图（DevTools）
+## [EN]Liquid Glass screenshots (DevTools)
+
+| 中文 | English |
+|:---|:---|
+| 平台：微信小程序。环境：WeChat DevTools 2.02.2609250 模拟器（iPhone 17，402 × 874 pt），Windows 11 23H2，基础库 latest。示例 `wechat-miniprogram-cyltabbar`，代码：[`782aa4280`](https://github.com/ChenYilong/CYLTabBarController/commit/782aa4280)。时间：2026-12-31 13:36–13:41（NZDT，UTC+13）。四张截图带页眉、说明与页脚，保留原始像素；两张对比图把 DevTools 部分从 314 px 放大，页脚有说明。图片存放在图片仓库 [ChenYilong/ChenYilong](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets)（提交 [`44de1d7e4`](https://github.com/ChenYilong/ChenYilong/commit/44de1d7e4898c08de2753c9fdb382f4a7b130330)）。 | Platform: WeChat Mini Program. Environment: WeChat DevTools 2.02.2609250 simulator (iPhone 17, 402 × 874 pt), Windows 11 23H2, base library latest. Example `wechat-miniprogram-cyltabbar`, code: [`782aa4280`](https://github.com/ChenYilong/CYLTabBarController/commit/782aa4280). Time: 2026-12-31 13:36–13:41 (NZDT, UTC+13). The four screenshots carry a header, captions and a footer and keep their original pixels; the two comparisons enlarge the DevTools part from its 314 px capture, as their footers say. The images live in the image repository [ChenYilong/ChenYilong](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets) (commit [`44de1d7e4`](https://github.com/ChenYilong/ChenYilong/commit/44de1d7e4898c08de2753c9fdb382f4a7b130330)). |
+
+<details open>
+<summary>首页，浅色，选中第一个 Tab / Home, light, first tab selected</summary>
+
+![首页，浅色，选中第一个 Tab](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-home-light.png)
+
+</details>
+
+<details open>
+<summary>首页，深色，选中第一个 Tab / Home, dark, first tab selected</summary>
+
+![首页，深色，选中第一个 Tab](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-home-dark.png)
+
+</details>
+
+<details open>
+<summary>消息页，浅色，选中 Messages / Messages page, light, Messages selected</summary>
+
+![消息页，浅色，选中 Messages](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-message-light.png)
+
+</details>
+
+<details open>
+<summary>内缩页，扁平与液态玻璃条目，浅色 / Inset page, flat and Liquid Glass items, light</summary>
+
+![内缩页，扁平与液态玻璃条目，浅色](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-inset-glass-light.png)
+
+</details>
+
+<details open>
+<summary>与 iOS 参考对比，浅色（DevTools 部分放大） / Compared with the iOS reference, light (DevTools part enlarged)</summary>
+
+![与 iOS 参考对比，浅色（DevTools 部分放大）](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-tabbar-compare-light.png)
+
+</details>
+
+<details open>
+<summary>与 iOS 参考对比，深色（DevTools 部分放大） / Compared with the iOS reference, dark (DevTools part enlarged)</summary>
+
+![与 iOS 参考对比，深色（DevTools 部分放大）](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/wechat-miniprogram-liquid-glass-tabbar-compare-dark.png)
+
+</details>
 
 ## [CN]动画方案评估
 ## [EN]Animation approach evaluation
