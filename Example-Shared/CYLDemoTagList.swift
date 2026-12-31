@@ -79,7 +79,8 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     /// [EN] One page: how many sections are shown at first and added by each load from the table's footer; 0 shows all.
     /// [CN] 一页的分组数：首次显示以及表格上拉加载每次追加的数量；0 表示全部显示。
     private var pageSize = 0
-    /// [EN] The footer this list put on the table, only while it has pages left to add. [CN] 本列表为表格添加的上拉加载控件，仅在还有分页时添加。
+    /// [EN] The footer this list adds; it stays on the table after the last page is loaded.
+    /// [CN] 本列表添加的上拉加载控件；最后一页加载后仍保留在表格中。
     private weak var footer: CYLRefreshFooter?
     /// [EN] All sections, and how many of them the list shows. [CN] 全部分组，以及列表当前显示的数量。
     private var allSections: [[String: Any]] = []
@@ -107,7 +108,7 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     @discardableResult
     static func install(on tableView: UITableView, host: UIViewController, source: CYLDemoTagSectionSource, badgeRowCount: Int,
                         badgeCell: @escaping (Int) -> UITableViewCell, didSelectBadgeRow: @escaping (Int) -> Void,
-                        pageSize: Int = 5) -> CYLDemoTagList {
+                        pageSize: Int = 0) -> CYLDemoTagList {
         _ = contentObservers
         let list = CYLDemoTagList()
         list.pageSize = pageSize
@@ -197,7 +198,8 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         updateFooter()
     }
 
-    /// [EN] Adds the load-more footer when sections are left to show, and re-arms it when a rebuild brought new ones. [CN] 还有分组未显示时添加上拉加载控件；重建带来新分组时重新启用。
+    /// [EN] Adds the footer when sections remain; it stays attached after exhaustion and is re-armed if a rebuild adds sections.
+    /// [CN] 有分组剩余时添加上拉加载控件；耗尽后仍保留，重建增加分组时重新启用。
     private func updateFooter() {
         guard hasMoreSections, let tableView else { return }
         if let footer {

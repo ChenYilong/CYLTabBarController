@@ -170,7 +170,8 @@ extension CYLDemoTagList {
     static func install(on tableView: UITableView, host: UIViewController, badgeRowCount: Int, badgeCell: @escaping (Int) -> UITableViewCell,
                         didSelectBadgeRow: @escaping (Int) -> Void) -> CYLDemoTagList {
         let source = CYLDemoObjCSectionSource(host: host)
-        let list = install(on: tableView, host: host, source: source, badgeRowCount: badgeRowCount, badgeCell: badgeCell, didSelectBadgeRow: didSelectBadgeRow)
+        let list = install(on: tableView, host: host, source: source, badgeRowCount: badgeRowCount, badgeCell: badgeCell,
+                           didSelectBadgeRow: didSelectBadgeRow, pageSize: 5)
         list.ownedSource = source
         return list
     }
