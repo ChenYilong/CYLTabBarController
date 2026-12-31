@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: Mini Program Liquid Glass follows the iOS reference (fe07a6200) for the glass PlusButton badge, title size, glass inset, pressed countdown, light bar and tap travel / 修复：小程序液态玻璃按 iOS 参考（fe07a6200）调整玻璃 PlusButton 角标、标题字号、玻璃内缩、按下的倒计时、浅色栏与点击时的透镜移动
+
+- **[EN]** The glass PlusButton badge is 19 pt (radius 9.5, 9 pt Semibold). The animated item title is 15 pt (was 14). The unset glass inset is 14 pt. A pressed countdown fades its icon and title to 0.5. The light bar is `#F9F9F9` over white. A tap travels the lens 0.77 s to a neighbour and 1.5 s across three tabs. **Behaviour change:** an explicit `contentHorizontalInset` of `cyl-animated-item` is now the inset itself, where it used to add 4 px (20 renders as 20, was 24; 0 renders as 0).
+- **[CN]** 玻璃上的 PlusButton 角标为 19 pt（圆角 9.5，9 pt Semibold）。动画项标题为 15 pt（原为 14）。未设置时的玻璃内缩为 14 pt。按下的倒计时把图标与标题淡到 0.5。浅色栏在白色上为 `#F9F9F9`。点击时透镜移到相邻 Tab 用 0.77 s，跨三个 Tab 用 1.5 s。**行为变化：** `cyl-animated-item` 显式设置的 `contentHorizontalInset` 即为内缩，原先再加 4 px（20 渲染为 20，原为 24；0 渲染为 0）。
+
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
 - **[EN]** With only lottie-ios 2.x installed, `CYL_LOTTIE_AVAILABLE` was 1 in every release from 1.100.0 to 1.101.2 (it looked for `<Lottie/Lottie.h>`), but the Lottie animator only builds a view with lottie-ios 4.x, so nothing animated and nothing warned. Now `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE` (lottie-ios 4.x, or the `LottieSwift` subspec): 2.x counts as absent. **Visible change for an app that still has lottie-ios 2.x:** the Lottie keys (`CYL_LOTTIE_REQUIRED`) now give a compile warning, the engine table (`CYLAnimationKeys.m`) reports Lottie as unavailable, and the tab shows its static image, as it already did at run time. Nothing changes for lottie-ios 4.x, CocoaPods or SwiftPM. Migration: `pod 'CYLTabBarController/LottieSwift'` (lottie-ios >= 4.5.1). Test: `scripts/test-lottie-availability.sh`.

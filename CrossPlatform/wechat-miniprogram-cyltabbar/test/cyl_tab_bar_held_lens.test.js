@@ -143,29 +143,6 @@ test('the item declares lensOn as an optional Boolean, null meaning the selectio
   assert.equal(definition.properties.lensOn.value, null)
 })
 
-test('a press travels the lens from the selected tab to the held tab, as a tap does (iOS: the lens moves under the finger)', () => {
-  const bar = barInstance()
-  bar.cylSelectedKey = 'a'
-  bar.cylSlotLeftKeys = ['a', 'b']
-  bar.cylSlotLefts = [10, 80]
-  bar.cylOnTouchStart(touch('b'))
-  assert.equal(bar.data.cylHeldKey, 'b')
-  assert.equal(bar.data.cylLensTravelKey, 'b')
-  assert.equal(bar.data.cylLensTravelX, -70)
-  assert.equal(bar.data.cylLensAnimated, true)
-})
-
-test('holding the selected tab starts no travel', () => {
-  const bar = barInstance()
-  bar.cylSelectedKey = 'a'
-  bar.cylSlotLeftKeys = ['a', 'b']
-  bar.cylSlotLefts = [10, 80]
-  bar.cylOnTouchStart(touch('a'))
-  assert.equal(bar.data.cylHeldKey, 'a')
-  assert.equal(bar.data.cylLensTravelX, 0)
-  assert.equal(bar.data.cylLensAnimated, false)
-})
-
 test('a travel lasts longer the further it goes: 0.77 s to a neighbour, 1.5 s three tabs away (the iOS reference)', () => {
   const bar = barInstance()
   bar.cylSelectedKey = 'a'

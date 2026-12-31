@@ -996,12 +996,7 @@ Component({
     cylOnTouchStart(event) {
       const key = event.currentTarget.dataset.key;
       const model = this.cylModel;
-      if (key !== this.data.cylHeldKey) {
-        // [EN] A press moves the lens from the selected tab to the held one, as a tap does (cylTravelPatch); holding the selected tab starts none.
-        // [CN] 按下时透镜像点击一样从选中的 Tab 移到被按住的 Tab（cylTravelPatch）；按住选中的 Tab 则不移动。
-        const travel = this.cylTravelPatch(this.cylSelectedKey, key);
-        this.setData({ cylHeldKey: key, ...(travel.cylLensTravelX ? { cylLensAnimated: true } : {}), ...travel });
-      }
+      if (key !== this.data.cylHeldKey) this.setData({ cylHeldKey: key });
       clearTimeout(this.cylLongPressTimer);
       this.cylLongPressed = false;
       if (!model) {

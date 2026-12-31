@@ -104,7 +104,7 @@ test('itemContentHorizontalInset: unset is the glass constant on drawn glass and
   const glass = cylAnimatedItemBackground('liquidGlass', '', -1, 0, '', false)
   assert.equal(inset(glass.css), String(cylAnimatedItemLiquidGlassContentInset), 'unset on glass: the named constant')
   assert.equal(inset(cylAnimatedItemBackground('flat', '#fff', -1, 0, '', false).css), undefined, 'unset on flat: 0, nothing added')
-  assert.equal(inset(cylAnimatedItemBackground('liquidGlass', '', -1, 0, '', false, undefined, 0).css), undefined, 'explicit 0 on glass stays 0')
+  assert.equal(inset(cylAnimatedItemBackground('liquidGlass', '', -1, 0, '', false, undefined, 0).css), '0', 'explicit 0 on glass is the inset itself: 0, the padding no longer adds 4 px')
   assert.equal(inset(cylAnimatedItemBackground('flat', '#fff', -1, 0, '', false, undefined, 20).css), '20', 'explicit 20 on flat')
   assert.equal(inset(cylAnimatedItemBackground('flat', '', -1, 0, '', false, undefined, 20).css), '20', 'an explicit inset alone also draws')
   cylAnimatedItemLiquidGlassSetActiveOverride(false)

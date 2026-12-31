@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 4px calc(4px + var(--cyl-item-inset, 0px));
+  padding: 4px var(--cyl-item-inset, 4px);
   box-sizing: border-box;
 }
 .cyl-animated-item-embedded {

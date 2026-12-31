@@ -27,7 +27,7 @@
 | [cyl-tab-bar-controller-miniprogram API](#cncyl-tab-bar-controller-miniprogram-api) | [cyl-tab-bar-controller-miniprogram API](#encyl-tab-bar-controller-miniprogram-api) |
 | [cyl-tab-bar-item 与 CYLFlatDesignTabBarItem](#cncyl-tab-bar-item-与-cylflatdesigntabbaritem) | [cyl-tab-bar-item and CYLFlatDesignTabBarItem](#encyl-tab-bar-item-and-cylflatdesigntabbaritem) |
 | [液态玻璃外观](#cn液态玻璃外观) | [Liquid Glass look](#enliquid-glass-look) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [对照结果（iOS fe07a6200）/ Comparison result (iOS fe07a6200)](#对照结果ios-fe07a6200-comparison-result-ios-fe07a6200) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [对照结果（iOS fe07a6200）/ Comparison result (iOS fe07a6200)](#对照结果ios-fe07a6200-comparison-result-ios-fe07a6200) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [对照结果（iOS fe07a6200）](#cn对照结果ios-fe07a6200) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Comparison result (iOS fe07a6200)](#encomparison-result-ios-fe07a6200) |
 | [动画方案评估](#cn动画方案评估) | [Animation approach evaluation](#enanimation-approach-evaluation) |
 | [Example 截图](#cnexample-截图) | [Example screenshots](#enexample-screenshots) |
 | [截图（63 / 100 时）](#cn截图63--100-时) | [Screenshots (at 63 / 100)](#enscreenshots-at-63--100) |
@@ -246,37 +246,46 @@
 | 浅 / 深色透镜 / Capsule fill, light / dark | → `#E8E8E8` / `#0E0E0E`（第 6 轮由 `#E3E3E5` 改为此值 / round 6: changed from `#E3E3E5`） | `#E8E8E8` / `#0E0E0E`（fe07a6200 的 `docs/iOS-Liquid-Glass-Look.md` 第 118 行 / line 118） | 深色与浅色均相同 / light and dark both the same | `cyl-glass-lens/index.wxss` |
 | 选中色 / Selected color | `#0088FF` / `#0091FF` | `#0088FF` / `#0091FF` | 相同（未配置颜色时）/ same when not configured | `cyl-tab-bar/index.js` `cylSlot`, `*.wxss` |
 | 未选中色 / Unselected color | `#000000` / `#FFFFFF`；自动模式下单色 Lottie 与 GIF 随图标着色，多色 Lottie 保持自身颜色；Rive 与 `alwaysTemplate` 随图标着色 / `#000000` / `#FFFFFF`; in automatic mode one-colour Lottie and GIF take the icon color and multi-colour Lottie keep theirs; Rive and `alwaysTemplate` take it | `#000000` / `#FFFFFF` | 相同（未配置颜色时）；单色着色与 iOS 的自动模式一致（Rive 无法检测，只随 `alwaysTemplate` 着色）/ same when not configured; one-colour tint as iOS automatic mode (Rive cannot be detected, so it is tinted only by `alwaysTemplate`) | 同上 / same |
-| 边缘高光 / Rim | 深色上 `#5A5A5A` 下 `#2B2B2B`；浅色白色内边 + 深色外细线 / dark `#5A5A5A` to `#2B2B2B`; light: white inner rim plus a dark outer hairline | 深色 `#5A5A5A`→`#2B2B2B`；浅色约 1 pt 白 / light: about 1 pt white | 深色相同；浅色不同（多外细线）/ dark same; light different (the extra hairline) | `box-shadow`, `border` |
-| 按住与拖动时的透镜 / Lens while held and dragging | 按住时为按钮加每侧 8 pt、高 70 pt，透明、不模糊（Pond 100.6 × 70，Messages 109.7 × 70）；拖动时不跟随手指，按住的 Tab 获得透镜；点击或按住时透镜从选中的 Tab 移过来：相邻 0.77 s，跨三格 1.5 s，两格为插值 1.135 s（峰值形变 1.10 × 0.86；逐帧未与 iOS 对比）/ held: button plus 8 pt per side, 70 pt high, clear and unblurred (Pond 100.6 × 70, Messages 109.7 × 70); dragging does not move it and the held tab gets the lens; a tap or a press moves the lens from the selected tab: 0.77 s to a neighbour, 1.5 s across three slots, 1.135 s for two (interpolated) (peak stretch 1.10 × 0.86; not compared with iOS frame by frame) | 按住时 100.6 × 70（Pond）、109.7 × 70（Messages），维护者的参考图注；拖动时透镜跟随 / held 100.6 × 70 (Pond), 109.7 × 70 (Messages), the maintainer's reference caption; the lens follows the drag | 按住大小相同；按住时的移动已实现（同点击）；拖动不跟随手指，按住时的白色标题与深色着色未实现 / held size same; the press travel is implemented (as the tap); the drag does not follow the finger; the white held title and the dark held tint not implemented | `cyl-tab-bar-item/index.wxss` `.cyl-item-pressed`；`cyl-tab-bar/index.js` `cylHeldKey`、`cylTravelPatch` |
+| 边缘高光 / Rim | 深色上 `#5A5A5A` 下 `#2B2B2B`；浅色白色内边 + 深色外细线 / dark `#5A5A5A` to `#2B2B2B`; light: white inner rim plus a dark outer hairline | fe07a6200 参考中没有边缘高光的数值，无法对照 / the fe07a6200 reference gives no rim values, so this is not compared | 未对照；浅色外细线保留，白色页面上栏的边缘需要可见 / not compared; the light outer hairline is kept, because the bar's edge must show on a white page | `box-shadow`, `border` |
+| 按住与拖动时的透镜 / Lens while held and dragging | 按住时为按钮加每侧 8 pt、高 70 pt，透明、不模糊（Pond 100.6 × 70，Messages 109.7 × 70）；拖动时不跟随手指，按住的 Tab 获得透镜；点击时透镜从选中的 Tab 移过来：相邻 0.77 s，跨三格 1.5 s，两格为插值 1.135 s（峰值形变 1.10 × 0.86；逐帧未与 iOS 对比）/ held: button plus 8 pt per side, 70 pt high, clear and unblurred (Pond 100.6 × 70, Messages 109.7 × 70); dragging does not move it and the held tab gets the lens; a tap moves the lens from the selected tab: 0.77 s to a neighbour, 1.5 s across three slots, 1.135 s for two (interpolated) (peak stretch 1.10 × 0.86; not compared with iOS frame by frame) | 按住时 100.6 × 70（Pond）、109.7 × 70（Messages），维护者的参考图注；拖动时透镜跟随 / held 100.6 × 70 (Pond), 109.7 × 70 (Messages), the maintainer's reference caption; the lens follows the drag | 按住大小相同；按住时的移动未实现（见对照结果）；拖动不跟随手指，按住时的白色标题与深色着色未实现 / held size same; the press travel is not implemented (see the result table); the drag does not follow the finger; the white held title and the dark held tint not implemented | `cyl-tab-bar-item/index.wxss` `.cyl-item-pressed`；`cyl-tab-bar/index.js` `cylHeldKey`、`cylTravelPatch` |
 | 按下时图标 / Icon under the press | 不缩放 / not scaled | 不缩放 / not scaled | 相同 / same | 同上 / same |
 | 角标 / Badge (glass PlusButton) | 19 × 19，圆角 9.5，9 pt Semibold 白字（仅玻璃）/ 19 × 19, radius 9.5, 9 pt Semibold white (glass only) | 19 × 19，圆角 9.5，9 号 Semibold 白字（fe07a6200 第 107 行）/ 19 × 19, radius 9.5, 9 pt Semibold white (fe07a6200 line 107) | 相同（已修复）/ same (fixed) | `cyl-badge/index.wxss` `.cyl-badge-glass.cyl-badge-plus` |
 | 时长与弹簧、模糊与折射、圆角曲线、字重、滚动、其他宽度 / Durations and springs, blur and refraction, corner curve, font weight, scrolling, other widths | 模糊 8px；曲线为近似 / blur 8px; curves approximate | 未测量 / not measured | 未验证 / not verified | |
 
-### 对照结果（iOS fe07a6200）/ Comparison result (iOS fe07a6200)
+### [CN]对照结果（iOS fe07a6200）
 
-结论为相同、已修复（本次）或保留（写明原因）。/ Each verdict is same, fixed in this change, or kept with the reason.
+结论为相同、已修复（本次）或保留（写明原因）。
+
+### [EN]Comparison result (iOS fe07a6200)
+
+Each verdict is same, fixed in this change, or kept with the reason.
 
 | 项 / Item | 结论 / Verdict | 原因或说明 / Reason or note |
 |:---|:---|:---|
+| 浅色栏填充 / Light bar fill | 已修复 / fixed | 在白色页面上为 `#F9F9F9`，与 iOS 精确相同 / over the white page it is exactly the iOS `#F9F9F9` |
 | 动画项标题字号 / Animated item title size | 已修复 / fixed | 15 pt（原为 14）；`titleFontSize` 为 0 时同此 / 15 pt (was 14); also the default for `titleFontSize` 0 |
-| 玻璃动画项内缩 / Glass animated item inset | 已修复 / fixed | 未设置时为 14 pt（4 px 布局内边距加 10 px 玻璃默认值）；显式设置的 `contentHorizontalInset` 仍与内边距相加 / unset glass inset is 14 pt (4 px layout padding plus the 10 px glass default); an explicit `contentHorizontalInset` still adds to the padding |
+| 玻璃动画项内缩 / Glass animated item inset | 已修复 / fixed | 未设置时为 14 pt，与其他平台的 `cylAnimatedItemLiquidGlassContentInset` 相同。显式设置的值即为内缩（原先再加 4 px）：20 渲染为 20（原为 24），0 渲染为 0 / unset glass inset is 14 pt, the same value as the constant on the other platforms. An explicit value is the inset itself (it used to add 4 px): 20 renders as 20 (was 24), 0 as 0 |
 | 倒计时按下 / Countdown press | 已修复 / fixed | 按下时图标与标题透明度为 0.5，不需要按下颜色 / icon and title at opacity 0.5 while pressed; no pressed colour needed |
-| 按住时透镜移动 / Lens travel on press | 已修复 / fixed | 按住 Tab 时透镜从选中的 Tab 移过去，与点击相同 / a press moves the lens from the selected tab, as a tap does |
-| 多格移动时长 / Travel duration over several tabs | 已修复 / fixed | 相邻 0.77 s，跨三格 1.5 s，两格为插值 1.135 s / 0.77 s to a neighbour, 1.5 s across three slots, 1.135 s for two (interpolated) |
+| 多格移动时长 / Travel duration over several tabs | 已修复 / fixed | 点击时：相邻 0.77 s，跨三格 1.5 s，两格为插值 1.135 s / a tap: 0.77 s to a neighbour, 1.5 s across three slots, 1.135 s for two (interpolated) |
+| 玻璃 PlusButton 角标 / Glass PlusButton badge | 已修复 / fixed | 见上表 / see the table above |
 | 栏、胶囊与圆角的几何 / Bar, capsule and corner geometry | 相同 / same | 见上表 / see the table above |
 | 选中色（未配置时）/ Selected colours (not configured) | 相同 / same | `#0088FF` / `#0091FF` |
+| 点击动画默认值 / Tap animation default | 相同 / same | 两边默认都没有点击动画：iOS 库默认无；小程序 `tapAnimation` 默认 `none`（`cyl_configuration.js`）/ both have no tap animation by default: the iOS library default is none; the Mini Program `tapAnimation` defaults to `none` (`cyl_configuration.js`) |
+| 按住时透镜移动 / Lens travel on press | 保留 / kept | 松开先于点击：按住时的移动会在松开时弹回选中的 Tab，点击时再移动一次。未在开发者工具中验证，因此未实现 / the release comes before the tap, so a press travel would snap back to the selected tab and travel again; not checked in WeChat DevTools, so not implemented |
+| 移动中的透镜尺寸 / Lens size during a travel | 保留 / kept | 参考给出的移动时最大尺寸为 109–115 × 65–72；小程序透镜保持 54 pt 高，峰值形变 1.10 × 0.86，按计算约为 100.5 × 46.4（Messages）与 93.7 × 46.4。未在开发者工具中测量 / the reference gives 109–115 × 65–72 as the largest size while moving; the Mini Program lens keeps 54 pt high and stretches 1.10 × 0.86 at the peak, computed as about 100.5 × 46.4 (Messages) and 93.7 × 46.4. Not measured in WeChat DevTools |
 | 选中胶囊宽（消息）/ Selected capsule width at Messages | 保留 / kept | 比 iOS 窄 2.4 pt：小程序中消息的文字更窄（字体度量），按钮宽度随文字 / 2.4 pt narrower: the label is narrower in the Mini Program (font metrics), and the button width follows the label |
 | 按钮中心间距 / Button centres | 保留 / kept | 与 Mac 的差为 0 至 +1.8 pt，来自字体度量与标题宽度 / 0 to +1.8 pt, from font metrics and title widths |
 | PlusButton 圆心 x / Plus circle centre x | 保留 / kept | 偏右 1.4 pt，来自中间一格的槽位间距（与上方间距同一来源）/ 1.4 pt to the right, from the slot pitch (the same source as the row above) |
 | PlusButton 偏移 / Plus offset | 保留 / kept | 库默认偏移为 0，示例为 0.5 与 −14；iOS 为 0.3 与 −10。标题对齐开启时两者都不起作用，示例不改 / library default 0; the demo 0.5 and −14; iOS 0.3 and −10; with title alignment on neither has an effect, so the demo is unchanged |
 | 标题位置 / Title position | 保留（决定 B）/ kept (decision B) | 比 iOS 高 2.2 pt，为所有者的决定 / 2.2 pt above iOS, the owner's decision |
+| 边缘高光（浅色）/ Rim (light) | 保留 / kept | 见上表：参考没有数值，未对照 / see the table above: the reference has no values, not compared |
 | 连续圆角 / Continuous corner | 保留 / kept | CSS 圆角是圆弧，不能做连续曲线 / CSS radii are circular arcs; a continuous curve is not possible |
 | 模糊与折射 / Blur and refraction | 保留 / kept | 小程序没有 WebGL 折射；模糊为 8 px，未与 iOS 对照 / no WebGL refraction in a mini program; blur 8 px, not compared with iOS |
 | 白色选中标题与彩色条纹 / White selected title over colour stripes | 保留 / kept | 没有对应的机制 / no matching mechanism in the mini program |
 | 按住时的深色着色与白色标题 / Dark held tint and white held title | 保留 / kept | 按住时的玻璃不着色，未实现 / the held glass has no tint; not implemented |
 | 深色选中图标与标题 / Dark selected icon and title | 保留 / kept | 玻璃上绘制的颜色随背景变化；组件使用 iOS 的层级值 `#0091FF` / the drawn colours change with the glass; the component uses the hierarchy value `#0091FF` |
 | Lottie 速度 / Lottie speed | 保留 / kept | 小程序的默认 `animationSpeed` 为 1，是公开 API 的默认值，未改；示例无法只为第一个 Tab 设为 2.0；iOS 为 1.5 与 2.0 / the Mini Program default 1 is the public API default, unchanged; the example cannot set 2.0 for the first tab alone; iOS uses 1.5 and 2.0 |
-| 玻璃动画项的按下颜色 / Glass pressed colour | 保留 / kept | 显式颜色的按下色按其 0.75 份额绘制，iOS 不乘 0.75；改动会改变显式颜色 / an explicit colour's pressed tint uses its 0.75 share, which iOS does not apply; changing it would change explicit colours |
+| 玻璃动画项的按下颜色 / Glass pressed colour | 保留 / kept | 小程序按配置的按下颜色原样绘制；iOS 参考以透明度 0.5 绘制该颜色。按下颜色由调用方决定，改为 0.5 会改变每个配置的按下外观 / the Mini Program draws the configured pressed colour as given; the iOS reference draws it at alpha 0.5. The pressed colour is the caller's choice; alpha 0.5 would change every configured pressed look |
 | 纯色页面上的默认玻璃 / Default glass over a plain page | 保留 / kept | 小程序计算值为 `#FCFCFC`（浅）与 `#0A0A0A`（深），iOS 为 `#F6F6F6` 与 `#282828`；系统材质，一个 alpha 无法拟合 / computed `#FCFCFC` and `#0A0A0A` (light, dark) against iOS `#F6F6F6` and `#282828`; a system material one alpha cannot fit |
 | 最小触控高度 / Minimum touch height | 保留 / kept | 小程序保留 44 px 的最小触控高度；iOS 参考没有给出相同的最小值 / the Mini Program keeps a 44 px minimum touch height; the iOS reference gives no matching minimum |
 | 拖动 / Drag | 保留 / kept | `dragEnabled` 默认关闭；小程序发出拖动事件，但不移动条目 / off by default; the Mini Program emits the drag events and does not move the item |

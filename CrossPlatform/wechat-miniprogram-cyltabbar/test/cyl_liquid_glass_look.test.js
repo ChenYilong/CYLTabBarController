@@ -267,12 +267,13 @@ test('the animated item title is 15 pt, as the iOS reference', () => {
   assert.equal(computed('cyl-animated-item/index.wxss', ['cyl-animated-item-title'], [], 'font-size'), '15px')
 })
 
-test('the glass item inset is 14 pt in all: the 4 px layout padding plus the glass default', () => {
-  const styles = read('cyl-animated-item/index.wxss')
-  assert.match(styles, /\.cyl-animated-item \{[^}]*padding: 4px calc\(4px \+ var\(--cyl-item-inset, 0px\)\);/)
-  assert.match(styles, /\.cyl-animated-item-bare \{[^}]*padding: 0 calc\(4px \+ var\(--cyl-item-inset, 0px\)\);/)
-  const { cylAnimatedItemLiquidGlassContentInset } = require('../src/cyl-animated-item/cyl_animated_item_model.js')
-  assert.equal(4 + cylAnimatedItemLiquidGlassContentInset, 14)
+test('the glass item inset is 14 pt from the border to the content, and an explicit inset is the inset itself', () => {
+  assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item \{[^}]*padding: 4px var\(--cyl-item-inset, 4px\);/)
+  const { cylAnimatedItemLiquidGlassContentInset, cylAnimatedItemBackground } = require('../src/cyl-animated-item/cyl_animated_item_model.js')
+  assert.equal(cylAnimatedItemLiquidGlassContentInset, 14)
+  assert.match(cylAnimatedItemBackground('liquidGlass', '', -1, 0, '', false, 0.75, -1, false).css, /--cyl-item-inset:14px;/)
+  assert.match(cylAnimatedItemBackground('liquidGlass', '', -1, 0, '', false, 0.75, 20, false).css, /--cyl-item-inset:20px;/)
+  assert.doesNotMatch(cylAnimatedItemBackground('flat', '#FFFFFF', -1, 0, '', false, 0.75, -1, false).css, /--cyl-item-inset/)
 })
 
 test('a pressed countdown fades its icon and title to half, as the iOS reference, with no pressed colour needed', () => {

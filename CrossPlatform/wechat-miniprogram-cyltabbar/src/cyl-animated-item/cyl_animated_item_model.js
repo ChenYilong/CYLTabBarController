@@ -968,12 +968,12 @@ const cylAnimatedItemCornerRadiusCapsule = 1000
 /**
  * [EN] The space (px) between the outer border and the content, left and right, that an item with the drawn Liquid Glass gets while
  *      `itemContentHorizontalInset` is not set (-1): a capsule's round ends take room from the content, so the unset glass inset is wider; the
- *      unset flat inset is 0. The same condition as the unset `itemCornerRadius`. Use the name, never the literal. The 4 px layout padding adds to it: 14 pt in all, as iOS.
- *      [CN] 布局的 4 px 内边距与之相加：共 14 pt，与 iOS 一致。
+ *      unset flat inset is 0. The same condition as the unset `itemCornerRadius`. Use the name, never the literal. It is the whole distance from the border to the content: the stylesheet's 4 px padding applies only to an item without this variable.
+ *      [CN] 请用名称，不要写字面量。它是外边框到内容的整段距离：样式表的 4 px 内边距只用于没有该变量的条目。
  * [CN] 绘制液态玻璃的条目在未设置（-1）`itemContentHorizontalInset` 时，外侧边框与内容之间左右的间距（px）：胶囊的圆端会占去内容的空间，所以未设置时
  *      玻璃的间距更宽；未设置时扁平的间距为 0。与未设置的 `itemCornerRadius` 条件相同。请用名称，不要写字面量。
  */
-const cylAnimatedItemLiquidGlassContentInset = 10
+const cylAnimatedItemLiquidGlassContentInset = 14
 
 const cylLiquidGlassState = { activeOverride: undefined }
 
@@ -1121,11 +1121,11 @@ function cylAnimatedItemBackground(style, color, cornerRadius, borderWidth, bord
   // CollectionViewClassifyMenu's tags had, moved here), square for flat.
   // cylAnimatedItemCornerRadiusCapsule is the capsule: CSS limits it to half the height, so it follows the size.
   const radius = cylAnimatedItemBackgroundRadius(cornerRadius, glass)
-  // The content inset: the host's value (0 or more), else the glass default for the drawn glass and 0 for flat. The stylesheet adds it to the
-  // padding of every layout (--cyl-item-inset), left and right.
+  // The content inset: the host's value (0 or more), else the glass default for the drawn glass and 0 for flat. The stylesheet uses it in place of
+  // the default padding of every layout (--cyl-item-inset), left and right.
   const inset = cylAnimatedItemBackgroundInset(explicitInset, glass)
   let css = `border-radius:${radius}px;`
-  if (inset > 0) css += `--cyl-item-inset:${inset}px;`
+  if (explicitInset >= 0 || glass) css += `--cyl-item-inset:${inset}px;`
   if (border > 0) css += `border:${border}px solid ${borderColor || 'transparent'};box-sizing:border-box;`
   if (glass) {
     css += cylAnimatedItemGlassCss(color, tintAlpha, isDark, badged)
