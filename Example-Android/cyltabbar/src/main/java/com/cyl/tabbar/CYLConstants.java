@@ -225,6 +225,14 @@ public final class CYLConstants {
      */
     // [EN] Android only: every tab in the bar, no "More" (CYLTabBarController.cyl_showsAllTabs). [CN] 仅 Android：所有 Tab 都显示在 TabBar 中，没有「更多」。
     public static final String CYLTabBarControllerShowsAllTabs = "CYLTabBarControllerShowsAllTabs";
+    /**
+     * [EN] "fixed" (default) or "scrollable" (`CYLTabBar.cyl_scrollMode`), and the space each tab gets in the scrollable mode, in dp
+     *      (`cyl_itemSpaceInScrollMode`, default 24). See docs/Tab-Bar-Scroll.md.
+     * [CN] "fixed"（默认）或 "scrollable"（`CYLTabBar.cyl_scrollMode`），以及滚动模式下每个 Tab 的间距（dp，`cyl_itemSpaceInScrollMode`，
+     *      默认 24）。见 docs/Tab-Bar-Scroll.md。
+     */
+    public static final String CYLTabBarControllerScrollMode = "CYLTabBarControllerScrollMode";
+    public static final String CYLTabBarControllerItemSpaceInScrollMode = "CYLTabBarControllerItemSpaceInScrollMode";
     public static final String CYLTabBarControllerThemes = "CYLTabBarControllerThemes";
     public static final String CYLTabBarControllerThemeIdentifier = "CYLTabBarControllerThemeIdentifier";
     public static final String CYLTabBarControllerDarkThemeIdentifier = "CYLTabBarControllerDarkThemeIdentifier";

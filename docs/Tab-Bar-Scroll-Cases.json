@@ -1,0 +1,465 @@
+{
+  "version": 1,
+  "rules": "docs/Tab-Bar-Scroll.md",
+  "howToRead": [
+    "Widths are in the unit of the platform (dp, vp, pt, px). width is the visible row: the bar without its own margins and insets.",
+    "rows: slots in the order shown. A number is the content width of a tab (the wider of title and icon, plus the item insets); { plus: n } is the PlusButton with its own width. space is itemSpaceInScrollMode. The mode is scrollable.",
+    "expected.widths: one width per slot, to 0.01. A platform that lays out in whole pixels may differ by less than one pixel per slot. expected.scrolls: the row is wider than the bar.",
+    "offsets: selected is the position of the slot that was selected. scrolled counts from the leading edge (left, or right when rightToLeft); left is the left edge of that slot in the visible row afterwards.",
+    "swipes: order as shown, with folded tabs after the last visible one; \"+\" is the PlusButton. towards next is the direction of reading. expected null: the page stays. disabled, refused (shouldSelect says no) and login (needs a login) list tabs; expectedLogin is the tab whose login is asked for.",
+    "The Mini Program lays the row out with CSS: its rows are checked in the simulator, its swipes in Node."
+  ],
+  "rows": [
+    {
+      "name": "three short tabs fit: equal widths",
+      "width": 360,
+      "space": 24,
+      "slots": [30, 30, 30],
+      "expected": {
+        "scrolls": false,
+        "widths": [120, 120, 120],
+        "content": 360
+      }
+    },
+    {
+      "name": "the sum is exactly the width: nothing scrolls",
+      "width": 360,
+      "space": 24,
+      "slots": [96, 96, 96],
+      "expected": {
+        "scrolls": false,
+        "widths": [120, 120, 120],
+        "content": 360
+      }
+    },
+    {
+      "name": "one long title fits: it keeps its width, the others share the rest",
+      "width": 360,
+      "space": 24,
+      "slots": [150, 30, 30, 30],
+      "expected": {
+        "scrolls": false,
+        "widths": [174, 62, 62, 62],
+        "content": 360
+      }
+    },
+    {
+      "name": "two long titles, one just above the equal share after the first is taken out",
+      "width": 400,
+      "space": 20,
+      "slots": [180, 80, 20, 20],
+      "expected": {
+        "scrolls": false,
+        "widths": [200, 100, 50, 50],
+        "content": 400
+      }
+    },
+    {
+      "name": "eight tabs overflow: content plus space",
+      "width": 360,
+      "space": 24,
+      "slots": [28, 40, 52, 28, 64, 40, 28, 36],
+      "expected": {
+        "scrolls": true,
+        "widths": [52, 64, 76, 52, 88, 64, 52, 60],
+        "content": 508
+      }
+    },
+    {
+      "name": "space 0 with eight tabs that overflow",
+      "width": 240,
+      "space": 0,
+      "slots": [28, 40, 52, 28, 64, 40, 28, 36],
+      "expected": {
+        "scrolls": true,
+        "widths": [28, 40, 52, 28, 64, 40, 28, 36],
+        "content": 316
+      }
+    },
+    {
+      "name": "space 0 with eight tabs that fit",
+      "width": 360,
+      "space": 0,
+      "slots": [28, 40, 52, 28, 64, 40, 28, 36],
+      "expected": {
+        "scrolls": false,
+        "widths": [40.67, 40.67, 52, 40.67, 64, 40.67, 40.67, 40.67],
+        "content": 360
+      }
+    },
+    {
+      "name": "a PlusButton in the middle, four tabs fit: equal widths",
+      "width": 390,
+      "space": 24,
+      "slots": [
+        30,
+        30,
+        { "plus": 56 },
+        30,
+        30
+      ],
+      "expected": {
+        "scrolls": false,
+        "widths": [78, 78, 78, 78, 78],
+        "content": 390
+      }
+    },
+    {
+      "name": "a wide PlusButton keeps its own width",
+      "width": 390,
+      "space": 24,
+      "slots": [
+        30,
+        30,
+        { "plus": 120 },
+        30,
+        30
+      ],
+      "expected": {
+        "scrolls": false,
+        "widths": [67.5, 67.5, 120, 67.5, 67.5],
+        "content": 390
+      }
+    },
+    {
+      "name": "a PlusButton and eight tabs overflow: no space is added to it",
+      "width": 390,
+      "space": 24,
+      "slots": [
+        40,
+        40,
+        40,
+        40,
+        { "plus": 56 },
+        40,
+        40,
+        40,
+        40
+      ],
+      "expected": {
+        "scrolls": true,
+        "widths": [64, 64, 64, 64, 56, 64, 64, 64, 64],
+        "content": 568
+      }
+    },
+    {
+      "name": "a narrow PlusButton takes half an equal share",
+      "width": 360,
+      "space": 24,
+      "slots": [
+        150,
+        150,
+        { "plus": 20 }
+      ],
+      "expected": {
+        "scrolls": true,
+        "widths": [174, 174, 60],
+        "content": 408
+      }
+    },
+    {
+      "name": "an odd number of tabs with a PlusButton: every tab is shown, nothing folds",
+      "width": 390,
+      "space": 24,
+      "slots": [
+        60,
+        60,
+        60,
+        { "plus": 56 },
+        60,
+        60,
+        60,
+        60
+      ],
+      "expected": {
+        "scrolls": true,
+        "widths": [84, 84, 84, 56, 84, 84, 84, 84],
+        "content": 644
+      }
+    },
+    {
+      "name": "one tab",
+      "width": 360,
+      "space": 24,
+      "slots": [40],
+      "expected": {
+        "scrolls": false,
+        "widths": [360],
+        "content": 360
+      }
+    }
+  ],
+  "offsets": [
+    {
+      "row": "three short tabs fit: equal widths",
+      "selected": 2,
+      "rightToLeft": false,
+      "expected": {
+        "scrolled": 0,
+        "left": 240
+      }
+    },
+    {
+      "row": "three short tabs fit: equal widths",
+      "selected": 2,
+      "rightToLeft": true,
+      "expected": {
+        "scrolled": 0,
+        "left": 0
+      }
+    },
+    {
+      "row": "eight tabs overflow: content plus space",
+      "selected": 0,
+      "rightToLeft": false,
+      "expected": {
+        "scrolled": 0,
+        "left": 0
+      }
+    },
+    {
+      "row": "eight tabs overflow: content plus space",
+      "selected": 0,
+      "rightToLeft": true,
+      "expected": {
+        "scrolled": 0,
+        "left": 308
+      }
+    },
+    {
+      "row": "eight tabs overflow: content plus space",
+      "selected": 3,
+      "rightToLeft": false,
+      "expected": {
+        "scrolled": 38,
+        "left": 154
+      }
+    },
+    {
+      "row": "eight tabs overflow: content plus space",
+      "selected": 3,
+      "rightToLeft": true,
+      "expected": {
+        "scrolled": 38,
+        "left": 154
+      }
+    },
+    {
+      "row": "eight tabs overflow: content plus space",
+      "selected": 4,
+      "rightToLeft": false,
+      "expected": {
+        "scrolled": 108,
+        "left": 136
+      }
+    },
+    {
+      "row": "eight tabs overflow: content plus space",
+      "selected": 4,
+      "rightToLeft": true,
+      "expected": {
+        "scrolled": 108,
+        "left": 136
+      }
+    },
+    {
+      "row": "eight tabs overflow: content plus space",
+      "selected": 7,
+      "rightToLeft": false,
+      "expected": {
+        "scrolled": 148,
+        "left": 300
+      }
+    },
+    {
+      "row": "eight tabs overflow: content plus space",
+      "selected": 7,
+      "rightToLeft": true,
+      "expected": {
+        "scrolled": 148,
+        "left": 0
+      }
+    },
+    {
+      "row": "a PlusButton and eight tabs overflow: no space is added to it",
+      "selected": 4,
+      "rightToLeft": false,
+      "expected": {
+        "scrolled": 89,
+        "left": 167
+      }
+    },
+    {
+      "row": "a PlusButton and eight tabs overflow: no space is added to it",
+      "selected": 4,
+      "rightToLeft": true,
+      "expected": {
+        "scrolled": 89,
+        "left": 167
+      }
+    },
+    {
+      "row": "a PlusButton and eight tabs overflow: no space is added to it",
+      "selected": 8,
+      "rightToLeft": false,
+      "expected": {
+        "scrolled": 178,
+        "left": 326
+      }
+    },
+    {
+      "row": "a PlusButton and eight tabs overflow: no space is added to it",
+      "selected": 8,
+      "rightToLeft": true,
+      "expected": {
+        "scrolled": 178,
+        "left": 0
+      }
+    }
+  ],
+  "swipes": [
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "b",
+      "towards": "next",
+      "plusHasPage": true,
+      "expected": "+"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "+",
+      "towards": "next",
+      "plusHasPage": true,
+      "expected": "c"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "+",
+      "towards": "previous",
+      "plusHasPage": true,
+      "expected": "b"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "c",
+      "towards": "previous",
+      "plusHasPage": true,
+      "expected": "+"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "b",
+      "towards": "next",
+      "plusHasPage": false,
+      "expected": "c"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "c",
+      "towards": "previous",
+      "plusHasPage": false,
+      "expected": "b"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "d",
+      "towards": "next",
+      "plusHasPage": true,
+      "expected": null
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "a",
+      "towards": "previous",
+      "plusHasPage": true,
+      "expected": null
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "b",
+      "towards": "next",
+      "plusHasPage": false,
+      "disabled": ["c"],
+      "expected": "d"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "b",
+      "towards": "next",
+      "plusHasPage": true,
+      "disabled": ["+"],
+      "expected": "c"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "a",
+      "towards": "next",
+      "plusHasPage": true,
+      "disabled": ["b"],
+      "expected": "+"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d"],
+      "from": "c",
+      "towards": "next",
+      "plusHasPage": true,
+      "disabled": ["d"],
+      "expected": null
+    },
+    {
+      "order": ["+", "a", "b"],
+      "from": "a",
+      "towards": "previous",
+      "plusHasPage": true,
+      "expected": "+"
+    },
+    {
+      "order": ["+", "a", "b"],
+      "from": "a",
+      "towards": "previous",
+      "plusHasPage": false,
+      "expected": null
+    },
+    {
+      "order": ["a", "b", "+"],
+      "from": "b",
+      "towards": "next",
+      "plusHasPage": true,
+      "expected": "+"
+    },
+    {
+      "order": ["a", "b", "+"],
+      "from": "b",
+      "towards": "next",
+      "plusHasPage": false,
+      "expected": null
+    },
+    {
+      "note": "c is the last visible tab, d and e are folded under More: More is no stop",
+      "order": ["a", "b", "+", "c", "d", "e"],
+      "from": "c",
+      "towards": "next",
+      "plusHasPage": true,
+      "expected": "d"
+    },
+    {
+      "order": ["a", "b", "+", "c", "d", "e"],
+      "from": "d",
+      "towards": "previous",
+      "plusHasPage": true,
+      "expected": "c"
+    },
+    {
+      "order": ["a", "b", "c"],
+      "from": "a",
+      "towards": "next",
+      "expected": "b"
+    },
+    {"order": ["a", "b", "+", "c", "d"], "from": "b", "towards": "next", "plusHasPage": false, "refused": ["c"], "expected": "d"},
+    {"order": ["a", "b", "+", "c", "d"], "from": "c", "towards": "next", "plusHasPage": true, "refused": ["d"], "expected": null},
+    {"note": "the PlusButton's page is not asked for", "order": ["a", "b", "+", "c", "d"], "from": "b", "towards": "next", "plusHasPage": true, "refused": ["+"], "expected": "+"},
+    {"note": "a login is asked for and the page stays", "order": ["a", "b", "+", "c", "d"], "from": "b", "towards": "next", "plusHasPage": false, "login": ["c"], "expected": null, "expectedLogin": "c"},
+    {"note": "passed over before the login check", "order": ["a", "b", "+", "c", "d"], "from": "b", "towards": "next", "plusHasPage": false, "login": ["c"], "disabled": ["c"], "expected": "d"},
+    {"order": ["a", "b", "c"], "from": "c", "towards": "previous", "refused": ["b"], "login": ["a"], "expected": null, "expectedLogin": "a"}
+  ]
+}
