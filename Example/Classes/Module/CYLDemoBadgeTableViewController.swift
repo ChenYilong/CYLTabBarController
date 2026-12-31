@@ -79,7 +79,7 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        demoTagList?.reload()
+        demoTagList?.reloadIfChanged(for: self)
     }
 
     /// [EN] Refreshes the list for a second. [CN] 刷新列表一秒钟。

@@ -55,52 +55,68 @@ enum CYLControlBadgeKeys {
  */
 @objc(CYLBadgeAnchorView)
 final class CYLBadgeAnchorView: UIView {
-    weak var cylTarget: UIView?
-    var cylUnitRect: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)
-    weak var leadingConstraint: NSLayoutConstraint?
-    weak var topConstraint: NSLayoutConstraint?
-
     /**
-     * [EN] The tab title this anchor follows by frame; nil for an anchor held by constraints. The layer is strong, so the
-     *      observers are always removed from a live layer.
-     * [CN] 该锚点通过 frame 跟随的 Tab 标题；用约束固定的锚点为 nil。layer 为强引用，保证总是从存活的 layer 上移除观察者。
+     * [EN] The view this anchor follows by frame (a tab title, an icon or the whole control), and the part of it the anchor
+     *      covers, as fractions of its size. The layers are strong, so the observers are always removed from a live layer.
+     * [CN] 该锚点通过 frame 跟随的视图（Tab 标题、图标或整个控件），以及锚点覆盖该视图的部分（占其尺寸的比例）。layer 为强引用，
+     *      保证总是从存活的 layer 上移除观察者。
      */
-    private weak var cylTitle: UILabel?
-    private var cylTitleLayer: CALayer?
-    private static var cylTitleContext = 0
+    private weak var cylTarget: UIView?
+    private var cylUnitRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+    private var cylObservedLayers: [CALayer] = []
+    private static var cylFollowContext = 0
 
     deinit {
-        cylStopFollowingTitle()
-    }
-
-    func cylFollow(title: UILabel) {
-        cylTitle = title
-        if cylTitleLayer !== title.layer {
-            cylStopFollowingTitle()
-            cylTitleLayer = title.layer
-            title.layer.addObserver(self, forKeyPath: "bounds", options: [], context: &CYLBadgeAnchorView.cylTitleContext)
-            title.layer.addObserver(self, forKeyPath: "position", options: [], context: &CYLBadgeAnchorView.cylTitleContext)
-        }
-        cylPlaceOnTitle()
-    }
-
-    private func cylStopFollowingTitle() {
-        cylTitleLayer?.removeObserver(self, forKeyPath: "bounds", context: &CYLBadgeAnchorView.cylTitleContext)
-        cylTitleLayer?.removeObserver(self, forKeyPath: "position", context: &CYLBadgeAnchorView.cylTitleContext)
-        cylTitleLayer = nil
+        cylStopFollowing()
     }
 
     /**
-     * [EN] The title's `bounds` and `center`, so a transform on the title does not move the badge. Writes only a real change:
-     *      every change lays the plus button out again. Never lays out the title or the button.
-     * [CN] 使用标题的 `bounds` 与 `center`，因此标题上的 transform 不会移动角标。只在确有变化时写入：任何修改都会让 PlusButton
-     *      再次布局。从不触发标题或按钮的布局。
+     * [EN] Also observes `control`: a plus button that clips keeps its anchor in its superview, and moving the button changes
+     *      neither the bounds nor the position of its icon.
+     * [CN] 同时观察 `control`：会裁剪的 PlusButton 把锚点放在父视图中，移动按钮不会改变其图标的 bounds 与 position。
      */
-    private func cylPlaceOnTitle() {
-        guard let title = cylTitle, let parent = title.superview, let container = superview else { return }
-        let size = title.bounds.size
-        let rect = parent.convert(CGRect(x: title.center.x - size.width / 2, y: title.center.y - size.height / 2,
-                                         width: size.width, height: size.height), to: container)
+    func cylFollow(_ target: UIView, unitRect: CGRect, in control: UIView) {
+        cylTarget = target
+        cylUnitRect = unitRect
+        let layers = target === control ? [target.layer] : [target.layer, control.layer]
+        if !layers.elementsEqual(cylObservedLayers, by: ===) {
+            cylStopFollowing()
+            cylObservedLayers = layers
+            for layer in layers {
+                layer.addObserver(self, forKeyPath: "bounds", options: [], context: &CYLBadgeAnchorView.cylFollowContext)
+                layer.addObserver(self, forKeyPath: "position", options: [], context: &CYLBadgeAnchorView.cylFollowContext)
+            }
+        }
+        cylPlaceOnTarget()
+    }
+
+    private func cylStopFollowing() {
+        for layer in cylObservedLayers {
+            layer.removeObserver(self, forKeyPath: "bounds", context: &CYLBadgeAnchorView.cylFollowContext)
+            layer.removeObserver(self, forKeyPath: "position", context: &CYLBadgeAnchorView.cylFollowContext)
+        }
+        cylObservedLayers = []
+    }
+
+    /**
+     * [EN] The target's `bounds` and `center`, so a transform on it does not move the badge. Writes only a real change:
+     *      every change lays the plus button out again. Never lays out the target or the button.
+     * [CN] 使用目标视图的 `bounds` 与 `center`，因此其上的 transform 不会移动角标。只在确有变化时写入：任何修改都会让 PlusButton
+     *      再次布局。从不触发目标视图或按钮的布局。
+     */
+    private func cylPlaceOnTarget() {
+        guard let target = cylTarget, let container = superview else { return }
+        let size = target.bounds.size
+        var visibleRect = CGRect(x: cylUnitRect.minX * size.width, y: cylUnitRect.minY * size.height,
+                                 width: cylUnitRect.width * size.width, height: cylUnitRect.height * size.height)
+        let rect: CGRect
+        if target === container {
+            rect = visibleRect.offsetBy(dx: target.bounds.minX, dy: target.bounds.minY)
+        } else {
+            guard let parent = target.superview else { return }
+            visibleRect = visibleRect.offsetBy(dx: target.center.x - size.width / 2, dy: target.center.y - size.height / 2)
+            rect = parent.convert(visibleRect, to: container)
+        }
         if abs(rect.minX - frame.minX) > 0.01 || abs(rect.minY - frame.minY) > 0.01
             || abs(rect.width - frame.width) > 0.01 || abs(rect.height - frame.height) > 0.01 {
             frame = rect
@@ -109,27 +125,16 @@ final class CYLBadgeAnchorView: UIView {
 
     override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?,
                                context: UnsafeMutableRawPointer?) {
-        guard context == &CYLBadgeAnchorView.cylTitleContext else {
+        guard context == &CYLBadgeAnchorView.cylFollowContext else {
             super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
             return
         }
-        cylPlaceOnTitle()
+        cylPlaceOnTarget()
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        cylPlaceOnTitle()
-        // [EN] The padding before the visible part follows the target's current size.
-        // [CN] 可见部分之前的边距随目标当前尺寸变化。
-        let targetSize = cylTarget?.bounds.size ?? .zero
-        let leading = cylUnitRect.minX * targetSize.width
-        let top = cylUnitRect.minY * targetSize.height
-        if let constraint = leadingConstraint, abs(constraint.constant - leading) > 0.01 {
-            constraint.constant = leading
-        }
-        if let constraint = topConstraint, abs(constraint.constant - top) > 0.01 {
-            constraint.constant = top
-        }
+        cylPlaceOnTarget()
         cylLayoutBadgeAtTopRightCorner()
     }
 }
@@ -483,8 +488,6 @@ extension UIControl {
      */
     @objc(cyl_badgeAnchorViewAlignedToView:)
     dynamic func cylBadgeAnchorViewAligned(to referenceView: UIView?) -> UIView {
-        // [EN] A tab button's anchor is placed by frame for its whole life; any other control's is held by constraints.
-        // [CN] Tab 按钮的锚点始终按 frame 放置；其他控件的锚点用约束固定。
         let className = NSStringFromClass(type(of: self))
         let title = className.contains("TabButton") || className.contains("TabBarButton") ? referenceView as? UILabel : nil
         let anchorView: UIView
@@ -496,9 +499,6 @@ extension UIControl {
             anchorView.isUserInteractionEnabled = false
             anchorView.clipsToBounds = false
             anchorView.isAccessibilityElement = false
-            if title == nil {
-                anchorView.translatesAutoresizingMaskIntoConstraints = false
-            }
             objc_setAssociatedObject(self, CYLControlBadgeKeys.anchorView, anchorView, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
         let controlClips = clipsToBounds || layer.masksToBounds || layer.mask != nil
@@ -519,13 +519,15 @@ extension UIControl {
             anchorView.isHidden = isHidden
             anchorView.alpha = alpha
         }
-        // [EN] FIX: a constraint that names UIKit's tab title puts that label into Auto Layout, and when its text is cut UIKit
-        //      then lays it out again and again until the stack overflows (iOS 26, Liquid Glass). A constraint in a tab button
-        //      pulls the whole platter into Auto Layout too (see `CYLTabButtonLayoutTracker`). So none is made here.
-        // [CN] 任何指向 UIKit Tab 标题的约束都会让该 label 进入 Auto Layout，文字被截断时 UIKit 会无限地重新布局直到栈溢出（iOS 26
-        //      液态玻璃）。Tab 按钮内的约束同样会把整个 platter 拉进 Auto Layout（见 `CYLTabButtonLayoutTracker`）。因此这里不建约束。
-        if let title, let badgeAnchorView = anchorView as? CYLBadgeAnchorView {
-            badgeAnchorView.cylFollow(title: title)
+        // [EN] FIX: placed by frame, never by constraints. A constraint that names UIKit's tab title puts that label into Auto
+        //      Layout, and when its text is cut UIKit then lays it out again and again until the stack overflows (iOS 26, Liquid
+        //      Glass). A constraint in a tab button or the plus button also pulls the tab bar into Auto Layout, which breaks the
+        //      iOS 27.1 vertical bar (issue #653, see `CYLTabButtonLayoutTracker`).
+        // [CN] 按 frame 放置，绝不使用约束。指向 UIKit Tab 标题的约束会让该 label 进入 Auto Layout，文字被截断时 UIKit 会无限地重新布局
+        //      直到栈溢出（iOS 26 液态玻璃）。Tab 按钮或 PlusButton 内的约束还会把 TabBar 拉进 Auto Layout，使 iOS 27.1 竖向栏失效
+        //      （issue #653，见 `CYLTabButtonLayoutTracker`）。
+        if let title {
+            (anchorView as? CYLBadgeAnchorView)?.cylFollow(title, unitRect: CGRect(x: 0, y: 0, width: 1, height: 1), in: self)
             return anchorView
         }
         var target: UIView = referenceView.flatMap { $0 !== anchorView ? $0 : nil } ?? self
@@ -537,48 +539,8 @@ extension UIControl {
                 target = self
             }
         }
-        let unitRect = cylBadgeOpaqueUnitRect(of: cylBadgeImageFilling(target))
-        let targetSize = target.bounds.size
-        var constraints = objc_getAssociatedObject(anchorView, CYLControlBadgeKeys.anchorView) as? [NSLayoutConstraint] ?? []
-        var isPinnedToTarget = constraints.count == 4 && constraints[0].isActive && constraints[0].secondItem === target
-            && constraints[2].multiplier == unitRect.width && constraints[3].multiplier == unitRect.height
-        if !isPinnedToTarget {
-            NSLayoutConstraint.deactivate(constraints)
-            // [EN] Constraints keep the anchor on the icon as the control lays out again. [CN] 约束让锚点在重新布局后仍与图标对齐。
-            constraints = [
-                anchorView.leadingAnchor.constraint(equalTo: target.leadingAnchor),
-                anchorView.topAnchor.constraint(equalTo: target.topAnchor),
-                anchorView.widthAnchor.constraint(equalTo: target.widthAnchor, multiplier: unitRect.width),
-                anchorView.heightAnchor.constraint(equalTo: target.heightAnchor, multiplier: unitRect.height),
-            ]
-            NSLayoutConstraint.activate(constraints)
-            objc_setAssociatedObject(anchorView, CYLControlBadgeKeys.anchorView, constraints, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            isPinnedToTarget = false
-        }
-        // [EN] Only real changes: this runs during the plus button's layout, and any change lays it out again.
-        // [CN] 只在确有变化时修改：本方法在 PlusButton 布局期间执行，任何修改都会让它再次布局。
-        let leading = unitRect.minX * targetSize.width
-        let top = unitRect.minY * targetSize.height
-        if let badgeAnchorView = anchorView as? CYLBadgeAnchorView {
-            badgeAnchorView.cylTarget = target
-            badgeAnchorView.cylUnitRect = unitRect
-            badgeAnchorView.leadingConstraint = constraints[0]
-            badgeAnchorView.topConstraint = constraints[1]
-        }
-        if abs(constraints[0].constant - leading) >= 0.5 {
-            constraints[0].constant = leading
-        }
-        if abs(constraints[1].constant - top) >= 0.5 {
-            constraints[1].constant = top
-        }
-        if !isPinnedToTarget {
-            // [EN] Once, right after pinning; setting it on every call fought Auto Layout's pixel rounding and laid the plus
-            //      button out forever.
-            // [CN] 只在刚建立约束时设置一次；每次调用都设置会与 Auto Layout 的像素取整冲突，导致 PlusButton 无限布局。
-            let visibleRect = CGRect(x: leading, y: top, width: unitRect.width * targetSize.width,
-                                     height: unitRect.height * targetSize.height)
-            anchorView.frame = target.convert(visibleRect, to: container)
-        }
+        (anchorView as? CYLBadgeAnchorView)?.cylFollow(target, unitRect: cylBadgeOpaqueUnitRect(of: cylBadgeImageFilling(target)),
+                                                       in: self)
         return anchorView
     }
 
