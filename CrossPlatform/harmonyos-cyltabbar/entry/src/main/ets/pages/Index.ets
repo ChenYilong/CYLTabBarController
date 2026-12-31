@@ -112,9 +112,13 @@ struct Index {
   /** [EN] The tag lists of the sectioned demo lists and their content heights per page (docs/instructions/examples.md). [CN] 分组演示列表的 TagList 及各页内容高度。 */
   private cylTagLists: DemoTagLists = new DemoTagLists();
   @State cylTagHeights: Map<string, number> = new Map<string, number>();
-  /** [EN] Sections shown per page, 5 at a time. UNVERIFIED (written statically). [CN] 每页已显示的分组数，每次 5 个。未验证（静态编写）。 */
+  /** [EN] Sections shown per page, initially 5; layout fills more until the list can scroll. [CN] 每页显示的分组数，初始为 5；布局会继续填充分组，直到列表可滚动。 */
   @State cylTagShown: Map<string, number> = new Map<string, number>();
-  /** [EN] onReachEnd also fires on the first layout; only a user scroll loads more. [CN] onReachEnd 在首次布局时也会触发；仅用户滚动后才加载更多。 */
+  /** [EN] List viewport heights, used to fill a short initial page. [CN] 列表可视区域高度，用于填充过短的首页。 */
+  @State cylTagListViewportHeights: Map<string, number> = new Map<string, number>();
+  /** [EN] Section count represented by the latest tag-height measurement. [CN] 最近一次 Tag 高度测量对应的分组数。 */
+  private cylTagMeasuredSectionCount: Map<string, number> = new Map<string, number>();
+  /** [EN] onReachEnd also fires on first layout; this distinguishes real user scrolling from initial fill. [CN] onReachEnd 在首次布局时也会触发；此标记用于区分用户滚动与初始填充。 */
   private cylUserScrolled: boolean = false;
   /** [EN] Items 33-37: tab interactions (#535). [CN] 第 33-37 项：Tab 交互（#535）。 */
   @State tapAnimation: CYLTabButtonTapAnimationType = CYLTabButtonTapAnimationType.None;
@@ -264,12 +268,17 @@ struct Index {
   }
 
   aboutToAppear(): void {
-    this.cylTagLists.onHeight = (page: string, height: number): void => {
+    this.cylTagLists.onHeight = (page: string, height: number, sectionCount: number): void => {
+      if (sectionCount !== this.cylTagSections(page).length) {
+        return;
+      }
       if (this.cylTagHeights.get(page) !== height) {
         const heights = new Map<string, number>(this.cylTagHeights);
         heights.set(page, height);
         this.cylTagHeights = heights;
       }
+      this.cylTagMeasuredSectionCount.set(page, sectionCount);
+      this.cylFillTagPage(page);
     };
     cyl_pausesAnimationsWhileUserScrolls(true);
     demoRegisterThemes();
@@ -1163,15 +1172,39 @@ struct Index {
     return this.sections(page).slice(0, this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE);
   }
 
-  private cylLoadMoreSections(page: string): void {
+  private cylShowNextTagPage(page: string): void {
     const shown = this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE;
-    if (!this.cylUserScrolled || shown >= this.sections(page).length) {
+    if (shown >= this.sections(page).length) {
       return;
     }
-    this.cylUserScrolled = false;
     const next = new Map<string, number>(this.cylTagShown);
     next.set(page, shown + CYL_TAG_PAGE_SIZE);
     this.cylTagShown = next;
+  }
+
+  /** [EN] Fills a short page after layout; Home's badge-entry row uses 72 vp (56 height plus 16 padding). [CN] 布局后填充分组不足一屏的页面；首页角标入口占 72 vp（56 高度加 16 内边距）。 */
+  private cylFillTagPage(page: string): void {
+    const shown = this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE;
+    const sectionCount = this.cylTagSections(page).length;
+    const measuredSectionCount = this.cylTagMeasuredSectionCount.get(page);
+    const viewportHeight = this.cylTagListViewportHeights.get(page);
+    const tagHeight = this.cylTagHeights.get(page);
+    const otherListItemHeight = page === DEMO_HOME ? 72 : 0;
+    const listEndOffset = CYL_LIST_END_INSET + this.cylBottomOverlayInset;
+    if (measuredSectionCount !== sectionCount || viewportHeight === undefined || viewportHeight <= 0 ||
+      tagHeight === undefined || tagHeight <= 0 || shown >= this.sections(page).length ||
+      tagHeight + otherListItemHeight + listEndOffset > viewportHeight) {
+      return;
+    }
+    this.cylShowNextTagPage(page);
+  }
+
+  private cylLoadMoreSections(page: string): void {
+    if (!this.cylUserScrolled) {
+      return;
+    }
+    this.cylUserScrolled = false;
+    this.cylShowNextTagPage(page);
   }
 
   private cylBadgeSections(page: string): DemoSection[] {
@@ -1369,6 +1402,15 @@ struct Index {
         // [EN] The colorful backing plate of the example (light and dark colors in resources): a gradient behind the list, so the Liquid Glass tags,
         //      cards and tail control have colors to bend (docs/instructions/examples.md). [CN] 示例的彩色背板（浅色与深色颜色在资源中）：列表后的渐变色，液态玻璃有可折射的颜色。
         .linearGradient({ direction: GradientDirection.RightBottom, colors: [[$r('app.color.cyl_plate_start'), 0], [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })
+        .onAreaChange((oldArea: Area, newArea: Area) => {
+          const height = Number(newArea.height);
+          if (this.cylTagListViewportHeights.get(identifier) !== height) {
+            const heights = new Map<string, number>(this.cylTagListViewportHeights);
+            heights.set(identifier, height);
+            this.cylTagListViewportHeights = heights;
+            this.cylFillTagPage(identifier);
+          }
+        })
         .onDidScroll((offset: number) => cyl_reportScroll(offset))
         // [EN] The tab icon animations pause while the user scrolls (cyl_pausesAnimationsWhileUserScrolls). [CN] 用户滚动时 Tab 图标动画暂停。
         .onScrollStart(() => {

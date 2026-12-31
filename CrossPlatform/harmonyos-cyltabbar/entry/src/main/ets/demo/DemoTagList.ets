@@ -101,8 +101,9 @@ export class DemoTagLists {
   private states: Map<string, CYLTagListState> = new Map<string, CYLTagListState>();
   private signatures: Map<string, string> = new Map<string, string>();
   private rows: Map<string, DemoRow[][]> = new Map<string, DemoRow[][]>();
-  /** [EN] Called with the page and the list's content height when it changes. [CN] 内容高度变化时回调（页面，高度）。 */
-  onHeight: (page: string, height: number) => void = (page: string, height: number): void => {};
+  /** [EN] Called with the page, content height and section count used for that list. [CN] 内容高度变化时回调（页面、高度、列表分组数）。 */
+  onHeight: (page: string, height: number, sectionCount: number) => void =
+    (page: string, height: number, sectionCount: number): void => {};
 
   listFor(page: string, sections: DemoSection[]): CYLTagListState {
     const signature = sections.map((section: DemoSection) =>
@@ -126,7 +127,7 @@ export class DemoTagLists {
         const row = this.rows.get(page)?.[indexPath.section]?.[indexPath.item];
         row?.action();
       },
-      menuDidChangeContentHeight: (menu: Object, height: number) => this.onHeight(page, height)
+      menuDidChangeContentHeight: (menu: Object, height: number) => this.onHeight(page, height, sections.length)
     };
     this.states.set(page, state);
     this.signatures.set(page, signature);
