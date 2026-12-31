@@ -747,12 +747,15 @@ class CYLTabCardInputPathsTest {
             val controller = built.controller
             controller.cyl_swipeToSwitchTabEnabled = true
             val button = controller.tabBar.tabBarButtonArray[1]
+            var swipes = 0
+            button.onSwipe = button.onSwipe!!.let { wired -> { toLeft: Boolean -> swipes++; wired(toLeft) } }
             touch(button, MotionEvent.ACTION_DOWN)
             idleFor(700)
             touch(button, MotionEvent.ACTION_MOVE, x = -200f)
             touch(button, MotionEvent.ACTION_UP, x = -200f)
             settle()
-            assertEquals("the slide after the hold switched to the next tab", 1, controller.selectedIndex)
+            assertEquals("the slide after the hold is a swipe", 1, swipes)
+            assertEquals("which switches no tab (P0)", 0, controller.selectedIndex)
         } finally {
             built.close()
         }
@@ -1389,12 +1392,14 @@ class CYLTabCardInputPathsTest {
                 settle()
                 controller.cyl_swipeToSwitchTabEnabled = true
                 val tab = built.bar.tabBarButtonArray[1]
+                var swipes = 0
+                tab.onSwipe = tab.onSwipe!!.let { wired -> { toLeft: Boolean -> swipes++; wired(toLeft) } }
                 touch(tab, MotionEvent.ACTION_DOWN)
                 idleFor(700)
                 touch(tab, MotionEvent.ACTION_MOVE, x = -200f)
                 touch(tab, MotionEvent.ACTION_UP, x = -200f)
                 settle()
-                assertEquals("$kind: only a supplier takes the slide after the hold", if (kind == "supplier") 0 else 1, controller.selectedIndex)
+                assertEquals("$kind: only a supplier takes the slide after the hold", if (kind == "supplier") 0 else 1, swipes)
             } finally {
                 built.close()
             }

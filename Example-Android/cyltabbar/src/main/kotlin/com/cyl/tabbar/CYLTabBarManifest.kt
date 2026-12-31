@@ -323,6 +323,9 @@ class CYLTabBarManifest private constructor(
         val themeList = themes?.get("list") as? Map<*, *> ?: emptyMap<String, Any?>()
         val configuration = LinkedHashMap<String, Any?>()
         string(tabBar, "styleType")?.let { configuration[CYLConstants.CYLTabBarControllerStyleType] = it }
+        // [EN] A name or a number, checked where the configuration is read. [CN] 名称或数字，在读取配置处检查。
+        tabBar["scrollMode"]?.let { configuration[CYLConstants.CYLTabBarControllerScrollMode] = it }
+        tabBar["itemSpaceInScrollMode"]?.let { configuration[CYLConstants.CYLTabBarControllerItemSpaceInScrollMode] = it }
         val sources = (tabBar["list"] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>().filter { it["visible"] != false && isForThisApp(it) }
         val defaultName = defaultTheme ?: themeList.keys.firstOrNull() as? String
         val items = sources.map { item ->

@@ -22,7 +22,7 @@ import androidx.viewpager2.widget.ViewPager2
  *      - the indicator (`CYLTabBar.cyl_indicator`) and the title colors follow the pager's scrolling;
  *      - a page a tap could not select (`shouldSelect` false, a custom action, a login) bounces back;
  *      - `reloadTabBarItemsWithAttributes` and the other ways to change the pages update the pager.
- *      The built-in `cyl_swipesBetweenPages` is turned off (the pager swipes), and slide transitions of the delegate and
+ *      The built-in page swipe (`cyl_swipesBetweenPages`, `cyl_swipeToSwitchTabEnabled`) is turned off (the pager swipes), and slide transitions of the delegate and
  *      unloading on memory warnings do not apply to a pager's pages.
  * [CN] 仅 Android，一行代码（类似 QMUI 的 `setupWithViewPager`）：控制器的页面放在 App 的 `viewPager`（`androidx.viewpager2.widget.ViewPager2`）中
  *      （App 需添加 `androidx.viewpager2:viewpager2`；库只在编译时依赖它）。翻页控件获得基于 `viewControllers` 的 adapter，所有页面保持存活（与控制器一致），
@@ -31,10 +31,11 @@ import androidx.viewpager2.widget.ViewPager2
  *      - 指示条（`CYLTabBar.cyl_indicator`）与标题颜色跟随翻页控件的滚动；
  *      - 点击时不能选中的页面（`shouldSelect` 为 false、自定义动作、需要登录）会弹回；
  *      - `reloadTabBarItemsWithAttributes` 等修改页面的方法会更新翻页控件。
- *      内置的 `cyl_swipesBetweenPages` 会关闭（由翻页控件滑动），代理的滑动转场与内存警告卸载不作用于翻页控件中的页面。
+ *      内置的页面滑动（`cyl_swipesBetweenPages`、`cyl_swipeToSwitchTabEnabled`）会关闭（由翻页控件滑动），代理的滑动转场与内存警告卸载不作用于翻页控件中的页面。
  */
 fun CYLTabBarController.cyl_setupWithViewPager2(viewPager: ViewPager2) {
     cyl_swipesBetweenPages = false
+    cyl_swipeToSwitchTabEnabled = false
     // [EN] Pages the controller already added leave its fragments: the pager adds them again. [CN] 控制器已添加的页面先移除：由翻页控件重新添加。
     if (!fragmentManager.isDestroyed && !fragmentManager.isStateSaved) {
         val added = viewControllers.filter { it.isAdded }
