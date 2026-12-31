@@ -73,7 +73,7 @@ class CYLHomeViewController: CYLDemoBadgeTableViewController, UITabBarController
         // [CN] 竖向 TabBar（iPhone Duo 折叠，iOS 27.1）是整列高度：底部边缘效果会模糊整个列表，因此只在横向时启用。
         guard #available(iOS 26.0, *), let interaction = bottomEdgeInteraction as? UIScrollEdgeElementContainerInteraction else { return }
         let tabBarSize = cylTabBarController?.tabBar.bounds.size ?? .zero
-        let scrollView: UIScrollView? = tabBarSize.height > tabBarSize.width ? nil : tableView
+        let scrollView: UIScrollView? = tabBarSize.height > tabBarSize.width ? nil : contentScrollView(for: .bottom) ?? tableView
         if interaction.scrollView !== scrollView {
             interaction.scrollView = scrollView
         }
