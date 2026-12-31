@@ -26,6 +26,38 @@ Read [docs/PlusButton.md](../../../PlusButton.md) before changing its images, it
 
 With YES on Liquid Glass the title moves into the tab item under the button (#636), so the system draws it in both layers, and `currentTitle` is nil on the button. Read `tabBarItem.title` of the child view controller instead.
 
+### When the button's own title is removed, and when it is kept
+
+**Removed** from the button (and from its stand-in) and shown by the tab item: only when **all** of these hold (`cylShowsTitleInTabBarItem()`, run by the title alignment step):
+
+| # | Condition |
+|:---|:---|
+| 1 | Title alignment is on: `+alignsTitleWithTabBarItemTitles` returns YES, or is not implemented and the button has a title that is not drawn over a background image |
+| 2 | Liquid Glass is active |
+| 3 | The slot has a tab item: the plus child view controller, else the placeholder |
+| 4 | The button has a non-empty image |
+| 5 | It has a title (still on the button, or already moved) |
+| 6 | A `UITabBar` is among its superviews, or it is in the platter's selected layer (the stand-in). The second half covers the iOS 27.1 vertical bar, where the platter is outside the tab bar (#653) |
+
+The tab item's `image` is not replaced: the plus button sits over that slot and draws its own picture. The vertical bar hides tab item titles, so no plus title shows there.
+
+**Kept** on the button:
+
+| Case | Where the title goes |
+|:---|:---|
+| Alignment off (`NO`, or `CYLPlusButtonAlignsTitle` = NO) | The button's own layout |
+| Not Liquid Glass (below iOS 26, or Liquid Glass off) | On the button, moved to the tab titles' line with their font and colors when alignment is on |
+| FlatDesign bar (also on iOS 26+; no `UITabBar` above the button) | Same as above |
+| Title only, no image | On the button: it is the whole content |
+| Background image and no image | Part of the picture: on the button, not aligned by default. With alignment forced to YES it is moved to the tab titles' line |
+| No tab item in the slot | On the button |
+
+Related, not a removal:
+
+- The picture changes: a moved title comes back to the button, and the next layout measures and moves it again.
+- `-setTabLabelHidden:` (called by the app) only hides or shows the tab label between the two layers. `CYLPlusButtonKeepsTitleVisible` (`cyl_keepShowingPlusButtonLabel`) makes it do nothing.
+- The lens mask (`CYL_PLUS_BUTTON_LENS_MASK_ENABLED`, OFF) would only cover the title visually.
+
 - Mini program (`cylPlusSlot` in `CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js`): the title is aligned with the tab titles only when `plus.alignsTitle && titleHeight` (a title that is kept visible); otherwise the button is centered by `centerY - imageHeight / 2`. When aligned, the plus title is raised by the image height **only when the plus button shows an image** (`image`, or `selectedImage` while the plus page is selected); with none, the title sits on the tab titles' line by itself (PR 859, measured 801 vs 801 px; before 745). Unit test: `CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_bar_plus_title_alignment.test.js`. Known gap: `cylTitleLine` reads only the first tab (the first slot that is not the plus button) and assumes its icon box is drawn (default icon height 28, or that tab's configured size), but the item draws the box only with an image or an animation. When that first tab has no icon, its title is centered alone and the plus title ends half the icon height lower: 14 px with the default 28. The other tabs do not change this gap.
 
 ## Liquid Glass (iOS 26+, not FlatDesign), with a plus child view controller
@@ -46,7 +78,7 @@ With YES on Liquid Glass the title moves into the tab item under the button (#63
 
 ## Other limits
 
-- iOS 27.1 vertical bar (`allowsVerticalBar`, unfolded iPhone Duo): the Y offset methods are ignored, because the button is centered in the bar.
+- iOS 27.1 vertical bar (`allowsVerticalBar`, unfolded iPhone Duo): the Y offset methods are ignored, because the button is centered in the bar. Tabs are stacked there, so only the plus button's picture (its frame for a background image or an empty one) is checked before the tabs: `touchableAreaOutsets`, `touchableAreaScale` and `-touchableRect` never take a neighbouring tab's taps. Interactive subviews still get their touches.
 - Taps and `tabBarController:didSelectControl:`: use `plusButton.reportsTapsToDelegate` (default YES; NO keeps the plus button's taps out). ⚠️ `cyl_userInteractionDisabled` / `cyl_shouldNotSelect` are deprecated: they were also the library's selection lock, so the plus button stopped reporting once its page was selected. Do not decide reporting from the layout at creation. See [docs/PlusButton-Badge.md](../../../PlusButton-Badge.md).
 - Touchable area on Liquid Glass: points above the bar reach the plus button through `CYLTabBarOverflowTouchView` (iOS 26+), but a point in a neighboring tab's column goes to the system tab bar's gesture, not the plus button. Do not override `-touchableRect` to return `frame`: it disables `touchableAreaOutsets` and `touchableAreaScale`.
 - Subviews that take touches (an X button, a view with a gesture) get them first (#202). On Liquid Glass `-[CYLTabBar gestureRecognizerShouldBegin:]` refuses UIKit's selection gesture for such a subview; without that the gesture selected the stand-in tab under the plus button and cancelled the subview's touch.
