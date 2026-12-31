@@ -26,12 +26,14 @@ open class CYLBaseNavigationController: UINavigationController {
 
     open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
         cylBaseNavigationWillPush(viewController)
-        cylPerformStackChange(showing: viewController, animated: animated) {
+        cylPushInStackChange(viewController, animated: animated) {
             super.pushViewController(viewController, animated: animated)
         }
     }
 
     open override func setViewControllers(_ viewControllers: [UIViewController], animated: Bool) {
+        // [EN] Set the flag first: `cylPerformStackChange` reads it. [CN] 先设置该属性：`cylPerformStackChange` 会读取它。
+        viewControllers.last?.cyl_hidesBottomBarWhenPushed = viewControllers.count > 1
         cylPerformStackChange(showing: viewControllers.last, animated: animated) {
             super.setViewControllers(viewControllers, animated: animated)
         }
