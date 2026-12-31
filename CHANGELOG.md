@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Behaviour change: a skin no longer colors badges on iOS / 行为变化：iOS 上皮肤不再给角标着色
+
+- **[EN]** `CYLTabBarItemBadgeBackgroundColor`, in a skin or at the top level of a configuration, no longer changes a `CYLBadge` color on iOS, in any tab bar style. The key is still accepted; `CYLTabBarItemBadgePositionAdjustment` still applies. To color a badge, use the `color` of the tab's badge style or the `CYLBadge` API: `cyl_badgeBackgroundColor`, `cyl_badgeTextColor` or `CYLBadgeAppearance`. A badge style taken from a skin value by name (`"@name"`) does not color a `CYLBadge` on iOS: its `color`, `textColor` and `borderColor` are ignored, and its other keys still apply.
+- **[CN]** 写在皮肤或配置顶层的 `CYLTabBarItemBadgeBackgroundColor` 在 iOS 上不再改变任何 TabBar 样式中 `CYLBadge` 的颜色。该键仍被接受；`CYLTabBarItemBadgePositionAdjustment` 仍然生效。要设置角标颜色，请使用 Tab 角标样式的 `color` 或 `CYLBadge` 的 API：`cyl_badgeBackgroundColor`、`cyl_badgeTextColor` 或 `CYLBadgeAppearance`。按名称（`"@name"`）从皮肤值取得的角标样式在 iOS 上不给 `CYLBadge` 着色：其中的 `color`、`textColor` 与 `borderColor` 被忽略，其他键仍然生效。
+
+### Behaviour change: the FlatDesign tab bar no longer colors badges from the appearance / 行为变化：扁平样式 TabBar 不再按 appearance 给角标着色
+
+- **[EN]** `UITabBarItemStateAppearance.badgeBackgroundColor` and the foreground color of `badgeTextAttributes`, set on `standardAppearance` by an app or a skin, no longer change a `CYLBadge` color on the FlatDesign tab bar. With a skin whose tint is white, badges with white text showed blank. The badge font and `badgePositionAdjustment` still apply. To color a badge, use the `CYLBadge` API: `cyl_badgeBackgroundColor`, `cyl_badgeTextColor` or `CYLBadgeAppearance`.
+- **[CN]** 应用或皮肤在 `standardAppearance` 上设置的 `UITabBarItemStateAppearance.badgeBackgroundColor` 与 `badgeTextAttributes` 的前景色，不再改变扁平样式 TabBar 上 `CYLBadge` 的颜色。此前皮肤 tint 为白色时，白字角标显示为空白。角标字体与 `badgePositionAdjustment` 仍然生效。要设置角标颜色，请使用 `CYLBadge` 的 API：`cyl_badgeBackgroundColor`、`cyl_badgeTextColor` 或 `CYLBadgeAppearance`。
+
 ### Changed: `cylPush` with `animated: false` and `hidesBottomBarWhenPushed` set before the call avoids page growth on iOS 27 (refs [#671](https://github.com/ChenYilong/CYLTabBarController/issues/671)) / 变更：调用前设置 `hidesBottomBarWhenPushed`，以 `animated: false` 调用 `cylPush` 可避免 iOS 27 上页面放大
 
 - **[EN]** The released `UIViewController` method `cylPush(_:animated:)` (Objective-C `cyl_pushViewController:animated:`) now pushes through `cylPerformStackChange(showing:animated:change:)`, so no wrap is needed around it. When the conditions of that method hold (iOS 27 or later, `animated: false`, `hidesBottomBarWhenPushed` set before the call, visible tab bar, the tab bar controller's view in a window, animations enabled), the push runs with animations disabled: `UIView` animations started in its callbacks apply at once. No new name. The duplicate-page guard is unchanged, so a second page of the class on top is still skipped. This does not fix the animated jump reported in #671. Not covered: `HBDNavigationController` (HBDNavigationBar); a table page still grows there with `cylPush` and with `cylPerformStackChange` (measured on the iOS 27.2 simulator).
