@@ -8,6 +8,7 @@
 import UIKit
 import CYLTabBarController
 import CollectionViewClassifyMenu
+import CYLTableViewPlaceHolder
 
 /**
  [EN] Where the tag list gets its sections from: the Objective-C example's `UIViewController (CYLDemoSections)` (through an adapter in
@@ -75,13 +76,11 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     /// [EN] The table's row 0 of section 0. [CN] 表格第 0 个 section 的唯一一行。
     @objc let cell = CYLDemoTagListCell()
     private var signature: String?
-    /**
-     [EN] How many sections are shown at first and added by each `loadMoreSections()`; 0 shows all. A host that sets it must
-          call `loadMoreSections()` (from a load-more footer), or the other sections never show.
-     [CN] 首次显示以及每次 `loadMoreSections()` 追加的分组数；0 表示全部显示。设置它的宿主必须调用 `loadMoreSections()`
-          （由上拉加载控件触发），否则其余分组不会显示。
-     */
+    /// [EN] One page: how many sections are shown at first and added by each load from the table's footer; 0 shows all.
+    /// [CN] 一页的分组数：首次显示以及表格上拉加载每次追加的数量；0 表示全部显示。
     private var pageSize = 0
+    /// [EN] The footer this list put on the table, only while it has pages left to add. [CN] 本列表为表格添加的上拉加载控件，仅在还有分页时添加。
+    private weak var footer: CYLRefreshFooter?
     /// [EN] All sections, and how many of them the list shows. [CN] 全部分组，以及列表当前显示的数量。
     private var allSections: [[String: Any]] = []
     private var loadedCount = 0
@@ -108,7 +107,7 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     @discardableResult
     static func install(on tableView: UITableView, host: UIViewController, source: CYLDemoTagSectionSource, badgeRowCount: Int,
                         badgeCell: @escaping (Int) -> UITableViewCell, didSelectBadgeRow: @escaping (Int) -> Void,
-                        pageSize: Int = 0) -> CYLDemoTagList {
+                        pageSize: Int = 5) -> CYLDemoTagList {
         _ = contentObservers
         let list = CYLDemoTagList()
         list.pageSize = pageSize
@@ -195,6 +194,32 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         cell.list.applyConfiguration(Self.configuration(sections: Array(sections.prefix(loadedCount))))
         expanded.forEach { cell.list.setExpanded(true, forSection: $0, animated: false) }
         cell.setNeedsLayout()
+        updateFooter()
+    }
+
+    /// [EN] Adds the load-more footer when sections are left to show, and re-arms it when a rebuild brought new ones. [CN] 还有分组未显示时添加上拉加载控件；重建带来新分组时重新启用。
+    private func updateFooter() {
+        guard hasMoreSections, let tableView else { return }
+        if let footer {
+            if footer.isNoMoreData { footer.resetNoMoreData() }
+            return
+        }
+        let footer = CYLRefreshAutoNormalFooter { [weak self] in
+            self?.loadMoreSections()
+            // [EN] Ended on the next turn: this block runs inside the footer's state setter, which would then draw
+            //      "Loading..." over the finished state.
+            // [CN] 在下一轮主循环结束刷新：本闭包在刷新尾的 state setter 内执行，同步结束后 setter 会再画出“加载中”。
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if self.hasMoreSections {
+                    self.footer?.endRefreshing()
+                } else {
+                    self.footer?.endRefreshingWithNoMoreData()
+                }
+            }
+        }
+        tableView.cylFooter = footer
+        self.footer = footer
     }
 
     /// [EN] A tag from a row's cell: its main title and icon, its subtitle (and a checkmark) as the callout. [CN] 由一行的 cell 生成 Tag：主标题与图标，副标题（及勾号）为浮层。
