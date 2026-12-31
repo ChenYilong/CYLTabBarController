@@ -170,8 +170,21 @@ extension CYLDemoTagList {
     static func install(on tableView: UITableView, host: UIViewController, badgeRowCount: Int, badgeCell: @escaping (Int) -> UITableViewCell,
                         didSelectBadgeRow: @escaping (Int) -> Void) -> CYLDemoTagList {
         let source = CYLDemoObjCSectionSource(host: host)
-        let list = install(on: tableView, host: host, source: source, badgeRowCount: badgeRowCount, badgeCell: badgeCell, didSelectBadgeRow: didSelectBadgeRow)
+        let list = install(on: tableView, host: host, source: source, badgeRowCount: badgeRowCount, badgeCell: badgeCell, didSelectBadgeRow: didSelectBadgeRow,
+                           pageSize: 5)
         list.ownedSource = source
+        // [EN] The first visit builds 5 sections; scrolling to the end of the table adds the next 5.
+        // [CN] 首次进入只构建 5 个分组；滚动到表格底部时再追加 5 个。
+        if list.hasMoreSections {
+            tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak list, weak tableView] in
+                list?.loadMoreSections()
+                if list?.hasMoreSections == true {
+                    tableView?.cylFooter?.endRefreshing()
+                } else {
+                    tableView?.cylFooter?.endRefreshingWithNoMoreData()
+                }
+            }
+        }
         return list
     }
 }

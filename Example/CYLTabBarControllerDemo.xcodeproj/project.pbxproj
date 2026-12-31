@@ -730,7 +730,7 @@
 			repositoryURL = "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.1;
+				minimumVersion = 1.120.0;
 			};
 		};
 		9E4AEBA0E2F656D532AA3562 /* XCRemoteSwiftPackageReference "CYLDeallocBlockExecutor-Swift" */ = {

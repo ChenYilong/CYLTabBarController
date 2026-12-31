@@ -76,6 +76,16 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     @objc let cell = CYLDemoTagListCell()
     private var signature: String?
     /**
+     [EN] How many sections are shown at first and added by each `loadMoreSections()`; 0 shows all. A host that sets it must
+          call `loadMoreSections()` (from a load-more footer), or the other sections never show.
+     [CN] 首次显示以及每次 `loadMoreSections()` 追加的分组数；0 表示全部显示。设置它的宿主必须调用 `loadMoreSections()`
+          （由上拉加载控件触发），否则其余分组不会显示。
+     */
+    private var pageSize = 0
+    /// [EN] All sections, and how many of them the list shows. [CN] 全部分组，以及列表当前显示的数量。
+    private var allSections: [[String: Any]] = []
+    private var loadedCount = 0
+    /**
      [EN] Grows when what a row shows may have changed: a tag tap on any page, a skin, the login state. A new way for a row's
           state to change must raise it too, or `reloadIfChanged(for:)` leaves the old tags on screen.
      [CN] 行显示的内容可能变化时增加：任一页面点击 Tag、切换皮肤、登录状态变化。行状态新增的变化途径也必须增加它，否则
@@ -97,9 +107,11 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     /// [EN] Makes the tag list; the host's table shows `cell` as the only row of its first section. [CN] 生成 TagList；宿主的表格把 `cell` 作为第一个 section 的唯一一行显示。
     @discardableResult
     static func install(on tableView: UITableView, host: UIViewController, source: CYLDemoTagSectionSource, badgeRowCount: Int,
-                        badgeCell: @escaping (Int) -> UITableViewCell, didSelectBadgeRow: @escaping (Int) -> Void) -> CYLDemoTagList {
+                        badgeCell: @escaping (Int) -> UITableViewCell, didSelectBadgeRow: @escaping (Int) -> Void,
+                        pageSize: Int = 0) -> CYLDemoTagList {
         _ = contentObservers
         let list = CYLDemoTagList()
+        list.pageSize = pageSize
         list.source = source
         list.badgeRowCount = badgeRowCount
         list.badgeCell = badgeCell
@@ -134,6 +146,18 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         if !waits { builtVersion = version }
     }
 
+    /// [EN] Whether `loadMoreSections()` has sections left to add. [CN] `loadMoreSections()` 是否还有分组可追加。
+    @objc var hasMoreSections: Bool { loadedCount < allSections.count }
+
+    /// [EN] Adds the next `pageSize` sections; the shown ones are not rebuilt. [CN] 追加接下来的 `pageSize` 个分组，已显示的分组不重建。
+    @objc func loadMoreSections() {
+        guard hasMoreSections else { return }
+        let next = Array(allSections[loadedCount..<min(loadedCount + pageSize, allSections.count)])
+        loadedCount += next.count
+        cell.list.appendSections(next)
+        cell.setNeedsLayout()
+    }
+
     /// [EN] Builds the tags again when a row's title, subtitle or checkmark changed; the sections the user expanded stay expanded. [CN] 行的标题、副标题或勾号变化时重新生成 Tag；用户已展开的分组保持展开。
     @objc func reload() {
         guard let source else { return }
@@ -165,7 +189,10 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         let expanded = (0..<sectionCount).filter { signature != nil && cell.list.isSectionExpanded($0) }
         signature = newSignature
         rowCounts = counts
-        cell.list.applyConfiguration(Self.configuration(sections: sections))
+        allSections = sections
+        // [EN] A rebuild keeps the pages already loaded. [CN] 重建时保留已加载的分页。
+        loadedCount = pageSize > 0 ? min(max(loadedCount, pageSize), sections.count) : sections.count
+        cell.list.applyConfiguration(Self.configuration(sections: Array(sections.prefix(loadedCount))))
         expanded.forEach { cell.list.setExpanded(true, forSection: $0, animated: false) }
         cell.setNeedsLayout()
     }
