@@ -19,7 +19,7 @@ The demo tag list is as tall as its content inside one table cell, so the first 
 - Step 2: written, not built. `Example/` and `Example-Swift-04` require CollectionViewClassifyMenu-Swift 1.120.0, which is not
   released, so they do not build until it is. `Example-Swift` pins a commit of the pull request.
 - Step 3: no first-visit number exists yet. An unchanged `master` builds for the baseline.
-- Step 4: not started.
+- Step 4: tried and removed (`79c8320c3`): it did not reduce the switch delay.
 
 ### TODO
 
@@ -63,6 +63,8 @@ HarmonyOS emulator (release build).
   came to rest at its end. It now also runs when the list is laid out, and keeps 100 dp of scroll room, so a tab loads its
   second page about 100 ms after it is first shown.
 - HarmonyOS: the tag list component reads its list once. The longer list is now applied to the same state.
+- Mini Program, read from the code, not run: nothing fills a page whose first 5 sections are shorter than the screen, so
+  `onReachBottom` has nothing to scroll.
 - Not verified: an Android release build, switch timing after this change, an expanded section kept across a new page.
 
 ## [CN] 计划
@@ -83,7 +85,7 @@ HarmonyOS emulator (release build).
 - 第 2 步：已编写、未编译。`Example/` 与 `Example-Swift-04` 依赖尚未发布的 CollectionViewClassifyMenu-Swift 1.120.0，
   发布前无法编译。`Example-Swift` 固定到该拉取请求的一个提交。
 - 第 3 步：尚无首次进入的数据；未修改的 `master` 可编译，用作基线。
-- 第 4 步：未开始。
+- 第 4 步：已尝试并移除（`79c8320c3`）：没有减少切换耗时。
 
 ### TODO
 
@@ -98,6 +100,7 @@ HarmonyOS emulator (release build).
 - Android：填充检查只执行一次，此时隐藏的 Tab 页高度为 0；仅略高于列表的页面也无法在末尾停稳。现在列表布局时也会检查，并保留
   100 dp 滚动余量，因此 Tab 首次显示约 100 毫秒后会加载第二页。
 - 鸿蒙：TagList 组件只读取一次列表，现在把更长的列表应用到同一个状态对象上。
+- 小程序（仅读代码，未运行）：首批 5 个分组不足一屏时没有补充加载，页面无法滚动，`onReachBottom` 无法触发。
 - 未验证：Android release 包、本次修改后的切换耗时、加载新分页后已展开分组是否保持展开。
 
 ## [CN] 一次性集中测试（2026-12-31）
