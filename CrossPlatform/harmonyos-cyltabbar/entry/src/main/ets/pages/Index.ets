@@ -80,6 +80,9 @@ interface DemoPushParams {
 
 const CYL_BADGE_ICON: number = 30;
 
+/** [EN] One page of tag list sections. [CN] TagList 一页的分组数。 */
+const CYL_TAG_PAGE_SIZE: number = 5;
+
 @Entry
 @Component
 struct Index {
@@ -109,6 +112,10 @@ struct Index {
   /** [EN] The tag lists of the sectioned demo lists and their content heights per page (docs/instructions/examples.md). [CN] 分组演示列表的 TagList 及各页内容高度。 */
   private cylTagLists: DemoTagLists = new DemoTagLists();
   @State cylTagHeights: Map<string, number> = new Map<string, number>();
+  /** [EN] Sections shown per page, 5 at a time. UNVERIFIED (written statically). [CN] 每页已显示的分组数，每次 5 个。未验证（静态编写）。 */
+  @State cylTagShown: Map<string, number> = new Map<string, number>();
+  /** [EN] onReachEnd also fires on the first layout; only a user scroll loads more. [CN] onReachEnd 在首次布局时也会触发；仅用户滚动后才加载更多。 */
+  private cylUserScrolled: boolean = false;
   /** [EN] Items 33-37: tab interactions (#535). [CN] 第 33-37 项：Tab 交互（#535）。 */
   @State tapAnimation: CYLTabButtonTapAnimationType = CYLTabButtonTapAnimationType.None;
   @State feedbackStep: number = 0;
@@ -1153,7 +1160,18 @@ struct Index {
 
   /** [EN] The sections shown as tags: every section, the badge samples too (docs/instructions/examples.md). [CN] 以 Tag 显示的分组：所有分组，含角标样例。 */
   private cylTagSections(page: string): DemoSection[] {
-    return this.sections(page);
+    return this.sections(page).slice(0, this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE);
+  }
+
+  private cylLoadMoreSections(page: string): void {
+    const shown = this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE;
+    if (!this.cylUserScrolled || shown >= this.sections(page).length) {
+      return;
+    }
+    this.cylUserScrolled = false;
+    const next = new Map<string, number>(this.cylTagShown);
+    next.set(page, shown + CYL_TAG_PAGE_SIZE);
+    this.cylTagShown = next;
   }
 
   private cylBadgeSections(page: string): DemoSection[] {
@@ -1353,8 +1371,12 @@ struct Index {
         .linearGradient({ direction: GradientDirection.RightBottom, colors: [[$r('app.color.cyl_plate_start'), 0], [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })
         .onDidScroll((offset: number) => cyl_reportScroll(offset))
         // [EN] The tab icon animations pause while the user scrolls (cyl_pausesAnimationsWhileUserScrolls). [CN] 用户滚动时 Tab 图标动画暂停。
-        .onScrollStart(() => cyl_reportScrollStarted())
+        .onScrollStart(() => {
+          this.cylUserScrolled = true;
+          cyl_reportScrollStarted();
+        })
         .onScrollStop(() => cyl_reportScrollStopped())
+        .onReachEnd(() => this.cylLoadMoreSections(identifier))
         .id(`cyl-page-${identifier}`)
       } else {
         Column()

@@ -101,7 +101,7 @@ class DemoListFragment : Fragment() {
         // [EN] The sections are one tag list at the top of the list (a titled header per section, More / Less after 3 rows, long press
         //      shows the subtitle); the badge sample rows follow as rows (docs/instructions/examples.md).
         // [CN] 分组是列表顶部的一个 TagList（每组带标题，超过 3 行出现 More / Less，长按显示副标题）；角标样例行作为行跟在后面。
-        val holder = DemoTagList.Holder(context) { run(it) }
+        val holder = DemoTagList.Holder(context, DemoTagList.PAGE_SIZE) { run(it) }
         tagList = holder
         list.addHeaderView(holder.view, null, false)
         list.adapter = adapter
@@ -141,6 +141,14 @@ class DemoListFragment : Fragment() {
         sections = emptyList()
         tagList?.update(all) { it.subtitle?.invoke(this) }
         adapter.notifyDataSetChanged()
+        fillPage()
+    }
+
+    /** [EN] A first page shorter than the screen cannot be scrolled, so more is loaded until it can. UNVERIFIED. [CN] 首页不足一屏时无法滚动，因此继续加载直到可以滚动。未验证。 */
+    private fun fillPage() {
+        val list = listView ?: return
+        // [EN] Delayed, so the page added before has been laid out. [CN] 延迟执行，等上一页完成布局。
+        list.postDelayed({ if (list.height > 0 && !list.canScrollVertically(1) && tagList?.loadMore() == true) fillPage() }, 100)
     }
 
     // MARK: - Helpers of the rows 行使用的工具方法
@@ -175,6 +183,8 @@ class DemoListFragment : Fragment() {
             // [EN] The tab icon animations pause while the user scrolls (CYLAnimatedItemView.pausesAnimationsWhileUserScrolls).
             // [CN] 用户滚动时 Tab 图标动画暂停。
             com.cyl.tabbar.CYLScrollReporting.listViewScrollStateChanged(view, scrollState)
+            // [EN] Load more at the end of the list. UNVERIFIED. [CN] 滚动到末尾时加载更多。未验证。
+            if (scrollState == AbsListView.OnScrollListener.SCROLL_STATE_IDLE && !view.canScrollVertically(1)) tagList?.loadMore()
         }
         override fun onScroll(view: AbsListView, firstVisibleItem: Int, visibleItemCount: Int, totalItemCount: Int) {
             val top = view.getChildAt(0)?.top ?: return

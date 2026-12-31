@@ -29,6 +29,7 @@ const cylDemoList = require('../../shared/demo_list');
 const { cylHomeAction, CYL_TAP_STEPS, CYL_SOUND_STEPS } = require('../../utils/cyl_home_actions');
 const cylTeardown = require('../../utils/cyl_demo_teardown');
 const { cylSectionIsTags, cylTagConfiguration } = require('../../utils/cyl_demo_tags');
+const CYL_PAGE_SIZE = 5;
 const { CYL_DEMO_SKINS, cylEffectiveSkin, cylSkinSummary, cylSkinPreview } = require('../../utils/cyl_demo_skins');
 
 // [EN] UIColor.cyl_randomColor. [CN] 随机颜色。
@@ -210,7 +211,9 @@ Component({
       // [CN] MainTabBarController：液态玻璃下第一个页面的标题加上「 (Liquid)」；角标行设为「首页(N)」。
       const liquidGlass = state.itemStyle ? state.itemStyle === 'liquidGlass' : configuration.CYLTabBarControllerStyleType === 'liquidGlass';
       const navigationTitle = this.cylBadgeTitle || (liquidGlass ? `${this.t('Home')} (Liquid)` : this.t('Home'));
-      this.setData({ sections, navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null });
+      // [EN] One page is 5 sections; onReachBottom adds the next. UNVERIFIED (written statically). [CN] 一页 5 个分组；onReachBottom 追加下一页。未验证（静态编写）。
+      this.cylAllSections = sections;
+      this.setData({ sections: sections.slice(0, this.cylShownSections || CYL_PAGE_SIZE), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null });
     },
 
     // [EN] -[CYLHomeViewController flatDesignTabBar:]. [CN] 用新的扁平样式 TabBar 替换当前 TabBar。
@@ -487,6 +490,14 @@ Component({
      * [EN] The Home row "Minimize / hide the TabBar on scroll": down hides the bar, up shows it.
      * [CN] 首页「滚动时隐藏 TabBar」行：向下滚动隐藏，向上显示。
      */
+    onReachBottom() {
+      const all = this.cylAllSections || [];
+      const shown = this.cylShownSections || CYL_PAGE_SIZE;
+      if (shown >= all.length) return;
+      this.cylShownSections = shown + CYL_PAGE_SIZE;
+      this.setData({ sections: all.slice(0, this.cylShownSections) });
+    },
+
     onPageScroll(event) {
       cylPageScrolled(this, event);
       const state = getApp().globalData.cylTabBarState;
