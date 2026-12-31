@@ -1634,9 +1634,19 @@ private final class CYLAnimationSpyNavigationController: UINavigationController 
     private(set) var enabledAtPush: [Bool] = []
     private(set) var enabledAtPopTo: [Bool] = []
     private(set) var enabledAtPopToRoot: [Bool] = []
+    private(set) var barVisibleAtPush: [Bool] = []
+
+    /// [EN] Forgets what building the stack recorded. [CN] 清除构建导航栈时的记录。
+    func clearRecords() {
+        enabledAtPush = []
+        enabledAtPopTo = []
+        enabledAtPopToRoot = []
+        barVisibleAtPush = []
+    }
 
     override func pushViewController(_ viewController: UIViewController, animated: Bool) {
         enabledAtPush.append(UIView.areAnimationsEnabled)
+        barVisibleAtPush.append(tabBarController?.tabBar.isHidden == false)
         super.pushViewController(viewController, animated: animated)
     }
 
@@ -1956,6 +1966,7 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         show(controller) {
             navigation.setViewControllers([navigation.viewControllers[0]] + pages, animated: false)
             spin(0.5)
+            navigation.clearRecords()
             body(navigation)
         }
     }
@@ -1969,6 +1980,7 @@ final class CYLNonAnimatedPushTests: XCTestCase {
     func testCylPushOrPopWithoutACallbackPushesWithoutAnimations() throws {
         try skipBelowIOS27()
         withSpiedNavigation([]) { navigation in
+            XCTAssertEqual(navigation.enabledAtPush, [])
             navigation.viewControllers[0].cylPushOrPop(to: flaggedPage(), animated: false, callback: nil)
             XCTAssertEqual(navigation.enabledAtPush, [false])
             XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
@@ -1978,6 +1990,7 @@ final class CYLNonAnimatedPushTests: XCTestCase {
     func testCylPushOrPopThatPushesWithoutSelectingRunsWithoutAnimations() throws {
         try skipBelowIOS27()
         withSpiedNavigation([]) { navigation in
+            XCTAssertEqual(navigation.enabledAtPush, [])
             navigation.viewControllers[0].cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
                 completion(false, nil, false, 0)
             }
@@ -1992,6 +2005,7 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         let top = UIViewController()
         withSpiedNavigation([target, top]) { navigation in
             target.hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopTo, [])
             top.cylPushOrPop(to: CYLPushRecordingPage(style: .insetGrouped), animated: false) { pages, completion in
                 completion(true, pages.first, false, 0)
             }
@@ -2001,17 +2015,34 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Both the pop to root and the push after selecting the tab. [CN] pop 到根页面与选中 Tab 之后的 push。
-    func testCylPushOrPopThatSelectsATabPopsAndPushesWithoutAnimations() throws {
+    /// [EN] Selecting a tab pops to a root that hides the bar. [CN] 选中 Tab 时 pop 到隐藏 TabBar 的根页面。
+    func testCylPushOrPopThatSelectsATabPopsToARootThatHidesTheBarWithoutAnimations() throws {
         try skipBelowIOS27()
         let top = UIViewController()
         withSpiedNavigation([top]) { navigation in
             navigation.viewControllers[0].hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
             top.cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
                 completion(false, nil, true, 0)
             }
             spin(1)
             XCTAssertEqual(navigation.enabledAtPopToRoot, [false])
+        }
+    }
+
+    /// [EN] The root shows the bar, so the push after selecting the tab hides a visible bar.
+    /// [CN] 根页面显示 TabBar，因此选中 Tab 之后的 push 隐藏的是可见的 TabBar。
+    func testCylPushOrPopThatSelectsATabPushesFromAVisibleBarWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            XCTAssertFalse(navigation.viewControllers[0].hidesBottomBarWhenPushed)
+            XCTAssertEqual(navigation.enabledAtPush, [])
+            top.cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
+                completion(false, nil, true, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.barVisibleAtPush, [true])
             XCTAssertEqual(navigation.enabledAtPush, [false])
         }
     }
@@ -2021,6 +2052,7 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         let top = UIViewController()
         withSpiedNavigation([top]) { navigation in
             navigation.viewControllers[0].hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
             top.cylPopSelectTabBarChildViewController(at: 0, animated: false)
             XCTAssertEqual(navigation.enabledAtPopToRoot, [false])
             XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
