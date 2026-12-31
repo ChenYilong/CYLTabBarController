@@ -2,7 +2,7 @@
 
 Full text of the `testing` rules. [AGENTS.md](../../AGENTS.md#testing-ci-and-commands-tag-testing) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 - **Verify** before pushing: `scripts/spm-lint.sh` (owner, 2026-12-04), plus a build or static check of the
   changed code. Say plainly what could not be verified.
@@ -28,7 +28,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   the default local system is **macOS 27**, with **Xcode 27** (`/Applications/Xcode.app`, never Xcode-beta) and its
   simulators, which you can run directly (`xcrun simctl`, `scripts/unit-tests.sh`, the scripts under `scripts/`).
 - **Before every local build, check the local environment comment** at the top of
-  [`.github/workflows/ios.yml`](.github/workflows/ios.yml) (read that file first, as above): its first line records the local
+  [`.github/workflows/ios.yml`](../../.github/workflows/ios.yml) (read that file first, as above): its first line records the local
   run environment, e.g. `# local-run-environment: macOS 27.3 (26C5035r), Xcode 27.2 (27B52)`. The local environment is
   agreed to stay the same: add the comment when it is missing, leave it when macOS and Xcode are unchanged, and rewrite it
   when either version differs. `scripts/local-run-environment.sh` does exactly that (`--check` only reports); it reads the
@@ -73,6 +73,9 @@ it.
 | CI job (`ios.yml`) | Local command |
 |:---|:---|
 | shellcheck | `shellcheck scripts/*.sh` |
+| Lint gate (`lint.yml`, one job per language; [Lint](../Lint.md)) | as the job does: `bash scripts/lint.sh --self-test --only <language>`, then `bash scripts/lint.sh --only <language>`; without `--only`, every language |
+| Lint summary (`lint.yml`, job `lint summary`) | none: it only reads the results of the other jobs |
+| Merge conflicts (`ios.yml`, job `conflict-gate`; rule 25 of [ci-cd.md](ci-cd.md)) | `bash scripts/test-ci-merge-conflicts.sh` (the `shellcheck` job runs it, and `scripts/test-ci-changes.sh`; it runs the step's own commands and reads the structure of the workflow; needs git, python3, jq and shellcheck). By hand on a branch: `git -c http.version=HTTP/1.1 fetch origin <base>`, then `git merge-tree --write-tree origin/<base> HEAD` (git 2.38; exit 1 on a conflict) |
 | SwiftPM lint | `scripts/spm-lint.sh` |
 | Framework build and analyze | its two `xcodebuild` commands, then its warning count, which must be 0 |
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |

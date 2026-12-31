@@ -98,14 +98,11 @@ extension CYLFlatDesignTabBar {
     // MARK: - [EN] Life cycle [CN] 生命周期
 
     /**
-     * [EN] Called by `-initWithFrame:`: the push hook, the views, the defaults and the observers.
-     * [CN] 由 `-initWithFrame:` 调用：push hook、视图、默认值与观察者。
+     * [EN] Called by `-initWithFrame:`: the views, the defaults and the observers.
+     * [CN] 由 `-initWithFrame:` 调用：视图、默认值与观察者。
      */
     @objc(cyl_flatDesignCommonInit)
     func cylFlatDesignCommonInit() {
-        // [CN] 引入CYLFlatDesignTabBar，即表示同意 hook push行为
-        // [EN] Importing CYLFlatDesignTabBar means you agree to hooking the push behavior.
-        UINavigationController.cylNavigationBarActionHook()
         let storage = cylFlatDesignStorage
         // [EN] VoiceOver announces its buttons as tabs ("tab, 2 of 5"). [CN] VoiceOver 将其中的按钮朗读为标签页。
         accessibilityTraits.insert(.tabBar)
@@ -213,6 +210,19 @@ extension CYLFlatDesignTabBar {
     @objc(cyl_flatDesignSetItems:)
     func cylFlatDesignSetItems(_ items: [CYLFlatDesignTabBarItem]?) {
         let storage = cylFlatDesignStorage
+        // [EN] An Objective-C caller can pass `UITabBarItem`s: its array is not type-checked until an element is read, which
+        //      traps. Read it as `NSArray` first; a `UITabBarItem` becomes a FlatDesign item (title, image, selected image),
+        //      any other object is skipped.
+        // [CN] Objective-C 调用方可能传入 `UITabBarItem`：其数组在读取元素前不做类型检查，读取时会崩溃。因此先按 `NSArray` 读取；
+        //      `UITabBarItem` 转为扁平样式 item（标题、图片、选中图片），其他对象忽略。
+        var items = items
+        if let objects = items as NSArray?, !objects.allSatisfy({ $0 is CYLFlatDesignTabBarItem }) {
+            items = objects.compactMap { object in
+                if let item = object as? CYLFlatDesignTabBarItem { return item }
+                guard let item = object as? UITabBarItem else { return nil }
+                return CYLFlatDesignTabBarItem(title: item.title, image: item.image, selectedImage: item.selectedImage)
+            }
+        }
         // [EN] As before: only two equal arrays are skipped (nil always reloads). [CN] 与以前相同：只跳过两个相等的数组（nil 总会重新加载）。
         if let oldItems = storage.items, let items, (oldItems as NSArray).isEqual(to: items) {
             return

@@ -44,7 +44,7 @@ for this repository (translated: "this repository uses the CYLTabBar logo").
   | WeChat Mini Program | nothing: WeChat draws the loading page |
   | iOS, including the iOS apps of the React Native and Flutter examples | the storyboards with the same logo; not written by this script |
 
-Skill: `.agents/skills/cyl-resources/SKILL.md`.
+Skill: `docs/instructions/skills/cyl-resources/SKILL.md`.
 
 启动页实拍（Android 原生 4 个示例与鸿蒙示例；暗黑模式也是白底，因为 logo 图本身是白底）。Launch screens on the Android and HarmonyOS examples; white in dark mode too, because the art is white.
 
