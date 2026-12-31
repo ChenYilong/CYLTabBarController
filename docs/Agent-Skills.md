@@ -25,6 +25,10 @@
 |:---|:---|
 | [项目专属 Skill](#cn项目专属-skill) | [Project skills](#enproject-skills) |
 | [用 Skill 集成本库：详细步骤](#cn用-skill-集成本库详细步骤) | [Integrating with the skills: step by step](#enintegrating-with-the-skills-step-by-step) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [学习产出的阅读顺序](#cn学习产出的阅读顺序) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Order to read the learning outputs](#enorder-to-read-the-learning-outputs) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Objective-C 与 CocoaPods 路径](#cnobjective-c-与-cocoapods-路径) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Objective-C and CocoaPods paths](#enobjective-c-and-cocoapods-paths) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [运行文档检查](#cn运行文档检查) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Running the documentation checks](#enrunning-the-documentation-checks) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [已知限制](#cn已知限制) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Known limits](#enknown-limits) |
 | [第三方 Skill](#cn第三方-skill) | [Third-party skills](#enthird-party-skills) |
 | [指令文件按标签整理](#cn指令文件按标签整理) | [Instruction files by tag](#eninstruction-files-by-tag) |
 | [必须全文阅读的行为准则](#cn必须全文阅读的行为准则) | [Behavioral guidelines read in full](#enbehavioral-guidelines-read-in-full) |
@@ -46,6 +50,14 @@
 | `cyl-docs` | 文档规则 | Documentation rules |
 | `cyl-verify` | 构建、测试、模拟器与常见问题 | Build, test, simulator and common failures |
 | `cyl-task-workflow` | 开始任务：先查看其他会话、顶部 TODO 与当前分支、任务文档与评分；模拟器卡死时重启 | Starting a task: other sessions, the TODO header with the branch, the task document and its score; restarting a hung emulator |
+| `cyl-naming` | 新代码命名与公开名称改名 | Naming new code and renaming public names |
+| `cyl-resources` | 各平台一致的核心库资源图片 | Core library resource images, the same on every platform |
+| `cyl-harmonyos-setup` | 为鸿蒙版准备 Windows 与 DevEco Studio、本地模拟器的前置条件 | Preparing Windows and DevEco Studio for the HarmonyOS port, and the local emulator's prerequisites |
+| `cyl-harmonyos-a11y-l10n` | 鸿蒙版的无障碍、本地化与无障碍优先的 UI 测试 | Accessibility, localization and accessibility-first UI tests for the HarmonyOS port |
+
+| 中文 | English |
+|:---|:---|
+| Claude 插件只加载 `.claude-plugin/plugin.json` 里列出的 8 个 Skill；其余 `cyl-*` Skill 面向维护者，见 [learn-codebase 指南](instructions/learn-codebase/README.md) 第 10 节。 | The Claude plugin loads only the 8 skills listed in `.claude-plugin/plugin.json`; the other `cyl-*` skills are for maintainers, see section 10 of the [learn-codebase guide](instructions/learn-codebase/README.md). |
 
 | 中文 | English |
 |:---|:---|
@@ -109,6 +121,62 @@ claude plugin install cyltabbarcontroller-skills@cyltabbarcontroller
 | 中文 | English |
 |:---|:---|
 | 非 iOS 平台没有对应的 Skill 包，但 `cyl-api-map` 会把功能指到各平台的文档。各仓库（npm、Maven、pub.dev、ohpm）的上线状态我没有查询，以各文档为准。 | The non-iOS platforms have no skill package of their own, but `cyl-api-map` points each feature to the platform document. I did not query the registries (npm, Maven, pub.dev, ohpm); the documents are the reference. |
+
+### [CN]学习产出的阅读顺序
+### [EN]Order to read the learning outputs
+
+| 步骤 | 中文 | English |
+|:---|:---|:---|
+| 1 | 先读 Skill：`cyl-api-map`，再读它指向的 `docs/` 文档。发生冲突时以代码为准，其次是 `docs/`。 | Read the skills first: `cyl-api-map`, then the `docs/` page it points to. When they disagree, code wins, then `docs/`. |
+| 2 | 需要代码层面的背景时，读 [notes/report.md](instructions/learn-codebase/notes/report.md)（读取的提交与覆盖范围），再读 [notes/CHANGES.md](instructions/learn-codebase/notes/CHANGES.md)。 | For background on the code, read [notes/report.md](instructions/learn-codebase/notes/report.md) (the commit read and the coverage), then [notes/CHANGES.md](instructions/learn-codebase/notes/CHANGES.md). |
+| 3 | 按平台读一份笔记：`notes-ios-1.md`、`notes-android-1.md`、`notes-harmonyos-1.md`、`notes-cross-platform-1.md`（React Native、Flutter）、`notes-miniprogram-1.md`。这些笔记**未经验证**（静态阅读，未编译未运行），只在源码仓库里，不会同步到镜像。 | Then one note per platform: `notes-ios-1.md`, `notes-android-1.md`, `notes-harmonyos-1.md`, `notes-cross-platform-1.md` (React Native, Flutter), `notes-miniprogram-1.md`. The notes are **unverified** (static reading, nothing built or run) and are only in the source repository; the mirror sync does not copy them. |
+
+### [CN]Objective-C 与 CocoaPods 路径
+### [EN]Objective-C and CocoaPods paths
+
+| 中文 | English |
+|:---|:---|
+| SwiftPM 下的 Objective-C：`@import CYLTabBarController;`；`#import <CYLTabBarController/CYLTabBarController.h>` 在 1.100.2 之后的版本也可用（需开启 Clang modules），见 [README](../README.md)。有记录的 Objective-C 工程编译用的是本地仓库包（[Swift-Package-Slimming](Swift-Package-Slimming.md)，4d 行），远程包未记录。 | Objective-C with SwiftPM: `@import CYLTabBarController;`; `#import <CYLTabBarController/CYLTabBarController.h>` also works in releases after 1.100.2 (Clang modules on), see the [README](../README.md). The recorded build of an Objective-C app used a local checkout as the package ([Swift-Package-Slimming](Swift-Package-Slimming.md), row 4d); none is recorded with the remote package. |
+| CocoaPods：Trunk 自 2026-12-02 起只读（见 [CocoaPods](CocoaPods.md)），四个 pod 按 git tag 引用（代码 3）。Objective-C 用 `#import <CYLTabBarController/CYLTabBarController.h>`。可选动画子库：`/Lottie`、`/PAG`、`/Rive`、`/SVGA`、`/GIF`。 | CocoaPods: Trunk is read-only since 2026-12-02 (see [CocoaPods](CocoaPods.md)), so name the four pods by git tag (code 3). In Objective-C use `#import <CYLTabBarController/CYLTabBarController.h>`. Optional animation subspecs: `/Lottie`, `/PAG`, `/Rive`, `/SVGA`, `/GIF`. |
+| `master` 上的 podspec 写着 1.130.0，但没有这个 tag（2026-12-31 用 `git ls-remote --tags` 查过）。用 1.110.0。[CocoaPods](CocoaPods.md) 里的示例 tag 仍是 1.101.2。 | The podspec on `master` says 1.130.0, but no such tag exists (checked with `git ls-remote --tags` on 2026-12-31). Use 1.110.0. The sample in [CocoaPods](CocoaPods.md) still shows 1.101.2. |
+| Swift：`import CYLTabBarController`，导入失败见 [Swift-Guide](Swift-Guide.md)。入口代码见 [Usage-Guide](Usage-Guide.md)；`cyl-new-project` Skill 不在插件清单里，需从仓库读取。 | Swift: `import CYLTabBarController`; if the import fails, see [Swift-Guide](Swift-Guide.md). Entry code is in the [usage guide](Usage-Guide.md); the `cyl-new-project` skill is not in the plugin list, so read it from the repository. |
+
+Code 3 (`Podfile`):
+
+```ruby
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.110.0' }
+pod 'CYLUtils', cyl
+pod 'CYLBadge', cyl
+pod 'CYLAnimatedItem', cyl
+pod 'CYLTabBarController', cyl
+```
+
+### [CN]运行文档检查
+### [EN]Running the documentation checks
+
+| 中文 | English |
+|:---|:---|
+| 只在修改源码仓库时需要。改了 `docs/` 或 README 后先运行 `python3 scripts/update-docs-navigation.py`，再运行代码 4（来自 `cyl-docs` Skill），每条都要以 0 退出。`docs-navigation.yml` workflow 还运行其他检查。 | Needed only when you change the source repository. After editing `docs/` or the README run `python3 scripts/update-docs-navigation.py`, then code 4 (from the `cyl-docs` skill); each must exit 0. The `docs-navigation.yml` workflow runs further checks. |
+
+Code 4:
+
+```sh
+python3 scripts/update-docs-navigation.py --check
+python3 scripts/sync-agent-skills.py --check
+python3 scripts/android-api-map.py --check
+python3 scripts/android-library-strings.py --check
+python3 scripts/sync-example-shared.py --check
+```
+
+### [CN]已知限制
+### [EN]Known limits
+
+| 中文 | English |
+|:---|:---|
+| 最低 iOS 15。iOS 25 及更早、以及 iOS 26 兼容模式显示经典系统 TabBar；iOS 26+ 默认液态玻璃，PlusButton 在其中使用替身。要保持经典外观，用 `CYLTabBarStyleTypeFlatDesign`（需要 FlatDesign 子库；SwiftPM 产品已包含）。 | Minimum iOS 15. iOS 25 and earlier, and iOS 26 compatibility mode, show the classic system tab bar; iOS 26+ defaults to Liquid Glass, where the plus button uses a stand-in. To keep the classic look use `CYLTabBarStyleTypeFlatDesign` (needs the FlatDesign subspec; the SwiftPM product includes it). |
+| iOS 27 SDK 要求 UIScene 生命周期。iOS 27.1（展开的 iPhone Duo）开启 `allowsVerticalBar` 时为竖向栏，PlusButton 的 Y 偏移方法被忽略。详见 `cyl-xcode-compat` 与 `cyl-plus-button`。 | The iOS 27 SDK requires the UIScene life cycle. On iOS 27.1 (unfolded iPhone Duo) with `allowsVerticalBar` the bar is vertical and the plus button's Y offset methods are ignored. See `cyl-xcode-compat` and `cyl-plus-button`. |
+| Lottie 2.x 不受支持。`master` 上的 Skill 比 tag 1.110.0 新：标注 “after 1.110.0” 的行为在该 tag 中没有。 | Lottie 2.x is not supported. The skills on `master` are newer than tag 1.110.0: behaviour marked "after 1.110.0" is not in that tag. |
+| 本节只覆盖 iOS。Android、Flutter、React Native、微信小程序、鸿蒙见各自文档（上表）。本节没有编译或运行验证。 | This section covers iOS only. For Android, Flutter, React Native, the WeChat Mini Program and HarmonyOS see their documents (table above). Nothing in this section was built or run. |
 
 ## [CN]第三方 Skill
 ## [EN]Third-party skills

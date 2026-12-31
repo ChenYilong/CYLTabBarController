@@ -1,6 +1,6 @@
 # HarmonyOS modules (CrossPlatform/harmonyos-cyltabbar) - reading note 1
 
-- commit read: e63965aa3 (changes since 05448162)
+- commit read: e63965aa3 (changes since 05448162) · update of 2026-12-31 read at c83110378 (section at the end)
 - date: 2026-12-16
 - status: unverified (nothing was built, run or tested; defect claims are leads)
 - reader scope: PARTIAL. See "Coverage" below: 40 files read in full, 32 read as header or outline only, 133 changed files NOT read (only line-counted). The assignment asked for every line; that was not met. A second pass is needed for the files marked "not read" (mostly demo pages, tests, and the big engines).
@@ -332,3 +332,13 @@ entry/src/ohosTest/ets/testability/pages/Index.ets	149	0	not read
 entry/test/CYLFirebaseRest.test.mjs	39	0	not read
 entry/test/CYLRemoteConfigSkinLogic.test.mjs	78	0	not read
 oh-package.json5	11	11	full
+
+## Update 2026-12-31: e63965aa3..c83110378 (master)
+
+Unverified: a read-only reader went through the library diff; nothing was built, run or tested. Not read: `cylanimateditem/README.md`, locale strings, `entry` sources, test bodies, parts of the view diff. `V` = `CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItemView.ets`.
+
+- Packages are 1.110.0 (`CrossPlatform/harmonyos-cyltabbar/cylanimateditem/oh-package.json5` line 3).
+- `CYLAnimatedItemView` new props: `alignment`, `contentInset*`, `accessoryWidth` / `accessoryHeight`, `iconHidden`, `dragMovesView` (V lines 956-965); callbacks `shouldBeginDrag`, `onItemDragEndWithCancel` (V lines 1089-1095). A cancelled drag reports only through the latter.
+- Controller adds `stopAnimation()`, `showAnimationLastFrame()` (V lines 272-284) and state readouts that are plain fields, so UI bound to them does not refresh (`CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItemReadout.ts` lines 13-23).
+- Layout change: a vertical item without `sizesToContent` now has width 100% (V lines 2195-2196).
+- `flutter-asset:` sources are treated like `asset:` (`CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItemSource.ts`, lines 96-106).
