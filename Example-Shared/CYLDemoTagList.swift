@@ -33,17 +33,18 @@ extension CYLDemoTagSectionSource {
 }
 
 /**
- [EN] The demo sections (`CYLDemoTagSectionSource`) as a CollectionViewClassifyMenu tag list (docs/instructions/examples.md,
-      "Demo lists that need sections use a ClassifyMenu tag list"): one tag per row (its main title and icon; the subtitle is the
-      long-press callout), a titled header per section, tags as wide as their title, titles that wrap up to 3 lines, a More / Less
-      icon as the last tag after 3 rows of tags, the library's Liquid Glass tag style and a clear list background, so the page's grouped
-      background shows. A tap does what tapping the old row did. The badge samples are tags too: a round badge image before the title
-      (`CYLTag.badgeText` / `badgeColor` / `badgeAccessibilityLabel`, drawn by `CYLTagDataSource.menuImageForItem(at:)`). The twin of HarmonyOS `demoTagText`, Android `DemoTagList.tagText` and the mini
-      program `cylTagText`.
- [CN] 演示 section（`UIViewController (CYLDemoSections)`）以 CollectionViewClassifyMenu 的 TagList 显示：每行一个 Tag（主标题与图标；
-      副标题为长按浮层），每个分组有标题，Tag 宽度随标题自适应，标题最多换行 3 行，超过 3 行 Tag 后最后一个 Tag 是 More / Less 图标，
-      使用库的液态玻璃 Tag 样式与透明的列表背景，让页面的分组背景显示出来。点击 Tag 与点击原行效果相同。角标样例也是 Tag：
-      标题前的圆形角标图片（`CYLTag.badgeText` / `badgeColor` / `badgeAccessibilityLabel`，由 `CYLTagDataSource.menuImageForItem(at:)` 绘制）。对应 HarmonyOS 的 `demoTagText`、Android 的 `DemoTagList.tagText` 与小程序的 `cylTagText`。
+ [EN] The page-owned sections followed by the shared demo sections (`CYLDemoTagSectionSource`) as a CollectionViewClassifyMenu tag list
+      (docs/instructions/examples.md, "Demo lists that need sections use a ClassifyMenu tag list"): one tag per row (its main title and icon;
+      the subtitle is the long-press callout), a titled header per section, tags as wide as their title, titles that wrap up to 3 lines, a More / Less
+      icon as the last tag after 3 rows of tags, the library's Liquid Glass tag style and a clear list background, so the page's grouped background
+      shows. A tap does what tapping the old row did. The badge samples are tags too: a round badge image before the title (`CYLTag.badgeText` /
+      `badgeColor` / `badgeAccessibilityLabel`, drawn by `CYLTagDataSource.menuImageForItem(at:)`). The twin of HarmonyOS `demoTagText`, Android
+      `DemoTagList.tagText` and the mini program `cylTagText`.
+ [CN] 本页自己的分组排在共用演示分组（`CYLDemoTagSectionSource`）之前，以 CollectionViewClassifyMenu 的 TagList 显示（docs/instructions/examples.md，
+      “Demo lists that need sections use a ClassifyMenu tag list”）：每行一个 Tag（主标题与图标；副标题为长按浮层），每个分组有标题，Tag 宽度随标题自适应，
+      标题最多换行 3 行，超过 3 行 Tag 后最后一个 Tag 是 More / Less 图标，使用库的液态玻璃 Tag 样式与透明的列表背景，让页面的分组背景显示出来。
+      点击 Tag 与点击原行效果相同。角标样例也是 Tag：标题前的圆形角标图片（`CYLTag.badgeText` / `badgeColor` / `badgeAccessibilityLabel`，
+      由 `CYLTagDataSource.menuImageForItem(at:)` 绘制）。对应 HarmonyOS 的 `demoTagText`、Android 的 `DemoTagList.tagText` 与小程序的 `cylTagText`。
  */
 @objc(CYLDemoTagList)
 final class CYLDemoTagList: NSObject, CYLMenuDelegate {

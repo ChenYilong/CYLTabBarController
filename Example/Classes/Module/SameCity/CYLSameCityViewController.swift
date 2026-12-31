@@ -24,7 +24,7 @@ class CYLSameCityViewController: CYLDemoBadgeTableViewController {
 
     override var placeholderAnimation: CYLDemoPlaceholderAnimation { .pag }
 
-    /// [EN] The default tint section, then the badge rows. [CN] 默认着色一组，然后是角标行。
+    /// [EN] The default tint section comes first in the tag list. [CN] 默认着色分组排在 TagList 的最前面。
     override var pageSectionCount: Int { 1 }
 
     private var defaultTintSection: Int { tagListSectionCount }
