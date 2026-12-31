@@ -84,8 +84,10 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     private weak var footer: CYLRefreshFooter?
     private weak var footerScrollView: UIScrollView?
     private weak var host: UIViewController?
-    /// [EN] The animations of the pull to refresh that moves to the list when it scrolls itself. [CN] 列表自身滚动时，移到列表上的下拉刷新使用的动画。
-    var placeholderAnimation = CYLDemoPlaceholderAnimation.lottie
+    /// [EN] Installs the host's pull to refresh on the list when the list scrolls itself (the table's header then moves there); set by a host
+    ///      whose table has one. A closure, so this file needs no placeholder code in the examples without pull to refresh.
+    /// [CN] 列表自身滚动时，在列表上安装宿主的下拉刷新（表格的刷新头随之移到列表）；由表格带刷新头的宿主设置。使用闭包，没有下拉刷新的示例无需引入占位图代码。
+    var installListRefresh: ((UIScrollView) -> Void)?
     private var listHasRefresh = false
     /// [EN] All sections, and how many of them the list shows. [CN] 全部分组，以及列表当前显示的数量。
     private var allSections: [[String: Any]] = []
@@ -133,6 +135,7 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         // [EN] Row icons depend on the appearance: build the tags again in light / dark. [CN] 行图标取决于外观：浅色 / 深色切换时重新生成 Tag。
         list.cell.colorAppearanceDidChange = { [weak list] in list?.reload() }
         list.reload()
+        list.showsFirstPageOnRefresh(tableView)
         return list
     }
 
@@ -163,6 +166,24 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         loadedCount += next.count
         cell.list.appendSections(next)
         cell.setNeedsLayout()
+    }
+
+    /// [EN] After a pull to refresh: the first page only, rows read again, the load-more footer armed again.
+    /// [CN] 下拉刷新后：只显示第一页，重新读取各行，上拉加载控件重新启用。
+    @objc func showFirstPage() {
+        signature = nil
+        loadedCount = 0
+        reload()
+    }
+
+    /// [EN] Adds `showFirstPage()` to the refresh header of `scrollView`; a second tap on the tab starts the same header.
+    /// [CN] 让 `scrollView` 的刷新头执行 `showFirstPage()`；再次点击 Tab 触发的是同一个刷新头。
+    private func showsFirstPageOnRefresh(_ scrollView: UIScrollView) {
+        guard let header = scrollView.cylHeader, let refresh = header.refreshingBlock else { return }
+        header.refreshingBlock = { [weak self] in
+            self?.showFirstPage()
+            refresh()
+        }
     }
 
     /// [EN] Builds the tags again when a row's title, subtitle or checkmark changed; the sections the user expanded stay expanded. [CN] 行的标题、副标题或勾号变化时重新生成 Tag；用户已展开的分组保持展开。
@@ -218,10 +239,11 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         if let host, #available(iOS 15.0, *) {
             host.setContentScrollView(scrolls ? cell.list.scrollView : nil, for: [.top, .bottom])
         }
-        if scrolls, !listHasRefresh, let host {
+        if scrolls, !listHasRefresh, let installListRefresh {
             listHasRefresh = true
             tableView?.cylHeader = nil
-            CYLDemoPlaceholder.install(on: cell.list.scrollView, in: host, animation: placeholderAnimation, refresh: nil)
+            installListRefresh(cell.list.scrollView)
+            showsFirstPageOnRefresh(cell.list.scrollView)
         }
         updateFooter()
     }

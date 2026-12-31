@@ -123,6 +123,10 @@ class CYLFlatDesignTableViewController: UITableViewController {
             vc.view.backgroundColor = .systemBackground
             self?.navigationController?.pushViewController(vc, animated: true)
         })
+        demoTagList?.installListRefresh = { [weak self] scrollView in
+            guard let self else { return }
+            CYLDemoPlaceholder.install(on: scrollView, in: self, animation: .lottie, refresh: nil)
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {

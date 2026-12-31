@@ -75,7 +75,10 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
         }, didSelectBadgeRow: { [weak self] row in
             self?.didSelectPageRow(at: IndexPath(row: row, section: badgeSection))
         })
-        demoTagList?.placeholderAnimation = placeholderAnimation
+        demoTagList?.installListRefresh = { [weak self] scrollView in
+            guard let self else { return }
+            CYLDemoPlaceholder.install(on: scrollView, in: self, animation: self.placeholderAnimation, refresh: nil)
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
