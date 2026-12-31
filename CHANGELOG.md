@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed: iOS, compiler crash on Xcode 26.2 and 26.3 for the forwarded C names (partial fix) / 修复：iOS 已转发的 C 名称在 Xcode 26.2、26.3 上不再导致编译器崩溃（部分修复）
+
+- **[EN]** Xcode 26.2 and 26.3 crashed with "DESERIALIZATION FAILURE" while compiling a Swift module that called certain C names exported from Swift. This is fixed for the names that are now forwarded from Objective-C: `CYLTabBarAnimationOptionsFromURL`, `CYLAnimationKnownTypes`, `CYLAnimationFileExtensionsOfType`, `CYLTabBarItemsAttributesAddingLottieFiles`, `CYLTabBarItemAttributesAddingAnimationFile` and `CYLTabBarItemsAttributesAddingAnimationFiles`. The names are unchanged.
+- **[CN]** Swift 模块调用某些由 Swift 导出的 C 名称时，Xcode 26.2、26.3 会以 "DESERIALIZATION FAILURE" 编译崩溃。现在由 Objective-C 转发的名称已修复：`CYLTabBarAnimationOptionsFromURL`、`CYLAnimationKnownTypes`、`CYLAnimationFileExtensionsOfType`、`CYLTabBarItemsAttributesAddingLottieFiles`、`CYLTabBarItemAttributesAddingAnimationFile` 和 `CYLTabBarItemsAttributesAddingAnimationFiles`。名称不变。
+- **[EN]** Not fixed: `CYLLocalizedString` and `CYLLocalizedStringForLanguage` still crash the compiler on Xcode 26.2 and 26.3 when used from another module. `CYLLocalizationLanguage` is untested.
+- **[CN]** 尚未修复：从其他模块使用 `CYLLocalizedString` 和 `CYLLocalizedStringForLanguage` 时，Xcode 26.2、26.3 的编译器仍会崩溃。`CYLLocalizationLanguage` 未经测试。
+
 ### Changed: `cylPush` with `animated: false` and `hidesBottomBarWhenPushed` set before the call avoids page growth on iOS 27 (refs [#671](https://github.com/ChenYilong/CYLTabBarController/issues/671)) / 变更：调用前设置 `hidesBottomBarWhenPushed`，以 `animated: false` 调用 `cylPush` 可避免 iOS 27 上页面放大
 
 - **[EN]** The released `UIViewController` method `cylPush(_:animated:)` (Objective-C `cyl_pushViewController:animated:`) now pushes through `cylPerformStackChange(showing:animated:change:)`, so no wrap is needed around it. When the conditions of that method hold (iOS 27 or later, `animated: false`, `hidesBottomBarWhenPushed` set before the call, visible tab bar, the tab bar controller's view in a window, animations enabled), the push runs with animations disabled: `UIView` animations started in its callbacks apply at once. No new name. The duplicate-page guard is unchanged, so a second page of the class on top is still skipped. This does not fix the animated jump reported in #671. Not covered: `HBDNavigationController` (HBDNavigationBar); a table page still grows there with `cylPush` and with `cylPerformStackChange` (measured on the iOS 27.2 simulator).
