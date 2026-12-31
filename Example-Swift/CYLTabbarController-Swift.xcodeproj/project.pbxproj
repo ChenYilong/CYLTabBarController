@@ -607,7 +607,7 @@
 			repositoryURL = "https://github.com/ChenYilong/CollectionViewClassifyMenu.git";
 			requirement = {
 				kind = revision;
-				revision = c2da21ca0dbe7bef2dc17711af56c9e4852c2219;
+				revision = e17c09b825e6618b7403f6933f2b7072ef57a3e4;
 			};
 		};
 		CAFEF1000000000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {

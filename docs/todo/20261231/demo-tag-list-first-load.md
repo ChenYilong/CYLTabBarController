@@ -28,6 +28,9 @@ The demo tag list is as tall as its content inside one table cell, so the first 
 - Build and run all three examples, measure step 3, and check by hand that the footer loads every section.
 - The tag glass effect is now rebuilt only when its style or tint changes (`CYLLiquidGlass.swift`). Not built or tested,
   and no speed gain is measured. Apps that use the `CYLTabBarController-Swift` mirror get it only with a mirror release.
+- CollectionViewClassifyMenu `e17c09b8` measures no tag text while the list has no width. `Example-Swift` pins it and builds
+  (simulator, Debug). The library example tests pass (288). First visit timing was not measured on it, and no earlier
+  measurement shows that content appears sooner.
 
 ## [EN] One consolidated test session (31 Dec 2026)
 
@@ -96,6 +99,8 @@ HarmonyOS emulator (release build).
 - 编译运行三个示例，完成第 3 步测量，并手动确认上拉加载能加载全部分组。
 - 标签玻璃效果现在仅在样式或着色变化时重建（`CYLLiquidGlass.swift`）。未编译、未测试，也没有测到提速。使用
   `CYLTabBarController-Swift` 镜像的应用需等镜像发布新版本。
+- CollectionViewClassifyMenu `e17c09b8` 在列表没有宽度时不测量标签文字。`Example-Swift` 固定到该提交并编译通过（模拟器，
+  Debug）。组件库示例测试通过（288 个）。未在该提交上测量首次进入耗时，之前的测量也没有证明内容会更早出现。
 
 ## [CN] Android 与鸿蒙分页（2026-12-31）
 
