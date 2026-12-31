@@ -36,8 +36,8 @@ the criteria below are the writing session's own.
 written; (3) no build or simulator job of this task is running; (4) the machine lock can be taken; (5) at least 20 GB is free.
 
 **Scope.** Verified by the session: the three iOS examples, CollectionViewClassifyMenu (its local CI dry run) and
-`release.sh 1.120.0 --dry-run`. **UNVERIFIED (written statically, the owner checks by hand):** 5-section paging in
-`Example-Android` (`DemoList`, `DemoTagList`), HarmonyOS `entry` (`Index.ets`) and the Mini Program home page. Flutter and
+`release.sh 1.120.0 --dry-run`. **UNVERIFIED (written statically, the owner checks by hand):** 5-section paging in the
+Mini Program home page. Android and HarmonyOS paging was verified later, see "Android and HarmonyOS paging". Flutter and
 React Native demos have no sectioned tag list: nothing to page. The remote config skin pages outside iOS stay unpaged.
 
 A pull to refresh (or a second tap on the selected tab, which starts the same header) shows the first page again and arms the load-more footer; a theme or appearance rebuild keeps the loaded pages. Only `Example` has pull to refresh on these pages; `Example-Swift`, `Example-Swift-04`, Android, HarmonyOS and the Mini Program demos have none.
@@ -53,6 +53,17 @@ A pull to refresh (or a second tap on the selected tab, which starts the same he
 | 7 | `scripts/release.sh 1.120.0 --dry-run` | every package's dry run passes; no tag, nothing published |
 
 Not in the session: a physical device (no signing identity on this Mac), switch timing on a quiet machine.
+
+## [EN] Android and HarmonyOS paging (31 Dec 2026)
+
+Both stopped at 5 sections on some pages; fixed. All four tabs load every section on an Android emulator (debug build) and a
+HarmonyOS emulator (release build).
+
+- Android: the fill check ran once, while a hidden tab page had no height; and a page barely taller than the list never
+  came to rest at its end. It now also runs when the list is laid out, and keeps 100 dp of scroll room, so a tab loads its
+  second page about 100 ms after it is first shown.
+- HarmonyOS: the tag list component reads its list once. The longer list is now applied to the same state.
+- Not verified: an Android release build, switch timing after this change, an expanded section kept across a new page.
 
 ## [CN] 计划
 
@@ -80,6 +91,15 @@ Not in the session: a physical device (no signing identity on this Mac), switch 
 - 把 `Example-Swift` 的固定提交移到正式发布的提交。
 - 编译运行三个示例，完成第 3 步测量，并手动确认上拉加载能加载全部分组。
 
+## [CN] Android 与鸿蒙分页（2026-12-31）
+
+两端的部分页面停在 5 个分组，已修复。在 Android 模拟器（debug 包）与鸿蒙模拟器（release 包）上，四个 Tab 都能加载全部分组。
+
+- Android：填充检查只执行一次，此时隐藏的 Tab 页高度为 0；仅略高于列表的页面也无法在末尾停稳。现在列表布局时也会检查，并保留
+  100 dp 滚动余量，因此 Tab 首次显示约 100 毫秒后会加载第二页。
+- 鸿蒙：TagList 组件只读取一次列表，现在把更长的列表应用到同一个状态对象上。
+- 未验证：Android release 包、本次修改后的切换耗时、加载新分页后已展开分组是否保持展开。
+
 ## [CN] 一次性集中测试（2026-12-31）
 
 所有者要求：先写完全部代码，再统一测试一次。已请顾问给出标准，但顾问被限流，下面的标准由编写会话自行制定。
@@ -88,8 +108,7 @@ Not in the session: a physical device (no signing identity on this Mac), switch 
 （4）可以拿到机器锁；（5）至少 20 GB 空闲。
 
 **范围。** 本次验证：三个 iOS 示例、CollectionViewClassifyMenu（本地 CI 预演）以及 `release.sh 1.120.0 --dry-run`。
-**未验证（静态编写，由所有者手动确认）：** `Example-Android`（`DemoList`、`DemoTagList`）、鸿蒙 `entry`（`Index.ets`）与小程序首页的
-每页 5 个分组。Flutter 与 React Native 示例没有分组 TagList，无需分页。非 iOS 的远程配置换肤页未分页。
+**未验证（静态编写，由所有者手动确认）：** 小程序首页的每页 5 个分组。Android 与鸿蒙的分页已在之后验证，见“Android 与鸿蒙分页”。Flutter 与 React Native 示例没有分组 TagList，无需分页。非 iOS 的远程配置换肤页未分页。
 
 下拉刷新（或再次点击已选中的 Tab，触发同一个刷新头）后只显示第一页，并重新启用上拉加载；切换主题或外观的重建保留已加载分页。只有 `Example` 的这些页面带下拉刷新；`Example-Swift`、`Example-Swift-04`、Android、HarmonyOS 与小程序示例没有。
 

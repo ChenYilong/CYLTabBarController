@@ -1180,6 +1180,9 @@ struct Index {
     const next = new Map<string, number>(this.cylTagShown);
     next.set(page, shown + CYL_TAG_PAGE_SIZE);
     this.cylTagShown = next;
+    // [EN] The tag list component reads its list once, so the longer list is applied to its state here.
+    // [CN] TagList 组件只读取一次列表，因此在这里把更长的列表应用到它的状态上。
+    this.cylTagLists.listFor(page, this.cylTagSections(page));
   }
 
   /** [EN] Fills a short page after layout; Home's badge-entry row uses 72 vp (56 height plus 16 padding). [CN] 布局后填充分组不足一屏的页面；首页角标入口占 72 vp（56 高度加 16 内边距）。 */
