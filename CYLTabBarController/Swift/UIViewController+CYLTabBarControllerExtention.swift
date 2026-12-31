@@ -300,7 +300,11 @@ extension UIViewController {
         viewController.cylDeselectPlusButtonIfNeeded(in: tabBarController, forIndex: Int(index))
         let navigationController = viewController.cylPopSelectNavigationController(in: tabBarController)
         tabBarController.selectedIndex = Int(index)
-        navigationController?.popToRootViewController(animated: animated)
+        if let navigationController, let root = navigationController.viewControllers.first {
+            navigationController.cylPushInStackChange(root, animated: animated) {
+                navigationController.popToRootViewController(animated: animated)
+            }
+        }
         navigationController?.view.setNeedsLayout()
         navigationController?.view.layoutIfNeeded()
         let selectedViewController = tabBarController.selectedViewController
@@ -414,7 +418,13 @@ extension UIViewController {
     /**
      * [EN] Pushes `viewController` unless it, or a page of its class, is already on top of the stack (UIKit raises when the
      *      same instance is pushed twice).
+     *      The push goes through `cylPerformStackChange(showing:animated:change:)` (issue #906), so on iOS 27 or later a push with
+     *      `animated` false of a page with `hidesBottomBarWhenPushed` already set, while the tab bar is visible, runs with
+     *      animations disabled so that the page does not grow from the top left corner (not effective under `HBDNavigationController`);
+     *      that method lists the conditions and limits.
      * [CN] push `viewController`，除非它已在栈中，或栈顶已是同类页面（同一实例重复 push 时 UIKit 会抛异常）。
+     *      push 经过 `cylPerformStackChange(showing:animated:change:)`（issue #906）：iOS 27 及以上，当 TabBar 可见时以 `animated` 为 false
+     *      push 一个已设置 `hidesBottomBarWhenPushed` 的页面，会在禁用动画的状态下执行，使页面不从左上角放大（在 `HBDNavigationController` 下无效）；条件与限制见该方法。
      */
     @objc(cyl_pushViewController:animated:)
     public func cylPush(_ viewController: UIViewController, animated: Bool) {
@@ -423,7 +433,7 @@ extension UIViewController {
         if stack.contains(viewController) || stack.last?.isKind(of: type(of: viewController)) == true {
             return
         }
-        navigationController?.pushViewController(viewController, animated: animated)
+        navigationController?.cylPushWithOneStackChange(viewController, animated: animated)
     }
 
     /**
@@ -517,7 +527,7 @@ extension UIViewController {
         // [CN] `self` 可能就是导航控制器本身，它的 `navigationController` 为 nil，此时什么都不会 push。
         let currentNavigationController = cylGetViewControllerInsteadOfNavigation().navigationController
         guard let callback else {
-            currentNavigationController?.pushViewController(viewController, animated: animated)
+            currentNavigationController?.cylPushWithOneStackChange(viewController, animated: animated)
             return
         }
         let pushAfterSelecting: CYLPopSelectCompletion = { selected in
@@ -525,7 +535,7 @@ extension UIViewController {
             //      current stack then.
             // [CN] 无效 Tab 时什么都不选（nil），Tab 也可能不在导航控制器中：此时 push 到当前导航栈。
             let navigationController = selected?.navigationController ?? currentNavigationController
-            navigationController?.pushViewController(viewController, animated: animated)
+            navigationController?.cylPushWithOneStackChange(viewController, animated: animated)
         }
         let sameClassViewControllers = cylOtherViewControllersInStack(ofClassOf: viewController)
         let completionHandler: CYLPushOrPopHandler = { shouldPop, viewControllerPopTo, shouldPopSelect, index in
@@ -533,12 +543,12 @@ extension UIViewController {
                 // [EN] `-popToViewController:animated:` raises for a page that is not in the stack: push then.
                 // [CN] `-popToViewController:animated:` 的目标不在栈中时会抛异常：此时改为 push。
                 if shouldPop, !sameClassViewControllers.isEmpty, let viewControllerPopTo,
-                   currentNavigationController?.viewControllers.contains(viewControllerPopTo) == true {
-                    currentNavigationController?.popToViewController(viewControllerPopTo, animated: animated)
+                   let currentNavigationController, currentNavigationController.viewControllers.contains(viewControllerPopTo) {
+                    currentNavigationController.cylPopInStackChange(to: viewControllerPopTo, animated: animated)
                     return
                 }
                 guard shouldPopSelect else {
-                    currentNavigationController?.pushViewController(viewController, animated: animated)
+                    currentNavigationController?.cylPushWithOneStackChange(viewController, animated: animated)
                     return
                 }
                 if let identifier {
@@ -587,13 +597,54 @@ extension UIViewController {
     }
 }
 
+// MARK: - UINavigationController: a push or pop inside a stack change
+
+extension UINavigationController {
+
+    /**
+     * [EN] Pushes `page` with one stack change: a `CYLBaseNavigationController` makes it in its `pushViewController` override, any
+     *      other navigation controller gets it here.
+     * [CN] 以一次栈变化 push `page`：`CYLBaseNavigationController` 在其重写的 `pushViewController` 中完成，其他导航控制器在此处完成。
+     */
+    fileprivate func cylPushWithOneStackChange(_ page: UIViewController, animated: Bool) {
+        if self is CYLBaseNavigationController {
+            pushViewController(page, animated: animated)
+        } else {
+            cylPushInStackChange(page, animated: animated) {
+                pushViewController(page, animated: animated)
+            }
+        }
+    }
+
+    /**
+     * [EN] Pops to `page`, which is in the stack, inside one stack change.
+     * [CN] 在一次栈变化中 pop 到栈中的 `page`。
+     */
+    fileprivate func cylPopInStackChange(to page: UIViewController, animated: Bool) {
+        cylPushInStackChange(page, animated: animated) {
+            popToViewController(page, animated: animated)
+        }
+    }
+
+    /**
+     * [EN] Runs `push`, the push of or pop to `page`, inside the stack change of `cylPerformStackChange(showing:animated:change:)`.
+     *      Used by `cylPush`, `cylPushOrPop`, `cylPopSelectTabBarChildViewController` and the `pushViewController` override of
+     *      `CYLBaseNavigationController`.
+     * [CN] 在 `cylPerformStackChange(showing:animated:change:)` 的栈变化中执行 `push`（push 或 pop 到 `page`）。用于 `cylPush`、
+     *      `cylPushOrPop`、`cylPopSelectTabBarChildViewController` 与 `CYLBaseNavigationController` 重写的 `pushViewController`。
+     */
+    func cylPushInStackChange(_ page: UIViewController, animated: Bool, push: () -> Void) {
+        cylPerformStackChange(showing: page, animated: animated, change: push)
+    }
+}
+
 // MARK: - UIViewController: a stack change without growth (issue #906)
 
 extension UIViewController {
 
     /**
      * FIX: issue #906
-     * [EN] Runs `change`, a `pushViewController` or `setViewControllers` of a navigation controller, with animations disabled when
+     * [EN] Runs `change`, a push, pop or `setViewControllers` of a navigation controller, with animations disabled when
      *      UIKit would otherwise grow `page` on screen from the top left corner. That is when all of this is true: iOS 27 or later;
      *      `animated` is false; `page` has `hidesBottomBarWhenPushed`; the tab bar is visible; the tab bar controller's view is in a
      *      window; animations are enabled at the call. Otherwise `change` runs as it is. With animations disabled, `UIView`
@@ -601,8 +652,8 @@ extension UIViewController {
      *      The method never turns animations on while the change runs. A switch-off made before the call is kept. When the
      *      method disabled animations itself, a switch-off made during the change ends when the change returns: animations are
      *      then as they were at the call.
-     *      `CYLBaseNavigationController` does this by itself; call it around your own change when you use another navigation
-     *      controller. Call it on a page of that stack or on the navigation controller. `page` is the pushed page, or the last one of
+     *      `CYLBaseNavigationController` does this by itself for `pushViewController` and `setViewControllers`; call it around
+     *      your own change when you use another navigation controller, or when you pop. Call it on a page of that stack or on the navigation controller. `page` is the pushed page, the page popped to, or the last one of
      *      `setViewControllers`, with `hidesBottomBarWhenPushed` already set; `animated` is the value `change` passes to UIKit.
      *      `change` runs once, before this method returns.
      *      Limits (docs/Subclassing-In-Swift.md): an animated change made from a callback of `change`, for example a push from
@@ -610,13 +661,13 @@ extension UIViewController {
      *      iOS 27.2). If `change` raises an Objective-C exception that you catch, animations can
      *      stay disabled: call `UIView.setAnimationsEnabled(true)`. iPad and Mac Catalyst are not measured, and a
      *      `tabBar.isHidden` that lags behind is not covered.
-     * [CN] 执行 `change`（某个导航控制器的 `pushViewController` 或 `setViewControllers`）；当 UIKit 会让 `page` 在屏幕上从左上角放大时，
+     * [CN] 执行 `change`（某个导航控制器的 push、pop 或 `setViewControllers`）；当 UIKit 会让 `page` 在屏幕上从左上角放大时，
      *      在禁用动画的状态下执行，即以下条件全部成立：iOS 27 及以上；`animated` 为 false；`page` 已设置 `hidesBottomBarWhenPushed`；TabBar 可见；
      *      TabBarController 的 view 在 window 中；调用时动画处于开启状态。否则原样执行。禁用动画时，App 在这次变化中启动的 `UIView`
-     *      动画（例如在 `viewDidLoad` 或 `viewWillAppear` 中）立即生效。`CYLBaseNavigationController` 自动完成；使用其他导航控制器时，用它包裹自己的调用。
+     *      动画（例如在 `viewDidLoad` 或 `viewWillAppear` 中）立即生效。`CYLBaseNavigationController` 为 `pushViewController` 与 `setViewControllers` 自动完成；使用其他导航控制器或执行 pop 时，用它包裹自己的调用。
      *      本方法在这次变化执行期间从不开启动画。调用前 App 关闭动画的设置会保留；当动画由本方法禁用时，期间关闭动画的设置
      *      会在变化返回时结束：动画恢复为调用时的状态。
-     *      在该导航栈中的页面或导航控制器上调用。`page` 为被 push 的页面，或 `setViewControllers` 的最后一个页面，且已设置
+     *      在该导航栈中的页面或导航控制器上调用。`page` 为被 push 的页面、pop 到的页面，或 `setViewControllers` 的最后一个页面，且已设置
      *      `hidesBottomBarWhenPushed`；`animated` 为 `change` 传给 UIKit 的值。`change` 在本方法返回前执行一次。
      *      限制（docs/Subclassing-In-Swift.md）：从 `change` 的回调中发起的带动画变化（例如从 `viewDidAppear` push）不带动画
      *      （在 iOS 27.2 上，UIKit 会忽略从 `viewWillAppear` 中发起的带动画 push）。如果 `change`
@@ -635,13 +686,13 @@ extension UIViewController {
     // FIX: issue #906
     // [EN] From iOS 27, a page that hides the tab bar without animation can grow on screen from the top left corner: UIKit sizes it
     //      inside the animation that hides the bar. So a change runs with animations disabled when all of this is true: iOS 27 or
-    //      later; `animated` is false; the page (pushed, or last of `setViewControllers`) already has `hidesBottomBarWhenPushed`;
+    //      later; `animated` is false; the page (pushed, popped to, or last of `setViewControllers`) already has `hidesBottomBarWhenPushed`;
     //      the tab bar is visible; the tab bar controller's view is in a window; animations are enabled at the call.
     //      For that one change, `UIView` animations started in `viewDidLoad`, `viewWillAppear`, `viewDidAppear`, the leaving
     //      page's disappear callbacks and the navigation delegate callbacks apply at once. That includes an animated change made
     //      from one of those callbacks: turning animations back on for it lets its page grow from the top left corner too.
     // [CN] 从 iOS 27 起，不带动画且隐藏 TabBar 的页面可能在屏幕上从左上角放大：UIKit 在隐藏 TabBar 的动画内设置其尺寸。因此当以下条件全部
-    //      成立时，这次变化在禁用动画的状态下执行：iOS 27 及以上；`animated` 为 false；页面（被 push 的，或 `setViewControllers` 的最后一个）
+    //      成立时，这次变化在禁用动画的状态下执行：iOS 27 及以上；`animated` 为 false；页面（被 push 的、pop 到的，或 `setViewControllers` 的最后一个）
     //      已设置 `hidesBottomBarWhenPushed`；TabBar 可见；TabBarController 的 view 在 window 中；调用时动画处于开启状态。
     //      仅这一次变化中，`viewDidLoad`、`viewWillAppear`、`viewDidAppear`、离开页面的消失回调、导航代理回调里启动的 `UIView`
     //      动画会立即生效。从这些回调中发起的带动画变化同样如此：若为它重新开启动画，它的页面也会从左上角放大。
