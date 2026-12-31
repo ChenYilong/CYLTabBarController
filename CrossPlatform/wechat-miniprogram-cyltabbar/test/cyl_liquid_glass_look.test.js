@@ -268,7 +268,9 @@ test('the animated item title is 15 pt, as the iOS reference', () => {
 })
 
 test('the glass item inset is 14 pt in all: the 4 px layout padding plus the glass default', () => {
-  assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item \{[^}]*padding: 4px calc\(4px \+ var\(--cyl-item-inset, 0px\)\);/)
+  const styles = read('cyl-animated-item/index.wxss')
+  assert.match(styles, /\.cyl-animated-item \{[^}]*padding: 4px calc\(4px \+ var\(--cyl-item-inset, 0px\)\);/)
+  assert.match(styles, /\.cyl-animated-item-bare \{[^}]*padding: 0 calc\(4px \+ var\(--cyl-item-inset, 0px\)\);/)
   const { cylAnimatedItemLiquidGlassContentInset } = require('../src/cyl-animated-item/cyl_animated_item_model.js')
   assert.equal(4 + cylAnimatedItemLiquidGlassContentInset, 14)
 })
