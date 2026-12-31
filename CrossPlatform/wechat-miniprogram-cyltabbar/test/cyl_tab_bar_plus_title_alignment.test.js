@@ -64,9 +64,9 @@ test('on glass the plus image is 23.3 pt above the bar top, as iOS draws it (fe0
 
 // [EN] Round 6 (B): the glass tab titles have no relative shift. They sit where master puts them, 2.2 pt above iOS's 35.7 pt, a known
 //      difference recorded in docs/WeChat-Mini-Program.md. The shift rule and its constant are removed.
-// [CN] 第 6 轮（B）：玻璃 Tab 标题没有相对位移，位置与 master 相同，比 iOS 的 35.7 pt 高 2.2 pt，已知差异记录于 docs/WeChat-Mini-Program.md。
+// [CN] 玻璃 Tab 标题没有相对位移，位置与 master 相同，比 iOS 的 35.7 pt 高 2.2 pt，已知差异记录于 docs/WeChat-Mini-Program.md。
 //      位移规则与其常量已移除。
-test('the glass tab titles have no relative shift, and the shift constant is gone (round 6, B)', () => {
+test('the glass tab titles have no relative shift, and the shift constant is gone', () => {
   assert.equal(require(path.join(DIR, 'cyl_tab_bar_item_style')).CYL_GLASS_TITLE_TOP_SHIFT, undefined)
   const itemCss = fs.readFileSync(path.join(DIR, '..', 'cyl-tab-bar-item', 'index.wxss'), 'utf8')
   assert.doesNotMatch(itemCss, /\.cyl-item-style-liquidGlass \.cyl-item-title \{[^}]*(?<![\w-])top:/)

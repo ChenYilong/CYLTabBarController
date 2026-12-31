@@ -69,7 +69,7 @@ test('a glass tab title has the label color, the selected one stays blue', () =>
   assert.equal(title('cyl-item-dark', 'cyl-item-selected'), '#0091ff')
 })
 
-test('a glass title has no relative top shift: it sits where master puts it, the icon centre stays at 24 pt (round 6, B)', () => {
+test('a glass title has no relative top shift: it sits where master puts it, the icon centre stays at 24 pt', () => {
   // [EN] Icon top 9 pt (a 30 pt column centred in 62 pt, with the 2 pt title margin), icon 30 pt, margin 2 pt. The title has no shift of
   //      its own, so it stays on the column's line. The iOS reference is 35.7 pt; the 2.2 pt rendered difference is a known difference (docs/WeChat-Mini-Program.md).
   // [CN] 图标顶部 9 pt（62 pt 中居中的 30 pt 列，含 2 pt 标题间距），图标 30 pt，间距 2 pt。标题没有自身的位移，留在列的行上；iOS 参考为 35.7 pt，
