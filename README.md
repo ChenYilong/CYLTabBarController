@@ -237,6 +237,10 @@ Preview of the latest version on iOS 27+
 <!-- navigation:end -->
 
 
+| 中文 | English |
+|:---|:---|
+| 用 AI Skill 集成本库：[详细步骤](docs/Agent-Skills.md#cn用-skill-集成本库详细步骤)（含 Objective-C、CocoaPods 与已知限制）；代码阅读笔记（未经验证）：[report.md](docs/instructions/learn-codebase/notes/report.md)。 | Integrate with the agent skills: [step by step](docs/Agent-Skills.md#enintegrating-with-the-skills-step-by-step) (with Objective-C, CocoaPods and the known limits); code reading notes (unverified): [report.md](docs/instructions/learn-codebase/notes/report.md). |
+
 ## [CN]与其他自定义 TabBarController 的区别
 ## [EN]Comparison with other libraries
 
