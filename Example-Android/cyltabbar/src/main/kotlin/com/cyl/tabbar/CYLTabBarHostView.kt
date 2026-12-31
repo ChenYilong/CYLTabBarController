@@ -469,6 +469,33 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private var touchableRectsInPixels: List<Rect> = emptyList()
 
+    // [EN] The rects the hosts were last told, in pixels. [CN] 上一次告知宿主的矩形（像素）。
+    private var reportedRects: List<Rect> = emptyList()
+
+    /**
+     * [EN] The delegate of the raised plus button while the row scrolls (docs/Tab-Bar-Scroll.md, S3): the bar gets the touches, so
+     *      a sideways drag that starts on the plus button scrolls. It stays one object while the row moves: a new delegate would
+     *      not know the finger that is down.
+     * [CN] 整行滚动时凸起 PlusButton 的代理（docs/Tab-Bar-Scroll.md 的 S3）：触摸交给 TabBar，从 PlusButton 开始的横向拖动可以滚动。整行移动时
+     *      保持同一个对象：新的代理不知道已按下的手指。
+     */
+    private inner class CYLRowTouchDelegate(val tabBar: CYLTabBar, val plus: CYLPlusButton, val bounds: Rect) : TouchDelegate(bounds, plus) {
+        var active = false
+            private set
+
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) active = bounds.contains(event.x.toInt(), event.y.toInt())
+            if (!active) return false
+            val origin = rectInView(tabBar, Rect(0, 0, 0, 0))
+            val forwarded = MotionEvent.obtain(event)
+            forwarded.offsetLocation(-origin.left.toFloat(), -origin.top.toFloat())
+            val handled = tabBar.cyl_dispatchTouchToPlusButton(forwarded)
+            forwarded.recycle()
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) active = false
+            return handled
+        }
+    }
+
     /**
      * [EN] The tab bar controller, null until it is built. [CN] TabBarController，创建之前为 null。
      */
@@ -647,10 +674,13 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         observe(controller, configuration)
         longPressRowsBlock = rowsBlock(configuration)
         builtConfiguration = configuration
+        controller.tabBar.cyl_scrollListener = { settled -> updateTouchableRects(report = settled) }
         controller.cyl_itemsForLongPressControlBlock = if (cylCanGiveLongPressRows(controller, configuration)) longPressRowsBlock else null
         applyLoggedIn(controller)
         applyControllerState(controller)
         controller.cyl_backdropHost = this
+        // [EN] The pages here are empty: the key that turns the page swipe on does nothing. [CN] 此处页面为空：开启页面滑动的配置键不起作用。
+        controller.cyl_hasNoPages = true
         tabBarController = controller
         preferredHeight = 0f
         addView(controller.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -813,6 +843,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         tabBarController?.cyl_dismissTabCard(animated = false)
         builtConfiguration = null
         val controller = tabBarController ?: return
+        controller.tabBar.cyl_scrollListener = null
         val activity = controller.activity
         if (!activity.isFinishing && !activity.supportFragmentManager.isStateSaved) {
             activity.supportFragmentManager.beginTransaction().apply {
@@ -996,25 +1027,41 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         content.layoutParams = params
     }
 
-    private fun updateTouchableRects() {
+    private fun updateTouchableRects(report: Boolean = true) {
         val tabBar = tabBarController?.tabBar
         val rects = mutableListOf<Rect>()
         if (tabBar != null && tabBar.isLaidOut && !tabBarHidden) {
             rects += rectInView(tabBar, Rect(0, 0, tabBar.width, tabBar.height))
             val plusButton = tabBar.plusButton?.takeIf { it.isAttachedToWindow && it.visibility == VISIBLE }
+            val current = touchDelegate as? CYLRowTouchDelegate
             if (plusButton != null) {
                 val plusRect = rectInView(plusButton, plusButtonFrame(plusButton))
-                rects += plusRect
+                // [EN] M3: what a scrolling row cuts off takes no touch. [CN] M3：滚动整行中被裁掉的部分不接收触摸。
+                if (tabBar.cyl_rowScrolls) {
+                    val barLeft = rectInView(tabBar, Rect(0, 0, 0, 0)).left
+                    val (left, right) = tabBar.cyl_visibleRowEnds()
+                    plusRect.left = maxOf(plusRect.left, barLeft + left)
+                    plusRect.right = minOf(plusRect.right, barLeft + right)
+                }
+                if (plusRect.width() > 0) rects += plusRect
                 // [EN] The part of the plus button in the strip lies outside the content: this view hands its touches over.
                 // [CN] PlusButton 位于透明区域中的部分在内容之外：由本视图转交其触摸。
-                touchDelegate = if (heightIncludesOverflow) TouchDelegate(plusRect, plusButton) else null
+                touchDelegate = when {
+                    !heightIncludesOverflow -> null
+                    current != null && current.plus === plusButton && (current.active || tabBar.cyl_rowScrolls) ->
+                        current.also { it.bounds.set(if (plusRect.width() > 0) plusRect else Rect()) }
+                    tabBar.cyl_rowScrolls -> CYLRowTouchDelegate(tabBar, plusButton, Rect(if (plusRect.width() > 0) plusRect else Rect()))
+                    else -> TouchDelegate(plusRect, plusButton)
+                }
             } else {
                 touchDelegate = null
             }
         }
         if (rects.isEmpty()) touchDelegate = null
-        if (rects == touchableRectsInPixels) return
         touchableRectsInPixels = rects
+        // [EN] The hosts are told once a scrolling row stands still. [CN] 滚动的整行静止后才告知宿主。
+        if (!report || tabBar?.cyl_isScrolling == true || rects == reportedRects) return
+        reportedRects = rects
         val density = resources.displayMetrics.density
         touchableRects = rects.map { RectF(it.left / density, it.top / density, it.right / density, it.bottom / density) }
         touchableRectsDidChange?.invoke(touchableRects)

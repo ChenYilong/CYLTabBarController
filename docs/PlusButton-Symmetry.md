@@ -245,7 +245,7 @@ The same row ids are used by [Platform status](#platform-status) and by the case
 | `android-page` | `default`, `system`, `flatDesign`, `liquidGlass` | yes | 4 | not `cyl_showsAllTabs`, scroll mode fixed: `cyl_visibleTabCount` (`CYLTabBarController.kt:1078-1083`) |
 | `android-noPage` | `default`, `system`, `flatDesign`, `liquidGlass` | no | 5 | not `cyl_showsAllTabs`, scroll mode fixed: `cyl_visibleTabCount` (`CYLTabBarController.kt:1078-1083`) |
 | `android-showsAllTabs` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | `cyl_showsAllTabs`; an odd `N` still folds |
-| `android-scroll` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | a scroll mode; an odd `N` still folds (E3) |
+| `android-scroll` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | a scroll mode: every tab is in the row, no "More", the symmetric layout is not used, and the PlusButton is at its own index ([Tab-Bar-Scroll](Tab-Bar-Scroll.md), F1) |
 | `harmonyos` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn |
 | `miniprogram` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn, and an odd `N` of 3 or more still folds (rule 3 with no limit) |
 | `reactnative-ios` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `ios-*` | the host shows the native iOS bar |
@@ -362,7 +362,7 @@ and E23 on 25 Dec 2026, and E4 and E24 on 27 Dec 2026; E9 is partly done.
 |:---|:---|:---|:---|
 | E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
 | E2 | `C < 2` | no symmetry and no folding (rule 0) | documented, behaviour as built (answered on 29 Dec 2026, as reported); covered by CYLPlusButtonLayoutTest on Android (hosted run 52137434978 on `fb1ab1681`, passed), on the layout function; the HarmonyOS and Mini Program layout tests read the same rows (passed locally on `5380ae41a`, Windows 11, Node 22.23.5); iOS `testEveryRowOfTheCaseTable` reads them too (last recorded run `e6db38041`, iOS 27.2 simulators, passed; not run on this head); read from the code (`CYLPlusSymmetry.capacity`), `C` on iOS is 4, 5 or no limit, so it does not occur there |
-| E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted, 25 Dec 2026 |
+| E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted, 25 Dec 2026; a scroll mode does not use the symmetric layout ([Tab-Bar-Scroll](Tab-Bar-Scroll.md), F1) |
 | E4 | iOS Liquid Glass with titles of different widths, long ones included | UIKit's glass bar widens a tab button with a wider title even when all titles fit, and the library keeps the PlusButton on its slot. Measured with four tabs: 191.23 pt against the bar center 195.00 (3.77 pt) on the simulator, 190.47 pt in a host view 390 pt wide without a host app ([runs](#runs-of-2026-12-27-fixes-on-ios)) | accepted, 27 Dec 2026, Q3 |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | measured in part on 27 Dec 2026, see [Wide screens and vertical bars](#wide-screens-and-vertical-bars); iPad split view not verified: opening a second app beside this one is not automated here; whether a vertical bar should take more than `C` = 4 items is not decided | not measured |
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions) Q8 |
@@ -486,7 +486,7 @@ The method returns true by default, so an app with a PlusButton can also see the
   instead of nil.
 - **Custom PlusButton index:** it no longer acts. The PlusButton goes to the middle. With one tab, an index of 1 gave
   `t0 +`; it is now `+ t0`.
-- **An explicit "no More" setting is overridden:** Android's `cyl_showsAllTabs` and scroll mode still fold an odd count.
+- **An explicit "no More" setting is overridden:** Android's `cyl_showsAllTabs` still folds an odd count in the fixed mode; a scroll mode folds nothing.
 - **Odd tab counts of three or more, on every platform:** tabs fold into "More". iOS styles with a slot already lay out
   five tabs this way when no custom index moves the slot.
 - **Three tabs:** the bar shows one tab, the PlusButton and a "More" provided by the library.
