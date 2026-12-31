@@ -1628,6 +1628,39 @@ final class CYLTabCoverAppearanceTests: XCTestCase {
 
 /// [EN] A table page, the shape of the gallery in the report: records how UIKit takes it into the stack (issue #906).
 /// [CN] 表格页面（与报告中的图库页面形态一致）：记录 UIKit 把它加入栈时的状态（issue #906）。
+/// [EN] Records whether animations are enabled when a stack change reaches the navigation controller.
+/// [CN] 记录栈变化到达导航控制器时动画是否开启。
+private final class CYLAnimationSpyNavigationController: UINavigationController {
+    private(set) var enabledAtPush: [Bool] = []
+    private(set) var enabledAtPopTo: [Bool] = []
+    private(set) var enabledAtPopToRoot: [Bool] = []
+    private(set) var barVisibleAtPush: [Bool] = []
+
+    /// [EN] Forgets what building the stack recorded. [CN] 清除构建导航栈时的记录。
+    func clearRecords() {
+        enabledAtPush = []
+        enabledAtPopTo = []
+        enabledAtPopToRoot = []
+        barVisibleAtPush = []
+    }
+
+    override func pushViewController(_ viewController: UIViewController, animated: Bool) {
+        enabledAtPush.append(UIView.areAnimationsEnabled)
+        barVisibleAtPush.append(tabBarController?.tabBar.isHidden == false)
+        super.pushViewController(viewController, animated: animated)
+    }
+
+    override func popToViewController(_ viewController: UIViewController, animated: Bool) -> [UIViewController]? {
+        enabledAtPopTo.append(UIView.areAnimationsEnabled)
+        return super.popToViewController(viewController, animated: animated)
+    }
+
+    override func popToRootViewController(animated: Bool) -> [UIViewController]? {
+        enabledAtPopToRoot.append(UIView.areAnimationsEnabled)
+        return super.popToRootViewController(animated: animated)
+    }
+}
+
 private final class CYLPushRecordingPage: UITableViewController {
     private(set) var animationsEnabledWhenAdded: Bool?
     private(set) var animationsEnabledAtViewWillAppear: Bool?
@@ -1844,26 +1877,23 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Without `CYLBaseNavigationController`: the app wraps its own push, from a page of the stack.
-    /// [CN] 不使用 `CYLBaseNavigationController`：App 在栈中的页面上包裹自己的 push。
-    func testStackChangeOfAPlainNavigationControllerRunsWithoutAnimations() throws {
+    /// [EN] `cylPush` from a page of a `CYLBaseNavigationController` stack.
+    /// [CN] 在 `CYLBaseNavigationController` 栈中的页面上调用 `cylPush`。
+    func testCylPushFromAPageOfTheBaseNavigationControllerRunsWithoutAnimations() throws {
         try skipBelowIOS27()
-        let navigation = UINavigationController(rootViewController: UIViewController())
-        let controller = makeTabBarController(with: navigation)
-        show(controller) {
+        withTabbedNavigation { _, navigation in
             let page = CYLPushRecordingPage(style: .insetGrouped)
             page.hidesBottomBarWhenPushed = true
-            navigation.viewControllers[0].cylPerformStackChange(showing: page, animated: false) {
-                navigation.pushViewController(page, animated: false)
-            }
+            navigation.viewControllers[0].cylPush(page, animated: false)
             XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+            XCTAssertEqual(navigation.viewControllers.count, 2)
             spin(1)
             XCTAssertEqual(page.animationsEnabledWhenAdded, false)
         }
     }
 
-    /// [EN] The same for `setViewControllers`, called on the navigation controller itself.
-    /// [CN] `setViewControllers` 同样如此，这次在导航控制器自身上调用。
+    /// [EN] Without `CYLBaseNavigationController`: the app wraps its own `setViewControllers`, called on the navigation controller.
+    /// [CN] 不使用 `CYLBaseNavigationController`：App 包裹自己的 `setViewControllers`，在导航控制器上调用。
     func testStackChangeSettingAPlainStackRunsWithoutAnimations() throws {
         try skipBelowIOS27()
         let navigation = UINavigationController(rootViewController: UIViewController())
@@ -1880,11 +1910,178 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Pins a known gap, not a requirement: the library sets the flag only after the call, so this call is not covered.
-    /// [CN] 固定一个已知缺口而非需求：本库在调用之后才设置该属性，因此本调用未覆盖。
-    func testKnownGapSetViewControllersWithoutTheAppsFlagIsNotCovered() {
+    /// [EN] `cylPush` covers a plain `UINavigationController` without any wrapping by the app.
+    /// [CN] `cylPush` 覆盖普通 `UINavigationController`，App 无需自行包裹。
+    func testCylPushOnAPlainNavigationControllerRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        show(controller) {
+            let page = CYLPushRecordingPage(style: .insetGrouped)
+            page.hidesBottomBarWhenPushed = true
+            navigation.cylPush(page, animated: false)
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+            XCTAssertEqual(navigation.viewControllers.count, 2)
+            spin(1)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, false)
+        }
+    }
+
+    /// [EN] `CYLBaseNavigationController` wraps the same push again: still exactly one push, whether the app or the library sets the flag.
+    /// [CN] `CYLBaseNavigationController` 会再包裹一次同一 push：无论由 App 还是本库设置该属性，都只 push 一次。
+    func testCylPushOnTheBaseNavigationControllerPushesOnce() throws {
+        try skipBelowIOS27()
+        for presetFlag in [true, false] {
+            withTabbedNavigation { _, navigation in
+                let page = CYLPushRecordingPage(style: .insetGrouped)
+                page.hidesBottomBarWhenPushed = presetFlag
+                navigation.cylPush(page, animated: false)
+                XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+                XCTAssertEqual(navigation.viewControllers.count, 2, "preset flag: \(presetFlag)")
+                spin(1)
+                XCTAssertEqual(page.animationsEnabledWhenAdded, false, "preset flag: \(presetFlag)")
+            }
+        }
+    }
+
+    /// [EN] The duplicate-page guard stays: a second page of the class on top is not pushed.
+    /// [CN] 防重复保护保持不变：与栈顶同类的第二个页面不会被 push。
+    func testCylPushStillSkipsAPageOfTheTopClass() {
         withTabbedNavigation { _, navigation in
-            XCTAssertEqual(setStack(navigation, hidingTheBar: false).animationsEnabledWhenAdded, true)
+            let page = CYLPushRecordingPage(style: .insetGrouped)
+            page.hidesBottomBarWhenPushed = true
+            navigation.cylPush(page, animated: false)
+            spin(1)
+            navigation.cylPush(CYLPushRecordingPage(style: .insetGrouped), animated: false)
+            XCTAssertEqual(navigation.viewControllers.count, 2)
+            XCTAssertTrue(navigation.topViewController === page)
+        }
+    }
+
+    /// [EN] A plain stack of `pages` under a root, with the tab bar visible. A test sets the flag of the page shown next afterwards.
+    /// [CN] 根页面之上放置 `pages` 的普通导航栈，TabBar 可见；随后要显示的页面由测试之后再设置该属性。
+    private func withSpiedNavigation(_ pages: [UIViewController], _ body: (CYLAnimationSpyNavigationController) -> Void) {
+        let navigation = CYLAnimationSpyNavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        show(controller) {
+            navigation.setViewControllers([navigation.viewControllers[0]] + pages, animated: false)
+            spin(0.5)
+            navigation.clearRecords()
+            body(navigation)
+        }
+    }
+
+    private func flaggedPage() -> UIViewController {
+        let page = CYLPushRecordingPage(style: .insetGrouped)
+        page.hidesBottomBarWhenPushed = true
+        return page
+    }
+
+    func testCylPushOrPopWithoutACallbackPushesWithoutAnimations() throws {
+        try skipBelowIOS27()
+        withSpiedNavigation([]) { navigation in
+            XCTAssertEqual(navigation.enabledAtPush, [])
+            navigation.viewControllers[0].cylPushOrPop(to: flaggedPage(), animated: false, callback: nil)
+            XCTAssertEqual(navigation.enabledAtPush, [false])
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+        }
+    }
+
+    func testCylPushOrPopThatPushesWithoutSelectingRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        withSpiedNavigation([]) { navigation in
+            XCTAssertEqual(navigation.enabledAtPush, [])
+            navigation.viewControllers[0].cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
+                completion(false, nil, false, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.enabledAtPush, [false])
+        }
+    }
+
+    func testCylPushOrPopThatPopsRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let target = CYLPushRecordingPage(style: .insetGrouped)
+        let top = UIViewController()
+        withSpiedNavigation([target, top]) { navigation in
+            target.hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopTo, [])
+            top.cylPushOrPop(to: CYLPushRecordingPage(style: .insetGrouped), animated: false) { pages, completion in
+                completion(true, pages.first, false, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.enabledAtPopTo, [false])
+            XCTAssertTrue(navigation.topViewController === target)
+        }
+    }
+
+    /// [EN] Selecting a tab pops to a root that hides the bar. [CN] 选中 Tab 时 pop 到隐藏 TabBar 的根页面。
+    func testCylPushOrPopThatSelectsATabPopsToARootThatHidesTheBarWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            navigation.viewControllers[0].hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
+            top.cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
+                completion(false, nil, true, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [false])
+            // [EN] The push after the pop keeps animations: the bar is already hidden, so no page grows.
+            // [CN] pop 之后的 push 保留动画：TabBar 已经隐藏，页面不会放大。
+            XCTAssertEqual(navigation.barVisibleAtPush, [false])
+            XCTAssertEqual(navigation.enabledAtPush, [true])
+        }
+    }
+
+    /// [EN] The root shows the bar, so the push after selecting the tab hides a visible bar.
+    /// [CN] 根页面显示 TabBar，因此选中 Tab 之后的 push 隐藏的是可见的 TabBar。
+    func testCylPushOrPopThatSelectsATabPushesFromAVisibleBarWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            XCTAssertFalse(navigation.viewControllers[0].hidesBottomBarWhenPushed)
+            XCTAssertEqual(navigation.enabledAtPush, [])
+            top.cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
+                completion(false, nil, true, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.barVisibleAtPush, [true])
+            XCTAssertEqual(navigation.enabledAtPush, [false])
+        }
+    }
+
+    func testCylPopSelectTabBarChildViewControllerPopsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            navigation.viewControllers[0].hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
+            top.cylPopSelectTabBarChildViewController(at: 0, animated: false)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [false])
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+        }
+    }
+
+    /// [EN] A pop to a root that shows the bar keeps animations enabled.
+    /// [CN] pop 回显示 TabBar 的根页面时保留动画。
+    func testCylPopSelectToARootThatShowsTheBarKeepsAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            XCTAssertFalse(navigation.viewControllers[0].hidesBottomBarWhenPushed)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
+            top.cylPopSelectTabBarChildViewController(at: 0, animated: false)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [true])
+        }
+    }
+
+    /// [EN] The app leaves the flag to the library, which sets it before the call.
+    /// [CN] App 把该属性交给本库设置，本库在调用之前设置它。
+    func testNonAnimatedSetViewControllersWithoutTheAppsFlagRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        withTabbedNavigation { _, navigation in
+            XCTAssertEqual(setStack(navigation, hidingTheBar: false).animationsEnabledWhenAdded, false)
         }
     }
 
