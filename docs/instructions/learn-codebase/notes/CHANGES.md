@@ -28,3 +28,4 @@
 - Also: `docs/Agent-Skills.md` (reading order, Objective-C and CocoaPods, documentation checks, known limits) and a pointer in `README.md`.
 - Watch root: the preflight (section 0) printed MISSING for the worktree (the entry points at the main checkout). The claude-mem settings were not changed and the worker was not restarted.
 - Mirror: not synced; `scripts/spm-mirror-README.md` unchanged (the plugin's skill list did not change; its versions and commands were not re-checked). `claude plugin validate` not run.
+- Provenance of the two `cyl-api-map` rows, kept here and not in the skill: checked in master `c83110378`; the run-time tab change guards are not in tag 1.110.0.

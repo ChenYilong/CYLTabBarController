@@ -175,7 +175,7 @@ python3 scripts/sync-example-shared.py --check
 |:---|:---|
 | 最低 iOS 15。iOS 25 及更早、以及 iOS 26 兼容模式显示经典系统 TabBar；iOS 26+ 默认液态玻璃，PlusButton 在其中使用替身。要保持经典外观，用 `CYLTabBarStyleTypeFlatDesign`（需要 FlatDesign 子库；SwiftPM 产品已包含）。 | Minimum iOS 15. iOS 25 and earlier, and iOS 26 compatibility mode, show the classic system tab bar; iOS 26+ defaults to Liquid Glass, where the plus button uses a stand-in. To keep the classic look use `CYLTabBarStyleTypeFlatDesign` (needs the FlatDesign subspec; the SwiftPM product includes it). |
 | iOS 27 SDK 要求 UIScene 生命周期。iOS 27.1（展开的 iPhone Duo）开启 `allowsVerticalBar` 时为竖向栏，PlusButton 的 Y 偏移方法被忽略。详见 `cyl-xcode-compat` 与 `cyl-plus-button`。 | The iOS 27 SDK requires the UIScene life cycle. On iOS 27.1 (unfolded iPhone Duo) with `allowsVerticalBar` the bar is vertical and the plus button's Y offset methods are ignored. See `cyl-xcode-compat` and `cyl-plus-button`. |
-| Lottie 2.x 不受支持。`master` 上的 Skill 比 tag 1.110.0 新：标注 “after 1.110.0” 的行为在该 tag 中没有。 | Lottie 2.x is not supported. The skills on `master` are newer than tag 1.110.0: behaviour marked "after 1.110.0" is not in that tag. |
+| Lottie 2.x 不受支持。`master` 上的 Skill 比 tag 1.110.0 新：例如 `cyl-api-map` 里“运行时改 Tab”的忽略保护在该 tag 中没有。 | Lottie 2.x is not supported. The skills on `master` are newer than tag 1.110.0: for example, the guards in the `cyl-api-map` row on changing tabs at run time are not in that tag. |
 | 本节只覆盖 iOS。Android、Flutter、React Native、微信小程序、鸿蒙见各自文档（上表）。本节没有编译或运行验证。 | This section covers iOS only. For Android, Flutter, React Native, the WeChat Mini Program and HarmonyOS see their documents (table above). Nothing in this section was built or run. |
 
 ## [CN]第三方 Skill
