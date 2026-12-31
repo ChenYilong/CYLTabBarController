@@ -108,6 +108,25 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
     val imageView: ImageView = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_INSIDE }
     val titleLabel: TextView = TextView(context).apply { gravity = Gravity.CENTER; textSize = 10f; maxLines = 1; visibility = View.GONE }
 
+    // [EN] The title color the library wrote last, at first the view's own: another one now was set by the app.
+    // [CN] 库最后一次写入的标题颜色，起初为视图自身的颜色：现在若是别的颜色，则由 App 设置。
+    private var cyl_libraryTitleColor = titleLabel.currentTextColor
+    private var cyl_appTitleColor: Int? = null
+
+    // [EN] The color the app set on `titleLabel`, or null. [CN] App 在 `titleLabel` 上设置的颜色，没有则为 null。
+    internal fun cyl_titleColorOfApp(): Int? {
+        val now = titleLabel.currentTextColor
+        if (now != cyl_libraryTitleColor) cyl_appTitleColor = now
+        return cyl_appTitleColor
+    }
+
+    // [EN] Every title color the library writes goes through here. [CN] 库写入的每个标题颜色都经过这里。
+    internal fun cyl_setTitleColor(@ColorInt color: Int) {
+        cyl_titleColorOfApp()
+        cyl_libraryTitleColor = color
+        titleLabel.setTextColor(color)
+    }
+
     /**
      * [EN] `touchableAreaOutsets`: extra touchable dp on each side (#91). [CN] 四边额外可点击的 dp（#91）。
      */
@@ -245,7 +264,7 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
         titleLabel.text = currentTitle ?: ""
         cyl_refreshDefaultContentDescription()
         titleLabel.visibility = if (cyl_showsTitleInTabBarItem()) View.VISIBLE else View.GONE
-        if (isSelected && cyl_selectedTitleColor != null) titleLabel.setTextColor(cyl_selectedTitleColor!!)
+        if (isSelected) cyl_selectedTitleColor?.let { cyl_setTitleColor(it) }
         requestLayout()
     }
 
@@ -476,6 +495,27 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
                 buttons.remove(key)
             }
             CYLTabBarController.cyl_tabBarControllerForContext(key)?.tabBar?.cyl_reloadTabButtons()
+        }
+
+        // [EN] The button of a destroyed controller: the one `bar` holds, and one made with `activity` that no bar holds. Kept, it would keep
+        //      that activity alive and give the next one a button with its context and its skin's title and images.
+        // [CN] 已销毁控制器的按钮：`bar` 持有的，以及用 `activity` 创建且没有 TabBar 持有的。若保留，它会让该 Activity 无法回收，并把带着
+        //      旧 context、旧皮肤标题与图片的按钮交给下一个 Activity。
+        internal fun cyl_releaseButtons(activity: Context, bar: ViewGroup) = synchronized(providers) {
+            buttons.values.removeAll { it.parent === bar || (it.parent == null && activityOf(it.context) === activity) }
+        }
+
+        private fun activityOf(context: Context?): Context? {
+            var at = context
+            while (at is android.content.ContextWrapper && at !is android.app.Activity) at = at.baseContext
+            return at
+        }
+
+        // [EN] Takes back what a host view registered under its default context. No reload: its controller goes with it.
+        // [CN] 撤销宿主视图在默认 context 下的注册。不重新加载：其控制器随之移除。
+        internal fun removeRegistration(context: String) = synchronized(providers) {
+            providers.remove(context)
+            buttons.remove(context)
         }
 
         /**

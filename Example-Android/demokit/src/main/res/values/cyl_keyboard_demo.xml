@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- [EN] The keyboard demo shows both window kinds; ends with targetSdk 36. [CN] 键盘示例展示两种窗口；targetSdk 36 起失效。 -->
+    <style name="CylKeyboardDemoNoEnforcedEdgeToEdge" />
+</resources>

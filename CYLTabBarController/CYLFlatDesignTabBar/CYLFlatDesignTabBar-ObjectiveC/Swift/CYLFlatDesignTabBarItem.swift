@@ -167,6 +167,15 @@ open class CYLFlatDesignTabBarItem: NSObject {
     }
     private var standardAppearanceStorage: UITabBarAppearance?
 
+    /// [EN] `CYLTabBarItemIconColor` / `CYLTabBarItemSelectedIconColor` of the tab attributes; nil when not given.
+    /// [CN] Tab 属性中的 `CYLTabBarItemIconColor` / `CYLTabBarItemSelectedIconColor`；未设置时为 nil。
+    var cylIconColor: UIColor? {
+        didSet { if oldValue != cylIconColor { postDidChange() } }
+    }
+    var cylSelectedIconColor: UIColor? {
+        didSet { if oldValue != cylSelectedIconColor { postDidChange() } }
+    }
+
     /**
      * [EN] Sets the title text attributes for `state` (like UITabBarItem).
      * [CN] 设置指定状态下的标题文字属性（同 UITabBarItem）。

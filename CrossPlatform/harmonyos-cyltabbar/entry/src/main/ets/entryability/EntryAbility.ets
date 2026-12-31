@@ -1,7 +1,7 @@
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { Configuration } from '@kit.AbilityKit';
-import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationContext, CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
+import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationContext, CYLSetLocalizationLanguage, CYLThemeManagerCenter } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The example's ability: one window showing pages/Index (the tab bar controller of the Objective-C Example).
@@ -9,11 +9,21 @@ import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationCont
  */
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    cyl_updateColorMode(this.context.config.colorMode);
+    this.cylFollowColorMode(this.context.config.colorMode);
     cyl_setLocalizationContext(this.context);
     this.cylApplyLaunchLanguage(want);
     this.cylApplyLaunchColorMode(want);
     this.cylStoreLaunchOptions(want);
+  }
+
+  /**
+   * [EN] Records the color mode for the tab bars (cyl_updateColorMode) and lets every theme manager that follows the system pick the skin of that mode
+   *      (CYLThemeManagerCenter.updateThemesForTraitCollection, as iOS does on a trait change).
+   * [CN] 为 TabBar 记录颜色模式（cyl_updateColorMode），并让每个跟随系统的主题管理器选择该模式的皮肤（CYLThemeManagerCenter.updateThemesForTraitCollection，与 iOS 在 trait 变化时相同）。
+   */
+  private cylFollowColorMode(colorMode: number | undefined): void {
+    cyl_updateColorMode(colorMode);
+    CYLThemeManagerCenter.updateThemesForTraitCollection(colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK ? 'dark' : 'light');
   }
 
   /**
@@ -26,7 +36,7 @@ export default class EntryAbility extends UIAbility {
     if (mode === 'dark' || mode === 'light') {
       this.context.getApplicationContext().setColorMode(mode === 'dark' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK
         : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
-      cyl_updateColorMode(mode === 'dark' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
+      this.cylFollowColorMode(mode === 'dark' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
     }
   }
 
@@ -39,16 +49,24 @@ export default class EntryAbility extends UIAbility {
   /**
    * [EN] Launch options for automated checks and screenshots (pages/Index applies them once it appears):
    *      cylScreen <row id> runs a demo row as if tapped (e.g. configuration-svga, system-tab-bar-plus, any id of the
-   *      demo lists); cylTheme <skin name or title> picks a skin; cylStyle flat|glass rebuilds the tab bar in that style.
+   *      demo lists); cylTheme <skin name or title> picks a skin; cylStyle flat|glass rebuilds the tab bar in that style; cylUnder true,
+   *      cylFlat true and cylBarTint <#RRGGBB or #AARRGGBB> set the Liquid Glass long page (see below).
    *      `aa start -b com.cyl.tabbar.harmony -a EntryAbility --ps cylStyle flat --ps cylTheme 太空 --ps cylScreen skin`.
    * [CN] 自动化检查与截图用的启动参数（pages/Index 出现后应用）：cylScreen <行 id> 如同点击该演示行；cylTheme <皮肤名或标题> 选择皮肤；
-   *      cylStyle flat|glass 以该样式重建 TabBar。
+   *      cylStyle flat|glass 以该样式重建 TabBar；cylUnder true、cylFlat true 与 cylBarTint <#RRGGBB 或 #AARRGGBB> 设置液态玻璃长页面（见下）。
    */
   private cylStoreLaunchOptions(want: Want): void {
     const text = (key: string): string => {
       const value = want.parameters?.[key];
       return typeof value === 'string' ? value as string : '';
     };
+    // [EN] Launch switches of the Liquid Glass long page, written on every launch so a value never sticks to the next one (checks and screenshots without a live toggle):
+    //      `--ps cylUnder true` starts with `drawsPagesUnderTabBar` on, `--ps cylFlat true` with the FlatDesign style, `--ps cylBarTint <#RRGGBB or #AARRGGBB>` with that app `barTintColor`.
+    // [CN] 液态玻璃长页面的启动开关，每次启动都写入，因此取值不会留到下一次启动（检查与截图时无需实时切换）：`--ps cylUnder true` 启动时开启 `drawsPagesUnderTabBar`，
+    //      `--ps cylFlat true` 使用 FlatDesign 样式，`--ps cylBarTint <#RRGGBB 或 #AARRGGBB>` 使用该 App `barTintColor`。
+    AppStorage.setOrCreate<boolean>('cylLaunchUnder', text('cylUnder') === 'true');
+    AppStorage.setOrCreate<boolean>('cylLaunchFlat', text('cylFlat') === 'true');
+    AppStorage.setOrCreate<string>('cylLaunchBarTint', /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(text('cylBarTint')) ? text('cylBarTint') : '');
     const options = [text('cylStyle'), text('cylTheme'), text('cylScreen')];
     if (options.some((value: string) => value !== '')) {
       AppStorage.setOrCreate('cylLaunchOptions', options.join('|'));
@@ -80,7 +98,7 @@ export default class EntryAbility extends UIAbility {
 
   /** [EN] Item 54: follow the system's dark / light mode. [CN] 第 54 项：跟随系统深色 / 浅色模式。 */
   onConfigurationUpdate(config: Configuration): void {
-    cyl_updateColorMode(config.colorMode);
+    this.cylFollowColorMode(config.colorMode);
     this.cylUpdateSystemBars(config.colorMode);
   }
 

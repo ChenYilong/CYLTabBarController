@@ -16,21 +16,13 @@ import CYLBadge
 #endif
 // MARK: - The placeholder size of a tab image Tab 图片的占位尺寸
 
-/**
- [EN] The width of a tab's image when it has none (an animation without a size or an image). Swift since docs/Swift-Migration.md
-      step 114; Objective-C reads it through the macro of CYLConstants.h and sets it with `CYLConstants.tabBarItemImagePlaceholderSize`.
- [CN] Tab 没有图片时（没有尺寸与图片的动画）图片的宽度。自第 114 步起为 Swift；Objective-C 通过 CYLConstants.h 的宏读取，通过
-      `CYLConstants.tabBarItemImagePlaceholderSize` 设置。
- */
-public var cylTabBarItemImagePlaceholderWidth: CGFloat = 22
+// [EN] `cylTabBarItemImagePlaceholderWidth` / `…Height` are the C globals `CYLTabBarItemImagePlaceholderWidth` / `…Height` of
+//      CYLConstants.h (imported under these names), so Objective-C and Swift read and write one value.
+// [CN] `cylTabBarItemImagePlaceholderWidth` / `…Height` 即 CYLConstants.h 的 C 全局变量 `CYLTabBarItemImagePlaceholderWidth` / `…Height`
+//      （以此名称导入），因此 Objective-C 与 Swift 读写同一个值。
 
 /**
- [EN] The height of a tab's image when it has none. [CN] Tab 没有图片时图片的高度。
- */
-public var cylTabBarItemImagePlaceholderHeight: CGFloat = 22
-
-/**
- [EN] Objective-C's `CYLTabBarItemImagePlaceholderWidth` (a macro of CYLConstants.h). [CN] Objective-C 的 `CYLTabBarItemImagePlaceholderWidth`（宏）。
+ [EN] The placeholder width as a function, for Objective-C. [CN] 供 Objective-C 使用的占位宽度函数。
  */
 @_cdecl("CYLTabBarItemImagePlaceholderCurrentWidth")
 public func cylTabBarItemImagePlaceholderCurrentWidth() -> CGFloat {
@@ -38,7 +30,7 @@ public func cylTabBarItemImagePlaceholderCurrentWidth() -> CGFloat {
 }
 
 /**
- [EN] Objective-C's `CYLTabBarItemImagePlaceholderHeight` (a macro of CYLConstants.h). [CN] Objective-C 的 `CYLTabBarItemImagePlaceholderHeight`（宏）。
+ [EN] The placeholder height as a function, for Objective-C. [CN] 供 Objective-C 使用的占位高度函数。
  */
 @_cdecl("CYLTabBarItemImagePlaceholderCurrentHeight")
 public func cylTabBarItemImagePlaceholderCurrentHeight() -> CGFloat {

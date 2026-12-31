@@ -375,7 +375,7 @@ Example-Swift-Gallery/CYLTabBarGallery/Assets.xcassets/Contents.json	6	6	diff in
 Example-Swift-Gallery/CYLTabBarGallery/LaunchScreen.storyboard	41	41	diff, class/test names and first [EN] comment only
 Example-Swift-Gallery/README.md	6	1	diff in full (<=14 changed lines, import/header edits)
 Example-Swift/AppDelegate.swift	37	9	diff in full (<=14 changed lines, import/header edits)
-Example-Swift/CYLTabbarController-Swift.xcodeproj/project.pbxproj	645	0	skipped: generated Xcode project
+Example-Swift/CYLTabBarController-Swift.xcodeproj/project.pbxproj	645	0	skipped: generated Xcode project
 Example-Swift/LocalPackages/CYLDemoLottieTrait/Package.swift	29	29	diff, class/test names and first [EN] comment only
 Example-Swift/LocalPackages/CYLDemoLottieTrait/Sources/CYLDemoLottieTrait/CYLDemoLottieTrait.swift	2	2	diff in full (<=14 changed lines, import/header edits)
 Example-Swift/LocalPackages/CYLTabBarController-Swift	dir/missing	1	diff in full (<=14 changed lines, import/header edits)

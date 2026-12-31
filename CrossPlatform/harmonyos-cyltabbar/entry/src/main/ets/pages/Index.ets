@@ -4,8 +4,7 @@ import {
   CYLBadgeAppearance, CYLBadgeAnimationType, CYLOffset, CYLEdgeInsets, cyl_simulateMemoryWarning, cylBadgeTitleForRow,
   cylBadgeStyleCount, cylApplyBadgeSample, CYLTabButtonTapAnimationType, CYLImpactFeedbackStyle,
   CYLTabBarMinimizeBehavior, cyl_reportScroll, cyl_reportScrollStarted, cyl_pausesAnimationsWhileUserScrolls, cyl_reportScrollStopped, cyl_pushViewController, CYLThemeManager, CYLThemeManagerCenter,
-  cyl_tabBarItemIdentifiers, cyl_indexOfTabBarItemWithIdentifier, cyl_selectTabBarItemWithIdentifier,
-  CYLBottomOverlayInsetStorageKey
+  cyl_tabBarItemIdentifiers, cyl_indexOfTabBarItemWithIdentifier, cyl_selectTabBarItemWithIdentifier
 } from 'cyl-tab-bar-controller';
 import { CYLLocalizedString, cyl_localizationKey, badgeAccessibilityText, CYLTabBarDefaultHeight } from 'cyl-tab-bar-controller';
 import { DemoTheme, DEMO_THEMES, demoRegisterThemes } from '../demo/DemoThemes';
@@ -36,11 +35,11 @@ const CYL_TABS: CYLTabBarItemAttributes[] = [
 const CYL_RANDOM_COLORS: string[] = ['#FF3B30', '#FF9500', '#34C759', '#007AFF', '#AF52DE', '#FF2D55'];
 
 /**
- * [EN] The space under the last row of a demo list (vp): the tab bar (CYLTabBarDefaultHeight, 56), the raised plus button above it and the
- *      gesture bar, so no row stays hidden behind them (HarmonyOS screenshot issue 5).
- * [CN] 演示列表最后一行下方的空间（vp）：TabBar（CYLTabBarDefaultHeight，56）、其上方凸起的 PlusButton 与手势条，使任何一行都不会被挡住（鸿蒙截图问题 5）。
+ * [EN] The space under the last row of a demo list (vp). CYLTabBarController keeps the bar's height free at the bottom of every page; the
+ *      raised plus button rises over the content above the bar, so the last row needs this small margin.
+ * [CN] 演示列表最后一行下方的空间（vp）。CYLTabBarController 在每个页面底部保留了 TabBar 的高度；凸起的 PlusButton 盖在 TabBar 上方的内容之上，所以最后一行需要这点留白。
  */
-const CYL_LIST_END_INSET: number = 120;
+const CYL_LIST_END_INSET: number = 16;
 
 /**
  * [EN] The size of a skin's plus image (vp), smaller than the default 52 vp button (HarmonyOS screenshot issue 10).
@@ -148,6 +147,8 @@ struct Index {
       const icon = skin.icons.length > 0 ? $rawfile(skin.iconPath(skin.icons[i % skin.icons.length])) : undefined;
       item.image = icon ?? CYL_TABS[i].image;
       item.selectedImage = icon ?? CYL_TABS[i].selectedImage;
+      // [EN] The night icon belongs to the tab's own icons, not to those of a skin. [CN] 深色图标属于 Tab 自己的图标，不属于皮肤的图标。
+      item.darkImage = icon !== undefined ? undefined : CYL_TABS[i].darkImage;
       item.lottieFilePath = icon !== undefined || skin.iconURLs.length > 0 ? undefined : CYL_TABS[i].lottieFilePath;
       item.imageURL = skin.iconURLs.length > 0 ? skin.iconURLs[i % skin.iconURLs.length][0] : undefined;
       item.selectedImageURL = skin.iconURLs.length > 0 ? skin.iconURLs[i % skin.iconURLs.length][1] : undefined;
@@ -184,8 +185,6 @@ struct Index {
   }
 
   /** [EN] Launch options from EntryAbility ("style|theme|screen"). [CN] 来自 EntryAbility 的启动参数。 */
-  /** [EN] The height the tab bar covers. [CN] TabBar 覆盖的高度。 */
-  @StorageProp(CYLBottomOverlayInsetStorageKey) cylBottomOverlayInset: number = 0;
   @StorageProp('cylLaunchOptions') @Watch('cylLaunchOptionsChanged') cylLaunchOptions: string = '';
 
   cylLaunchOptionsChanged(): void {
@@ -796,7 +795,8 @@ struct Index {
   private demoHideByScroll(done: () => void): void {
     this.minimizeBehavior = CYLTabBarMinimizeBehavior.OnScrollDown;
     setTimeout(() => {
-      cyl_reportScroll(40);
+      // [EN] Further than the bar is high plus 16 vp, or it stays (cyl_reportScroll). [CN] 必须超过 TabBar 高度加 16 vp，否则不会隐藏（见 cyl_reportScroll）。
+      cyl_reportScroll(200);
       setTimeout(done, 700);
     }, 700);
   }
@@ -1116,6 +1116,13 @@ struct Index {
         subtitle: CYLLocalizedString('Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame'),
         action: () => this.push('pages/ParityBatch2to5', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
+      // [EN] The bottom inset of the pages: a Scroll, List, Grid and WaterFlow page taller than the screen; the last row ends above the bar.
+      // [CN] 页面的底部高度：高于屏幕的 Scroll、List、Grid 与 WaterFlow 页面；最后一行止于 TabBar 之上。
+      ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('Liquid Glass long page'), rows: [{
+        id: 'liquid-glass-long-page', title: CYLLocalizedString('Liquid Glass long page'),
+        subtitle: CYLLocalizedString('Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar'),
+        action: () => this.push('pages/LiquidGlassLongPage', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
       // [EN] The Rive colors hook (docs/Animated-Item.md, "Colors"): applyColors on a data-bound .riv.
       // [CN] Rive 颜色钩子（docs/Animated-Item.md，“颜色”）：对数据绑定的 .riv 调用 applyColors。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('Rive colors'), rows: [{
@@ -1344,10 +1351,10 @@ struct Index {
         }
         .layoutWeight(1)
         .width('100%')
-        // [EN] FIX (HarmonyOS screenshot issue 5): the last rows scroll above the tab bar, the raised plus button and the
-        //      gesture bar instead of staying under them. [CN] 修复（鸿蒙截图问题 5）：最后几行可以滚动到 TabBar、凸起的 PlusButton
-        //      与手势条之上，而不是被它们挡住。
-        .contentEndOffset(CYL_LIST_END_INSET + this.cylBottomOverlayInset)
+        // [EN] The last rows scroll up to the tab bar: the controller keeps the bar's height free at the bottom of the page; the raised plus
+        //      button rises over the content, so the last row keeps a small margin. [CN] 最后几行可以滚动到 TabBar 处：控制器在页面底部保留了 TabBar 的高度；
+        //      凸起的 PlusButton 盖在内容之上，所以最后一行留有一点空白。
+        .contentEndOffset(CYL_LIST_END_INSET)
         // [EN] The colorful backing plate of the example (light and dark colors in resources): a gradient behind the list, so the Liquid Glass tags,
         //      cards and tail control have colors to bend (docs/instructions/examples.md). [CN] 示例的彩色背板（浅色与深色颜色在资源中）：列表后的渐变色，液态玻璃有可折射的颜色。
         .linearGradient({ direction: GradientDirection.RightBottom, colors: [[$r('app.color.cyl_plate_start'), 0], [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })

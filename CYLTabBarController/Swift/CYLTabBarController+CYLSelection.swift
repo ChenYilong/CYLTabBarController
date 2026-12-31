@@ -13,6 +13,43 @@ import CYLUtilsKit
 #if canImport(CYLBadge)
 import CYLBadge
 #endif
+
+/// [EN] Marks a tab item the library disabled for a disabled plus button, so only that item is enabled again.
+/// [CN] 标记本库因 PlusButton 被禁用而禁用的 Tab item，只有这样的 item 才会被重新启用。
+private var cylDisabledForPlusButtonKey: UInt8 = 0
+
+extension CYLTabBarController {
+
+    /// [EN] YES for the page of a disabled plus button: nothing the user does selects it. Code (`selectedIndex`) still can.
+    /// [CN] 被禁用的 PlusButton 的页面返回 YES：用户的任何操作都不会选中它。代码（`selectedIndex`）仍可以。
+    func cylIsPageOfDisabledPlusButton(_ viewController: UIViewController) -> Bool {
+        guard hasPlusChildViewController(), let plusButton = cylContextPlusButton(), !plusButton.isEnabled,
+              let plusChild = cylContextPlusChildViewController() else { return false }
+        return viewController.cylIsEqual(to: plusChild)
+    }
+
+    /**
+     * [EN] The system tab bar has a tab under the plus button, which a tap beside the button, VoiceOver or a dragged Liquid
+     *      Glass lens can select without asking any delegate: that tab's item is disabled while the plus button is, and
+     *      enabled again with it. An item the app disabled itself stays disabled. FlatDesign checks its own tap instead.
+     * [CN] 系统 TabBar 在 PlusButton 下方有一个 Tab，点在按钮旁、VoiceOver 或拖动液态玻璃镜片都可能在不询问任何代理的情况下选中它：PlusButton
+     *      被禁用时该 Tab 的 item 一起禁用，启用时一起恢复。App 自己禁用的 item 保持禁用。扁平样式改为在它自己的点击处检查。
+     */
+    func cylSyncDisabledPlusButtonPage() {
+        guard tabBarStyleType != .flatDesign, hasPlusChildViewController(),
+              let plusChild = cylContextPlusChildViewController(),
+              let item = viewControllers?.first(where: { $0.cylIsEqual(to: plusChild) })?.tabBarItem else { return }
+        if cylContextPlusButton()?.isEnabled == false {
+            guard item.isEnabled else { return }
+            item.isEnabled = false
+            objc_setAssociatedObject(item, &cylDisabledForPlusButtonKey, true, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        } else if objc_getAssociatedObject(item, &cylDisabledForPlusButtonKey) != nil {
+            item.isEnabled = true
+            objc_setAssociatedObject(item, &cylDisabledForPlusButtonKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+}
+
 /**
  * [EN] `CYLTabBarController (CYLSelectionStatus)` and the controller's own `-tabBarController:shouldSelectViewController:`.
  *      Translated from Objective-C (docs/Swift-Migration.md, step 61). A subclass that overrides
@@ -92,6 +129,11 @@ extension CYLTabBarController {
     //      无法在该类上定义这个 UIKit selector。
     @objc(cyl_tabBarController:shouldSelectViewController:)
     func cylTabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+        // [EN] A disabled plus button blocks its page: nothing else runs for that tap.
+        // [CN] 被禁用的 PlusButton 挡住它的页面：这次点击不做任何其他处理。
+        if cylIsPageOfDisabledPlusButton(viewController) {
+            return false
+        }
         // FIX: issue #152 — one user tap on a tab button, before the selection changes (also for a tab that needs login).
         // [CN] 一次用户点击 Tab 按钮，在选中变化之前（需要登录的 Tab 也算）。
         cylRecognizeTabBarItemTapWillSelect(viewController)

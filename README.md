@@ -165,6 +165,7 @@ Preview of the latest version on iOS 27+
 | [鸿蒙端问题清单](docs/HarmonyOS-Issues.md) | [HarmonyOS issues](docs/HarmonyOS-Issues.md) |
 | [鸿蒙液态玻璃对标](docs/HarmonyOS-Liquid-Glass-Parity.md) | [HarmonyOS Liquid Glass parity](docs/HarmonyOS-Liquid-Glass-Parity.md) |
 | [鸿蒙端对齐](docs/HarmonyOS-Parity.md) | [HarmonyOS parity](docs/HarmonyOS-Parity.md) |
+| [图标着色](docs/Icon-Tint.md) | [Icon Tint](docs/Icon-Tint.md) |
 | [纯图标 Tab 的自动居中](docs/Image-Only-Tabs.md) | [Automatic centering of image-only tabs](docs/Image-Only-Tabs.md) |
 | [发布包中的协议声明](docs/License-Notices.md) | [License notices in published packages](docs/License-Notices.md) |
 | [生命周期库 CYLDeallocBlockExecutor](docs/Lifecycle-Library.md) | [The lifecycle library CYLDeallocBlockExecutor](docs/Lifecycle-Library.md) |

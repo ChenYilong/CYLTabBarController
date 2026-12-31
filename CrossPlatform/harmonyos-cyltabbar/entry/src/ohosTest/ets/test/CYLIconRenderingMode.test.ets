@@ -1,6 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { cylIconRenderingMode, cylStaticIconTintColor, cylIconFillColorOf, CYLFlatDesignTintColor, CYLFlatDesignUnselectedColor, cylTabBarBackgroundColor,
   CYLFlatDesignDarkBackgroundColor } from 'cyl-tab-bar-controller';
+import { cylAnimatedItemContrast } from 'cyl-animated-item';
 
 /**
  * [EN] The tint of a static tab icon (docs/Tab-Item-Colors.md, #787): a template icon takes the bar's selected / unselected tint without
@@ -51,6 +52,14 @@ export default function cylIconRenderingModeTest() {
       expect(cylTabBarBackgroundColor('', false)).assertEqual('#F8F8F8');
       expect(cylTabBarBackgroundColor('', true)).assertEqual(CYLFlatDesignDarkBackgroundColor);
       expect(cylTabBarBackgroundColor('#336699', true)).assertEqual('#336699');
+    });
+
+    it('dark mode: the unselected colors the gallery passes read at least 3:1 on the dark bars', 0, () => {
+      // [EN] Template icons in the gallery take these colors (pages/GalleryScene.ets): classic '#808080' and FlatDesign on '#1C1C1E'. [CN] 场景展示中的模板图标取这些颜色（pages/GalleryScene.ets）：经典样式 '#808080'、扁平样式，背景为 '#1C1C1E'。
+      const bar: string = cylTabBarBackgroundColor('', true) as string;
+      expect(bar).assertEqual('#1C1C1E');
+      expect(cylAnimatedItemContrast('#808080', bar) >= 3).assertTrue();
+      expect(cylAnimatedItemContrast(CYLFlatDesignUnselectedColor as string, CYLFlatDesignDarkBackgroundColor) >= 3).assertTrue();
     });
 
     it('fill color: the tint for a tinted icon (SVG fill art), none for an untinted one', 0, () => {

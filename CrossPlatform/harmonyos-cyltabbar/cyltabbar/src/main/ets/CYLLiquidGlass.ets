@@ -38,14 +38,9 @@ export class CYLLiquidGlassTokens {
    */
   static readonly COLLAPSED_EDGE_MARGIN: number = 21;
   /**
-   * [EN] How far the selected icon moves down once its title has faded, to sit on the ball's center (half a title line).
-   * [CN] 标题淡出后，选中图标下移的距离（半个标题行高），使其落在球心。
+   * [EN] An icon, a cover or the plus button's image that is higher than this is scaled down to it in the minimized ball. [CN] 图标、封面图或加号按钮图片高于此值时，在缩小后的球内缩小到此高度。
    */
-  static readonly COLLAPSED_ICON_DY: number = 8;
-  /**
-   * [EN] The icon size inside the minimized ball. [CN] 球内图标尺寸。
-   */
-  static readonly COLLAPSED_ICON_SIZE: number = 21;
+  static readonly COLLAPSED_CONTENT_HEIGHT: number = 34;
   /**
    * [EN] The duration of the minimize / expand morph (ms). [CN] 缩小 / 展开形变的时长（毫秒）。
    */
@@ -108,20 +103,29 @@ export class CYLLiquidGlassCapsuleModifier implements AttributeModifier<RowAttri
 }
 
 /**
- * [EN] The bar container of Liquid Glass floats over the pages: out of the column's flow, pinned to the bottom, so the pages
- *      reach under the capsule and the glass blurs them. The other styles keep the bar below the pages.
- * [CN] 液态玻璃的 TabBar 容器悬浮在页面之上：脱离 Column 布局、固定在底部，页面延伸到胶囊下方，玻璃模糊的是页面。其他样式的 TabBar 仍在页面下方。
+ * [EN] The bar container of Liquid Glass. In the default mode it floats over the pages (`floating`: out of the column's flow, pinned to the bottom) and the
+ *      pages end at the top of the capsule. With `drawsPagesUnderTabBar` it stays in the column like FlatDesign's, so that the controller can expand it into the
+ *      bottom safe area and the pages reach under the capsule to the bottom of the screen. In both modes (`glass`) touches beside and below the capsule reach the
+ *      pages. FlatDesign's bar lies over the pages too: in the default mode they
+ *      keep its height free at their bottom, with `drawsPagesUnderTabBar` they are full height under it. The Default and System bars are below the pages.
+ * [CN] 液态玻璃的 TabBar 容器。默认模式下它悬浮在页面之上（`floating`：脱离 Column 布局、固定在底部），页面止于胶囊的上边缘。开启 `drawsPagesUnderTabBar` 时它与
+ *      FlatDesign 一样留在 Column 布局中，控制器因此能把它扩展到底部安全区，页面在胶囊下方一直到屏幕底部。两种模式下（`glass`）胶囊旁边与下方的触摸都会传给页面。
+ *      FlatDesign 的 TabBar 也覆盖在页面之上：默认模式下页面在底部保留它的高度，开启 `drawsPagesUnderTabBar` 时页面在它下方占满全高。默认与系统样式的 TabBar 在页面下方。
  */
 export class CYLLiquidGlassContainerModifier implements AttributeModifier<ColumnAttribute> {
+  glass: boolean;
   floating: boolean;
 
-  constructor(floating: boolean) {
+  constructor(glass: boolean, floating: boolean) {
+    this.glass = glass;
     this.floating = floating;
   }
 
   applyNormalAttribute(instance: ColumnAttribute): void {
     if (this.floating) {
       instance.position({ left: 0, bottom: 0 });
+    }
+    if (this.glass) {
       instance.hitTestBehavior(HitTestMode.Transparent);
     }
   }

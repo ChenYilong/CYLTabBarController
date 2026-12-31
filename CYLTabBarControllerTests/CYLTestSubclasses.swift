@@ -23,6 +23,21 @@ public final class CYLTestPlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
 }
 
 /**
+ [EN] A plus button that still overrides the deprecated `+multiplerInCenterY`, without `override` (CYLRestoredAPITests.m).
+ [CN] 仍实现已废弃的 `+multiplerInCenterY`（无需 `override`）的 PlusButton（CYLRestoredAPITests.m）。
+ */
+@objc(CYLTestLegacyCenterPlusButton)
+public final class CYLTestLegacyCenterPlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
+    public static func plusButton() -> Any {
+        CYLTestLegacyCenterPlusButton()
+    }
+
+    public static func multiplerInCenterY() -> CGFloat {
+        0.3
+    }
+}
+
+/**
  [EN] A subclass that overrides the delegate method and calls super, as the examples do (CYLTabBarToolkitTests.m).
  [CN] 与示例一样重写代理方法并调用 super 的子类（CYLTabBarToolkitTests.m）。
  */

@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './cyl-ts-import.mjs';
+import { controllerClass } from './cyl-source.mjs';
 
 const { cylIsGIFImagePath, cylGIFDuration, CYLGIFImagePlayback, CYLGIFImageState } = await import('../src/main/ets/CYLGIFImagePlayback.ts');
 
@@ -48,3 +49,40 @@ test('looping repeats the selected GIF image, and off rests them all', () => {
     assert.equal(playback.stateOf(index), CYLGIFImageState.Resting);
   }
 });
+
+// [EN] The loader of the controller, run with a stand-in for the image kit: what it decodes with is released once and after the last use, whatever fails.
+// [CN] 控制器的加载方法，用图像库的替身运行：无论哪一步失败，解码所用的对象都在最后一次使用之后释放一次。
+for (const [name, fails, kept] of [
+  ['frames and delays', {}, [2, 300]],
+  ['no delays', { getDelayTimeList: true }, [2, 100]],
+  ['a corrupt file: no frames', { createPixelMapList: true }, undefined],
+]) {
+  test(`the image source of a GIF tab image is released: ${name}`, async () => {
+    const calls = [];
+    const warnings = [];
+    const call = (key, value) => async () => {
+      calls.push(key);
+      if (fails[key]) {
+        throw new Error(`${key} failed`);
+      }
+      return value;
+    };
+    const source = { createPixelMapList: call('createPixelMapList', ['a', 'b']), getDelayTimeList: call('getDelayTimeList', [100, 200]), release: call('release') };
+    const Controller = controllerClass(['private async cylLoadGIFImage(path: string): Promise<void> {'], {
+      getContext: () => ({}),
+      cylReadImageBytes: async () => new Uint8Array([1, 2, 3]),
+      image: { createImageSource: () => source },
+      CYLGIFImageFrames: class { constructor(frames, duration) { this.read = [frames.length, duration]; } },
+      cylGIFDuration,
+      console: { warn: (text) => warnings.push(text) },
+    });
+    const controller = Object.assign(new Controller(), { cylGIFFrames: new Map(), cylGIFLoading: new Set(), cylGIFRevision: 0 });
+    await controller.cylLoadGIFImage('a.gif');
+    assert.equal(calls.filter((key) => key === 'release').length, 1, calls.join(', '));
+    assert.equal(calls.at(-1), 'release', calls.join(', '));
+    assert.deepEqual(controller.cylGIFFrames.get('a.gif')?.read, kept);
+    assert.equal(controller.cylGIFRevision, kept === undefined ? 0 : 1);
+    assert.equal(controller.cylGIFLoading.size, 0, 'it can be loaded again');
+    assert.equal(warnings.length, kept === undefined ? 1 : 0, warnings.join(', '));
+  });
+}

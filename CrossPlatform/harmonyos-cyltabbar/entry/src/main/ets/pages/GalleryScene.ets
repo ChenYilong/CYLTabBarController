@@ -1,7 +1,7 @@
 import { promptAction } from '@kit.ArkUI';
 import {
   CYLLocalizedString, cyl_localizationKey, CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLBadge, CYLBadgeAnimationType,
-  CYLTabBarStyleType, CYLTabButtonTapAnimationType, CYLEdgeInsets
+  CYLTabBarStyleType, CYLTabButtonTapAnimationType, CYLEdgeInsets, CYLFlatDesignUnselectedColor, CYLLiquidGlassUnselectedColor
 } from 'cyl-tab-bar-controller';
 import { DEMO_GALLERY, DemoGalleryScene } from '../demo/DemoGalleryScenes';
 
@@ -64,10 +64,26 @@ struct GalleryScene {
         title: CYLLocalizedString(TITLES[i % TITLES.length]), image: ICONS[i % ICONS.length], selectedImage: SELECTED[i % SELECTED.length],
         identifier: TITLES[i % TITLES.length].toLowerCase(),
         selectedTitleColor: scene.colors !== undefined ? scene.colors[i % scene.colors.length] : undefined,
+        selectedIconColor: scene.colors !== undefined ? scene.colors[i % scene.colors.length] : undefined,
         backgroundColor: scene.backgrounds ? '#FFF6E0' : undefined,
         selectedBackgroundColor: scene.backgrounds ? '#FFD966' : undefined,
         lottieFilePath: scene.lottie ? LOTTIE[i % LOTTIE.length] + (scene.lottieSuffixes?.[i] ?? '') : undefined,
       };
+      if (scene.iconRendering === true) {
+        // [EN] #787 as the iOS and Android galleries: Home with its own colors and Video are templates, Photo keeps its colors, Message is automatic.
+        // [CN] #787，与 iOS、Android 的场景展示相同：Home 有自己的颜色、Video 为模板，Photo 保持原色，Message 为 automatic。
+        const modes: (string | undefined)[] = ['template', 'template', 'original', undefined];
+        item.iconRenderingMode = modes[i];
+        if (i >= 2) {
+          // [EN] The colored art of the highlight images, as the iOS gallery (fishpond_highlight, account_highlight): it keeps its colors in both color modes.
+          // [CN] 使用高亮图片的彩色图案，与 iOS 场景展示相同（fishpond_highlight、account_highlight）：两种颜色模式下都保持原色。
+          item.image = SELECTED[i % SELECTED.length];
+        }
+        if (i === 0) {
+          item.iconColor = '#8E8E93';
+          item.selectedIconColor = '#FF3B30';
+        }
+      }
       return item;
     });
     this.badges = this.tabs.map(() => new CYLBadge());
@@ -159,6 +175,12 @@ struct GalleryScene {
         tabBarStyleType: this.scene.style ?? CYLTabBarStyleType.Default,
         tapAnimationType: this.tapAnimation,
         itemEdgeInsets: { top: 0, left: this.scene.insets ?? 0, bottom: 0, right: this.scene.insets ?? 0 } as CYLEdgeInsets,
+        // [EN] The PNG icons are dark ink, so every scene draws them as templates in the tab bar colors (the Home / Video / Photo / Message scene sets its own modes);
+        //      the unselected color is the one of the style, as pages/Index. [CN] PNG 图标是深色墨迹，因此每个场景把它们作为模板按 TabBar 颜色绘制（Home / Video / Photo / Message 场景自行设置渲染方式）；
+        //      未选中颜色取该样式的颜色，与 pages/Index 相同。
+        iconRenderingMode: this.scene.iconRendering === true ? undefined : 'template',
+        unselectedColor: this.scene.style === CYLTabBarStyleType.FlatDesign ? CYLFlatDesignUnselectedColor
+          : this.scene.style === CYLTabBarStyleType.LiquidGlass ? CYLLiquidGlassUnselectedColor : '#808080',
         tintColor: this.scene.style === CYLTabBarStyleType.LiquidGlass || this.scene.style === CYLTabBarStyleType.FlatDesign ? '#007AFF' : '#FF8000',
         shouldSelect: (index: number, identifier: string): boolean => {
           // [EN] cyl_customActionTabBarItemIdentifiers: this tab opens a dialog, not its page. [CN] 此 Tab 打开弹窗而不是页面。

@@ -34,6 +34,7 @@
 | [iOS 示例接入真实 Firebase（逐步）](#cnios-示例接入真实-firebase逐步) | [The iOS example with the real Firebase SDK, step by step](#enthe-ios-example-with-the-real-firebase-sdk-step-by-step) |
 | [Android、Flutter、React Native、HarmonyOS 与小程序接入真实 Firebase（逐步）](#cnandroidflutterreact-nativeharmonyos-与小程序接入真实-firebase逐步) | [The Android, Flutter, React Native, HarmonyOS and mini program examples with the real Firebase, step by step](#enthe-android-flutter-react-native-harmonyos-and-mini-program-examples-with-the-real-firebase-step-by-step) |
 | [工作流与检查脚本](#cn工作流与检查脚本) | [The workflow and the check script](#enthe-workflow-and-the-check-script) |
+| [iOS 任务因 TLS 错误失败（-9816）](#cnios-任务因-tls-错误失败-9816) | [A Firebase SDK iOS job that fails with a TLS error (-9816)](#ena-firebase-sdk-ios-job-that-fails-with-a-tls-error--9816) |
 
 <!-- navigation:end -->
 
@@ -185,3 +186,25 @@
 | 2026-12-09 起工作流有四个任务：Android 模拟器（有 `CYL_GOOGLE_SERVICES_JSON_BASE64` 时要求 `source=FirebaseSdk`）、iOS 模拟器（Mac，Firebase SDK）、Flutter 示例（写出 google-services.json，运行纯逻辑测试，构建以 `--dart-define=CYL_REMOTE_CONFIG_MODE=live` 启动即拉取的 release APK，用 `scripts/remote-config-example-check-flutter.sh` 在模拟器上要求 `source=FirebaseSdk remote=true`）、React Native 示例（安装、Jest、带 google-services 插件的 Android 构建；调试 APK 需要 Metro，暂不在模拟器上运行）。修改 Flutter 或 RN 示例也会触发它。 | Since 2026-12-09 the workflow has four jobs: the Android emulator (with `CYL_GOOGLE_SERVICES_JSON_BASE64` it requires `source=FirebaseSdk`), the iOS simulator (Mac, Firebase SDK), the Flutter example (writes google-services.json, runs the pure tests, builds a release APK that fetches at launch with `--dart-define=CYL_REMOTE_CONFIG_MODE=live`, and requires `source=FirebaseSdk remote=true` on an emulator with `scripts/remote-config-example-check-flutter.sh`) and the React Native example (install, Jest, an Android build with the google-services plugin; not on an emulator yet, a debug APK needs Metro). A change to the Flutter or RN example also starts it. |
 | `.github/workflows/remote-config-example.yml` 在本分支的 pull request 与手动触发（`workflow_dispatch`）时运行：构建演示，在模拟器上运行 `scripts/remote-config-example-check.sh`，logcat 必须出现 `remote=true`。先用 `CYL_FIREBASE_SERVICE_ACCOUNT_JSON` 检查项目是否已有模板，没有才发布 `template.json`（密钥不可用时只给警告并跳过）；勾选 `publish` 则强制发布，覆盖现有模板，因此建议使用专门的测试项目。模拟器在网络未就绪时最多重试 3 次。 | `.github/workflows/remote-config-example.yml` runs on pull requests of this branch and by hand (`workflow_dispatch`): it builds the demo and runs `scripts/remote-config-example-check.sh` on an emulator; logcat must show `remote=true`. It first checks with `CYL_FIREBASE_SERVICE_ACCOUNT_JSON` whether the project has a template and publishes `template.json` only if not (an unusable key only gives a warning and skips); the `publish` input forces it, overwriting the current template, so use a project made for testing. The emulator launch is retried up to 3 times while the network is not ready. |
 | 没有任何 secret 时，演示使用内置模板，`gradle :example-remoteconfig:testDebugUnitTest` 仍可运行；所以 secrets 只决定“是否真的访问 Firebase”，不影响离线测试。 | With no secret at all the demo uses the bundled template and `gradle :example-remoteconfig:testDebugUnitTest` still runs, so the secrets only decide whether Firebase is really reached; offline tests do not depend on them. |
+
+## [CN]iOS 任务因 TLS 错误失败（-9816）
+## [EN]A Firebase SDK iOS job that fails with a TLS error (-9816)
+
+| 中文 | English |
+|:---|:---|
+| **规则**：使用 Firebase SDK 的 iOS 任务以 `A TLS error caused the secure connection to fail`（-9816）失败时，只重跑失败的任务；不要添加重试。失败原因是模拟器的证书校验一直没有得到回答；153 次 macOS 任务运行中出现 5 次。 | **Rule**: a Firebase SDK iOS job that fails with `A TLS error caused the secure connection to fail` (-9816): re-run only the failed job; do not add retries. The failure is the simulator's certificate check going unanswered: 5 in 153 macOS job runs. |
+| 观察到的现象：有系统日志的 4 次失败中，App 向模拟器的 `trustd` 请求校验服务器证书，从未得到回答，约 10 秒后握手失败；94 次通过的运行都得到了回答（最长 1.9 秒）。原生 iOS 那次失败没有系统日志，只有相同的错误码与证书链。证书链正常（`upload.video.google.com`，覆盖 `*.googleapis.com`），网络连接已建立。 | What was seen: in the 4 failures that had a system log, the app asked the simulator's `trustd` to check the server certificate, never got an answer, and the handshake failed after about 10 s; all 94 passing runs got an answer (1.9 s at most). The native iOS failure had no system log, only the same error code and certificate chain. The chain is normal (`upload.video.google.com`, which covers `*.googleapis.com`) and the network connection was up. |
+| 为什么不加重试：失败出现在模拟器启动完成 8 到 20 分钟之后，不是“刚启动网络未就绪”。原生 iOS 脚本原有的 3 次启动（间隔 20 秒）在那次失败中 3 次都失败；重新启动 App 用的仍是同一个已启动的模拟器。通过与失败的运行使用相同的 runner 镜像与库版本。 | Why no retry: the failures came 8 to 20 minutes after the simulator had finished booting, so it is not a network that is not ready yet. The native iOS script's 3 launches, 20 s apart, all failed in that run; a relaunch uses the same booted simulator. Passing and failing runs had the same runner image and library versions. |
+| **尚不知道**：`trustd` 为什么不回答。也还没有看到重跑这样的任务后通过（两个重跑任务 160890876991 与 160916750707 写本节时仍在排队）。 | **Not known**: why `trustd` does not answer. No re-run of such a job has been seen to pass yet (the re-runs 160890876991 and 160916750707 were still queued when this was written). |
+| 下次失败时看哪里：任务制品中的 `trustd[` 行。Flutter 与 React Native 在演示日志 `.txt` 中，原生 iOS 在 `remote-config-example-ios-system.txt` 中。 | Where to look after the next failure: the `trustd[` lines in the job's artifact. Flutter and React Native have them in the demo log `.txt`, native iOS in `remote-config-example-ios-system.txt`. |
+| **TODO**：还没有在 CI runner 上看到过 `trustd` 行。脚本测试用的是假的模拟器工具；该谓词只在本机 iOS 26.5 模拟器上试过；也不知道不回答的 `trustd` 会不会记录有用的内容。下一次运行后确认这些行存在。 | **TODO**: no `trustd` line has been seen on a CI runner yet. The script test uses fake simulator tools; the predicate was only tried on a local iOS 26.5 simulator; it is also not known whether a `trustd` that does not answer logs anything useful. Check after the next run that the lines are there. |
+
+2026-12-22 至 2026-12-27（UTC）最近 60 次运行中的 TLS 失败。The TLS failures in the last 60 runs, 2026-12-22 to 2026-12-27 (UTC):
+
+| run | job | 任务 / Job | 时间 / Time (UTC) | 启动次数 / Launches |
+|:---|:---|:---|:---|:---|
+| 51801387057 | 160145334411 | React Native iOS | 12-25 17:49 | 1 |
+| 51835751170 | 160254824673 | Flutter iOS | 12-25 19:51 | 1 |
+| 51907164677 | 160483921554 | Flutter iOS | 12-26 07:23 | 1 |
+| 52013783209 | 160822118105 | 原生 / native iOS | 12-27 00:43 | 3（均失败 / all failed） |
+| 52000258540 | 160778709954 | Flutter iOS | 12-27 01:36 | 1 |

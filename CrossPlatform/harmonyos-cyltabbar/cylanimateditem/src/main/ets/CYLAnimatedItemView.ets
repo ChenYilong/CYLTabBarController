@@ -920,6 +920,8 @@ export struct CYLAnimatedItemView {
   /** [EN] 'dark' or 'light' draws this item that way whatever the color mode; '' follows it. [CN] 'dark' 或 'light' 使本条目无论颜色模式如何都按该样式绘制；'' 跟随颜色模式。 */
   @Prop @Watch('cylTintDidChange') userInterfaceStyle: string = '';
   @StorageProp('cyl_colorMode') @Watch('cylTintDidChange') private cylExplicitColorMode: string = '';
+  /** [EN] The mode of the host configuration (ColorMode), stored by `CYLLiquidGlass.trackSystemColorMode`; -1 until it is known. [CN] 宿主配置的模式（ColorMode），由 `CYLLiquidGlass.trackSystemColorMode` 存储；得知之前为 -1。 */
+  @StorageProp('cyl_systemColorMode') @Watch('cylTintDidChange') private cylHostColorMode: number = -1;
   @StorageProp('colorMode') @Watch('cylTintDidChange') private cylSystemColorMode: number = ColorMode.LIGHT;
   private cylTintSource: CYLAnimatedItemSource | undefined = undefined;
   /**
@@ -1103,15 +1105,16 @@ export struct CYLAnimatedItemView {
 
 
   /**
-   * [EN] The resolved dark / light decision (the explicit `cyl_colorMode` wins, else the system mode): the one reader of the two stored values. The system
-   *      mode is read from AppStorage as well (after `CYLLiquidGlass.trackSystemColorMode()`), so an item built before its `@StorageProp` synced, as a detached
+   * [EN] The resolved dark / light decision (the explicit `cyl_colorMode` wins, else the system mode): the one reader of the stored values. The system mode is the
+   *      one of the host configuration, or 'colorMode' until that is known. It is read from AppStorage as well (after `CYLLiquidGlass.trackSystemColorMode()`), so an item built before its `@StorageProp` synced, as a detached
    *      or just-built one, already has the right mode at its first render and needs no later update; the `@StorageProp` reads keep the view reactive.
-   * [CN] 解析后的深浅色（明确的 `cyl_colorMode` 优先，否则取系统模式）：两个存储值的唯一读取处。系统模式同时直接从 AppStorage 读取（在 `CYLLiquidGlass.trackSystemColorMode()` 之后），
+   * [CN] 解析后的深浅色（明确的 `cyl_colorMode` 优先，否则取系统模式）：存储值的唯一读取处。系统模式取宿主配置的模式，得知之前取 'colorMode'。它同时直接从 AppStorage 读取（在 `CYLLiquidGlass.trackSystemColorMode()` 之后），
    *      因此在 `@StorageProp` 同步之前构建的条目（未加入窗口或刚构建的）在首次渲染时就有正确的模式，无需后续更新；`@StorageProp` 的读取使视图保持响应式。
    */
   private cylIsDark(): boolean {
     CYLLiquidGlass.trackSystemColorMode();
-    const live: number | undefined = AppStorage.get<number>('colorMode');
+    const host: number = AppStorage.get<number>('cyl_systemColorMode') ?? this.cylHostColorMode;
+    const live: number | undefined = host >= 0 ? host : AppStorage.get<number>('colorMode');
     const explicit = this.userInterfaceStyle.length > 0 ? this.userInterfaceStyle : this.cylExplicitColorMode;
     return CYLLiquidGlass.resolveDark(explicit, live !== undefined ? live : this.cylSystemColorMode);
   }
@@ -1179,7 +1182,7 @@ export struct CYLAnimatedItemView {
   }
 
   aboutToAppear(): void {
-    CYLLiquidGlass.trackSystemColorMode();
+    CYLLiquidGlass.trackSystemColorMode(this.getUIContext().getHostContext());
     // [EN] A badge set at creation: @Watch does not fire for the first value. [CN] 创建时设置的角标：@Watch 对第一个值不会触发。
     this.cylBadgeDidChange();
     this.cylDetectStaticImageKinds();
@@ -1899,7 +1902,9 @@ export struct CYLAnimatedItemView {
         // [CN] 着色的静态图片：把颜色绘制在图标的透明度之上（source in），与下面的动画着色相同。填充、线条与位图图标都能着色，透明部分保持透明，
         //      资源颜色由 ArkUI 按当前深浅色解析。不使用 Image.fillColor：它会填实线条 SVG 的 fill="none" 内部。
         Stack() {
+          // [EN] No image of the item is dragged by the system: a long press would lift it, and the item would get no click. [CN] 条目的图片都不由系统拖动：否则长按会提起图片，条目收不到点击。
           Image(this.cylFallbackImage())
+            .draggable(false)
             .width(this.iconSize)
             .height(this.iconSize)
             .objectFit(ImageFit.Contain)
@@ -1916,6 +1921,7 @@ export struct CYLAnimatedItemView {
         .accessibilityLevel('no')
       } else if (!this.cylIsEmpty(this.cylFallbackImage())) {
         Image(this.cylFallbackImage())
+          .draggable(false)
           .width(this.iconSize)
           .height(this.iconSize)
           .objectFit(ImageFit.Contain)
@@ -1989,6 +1995,7 @@ export struct CYLAnimatedItemView {
       Row() {
         if (!this.cylIsEmpty(this.accessoryImage)) {
           Image(this.accessoryImage).width(cylAnimatedItemAccessorySide(this.accessoryWidth)).height(cylAnimatedItemAccessorySide(this.accessoryHeight)).objectFit(ImageFit.Contain)
+            .draggable(false)
             .id(this.itemId.length > 0 ? `${this.itemId}-accessory-image` : '')
         } else {
           Text(this.accessoryText).fontSize(this.titleFontSize).fontColor(this.cylEffectiveTitleColor())

@@ -179,6 +179,7 @@ export struct CYLAnimatedItemGIFView {
         //      When it fails too, the item reports the failure and keeps its still image (CYLTableViewPlaceHolder 3fe1896d).
         // [CN] ImageKit 无法解码：由 ArkUI Image 解码并播放副本（不受播放器控制）。它也失败时条目报告失败并保留静态图片。
         Image(this.systemImagePath)
+          .draggable(false)
           .width(this.state.width)
           .height(this.state.height)
           .objectFit(ImageFit.Contain)
@@ -190,6 +191,7 @@ export struct CYLAnimatedItemGIFView {
           })
       } else if (this.frame !== undefined) {
         Image(this.frame)
+          .draggable(false)
           .width(this.state.width)
           .height(this.state.height)
           .objectFit(ImageFit.Contain)

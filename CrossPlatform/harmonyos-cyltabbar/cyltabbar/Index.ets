@@ -2,7 +2,7 @@
  * [EN] cyltabbar: CYLTabBarController for HarmonyOS NEXT (ArkTS / ArkUI). [CN] cyltabbar：鸿蒙版 CYLTabBarController（ArkTS / ArkUI）。
  */
 export {
-  CYLTabBarItemAttributes, CYLTabBarItemTitle, CYLTabBarItemSelectedTitle, CYLTabBarItemImage, CYLTabBarItemSelectedImage,
+  CYLTabBarItemAttributes, CYLTabBarItemTitle, CYLTabBarItemSelectedTitle, CYLTabBarItemImage, CYLTabBarItemSelectedImage, CYLTabBarItemDarkImage, CYLTabBarItemSelectedDarkImage,
   CYLTabBarItemIdentifier, CYLTitleOffset, CYLTabBarItemTitleColor, CYLTabBarItemSelectedTitleColor,
   CYLTabBarItemIconColor, CYLTabBarItemSelectedIconColor, CYLTabBarItemIconRenderingMode,
   CYLTabBarItemBackgroundColor, CYLTabBarItemSelectedBackgroundColor, CYLTabBarItemImageInsets

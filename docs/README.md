@@ -49,6 +49,7 @@
 | [鸿蒙端问题清单](HarmonyOS-Issues.md) | [HarmonyOS issues](HarmonyOS-Issues.md) |
 | [鸿蒙液态玻璃对标](HarmonyOS-Liquid-Glass-Parity.md) | [HarmonyOS Liquid Glass parity](HarmonyOS-Liquid-Glass-Parity.md) |
 | [鸿蒙端对齐](HarmonyOS-Parity.md) | [HarmonyOS parity](HarmonyOS-Parity.md) |
+| [图标着色](Icon-Tint.md) | [Icon Tint](Icon-Tint.md) |
 | [纯图标 Tab 的自动居中](Image-Only-Tabs.md) | [Automatic centering of image-only tabs](Image-Only-Tabs.md) |
 | [发布包中的协议声明](License-Notices.md) | [License notices in published packages](License-Notices.md) |
 | [生命周期库 CYLDeallocBlockExecutor](Lifecycle-Library.md) | [The lifecycle library CYLDeallocBlockExecutor](Lifecycle-Library.md) |
@@ -167,6 +168,7 @@ docs/
 ├── HarmonyOS-Issues.md
 ├── HarmonyOS-Liquid-Glass-Parity.md
 ├── HarmonyOS-Parity.md
+├── Icon-Tint.md
 ├── Image-Only-Tabs.md
 ├── License-Notices.md
 ├── Lifecycle-Library.md

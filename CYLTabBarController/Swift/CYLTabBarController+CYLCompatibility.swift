@@ -14,24 +14,40 @@ import CYLUtilsKit
 import CYLBadge
 #endif
 /**
- * [EN] The deprecated Lottie names kept for compatibility (they forward to the neutral animation API) and `-rootWindow`,
- *      declared in `CYLTabBarController (CYLTabBarControllerDeprecated)` and `CYLTabBarController (CYLRootWindow)`. Internal
- *      Swift members with the Objective-C selectors: the generated header must not declare a category of the class (it
- *      is read before it). Translated from Objective-C (docs/Swift-Migration.md, step 104).
- * [CN] 为兼容保留的已废弃 Lottie 名称（转发给通用动画 API）与 `-rootWindow`，声明于 `CYLTabBarController (CYLTabBarControllerDeprecated)` 与
- *      `CYLTabBarController (CYLRootWindow)`。以 Objective-C selector 实现的内部 Swift 成员：生成的头文件不能声明该类的类别（它在类之前被读取）。
- *      已从 Objective-C 翻译（docs/Swift-Migration.md，第 104 步）。
+ * [EN] The deprecated Lottie names kept for compatibility (they forward to the neutral animation API), the layout block
+ *      setter and `-rootWindow`. The members Swift never had are obsoleted for Swift: Objective-C only. Translated from
+ *      Objective-C (docs/Swift-Migration.md, step 104).
+ * [CN] 为兼容保留的已废弃 Lottie 名称（转发给通用动画 API）、布局 block 的设置方法与 `-rootWindow`。Swift 中原本没有的成员对 Swift
+ *      标记为 obsoleted：仅供 Objective-C 使用。已从 Objective-C 翻译（docs/Swift-Migration.md，第 104 步）。
  */
 extension CYLTabBarController {
 
-    @objc(lottieURLs)
-    func cylLottieURLs() -> NSMutableArray {
+    /**
+     [EN] Deprecated: use `tabBarItemAnimationURLs`. [CN] 已废弃：请使用 `tabBarItemAnimationURLs`。
+     */
+    @available(swift, obsoleted: 1.0, renamed: "tabBarItemAnimationURLs")
+    @available(*, deprecated, message: "Use tabBarItemAnimationURLs")
+    @objc public var lottieURLs: NSMutableArray {
         tabBarItemAnimationURLs
     }
 
-    @objc(lottieSizes)
-    func cylLottieSizes() -> NSMutableArray {
+    /**
+     [EN] Deprecated: use `tabBarItemAnimationSizes`. [CN] 已废弃：请使用 `tabBarItemAnimationSizes`。
+     */
+    @available(swift, obsoleted: 1.0, renamed: "tabBarItemAnimationSizes")
+    @available(*, deprecated, message: "Use tabBarItemAnimationSizes")
+    @objc public var lottieSizes: NSMutableArray {
         tabBarItemAnimationSizes
+    }
+
+    /**
+     [EN] Sets the block invoked in `-viewDidLayoutSubviews`. Objective-C only: Swift sets `viewDidLayoutSubviewsBlock`.
+     [CN] 设置在 `-viewDidLayoutSubviews` 中回调的 block。仅供 Objective-C 使用：Swift 直接设置 `viewDidLayoutSubviewsBlock`。
+     */
+    @available(swift, obsoleted: 1.0, message: "Set viewDidLayoutSubviewsBlock")
+    @objc(setViewDidLayoutSubViewsBlock:)
+    public func setViewDidLayoutSubViewsBlock(_ block: CYLViewDidLayoutSubViewsBlock?) {
+        viewDidLayoutSubviewsBlock = block
     }
 
     @objc(lottieViewAdded)

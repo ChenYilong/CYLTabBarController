@@ -74,8 +74,9 @@ extension CYLTabBarController {
     }
 
     /**
-     [EN] The title colors and fonts and the background colors of the tab attributes, on the FlatDesign items (only what changed).
-     [CN] 把 Tab 属性中的标题颜色、字体与背景色应用到扁平样式 item（只改变化的部分）。
+     [EN] The title colors and fonts, the icon colors and the background colors of the tab attributes, on the FlatDesign items (only
+          what changed).
+     [CN] 把 Tab 属性中的标题颜色、字体、图标颜色与背景色应用到扁平样式 item（只改变化的部分）。
      */
     @objc(cyl_syncFlatDesignTabBarItemColors)
     func cylSyncFlatDesignTabBarItemColors() {
@@ -99,6 +100,8 @@ extension CYLTabBarController {
                 textAttributes[key] = value
                 item.setTitleTextAttributes(textAttributes, for: state)
             }
+            item.cylIconColor = attributes[cylTabBarItemIconColor] as? UIColor
+            item.cylSelectedIconColor = attributes[cylTabBarItemSelectedIconColor] as? UIColor
             if let color = attributes[cylTabBarItemBackgroundColor] as? UIColor, item.backgroundColor != color {
                 item.backgroundColor = color
             }

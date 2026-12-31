@@ -26,6 +26,8 @@ Read [docs/PlusButton.md](../../../PlusButton.md) before changing its images, it
 
 With YES on Liquid Glass the title moves into the tab item under the button (#636), so the system draws it in both layers, and `currentTitle` is nil on the button. Read `tabBarItem.title` of the child view controller instead.
 
+An aligned title is shown whole: a UIKit content container whose rounded corners would cut it stops clipping (the title does not move or widen). The button's own `clipsToBounds` is left to the app.
+
 ### When the button's own title is removed, and when it is kept
 
 **Removed** from the button (and from its stand-in) and shown by the tab item: only when **all** of these hold (`cylShowsTitleInTabBarItem()`, run by the title alignment step):
@@ -78,6 +80,7 @@ Related, not a removal:
 
 ## Other limits
 
+- A disabled plus button (`isEnabled = false`) with a plus child view controller blocks that page: swipe, the slot under it, the system tab bar (its item is disabled with it) and VoiceOver. Code (`selectedIndex`) still selects it. docs/Tab-Interactions.md, "Swipe to switch tabs".
 - iOS 27.1 vertical bar (`allowsVerticalBar`, unfolded iPhone Duo): the Y offset methods are ignored, because the button is centered in the bar. Tabs are stacked there, so only the plus button's picture (its frame for a background image or an empty one) is checked before the tabs: `touchableAreaOutsets`, `touchableAreaScale` and `-touchableRect` never take a neighbouring tab's taps. Interactive subviews still get their touches.
 - Taps and `tabBarController:didSelectControl:`: use `plusButton.reportsTapsToDelegate` (default YES; NO keeps the plus button's taps out). ⚠️ `cyl_userInteractionDisabled` / `cyl_shouldNotSelect` are deprecated: they were also the library's selection lock, so the plus button stopped reporting once its page was selected. Do not decide reporting from the layout at creation. See [docs/PlusButton-Badge.md](../../../PlusButton-Badge.md).
 - Touchable area on Liquid Glass: points above the bar reach the plus button through `CYLTabBarOverflowTouchView` (iOS 26+), but a point in a neighboring tab's column goes to the system tab bar's gesture, not the plus button. Do not override `-touchableRect` to return `frame`: it disables `touchableAreaOutsets` and `touchableAreaScale`.

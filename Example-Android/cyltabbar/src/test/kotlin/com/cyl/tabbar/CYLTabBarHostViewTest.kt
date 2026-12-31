@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import androidx.fragment.app.FragmentActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -322,6 +323,132 @@ class CYLTabBarHostViewTest {
         assertSame(drawable, controller.tabBarItems[0].image)
     }
 
+    // [EN] A plus button registration stayed after its host view was gone, so a context must never be given twice. Two views with
+    //      the same identity hash cannot be produced in a test: the check that fails with a hash is that the numbers are counted.
+    //      The other assertions hold with a hash too, as long as it does not collide.
+    // [CN] PlusButton 的注册在宿主视图释放后曾一直保留，因此 context 绝不能重复。测试无法造出 identity hash 相同的两个视图：
+    //      用 hash 时会失败的检查是编号连续计数。其他断言在 hash 不冲突时同样成立。
+    @Test
+    fun eachHostViewHasItsOwnContextForItsLife() = withActivity { activity ->
+        val tabs = items("Home", "Me")
+        val first = hostView(activity)
+        first.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to tabs,
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post", CYLConstants.CYLTabBarItemImage to image(activity)),
+        )
+        val built = waitForController(first)
+        assertNotNull(built.tabBar.plusButton)
+        val context = built.context
+        first.configuration = first.configuration!! + (CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Mine"))
+        waitUntil { first.tabBarController !== built }
+        assertEquals("kept across a rebuild", context, waitForController(first).context)
+        (first.parent as ViewGroup).removeView(first)
+
+        val second = hostView(activity)
+        second.configuration = mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to tabs)
+        val later = waitForController(second)
+        assertNotEquals(context, later.context)
+        assertNull("no plus button of the released view", later.tabBar.plusButton)
+        assertEquals("counted, not hashed", context!!.substringAfterLast('-').toLong() + 1, later.context!!.substringAfterLast('-').toLong())
+    }
+
+    private fun plusConfiguration(activity: FragmentActivity) = mapOf(
+        CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+        CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post", CYLConstants.CYLTabBarItemImage to image(activity)),
+    )
+
+    /** [EN] Sets `configuration` and waits for the controller built from it. [CN] 设置 `configuration` 并等待由它创建的控制器。 */
+    private fun rebuild(host: CYLTabBarHostView, configuration: Map<String, Any?>): CYLTabBarController {
+        val old = host.tabBarController
+        host.configuration = configuration
+        waitUntil { host.tabBarController !== old }
+        return waitForController(host)
+    }
+
+    @Test
+    fun aConfigurationWithoutAPlusButtonTakesItBack() = withActivity { activity ->
+        val host = hostView(activity)
+        val first = rebuild(host, plusConfiguration(activity))
+        assertNotNull(first.tabBar.plusButton)
+        val later = rebuild(host, mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me")))
+        assertNull(later.tabBar.plusButton)
+        assertEquals(-1, later.tabBar.plusButtonIndex())
+        assertNull(CYLPlusButton.providerForTabBarContext(later.context))
+    }
+
+    @Test
+    fun aPlusButtonTheAppRegisteredForItsContextStays() = withActivity { activity ->
+        val context = "host-test-app-plus"
+        @Suppress("UNCHECKED_CAST")
+        val attributes = plusConfiguration(activity)[CYLConstants.CYLTabBarControllerPlusButton] as Map<String, Any?>
+        CYLPlusButton.cyl_registerPlusButtonWithAttributes(activity, attributes, null, context)
+        try {
+            val provider = CYLPlusButton.providerForTabBarContext(context)
+            val host = hostView(activity)
+            val configuration = mapOf(
+                CYLConstants.CYLTabBarControllerContext to context,
+                CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            )
+            assertNotNull(rebuild(host, configuration).tabBar.plusButton)
+            assertNotNull(rebuild(host, configuration + (CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Mine"))).tabBar.plusButton)
+            (host.parent as ViewGroup).removeView(host)
+            assertSame(provider, CYLPlusButton.providerForTabBarContext(context))
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext(context)
+        }
+    }
+
+    // [EN] A removed view may be attached again, so what it registered is taken back at each removal and registered again.
+    // [CN] 移除的视图可能重新附加，因此每次移除时撤销注册，附加时重新注册。
+    @Test
+    fun aRemovedHostViewLeavesNoPlusButtonBehindAndGetsItBack() = withActivity { activity ->
+        val host = hostView(activity)
+        val first = rebuild(host, plusConfiguration(activity))
+        val context = first.context
+        assertNotNull(CYLPlusButton.plusButtonForTabBarContext(context))
+        val root = host.parent as ViewGroup
+        root.removeView(host)
+        assertNull(CYLPlusButton.providerForTabBarContext(context))
+        assertNull(CYLPlusButton.plusButtonForTabBarContext(context))
+        root.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300))
+        waitUntil { host.tabBarController.let { it != null && it !== first } }
+        assertNotNull(waitForController(host).tabBar.plusButton)
+    }
+
+    // [EN] Two host views on one named context: removing one leaves the registration the other one uses.
+    // [CN] 两个宿主视图使用同一个命名 context：移除其中一个不影响另一个使用的注册。
+    @Test
+    fun removingOneOfTwoHostViewsOnANamedContextKeepsItsPlusButton() = withActivity { activity ->
+        val context = "host-test-shared-plus"
+        val configuration = plusConfiguration(activity) + (CYLConstants.CYLTabBarControllerContext to context)
+        try {
+            val first = hostView(activity)
+            val firstController = rebuild(first, configuration)
+            val root = first.parent as ViewGroup
+            val second = CYLTabBarHostView(activity)
+            root.addView(second, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300))
+            root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(2000, android.view.View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            rebuild(second, configuration)
+            root.removeView(second)
+            assertNotNull(CYLPlusButton.providerForTabBarContext(context))
+            firstController.tabBar.cyl_reloadTabButtons()
+            assertNotNull(firstController.tabBar.plusButton)
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext(context)
+        }
+    }
+
+    @Test
+    fun aHostViewWithoutTabsKeepsNoPlusButtonRegistered() = withActivity { activity ->
+        val host = hostView(activity)
+        val context = rebuild(host, plusConfiguration(activity)).context
+        host.configuration = plusConfiguration(activity) + (CYLConstants.CYLTabBarControllerTabBarItemsAttributes to emptyList<Map<String, Any?>>())
+        waitUntil { host.tabBarController == null }
+        assertNull(CYLPlusButton.providerForTabBarContext(context))
+        assertNotNull(rebuild(host, plusConfiguration(activity)).tabBar.plusButton)
+    }
+
     @Test
     fun plusButtonKeyRegistersAPlusButtonWithItsAction() = withActivity { activity ->
         val host = hostView(activity)
@@ -601,6 +728,184 @@ class CYLTabBarHostViewTest {
         touch(android.view.MotionEvent.ACTION_UP, x, y)
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(1, taps)
+    }
+
+    // [EN] No layout follows the end of the show animation: the touch areas are right from its start.
+    // [CN] 显示动画结束后不会再布局：触摸区域从动画开始时就是正确的。
+    @Test
+    fun aBarShownAgainWithAnimationTakesTouchesAtItsPlace() = withActivity { activity ->
+        val root = FrameLayout(activity)
+        activity.setContentView(root)
+        val host = CYLTabBarHostView(activity).apply { heightIncludesOverflow = true }
+        root.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400))
+        fun layOut() {
+            root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(2000, android.view.View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        layOut()
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post",
+                CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)),
+                CYLConstants.CYLPlusButtonCenterYMultiplier to 0.0),
+        )
+        val controller = waitForController(host)
+        val density = activity.resources.displayMetrics.density
+        repeat(3) {
+            layOut()
+            host.layoutParams = host.layoutParams.apply { height = (host.preferredHeight * density).toInt() }
+        }
+        layOut()
+        val before = host.touchableRects
+        assertEquals(2, before.size)
+        host.tabBarHidden = true
+        shadowOf(Looper.getMainLooper()).idle()
+        host.tabBarHidden = false
+        assertTrue("the animation still holds the bar shifted", controller.tabBar.translationY > 0)
+        assertEquals(before, host.touchableRects)
+    }
+
+    /** [EN] A host with a raised plus button, laid out at its preferred height. [CN] 带凸出 PlusButton、按首选高度布局的宿主。 */
+    private fun hostWithPlusButton(activity: FragmentActivity): Pair<CYLTabBarHostView, () -> Unit> {
+        val root = FrameLayout(activity)
+        activity.setContentView(root)
+        val host = CYLTabBarHostView(activity).apply { heightIncludesOverflow = true }
+        root.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400))
+        fun layOut() {
+            root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(2000, android.view.View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        layOut()
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post",
+                CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)),
+                CYLConstants.CYLPlusButtonCenterYMultiplier to 0.0),
+        )
+        waitForController(host)
+        repeat(3) {
+            layOut()
+            host.layoutParams = host.layoutParams.apply { height = (host.preferredHeight * activity.resources.displayMetrics.density).toInt() }
+        }
+        layOut()
+        return host to ::layOut
+    }
+
+    // [EN] A bar the app moved itself takes touches where it is drawn. [CN] App 自己移动的 TabBar 在其绘制位置接收触摸。
+    @Test
+    fun aBarTheAppMovedTakesTouchesWhereItIsDrawn() = withActivity { activity ->
+        val (host, layOut) = hostWithPlusButton(activity)
+        val before = host.touchableRects[0].top
+        host.tabBarController!!.tabBar.translationY = -8f
+        host.requestLayout()
+        layOut()
+        host.layout(host.left, host.top, host.right, host.bottom + 1)
+        assertEquals(before - 8 / activity.resources.displayMetrics.density, host.touchableRects[0].top, 0.5f)
+    }
+
+    // [EN] A bar hidden through the controller (scrolling hides it the same way) takes no touches. [CN] 由控制器隐藏（滚动隐藏同理）的 TabBar 不接收触摸。
+    @Test
+    fun aBarHiddenThroughTheControllerTakesNoTouches() = withActivity { activity ->
+        val (host, layOut) = hostWithPlusButton(activity)
+        var taps = 0
+        host.didTapPlusButton = { taps++ }
+        val before = host.touchableRects
+        assertEquals(2, before.size)
+        val density = activity.resources.displayMetrics.density
+        val x = before[1].centerX() * density
+        val y = (before[1].top + (before[0].top - before[1].top) / 2) * density
+        fun tap() {
+            for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                val event = android.view.MotionEvent.obtain(0, 0, action, x, y, 0)
+                host.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        tap()
+        assertEquals("the tap reaches the plus button", 1, taps)
+        for (animated in listOf(true, false)) {
+            host.tabBarController!!.setTabBarHidden(true, animated)
+            shadowOf(Looper.getMainLooper()).idle()
+            layOut()
+            assertTrue("animated=$animated: ${host.touchableRects}", host.touchableRects.isEmpty())
+            tap()
+            assertEquals("animated=$animated", 1, taps)
+            host.tabBarController!!.setTabBarHidden(false, false)
+            layOut()
+            assertEquals("animated=$animated: back", before, host.touchableRects)
+        }
+    }
+
+    @Test
+    fun theKeyboardCoveringTheBarEndsTheHostViewsTouches() = withActivity { activity ->
+        val root = FrameLayout(activity)
+        activity.setContentView(root)
+        val host = CYLTabBarHostView(activity).apply { heightIncludesOverflow = true }
+        root.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400))
+        fun layOut() {
+            root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(2000, android.view.View.MeasureSpec.EXACTLY))
+            root.layout(0, 0, 1080, 2000)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        layOut()
+        var taps = 0
+        var rectsChanged = 0
+        host.didTapPlusButton = { taps++ }
+        host.touchableRectsDidChange = { rectsChanged++ }
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemTitle to "Post",
+                CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888)),
+                CYLConstants.CYLPlusButtonCenterYMultiplier to 0.0),
+        )
+        val controller = waitForController(host)
+        val density = activity.resources.displayMetrics.density
+        // [EN] As React Native and Flutter do: the view takes its preferred height. [CN] 与 React Native、Flutter 相同：视图使用其需要的高度。
+        repeat(3) {
+            layOut()
+            host.layoutParams = host.layoutParams.apply { height = (host.preferredHeight * density).toInt() }
+        }
+        layOut()
+        assertEquals(2, host.touchableRects.size)
+        assertTrue(rectsChanged > 0)
+        val bar = host.touchableRects[0]
+        val plus = host.touchableRects[1]
+        // [EN] The content starts below the strip; only the plus button reaches into it. [CN] 内容从透明区域下方开始；只有 PlusButton 伸入其中。
+        assertEquals(controller.view.top.toFloat(), bar.top * density, 1f)
+        assertTrue(plus.top < bar.top)
+        fun touch(action: Int, x: Float, y: Float): Boolean {
+            val event = android.view.MotionEvent.obtain(0, 0, action, x, y, 0)
+            return host.dispatchTouchEvent(event).also { event.recycle() }
+        }
+        val x = plus.centerX() * density
+        val y = (plus.top + (bar.top - plus.top) / 2) * density
+        // [EN] The keyboard covers the bar: nothing of it takes a touch, the raised plus button included. [CN] 键盘盖住 TabBar：它的任何部分都不接收触摸，包括凸出的 PlusButton。
+        fun keyboard(height: Int) {
+            controller.windowInsets = {
+                androidx.core.view.WindowInsetsCompat.Builder()
+                    .setInsets(androidx.core.view.WindowInsetsCompat.Type.ime(), androidx.core.graphics.Insets.of(0, 0, 0, height)).build()
+            }
+            controller.view.viewTreeObserver.dispatchOnPreDraw()
+            layOut()
+        }
+        // [EN] With swiping the pages take any touch, so only the host's own check refuses it. [CN] 开启滑动切页时页面接收任何触摸，只有宿主自身的判断会拒绝。
+        controller.cyl_swipesBetweenPages = true
+        controller.view.setOnTouchListener { _, _ -> true }
+        keyboard(900)
+        assertTrue(host.touchableRects.isEmpty())
+        assertFalse(touch(android.view.MotionEvent.ACTION_DOWN, x, controller.view.top + controller.view.height - 2f))
+        keyboard(0)
+        controller.view.setOnTouchListener(null)
+        assertEquals(2, host.touchableRects.size)
+        // [EN] A press on the plus button ends when the keyboard comes up: its delegate goes away. [CN] 键盘弹出时 PlusButton 上的按压结束：它的代理即将移除。
+        val actions = ArrayList<Int>()
+        controller.tabBar.plusButton!!.setOnTouchListener { _, event -> actions.add(event.actionMasked); false }
+        touch(android.view.MotionEvent.ACTION_DOWN, x, y)
+        keyboard(900)
+        assertEquals(listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_CANCEL), actions)
     }
 
     /**

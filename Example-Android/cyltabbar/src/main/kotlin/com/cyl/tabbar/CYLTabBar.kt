@@ -300,6 +300,10 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         item.cyl_viewDidLayoutSubviewsBlock?.let { block -> tabBar?.let { block(it, item, index) } }
     }
 
+    internal fun cyl_cancelPendingLongPress() {
+        removeCallbacks(longPressRunnable)
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -1158,7 +1162,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         if (plus.cyl_alignsTitleWithTabBarItemTitles()) {
             alignPlusButtonTitle(plus, controller)
         } else if (!plusButtonActive || plus.cyl_selectedTitleColor == null) {
-            plus.titleLabel.setTextColor(unselectedTintColor)
+            // [EN] A color the app set on the label wins over the tint. [CN] App 在标签上设置的颜色优先于着色。
+            plus.cyl_setTitleColor(plus.cyl_titleColorOfApp() ?: unselectedTintColor)
         }
     }
 
@@ -1175,7 +1180,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         // [EN] Liquid Glass: unselected in the system color, as the tab titles. [CN] 液态玻璃：未选中时与 Tab 标题一样使用系统颜色。
         val normalColor = if (styleRenderer is CYLLiquidGlassTabBarStyle) unselectedTintColor
                           else controller.cyl_tabBarItemTitleColor ?: unselectedTintColor
-        plus.titleLabel.setTextColor(if (plusButtonActive) selectedColor else normalColor)
+        // [EN] The app's color wins over the unselected one; selected, it stays only on a background image, as a configured color.
+        // [CN] App 的颜色优先于未选中颜色；选中时与配置颜色一样，仅在背景图上保留。
+        val app = plus.cyl_titleColorOfApp()
+        plus.cyl_setTitleColor(if (plusButtonActive) app.takeIf { plus.background != null } ?: selectedColor else app ?: normalColor)
     }
 
     private fun indicatorTarget(): Int = when {
@@ -1536,7 +1544,12 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         return handled
     }
 
+    // [EN] The long press of a finger already down is not to fire for a bar the keyboard covered. [CN] 已按下的手指不应在被键盘盖住的 TabBar 上触发长按。
+    internal fun cyl_cancelPendingLongPresses() = buttons.forEach { it.cyl_cancelPendingLongPress() }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        // [EN] A bar under the keyboard takes no new touch; a press that began before ends as usual. [CN] 键盘下的 TabBar 不接收新的触摸；之前开始的按压照常结束。
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && tabBarController?.isTabBarCoveredByKeyboard == true) return false
         if (event.actionMasked == MotionEvent.ACTION_DOWN && cyl_plusButtonTouchable(event.x, event.y) && plusButton?.let { !Rect(it.left, it.top, it.right, it.bottom).contains((event.x + scrollX).toInt(), event.y.toInt()) } == true) {
             plusRoutedTouch = true
         }

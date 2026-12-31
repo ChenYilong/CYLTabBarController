@@ -237,6 +237,12 @@ open class CYLPlusButton: UIButton {
         didSet { cylPlusButtonDidSetSelected() }
     }
 
+    /// [EN] A disabled plus button also blocks its page: the tab under it is disabled and enabled with it.
+    /// [CN] 被禁用的 PlusButton 同时挡住它的页面：其下方的 Tab 随它一起禁用与启用。
+    open override var isEnabled: Bool {
+        didSet { cylOwningTabBarController()?.cylSyncDisabledPlusButtonPage() }
+    }
+
     open override func layoutSubviews() {
         super.layoutSubviews()
         cylPlusButtonLayoutSubviews()

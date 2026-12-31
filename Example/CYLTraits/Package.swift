@@ -12,8 +12,18 @@ let package = Package(
     products: [.library(name: "CYLDemoTraits", targets: ["CYLDemoTraits"])],
     dependencies: [
         .package(path: "../../Example-Swift/LocalPackages/CYLTabBarController-Swift", traits: [.defaults, "PAG", "Rive"]),
+        // [EN] Listed here too: the project also lists the library's folder, which makes it a root package, and Swift
+        //      Package Manager does not fetch a root package's trait-gated packages for another package's traits.
+        // [CN] 这里也列出：工程同时列出了库的文件夹，使它成为根包，而 Swift Package Manager 不会因为另一个包的 trait
+        //      去下载根包中按 trait 引入的依赖包。
+        .package(url: "https://github.com/libpag/pag-ios.git", from: "4.5.106"),
+        .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0"),
     ],
     targets: [
-        .target(name: "CYLDemoTraits", dependencies: [.product(name: "CYLTabBarController", package: "CYLTabBarController-Swift")]),
+        .target(name: "CYLDemoTraits", dependencies: [
+            .product(name: "CYLTabBarController", package: "CYLTabBarController-Swift"),
+            .product(name: "libpag", package: "pag-ios"),
+            .product(name: "RiveRuntime", package: "rive-ios"),
+        ]),
     ]
 )

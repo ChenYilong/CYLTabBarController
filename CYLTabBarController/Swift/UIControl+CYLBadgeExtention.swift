@@ -55,6 +55,13 @@ enum CYLControlBadgeKeys {
  */
 @objc(CYLBadgeAnchorView)
 final class CYLBadgeAnchorView: UIView {
+    // FIX: a tab with no icon and a title narrower than 10 pt ("A") showed no badge.
+    // [EN] The anchor is as wide as its title or icon: laid out is enough. Other views still need more than 10 pt.
+    // [CN] 锚点与标题或图标同宽：已布局即可。其他视图仍需宽于 10 pt。
+    override func cyl_isReady() -> Bool {
+        !bounds.isEmpty && cylTitleButtonHasHeight
+    }
+
     /**
      * [EN] The view this anchor follows by frame (a tab title, an icon or the whole control), and the part of it the anchor
      *      covers, as fractions of its size. The layers are strong, so the observers are always removed from a live layer.
@@ -68,6 +75,16 @@ final class CYLBadgeAnchorView: UIView {
 
     deinit {
         cylStopFollowing()
+    }
+
+    /// [EN] False while the tab button that holds the followed title has no height yet; true for an anchor without a title.
+    /// [CN] 所跟随标题所在的 Tab 按钮尚无高度时为 false；没有标题的锚点为 true。
+    var cylTitleButtonHasHeight: Bool {
+        var view = (cylTarget as? UILabel)?.superview
+        while let current = view, !(current is UIControl) {
+            view = current.superview
+        }
+        return view.map { $0.bounds.height > 0 } ?? true
     }
 
     /**

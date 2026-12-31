@@ -39,6 +39,7 @@
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = CyltabbarExample/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		AC728B4C797A462EABA83839 /* tab_home.pag */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_home.pag; path = "../../../../Example-Shared/PAGResources/tab-icons/tab_home.pag"; sourceTree = SOURCE_ROOT; };
 		D1228756FF59428EBF52362B /* tab_me.pag */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_me.pag; path = "../../../../Example-Shared/PAGResources/tab-icons/tab_me.pag"; sourceTree = SOURCE_ROOT; };
+		9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = "CYLTabBarController-Swift"; path = "../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -89,6 +90,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */,
 				57E4FBDE11714D12A26B345C /* Assets.xcassets */,
 				D1228756FF59428EBF52362B /* tab_me.pag */,
 				2EEF82390A4E4BB2A1A5AE6A /* tab_moments.pag */,

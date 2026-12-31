@@ -1,0 +1,22 @@
+# [EN] Names of scripts/ios-public-api.json that scripts/check-ios-public-api.sh does not find and accepts.
+#      One line per name: kind owner name # reason ("-" when there is no owner). Never add a line for a removed API.
+# [CN] scripts/ios-public-api.json 中 scripts/check-ios-public-api.sh 找不到但接受的名称。
+#      每行一个名称：kind owner name # 原因（没有 owner 时写 "-"）。不要为被删除的 API 添加行。
+
+method CYLTabBarConfigurationTheme +new  # marked unavailable, not a callable API
+method CYLTabBarConfigurationTheme -init  # marked unavailable, not a callable API
+method CYLTabBarInteractiveTransition -init  # marked unavailable, not a callable API
+method CYLTabBarItemAnimationBasePlayer +new  # marked unavailable, not a callable API
+method CYLTabBarItemAnimationBasePlayer -init  # marked unavailable, not a callable API
+method CYLTabBarItemViewAnimator +new  # marked unavailable, not a callable API
+method CYLTabBarItemViewAnimator -init  # marked unavailable, not a callable API
+method CYLTabBarSlideTransitionAnimator -init  # marked unavailable, not a callable API
+method CYLThemeManager +new  # marked unavailable, not a callable API
+method CYLThemeManager -init  # marked unavailable, not a callable API
+
+class - CYLLottieTabBarItemAnimator  # Lottie adapter, not built by the Xcode project, so not checked
+class - CYLPAGTabBarItemAnimator  # PAG adapter, not built by the Xcode project, so not checked
+class - CYLRiveTabBarItemAnimator  # Rive adapter, not built by the Xcode project, so not checked
+property CYLRiveTabBarItemAnimator animator  # Rive adapter, not built by the Xcode project, so not checked
+function - CYLTabBarItemsAttributesAddingPAGFiles  # PAG adapter, not built by the Xcode project, so not checked
+

@@ -1333,8 +1333,8 @@
    "header": "CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/CYLFlatDesignTabBar/CYLFlatDesignTabBar.h",
    "kind": "property",
    "owner": "CYLFlatDesignTabBar",
-   "name": "0",
-   "key": "CYLFlatDesignTabBar 0",
+   "name": "standardAppearance",
+   "key": "CYLFlatDesignTabBar standardAppearance",
    "comment": "The `UITabBarAppearance` of the flat design tab bar, like `-[UITabBar standardAppearance]`: one appearance object styles the system tab bar (Liquid Glass and the classic style) and this tab bar alike. Nil (the default) keeps the flat design look and the properties below. `CYLTabBarController` assigns `tabBarController.tabBar.standardAppearance` here when the app has set one, so setting the system tab bar's appearance is enough; assigning this property directly also works. When the selected item has its own `-[CYLFlatDesignTabBarItem standardAppearance]`, the whole bar uses that one while it is selected, as `UITabBar` does. Mapping (UITabBarAppearance → flat design tab bar): backgroundEffect → the background blur (nil: no blur) backgroundColor → the background color backgroundImage → the background image backgroundImageContentMode → the background image's content mode shadowImage → the top shadow line (its own height; tinted by shadowColor if template) shadowColor → a hairline at the top when there is no shadowImage (nil/clear: none) selectionIndicatorImage → drawn behind the selected item selectionIndicatorTintColor → tints the selection indicator image stackedItemPositioning → .centered lays the items out centered; .fill / .automatic fill the width stackedItemWidth → the item width when centered (0: equal share of the width) stackedItemSpacing → the spacing between items when centered stackedLayoutAppearance.normal / .selected / .disabled (UITabBarItemStateAppearance): titleTextAttributes → title font, color and other attributes (they override the item's own) titlePositionAdjustment → the title offset when the item has none (`CYLTabBarController.titlePositionAdjustment` wins, as on the system tab bar) iconColor → the icon tint color (template images) badgeTextAttributes → the badge font only (badge colors come from the CYLBadge API, never from the appearance) badgePositionAdjustment → the badge center offset Not mapped: inline/compact inline layouts (the flat design bar is always stacked), scroll edge appearances, `badgeTitlePositionAdjustment` and the focused state. Badge values a state does not customize (equal to a new `UITabBarAppearance`) leave the badge's own settings and `CYLBadgeAppearance` in place."
   },
   {
@@ -1597,8 +1597,8 @@
    "header": "CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/CYLFlatDesignTabBar/CYLFlatDesignTabBarItem.h",
    "kind": "property",
    "owner": "CYLFlatDesignTabBarItem",
-   "name": "0",
-   "key": "CYLFlatDesignTabBarItem 0",
+   "name": "standardAppearance",
+   "key": "CYLFlatDesignTabBarItem standardAppearance",
    "comment": "Like `-[UITabBarItem standardAppearance]`: while this item is selected, the whole flat design tab bar uses this appearance instead of `-[CYLFlatDesignTabBar standardAppearance]`. `CYLTabBarController` assigns the child view controller's `tabBarItem.standardAppearance` here when the app has set one. See `-[CYLFlatDesignTabBar standardAppearance]` for what is mapped."
   },
   {
@@ -8021,8 +8021,8 @@
    "header": "CYLTabBarController/CYLUtils/CYLComponents/CYLTheme/CYLThemeManager.h",
    "kind": "property",
    "owner": "CYLThemeManager",
-   "name": "0",
-   "key": "CYLThemeManager 0",
+   "name": "respondsSystemStyleAutomatically",
+   "key": "CYLThemeManager respondsSystemStyleAutomatically",
    "comment": "Follows the system Dark Mode (iOS 13+), default NO. When YES, a change of the system appearance is turned into a theme identifier by `identifierForTrait`, which then becomes `currentThemeIdentifier`. Set `identifierForTrait` first. Changes while the app is in the background are ignored (iOS takes snapshots in both appearances there) and checked again when it becomes active. `CYLTabBarController` reports appearance changes; without one, call `-updateThemeForTraitCollection:` from your root view controller's `-traitCollectionDidChange:`."
   },
   {

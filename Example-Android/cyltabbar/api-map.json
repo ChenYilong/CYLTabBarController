@@ -531,7 +531,7 @@
   "status": "done",
   "android": "CYLTabBar.hasPlusChildViewController()"
  },
- "CYLFlatDesignTabBar 0": {
+ "CYLFlatDesignTabBar standardAppearance": {
   "status": "n/a",
   "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
@@ -670,7 +670,7 @@
   "status": "n/a",
   "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
- "CYLFlatDesignTabBarItem 0": {
+ "CYLFlatDesignTabBarItem standardAppearance": {
   "status": "n/a",
   "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
@@ -3506,9 +3506,9 @@
   "status": "done",
   "android": "CYLThemeManager.updateThemeForTraitCollection(configuration)"
  },
- "CYLThemeManager 0": {
+ "CYLThemeManager respondsSystemStyleAutomatically": {
   "status": "n/a",
-  "note": "a parsing artifact of a block property"
+  "note": "no separate switch: an Android theme manager follows Dark Mode once `identifierForTrait` is set"
  },
  "CYLThemeManager currentTheme": {
   "status": "done",

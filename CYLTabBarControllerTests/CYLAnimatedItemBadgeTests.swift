@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 import ImageIO
 import XCTest
 import CYLAnimatedItem
-import CYLTabBarController
+@testable import CYLTabBarController
 
 /**
  * [EN] The item badge API of `CYLAnimatedItemView`: the anchor sits on the icon, the badge never moves or shrinks the icon,
@@ -754,7 +754,7 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
     func testThePlusButtonAndItsTabShowOneBadge() throws {
         let context = UUID().uuidString
         let page = UIViewController()
-        // [EN] `@convention(block)`: a plain Swift closure in the dictionary is not an Objective-C block for the controller. [CN] 字典中的普通 Swift 闭包对 controller 而言不是 Objective-C block。
+        // [EN] A `@convention(block)` closure; CYLConfigurationClosureTests covers the other forms. [CN] `@convention(block)` 闭包；其他写法见 CYLConfigurationClosureTests。
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { identifier, _ in identifier == "menu" ? page : UIViewController() }
         let controller = CYLTabBarController(configuration: [
             cylTabBarControllerContext: context,
@@ -1164,6 +1164,25 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         windows.append(window)
         settle(controller.view, 2)
         assertBadges(controller, on: titleFrames(controller, "Messages"), "set when the items became ready")
+    }
+
+    /// [EN] The title has its size before the tab button is placed (54 x 0 on iOS 27): the anchor over it is not a ready host yet.
+    /// [CN] Tab 按钮放置之前（iOS 27 为 54 x 0）标题已有尺寸：此时其上的锚点还不是就绪的宿主。
+    func testATitleAnchorIsNotReadyOnATabButtonWithNoHeight() {
+        for width: CGFloat in [7, 40] {
+            let button = UIControl(frame: CGRect(x: 0, y: 0, width: 54, height: 0))
+            let label = UILabel(frame: CGRect(x: 0, y: 0, width: width, height: 12))
+            button.addSubview(label)
+            let anchor = CYLBadgeAnchorView(frame: .zero)
+            button.addSubview(anchor)
+            anchor.cylFollow(label, unitRect: CGRect(x: 0, y: 0, width: 1, height: 1), in: button)
+            XCTAssertEqual(anchor.bounds.width, width, accuracy: 0.01)
+            XCTAssertFalse(anchor.cyl_isReady(), "\(width) pt title, not ready before placement")
+            XCTAssertFalse(CYLTabBarController.cylIsPlacedBadgeHost(anchor), "\(width) pt title, no height")
+            button.frame.size.height = 49
+            XCTAssertTrue(anchor.cyl_isReady(), "\(width) pt title, ready after placement")
+            XCTAssertTrue(CYLTabBarController.cylIsPlacedBadgeHost(anchor), "\(width) pt title, placed")
+        }
     }
 
     func testABadgeShowsWhenEveryTabIsTitleOnlyAndReadinessIsReported() throws {

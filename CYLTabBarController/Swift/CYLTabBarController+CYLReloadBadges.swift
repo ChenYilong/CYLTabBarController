@@ -23,12 +23,11 @@ private let cylPendingReloadBadgesBlocksKey = CYLUtilsKeys.key("cyl_pendingReloa
  * [EN] Waiting for the tab buttons before running badge blocks (#404), and the target-actions of the classic tab buttons:
  *      added in the layout pass that places them, including buttons UIKit replaced after a change of a tab item's image or
  *      title (#610, #605). Declared in `CYLTabBarController (CYLReloadBadges)` (public) and in CYLTabBarController+CYLPrivate.h
- *      (the rest, called by CYLTabBarController.m). Internal Swift members with the Objective-C selectors: the generated
- *      header must not declare a category of the class (it is read before it). Translated from Objective-C
+ *      (the rest, called by CYLTabBarController.m). Translated from Objective-C
  *      (docs/Swift-Migration.md, step 105).
  * [CN] 在 Tab 按钮创建后再执行角标 block（#404），以及经典 Tab 按钮的点击事件：在放置按钮的布局中添加，包括修改 tabBarItem 的图片或标题后 UIKit
  *      替换的按钮（#610、#605）。声明于 `CYLTabBarController (CYLReloadBadges)`（公开）与 CYLTabBarController+CYLPrivate.h（其余，由
- *      CYLTabBarController.m 调用）。以 Objective-C selector 实现的内部 Swift 成员：生成的头文件不能声明该类的类别（它在类之前被读取）。
+ *      CYLTabBarController.m 调用）。
  *      已从 Objective-C 翻译（docs/Swift-Migration.md，第 105 步）。
  */
 extension CYLTabBarController {
@@ -42,8 +41,15 @@ extension CYLTabBarController {
         return blocks
     }
 
+    /**
+     [EN] Runs `block` once the tab buttons exist, at once if they are laid out; blocks run once each, in order.
+          Objective-C only: Swift uses `perform(whenTabBarItemsReady:)`.
+     [CN] 在 Tab 按钮创建后执行 `block`，已布局时立即执行；各 block 按顺序各执行一次。仅供 Objective-C 使用：Swift 使用
+          `perform(whenTabBarItemsReady:)`。
+     */
+    @available(swift, obsoleted: 1.0, renamed: "perform(whenTabBarItemsReady:)")
     @objc(reloadBadgesWithBlock:)
-    func cylReloadBadges(with block: CYLViewDidLayoutSubViewsBlock?) {
+    public func reloadBadges(with block: CYLViewDidLayoutSubViewsBlock?) {
         if let block { perform(whenTabBarItemsReady: block) }
     }
 
@@ -69,11 +75,22 @@ extension CYLTabBarController {
             if let item = host as? UITabBarItem {
                 host = item.cyl_getActualBadgeSuperView()
             }
-            if let view = host as? UIView, view.bounds.width > 10, view.bounds.height > 0 {
+            if let view = host as? UIView, Self.cylIsPlacedBadgeHost(view) {
                 return true
             }
         }
         return false
+    }
+
+    /// [EN] A title anchor is as wide as its title ("A" is about 7 pt), so laid out is enough for it, but only on a tab button that
+    ///      has a height: the title has its size before iOS 27 places the button (54 x 0). Any other host must be wider than 10 pt.
+    /// [CN] 标题锚点与标题同宽（"A" 约 7 pt），因此已布局即可，但所在的 Tab 按钮必须已有高度：iOS 27 在放置按钮（54 x 0）之前标题就已有尺寸。
+    ///      其他宿主须宽于 10 pt。
+    static func cylIsPlacedBadgeHost(_ view: UIView) -> Bool {
+        if let anchor = view as? CYLBadgeAnchorView {
+            return !anchor.bounds.isEmpty && anchor.cylTitleButtonHasHeight
+        }
+        return view.bounds.width > 10 && view.bounds.height > 0
     }
 
     @objc(cyl_runPendingReloadBadgesBlocksIfReady)

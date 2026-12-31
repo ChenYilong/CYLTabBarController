@@ -76,6 +76,7 @@
 		C1A5CE0E2E00000000FC05B2 /* CYLRemoteConfigSkinPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLRemoteConfigSkinPage.swift; path = "../Example-Shared/RemoteConfigDemo/CYLRemoteConfigSkinPage.swift"; sourceTree = SOURCE_ROOT; };
 		C1A5CE0E2E00000000FC06B2 /* CYLDemoTagList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoTagList.swift; path = "../Example-Shared/CYLDemoTagList.swift"; sourceTree = SOURCE_ROOT; };
 		C1A5CE0E2E00000000FC07B2 /* Configurations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Configurations; path = "../Example-Shared/Configurations"; sourceTree = SOURCE_ROOT; };
+		9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = "CYLTabBarController-Swift"; path = "LocalPackages/CYLTabBarController-Swift"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -109,6 +110,7 @@
 		922DCED41FF63399005C89BE = {
 			isa = PBXGroup;
 			children = (
+				9AC0FFEE2C3064BD0000C901 /* CYLTabBarController-Swift */,
 				DDCED1DA23994595818FD2A6 /* CYLPlusButtonBadgeDemo.swift */,
 				EB35D245850242059F64FAE8 /* CYLPlusButtonSubclass+Layout.swift */,
 				290BE55989ECAEC679C254A1 /* LottieResources */,
