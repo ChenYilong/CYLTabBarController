@@ -75,7 +75,7 @@ platform :ios, '15.0'
 target 'YourApp' do
   use_frameworks!   # [CN] 关键：让 Pod 以 framework（模块）形式构建  [EN] the key line: builds pods as frameworks (modules)
 
-  cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.120.0' }
+  cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
   pod 'CYLUtils', cyl
   pod 'CYLBadge', cyl
   pod 'CYLAnimatedItem', cyl
@@ -105,7 +105,7 @@ import CYLTabBarController
 ```ruby
 platform :ios, '15.0'
 # use_modular_headers!            # [CN] 对所有 Pod 生效  [EN] for every pod
-cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.120.0' }
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
 pod 'CYLUtils', cyl
 pod 'CYLBadge', cyl
 pod 'CYLAnimatedItem', cyl
@@ -122,7 +122,7 @@ pod 'CYLTabBarController', cyl.merge(:modular_headers => true)
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.120.0"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.130.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [

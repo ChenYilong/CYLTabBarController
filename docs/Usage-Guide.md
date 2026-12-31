@@ -147,7 +147,7 @@
 | 在文件 `Podfile` 中加入以下内容： | Add the following content to the `Podfile`: |
 
  ```
- cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.120.0' }
+ cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
  pod 'CYLUtils', cyl
  pod 'CYLBadge', cyl
  pod 'CYLAnimatedItem', cyl
@@ -206,7 +206,7 @@
 | （此处示例可能是旧版本，使用时请替换为最新版，最新版信息可以从这里获取：[podspec](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec)。） | This example may use an older version. Replace it with the latest version when needed; the latest version is available in the [podspec](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec). |
 
 ```
-cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.120.0' }
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
 pod 'CYLUtils', cyl
 pod 'CYLBadge', cyl
 pod 'CYLAnimatedItem', cyl
@@ -764,7 +764,7 @@ private func addRotateAnimation(on view: UIView) {
 
  ```ruby
  # 只引入角标 / badges only
- cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.120.0' }
+ cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
  pod 'CYLUtils', cyl
  pod 'CYLBadge', cyl
  pod 'CYLAnimatedItem', cyl
@@ -1268,7 +1268,7 @@ CYLTabBar(items: items, styleType: 'liquidGlass', selectedIndex: index, badgeVal
  platform :ios, '15.0'
 # Uncomment the next line when you want all Pods as static framework
 # use_modular_headers!
-cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.120.0' }
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
 pod 'CYLUtils', cyl
 pod 'CYLBadge', cyl
 pod 'CYLAnimatedItem', cyl

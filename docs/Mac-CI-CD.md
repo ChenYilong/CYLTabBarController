@@ -33,7 +33,7 @@
 | [推荐流水线设计](#cn推荐流水线设计) | [Recommended pipeline](#enrecommended-pipeline) |
 | [已添加的 CI workflow](#cn已添加的-ci-workflow) | [The CI workflow](#enthe-ci-workflow) |
 | [发布流程](#cn发布流程) | [Releasing](#enreleasing) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [未完成：1.120.0 的完整本地 dry run](#cn未完成11200-的完整本地-dry-run) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Open: The full local dry run of 1.120.0](#enopen-the-full-local-dry-run-of-11200) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [未完成：1.130.0 的完整本地 dry run](#cn未完成11300-的完整本地-dry-run) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Open: The full local dry run of 1.130.0](#enopen-the-full-local-dry-run-of-11300) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [运行环境：macos-26](#cn运行环境macos-26) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Runner: macos-26](#enrunner-macos-26) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [CI 提速与脚本检查](#cnci-提速与脚本检查) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Faster CI and script checks](#enfaster-ci-and-script-checks) |
 | [首次运行结果](#cn首次运行结果) | [First run results](#enfirst-run-results) |
@@ -233,8 +233,8 @@ jobs:
 | **必需检查**：用 `GITHUB_TOKEN` 创建的 PR 不会触发其他 workflow，因此若 master 设置了必需检查，这个 PR 不会自动运行 CI。它只修改 Cartfile 与文档中的版本号；可以由管理员绕过合并（ruleset 的 Bypass list），或在本地向该分支推送一次提交以触发 CI。 | **Required checks**: pull requests created with `GITHUB_TOKEN` do not trigger other workflows, so if master requires checks, CI does not run on this pull request by itself. It only changes version numbers in the Cartfile and the docs; an admin can merge it through the ruleset's bypass list, or push one commit to its branch locally to trigger CI. |
 | **Token 过期**：trunk 令牌过期问题已随 CocoaPods 发布步骤一起移除。 | **Token expiry**: the trunk token expiry issue is gone with the CocoaPods publish step. |
 
-### [CN]未完成：1.120.0 的完整本地 dry run
-### [EN]Open: The full local dry run of 1.120.0
+### [CN]未完成：1.130.0 的完整本地 dry run
+### [EN]Open: The full local dry run of 1.130.0
 
 | 中文 | English |
 |:---|:---|

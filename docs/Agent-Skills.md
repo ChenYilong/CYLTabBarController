@@ -61,7 +61,7 @@
 | 步骤 | 中文 | English |
 |:---|:---|:---|
 | 1 | 确认环境：Swift 6.1 工具链（Xcode 16.3 或更新，包 traits 需要）、App 最低 iOS 15、已安装 Claude Code（或能读取 `.agents/skills` 的其他工具）。 | Check the environment: a Swift 6.1 toolchain (Xcode 16.3 or later; package traits need it), the app's minimum iOS 15, Claude Code installed (or another tool that reads `.agents/skills`). |
-| 2 | 选一个版本。用最新的 tag（发布会创建 tag 1.120.0；在它之前最新的 tag 是 1.110.0）；库与 Skill 用同一个。 | Pick one version: the latest tag (the release creates tag 1.120.0; the latest tag before it is 1.110.0), the same for the library and the skills. |
+| 2 | 选一个版本。用最新的 tag（发布会创建 tag 1.130.0；在它之前最新的 tag 是 1.110.0）；库与 Skill 用同一个。 | Pick one version: the latest tag (the release creates tag 1.130.0; the latest tag before it is 1.110.0), the same for the library and the skills. |
 | 3 | 添加库（见下方代码 1）。App 里不要同时用 SPM 和 CocoaPods 引入本库。PAG、SVGA、Rive 用同名 trait 开启，默认只有 Lottie；写出 trait 名会替换默认值，所以要同时写上 Lottie。 | Add the library (code 1 below). Never bring the library in through both SPM and CocoaPods. PAG, SVGA and Rive are switched on with traits of the same name; Lottie is the default, and naming a trait replaces the default, so name Lottie too. |
 | 4 | 安装 Skill，方案 A（源码仓库，现在可用）：见下方代码 2，把 `<tag>` 换成第 2 步的 tag（1.110.0 或更新），或改用 `#master`；1.110.0 之前的 tag（见上方状态）没有 `.claude-plugin`。方案 B（镜像，体积小）：同一命令，把仓库换成 `ChenYilong/CYLTabBarController-Swift`，用同一个 tag。镜像的默认分支和 tag 1.110.0 带有 `.claude-plugin`；1.110.0 之前的 tag（见上方状态）没有。在源码仓库本次改动之后的 master 以及从它打的 tag 上，插件清单 `.claude-plugin/plugin.json` 指向 `docs/instructions/skills`；tag 1.110.0（源码仓库与镜像）仍指向 `.agents/skills`。`.agents/skills` 与 `.claude/skills` 两个符号链接保留给读取它们的工具；镜像同步脚本把镜像里那份清单改写为 `.agents/skills`。其他工具：把同一个 tag 的 skill 复制进你的项目（源码仓库在 `docs/instructions/skills`，其中 `.agents/skills` 只是符号链接；镜像在 `.agents/skills`）。 | Install the skills. Route A (source repository, usable now): code 2 below with `<tag>` replaced by the tag from step 2 (1.110.0 or newer), or use `#master`; the tags before 1.110.0 (listed in the state above) do not carry `.claude-plugin`. Route B (the small mirror): the same commands with the repository `ChenYilong/CYLTabBarController-Swift`, same tag. The mirror's default branch and tag 1.110.0 carry `.claude-plugin`; the tags before 1.110.0 (listed in the state above) do not. In the source repository, on master after this change and in tags cut from it, the plugin manifest `.claude-plugin/plugin.json` points at `docs/instructions/skills`; tag 1.110.0 (source and mirror) still names `.agents/skills`; the symlinks `.agents/skills` and `.claude/skills` stay for the tools that read them; the mirror sync script rewrites the mirror's copy of the manifest to `.agents/skills`. Other tools: copy the skills of the same tag into your project (in the source repository they are in `docs/instructions/skills`, where `.agents/skills` is only a symlink; in the mirror they are in `.agents/skills`). |
 | 5 | 重启会话。Claude Code 把它们显示为 `/cyltabbarcontroller-skills:<skill>`。 | Restart the session. Claude Code shows them as `/cyltabbarcontroller-skills:<skill>`. |
@@ -75,10 +75,10 @@ Code 1 (SwiftPM, `Package.swift` of your app, or Xcode: File ▸ Add Package Dep
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.120.0"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.130.0"),
 ],
 // Lottie is the default trait. Naming a trait replaces the default, so list Lottie too:
-// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.120.0", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
+// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.130.0", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
 ```
 
 Code 2 (Claude Code; replace `<ref>` with a tag or `master`):

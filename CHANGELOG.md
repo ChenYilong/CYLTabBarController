@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.120.0
+## 1.130.0
 
 ### Fixed: iOS, compiler crash on Xcode 26.2 and 26.3 for the forwarded C names (partial fix) / 修复：iOS 已转发的 C 名称在 Xcode 26.2、26.3 上不再导致编译器崩溃（部分修复）
 
