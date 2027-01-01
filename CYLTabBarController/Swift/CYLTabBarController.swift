@@ -24,6 +24,7 @@ import CYLAnimatedItemViews
 public typealias CYLViewDidLayoutSubViewsBlock = (CYLTabBarController) -> Void
 /// [EN] The block called when a tab is long pressed. [CN] 长按 Tab 时调用的 block。
 public typealias CYLTabBarControllerDidLongPressControlBlock = (CYLTabBarController, UIControl) -> Void
+public typealias CYLTabBarControllerItemsForLongPressControlBlock = (CYLTabBarController, UIControl) -> [CYLTabCardItem]
 /// [EN] The completion of the configuration loaders. [CN] 配置加载方法的回调。
 public typealias CYLTabBarControllerConfigurationCompletion = (CYLTabBarController?, Error?) -> Void
 /// [EN] The provider of a view shown in place of a tab's icon. [CN] 显示在 Tab 图标位置的视图的提供 block。
@@ -53,12 +54,20 @@ public protocol CYLTabBarControllerDelegate: UITabBarControllerDelegate {
                                    viewController: UIViewController?)
     @objc(tabBarController:didLongPressControl:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, didLongPress control: UIControl)
+    @objc(tabBarController:itemsForLongPressControl:)
+    optional func tabBarController(_ tabBarController: CYLTabBarController, itemsForLongPress control: UIControl) -> [CYLTabCardItem]
     @objc(tabBarController:shouldPerformCustomActionForViewController:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, shouldPerformCustomActionFor viewController: UIViewController) -> Bool
     @objc(tabBarController:performCustomActionForViewController:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, performCustomActionFor viewController: UIViewController)
     @objc(tabBarController:shouldShowPlatterLiquidLensViewForControl:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, shouldShowPlatterLiquidLensViewFor control: UIControl) -> Bool
+    /**
+     * [EN] The tabs were reordered or the order was reset; `identifiers` holds every tab's identifier in the new order.
+     * [CN] Tab 已重排或顺序已还原；`identifiers` 为新顺序下全部 Tab 的标识。
+     */
+    @objc(tabBarController:didReorderTabsWithIdentifiers:)
+    optional func tabBarController(_ tabBarController: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String])
 }
 
 /**
@@ -480,7 +489,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     }
 
     open override var selectedIndex: Int {
-        get { tabBarStyleType == .flatDesign ? storedSelectedIndex : super.selectedIndex }
+        get { cylSelectedIndexInLibraryMore() ?? (tabBarStyleType == .flatDesign ? storedSelectedIndex : super.selectedIndex) }
         set { cylSetSelectedIndex(UInt(newValue)) }
     }
 
@@ -563,8 +572,25 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     }
 
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        // [EN] UIKit may set the tabs again in here, from `viewControllers` (seen on iPhone Duo): with the library "More" it
+        //      must get its own short list, or its own "More" replaces the library's.
+        // [CN] UIKit 可能在此按 `viewControllers` 重新设置 Tab（在 iPhone Duo 上出现）：使用库的「更多」时它应读到自己的短列表，
+        //      否则 UIKit 的「更多」会取代库的。
+        let wasHanding = isHandingTabsToUIKit
+        isHandingTabsToUIKit = wasHanding || cylLibraryMore != nil
         super.traitCollectionDidChange(previousTraitCollection)
+        isHandingTabsToUIKit = wasHanding
         cylTraitCollectionDidChange(from: previousTraitCollection)
+        // [EN] Tabs set at a regular width have no library "More": set them again once the width is compact, so that they
+        //      fold. An installed "More" is left as it is.
+        // [CN] 常规宽度下设置的 Tab 没有库的「更多」：宽度变为紧凑后重新设置，使其折叠。已安装的「更多」保持不变。
+        if cylLibraryMore == nil, previousTraitCollection?.horizontalSizeClass == .regular,
+           traitCollection.horizontalSizeClass == .compact {
+            let tabs = cylViewControllersByRemovingPlusSlot(viewControllers)
+            if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
+                viewControllers = tabs
+            }
+        }
     }
 
     // MARK: - Properties with logic

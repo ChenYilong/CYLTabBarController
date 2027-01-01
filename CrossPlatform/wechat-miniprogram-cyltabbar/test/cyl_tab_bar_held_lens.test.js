@@ -16,6 +16,7 @@ const BAR_JS = path.join(__dirname, '../src/cyl-tab-bar/index.js')
 const BAR_WXML = path.join(__dirname, '../src/cyl-tab-bar/index.wxml')
 const ITEM_JS = path.join(__dirname, '../src/cyl-tab-bar-item/index.js')
 const ITEM_WXML = path.join(__dirname, '../src/cyl-tab-bar-item/index.wxml')
+const { CylTapRecovery } = require('../src/cyl-utils/cyl_tap_recovery')
 
 /**
  * [EN] The definition of a Component file, loaded with a stub `Component` (as in cyl_tab_bar_selection.test.js).
@@ -40,6 +41,8 @@ function barInstance() {
   const bar = {
     data: { ...definition.data, cylHeldKey: '' },
     writes: 0,
+    // [EN] The recovery `attached` creates (the real module, with no tap to recover here). [CN] `attached` 创建的补回（真实模块；此处没有需要补回的 tap）。
+    cylTapRecovery: new CylTapRecovery(() => {}, () => true),
     setData(patch) {
       this.writes += 1
       Object.assign(this.data, patch)
@@ -81,24 +84,31 @@ test('touching a tab holds it: the bar records that key, and a touch on the same
 test('a move keeps the hold; the end of the touch gives the lens back', () => {
   const bar = barInstance()
   bar.cylOnTouchStart(touch('b'))
+  bar.cylOnTouchMove()
+  assert.equal(bar.data.cylHeldKey, 'b', 'touchmove only clears the long press timer and keeps the hold')
   bar.cylOnTouchEnd()
-  assert.equal(bar.data.cylHeldKey, 'b', 'touchmove calls cylOnTouchEnd, which only clears the long press timer')
-  bar.cylOnHoldEnd()
+  assert.equal(bar.data.cylHeldKey, '')
+})
+
+test('a touch cancel gives the lens back too', () => {
+  const bar = barInstance()
+  bar.cylOnTouchStart(touch('b'))
+  bar.cylOnTouchCancel()
   assert.equal(bar.data.cylHeldKey, '')
 })
 
 test('ending a touch that holds nothing writes nothing', () => {
   const bar = barInstance()
-  bar.cylOnHoldEnd()
+  bar.cylOnTouchEnd()
   assert.equal(bar.data.cylHeldKey, '')
   assert.equal(bar.writes, 0)
 })
 
 test('the touch end and the touch cancel release the hold; a move does not', () => {
   const wxml = fs.readFileSync(BAR_WXML, 'utf8')
-  assert.match(wxml, /bindtouchend="cylOnHoldEnd"/)
-  assert.match(wxml, /bindtouchcancel="cylOnHoldEnd"/)
-  assert.match(wxml, /bindtouchmove="cylOnTouchEnd"/)
+  assert.match(wxml, /bindtouchend="cylOnTouchEnd"/)
+  assert.match(wxml, /bindtouchcancel="cylOnTouchCancel"/)
+  assert.match(wxml, /bindtouchmove="cylOnTouchMove"/)
 })
 
 test('one lens: the held tab shows it, and the selected tab does not while another tab is held', () => {

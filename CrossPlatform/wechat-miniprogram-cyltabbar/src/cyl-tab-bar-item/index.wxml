@@ -1,7 +1,7 @@
 <!-- [EN] An animated icon (or an image) with its badge, and a title. [CN] 动画图标（或图片）与角标，以及标题。 -->
 <view
   class="cyl-item cyl-item-style-{{cylItemStyle}} {{isDark ? 'cyl-item-dark' : ''}} {{m.selected ? 'cyl-item-selected' : ''}} {{m.centered ? 'cyl-item-centered' : ''}} {{animationClass}}"
-  hover-class="cyl-item-pressed"
+  hover-class="{{cardOpen ? 'none' : 'cyl-item-pressed'}}"
   hover-stay-time="120"
   style="{{m.itemStyle}}"
   bindtap="cylOnTap"

@@ -74,6 +74,8 @@ CRITERIA = [
 
 
 STATUS_PROPOSED_NA = 'TODO: N/A on HarmonyOS:'
+# [EN] Ran in device cases, not verified name by name: counted as built. [CN] 在设备用例中运行过、未逐个名称验证：按已编译计。
+STATUS_RUN = 'built; run on the API 21 emulator'
 
 
 def is_done(value):
@@ -91,7 +93,7 @@ def status_of(value):
         return 'na'
     if STATUS_VERIFIED in value:
         return 'verified'
-    if STATUS_BUILT in value:
+    if STATUS_BUILT in value or STATUS_RUN in value:
         return 'built'
     return None
 

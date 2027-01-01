@@ -42,11 +42,16 @@
   transform: translateX(-200px);
 }
 
+/* [EN] One line with an ellipsis, so a long title never widens its slot. [CN] 单行省略，长标题不会撑宽自己的槽位。 */
 .cyl-item-title {
+  max-width: 100%;
   margin-top: 2px;
+  overflow: hidden;
   font-size: 10px;
   line-height: 12px;
   color: #8e8e93;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cyl-item-selected .cyl-item-title {

@@ -21,7 +21,7 @@ function cylBar() {
   delete require.cache[require.resolve(file)]
   require(file)
   delete global.Component
-  const bar = { cylBadges: {}, cylBadgeAttributes: {}, cylCovers: {}, cylModel: null }
+  const bar = { data: {}, cylBadges: {}, cylBadgeAttributes: {}, cylCovers: {}, cylModel: null }
   Object.assign(bar, definition.methods)
   return bar
 }

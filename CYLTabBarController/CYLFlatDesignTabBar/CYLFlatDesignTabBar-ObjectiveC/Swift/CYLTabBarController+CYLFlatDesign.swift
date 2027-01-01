@@ -307,7 +307,18 @@ extension CYLTabBarController {
         let systemItems = tabBar.items ?? []
         let hasMoreItem = systemItems.contains(moreNavigationController.tabBarItem)
         var items: [CYLFlatDesignTabBarItem] = []
-        if hasMoreItem {
+        if let more = cylLibraryMore {
+            // [EN] The first tab, the slot, and the library "More". [CN] 第一个 Tab、slot 与库的「更多」。
+            for viewController in viewControllers.prefix(max(systemItems.count - 1, 0)) {
+                guard let item = viewController.cyl_tabBarItem else {
+                    continue
+                }
+                viewController.cylFlatDesignSetTabBarController(self)
+                items.append(item)
+                viewController.cyl_tabButton = item.tabBarButton
+            }
+            items.append(cylFlatDesignItem(ofLibraryMore: more, index: items.count))
+        } else if hasMoreItem {
             // [EN] Every system item but the last (More) has its view controller. [CN] 除最后一个（More）外，每个系统 item 都有对应的子控制器。
             for viewController in viewControllers.prefix(max(systemItems.count - 1, 0)) {
                 guard let item = viewController.cyl_tabBarItem else {
@@ -348,6 +359,16 @@ extension CYLTabBarController {
         }
         cylFlatDesignSyncSystemItems()
         cylFlatDesignHost.setItems(NSMutableArray(array: items))
+    }
+
+    /// [EN] The FlatDesign item of the library "More" (made from its `tabBarItem` on first use).
+    /// [CN] 库「更多」的扁平样式 item（首次使用时根据其 `tabBarItem` 创建）。
+    private func cylFlatDesignItem(ofLibraryMore more: UIViewController, index: Int) -> CYLFlatDesignTabBarItem {
+        let item: CYLFlatDesignTabBarItem = more.cyl_tabBarItem
+        item.cylFlatDesignSetTabBarController(self)
+        item.childViewController = more
+        item.index = UInt(index)
+        return item
     }
 
     /**
@@ -802,7 +823,10 @@ extension CYLTabBarController {
             return
         }
         var item: CYLFlatDesignTabBarItem?
-        if cylFlatDesignShowsMoreNavigationController(),
+        if let more = cylLibraryMore, Int(selectedIndex) < (viewControllers ?? []).count,
+           more.folds((viewControllers ?? [])[Int(selectedIndex)]) {
+            item = more.cyl_tabBarItem
+        } else if cylFlatDesignShowsMoreNavigationController(),
            let moreIndex = (tabBar.items ?? []).firstIndex(where: { $0 === moreNavigationController.tabBarItem }),
            Int(selectedIndex) >= moreIndex {
             item = moreNavigationController.cyl_tabBarItem
