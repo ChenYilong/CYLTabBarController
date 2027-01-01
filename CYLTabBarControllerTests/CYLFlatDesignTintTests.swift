@@ -44,6 +44,23 @@ final class CYLFlatDesignTintTests: XCTestCase {
         XCTAssertTrue(player.customCalls.isEmpty, "the custom colors are not touched: \(player.customCalls)")
     }
 
+    func testADeselectedFlatTabStopsItsOwnGIFFrames() throws {
+        let bar = try makeBar()
+        let frames = [icon(), UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 20, height: 20))
+        }]
+        let animated = try XCTUnwrap(UIImage.animatedImage(with: frames, duration: 0.4))
+        let gifTab = try XCTUnwrap(bar.buttons.first as? CYLFlatDesignTabBarButton)
+        gifTab.tabBarItem.image = animated
+        gifTab.isSelected = false
+        gifTab.isSelected = true
+        XCTAssertTrue(gifTab.imageView.isAnimating, "the selected GIF tab plays its frames")
+        gifTab.isSelected = false
+        XCTAssertFalse(gifTab.imageView.isAnimating, "a deselected GIF tab stops its frames at once")
+        XCTAssertNil(gifTab.imageView.animationImages, "the normal icon is shown again")
+    }
+
     private var windows: [UIWindow] = []
     private var temporaryFiles: [URL] = []
 
