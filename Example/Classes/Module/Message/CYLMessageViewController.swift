@@ -20,7 +20,7 @@ import CYLDeallocBlockExecutor
 @objc(CYLMessageViewController)
 class CYLMessageViewController: CYLDemoBadgeTableViewController {
 
-    override var placeholderAnimation: CYLDemoPlaceholderAnimation { .lottie }
+    override var placeholderAnimation: CYLDemoPlaceholderAnimation { .rive }
 
     override func viewDidLoad() {
         super.viewDidLoad()
