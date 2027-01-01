@@ -43,9 +43,12 @@ public final class CYLConstants {
     /**
      * [EN] FIX: issue #787. How a tab's icon takes its colors: "template" (tinted with the icon colors, else the bar's tint;
      *      one image serves both states), "original" (keeps its own colors, even with an icon color set) or "automatic"
-     *      (default: tinted when it has an icon color). The controller keys are the defaults of every tab without its own.
+     *      (default: a name, path or URL keeps its colors, even with an icon color; a "system:" name is a template; a drawable object
+     *      is a template except in FlatDesign). An icon set with `setTabBarItemIcon` is never tinted. The controller keys are the
+     *      defaults of every tab without its own.
      * [CN] FIX: issue #787。Tab 图标如何取色："template"（用图标颜色着色，否则用 TabBar 的着色；一张图用于两种状态）、"original"
-     *      （保持原色，即使设置了图标颜色）或 "automatic"（默认：有图标颜色时着色）。Controller 级的键是没有单独设置的所有 Tab 的默认值。
+     *      （保持原色，即使设置了图标颜色）或 "automatic"（默认：名称、路径、URL 保持原色，即使设置了图标颜色；"system:" 名称为模板；
+     *      drawable 对象除扁平样式外为模板）。用 `setTabBarItemIcon` 设置的图标从不着色。Controller 级的键是没有单独设置的所有 Tab 的默认值。
      */
     public static final String CYLTabBarItemIconRenderingMode = "CYLTabBarItemIconRenderingMode";
     public static final String CYLTabBarControllerIconRenderingMode = "CYLTabBarControllerIconRenderingMode";
