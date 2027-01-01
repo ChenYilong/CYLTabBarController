@@ -91,7 +91,7 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
     /// [EN] #19: "Messages" and "Me" need login (block API). [CN] #19：「消息」「我的」需要登录（block 方式）。
     private func setUpLoginRequiredTabs() {
         // [EN] "Me" has no identifier, so it uses its class name (#408). [CN] 「我的」没有设置标识，使用类名（#408）。
-        cyl_loginRequiredTabBarItemIdentifiers = ["message", NSStringFromClass(CYLMineViewController.self)]
+        cyl_loginRequiredTabBarItemIdentifiers = ["Messages", NSStringFromClass(CYLMineViewController.self)]
         cyl_loginHandler = { tabBarController, viewController, completion in
             tabBarController.cylDemoPresentLogin(for: viewController, completion: completion)
         }
@@ -174,7 +174,7 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
         ]
         let third: [String: Any] = [
             cylTabBarItemTitle: cylDemoLocalizedString("消息"),
-            cylTabBarItemIdentifier: "message",
+            cylTabBarItemIdentifier: "Messages",
             // [EN] A dark image under any name. [CN] 任意名称的深色图片。
             cylTabBarItemImage: "message_normal",
             cylTabBarItemDarkImage: "message_normal_night",
@@ -405,7 +405,7 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
         }
         switch identifier {
         case "plus", "camera": NSLog("   plus button of context %@", tabBarController.context ?? "")
-        case "message": NSLog("   message tab, wherever it is now")
+        case "Messages": NSLog("   message tab, wherever it is now")
         case "CYLMineViewController": NSLog("   mine tab, by its default identifier (class name)")
         default: break
         }
