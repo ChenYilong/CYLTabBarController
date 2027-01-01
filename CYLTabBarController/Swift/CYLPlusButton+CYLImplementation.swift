@@ -888,6 +888,10 @@ extension CYLPlusButton {
      *      colors, and the plus button keeps only its image, in place of the tab icon.
      * [CN] 液态玻璃下，PlusButton 有标题与图片，且 `+alignsTitleWithTabBarItemTitles` 返回 YES：标题改由 PlusButton 下方的 TabBarItem 显示，系统在两个图层中
      *      以 Tab 的字体、位置和颜色绘制；PlusButton 只保留图片，替换 Tab 的图标。
+     *
+     * [EN] In the iOS 27.1 vertical bar the platter is outside the tab bar, so the stand-in has no `UITabBar` above it: being in
+     *      the platter's selected layer counts too.
+     * [CN] iOS 27.1 竖向栏中 platter 不在 TabBar 内，替身的父视图链上没有 `UITabBar`：位于 platter 选中图层中同样算数。
      */
     @objc(cyl_plusButtonShowsTitleInTabBarItem)
     func cylShowsTitleInTabBarItem() -> Bool {
@@ -897,7 +901,7 @@ extension CYLPlusButton {
         if (cylPlusButtonStorage.movedTitle ?? "").isEmpty && (currentTitle ?? "").isEmpty {
             return false
         }
-        return cylPlusButtonSystemTabBar(of: superview) != nil
+        return cylPlusButtonSystemTabBar(of: superview) != nil || cylIsInPlatterSelectedLayer()
     }
 
     /**

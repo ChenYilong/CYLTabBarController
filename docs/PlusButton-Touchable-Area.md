@@ -126,6 +126,10 @@ flowchart TD
     up --> act["Plus button action → didSelectControl"]
 ```
 
+| 中文 | English |
+|:---|:---|
+| 例外：iOS 27.1 竖向栏中 Tab 上下排列，先于 Tab 判断的只有 PlusButton 的图片范围（背景图或空图片时为其 frame），因此 `touchableAreaOutsets`、`touchableAreaScale` 和 `-touchableRect` 不会抢走相邻 Tab 的点击。TODO：带子控制器的 PlusButton、背景图按钮与展开姿态尚未验证。 | Exception: in the iOS 27.1 vertical bar the tabs are stacked, so only the plus button's picture (its frame for a background image or an empty one) is checked before the tabs: `touchableAreaOutsets`, `touchableAreaScale` and `-touchableRect` never take a neighbouring tab's taps. TODO: not verified with a plus child page, a background-image button, or unfolded. |
+
 ## [CN]修复的问题
 ## [EN]What was fixed
 

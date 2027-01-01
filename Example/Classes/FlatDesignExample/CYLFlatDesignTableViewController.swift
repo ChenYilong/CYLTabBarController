@@ -127,7 +127,7 @@ class CYLFlatDesignTableViewController: UITableViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        demoTagList?.reload()
+        demoTagList?.reloadIfChanged(for: self)
     }
 
     @objc private func refreshTabBar(_ _: Any?) {
