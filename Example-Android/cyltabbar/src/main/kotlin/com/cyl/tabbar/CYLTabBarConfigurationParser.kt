@@ -1742,6 +1742,9 @@ private object CYLProtobufSchema {
             15 to ("CYLTabBarControllerSelectedIconColor" to "string"),
             // [EN] The animation of configuration badges. [CN] 配置角标的动画。
             16 to ("CYLTabBarControllerBadgeAnimationType" to "string"),
+            // [EN] The scrollable mode. [CN] 滚动模式。
+            17 to ("CYLTabBarControllerScrollMode" to "string"),
+            18 to ("CYLTabBarControllerItemSpaceInScrollMode" to "string"),
         ),
         "CYLTabBarTheme" to mapOf(1 to ("CYLTabBarThemeIdentifier" to "string"), 2 to ("CYLTabBarThemeValues" to "map")),
         "CYLTabBarItem" to itemFields.withIndex().filter { it.value != null }.associate { (index, entry) -> index + 1 to field(entry!!) },

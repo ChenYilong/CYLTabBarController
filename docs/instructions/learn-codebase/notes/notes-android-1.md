@@ -1,6 +1,6 @@
 # Android library and examples: reading note 1 (Example-Android)
 
-- commit read: e63965aa3 (branch master), compared with 05448162
+- commit read: e63965aa3 (branch master), compared with 05448162 · update of 2026-12-31 read at c83110378 (section at the end)
 - date: 2026-12-16
 - status: unverified (nothing was built, run or tested; this is a reading note, and coverage is PARTIAL, see section 9)
 - scope: Example-Android and every module in it. The CrossPlatform wrappers (React Native, Flutter) are other readers' areas.
@@ -194,3 +194,15 @@ Skipped by rule: no vendored or third-party copy lives in Example-Android in the
 
 - Read next, in this order: CYLBadge.kt (794), CYLBadgeExtensions.kt (590), CYLAnimatedItemView.kt (2507), CYLTabBarConfigurationParser.kt Remote Config tail, CYLTabBarManifest.kt loader, the example-remoteconfig MainActivity (282), the tests named *RemoteConfig*, *Badge*, *RecreatedActivity*.
 - Run (nothing was run in this pass): the Gradle command of the CI workflow, then grep the CrossPlatform Android wrappers for the old cyl_ badge names.
+
+## Update 2026-12-31: e63965aa3..c83110378 (master)
+
+Unverified: a read-only reader went through the library diff; nothing was built, run or tested. Not read: `cyltabbar/api-map.json`, `cyl_localized_keys.xml`, test bodies, demo diff. `K` = `Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar`.
+
+- New colour and image API (`CYLDynamicColor`, `CYLColors`, `CYLImages`) and `View` helpers in `K/CYLTabBarControllerExtention.kt`; dark resource suffix defaults to `_dark` (line 143).
+- New tab view replace / cover API (`K/CYLTabButtonReplace.kt` lines 129-190). A cover clears the badge. Replacements are reattached after a rebuild by index, not by tab identity (`K/CYLTabBar.kt` line 1016).
+- New `CYLImageCache`; remote tab icons now load through it (`K/CYLTabBarController.kt` line 1307). Expiry counts from last access, so a changed image at the same URL stays stale while in use; call `removeImageForURL` (`K/CYLImageCache.kt` lines 194-197).
+- New `CYLLocalizedString` functions (`K/CYLLocalizedString.kt` lines 24-71).
+- New notifications for item width, login state and style type (`Example-Android/cyltabbar/src/main/java/com/cyl/tabbar/CYLConstants.java` lines 295-303).
+- Animation player gains `supportsSpeed` / `Loops` / `Progress` / `Colors` and `onEnded` (`Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemView.kt` line 1762 calls it).
+- Lead (unverified): a delayed `cyl_cover...` is not cancelled on rebuild (`K/CYLTabButtonReplace.kt` lines 159-161).

@@ -52,7 +52,6 @@ force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let 
 force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let own = try XCTUnwrap(host(controller.viewControllers![0]))
 force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let skinned = try XCTUnwrap(host(controller.viewControllers![1]))
 force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	let skinnedAfter = try XCTUnwrap(host(controller.viewControllers![1]))
-force_unwrapping	CYLTabBarControllerTests/CYLConfigurationBadgesTests.swift	settle(controller, until: { self.host(controller.viewControllers![1]).map { self.hex($0.cyl_badgeBackgroundColor) == "#0000FF" } ?? false })
 force_unwrapping	CYLTabBarControllerTests/CYLRemoteConfigInterfacesTests.swift	return result!
 force_unwrapping	CYLTabBarControllerTests/CYLSystemBarsTests.swift	bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 force_unwrapping	CYLTabBarControllerTests/CYLSystemBarsTests.swift	bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!

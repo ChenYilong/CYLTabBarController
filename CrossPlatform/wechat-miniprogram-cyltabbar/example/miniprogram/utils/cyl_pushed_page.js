@@ -59,6 +59,12 @@ function cylPushedPage() {
     cyl_tapClose() {
       this.setData({ closeColor: cylRandomColor() });
     },
+    // [EN] A plus button with a page emits `select` (a one without, `plustap`): both answer with its title. [CN] 带页面的 PlusButton 发出 `select`（没有页面的发出 `plustap`）：两者都以其标题回应。
+    cyl_select(event) {
+      if (event.detail?.isPlusButton) {
+        this.cyl_plusTap();
+      }
+    },
     cyl_plusTap() {
       wx.showToast({ title: this.data.configuration.CYLTabBarControllerPlusButton.CYLTabBarItemTitle, icon: 'none' });
     },
