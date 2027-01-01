@@ -4,6 +4,7 @@ import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassCont
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { ApplicationStateChangeCallback } from '@kit.AbilityKit';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
+import { CYLSymbolTabBarItemAttributes } from './CYLTabBarItemSymbolImages';
 import { CYLPlusButton, cyl_liquidGlassContentDy, cyl_plusButtonOverhang } from './CYLPlusButton';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
@@ -2456,10 +2457,9 @@ export struct CYLTabBarController {
 
   /**
    * [EN] The color filter of tab `index`'s icon Image: a GIF's `tint` option (`cylGifColorFilter`); for a static icon the
-   *      tab's icon color for its state (the item's `iconColor` / `selectedIconColor`, then the controller's), as Android
-   *      tints an icon only when an icon color is set ("automatic", #787); none set: the image keeps its own colors.
-   * [CN] Tab `index` 图标 Image 的颜色滤镜：GIF 用其 `tint` 选项（`cylGifColorFilter`）；静态图标用 Tab 当前状态的图标颜色（先 Tab 的
-   *      `iconColor` / `selectedIconColor`，再控制器的），与 Android 一致，只有设置了图标颜色才着色（"automatic"，#787）；都未设置时保持原图颜色。
+   *      tint of `cylStaticTintOf`; none: the image keeps its own colors.
+   * [CN] Tab `index` 图标 Image 的颜色滤镜：GIF 用其 `tint` 选项（`cylGifColorFilter`）；静态图标用 `cylStaticTintOf` 的着色；
+   *      没有时保持原图颜色。
    */
   cylIconColorFilter(index: number): ColorFilter {
     const item = this.tabBarItemsAttributes[index];
@@ -2472,13 +2472,25 @@ export struct CYLTabBarController {
   /** [EN] The tint of a static tab icon for its state ('' none). [CN] 静态 Tab 图标在其状态下的着色（'' 为无）。 */
   private cylStaticTintOf(index: number): ResourceColor {
     const item = this.tabBarItemsAttributes[index];
+    // [EN] A URL icon (imageURL, or an http(s) image) is never tinted, in any mode (iOS draws it `alwaysOriginal`).
+    // [CN] 网络图标（imageURL，或 http(s) 图片）在任何模式下都不着色（iOS 按 `alwaysOriginal` 绘制）。
+    const shown = this.cylIcon(index);
+    if (item.imageURL !== undefined || (typeof shown === 'string' && /^https?:\/\//i.test(shown))) {
+      return '';
+    }
     const selected = this.selectedIndex === index;
     const explicit = selected ? (item.selectedIconColor ?? this.selectedIconColor) : (item.iconColor ?? this.iconColor);
     const fallback = selected ? this.cylTabSelectedIconColor(index) : this.cylTabNormalIconColor(index);
-    // [EN] FlatDesign (owner decision D2, 2026-11-27): an unselected icon without an icon color takes the unselected tint, as iOS flat and Android.
-    // [CN] 扁平样式（负责人决定 D2，2026-11-27）：没有图标颜色的未选中图标取未选中着色，与 iOS 扁平样式、Android 一致。
-    const flatUnselected: boolean = !selected && this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
-    return cylStaticIconTintColor(item.iconRenderingMode ?? this.iconRenderingMode, explicit, fallback, flatUnselected);
+    // [EN] Each state follows the image it shows: a dark image shown by `cylIcon` is judged by itself, as iOS keeps the rendering
+    //      mode of each appearance; the "system:" records belong to the light images only.
+    // [CN] 每种状态按其显示的图片判定：`cylIcon` 显示的深色图片按其自身判定（与 iOS 按外观分别保留渲染方式一致）；"system:" 记录只属于浅色图片。
+    const darkImage = this.cylIsDarkBar() ? (selected ? item.darkSelectedImage : item.darkImage) : undefined;
+    const image = darkImage ?? (selected ? (item.selectedImage ?? item.image) : item.image);
+    const symbols = item as CYLSymbolTabBarItemAttributes;
+    const recorded = selected && item.selectedImage !== undefined ? symbols.cylSelectedImageIsSystem : symbols.cylImageIsSystem;
+    const isTemplateImage: boolean = (darkImage === undefined && recorded === true)
+      || (typeof image === 'string' && image.startsWith('system:'));
+    return cylBarStaticIconTintColor(item.iconRenderingMode ?? this.iconRenderingMode, explicit, fallback, isTemplateImage);
   }
 
   /**
@@ -3526,7 +3538,12 @@ export struct CYLTabBarController {
         // [EN] Classic / FlatDesign: the container paints the bar color once, so a translucent theme color (e.g. #17203ACC)
         //      is the same above and under the gesture bar (painted twice, the row looked darker than the strip).
         // [CN] 经典 / 扁平样式：由容器统一绘制 TabBar 颜色，半透明主题色在手势条上下一致（绘制两次时 TabBar 比下方条带更深）。
-        .backgroundColor(Color.Transparent)
+        // [EN] The row's fill is set here, also for Liquid Glass (`barTintColor`, or none); the capsule modifier sets no background
+        //      color. While the modifier also set a default fill, the bar stayed white on the emulator until a tab was tapped; why
+        //      has not been traced.
+        // [CN] 行的填充在这里设置，液态玻璃也一样（`barTintColor`，否则无填充）；胶囊 modifier 不设置背景色。此前 modifier 也设置默认填充时，
+        //      模拟器上 TabBar 在点击 Tab 之前一直是白色的；原因尚未跟踪。
+        .backgroundColor(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? (this.barTintColor ?? Color.Transparent) : Color.Transparent)
         // [EN] Liquid Glass: no border on the row (ArkUI paints a border over the children, a line across the raised plus
         //      button); the glass rim is drawn by cylGlassSheen, under the tabs. The classic top line would also leave the
         //      other edges black after a re-render.
@@ -3564,10 +3581,10 @@ export struct CYLTabBarController {
           })
           .onActionEnd(() => this.cylGlassDragEnd())
           .onActionCancel(() => this.cylGlassDragEnd()))
-        // [EN] Liquid Glass: the glass capsule of CYLLiquidGlass.ets (blur, tint barTintColor or a light glass, shadow, rim).
-        // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、barTintColor 或浅色玻璃着色、阴影、描边）。
+        // [EN] Liquid Glass: the glass capsule of CYLLiquidGlass.ets (blur, shadow, corner radius); its fill is set above.
+        // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、阴影、圆角）；填充在上面设置。
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
-          ? new CYLLiquidGlassCapsuleModifier(this.barTintColor, this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
+          ? new CYLLiquidGlassCapsuleModifier(this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
           : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
         .padding({ left: this.cylEdgeInsets().left, right: this.cylEdgeInsets().right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
@@ -3654,9 +3671,13 @@ export function cylIconRenderingMode(mode: string | undefined): string {
 /**
  * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's
  *      selected / unselected title color), 'automatic' the explicit icon color only ('' without one: the image keeps its colors), except with
- *      `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
+ *      `fallsBackWhenUnset`: then `fallback` too. The tab bar does not call this function: its rule is `cylBarStaticIconTintColor`, where an
+ *      'automatic' image that is not a template keeps its colors even with an icon color, as iOS loads image names `alwaysOriginal`
+ *      (`UIImage+CYLTabBarControllerExtention.swift:662`).
  * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中标题色），
- *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色）。
+ *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色），`fallsBackWhenUnset` 时也用 `fallback`。TabBar 不调用本函数：它的规则在
+ *      `cylBarStaticIconTintColor`，'automatic' 下非模板图片即使有图标颜色也保持原色，与 iOS 按 `alwaysOriginal` 加载名称图片一致
+ *      （`UIImage+CYLTabBarControllerExtention.swift:662`）。
  */
 /**
  * [EN] The classic bar's background: `color` when set (not ''), else '#F8F8F8' light / '#1C1C1E' dark (owner decision D3, 2026-11-27, as Android).
@@ -3676,6 +3697,24 @@ export function cylStaticIconTintColor(mode: string | undefined, explicit: Resou
     return '';
   }
   return explicit ?? (resolved === 'template' || fallsBackWhenUnset ? fallback : '');
+}
+
+/**
+ * [EN] The tint the tab bar draws a static icon with, as on iOS: 'original' none (''); 'template' the explicit icon color, else `fallback` (the
+ *      bar's selected / unselected title color); 'automatic' the same for a template image (`isTemplateImage`, a "system:" name), and none
+ *      for any other image (a name, path or resource), even with an icon color. Not exported: the exported `cylStaticIconTintColor` keeps
+ *      its released meaning.
+ * [CN] TabBar 绘制静态图标所用的着色，与 iOS 一致：'original' 无（''）；'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中
+ *      标题色）；'automatic' 对模板图片（`isTemplateImage`，"system:" 名称）同上，其他图片（名称、路径、资源）即使有图标颜色也不着色。不导出：
+ *      导出的 `cylStaticIconTintColor` 保持已发布的含义。
+ */
+function cylBarStaticIconTintColor(mode: string | undefined, explicit: ResourceColor | undefined, fallback: ResourceColor,
+  isTemplateImage: boolean): ResourceColor {
+  const resolved = cylIconRenderingMode(mode);
+  if (resolved === 'original' || (resolved === 'automatic' && !isTemplateImage)) {
+    return '';
+  }
+  return explicit ?? fallback;
 }
 
 /**

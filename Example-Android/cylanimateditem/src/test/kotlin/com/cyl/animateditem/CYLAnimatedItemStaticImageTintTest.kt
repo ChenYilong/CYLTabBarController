@@ -113,6 +113,37 @@ class CYLAnimatedItemStaticImageTintTest {
     }
 
     @Test
+    fun alwaysOriginalKeepsAnExplicitColourOnAStaticImage() {
+        val tag = Tag(app)
+        tag.image = image(grey)
+        tag.iconColor = Color.WHITE
+        tag.animationRenderingMode = CYLAnimationRenderingMode.AlwaysOriginal
+        assertEquals(PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN), tag.iconView.colorFilter, "the animation option set after the colour")
+        tag.iconColor = Color.RED
+        assertEquals(PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN), tag.iconView.colorFilter, "set before the colour")
+    }
+
+    @Test
+    fun alwaysOriginalTintsTheBuiltInPlaceholderWithAnExplicitColour() {
+        val tag = Tag(app)
+        tag.animationRenderingMode = CYLAnimationRenderingMode.AlwaysOriginal
+        tag.iconColor = Color.RED
+        tag.animationURL = "missing.pag"
+        assertNotNull(tag.iconView.drawable, "the placeholder shows")
+        assertEquals(PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN), tag.iconView.colorFilter)
+    }
+
+    @Test
+    fun alwaysOriginalKeepsAnExplicitColourOnAStaticImageBesideAnUnplayableAnimation() {
+        val tag = Tag(app)
+        tag.animationRenderingMode = CYLAnimationRenderingMode.AlwaysOriginal
+        tag.iconColor = Color.RED
+        tag.animationURL = "missing.pag"
+        tag.image = image(grey)
+        assertEquals(PorterDuffColorFilter(Color.RED, PorterDuff.Mode.SRC_IN), tag.iconView.colorFilter)
+    }
+
+    @Test
     fun aSubclassThatTintsItsOwnIconOptsOut() {
         val tab = TabLike(app)
         tab.image = image(grey)

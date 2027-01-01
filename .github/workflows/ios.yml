@@ -295,7 +295,15 @@ jobs:
       - name: Simulator with iOS 18.6
         if: needs.changes.outputs.code == 'true'
         run: |
-          xcodebuild -downloadPlatform iOS -buildVersion 18.6
+          for try in 1 2 3; do
+            if xcrun simctl list runtimes | grep 'iOS 18\.6' > /dev/null; then break; fi
+            if [ "$try" -gt 1 ]; then sleep 30; fi
+            xcodebuild -downloadPlatform iOS -buildVersion 18.6 || echo "::warning::iOS 18.6 download, try $try of 3, failed"
+          done
+          if ! xcrun simctl list runtimes | grep 'iOS 18\.6' > /dev/null; then
+            echo "::error::The iOS 18.6 simulator runtime is still missing after 3 download tries"
+            exit 1
+          fi
           xcrun simctl create cyl-classic "iPhone 16" com.apple.CoreSimulator.SimRuntime.iOS-18-6
       - name: xcodebuild test
         if: needs.changes.outputs.code == 'true'
@@ -335,10 +343,10 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: |
           scripts/release.sh xcframework
-          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLTabBarController.xcframework/Info.plist"
-          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLAnimatedItem.xcframework/Info.plist"
-          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLBadge.xcframework/Info.plist"
-          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLUtilsKit.xcframework/Info.plist"
+          unzip -l build/CYLTabBarController.xcframework.zip | grep "CYLTabBarController.xcframework/Info.plist" > /dev/null
+          unzip -l build/CYLTabBarController.xcframework.zip | grep "CYLAnimatedItem.xcframework/Info.plist" > /dev/null
+          unzip -l build/CYLTabBarController.xcframework.zip | grep "CYLBadge.xcframework/Info.plist" > /dev/null
+          unzip -l build/CYLTabBarController.xcframework.zip | grep "CYLUtilsKit.xcframework/Info.plist" > /dev/null
           python3 -c 'import json; json.load(open("CYLTabBarController.json"))'
 
   # [EN] Every demo, one job each; a failing demo cancels nothing (in a sample of 8 successful runs the last demo ended 1.8 to 4.4 h after the last other job: a sample, not a rule); a failure in another job of this workflow cancels the demos that have not ended.

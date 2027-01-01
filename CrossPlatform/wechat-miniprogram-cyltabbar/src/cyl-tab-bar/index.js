@@ -439,12 +439,24 @@ function cylKeyOfIdentifier(model, identifier) {
  * [EN] The bar's style type: the item style decides the glass capsule too. [CN] TabBar 的样式类型：Item 样式同时决定玻璃胶囊。
  */
 /**
- * [EN] The unselected static icon tint of a tab: its own icon color; in FlatDesign without one (and not 'original'), the unselected title color
- *      (owner decision D2, 2026-11-27). [CN] Tab 未选中静态图标的着色：自己的图标颜色；扁平样式下没有时（且不是 'original'）取未选中标题颜色（负责人决定 D2，2026-11-27）。
+ * [EN] The static icon tint of one state. The placeholder (an animation tab that shows no static image in that state) is a template in every
+ *      style and rendering mode, as on iOS: the tab's icon color, else the bar tint (that state's title color). A static image keeps the tab's
+ *      icon color; a template without one takes the bar tint; an original gets ''.
+ * [CN] 某一状态的静态图标着色。占位图（该状态没有静态图片的动画 Tab）在任何样式、任何渲染模式下都是模板图，与 iOS 一致：取 Tab 的图标颜色，没有时取
+ *      TabBar 着色（该状态的标题颜色）。静态图片沿用 Tab 的图标颜色；没有颜色的模板图标取 TabBar 着色；原图为 ''。
  */
-function cylFlatUnselectedIconTint(item, styleType) {
-  if (item.iconTint || styleType !== 'flatDesign' || item.iconRenderingMode === 'original') return item.iconTint;
-  return item.titleColor || '#8E8E93';
+function cylStateIconTint(item, selected, isDark) {
+  const state = selected
+    ? { image: item.gif || item.selectedImage || item.image, own: item.selectedIconTint, template: item.selectedTemplateIcon,
+      placeholder: item.selectedPlaceholderTint, title: item.selectedTitleColor, bar: isDark ? '#0A84FF' : '#007AFF' }
+    : { image: item.image, own: item.iconTint, template: item.templateIcon,
+      placeholder: item.placeholderTint, title: item.titleColor, bar: '#8E8E93' };
+  const showsPlaceholder = Boolean(item.lottie) && !state.image;
+  const color = showsPlaceholder ? state.placeholder : state.own;
+  if (color || !(showsPlaceholder || state.template)) {
+    return color;
+  }
+  return state.title || state.bar;
 }
 
 function cylBarStyleType(itemStyle, styleType) {
@@ -1385,10 +1397,6 @@ Component({
       const color = selected ? item.selectedTitleColor : item.titleColor;
       const lottie = item.lottie;
       const isDarkBar = this.cylModel ? this.cylModel.isDark : false;
-      // [EN] FlatDesign (owner decision D2, 2026-11-27, as iOS, Android and HarmonyOS): an unselected static icon without an icon color takes the
-      //      unselected title color; 'original' never tints; the selected icon keeps its own colors.
-      // [CN] 扁平样式（负责人决定 D2，2026-11-27，与 iOS、Android、鸿蒙一致）：没有图标颜色的未选中静态图标取未选中标题颜色；'original' 从不着色；选中图标保持自身颜色。
-      const iconTint = cylFlatUnselectedIconTint(item, this.cylModel && this.cylModel.styleType);
       // [EN] The iOS Liquid Glass colors (docs/iOS-Liquid-Glass-Look.md) are written inline, because the animated icons are tinted
       //      with the title colors; flat keeps its own. [CN] 液态玻璃写入 iOS 的颜色（docs/iOS-Liquid-Glass-Look.md），因为动画图标
       //      用标题颜色着色；扁平样式保持原值。
@@ -1396,6 +1404,11 @@ Component({
       const normalColor = glass ? (isDarkBar ? '#FFFFFF' : '#000000') : '#8E8E93';
       let selectedColor = isDarkBar ? '#0A84FF' : '#007AFF';
       if (glass) selectedColor = isDarkBar ? '#0091FF' : '#0088FF';
+      // [EN] A static template icon without its own color takes the title color the tab shows (the glass one on glass).
+      // [CN] 没有自身颜色的静态模板图标取 Tab 所显示的标题颜色（玻璃样式取玻璃颜色）。
+      const iconTitles = { ...item, titleColor: item.titleColor || normalColor, selectedTitleColor: item.selectedTitleColor || selectedColor };
+      const iconTint = cylStateIconTint(iconTitles, false, isDarkBar);
+      const selectedIconTint = cylStateIconTint(iconTitles, true, isDarkBar);
       // [EN] The tab is drawn by cyl-tab-bar-item, with the iOS CYLFlatDesignTabBarItem property names.
       // [CN] Tab 由 cyl-tab-bar-item 绘制，使用 iOS CYLFlatDesignTabBarItem 的属性名。
       const itemProperties = {
@@ -1409,7 +1422,7 @@ Component({
         imageInsets: item.imageInsets,
         titlePositionAdjustment: item.titleOffset,
         iconTint,
-        selectedIconTint: item.selectedIconTint,
+        selectedIconTint,
         backgroundColor: item.backgroundColor,
         selectedBackgroundColor: item.selectedBackgroundColor,
         titleTextAttributes: {
@@ -1426,7 +1439,7 @@ Component({
         image: cylSlotImage(item, selected),
         imageStyle: item.imageStyle,
         imageSizeStyle: item.imageSize ? `width: ${item.imageSize.width}px; height: ${item.imageSize.height}px;` : '',
-        tint: selected ? item.selectedIconTint : iconTint,
+        tint: selected ? selectedIconTint : iconTint,
         titleStyle: `${item.titleStyle}${cylDeclaration('color', color)}${selected ? item.selectedTitleFontStyle : item.titleFontStyle}`,
         // [EN] cyl-tab-bar-item draws the background. [CN] 背景由 cyl-tab-bar-item 绘制。
         itemStyle: '',

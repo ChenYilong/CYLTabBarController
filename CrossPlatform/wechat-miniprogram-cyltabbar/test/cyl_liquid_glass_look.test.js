@@ -239,6 +239,38 @@ test('on glass an unconfigured title and its animated icon get the iOS colors', 
   assert.equal(colors('liquidGlass', 'light', '#FF0000')[0], '#FF0000')
 })
 
+// [EN] A static template icon with no icon color takes the glass title colors, as the title does, not the flat ones.
+// [CN] 没有图标颜色的静态模板图标取玻璃样式的标题颜色（与标题一致），而不是扁平样式的颜色。
+test('on glass a static template icon without its own color takes the glass title colors', () => {
+  let definition
+  global.Component = (d) => { definition = d }
+  const file = path.join(__dirname, '../src/cyl-tab-bar/index.js')
+  delete require.cache[file]
+  require(file)
+  delete global.Component
+  const tints = (itemStyle, systemTheme) => {
+    const data = { ...definition.data }
+    Object.entries(definition.properties).forEach(([key, value]) => { data[key] = value.value })
+    Object.assign(data, {
+      itemStyle,
+      configuration: { CYLTabBarControllerTabBarItemsAttributes: [{ CYLTabBarItemTitle: 'A' }, { CYLTabBarItemTitle: 'B', CYLTabBarItemImage: 'system:house', CYLTabBarItemSelectedImage: 'system:house' }] },
+    })
+    const bar = {
+      data, cylBadges: {}, cylCovers: {}, cylBadgeAttributes: {}, cylSystemTheme: systemTheme,
+      setData(patch, callback) { Object.assign(this.data, patch); if (callback) callback() },
+      selectComponent: () => null,
+      triggerEvent() {},
+      ...definition.methods,
+      cylSyncLottie() {},
+    }
+    bar.cylRender()
+    const item = bar.data.cylSlots[1].item
+    return [bar.cylSlot(item, '__none__').tint, bar.cylSlot(item, item.key).tint].map((color) => color.toUpperCase())
+  }
+  assert.deepEqual(tints('liquidGlass', 'light'), ['#000000', '#0088FF'])
+  assert.deepEqual(tints('liquidGlass', 'dark'), ['#FFFFFF', '#0091FF'])
+})
+
 // [EN] A glass tab spans the capsule's height. [CN] 玻璃 Tab 占满胶囊高度。
 test('a glass tab spans the height of the capsule', () => {
   const height = (selector) => rules(BAR).find((rule) => rule.selector === selector).declarations.height
