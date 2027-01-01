@@ -60,9 +60,9 @@ git -C "$WORK/seed" commit -q -m seed
 git -C "$WORK/seed" push -q origin HEAD:master
 export IMAGE_REPO_URL="file://$WORK/images.git"
 
-mkdir -p "$WORK/shots/screenshots"
-echo one > "$WORK/shots/screenshots/a@en.png"
-echo two > "$WORK/shots/screenshots/b.png"
+mkdir -p "$WORK/shots/app" "$WORK/shots/gif"
+echo one > "$WORK/shots/app/01.png"
+echo two > "$WORK/shots/gif/01.png"
 
 count() { git -C "$WORK/images.git" rev-list --count master; }
 show() { git -C "$WORK/images.git" show "master:$ASSETS/$1"; }
@@ -76,7 +76,7 @@ run_push() {
 }
 
 run_push 5 || { cat "$WORK/push.log"; fail "first push"; }
-[ "$(count)" = 2 ] && [ "$(show ci-pr-7-5-1-a@en.png)" = one ] && [ "$(show ci-pr-7-5-1-b.png)" = two ] \
+[ "$(count)" = 2 ] && [ "$(show ci-pr-7-5-1-app-01.png)" = one ] && [ "$(show ci-pr-7-5-1-gif-01.png)" = two ] \
   && [ "$(show other.png)" = keep ] || fail "first push"
 [ "$(cat "$GITHUB_OUTPUT")" = "sha=$(git -C "$WORK/images.git" rev-parse master)" ] || fail "sha output"
 echo "ok first run adds one commit with its own names, keeps other files"
@@ -86,9 +86,9 @@ if run_push 5; then fail "same attempt"; fi
 grep -qF 'already exists' "$WORK/push.log" && [ "$(count)" = 2 ] || fail "same attempt"
 echo "ok a name is never overwritten"
 
-echo three > "$WORK/shots/screenshots/b.png"
+echo three > "$WORK/shots/gif/01.png"
 run_push 6 || fail "next run"
-[ "$(count)" = 3 ] && [ "$(show ci-pr-7-6-1-b.png)" = three ] && [ "$(show ci-pr-7-5-1-b.png)" = two ] || fail "next run"
+[ "$(count)" = 3 ] && [ "$(show ci-pr-7-6-1-gif-01.png)" = three ] && [ "$(show ci-pr-7-5-1-gif-01.png)" = two ] || fail "next run"
 echo "ok a later run adds its own names and keeps the earlier ones"
 
 # Another run pushes first: a fake git commits to the remote just before the first push.
@@ -107,14 +107,14 @@ esac
 exec "$REAL_GIT" "$@"
 GIT
 chmod +x "$WORK/race/git"
-echo four > "$WORK/shots/screenshots/b.png"
+echo four > "$WORK/shots/gif/01.png"
 (PATH="$WORK/race:$PATH"; run_push 7) || { cat "$WORK/push.log"; fail "race"; }
-[ -e "$WORK/raced" ] && [ "$(count)" = 5 ] && [ "$(show ci-pr-7-7-1-b.png)" = four ] || fail "race"
+[ -e "$WORK/raced" ] && [ "$(count)" = 5 ] && [ "$(show ci-pr-7-7-1-gif-01.png)" = four ] || fail "race"
 echo "ok a lost race is retried without force"
 
 printf '#!/bin/sh\necho try >> "%s/tries"\nexit 1\n' "$WORK" > "$WORK/images.git/hooks/pre-receive"
 chmod +x "$WORK/images.git/hooks/pre-receive"
-echo five > "$WORK/shots/screenshots/b.png"
+echo five > "$WORK/shots/gif/01.png"
 if run_push 8; then fail "refusal"; fi
 grep -qF 'refused the push' "$WORK/push.log" && [ "$(wc -l < "$WORK/tries" | tr -d ' ')" = 1 ] && [ "$(count)" = 5 ] \
   || fail "refusal"
@@ -128,7 +128,7 @@ echo "ok the token is not printed; an empty one stops"
 FAKE_IDS="" sh "$SCRIPT" comment "$WORK/shots" f00d > /dev/null
 grep -q '^POST ' "$FAKE_LOG" || fail "create"
 grep -qF '<!-- cyl-example-screenshots -->' "$FAKE_LOG" || fail "marker"
-grep -qF "https://raw.githubusercontent.com/ChenYilong/ChenYilong/f00d/$ASSETS/ci-pr-7-5-1-a@en.png" "$FAKE_LOG" || fail "url"
+grep -qF "https://raw.githubusercontent.com/ChenYilong/ChenYilong/f00d/$ASSETS/ci-pr-7-5-1-app-01.png" "$FAKE_LOG" || fail "url"
 grep -qF 'pinned to commit f00d' "$FAKE_LOG" || fail "footer"
 : > "$FAKE_LOG"
 FAKE_IDS="11

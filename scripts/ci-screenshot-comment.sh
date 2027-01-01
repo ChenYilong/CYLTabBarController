@@ -12,15 +12,13 @@
 #      pull request changes a screenshot source: a file other than Markdown and tests under CYLTabBarController/,
 #      CYLTabBarController_iOS/, CrossPlatform/ or Example*/. Only `push` sees IMAGE_REPO_TOKEN; it goes to git through a
 #      credential helper, never into a URL, an argument, a file or the log. Never force pushes.
-#      Not wired into any workflow yet: the Android example previews are artifacts only (android.yml), so the job that
-#      feeds this script is the owner's decision.
+#      Wired into android.yml as the job `screenshot-comment`: it feeds this script the Android example previews.
 # [CN] 在 PR 中内嵌显示示例截图。图片放在图片仓库 https://github.com/ChenYilong/ChenYilong 的 master 分支，从不放入本仓库
 #      （所有者规则，2026-12-02）：CYLTabBarController/docs/assets/ci-pr-<编号>-<运行>-<尝试>-<名称>.png。每次运行都新增文件，
 #      从不覆盖（docs/Screenshot-Guidelines.md，“存放位置”）；评论中的链接固定到添加该图片的图片仓库提交。每个 PR 只创建或更新一条
 #      评论。仅当 PR 改动了截图来源时才需要：CYLTabBarController/、CYLTabBarController_iOS/、CrossPlatform/ 或 Example*/ 下
 #      除 Markdown 与测试外的文件。只有 `push` 能看到 IMAGE_REPO_TOKEN；它经由 credential helper 交给 git，从不写入 URL、
-#      参数、文件或日志。从不强制推送。尚未接入任何 workflow：Android 示例预览仅作为 artifact（android.yml），
-#      喂给本脚本的 job 由所有者决定。
+#      参数、文件或日志。从不强制推送。已接入 android.yml 的 `screenshot-comment` job：它把 Android 示例预览交给本脚本。
 set -eu
 MARKER='<!-- cyl-example-screenshots -->'
 ASSETS=CYLTabBarController/docs/assets
@@ -29,11 +27,19 @@ IMAGE_REPO_URL=${IMAGE_REPO_URL:-https://github.com/ChenYilong/ChenYilong.git}
 : "${PR_NUMBER:?}"
 PREFIX="ci-pr-$PR_NUMBER-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-"
 
-# [EN] The PNG files of the downloaded artifact, one path per line. [CN] 下载的 artifact 中的 PNG，每行一个路径。
+# [EN] The PNG files of the downloaded artifacts, one path per line. [CN] 下载的 artifact 中的 PNG，每行一个路径。
 shots() {
   LIST=$(find "$1" -type f -name '*.png' | LC_ALL=C sort)
   [ -n "$LIST" ] || { echo "No PNG under $1" >&2; exit 1; }
   printf '%s\n' "$LIST"
+}
+
+# [EN] The file name in the image repository: the path under the folder with / as -, so that the same file name of two
+#      artifacts (01.png of each Android example) never clashes. [CN] 图片仓库中的文件名：文件在文件夹下的相对路径，/ 换成 -，
+#      这样不同 artifact 中的同名文件（各 Android 示例的 01.png）不会冲突。
+shot_name() {
+  REL=${2#"$1"/}
+  printf '%s' "$REL" | tr '/' '-'
 }
 
 needed() {
@@ -70,7 +76,7 @@ push() {
     BASE=$(git -C "$CLONE/repo" rev-parse HEAD)
     mkdir -p "$CLONE/repo/$ASSETS"
     while IFS= read -r FILE; do
-      DEST="$CLONE/repo/$ASSETS/$PREFIX$(basename "$FILE")"
+      DEST="$CLONE/repo/$ASSETS/$PREFIX$(shot_name "$1" "$FILE")"
       # [EN] A name is never overwritten: a re-run is a new attempt with its own names. [CN] 文件名从不覆盖：重跑是新的 attempt，有自己的文件名。
       [ ! -e "$DEST" ] || { echo "::error::$(basename "$DEST") already exists in the image repository; nothing pushed."; exit 1; }
       cp "$FILE" "$DEST"
@@ -122,7 +128,8 @@ comment() {
     COLUMN=0
     echo '<table>'
     while IFS= read -r FILE; do
-      NAME=$(basename "$FILE" .png)
+      NAME=$(shot_name "$1" "$FILE")
+      NAME=${NAME%.png}
       if [ "$COLUMN" = 0 ]; then echo '<tr>'; fi
       echo "<td><img src=\"$RAW/$PREFIX$NAME.png\" width=\"180\" alt=\"$NAME\"><br>$NAME</td>"
       COLUMN=$(((COLUMN + 1) % 4))
