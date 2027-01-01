@@ -156,6 +156,7 @@ test('a bar shown after a tap draws the tapped tab at once, not its own stale se
   const model = { context: 'flicker', items: [{ identifier: 'a', key: 'a' }, { identifier: 'b', key: 'b' }] }
   const tapped = { cylModel: model, cylSelectedKey: 'a', data: { selectedIdentifier: 'a', selectedIndex: 0 }, setData(patch) { sent.push(patch) }, ...definition.methods }
   tapped.cylLongPressed = false
+  tapped.cylTapRecovery = { tap: () => false }
   tapped.cylRecordTap = () => {}
   tapped.cylPlayTapAnimation = () => {}
   tapped.cylPlayTabButtonTapFeedback = () => {}
