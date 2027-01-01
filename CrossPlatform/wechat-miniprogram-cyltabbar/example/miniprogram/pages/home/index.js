@@ -207,9 +207,10 @@ Component({
       // [CN] MainTabBarController：液态玻璃下第一个页面的标题加上「 (Liquid)」；角标行设为「首页(N)」。
       const liquidGlass = state.itemStyle ? state.itemStyle === 'liquidGlass' : configuration.CYLTabBarControllerStyleType === 'liquidGlass';
       const navigationTitle = this.cylBadgeTitle || (liquidGlass ? `${this.t('Home')} (Liquid)` : this.t('Home'));
-      // [EN] One page is 5 sections; onReachBottom adds the next. UNVERIFIED (written statically). [CN] 一页 5 个分组；onReachBottom 追加下一页。未验证（静态编写）。
+      // [EN] Starts with 5 sections; onReachBottom and viewport filling add the rest. [CN] 初始显示 5 个分组；触底或视口补齐时加载其余分组。
       this.cylAllSections = sections;
-      this.setData({ sections: sections.slice(0, this.cylShownSections || CYL_PAGE_SIZE), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null });
+      this.cylShownSections = CYL_PAGE_SIZE;
+      this.setData({ sections: sections.slice(0, this.cylShownSections), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null }, () => this.cylFillViewport());
     },
 
     // [EN] -[CYLHomeViewController flatDesignTabBar:]. [CN] 用新的扁平样式 TabBar 替换当前 TabBar。
@@ -480,17 +481,36 @@ Component({
     },
 
     /**
-     * [EN] The Home row "Minimize / hide the TabBar on scroll": down hides the bar, up shows it.
-     * [CN] 首页「滚动时隐藏 TabBar」行：向下滚动隐藏，向上显示。
+     * [EN] Adds sections until the page extends past the viewport.
+     * [CN] 继续加载分组，直到页面超出窗口。
      */
+    cylFillViewport() {
+      const all = this.cylAllSections || [];
+      if (this.cylFillingViewport || this.cylShownSections >= all.length) return;
+      this.cylFillingViewport = true;
+      this.createSelectorQuery().select('.cyl-page').boundingClientRect().exec((result) => {
+        this.cylFillingViewport = false;
+        const page = result && result[0];
+        const windowInfo = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync();
+        const current = this.cylAllSections || [];
+        if (!page || page.bottom > windowInfo.windowHeight || this.cylShownSections >= current.length) return;
+        this.cylShownSections += CYL_PAGE_SIZE;
+        this.setData({ sections: current.slice(0, this.cylShownSections) }, () => this.cylFillViewport());
+      });
+    },
+
     onReachBottom() {
       const all = this.cylAllSections || [];
       const shown = this.cylShownSections || CYL_PAGE_SIZE;
       if (shown >= all.length) return;
       this.cylShownSections = shown + CYL_PAGE_SIZE;
-      this.setData({ sections: all.slice(0, this.cylShownSections) });
+      this.setData({ sections: all.slice(0, this.cylShownSections) }, () => this.cylFillViewport());
     },
 
+    /**
+     * [EN] The Home row "Minimize / hide the TabBar on scroll": down hides the bar, up shows it.
+     * [CN] 首页「滚动时隐藏 TabBar」行：向下滚动隐藏，向上显示。
+     */
     onPageScroll(event) {
       cylPageScrolled(this, event);
       const state = getApp().globalData.cylTabBarState;
