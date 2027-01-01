@@ -118,7 +118,7 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     @discardableResult
     static func install(on tableView: UITableView, host: UIViewController, source: CYLDemoTagSectionSource, badgeRowCount: Int,
                         badgeCell: @escaping (Int) -> UITableViewCell, didSelectBadgeRow: @escaping (Int) -> Void,
-                        pageSize: Int = 0) -> CYLDemoTagList {
+                        pageSize: Int = 5) -> CYLDemoTagList {
         _ = contentObservers
         let list = CYLDemoTagList()
         list.pageSize = pageSize
