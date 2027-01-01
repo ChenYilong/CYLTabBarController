@@ -290,6 +290,26 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN] 可选的深色图片，对应 `CYLTabBarItemImage` / `CYLTabBarItemSelectedImage`，可为图片名或 UIImage。界面风格为深色时
  *      （系统设置或 `overrideUserInterfaceStyle`）Tab 显示这些图片，并自动切换。图片在 Asset Catalog 中自带 Dark 外观或存在
  *      「<图片名>_dark」（`UIImage.cyl_darkImageNameSuffix`）时无需设置；设置后优先于它们。
+ *      [EN] A UIImage keeps its own rendering mode.
+ *      An `Automatic` one is tinted as a template on Default and Liquid Glass.
+ *      `cyl_imageWithLightImage:darkImage:` keeps the mode of each image.
+ *      A name given to these keys is loaded as original.
+ *      `cyl_imageWithImageInfo:darkImageInfo:` loads its names as original too.
+ *      `CYLTabBarItemIconRenderingMode` can override the mode of a tab's images.
+ *      `cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:` with both names loads them as their assets are.
+ *      With the light name only, it forces `Automatic`, so an Original asset gets tinted.
+ *      `cyl_assetImageName:userInterfaceStyle:` loads an asset as it is.
+ *      The theme's `imageForName:` loads an asset name as it is too.
+ *      [CN] UIImage 保持自身的渲染模式。
+ *      `Automatic` 图片在默认样式与液态玻璃样式下按模板图着色。
+ *      `cyl_imageWithLightImage:darkImage:` 保持每张图片的渲染模式。
+ *      传给这些键的图片名按原图加载。
+ *      `cyl_imageWithImageInfo:darkImageInfo:` 的图片名同样按原图加载。
+ *      `CYLTabBarItemIconRenderingMode` 可以覆盖 Tab 图片的渲染模式。
+ *      `cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:` 传两个名称时，按资源本身的设置加载。
+ *      只传浅色名称时，它强制使用 `Automatic`，因此 Original 资源会被着色。
+ *      `cyl_assetImageName:userInterfaceStyle:` 按资源本身的设置加载。
+ *      主题的 `imageForName:` 对资源名同样按资源本身的设置加载。
  */
 #ifndef __swift__
 #define CYLTabBarItemDarkImage @"CYLTabBarItemDarkImage"
@@ -914,8 +934,10 @@ NS_ASSUME_NONNULL_BEGIN
  *        "template": the icon is tinted, so one image serves both states (no selected image needed): unselected with
  *        `CYLTabBarItemIconColor`, selected with `CYLTabBarItemSelectedIconColor`, else the tab bar's tint colors.
  *        "original": the icon keeps its own colors, even when an icon color is set (the fix for gray icons, #465 / #588).
- *        "automatic" (default): as before: on iOS image names keep their colors and template images (SF Symbols) are
- *        tinted; on Android an icon is tinted when it has an icon color.
+ *        "automatic" (default): on iOS image names keep their colors and template images (SF Symbols) are tinted. On
+ *        Android it goes by where the image came from: a name, path or URL keeps its colors, even with an icon color; a
+ *        "system:" name is a template; a drawable passed as an object is a template on Default and Liquid Glass and keeps
+ *        its colors in FlatDesign. An icon set with `setTabBarItemIcon` is never tinted.
  *      - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`: the icon colors of every tab without its
  *        own ("#RRGGBB" in a file, or a UIColor), like Kongzue Tabbar's `normalColor` / `focusColor` for icons.
  *      iOS and Android (`CYLConstants`, same keys); React Native and Flutter are a TODO in docs/Tab-Item-Colors.md.
@@ -923,7 +945,9 @@ NS_ASSUME_NONNULL_BEGIN
  *      - `CYLTabBarItemIconRenderingMode`（单个 Tab）/ `CYLTabBarControllerIconRenderingMode`（没有单独设置的所有 Tab）：
  *        "template"：图标被着色，因此一张图即可用于两种状态（无需选中图片）：未选中使用 `CYLTabBarItemIconColor`，选中使用
  *        `CYLTabBarItemSelectedIconColor`，否则使用 TabBar 的着色。"original"：图标保持原色，即使设置了图标颜色（解决图标变灰，#465 / #588）。
- *        "automatic"（默认）：与之前相同：iOS 上图片名保持原色、模板图片（SF Symbols）被着色；Android 上有图标颜色时着色。
+ *        "automatic"（默认）：iOS 上图片名保持原色、模板图片（SF Symbols）被着色。Android 上按图片来源决定：名称、路径、URL 保持原色，
+ *        即使设置了图标颜色；"system:" 名称为模板；以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式保持原色。
+ *        用 `setTabBarItemIcon` 设置的图标从不着色。
  *      - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`：没有单独设置的所有 Tab 的图标颜色（文件中为 "#RRGGBB"，
  *        或 UIColor），相当于 Kongzue Tabbar 中用于图标的 `normalColor` / `focusColor`。
  *      iOS 与 Android（`CYLConstants`，键相同）已支持；React Native 与 Flutter 见 docs/Tab-Item-Colors.md 的 TODO。

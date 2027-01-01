@@ -600,7 +600,11 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         for (key in listOf(CYLConstants.CYLTabBarItemImage, CYLConstants.CYLTabBarItemSelectedImage, CYLConstants.CYLTabBarItemDarkImage,
                 CYLConstants.CYLTabBarItemSelectedDarkImage, CYLConstants.CYLPlusButtonBackgroundImage)) {
             val value = result[key] ?: continue
-            (resolver?.invoke(value) ?: (value as? String)?.takeIf { it.contains("://") }?.let { urlImage(it) })?.let { result[key] = it }
+            // [EN] The host's images are names or URLs on the JavaScript / Dart side, so they stay original, as in the iOS host view. [CN] 宿主图片在 JavaScript / Dart 侧是名称或 URL，因此与 iOS 宿主视图一样保持原图。
+            (resolver?.invoke(value) ?: (value as? String)?.takeIf { it.contains("://") }?.let { urlImage(it) })?.let {
+                CYLIconSource.mark(it, "")
+                result[key] = it
+            }
         }
         return result
     }

@@ -1,0 +1,22 @@
+{
+  "build": {
+    "ios": {
+      "debug": {
+        "command": "xcodebuild -workspace CYLTabBarController.xcworkspace -scheme CYLTabBarController -configuration Debug -sdk iphonesimulator -derivedDataPath build build",
+        "app": "build/Build/Products/Debug-iphonesimulator/*.app"
+      },
+      "device": {
+        "command": "xcodebuild -workspace CYLTabBarController.xcworkspace -scheme CYLTabBarController -configuration Debug -destination generic/platform=iOS -derivedDataPath build -allowProvisioningUpdates build",
+        "app": "build/Build/Products/Debug-iphoneos/*.app"
+      },
+      "release": {
+        "command": "xcodebuild -workspace CYLTabBarController.xcworkspace -scheme CYLTabBarController -configuration Release -destination generic/platform=iOS -archivePath build/App.xcarchive -allowProvisioningUpdates archive && xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist \"$MOBAI_EXPORT_OPTIONS\" -exportPath build/ipa -allowProvisioningUpdates",
+        "app": "build/ipa/*.ipa"
+      },
+      "simulatorRelease": {
+        "command": "xcodebuild -workspace CYLTabBarController.xcworkspace -scheme CYLTabBarController -configuration Release -sdk iphonesimulator -derivedDataPath build build",
+        "app": "build/Build/Products/Release-iphonesimulator/*.app"
+      }
+    }
+  }
+}

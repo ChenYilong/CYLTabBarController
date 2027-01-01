@@ -4,11 +4,11 @@
  *      21 vp from the sides and from the screen's bottom, 61 vp high; a neutral glass lens behind the selected tab that slides
  *      on a spring, stretches in flight, lifts when touched and follows a drag; the plus button raised in its slot; minimized
  *      on scroll (`tabBarMinimizeBehavior`) into a ball with the selected tab. API 12 to 21 have no system glass material, so the
- *      glass is a blur with a light or dark tint, a soft shadow and a light rim.
+ *      glass is a light or dark blur (filled only by the app's `barTintColor`), a soft shadow and a light rim.
  * [CN] 鸿蒙 CYLTabBarController 的液态玻璃（`CYLTabBarStyleTypeLiquidGlass`），一比一复刻 iOS 26 上的 iOS 版本（在 iOS Objective-C 示例、
  *      iPhone 17 Pro 上测得）：悬浮在页面之上的玻璃胶囊，距两侧与屏幕底部各 21 vp，高 61 vp；选中 Tab 后的中性玻璃镜片，以弹簧曲线滑动、
  *      飞行中拉伸、触摸时抬起并跟随拖动；加号按钮在其槽位中凸起；滚动时（`tabBarMinimizeBehavior`）缩小成只含选中 Tab 的球。API 12 到 21
- *      没有系统玻璃材质，因此玻璃使用模糊加浅色或深色着色、柔和阴影与浅色描边。
+ *      没有系统玻璃材质，因此玻璃使用浅色或深色模糊（仅由 App 的 `barTintColor` 填充）、柔和阴影与浅色描边。
  */
 
 import { CYLLiquidGlass } from 'cyl-animated-item';
@@ -75,32 +75,31 @@ export class CYLLiquidGlassMaterial {
 }
 
 /**
- * [EN] The glass capsule (the expanded bar and the minimized ball): the fallback blur, the app's bar tint when it set one,
- *      the material's shadow and a light rim for the highlight; the radius makes it a capsule at any height.
- * [CN] 玻璃胶囊（展开的 TabBar 与缩小后的球）：退化模糊、App 设置的 TabBar 着色（如有）、材质阴影与作高光的浅色描边；圆角使其在任何高度都是胶囊。
+ * [EN] The glass capsule (the expanded bar and the minimized ball): the fallback blur and the material's shadow; the radius makes
+ *      it a capsule at any height. It sets no background color: the controller's row does (the app's `barTintColor`, else none),
+ *      so the bar is see-through from the start.
+ * [CN] 玻璃胶囊（展开的 TabBar 与缩小后的球）：退化模糊与材质阴影；圆角使其在任何高度都是胶囊。它不设置背景色：由控制器的行设置
+ *      （App 的 `barTintColor`，否则无），因此 TabBar 从一开始就是透明的。
  */
 export class CYLLiquidGlassCapsuleModifier implements AttributeModifier<RowAttribute> {
-  barTintColor: ResourceColor | undefined;
   height: number;
   strength: number;
 
   dark: boolean;
 
-  constructor(barTintColor: ResourceColor | undefined, height: number, strength: number = 3, dark: boolean = false) {
-    this.barTintColor = barTintColor;
+  constructor(height: number, strength: number = 3, dark: boolean = false) {
     this.height = height;
     this.strength = strength;
     this.dark = dark;
   }
 
   applyNormalAttribute(instance: RowAttribute): void {
-    // [EN] As iOS 26: near-white glass in a light app, dark grey glass in a dark one, the pages softly blurred behind it.
-    // [CN] 与 iOS 26 相同：浅色 App 中为近白色玻璃，深色 App 中为深灰色玻璃，后面的页面被柔和地模糊。
+    // [EN] As iOS 26: brighter glass in a light app, darker in a dark one, the pages softly blurred behind it.
+    // [CN] 与 iOS 26 相同：浅色 App 中玻璃较亮，深色 App 中较暗，后面的页面被柔和地模糊。
     instance.backgroundEffect({
       radius: CYLLiquidGlass.BLUR_RADIUS, saturation: CYLLiquidGlass.BLUR_SATURATION,
       brightness: this.dark ? CYLLiquidGlass.DARK_BRIGHTNESS : CYLLiquidGlass.LIGHT_BRIGHTNESS
     });
-    instance.backgroundColor(this.barTintColor ?? (this.dark ? '#C21C1C1E' : '#DBFAFAFC'));
     instance.borderRadius(this.height / 2);
     instance.shadow({ radius: 28, color: this.dark ? '#40000000' : '#1A000000', offsetY: 6 });
     instance.clip(false);
