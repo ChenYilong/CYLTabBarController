@@ -1108,12 +1108,12 @@ Component({
       if (this.cylMeasuredSignature === signature) {
         return;
       }
-      this.cylMeasuredSignature = signature;
       const query = this.createSelectorQuery();
       query.selectAll('.cyl-tab').boundingClientRect();
       query.exec((result) => {
         const rects = result?.[0];
         if (Array.isArray(rects) && rects.length === keys.length) {
+          this.cylMeasuredSignature = signature;
           this.cylSlotLeftKeys = keys;
           this.cylSlotLefts = rects.map((rect) => rect.left);
         }
@@ -1909,7 +1909,7 @@ Component({
         // [EN] A followed tap draws no spring-in, but its lens travels from the tapped bar's previous tab (cylLastSelection).
         // [CN] 被跟随的点击不弹入，但透镜从被点击 TabBar 的上一个 Tab 移动过来（cylLastSelection）。
         const followed = cylLastSelection.key === key && cylLastSelection.context === context && cylLastSelection.from
-          ? cylLastSelection : null;
+          && Date.now() - cylLastSelection.time < CYL_PLAYBACK_WINDOW ? cylLastSelection : null;
         this.cylSelect(key, false, followed);
       }
     },

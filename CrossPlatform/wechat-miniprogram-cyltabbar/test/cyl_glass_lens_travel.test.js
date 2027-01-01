@@ -10,6 +10,7 @@ const path = require('node:path')
 const read = (file) => fs.readFileSync(path.join(__dirname, '../src', file), 'utf8')
 // [EN] Loaded inside each test, so that a missing module fails its own tests only. [CN] 在每个测试内加载，缺失模块只使其自身的测试失败。
 const travel = () => require('../src/cyl-tab-bar/cyl_lens_travel')
+const { cylLoad, cylMount, configuration, bar, tap } = require('./helpers/cyl_bar_harness')
 
 test('the offset is the previous slot minus the new one, rounded to 0.01 px', () => {
   const lefts = [25, 88.4, 150.2, 211.9, 283.3]
@@ -82,4 +83,57 @@ test('a travel lasts 0.77 s for one slot and 1.5 s for three, as the iOS referen
 
 test('the item declares its travel duration as a Number, next to the offset', () => {
   assert.match(read('cyl-tab-bar-item/index.js'), /lensTravelMs:\s*\{\s*type:\s*Number,\s*value:\s*0\s*\}/)
+})
+
+test('a failed slot measurement leaves the signature available for a successful retry', () => {
+  const b = bar(4, null)
+  b.cylMeasuredSignature = null
+  b.cylSlotLeftKeys = null
+  b.cylSlotLefts = null
+  const createSelectorQuery = b.createSelectorQuery
+  b.createSelectorQuery = () => {
+    const query = {
+      selectAll() { return query },
+      boundingClientRect() { return query },
+      exec(callback) { callback([null]) },
+    }
+    return query
+  }
+
+  b.cylMeasureSlots()
+  assert.equal(b.cylMeasuredSignature, null)
+
+  b.createSelectorQuery = createSelectorQuery
+  b.cylMeasureSlots()
+  assert.ok(b.cylMeasuredSignature)
+  assert.deepEqual(b.cylSlotLeftKeys, b.data.cylSlots.map((slot) => slot.key))
+  assert.equal(b.cylSlotLefts.length, b.data.cylSlots.length)
+})
+
+test('a followed tap stops travelling when its shared selection expires', () => {
+  const originalNow = Date.now
+  let now = 1000
+  Date.now = () => now
+  try {
+    const definition = cylLoad()
+    const tapped = cylMount(definition, configuration(4, null))
+    const followed = cylMount(definition, configuration(4, null))
+    tap(tapped, 't1')
+    assert.equal(followed.cylSelectedKey, 't1')
+
+    followed.cylSelectIdentifier('t0')
+    let travelCount = 0
+    const cylTravelPatch = followed.cylTravelPatch
+    followed.cylTravelPatch = function (...args) {
+      travelCount += 1
+      return cylTravelPatch.apply(this, args)
+    }
+    now += 3001
+    followed.cylFollowSelection(tapped.cylModel.context || '', 't1')
+
+    assert.equal(followed.cylSelectedKey, 't1')
+    assert.equal(travelCount, 0)
+  } finally {
+    Date.now = originalNow
+  }
 })
