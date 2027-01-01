@@ -176,11 +176,11 @@ object CYLImages {
         return if (CYLUserInterface.isDark(host)) dark else light
     }
 
-    /** [EN] `+cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:`: a two-name pair retains its named-resource identity (original under `"automatic"`); without a dark name the light one may be an absolute path. [CN] 双名称图片对保留具名资源身份（`"automatic"` 下保持原图）；没有深色名称时浅色可为绝对路径。 */
+    /** [EN] `+cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:`: tinted as a drawable object, as iOS loads these `.automatic`; without a dark name the light one may be an absolute path. [CN] 按名称取浅色与深色图片；与 iOS 按 `.automatic` 加载一致，按 drawable 对象着色；没有深色名称时浅色可为绝对路径。 */
     @JvmStatic fun cyl_lightOrDarkModeImageWithOwner(owner: View, lightImageName: String, darkImageName: String?): Drawable? {
         val context = owner.context
         if (darkImageName.isNullOrEmpty()) return lightImageName.takeIf { it.isNotEmpty() }?.let { automaticImageFollowingDarkMode(context, it) }
-        return cyl_lightOrDarkModeImageWithOwner(owner, drawableNamed(context, lightImageName), drawableNamed(context, darkImageName))
+        return cyl_lightOrDarkModeImageWithOwner(owner, drawableNamed(context, lightImageName, asObject = true), drawableNamed(context, darkImageName, asObject = true))
     }
 
     /** [EN] `+cyl_imageWithImageInfo:darkImageInfo:`: image infos are names or drawables. [CN] 图片信息为名称或 Drawable。 */

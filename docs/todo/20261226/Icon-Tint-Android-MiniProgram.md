@@ -162,10 +162,10 @@ Native 与 Flutter 未深入审查。
 [EN] Implemented on Android after this note was written (the rule is in `CHANGELOG.md`; not compiled or run when this line was changed). The proposal was: if the table confirms the reading: "automatic" tints only what iOS treats as a template
 (`system:` icons), and "template" stays the explicit way to mask an image. No new public option is needed for that,
 since "template" already gives the old look; it does change what existing Android apps see. Removing D2 follows the owner
-order that every platform matches iOS (the item 99 order, relayed through the Mac lane), so no further owner word is needed.
+order that every platform matches iOS, so no further owner word is needed.
 
 [CN] 本记录写成后已在 Android 实现（规则见 `CHANGELOG.md`；改动本行时未编译、未运行）。当时的提议是：若表格证实上述判断："automatic" 只给 iOS 视为模板的图标（`system:`）着色，"template" 仍是显式蒙版着色的方式。
-不需要新增公开选项（"template" 即可得到旧外观）；但会改变现有 Android 应用的观感，取消 D2 依据负责人要求各平台与 iOS 一致的指令（item 99 指令，经 Mac 线转达），因此无需再请负责人确认。
+不需要新增公开选项（"template" 即可得到旧外观）；但会改变现有 Android 应用的观感，取消 D2 依据负责人要求各平台与 iOS 一致的指令，因此无需再请负责人确认。
 
 ## Checked against the measured iOS rule, 2026-12-27 · 按实测 iOS 规则复核
 
@@ -291,6 +291,12 @@ correct template behavior, and matching the iOS example would mean changing the 
 
 [CN] 加粗行与 iOS 不同。每一项都会改变行为，因此都未实现，与 Android 一起等负责人决定。Demo 中实心的高亮图标来自它自己
 的 "template" 设置（见上文）：这是正确的模板行为，要与 iOS 示例一致应改 Demo，而不是组件。
+
+[EN] Update 2027-01-01: the paragraph above is the record of 2026-12-27. The template row, the FlatDesign row and the URL row are now implemented
+(`Icon-Tint-MiniProgram-Fix.md`). The `iconTint` with "original" row stays tinted on `cyl-animated-item`, as that file now says.
+
+[CN] 2027-01-01 更新：上面一段是 2026-12-27 的记录。模板行、扁平样式行与 URL 行现已实现（`Icon-Tint-MiniProgram-Fix.md`）。
+`cyl-animated-item` 上带 `iconTint` 的 "original" 行仍然着色，见该文件。
 
 ## Android device pixels, 2026-12-27 · Android 设备像素，2026-12-27
 

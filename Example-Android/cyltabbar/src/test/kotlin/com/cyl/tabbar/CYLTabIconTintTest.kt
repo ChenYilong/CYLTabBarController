@@ -159,11 +159,11 @@ class CYLTabIconTintTest {
 
     /**
      * [EN] A tab given `name` and a tab given the helper's image of the same name, loaded in both orders, day and night: each keeps its
-     *      own source rule (named images stay original; drawable objects are tinted on Default and Liquid Glass), and "original" keeps both.
-     * [CN] 一个 Tab 给名称、另一个给辅助方法取到的同名图片，两种加载顺序、深浅色：各自遵循来源规则（具名图片保持原图；drawable 对象在 Default 与液态玻璃样式着色），
-     *      "original" 模式下两者都是原图。
+     *      own result (the name original; the helper's image a drawable object, so original only in FlatDesign), and "original" keeps both.
+     * [CN] 一个 Tab 给名称、另一个给辅助方法取到的同名图片，两种加载顺序、深浅色：各自保持自己的结果（名称为原图；辅助方法的图片按 drawable 对象处理，
+     *      仅扁平样式为原图），"original" 模式下两者都是原图。
      */
-    private fun assertHelperImageTinting(expectAutomaticTint: Boolean = true, helper: (androidx.fragment.app.FragmentActivity) -> android.graphics.drawable.Drawable?) {
+    private fun assertHelperImageIsAnObject(helper: (androidx.fragment.app.FragmentActivity) -> android.graphics.drawable.Drawable?) {
         val styles = listOf(CYLEnums.CYLTabBarStyleType.Default, CYLEnums.CYLTabBarStyleType.LiquidGlass, CYLEnums.CYLTabBarStyleType.FlatDesign)
         for (night in listOf("notnight", "night")) for (style in styles) for (helperFirst in listOf(true, false)) for (mode in listOf("automatic", "original")) {
             withActivity("+$night") { activity ->
@@ -177,7 +177,7 @@ class CYLTabIconTintTest {
                 idle()
                 val buttons = controller.tabBar.tabBarButtonArray
                 val label = "$night $style helperFirst=$helperFirst $mode"
-                if (mode == "original" || style == CYLEnums.CYLTabBarStyleType.FlatDesign || !expectAutomaticTint) assertNull(label, buttons[0].iconView.colorFilter)
+                if (mode == "original" || style == CYLEnums.CYLTabBarStyleType.FlatDesign) assertNull(label, buttons[0].iconView.colorFilter)
                 else assertNotNull(label, buttons[0].iconView.colorFilter)
                 assertNull("$label: the name", buttons[1].iconView.colorFilter)
             }
@@ -186,17 +186,17 @@ class CYLTabIconTintTest {
 
     @Test
     fun oneNameGivenToLightOrDarkModeImageFollowsTheDrawableRule() =
-        assertHelperImageTinting { CYLImages.cyl_lightOrDarkModeImageWithOwner(android.view.View(it), "cyl_tab_more", null) }
+        assertHelperImageIsAnObject { CYLImages.cyl_lightOrDarkModeImageWithOwner(android.view.View(it), "cyl_tab_more", null) }
 
     @Test
-    fun twoNamesGivenToLightOrDarkModeImageStayOriginal() =
-        assertHelperImageTinting(expectAutomaticTint = false) { CYLImages.cyl_lightOrDarkModeImageWithOwner(android.view.View(it), "cyl_tab_more", "cyl_badge_sample_icon") }
+    fun twoNamesGivenToLightOrDarkModeImageFollowTheDrawableRule() =
+        assertHelperImageIsAnObject { CYLImages.cyl_lightOrDarkModeImageWithOwner(android.view.View(it), "cyl_tab_more", "cyl_badge_sample_icon") }
 
     @Test
-    fun anAssetImageNameFollowsTheDrawableRule() = assertHelperImageTinting { CYLImages.cyl_assetImageName(it, "cyl_tab_more", null) }
+    fun anAssetImageNameFollowsTheDrawableRule() = assertHelperImageIsAnObject { CYLImages.cyl_assetImageName(it, "cyl_tab_more", null) }
 
     @Test
-    fun aPlainNameGivenToAThemesImageForNameFollowsTheDrawableRule() = assertHelperImageTinting {
+    fun aPlainNameGivenToAThemesImageForNameFollowsTheDrawableRule() = assertHelperImageIsAnObject {
         CYLTabBarConfigurationTheme("t", mapOf("icon" to "cyl_tab_more"), emptyMap()).imageForName(it, "icon")
     }
 
@@ -207,7 +207,7 @@ class CYLTabIconTintTest {
         val shared = asset(255)
         CYLTabBarConfiguration.imageResolver = CYLTabBarConfiguration.CYLTabBarImageResolver { _, _ -> shared }
         try {
-            assertHelperImageTinting { CYLTabBarConfigurationTheme("t", mapOf("icon" to "shared"), emptyMap()).imageForName(it, "icon") }
+            assertHelperImageIsAnObject { CYLTabBarConfigurationTheme("t", mapOf("icon" to "shared"), emptyMap()).imageForName(it, "icon") }
         } finally {
             CYLTabBarConfiguration.imageResolver = resolver
         }
@@ -239,7 +239,7 @@ class CYLTabIconTintTest {
         val suffix = CYLImages.cyl_darkImageNameSuffix
         CYLImages.cyl_darkImageNameSuffix = "_sample_icon"
         try {
-            assertHelperImageTinting {
+            assertHelperImageIsAnObject {
                 val image = CYLImages.cyl_assetImageName(it, "cyl_badge", if (CYLUserInterface.isDark(it)) null else true)
                 assertTrue("the suffixed PNG, not a plain name", image is BitmapDrawable)
                 assertNull("unlisted", CYLIconSource.kindOf(image!!))

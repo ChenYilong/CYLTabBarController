@@ -19,6 +19,12 @@ tint values, not pixels.
 
 [CN] “位置”列的行号对应 `08b3ac1b5`。提交：测试 `68a829a9b`，修复 `395cb1e31`。
 
+[EN] Update 2027-01-01: the `alwaysOriginal` + `iconTint` row was reverted later. The animation rendering mode does not change the explicit
+tint of a static image, as on iOS, so that case is tinted (`test/cyl_icon_tint.test.js`).
+
+[CN] 2027-01-01 更新：`alwaysOriginal` + `iconTint` 一行后来已撤回。动画渲染方式不改变静态图片的显式着色，与 iOS 一致，因此该情况
+会着色（`test/cyl_icon_tint.test.js`）。
+
 [EN] The bar tint is the state's title color, else `#8E8E93` unselected and `#007AFF` (dark: `#0A84FF`) selected.
 `cyl-tab-bar-item` and `cyl-animated-item` have no `iconRenderingMode`; `animationRenderingMode="alwaysOriginal"` is
 their "original". An explicit `iconTint` still tints a name there, as before. The demo still forces "template" on its
