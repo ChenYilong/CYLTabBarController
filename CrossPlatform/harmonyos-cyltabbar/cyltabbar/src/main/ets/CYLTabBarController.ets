@@ -3538,7 +3538,12 @@ export struct CYLTabBarController {
         // [EN] Classic / FlatDesign: the container paints the bar color once, so a translucent theme color (e.g. #17203ACC)
         //      is the same above and under the gesture bar (painted twice, the row looked darker than the strip).
         // [CN] 经典 / 扁平样式：由容器统一绘制 TabBar 颜色，半透明主题色在手势条上下一致（绘制两次时 TabBar 比下方条带更深）。
-        .backgroundColor(Color.Transparent)
+        // [EN] The row's fill is set here, also for Liquid Glass (`barTintColor`, or none); the capsule modifier sets no background
+        //      color. While the modifier also set a default fill, the bar stayed white on the emulator until a tab was tapped; why
+        //      has not been traced.
+        // [CN] 行的填充在这里设置，液态玻璃也一样（`barTintColor`，否则无填充）；胶囊 modifier 不设置背景色。此前 modifier 也设置默认填充时，
+        //      模拟器上 TabBar 在点击 Tab 之前一直是白色的；原因尚未跟踪。
+        .backgroundColor(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? (this.barTintColor ?? Color.Transparent) : Color.Transparent)
         // [EN] Liquid Glass: no border on the row (ArkUI paints a border over the children, a line across the raised plus
         //      button); the glass rim is drawn by cylGlassSheen, under the tabs. The classic top line would also leave the
         //      other edges black after a re-render.
@@ -3576,10 +3581,10 @@ export struct CYLTabBarController {
           })
           .onActionEnd(() => this.cylGlassDragEnd())
           .onActionCancel(() => this.cylGlassDragEnd()))
-        // [EN] Liquid Glass: the glass capsule of CYLLiquidGlass.ets (blur, tint barTintColor or a light glass, shadow, rim).
-        // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、barTintColor 或浅色玻璃着色、阴影、描边）。
+        // [EN] Liquid Glass: the glass capsule of CYLLiquidGlass.ets (blur, shadow, corner radius); its fill is set above.
+        // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、阴影、圆角）；填充在上面设置。
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
-          ? new CYLLiquidGlassCapsuleModifier(this.barTintColor, this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
+          ? new CYLLiquidGlassCapsuleModifier(this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
           : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
         .padding({ left: this.cylEdgeInsets().left, right: this.cylEdgeInsets().right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
