@@ -209,7 +209,7 @@ Component({
       const navigationTitle = this.cylBadgeTitle || (liquidGlass ? `${this.t('Home')} (Liquid)` : this.t('Home'));
       // [EN] Starts with 5 sections; onReachBottom and viewport filling add the rest. [CN] 初始显示 5 个分组；触底或视口补齐时加载其余分组。
       this.cylAllSections = sections;
-      this.cylShownSections = CYL_PAGE_SIZE;
+      this.cylShownSections = Math.min(sections.length, Math.max(this.cylShownSections || 0, CYL_PAGE_SIZE));
       this.setData({ sections: sections.slice(0, this.cylShownSections), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null }, () => this.cylFillViewport());
     },
 
@@ -486,14 +486,20 @@ Component({
      */
     cylFillViewport() {
       const all = this.cylAllSections || [];
-      if (this.cylFillingViewport || this.cylShownSections >= all.length) return;
+      if (this.cylShownSections >= all.length) return;
+      if (this.cylFillingViewport) { this.cylFillPending = true; return; }
       this.cylFillingViewport = true;
       this.createSelectorQuery().select('.cyl-page').boundingClientRect().exec((result) => {
         this.cylFillingViewport = false;
+        const rerun = this.cylFillPending;
+        this.cylFillPending = false;
         const page = result && result[0];
         const windowInfo = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync();
         const current = this.cylAllSections || [];
-        if (!page || page.bottom > windowInfo.windowHeight || this.cylShownSections >= current.length) return;
+        if (!page || page.bottom > windowInfo.windowHeight || this.cylShownSections >= current.length) {
+          if (rerun) this.cylFillViewport();
+          return;
+        }
         this.cylShownSections += CYL_PAGE_SIZE;
         this.setData({ sections: current.slice(0, this.cylShownSections) }, () => this.cylFillViewport());
       });
