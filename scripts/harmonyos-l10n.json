@@ -298,7 +298,10 @@
     "Row %@": "Row %@",
     "New item": "New item",
     "Move up": "Move up",
-    "Move down": "Move down"
+    "Move down": "Move down",
+    "Refreshing…": "Refreshing…",
+    "Loading more…": "Loading more…",
+    "No more data": "No more data"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
@@ -599,7 +602,10 @@
     "Row %@": "第 %@ 行",
     "New item": "新建",
     "Move up": "上移",
-    "Move down": "下移"
+    "Move down": "下移",
+    "Refreshing…": "正在刷新…",
+    "Loading more…": "正在加载更多…",
+    "No more data": "没有更多数据"
   },
   "zh-Hant": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一個 Tab（cyl_selectPreviousTab，issue #535）",
@@ -731,7 +737,10 @@
     "Row %@": "第 %@ 列",
     "New item": "新增",
     "Move up": "上移",
-    "Move down": "下移"
+    "Move down": "下移",
+    "Refreshing…": "正在重新整理…",
+    "Loading more…": "正在載入更多…",
+    "No more data": "沒有更多資料"
   },
   "de": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorheriger Tab (cyl_selectPreviousTab, issue #535)",

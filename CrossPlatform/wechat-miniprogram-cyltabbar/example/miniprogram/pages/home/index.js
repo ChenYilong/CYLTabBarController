@@ -210,7 +210,35 @@ Component({
       // [EN] Starts with 5 sections; onReachBottom and viewport filling add the rest. [CN] 初始显示 5 个分组；触底或视口补齐时加载其余分组。
       this.cylAllSections = sections;
       this.cylShownSections = Math.max(this.cylShownSections || 0, CYL_PAGE_SIZE);
-      this.setData({ sections: sections.slice(0, Math.min(this.cylShownSections, sections.length)), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null }, () => this.cylFillViewport());
+      this.setData({ sections: sections.slice(0, Math.min(this.cylShownSections, sections.length)), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null, ...this.cylRefreshTexts(this.cylShownSections, sections.length) }, () => this.cylFillViewport());
+    },
+
+    /**
+     * [EN] The refresh header and load-more footer texts (CYLRefreshNormalHeader, CYLRefreshAutoNormalFooter): the footer
+     *      reads "Loading more…" while sections remain and "No more data" after the last page.
+     * [CN] 刷新头与上拉加载尾部的文字（CYLRefreshNormalHeader、CYLRefreshAutoNormalFooter）：还有分组时为「正在加载更多…」，最后一页后为「没有更多数据」。
+     */
+    cylRefreshTexts(shown, total) {
+      return {
+        cylRefreshingText: this.t('Refreshing…'),
+        cylFooterText: this.t(shown >= total ? 'No more data' : 'Loading more…'),
+      };
+    },
+
+    /**
+     * [EN] Pull down to refresh (page `enablePullDownRefresh`): back to the first page, the rows read again, then the
+     *      header closes; the next pages load again on scrolling.
+     * [CN] 下拉刷新（页面 `enablePullDownRefresh`）：回到第一页并重新读取各行，然后收起刷新头；后续分组在滚动时再加载。
+     */
+    onPullDownRefresh() {
+      this.cylShownSections = CYL_PAGE_SIZE;
+      this.setData({ cylRefreshing: true });
+      this.cylRender();
+      setTimeout(() => {
+        this.setData({ cylRefreshing: false });
+        wx.stopPullDownRefresh();
+        this.cylFillViewport();
+      }, 800);
     },
 
     // [EN] -[CYLHomeViewController flatDesignTabBar:]. [CN] 用新的扁平样式 TabBar 替换当前 TabBar。
@@ -496,12 +524,20 @@ Component({
         const page = result && result[0];
         const windowInfo = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync();
         const current = this.cylAllSections || [];
+        if (!page && (this.cylFillRetries || 0) < 3 && this.cylShownSections < current.length) {
+          // [EN] The page node is not rendered yet: retry shortly instead of stopping with a short list.
+          // [CN] 页面节点尚未渲染：稍后重试，避免列表过短时停止加载。
+          this.cylFillRetries = (this.cylFillRetries || 0) + 1;
+          setTimeout(() => this.cylFillViewport(), 100);
+          return;
+        }
+        this.cylFillRetries = 0;
         if (!page || page.bottom > windowInfo.windowHeight || this.cylShownSections >= current.length) {
           if (rerun) this.cylFillViewport();
           return;
         }
         this.cylShownSections += CYL_PAGE_SIZE;
-        this.setData({ sections: current.slice(0, this.cylShownSections) }, () => this.cylFillViewport());
+        this.setData({ sections: current.slice(0, this.cylShownSections), ...this.cylRefreshTexts(this.cylShownSections, current.length) }, () => this.cylFillViewport());
       });
     },
 
@@ -510,7 +546,7 @@ Component({
       const shown = this.cylShownSections || CYL_PAGE_SIZE;
       if (shown >= all.length) return;
       this.cylShownSections = shown + CYL_PAGE_SIZE;
-      this.setData({ sections: all.slice(0, this.cylShownSections) }, () => this.cylFillViewport());
+      this.setData({ sections: all.slice(0, this.cylShownSections), ...this.cylRefreshTexts(this.cylShownSections, all.length) }, () => this.cylFillViewport());
     },
 
     /**
