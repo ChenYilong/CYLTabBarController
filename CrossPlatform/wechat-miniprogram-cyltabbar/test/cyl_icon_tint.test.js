@@ -10,7 +10,6 @@ const reader = require('../src/cyl-tab-bar/cyl_configuration')
 const { cylAnimatedItemModel, CYL_ANIMATED_ITEM_PLACEHOLDER } = require('../src/cyl-animated-item/cyl_animated_item_model')
 const { cylItemModel } = require('../src/cyl-tab-bar-item/cyl_tab_bar_item_model')
 const { cylRuntime } = require('./cyl_tab_bar_runtime')
-const { cylItemModel } = require('../src/cyl-tab-bar-item/cyl_tab_bar_item_model')
 const { cylTabBarItemStyleForStyleType } = require('../src/cyl-tab-bar/cyl_tab_bar_item_style')
 
 const environment = { symbols: { house: '/h.png' } }
