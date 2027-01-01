@@ -1,6 +1,6 @@
 #!/bin/bash
 # TEMPORARY probe (not for merge): calls CYLLocalizationLanguage from Swift in another module, from three consumers.
-# One compile per form. CONTROL is CYLLocalizedString with a String? argument (still unfixed on this commit).
+# One compile per form. CONTROL is CYLLocalizedString with a String? argument; its known compiler crash is expected.
 cd "$(dirname "$0")/.." || exit 1
 ROOT="$PWD"; mkdir -p build; export LANG=en_US.UTF-8
 FORMS=(control plain force chain)
@@ -17,7 +17,12 @@ verdict() { # consumer form exit-code log object
     if [ "$3" = 0 ]; then
         if nm -u "$5" | grep -qx "_$name"; then echo "RESULT $1 $2 $name OK (C name referenced)"; else echo "RESULT $1 $2 $name NOT-TESTED (C name not referenced)"; fi
     elif grep -q "SILFunction type mismatch for '$name'" "$4"; then
-        echo "RESULT $1 $2 $name CRASH: $(grep -m1 "SILFunction type mismatch for '$name'" "$4")"
+        message=$(grep -m1 "SILFunction type mismatch for '$name'" "$4")
+        if [ "$2" = control ]; then
+            echo "RESULT $1 $2 $name EXPECTED-CONTROL-FAILURE: $message"
+        else
+            echo "RESULT $1 $2 $name CRASH: $message"
+        fi
     else
         echo "RESULT $1 $2 $name COMPILE-ERROR: $(grep -m1 -E 'error:|SILFunction' "$4" | sed "s|.*/||")"
     fi
