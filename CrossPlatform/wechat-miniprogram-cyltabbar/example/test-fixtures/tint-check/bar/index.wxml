@@ -1,0 +1,6 @@
+<!-- [EN] The real tab bar (cyl-tab-bar) with the six rows, F4 to F6 in original and template modes. The query selected=N picks the selected item (0 to 5). [CN] 真实的 TabBar（cyl-tab-bar），六行为 F4 至 F6 的原图与模板。查询参数 selected=N 选择选中项（0 至 5）。 -->
+<view class="bar-page" aria-label="Tint check, real tab bar">
+  <view class="bar-frame">
+    <cyl-tab-bar id="cyl-tint-bar" configuration="{{configuration}}" selected-index="{{selectedIndex}}" tab-bar-height="{{80}}" />
+  </view>
+</view>
