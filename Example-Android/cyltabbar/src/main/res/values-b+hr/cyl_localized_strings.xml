@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Tipka plus</string>
     <string name="cyl_more">Više</string>
+    <string name="cyl_tab_card_menu">Izbornik</string>
+    <string name="cyl_more_sheet_explainer">Povucite ručke za promjenu redoslijeda. Retci iznad crte zauzimaju mjesta na traci.</string>
+    <string name="cyl_more_sheet_not_in_bar">Nije na traci</string>
+    <string name="cyl_more_sheet_pinned">Prikvačeno</string>
+    <string name="cyl_more_sheet_restore">Vrati redoslijed</string>
     <string name="cyl_memory_warning_title">Simuliraj upozorenje o memoriji</string>
     <string name="cyl_memory_warning_detail">Oslobađa neodabrane kartice; ponovno se učitavaju kad se odaberu</string>
     <string name="cyl_memory_warning_alert_title">Upozorenje o memoriji</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Ručno: %1$s</string>
     <string name="cyl_scroll_title_real">Stvarno: %1$s</string>
     <string name="cyl_scroll_title_self_test">Samotest: pokreni sve automatske simulacije, prijavi PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Pomakni gore</string>
+    <string name="cyl_more_sheet_move_down">Pomakni dolje</string>
 </resources>

@@ -75,8 +75,6 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
     private var selectionIndicatorView: UIImageView?
     /// [EN] The badge values this button set from an appearance, so they can be given back when it no longer sets them.
     /// [CN] 本按钮按 appearance 设置过的角标属性，appearance 不再设置时可以还原。
-    private var appliedAppearanceBadgeBackgroundColor = false
-    private var appliedAppearanceBadgeTextColor = false
     private var appliedAppearanceBadgeFont = false
     private var appliedAppearanceBadgeOffset = false
 
@@ -296,27 +294,21 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
     }
 
     /**
-     * [EN] Badge values of the appearance: background color, text color and font, center offset. A value that is not
-     *      customized (equal to a new `UITabBarAppearance`) is left to the badge's own settings and `CYLBadgeAppearance`; one
-     *      set here earlier is given back to them (nil restores the global value).
-     * [CN] appearance 的角标属性：背景色、文字颜色与字体、中心偏移。未自定义的值（与新建的 `UITabBarAppearance` 相同）交给角标自身设置
-     *      与 `CYLBadgeAppearance`；之前在这里设置过的会还给它们（nil 恢复全局值）。
+     * [EN] Badge values of the appearance: font and center offset. Never a color: a badge's colors come only from the CYLBadge
+     *      API, so no tint or theme changes them. A value that is not customized (equal to a new `UITabBarAppearance`) is left
+     *      to the badge's own settings and `CYLBadgeAppearance`; one set here earlier is given back to them (nil restores the
+     *      global value).
+     * [CN] appearance 的角标属性：字体、中心偏移。从不设置颜色：角标颜色只来自 CYLBadge 的 API，因此 tint 与主题都不会改变它。
+     *      未自定义的值（与新建的 `UITabBarAppearance` 相同）交给角标自身设置与 `CYLBadgeAppearance`；之前在这里设置过的会还给它们
+     *      （nil 恢复全局值）。
      */
     private func updateBadgeAppearance() {
-        var backgroundColor: UIColor?
-        var textColor: UIColor?
         var font: UIFont?
         var offset: UIOffset?
         if let stateAppearance = currentStateAppearance {
             let defaults = defaultStateAppearance
-            if Self.isCustomized(stateAppearance.badgeBackgroundColor, default: defaults.badgeBackgroundColor) {
-                backgroundColor = stateAppearance.badgeBackgroundColor
-            }
             let attributes = stateAppearance.badgeTextAttributes
             let defaultAttributes = defaults.badgeTextAttributes
-            if Self.isCustomized(attributes[.foregroundColor] as AnyObject?, default: defaultAttributes[.foregroundColor] as AnyObject?) {
-                textColor = attributes[.foregroundColor] as? UIColor
-            }
             if Self.isCustomized(attributes[.font] as AnyObject?, default: defaultAttributes[.font] as AnyObject?) {
                 font = attributes[.font] as? UIFont
             }
@@ -325,14 +317,6 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
             }
         }
         let badgeSuperView = actualBadgeSuperView()
-        if backgroundColor != nil || appliedAppearanceBadgeBackgroundColor {
-            badgeSuperView.cyl_badgeBackgroundColor = backgroundColor
-            appliedAppearanceBadgeBackgroundColor = backgroundColor != nil
-        }
-        if textColor != nil || appliedAppearanceBadgeTextColor {
-            badgeSuperView.cyl_badgeTextColor = textColor
-            appliedAppearanceBadgeTextColor = textColor != nil
-        }
         if font != nil || appliedAppearanceBadgeFont {
             badgeSuperView.cyl_badgeFont = font
             appliedAppearanceBadgeFont = font != nil

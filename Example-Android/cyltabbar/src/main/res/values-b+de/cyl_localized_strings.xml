@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Plus-Taste</string>
     <string name="cyl_more">Mehr</string>
+    <string name="cyl_tab_card_menu">Menü</string>
+    <string name="cyl_more_sheet_explainer">Ziehe an den Griffen, um die Reihenfolge zu ändern. Zeilen über der Linie belegen die Plätze der Leiste.</string>
+    <string name="cyl_more_sheet_not_in_bar">Nicht in der Leiste</string>
+    <string name="cyl_more_sheet_pinned">Angeheftet</string>
+    <string name="cyl_more_sheet_restore">Reihenfolge wiederherstellen</string>
     <string name="cyl_memory_warning_title">Speicherwarnung simulieren</string>
     <string name="cyl_memory_warning_detail">Entlädt nicht ausgewählte Tabs; sie laden beim Auswählen neu</string>
     <string name="cyl_memory_warning_alert_title">Speicherwarnung</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuell: %1$s</string>
     <string name="cyl_scroll_title_real">Echt: %1$s</string>
     <string name="cyl_scroll_title_self_test">Selbsttest: alle automatischen Simulationen ausführen, PASS / FAIL melden</string>
+    <string name="cyl_more_sheet_move_up">Nach oben verschieben</string>
+    <string name="cyl_more_sheet_move_down">Nach unten verschieben</string>
 </resources>

@@ -18,6 +18,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "Example-Android/**"
+      - "CrossPlatform/wrapper-fixtures/**"
       - "CYLTabBarController/Resources/CYLTabBarController.bundle/**"
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
@@ -36,6 +37,7 @@ on:
     branches: [master]
     paths:
       - "Example-Android/**"
+      - "CrossPlatform/wrapper-fixtures/**"
       - "CYLTabBarController/Resources/CYLTabBarController.bundle/**"
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"

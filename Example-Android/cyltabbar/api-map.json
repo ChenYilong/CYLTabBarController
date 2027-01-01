@@ -16,6 +16,11 @@
   "status": "done",
   "android": "CYLPlusButtonSubclassing.indexOfPlusButtonInTabBar()"
  },
+ "+keepsTabBarItemsSymmetric": {
+  "status": "done",
+  "android": "CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()",
+  "note": "default true: the plus button is always in the middle of the visible items and the custom index acts only for false; tabs that do not split evenly fold into More, never a single tab; CYLPlusButton.cyl_keepsTabBarItemsSymmetric() reads what the registered button answers"
+ },
  "+matchedTabBarContext:": {
   "status": "done",
   "android": "CYLPlusButtonSubclassing.matchedTabBarContext()"
@@ -35,7 +40,8 @@
  },
  "+selectedContentImage": {
   "status": "done",
-  "android": "CYLPlusButtonSubclassing.selectedContentImage()"
+  "android": "CYLPlusButtonSubclassing.selectedContentImage()",
+  "note": "shown while the plus page is selected, in every style: all platforms except iOS Liquid Glass show the selected image of a selected PlusButton"
  },
  "+selectedContentView": {
   "status": "done",
@@ -2015,7 +2021,7 @@
  },
  "CYLTabBarController(CYLSelectedIndexIgnoringPlusButton) cyl_selectedIndexIgnoringPlusButton": {
   "status": "done",
-  "android": "CYLTabBarController.cyl_selectedIndexIgnoringPlusButton"
+  "android": "CYLTabBarController.cyl_selectedIndexIgnoringPlusButton", "note": "A place in the order shown: after a user reorder not the app list's place; see More-Sheet.md, \"Saving and applying\". 显示顺序中的位置：用户重排后不是 App 列表中的位置。"
  },
  "CYLTabBarController(CYLSelectedIndexIgnoringPlusButton) cyl_viewControllersIgnoringPlusButton": {
   "status": "done",
@@ -5547,6 +5553,10 @@
   "status": "done",
   "android": "CYLConstants.CYLPlusButtonAlignsTitle"
  },
+ "CYLPlusButtonKeepsItemsSymmetric": {
+  "status": "done",
+  "android": "CYLConstants.CYLPlusButtonKeepsItemsSymmetric"
+ },
  "CYLPlusButtonKeepsTitleVisible": {
   "status": "done",
   "android": "CYLConstants.CYLPlusButtonKeepsTitleVisible"
@@ -6262,5 +6272,82 @@
   "status": "partial",
   "android": "CYLAnimatedItemView.refreshAnimationTint()",
   "note": "internal to the tab button: the item counts the colours of the file on screen (CYLAnimationColorCount) itself, not a separate function"
+ },
+ "CYLTabBarController(CYLInteraction) cyl_itemsForLongPressControlBlock": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_itemsForLongPressControlBlock",
+  "note": "a block that is set wins over the delegate, even when it returns null"
+ },
+ "CYLTabBarControllerDelegate -tabBarController:itemsForLongPressControl:": {
+  "status": "done",
+  "android": "CYLTabBarControllerDelegate.tabBarController_itemsForLongPressControl"
+ },
+ "CYLTabBarControllerItemsForLongPressControlBlock": {
+  "status": "done",
+  "android": "typealias CYLTabBarControllerItemsForLongPressControlBlock"
+ },
+ "CYLTabCardItem": {
+  "status": "done",
+  "android": "CYLTabCardItem"
+ },
+ "CYLTabCardItem identifier": {
+  "status": "done",
+  "android": "CYLTabCardItem.identifier"
+ },
+ "CYLTabCardItem title": {
+  "status": "done",
+  "android": "CYLTabCardItem.title",
+  "note": "a CharSequence"
+ },
+ "CYLTabCardItem image": {
+  "status": "done",
+  "android": "CYLTabCardItem.image",
+  "note": "a Drawable; the card draws a tinted copy"
+ },
+ "CYLTabCardItem showsUnreadDot": {
+  "status": "done",
+  "android": "CYLTabCardItem.showsUnreadDot"
+ },
+ "CYLTabCardItem isEnabled": {
+  "status": "done",
+  "android": "CYLTabCardItem.isEnabled"
+ },
+ "CYLTabCardItem kind": {
+  "status": "done",
+  "android": "CYLTabCardItem.kind"
+ },
+ "CYLTabCardItem action": {
+  "status": "done",
+  "android": "CYLTabCardItem.action",
+  "note": "(CYLTabCardItem) -> Unit; runs after the card is gone"
+ },
+ "CYLTabCardItem initWithIdentifier:title:image:action:": {
+  "status": "done",
+  "android": "CYLTabCardItem(identifier, title, image, ...)",
+  "note": "the primary constructor with defaults (@JvmOverloads); the other members are its parameters"
+ },
+ "CYLTabCardItemKind": {
+  "status": "done",
+  "android": "CYLEnums.CYLTabCardItemKind"
+ },
+ "CYLTabBarController(CYLMoreSheet) cyl_moreSheetReorderingEnabled": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_moreSheetReorderingEnabled"
+ },
+ "CYLTabBarController(CYLMoreSheet) cyl_tabOrderStorageKey": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_tabOrderStorageKey"
+ },
+ "CYLTabBarController(CYLMoreSheet) cyl_didReorderTabsBlock": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_didReorderTabsBlock"
+ },
+ "CYLTabBarController(CYLMoreSheet) -cyl_resetTabOrder": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_resetTabOrder()"
+ },
+ "CYLTabBarControllerDelegate -tabBarController:didReorderTabsWithIdentifiers:": {
+  "status": "done",
+  "android": "CYLTabBarControllerDelegate.tabBarController_didReorderTabsWithIdentifiers"
  }
 }

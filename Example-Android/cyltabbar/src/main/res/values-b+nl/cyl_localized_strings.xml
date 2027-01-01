@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Plusknop</string>
     <string name="cyl_more">Meer</string>
+    <string name="cyl_tab_card_menu">Menu</string>
+    <string name="cyl_more_sheet_explainer">Sleep de grepen om de volgorde te wijzigen. Rijen boven de lijn krijgen de plekken in de balk.</string>
+    <string name="cyl_more_sheet_not_in_bar">Niet in de balk</string>
+    <string name="cyl_more_sheet_pinned">Vastgezet</string>
+    <string name="cyl_more_sheet_restore">Volgorde herstellen</string>
     <string name="cyl_memory_warning_title">Geheugenwaarschuwing simuleren</string>
     <string name="cyl_memory_warning_detail">Ontlaadt niet-geselecteerde tabs; ze laden opnieuw bij selectie</string>
     <string name="cyl_memory_warning_alert_title">Geheugenwaarschuwing</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Handmatig: %1$s</string>
     <string name="cyl_scroll_title_real">Echt: %1$s</string>
     <string name="cyl_scroll_title_self_test">Zelftest: alle automatische simulaties uitvoeren, PASS / FAIL melden</string>
+    <string name="cyl_more_sheet_move_up">Omhoog verplaatsen</string>
+    <string name="cyl_more_sheet_move_down">Omlaag verplaatsen</string>
 </resources>

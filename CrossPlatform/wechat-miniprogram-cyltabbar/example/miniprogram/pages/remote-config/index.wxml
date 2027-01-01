@@ -5,5 +5,5 @@
     <text class="cyl-remote-title" aria-role="heading">{{title}}</text>
     <text class="cyl-remote-status" id="cyl-remote-config-status">{{status}}</text>
   </view>
-  <cyl-tab-bar id="cyl-remote-tab-bar" configuration="{{configuration}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" bind:select="cylOnSelect" />
+  <cyl-tab-bar id="cyl-remote-tab-bar" logged-in="{{true}}" configuration="{{configuration}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" bind:select="cylOnSelect" />
 </view>

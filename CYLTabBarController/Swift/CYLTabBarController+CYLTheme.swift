@@ -265,8 +265,8 @@ extension CYLTabBarController {
         tabBarTheme?.cyl_customize?(self)
         // [EN] Styles set in one place win over the theme's appearance. [CN] 在一处设置的样式优先于主题的外观。
         cylApplyTabBarItemStyles()
-        // [EN] The skin's badge color and offset on the configuration's badges, never their values (PR #813, step 4).
-        // [CN] 把皮肤的角标颜色与偏移应用到配置中的角标上，从不恢复角标值（PR #813 第 4 步）。
+        // [EN] The skin's badge offset on the configuration's badges, never their values (PR #813, step 4).
+        // [CN] 把皮肤的角标偏移应用到配置中的角标上，从不恢复角标值（PR #813 第 4 步）。
         cylRestyleConfigurationBadges()
         // [EN] What the app adds to the tab buttons in its one-time layout block (`-setViewDidLayoutSubViewsBlockInvokeOnce:block:`, e.g. a
         //      cover over a tab, badges) is added again after the next layout: before, a theme switch left that block marked as run, and what

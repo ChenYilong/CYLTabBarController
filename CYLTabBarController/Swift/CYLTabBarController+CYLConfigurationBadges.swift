@@ -91,12 +91,11 @@ enum CYLConfigurationBadges {
     }
 
     /**
-     * [EN] The look of every tab's badge from a skin (or the top level): its color and offset, under a tab's own ones.
-     * [CN] 皮肤（或顶层）给出的所有 Tab 角标的外观：颜色与偏移，位于 Tab 自身设置之下。
+     * [EN] The look of every tab's badge from a skin (or the top level): its offset, under a tab's own one. Never its color.
+     * [CN] 皮肤（或顶层）给出的所有 Tab 角标的外观：偏移，位于 Tab 自身设置之下。从不包含颜色。
      */
-    static func look(color: Any?, offset: Any?) -> [String: Any] {
+    static func look(offset: Any?) -> [String: Any] {
         var look: [String: Any] = [:]
-        if let color, !(color is NSNull) { look[CYLBadgeAttributeKey.color] = color }
         if let offset, !(offset is NSNull) {
             if let text = offset as? String, !text.hasPrefix("{") {
                 CYLConfigurationValues.logInvalid(cylTabBarItemBadgePositionAdjustment, offset)
@@ -123,8 +122,7 @@ extension CYLTabBarController {
     func cylApplyConfigurationBadges(_ normalized: [String: Any], items: [[String: Any]], pages: [UIViewController], plusButtonAttributes: [String: Any]?) {
         let animation = normalized[cylTabBarControllerBadgeAnimationType] as? NSNumber
         objc_setAssociatedObject(self, cylConfigurationBadgeAnimationKey, animation, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        let topLevelLook = CYLConfigurationBadges.look(color: normalized[cylTabBarItemBadgeBackgroundColor],
-                                                       offset: normalized[cylTabBarItemBadgePositionAdjustment])
+        let topLevelLook = CYLConfigurationBadges.look(offset: normalized[cylTabBarItemBadgePositionAdjustment])
         objc_setAssociatedObject(self, cylConfigurationBadgeLookKey, topLevelLook.isEmpty ? nil : topLevelLook, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         // [EN] `pages` line up with `items` (both without the left-out tabs); the plus button's own page joins `viewControllers` later.
         // [CN] `pages` 与 `items` 一一对应（都不含被排除的 Tab）；PlusButton 自己的页面之后才加入 `viewControllers`。
@@ -176,8 +174,7 @@ extension CYLTabBarController {
      */
     private func cylConfigurationBadgeLook() -> [String: Any] {
         if let theme = cylThemeManager().currentTheme as? CYLTabBarConfigurationTheme {
-            let look = CYLConfigurationBadges.look(color: theme.value(forName: cylTabBarItemBadgeBackgroundColor),
-                                                   offset: theme.value(forName: cylTabBarItemBadgePositionAdjustment))
+            let look = CYLConfigurationBadges.look(offset: theme.value(forName: cylTabBarItemBadgePositionAdjustment))
             if !look.isEmpty { return look }
         }
         return objc_getAssociatedObject(self, cylConfigurationBadgeLookKey) as? [String: Any] ?? [:]
@@ -231,8 +228,8 @@ extension CYLTabBarController {
                 guard let own = objc_getAssociatedObject(page, cylConfigurationBadgeStyleKey) as? [String: Any],
                       let host = CYLTabBarHostSupport.badgeView(of: page) else { continue }
                 var restyle = look
-                for key in [CYLBadgeAttributeKey.color, CYLBadgeAttributeKey.centerOffset] where own[key] != nil {
-                    restyle[key] = own[key]
+                if let offset = own[CYLBadgeAttributeKey.centerOffset] {
+                    restyle[CYLBadgeAttributeKey.centerOffset] = offset
                 }
                 host.cylApplyBadgeAttributes(restyle)
             }
