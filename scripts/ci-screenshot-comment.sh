@@ -54,7 +54,7 @@ needed() {
 
 push() {
   : "${HEAD_SHA:?}" "${GITHUB_OUTPUT:?}"
-  [ -n "${IMAGE_REPO_TOKEN:-}" ] || { echo "::error::The secret SWIFT_MIRROR_TOKEN is empty; nothing pushed."; exit 1; }
+  [ -n "${IMAGE_REPO_TOKEN:-}" ] || { echo "::error::IMAGE_REPO_TOKEN is empty; nothing pushed."; exit 1; }
   SHOTS=$(shots "$1")
   CLONE=$(mktemp -d "${TMPDIR:-/tmp}/cyl-images.XXXXXX")
   trap 'rm -rf "$CLONE"' EXIT
@@ -69,12 +69,14 @@ push() {
   while :; do
     BASE=$(git -C "$CLONE/repo" rev-parse HEAD)
     mkdir -p "$CLONE/repo/$ASSETS"
-    printf '%s\n' "$SHOTS" | while IFS= read -r FILE; do
+    while IFS= read -r FILE; do
       DEST="$CLONE/repo/$ASSETS/$PREFIX$(basename "$FILE")"
       # [EN] A name is never overwritten: a re-run is a new attempt with its own names. [CN] 文件名从不覆盖：重跑是新的 attempt，有自己的文件名。
       [ ! -e "$DEST" ] || { echo "::error::$(basename "$DEST") already exists in the image repository; nothing pushed."; exit 1; }
       cp "$FILE" "$DEST"
-    done
+    done <<EOF
+$SHOTS
+EOF
     git -C "$CLONE/repo" add -A -- "$ASSETS" >&2
     if git -C "$CLONE/repo" diff --cached --quiet; then
       echo "No image to add; nothing to push."

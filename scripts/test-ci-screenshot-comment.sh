@@ -70,6 +70,9 @@ show() { git -C "$WORK/images.git" show "master:$ASSETS/$1"; }
 run_push() {
   : > "$GITHUB_OUTPUT"
   GITHUB_RUN_ID=$1 IMAGE_REPO_TOKEN=secret-value sh "$SCRIPT" push "$WORK/shots" > "$WORK/push.log" 2>&1
+  RC=$?
+  if grep -qF secret-value "$WORK/push.log" "$GITHUB_OUTPUT"; then fail "token in output"; fi
+  return $RC
 }
 
 run_push 5 || { cat "$WORK/push.log"; fail "first push"; }
