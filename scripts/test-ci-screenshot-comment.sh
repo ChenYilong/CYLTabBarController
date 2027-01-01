@@ -142,5 +142,7 @@ printf image > "$WORK/unsafe/<img>.png"
 : > "$FAKE_LOG"
 FAKE_IDS="" sh "$SCRIPT" comment "$WORK/unsafe" f00d > /dev/null
 ! grep -qF '<img>' "$FAKE_LOG" || fail "unescaped artifact name"
-grep -qF 'alt="_img_"' "$FAKE_LOG" && grep -qF 'br>_img_</td>' "$FAKE_LOG" || fail "sanitized artifact name"
+if ! grep -qF 'alt="_img_"' "$FAKE_LOG" || ! grep -qF 'br>_img_</td>' "$FAKE_LOG"; then
+  fail "sanitized artifact name"
+fi
 echo "ok artifact names are safe in comment HTML"
