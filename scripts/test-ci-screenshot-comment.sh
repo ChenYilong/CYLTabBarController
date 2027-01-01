@@ -136,3 +136,11 @@ FAKE_IDS="11
 [ "$(grep -c '^PATCH ' "$FAKE_LOG")" = 1 ] || fail "update"
 grep -qF 'issues/comments/11 ' "$FAKE_LOG" || fail "update id"
 echo "ok one marked comment is created, then updated"
+
+mkdir "$WORK/unsafe"
+printf image > "$WORK/unsafe/<img>.png"
+: > "$FAKE_LOG"
+FAKE_IDS="" sh "$SCRIPT" comment "$WORK/unsafe" f00d > /dev/null
+! grep -qF '<img>' "$FAKE_LOG" || fail "unescaped artifact name"
+grep -qF 'alt="_img_"' "$FAKE_LOG" && grep -qF 'br>_img_</td>' "$FAKE_LOG" || fail "sanitized artifact name"
+echo "ok artifact names are safe in comment HTML"
