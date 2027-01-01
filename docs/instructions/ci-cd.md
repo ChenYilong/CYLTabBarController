@@ -19,8 +19,8 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
 6. **Reading results.** Ask for the runs of the full head SHA (`mcp__github__actions_list`); an eight-character SHA matches nothing.
    Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head, but `cancelled` alone
    does not mean superseded: a failed job that has a stop job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its
-   run (rule 10). No stop job: the job `conflict-gate` of `ios.yml` (rule 25), the five matrix jobs (`language`, `test`, `self-test`, the `screenshots` job of
-   `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`, `animation-tests.yml`, `harmonyos.yml`), `android.yml` and
+   run (rule 10). No stop job: the job `conflict-gate` of each workflow (rule 25), the five matrix jobs (`language`, `test`, `self-test`, the `screenshots` job of
+   `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, the workflows with one job besides `conflict-gate` and `changes` (`release.yml`, `docs-navigation.yml`, `animation-tests.yml`, `harmonyos.yml`), `android.yml` and
    `wechat-miniprogram.yml` (their jobs run one after the other). The failed job reads `failure`; read the job results before judging a cancelled run.
 7. **Stuck queue.** If jobs stay queued for a long time, the local results stand in for them; say so in the report and keep checking.
 8. **Report.** Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version), with the result line.
@@ -33,9 +33,9 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
    after the hour is reported as "queued", not as a pass; local results stand in for it (rule 7).
 10. **Documents-only pushes skip the CI jobs (added 2026-12-02, owner; replaced the same day by the CollectionViewClassifyMenu rule, reference: `docs/prompts/ci-documents-only.md` on its `feat/harmony`, PR 32).** Goal: a push or pull request that changes only documents does not run the full CI, never stays pending, and leaves the pull request mergeable; code changes run the full CI; a documents commit never makes a red, cancelled or unfinished state look green.
     - **Documents** = any Markdown file, everything under `docs/`, and `LICENSE` (`scripts/ci-docs-only.sh <reference> <head>`, `git diff --no-renames`, so moving code into `docs/` or renaming it to `.md` is still code). Workflows, scripts, sources, resources, build and lock files are code. An empty, all-zero or unknown reference, or no change, gives `docs_only=false`.
-    - **`changes` job.** Every workflow that runs on push or pull request starts with the job `changes (documents only?)` (ubuntu-latest, permissions `contents: read` and `actions: read`, checkout with `fetch-depth: 0`); its first step `id: decide` runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with env `GH_TOKEN`, `BEFORE`, `HEAD_SHA`, `BASE_SHA`. The one exception in order: `ios.yml` starts with the job `conflict-gate`, which `changes` needs (rule 25).
+    - **`changes` job.** Every workflow that runs on push or pull request, except `docs-navigation.yml`, `release.yml` and `publish-platforms.yml`, has the job `changes (documents only?)` (ubuntu-latest, permissions `contents: read` and `actions: read`, checkout with `fetch-depth: 0`); its first step `id: decide` runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with env `GH_TOKEN`, `BEFORE`, `HEAD_SHA`, `BASE_SHA`. In a workflow that runs on pull requests it comes after the job `conflict-gate`, which it needs (rule 25).
     - **Decision (`scripts/ci-changes.sh`).** `code=false` only when every file changed since a **reference commit** is a document **and** that reference has a completed successful run of the same workflow. The reference is the nearest commit before the head whose run of this workflow succeeded: `before`, then the pull request's base (compared from the merge base when the base moved on; the base's own run must then be green), then up to 50 first-parent commits. So an unfinished or cancelled `before` (the macOS queue keeps it unfinished for hours) no longer forces the full CI: the walk goes back to the last green commit and checks that only documents changed since. `workflow_dispatch` always runs the CI.
-    - **Job-level `if`.** Every other job (not the job `conflict-gate` of `ios.yml`, rule 25) has `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job, never only on its steps: a job skipped by its job-level `if` needs no runner and reports success. The `stop-<job>` jobs are different: each needs only its one job and runs only when that job failed. One more exception, on purpose (added 2026-12-27): the `lint summary` job of `lint.yml` runs with `if: always()`, so that a check that branch protection requires is never skipped.
+    - **Job-level `if`.** Every other job of such a workflow (not `conflict-gate`, rule 25) has `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job, never only on its steps: a job skipped by its job-level `if` needs no runner and reports success. `docs-navigation.yml` has no `changes` job: its `check` job needs `conflict-gate`. The `stop-<job>` jobs are different: each needs only its one job and runs only when that job failed. One more exception, on purpose (added 2026-12-27): the `lint summary` job of `lint.yml` runs with `if: always()`, so that a check that branch protection requires is never skipped.
     - **No workflow-level `concurrency`.** A workflow-level group keeps a whole new run, `changes` included, pending behind an older run (seen on 2026-12-02: new runs `pending` behind a queued head). Concurrency is on each gated job: `group: ${{ needs.changes.outputs.code == 'true' && format('<workflow>-{0}-<job>', github.ref) || format('<workflow>-skip-{0}-<job>', github.run_id) }}` (matrix jobs add the matrix value), `cancel-in-progress: false`, so a skipped job has a group of its own run.
     - **A newer push never cancels a running job, although its pending job replaces an older pending one; the only other automatic cancel is the stop job of a failed job.** Nobody cancels another run, another branch or a
       head's run by hand, and never a documents-only run (the one exception: the useless runs of rule 14). A watched job `<job>`
@@ -54,9 +54,9 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       skip.
     - **A skipped `stop-<job>` is expected.** Every green run shows the stop jobs as `skipped`: that is not a missing check.
       `scripts/ci-changes.sh` counts only succeeded jobs, so they do not count as tested work.
-    - **No early stop.** The job `conflict-gate` of `ios.yml` has no stop job: every other job of `ios.yml` runs after it, nothing beside it (rule 25). `publish-platforms.yml` is never stopped: its publish jobs run in parallel and must not be cancelled
+    - **No early stop.** The job `conflict-gate` has no stop job: every other job of its workflow runs after it, nothing beside it (rule 25). `publish-platforms.yml` is never stopped: its publish jobs run in parallel and must not be cancelled
       halfway, so a failure on one registry must not cancel the npm, Maven or pub.dev publish. `release.yml`,
-      `docs-navigation.yml`, `animation-tests.yml` and `harmonyos.yml` have one job (besides `changes`), and the
+      `docs-navigation.yml`, `animation-tests.yml` and `harmonyos.yml` have one job (besides `conflict-gate` and `changes`), and the
       jobs of `android.yml` and of `wechat-miniprogram.yml` run one after the other: nothing runs beside a failed job. Four matrix jobs are the only
       job with work in their workflow, so a stop job would have nothing to stop: `lint.yml` (`language`; `lint summary` only reads
       its result), `plus-child-theme-test.yml` (`test`), `scroll-hide-self-test.yml` (`self-test`) and `theme-screenshots.yml`
@@ -206,7 +206,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     - **Read first.** Read this file in full before any CI or CD work (rule 15).
     - **Trigger types.** Under `pull_request`, set `types: [opened, synchronize, reopened, ready_for_review]` and keep `paths` and
       `branches` as they are. `ready_for_review` is not a default type: without it, marking a draft ready starts nothing.
-    - **Guard the root jobs:** every job without `needs` (`conflict-gate` in `ios.yml` since rule 25, otherwise `changes`; `check` in `docs-navigation.yml`). A job that needs a skipped
+    - **Guard the root jobs:** every job without `needs` (`conflict-gate` in a workflow that runs on pull requests, rule 25). A job that needs a skipped
       job is skipped too, so it needs no guard of its own. Exception: a job whose `if` uses `always()`, `failure()` or `cancelled()`
       is not skipped with the job it needs, so it gets the guard itself.
 
@@ -243,10 +243,9 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       include `ready_for_review`.
     - **The `changes` gate stays correct.** `scripts/ci-changes.sh` takes a run as the reference only when a job other than `changes`
       and the job `Merge conflicts` succeeded, so a run skipped for a draft never makes an untested head look green (rule 13).
-    - **TODO.** `wrappers.yml` (pull request 895) and `lint.yml` (pull request 908) are not on `master` yet; each needs the guard
-      in its own pull request (the `lint summary` job runs with `if: always()`, so it gets the guard itself).
+    - **`wrappers.yml` and `lint.yml`** have the guard; the `lint summary` job runs with `if: always()`, so it has the guard itself.
 
-25. **Merge conflict job (added 2026-12-30).** `ios.yml` starts with the job `conflict-gate`, named `Merge conflicts`, like the one in the `ios.yml` of
+25. **Merge conflict job (added 2026-12-30, extended 2027-01-02).** Every workflow that runs on pull requests starts with the job `conflict-gate`, named `Merge conflicts`, like the one in the `ios.yml` of
     `ChenYilong/CYLTableViewPlaceHolder` (its `docs/instructions/ci.md`, section "Merge conflict gate"); below, "the job" is this job, and "the draft guard" is the condition of rule 24.
     - **What it does.** On a pull request it checks out the head commit (`github.event.pull_request.head.sha`, `fetch-depth: 0`) and runs the step
       "Merge the base branch into the pull request head" with `BASE_REF` set to `github.base_ref`: `git merge --no-commit --no-ff origin/<base>`
@@ -256,8 +255,11 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       `origin/<base>` not fetched, a merge in progress, or, in a local run, uncommitted edits of tracked files that `git merge --abort` could lose; nothing is
       touched); the dirty-tree refusal is skipped when `GITHUB_ACTIONS=true`, and a fresh Actions checkout has no merge in progress, so only the first two can happen there. Exit 2 shows a red check although no conflict was found; its
       `::error::` line starts "Merge conflicts: could not test, no conflict was found:" and names the cause.
-    - **Order.** `changes` has `needs: conflict-gate`, so when the job fails every job that needs `changes` is skipped, and so are the `stop-<job>` jobs, which read only
+    - **Order.** `changes` has `needs: conflict-gate` (in `docs-navigation.yml`, which has no `changes` job, `check` has it), so when the job fails every job that needs `changes` is skipped, and so are the `stop-<job>` jobs, which read only
       their own job (deduced from `needs`, not seen in a run; rule 10). The job has no `stop-` job. A draft runs neither the job nor `changes` (rule 24); `ready_for_review` runs the job first.
+      `lint summary` of `lint.yml` (`if: always()`) still runs when the job fails: its one verdict step reports red, with no checkout, lint, build or test.
+      `publish-platforms.yml` and `release.yml` never run for a pull request and do not have the job.
+    - **Copies.** The steps are the same in every workflow. Change them in `ios.yml` first, then in every copy: the test below reads `ios.yml` only.
     - **Inline commands.** The job checks out the pull request head, which holds only the files of the head: a script of the repository would be missing in a
       head cut before the script existed (exit 127, deduced from how the checkout works, not seen in a run). So the commands are inline.
     - **Tests.** `scripts/test-ci-merge-conflicts.sh` runs the run block of the step "Merge the base branch into the pull request head" in throw-away repositories without a
@@ -277,7 +279,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       resolved first." (Events that trigger workflows, `pull_request`): no run starts for a head that already conflicts. The job fails a run that starts while the base
       does not merge (mainly a full re-run, "Re-run all jobs", after the base moved on; deduced, not seen) and, with exit 2, a run in which the merge could not be tested. GitHub
       says that jobs that are not re-run "keep their outputs from the previous attempt"; that "Re-run failed jobs" therefore does not run a job that passed is deduced, not seen. The job tests the base as fetched at its start, finds
-      textual conflicts only, and only `ios.yml` has it. A pull request run fetches the full history before `changes`. A push or manual
+      textual conflicts only. Each workflow of a pull request run fetches the full history for it, before its other jobs. A push or manual
       run pays only the runner start (deduced, not seen). On a pull request run a failed fetch (rule 12), the 5-minute timeout, a cancel or a runner failure skips all CI of the run; on a push or
       manual run only a cancel or a runner or queue failure can.
     - **The job is not tested code.** It succeeds when the base merges, also when every other job is skipped. `scripts/ci-changes.sh` therefore does not count a

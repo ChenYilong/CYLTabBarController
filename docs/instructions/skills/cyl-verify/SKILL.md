@@ -299,12 +299,15 @@ Whenever you wait for CI: do not idle. Run the local equivalent of each applicab
 After a push, watch the CI run for up to 1 hour and keep fixing CI errors as they appear (a monitor on `gh run list --commit <full head SHA>`,
 fix and push once per failure, watch the new head); a run still queued after the hour is reported as queued.
 
-Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow starts with the job `changes (documents only?)` (`scripts/ci-changes.sh`,
+On a pull request every workflow starts with the job `Merge conflicts` (`conflict-gate`); when it fails the other jobs are skipped, except
+`lint summary`, which still reports red (rule 25 of `docs/instructions/ci-cd.md`).
+
+Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow that runs on push or pull request, except `docs-navigation.yml`, `release.yml` and `publish-platforms.yml`, has the job `changes (documents only?)` (`scripts/ci-changes.sh`,
 per push, `before` to head); it runs the jobs unless every file changed since the nearest earlier commit with a green run of that workflow is a document (`*.md`, `docs/`, `LICENSE`). Concurrency is per job (never workflow-level), `cancel-in-progress: false`, so a documents run never cancels or waits behind a code run. A skipped documents head proves nothing about the code: read the last code commit's runs. Rule 10 of `docs/instructions/ci-cd.md`.
 No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.
 A failed job that has a `stop-<job>` job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its run, so a
 `cancelled` run is not always a superseded one (rule 10). No stop job: the five matrix jobs (`language`, `test`, `self-test`,
-the `screenshots` job of `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, the one-job workflows (`release.yml`,
+the `screenshots` job of `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, the workflows with one job besides `conflict-gate` and `changes` (`release.yml`,
 `docs-navigation.yml`, `animation-tests.yml`, `harmonyos.yml`), `android.yml` and `wechat-miniprogram.yml` (their jobs run one
 after the other).
 
