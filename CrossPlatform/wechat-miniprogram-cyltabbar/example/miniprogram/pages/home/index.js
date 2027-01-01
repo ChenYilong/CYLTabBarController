@@ -209,8 +209,8 @@ Component({
       const navigationTitle = this.cylBadgeTitle || (liquidGlass ? `${this.t('Home')} (Liquid)` : this.t('Home'));
       // [EN] Starts with 5 sections; onReachBottom and viewport filling add the rest. [CN] 初始显示 5 个分组；触底或视口补齐时加载其余分组。
       this.cylAllSections = sections;
-      this.cylShownSections = Math.min(sections.length, Math.max(this.cylShownSections || 0, CYL_PAGE_SIZE));
-      this.setData({ sections: sections.slice(0, this.cylShownSections), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null }, () => this.cylFillViewport());
+      this.cylShownSections = Math.max(this.cylShownSections || 0, CYL_PAGE_SIZE);
+      this.setData({ sections: sections.slice(0, Math.min(this.cylShownSections, sections.length)), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null }, () => this.cylFillViewport());
     },
 
     // [EN] -[CYLHomeViewController flatDesignTabBar:]. [CN] 用新的扁平样式 TabBar 替换当前 TabBar。

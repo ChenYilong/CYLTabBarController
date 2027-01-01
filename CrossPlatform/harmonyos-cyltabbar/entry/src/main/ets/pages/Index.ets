@@ -1210,6 +1210,9 @@ struct Index {
 
   private cylLoadMoreSections(page: string): void {
     if (!this.cylUserScrolled) {
+      // [EN] Reached on first layout, before any scroll: a list shorter than the viewport still needs sections, so fill it (no-op when it overflows).
+      // [CN] 首次布局即触发、尚未滚动：短于可视区域的列表仍需要更多分组，因此填充它（列表已溢出时不做任何事）。
+      this.cylFillTagPage(page);
       return;
     }
     this.cylUserScrolled = false;
