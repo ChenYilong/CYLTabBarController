@@ -171,6 +171,7 @@ extension CYLTabBarController {
         let pageIdentifier = CYLTabBarPageRegistry.pageIdentifier(ofTab: attributes ?? [:])
         let pages = pageIdentifier.flatMap { cylPrivate.cylPagesByPageIdentifierState()?[$0] }
         let wasSelected = selectedIndex == index
+        let appIndex = cylSymmetricAppIndex(ofViewControllerAt: index)
         if let problem {
             viewControllers.remove(at: index)
             let attributesIndex = Int(cylTabBarItemsAttributesIndexOfViewController(at: UInt(index)))
@@ -205,7 +206,14 @@ extension CYLTabBarController {
         // [EN] UIKit already selected the arriving page: setting the index again would report a tap nobody made.
         // [CN] UIKit 已选中到达的页面：再次设置下标会上报一次没有发生的点击。
         if wasSelected && count > 0 && !(page != nil && selectedViewController === page) {
-            selectedIndex = cylIndexAvoidingPlusSlot(min(index, count - 1), selectedBefore: nil)
+            // [EN] A removed tab moves the slot while the plus button keeps both sides equal: select by app position.
+            // [CN] PlusButton 保持两侧相等时，删除 Tab 会移动 slot：按 App 位置选中。
+            let tabCount = cylViewControllersByRemovingPlusSlot(self.viewControllers).count
+            if let appIndex, tabCount > 0 {
+                cyl_selectedIndexIgnoringPlusButton = UInt(min(appIndex, tabCount - 1))
+            } else {
+                selectedIndex = cylIndexAvoidingPlusSlot(min(index, count - 1), selectedBefore: nil)
+            }
         }
         let delegate = cylDelegate
         delegate?.cyl_tabBarController?(self, didLoadPage: page, forPlaceholder: placeholder, at: UInt(index))
@@ -242,7 +250,7 @@ extension UIViewController {
         // [EN] FlatDesign (an optional subspec): the title of the tab's own item, read at run time.
         // [CN] 扁平样式（可选子库）：Tab 自己的 item 的标题，在运行时读取。
         if tab.cylTabBarController?.tabBarStyleType == .flatDesign, tab.responds(to: NSSelectorFromString("cyl_tabBarItem")),
-           let item = tab.value(forKey: "cyl_tabBarItem") as? NSObject, let flatTitle = item.value(forKey: "title") as? String,
+           let item = tab.value(forKey: "cyl_tabBarItem") as? NSObject, let flatTitle = item.cylValue(forKey: "title") as? String,
            !flatTitle.isEmpty {
             return flatTitle
         }

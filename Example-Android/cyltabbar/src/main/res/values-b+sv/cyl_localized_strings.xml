@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Plusknapp</string>
     <string name="cyl_more">Mer</string>
+    <string name="cyl_tab_card_menu">Meny</string>
+    <string name="cyl_more_sheet_explainer">Dra i handtagen för att ändra ordningen. Raderna ovanför linjen får platserna i fältet.</string>
+    <string name="cyl_more_sheet_not_in_bar">Inte i fältet</string>
+    <string name="cyl_more_sheet_pinned">Fäst</string>
+    <string name="cyl_more_sheet_restore">Återställ ordningen</string>
     <string name="cyl_memory_warning_title">Simulera minnesvarning</string>
     <string name="cyl_memory_warning_detail">Laddar ur flikar som inte är valda; de laddas igen när de väljs</string>
     <string name="cyl_memory_warning_alert_title">Minnesvarning</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuell: %1$s</string>
     <string name="cyl_scroll_title_real">Verklig: %1$s</string>
     <string name="cyl_scroll_title_self_test">Självtest: kör alla automatiska simuleringar, rapportera PASS / FAIL</string>
+    <string name="cyl_more_sheet_move_up">Flytta upp</string>
+    <string name="cyl_more_sheet_move_down">Flytta ned</string>
 </resources>

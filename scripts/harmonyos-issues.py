@@ -5,7 +5,7 @@ One row per issue in scripts/harmonyos-issues.json: {"id", "title", "evidence", 
 Statuses:
   - "TODO"                          found, not fixed;
   - "TODO need 模拟器截图验证"        fixed in code without an emulator, waiting for a screenshot check;
-  - "DONE (<screenshot>)"           checked on the emulator or a device.
+  - "DONE (<screenshot or test>)"   checked with a screenshot or an emulator test, on the emulator or a device.
 The document counts the rows whose status does not start with "TODO". The final check (every row DONE) happens when the
 screenshots are taken again.
 
@@ -13,7 +13,7 @@ screenshots are taken again.
     python3 scripts/harmonyos-issues.py --check   # fails when the document is stale or a status is unknown
 
 [CN] 鸿蒙端在模拟器截图中发现的问题清单。每个问题一行；状态：TODO（未修复）、TODO need 模拟器截图验证（已在无模拟器条件下修复，待截图验证）、
-DONE（已在模拟器或真机验证）。文档统计状态不以 "TODO" 开头的行数。
+DONE（已在模拟器或真机上用截图或模拟器测试验证）。文档统计状态不以 "TODO" 开头的行数。
 """
 import importlib.util
 import json
@@ -40,8 +40,8 @@ def document(rows):
            '<!-- 由 scripts/harmonyos-issues.py 根据 scripts/harmonyos-issues.json 生成；请勿手动编辑。 -->', '',
            '| 中文 | English |', '|:---|:---|',
            '| 来源：模拟器截图（docs/assets/harmonyos-*.png / .jpeg，Mate 70 Pro 模拟器，HarmonyOS 6.0.1（API 21，OpenHarmony 6.0.1.112 镜像））。每发现一个问题新增一行，包括本仓库其他目录与其他仓库的问题。 | Source: emulator screenshots (docs/assets/harmonyos-*.png / .jpeg, Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21, OpenHarmony 6.0.1.112 emulator image)). One row per issue found, including issues in other folders of this repository and in other repositories. |',
-           '| 状态：`TODO` 未修复；`%s` 已修复、待模拟器截图验证；`DONE (<截图>)` 已验证。 | Status: `TODO` not fixed; `%s` fixed, waiting for an emulator screenshot; `DONE (<screenshot>)` checked. |' % (FIXED, FIXED),
-           '| **%d / %d 个问题不是 TODO，%d 个是 TODO**（其中 %d 个已修复、待验证）；已截图验证 %d。 | **%d of %d issues are not TODO, %d are TODO** (%d of them fixed, waiting for a check); %d checked with a screenshot. |'
+           '| 状态：`TODO` 未修复；`%s` 已修复、待模拟器截图验证；`DONE (<截图或模拟器测试>)` 已验证。 | Status: `TODO` not fixed; `%s` fixed, waiting for an emulator screenshot; `DONE (<screenshot or emulator test>)` checked. |' % (FIXED, FIXED),
+           '| **%d / %d 个问题不是 TODO，%d 个是 TODO**（其中 %d 个已修复、待验证）；已用截图或模拟器测试验证 %d。 | **%d of %d issues are not TODO, %d are TODO** (%d of them fixed, waiting for a check); %d checked with a screenshot or an emulator test. |'
            % ((len(rows) - todo, len(rows), todo, fixed, verified) * 2), '',
            '| # | 状态 / Status | 范围 / Scope | 问题 / Issue | 证据 / Evidence | 原因 / Cause | 修复 / Fix |',
            '|:---|:---|:---|:---|:---|:---|:---|']
