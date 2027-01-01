@@ -1059,7 +1059,9 @@ enum CYLConfigurationSkins {
 
     /**
      * [EN] A tab with its "@name" values taken from `values`; "@@text" is the literal "@text"; a missing name drops the key.
+     *      A badge style taken by name loses its colors: a skin does not color a `CYLBadge`.
      * [CN] 用 `values` 替换 Tab 中的 "@name" 值；"@@text" 表示普通文本 "@text"；缺少的名称会移除该键。
+     *      按名称取得的角标样式会去掉颜色：皮肤不给 `CYLBadge` 着色。
      */
     static func item(_ item: NSDictionary, resolving values: [String: Any], references: inout [String: String]) -> NSDictionary {
         let resolved = NSMutableDictionary(dictionary: item)
@@ -1073,13 +1075,20 @@ enum CYLConfigurationSkins {
             guard !name.isEmpty else { continue }
             references[key] = name
             if let themed = values[name] {
-                resolved[key] = themed
+                resolved[key] = key == cylTabBarItemBadgeAttributes ? withoutBadgeColors(themed) : themed
             } else {
                 Values.debugLog("🟡 CYLTabBarController configuration: no skin gives the value \"\(name)\" of \(key); the key is left out.")
                 resolved.removeObject(forKey: key)
             }
         }
         return resolved
+    }
+
+    private static func withoutBadgeColors(_ value: Any) -> Any {
+        guard let style = Values.dictionaryFromMapEntries(value) as? NSDictionary else { return value }
+        let kept = NSMutableDictionary(dictionary: style)
+        kept.removeObjects(forKeys: [CYLBadgeAttributeKey.color, CYLBadgeAttributeKey.textColor, CYLBadgeAttributeKey.borderColor])
+        return kept
     }
 
     static func info(of configuration: [String: Any]) -> [String: Any]? {

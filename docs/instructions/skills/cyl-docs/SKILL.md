@@ -89,7 +89,7 @@ the reference and win where they name one form (Dart `///`; Go `//`, C# and Rust
 
 Every commit message carries the line `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written, two spaces after
 `By`) in its body, after the description and before trailers such as `Claude-Session:`. Check it before every push
-(`git log -1 --format=%B`); amend a commit that lacks it. AGENTS.md, tag `git` (`docs/instructions/git.md`).
+(`git log -1 --format=%B`); amend a commit that lacks it (not Gitar auto-apply commits). AGENTS.md, tag `git` (`docs/instructions/git.md`).
 
 ### Commit message style: `git cz`, English only
 
