@@ -43,6 +43,10 @@ message CYLTabBarConfiguration {
   // [EN] The animation of a configuration badge without its own (a CYLBadgeAnimationType name, "none" by default).
   // [CN] 没有自身动画的配置角标所用的动画（CYLBadgeAnimationType 名称，默认 "none"）。
   string CYLTabBarControllerBadgeAnimationType = 16;
+  // [EN] "fixed" (default) or "scrollable", and each tab's space in the scrollable mode in dp or points, as text ("24").
+  // [CN] "fixed"（默认）或 "scrollable"，以及滚动模式下每个 Tab 的间距（dp 或点），以文本表示（"24"）。
+  string CYLTabBarControllerScrollMode = 17;
+  string CYLTabBarControllerItemSpaceInScrollMode = 18;
 }
 
 message CYLTabBarTheme {

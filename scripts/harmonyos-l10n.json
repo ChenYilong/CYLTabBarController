@@ -386,7 +386,30 @@
     "P4 Gestures": "P4 Gestures",
     "P4 Midoff": "P4 Midoff",
     "P4 SwitchOn": "P4 SwitchOn",
-    "P4 SwitchOff": "P4 SwitchOff"
+    "P4 SwitchOff": "P4 SwitchOff",
+    "Symmetric PlusButton": "Symmetric PlusButton",
+    "Folded tabs, long press card and More sheet": "Folded tabs, long press card and More sheet",
+    "Remove a tab": "Remove a tab",
+    "Add a tab": "Add a tab",
+    "Index: %@": "Index: %@",
+    "None": "None",
+    "First": "First",
+    "Middle": "Middle",
+    "Last": "Last",
+    "Symmetric: %@": "Symmetric: %@",
+    "on": "on",
+    "off": "off",
+    "PlusButton page: %@": "PlusButton page: %@",
+    "Style: %@": "Style: %@",
+    "Classic": "Classic",
+    "Flat Design": "Flat Design",
+    "Liquid Glass": "Liquid Glass",
+    "Start over": "Start over",
+    "Tabs: %@": "Tabs: %@",
+    "Row %@": "Row %@",
+    "New item": "New item",
+    "Move up": "Move up",
+    "Move down": "Move down"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
@@ -775,7 +798,30 @@
     "P4 Gestures": "P4 手势",
     "P4 Midoff": "P4 拖动中停用",
     "P4 SwitchOn": "P4 拖动中开启移动",
-    "P4 SwitchOff": "P4 拖动中关闭移动"
+    "P4 SwitchOff": "P4 拖动中关闭移动",
+    "Symmetric PlusButton": "对称 PlusButton",
+    "Folded tabs, long press card and More sheet": "折叠的 Tab、长按卡片与「更多」面板",
+    "Remove a tab": "减少一个 Tab",
+    "Add a tab": "增加一个 Tab",
+    "Index: %@": "下标：%@",
+    "None": "无",
+    "First": "第一个",
+    "Middle": "中间",
+    "Last": "最后",
+    "Symmetric: %@": "对称：%@",
+    "on": "开",
+    "off": "关",
+    "PlusButton page: %@": "PlusButton 页面：%@",
+    "Style: %@": "样式：%@",
+    "Classic": "经典",
+    "Flat Design": "扁平",
+    "Liquid Glass": "液态玻璃",
+    "Start over": "重新开始",
+    "Tabs: %@": "Tab 数：%@",
+    "Row %@": "第 %@ 行",
+    "New item": "新建",
+    "Move up": "上移",
+    "Move down": "下移"
   },
   "zh-Hant": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一個 Tab（cyl_selectPreviousTab，issue #535）",
@@ -1164,7 +1210,30 @@
     "P4 Gestures": "P4 手勢",
     "P4 Midoff": "P4 拖曳中停用",
     "P4 SwitchOn": "P4 拖曳中開啟移動",
-    "P4 SwitchOff": "P4 拖曳中關閉移動"
+    "P4 SwitchOff": "P4 拖曳中關閉移動",
+    "Symmetric PlusButton": "對稱 PlusButton",
+    "Folded tabs, long press card and More sheet": "摺疊的 Tab、長按卡片與「更多」面板",
+    "Remove a tab": "減少一個 Tab",
+    "Add a tab": "增加一個 Tab",
+    "Index: %@": "索引：%@",
+    "None": "無",
+    "First": "第一個",
+    "Middle": "中間",
+    "Last": "最後",
+    "Symmetric: %@": "對稱：%@",
+    "on": "開",
+    "off": "關",
+    "PlusButton page: %@": "PlusButton 頁面：%@",
+    "Style: %@": "樣式：%@",
+    "Classic": "經典",
+    "Flat Design": "扁平",
+    "Liquid Glass": "液態玻璃",
+    "Start over": "重新開始",
+    "Tabs: %@": "Tab 數：%@",
+    "Row %@": "第 %@ 列",
+    "New item": "新增",
+    "Move up": "上移",
+    "Move down": "下移"
   },
   "de": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorheriger Tab (cyl_selectPreviousTab, issue #535)",
@@ -1286,7 +1355,9 @@
     "More editing with 8 tabs": "„Mehr“-Bearbeitung mit 8 Tabs",
     "UIKit's \"More\" editor": "Der „Mehr“-Editor von UIKit",
     "More than five tabs": "Mehr als fünf Tabs",
-    "8 tabs without the system \"More\"": "8 Tabs ohne das System-„Mehr“"
+    "8 tabs without the system \"More\"": "8 Tabs ohne das System-„Mehr“",
+    "Move up": "Nach oben verschieben",
+    "Move down": "Nach unten verschieben"
   },
   "fr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Onglet précédent (cyl_selectPreviousTab, issue #535)",
@@ -1408,7 +1479,9 @@
     "More editing with 8 tabs": "Modification de « Plus » avec 8 onglets",
     "UIKit's \"More\" editor": "L'éditeur « Plus » d'UIKit",
     "More than five tabs": "Plus de cinq onglets",
-    "8 tabs without the system \"More\"": "8 onglets sans le « Plus » système"
+    "8 tabs without the system \"More\"": "8 onglets sans le « Plus » système",
+    "Move up": "Déplacer vers le haut",
+    "Move down": "Déplacer vers le bas"
   },
   "es": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Pestaña anterior (cyl_selectPreviousTab, issue #535)",
@@ -1530,7 +1603,9 @@
     "More editing with 8 tabs": "Edición de «Más» con 8 pestañas",
     "UIKit's \"More\" editor": "El editor «Más» de UIKit",
     "More than five tabs": "Más de cinco pestañas",
-    "8 tabs without the system \"More\"": "8 pestañas sin el «Más» del sistema"
+    "8 tabs without the system \"More\"": "8 pestañas sin el «Más» del sistema",
+    "Move up": "Mover arriba",
+    "Move down": "Mover abajo"
   },
   "it": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Scheda precedente (cyl_selectPreviousTab, issue #535)",
@@ -1652,7 +1727,9 @@
     "More editing with 8 tabs": "Modifica di «Altro» con 8 schede",
     "UIKit's \"More\" editor": "L'editor «Altro» di UIKit",
     "More than five tabs": "Più di cinque schede",
-    "8 tabs without the system \"More\"": "8 schede senza l'«Altro» di sistema"
+    "8 tabs without the system \"More\"": "8 schede senza l'«Altro» di sistema",
+    "Move up": "Sposta su",
+    "Move down": "Sposta giù"
   },
   "pt-BR": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Aba anterior (cyl_selectPreviousTab, issue #535)",
@@ -1774,7 +1851,9 @@
     "More editing with 8 tabs": "Edição de “Mais” com 8 abas",
     "UIKit's \"More\" editor": "O editor “Mais” do UIKit",
     "More than five tabs": "Mais de cinco abas",
-    "8 tabs without the system \"More\"": "8 abas sem o “Mais” do sistema"
+    "8 tabs without the system \"More\"": "8 abas sem o “Mais” do sistema",
+    "Move up": "Mover para cima",
+    "Move down": "Mover para baixo"
   },
   "ca": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Pestanya anterior (cyl_selectPreviousTab, issue #535)",
@@ -1895,7 +1974,9 @@
     "More editing with 8 tabs": "Edició de «Més» amb 8 pestanyes",
     "UIKit's \"More\" editor": "L'editor «Més» d'UIKit",
     "More than five tabs": "Més de cinc pestanyes",
-    "8 tabs without the system \"More\"": "8 pestanyes sense el «Més» del sistema"
+    "8 tabs without the system \"More\"": "8 pestanyes sense el «Més» del sistema",
+    "Move up": "Mou amunt",
+    "Move down": "Mou avall"
   },
   "nl": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorig tabblad (cyl_selectPreviousTab, issue #535)",
@@ -2016,7 +2097,9 @@
     "More editing with 8 tabs": "‘Meer’ bewerken met 8 tabs",
     "UIKit's \"More\" editor": "De ‘Meer’-editor van UIKit",
     "More than five tabs": "Meer dan vijf tabs",
-    "8 tabs without the system \"More\"": "8 tabs zonder ‘Meer’ van het systeem"
+    "8 tabs without the system \"More\"": "8 tabs zonder ‘Meer’ van het systeem",
+    "Move up": "Omhoog verplaatsen",
+    "Move down": "Omlaag verplaatsen"
   },
   "da": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Forrige fane (cyl_selectPreviousTab, issue #535)",
@@ -2137,7 +2220,9 @@
     "More editing with 8 tabs": "Redigering af “Mere” med 8 faner",
     "UIKit's \"More\" editor": "UIKits “Mere”-editor",
     "More than five tabs": "Mere end fem faner",
-    "8 tabs without the system \"More\"": "8 faner uden systemets “Mere”"
+    "8 tabs without the system \"More\"": "8 faner uden systemets “Mere”",
+    "Move up": "Flyt op",
+    "Move down": "Flyt ned"
   },
   "sv": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Föregående flik (cyl_selectPreviousTab, issue #535)",
@@ -2258,7 +2343,9 @@
     "More editing with 8 tabs": "Redigera ”Mer” med 8 flikar",
     "UIKit's \"More\" editor": "UIKits ”Mer”-redigerare",
     "More than five tabs": "Fler än fem flikar",
-    "8 tabs without the system \"More\"": "8 flikar utan systemets ”Mer”"
+    "8 tabs without the system \"More\"": "8 flikar utan systemets ”Mer”",
+    "Move up": "Flytta upp",
+    "Move down": "Flytta ned"
   },
   "nb": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Forrige fane (cyl_selectPreviousTab, issue #535)",
@@ -2379,7 +2466,9 @@
     "More editing with 8 tabs": "«Mer»-redigering med 8 faner",
     "UIKit's \"More\" editor": "UIKits «Mer»-redigering",
     "More than five tabs": "Flere enn fem faner",
-    "8 tabs without the system \"More\"": "8 faner uten systemets «Mer»"
+    "8 tabs without the system \"More\"": "8 faner uten systemets «Mer»",
+    "Move up": "Flytt opp",
+    "Move down": "Flytt ned"
   },
   "fi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Edellinen välilehti (cyl_selectPreviousTab, issue #535)",
@@ -2500,7 +2589,9 @@
     "More editing with 8 tabs": "”Lisää”-muokkaus 8 välilehdellä",
     "UIKit's \"More\" editor": "UIKitin ”Lisää”-muokkain",
     "More than five tabs": "Yli viisi välilehteä",
-    "8 tabs without the system \"More\"": "8 välilehteä ilman järjestelmän ”Lisää”-välilehteä"
+    "8 tabs without the system \"More\"": "8 välilehteä ilman järjestelmän ”Lisää”-välilehteä",
+    "Move up": "Siirrä ylös",
+    "Move down": "Siirrä alas"
   },
   "pl": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Poprzednia karta (cyl_selectPreviousTab, issue #535)",
@@ -2621,7 +2712,9 @@
     "More editing with 8 tabs": "Edycja „Więcej” z 8 kartami",
     "UIKit's \"More\" editor": "Edytor „Więcej” z UIKit",
     "More than five tabs": "Więcej niż pięć kart",
-    "8 tabs without the system \"More\"": "8 kart bez systemowego „Więcej”"
+    "8 tabs without the system \"More\"": "8 kart bez systemowego „Więcej”",
+    "Move up": "Przenieś w górę",
+    "Move down": "Przenieś w dół"
   },
   "cs": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Předchozí karta (cyl_selectPreviousTab, issue #535)",
@@ -2742,7 +2835,9 @@
     "More editing with 8 tabs": "Úpravy „Další“ s 8 kartami",
     "UIKit's \"More\" editor": "Editor „Další“ v UIKit",
     "More than five tabs": "Více než pět karet",
-    "8 tabs without the system \"More\"": "8 karet bez systémového „Další“"
+    "8 tabs without the system \"More\"": "8 karet bez systémového „Další“",
+    "Move up": "Přesunout nahoru",
+    "Move down": "Přesunout dolů"
   },
   "sk": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Predchádzajúca karta (cyl_selectPreviousTab, issue #535)",
@@ -2863,7 +2958,9 @@
     "More editing with 8 tabs": "Úprava „Viac“ s 8 kartami",
     "UIKit's \"More\" editor": "Editor „Viac“ v UIKit",
     "More than five tabs": "Viac ako päť kariet",
-    "8 tabs without the system \"More\"": "8 kariet bez systémovej karty „Viac“"
+    "8 tabs without the system \"More\"": "8 kariet bez systémovej karty „Viac“",
+    "Move up": "Posunúť nahor",
+    "Move down": "Posunúť nadol"
   },
   "hr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Prethodna kartica (cyl_selectPreviousTab, issue #535)",
@@ -2984,7 +3081,9 @@
     "More editing with 8 tabs": "Uređivanje „Više” s 8 kartica",
     "UIKit's \"More\" editor": "UIKit uređivač „Više”",
     "More than five tabs": "Više od pet kartica",
-    "8 tabs without the system \"More\"": "8 kartica bez sustavnog „Više”"
+    "8 tabs without the system \"More\"": "8 kartica bez sustavnog „Više”",
+    "Move up": "Pomakni gore",
+    "Move down": "Pomakni dolje"
   },
   "hu": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Előző lap (cyl_selectPreviousTab, issue #535)",
@@ -3105,7 +3204,9 @@
     "More editing with 8 tabs": "„Továbbiak” szerkesztése 8 lappal",
     "UIKit's \"More\" editor": "A UIKit „Továbbiak” szerkesztője",
     "More than five tabs": "Ötnél több lap",
-    "8 tabs without the system \"More\"": "8 lap a rendszer „Továbbiak” lapja nélkül"
+    "8 tabs without the system \"More\"": "8 lap a rendszer „Továbbiak” lapja nélkül",
+    "Move up": "Mozgatás felfelé",
+    "Move down": "Mozgatás lefelé"
   },
   "ro": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Fila anterioară (cyl_selectPreviousTab, issue #535)",
@@ -3226,7 +3327,9 @@
     "More editing with 8 tabs": "Editarea „Mai multe” cu 8 file",
     "UIKit's \"More\" editor": "Editorul „Mai multe” din UIKit",
     "More than five tabs": "Mai mult de cinci file",
-    "8 tabs without the system \"More\"": "8 file fără „Mai multe” de sistem"
+    "8 tabs without the system \"More\"": "8 file fără „Mai multe” de sistem",
+    "Move up": "Mutați în sus",
+    "Move down": "Mutați în jos"
   },
   "ru": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Предыдущая вкладка (cyl_selectPreviousTab, issue #535)",
@@ -3347,7 +3450,9 @@
     "More editing with 8 tabs": "Редактирование «Ещё» с 8 вкладками",
     "UIKit's \"More\" editor": "Редактор «Ещё» в UIKit",
     "More than five tabs": "Больше пяти вкладок",
-    "8 tabs without the system \"More\"": "8 вкладок без системного «Ещё»"
+    "8 tabs without the system \"More\"": "8 вкладок без системного «Ещё»",
+    "Move up": "Переместить вверх",
+    "Move down": "Переместить вниз"
   },
   "uk": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Попередня вкладка (cyl_selectPreviousTab, issue #535)",
@@ -3468,7 +3573,9 @@
     "More editing with 8 tabs": "Редагування «Більше» з 8 вкладками",
     "UIKit's \"More\" editor": "Редактор «Більше» в UIKit",
     "More than five tabs": "Понад п’ять вкладок",
-    "8 tabs without the system \"More\"": "8 вкладок без системного «Більше»"
+    "8 tabs without the system \"More\"": "8 вкладок без системного «Більше»",
+    "Move up": "Перемістити вгору",
+    "Move down": "Перемістити вниз"
   },
   "el": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Προηγούμενη καρτέλα (cyl_selectPreviousTab, issue #535)",
@@ -3589,7 +3696,9 @@
     "More editing with 8 tabs": "Επεξεργασία «Περισσότερα» με 8 καρτέλες",
     "UIKit's \"More\" editor": "Ο επεξεργαστής «Περισσότερα» του UIKit",
     "More than five tabs": "Πάνω από πέντε καρτέλες",
-    "8 tabs without the system \"More\"": "8 καρτέλες χωρίς το «Περισσότερα» του συστήματος"
+    "8 tabs without the system \"More\"": "8 καρτέλες χωρίς το «Περισσότερα» του συστήματος",
+    "Move up": "Μετακίνηση επάνω",
+    "Move down": "Μετακίνηση κάτω"
   },
   "ja": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "前のタブ（cyl_selectPreviousTab、issue #535）",
@@ -3715,7 +3824,9 @@
     "More editing with 8 tabs": "タブ 8 つで「その他」を編集",
     "UIKit's \"More\" editor": "UIKit の「その他」エディタ",
     "More than five tabs": "5 つを超えるタブ",
-    "8 tabs without the system \"More\"": "システムの「その他」なしでタブ 8 つ"
+    "8 tabs without the system \"More\"": "システムの「その他」なしでタブ 8 つ",
+    "Move up": "上に移動",
+    "Move down": "下に移動"
   },
   "ko": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "이전 탭 (cyl_selectPreviousTab, issue #535)",
@@ -3838,7 +3949,9 @@
     "More editing with 8 tabs": "탭 8개로 ‘더 보기’ 편집",
     "UIKit's \"More\" editor": "UIKit의 ‘더 보기’ 편집기",
     "More than five tabs": "5개를 넘는 탭",
-    "8 tabs without the system \"More\"": "시스템 ‘더 보기’ 없이 탭 8개"
+    "8 tabs without the system \"More\"": "시스템 ‘더 보기’ 없이 탭 8개",
+    "Move up": "위로 이동",
+    "Move down": "아래로 이동"
   },
   "ar": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "علامة التبويب السابقة (cyl_selectPreviousTab، issue #535)",
@@ -4019,7 +4132,9 @@
     "P4 Gestures": "P4 الإيماءات",
     "P4 Midoff": "P4 إيقاف السحب أثناءه",
     "P4 SwitchOn": "P4 تفعيل الحركة أثناء السحب",
-    "P4 SwitchOff": "P4 تعطيل الحركة أثناء السحب"
+    "P4 SwitchOff": "P4 تعطيل الحركة أثناء السحب",
+    "Move up": "نقل لأعلى",
+    "Move down": "نقل لأسفل"
   },
   "he": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "הכרטיסייה הקודמת (cyl_selectPreviousTab, issue #535)",
@@ -4140,7 +4255,9 @@
     "More editing with 8 tabs": "עריכת „עוד” עם 8 לשוניות",
     "UIKit's \"More\" editor": "עורך „עוד” של UIKit",
     "More than five tabs": "יותר מחמש לשוניות",
-    "8 tabs without the system \"More\"": "8 לשוניות בלי „עוד” של המערכת"
+    "8 tabs without the system \"More\"": "8 לשוניות בלי „עוד” של המערכת",
+    "Move up": "העברה למעלה",
+    "Move down": "העברה למטה"
   },
   "hi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "पिछला टैब (cyl_selectPreviousTab, issue #535)",
@@ -4261,7 +4378,9 @@
     "More editing with 8 tabs": "8 टैब के साथ “और” संपादन",
     "UIKit's \"More\" editor": "UIKit का “और” एडिटर",
     "More than five tabs": "पाँच से ज़्यादा टैब",
-    "8 tabs without the system \"More\"": "सिस्टम “और” के बिना 8 टैब"
+    "8 tabs without the system \"More\"": "सिस्टम “और” के बिना 8 टैब",
+    "Move up": "ऊपर ले जाएँ",
+    "Move down": "नीचे ले जाएँ"
   },
   "th": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "แท็บก่อนหน้า (cyl_selectPreviousTab, issue #535)",
@@ -4382,7 +4501,9 @@
     "More editing with 8 tabs": "แก้ไข “เพิ่มเติม” กับ 8 แท็บ",
     "UIKit's \"More\" editor": "ตัวแก้ไข “เพิ่มเติม” ของ UIKit",
     "More than five tabs": "มากกว่าห้าแท็บ",
-    "8 tabs without the system \"More\"": "8 แท็บโดยไม่มี “เพิ่มเติม” ของระบบ"
+    "8 tabs without the system \"More\"": "8 แท็บโดยไม่มี “เพิ่มเติม” ของระบบ",
+    "Move up": "ย้ายขึ้น",
+    "Move down": "ย้ายลง"
   },
   "tr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Önceki sekme (cyl_selectPreviousTab, issue #535)",
@@ -4503,7 +4624,9 @@
     "More editing with 8 tabs": "8 sekmeyle “Diğer” düzenleme",
     "UIKit's \"More\" editor": "UIKit'in “Diğer” düzenleyicisi",
     "More than five tabs": "Beşten fazla sekme",
-    "8 tabs without the system \"More\"": "Sistem “Diğer” olmadan 8 sekme"
+    "8 tabs without the system \"More\"": "Sistem “Diğer” olmadan 8 sekme",
+    "Move up": "Yukarı taşı",
+    "Move down": "Aşağı taşı"
   },
   "vi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab trước (cyl_selectPreviousTab, issue #535)",
@@ -4624,7 +4747,9 @@
     "More editing with 8 tabs": "Chỉnh sửa “Thêm” với 8 tab",
     "UIKit's \"More\" editor": "Trình chỉnh sửa “Thêm” của UIKit",
     "More than five tabs": "Hơn năm tab",
-    "8 tabs without the system \"More\"": "8 tab không có “Thêm” của hệ thống"
+    "8 tabs without the system \"More\"": "8 tab không có “Thêm” của hệ thống",
+    "Move up": "Di chuyển lên",
+    "Move down": "Di chuyển xuống"
   },
   "id": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab sebelumnya (cyl_selectPreviousTab, issue #535)",
@@ -4745,7 +4870,9 @@
     "More editing with 8 tabs": "Pengeditan “Lainnya” dengan 8 tab",
     "UIKit's \"More\" editor": "Editor “Lainnya” UIKit",
     "More than five tabs": "Lebih dari lima tab",
-    "8 tabs without the system \"More\"": "8 tab tanpa “Lainnya” sistem"
+    "8 tabs without the system \"More\"": "8 tab tanpa “Lainnya” sistem",
+    "Move up": "Pindahkan ke atas",
+    "Move down": "Pindahkan ke bawah"
   },
   "ms": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab sebelumnya (cyl_selectPreviousTab, issue #535)",
@@ -4866,6 +4993,8 @@
     "More editing with 8 tabs": "Penyuntingan “Lagi” dengan 8 tab",
     "UIKit's \"More\" editor": "Penyunting “Lagi” UIKit",
     "More than five tabs": "Lebih daripada lima tab",
-    "8 tabs without the system \"More\"": "8 tab tanpa “Lagi” sistem"
+    "8 tabs without the system \"More\"": "8 tab tanpa “Lagi” sistem",
+    "Move up": "Alih ke atas",
+    "Move down": "Alih ke bawah"
   }
 }

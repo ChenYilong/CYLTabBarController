@@ -71,15 +71,18 @@ class CYLTabBarMoreTest {
         val controller = controller(activity, *sevenTitles)
         val asked = ArrayList<Fragment>()
         val selected = ArrayList<Fragment>()
+        val controls = ArrayList<android.view.View>()
         controller.delegate = object : CYLTabBarControllerDelegate {
             override fun tabBarController_shouldSelectViewController(tabBarController: CYLTabBarController, viewController: Fragment): Boolean { asked += viewController; return true }
             override fun tabBarController_didSelectViewController(tabBarController: CYLTabBarController, viewController: Fragment) { selected += viewController }
+            override fun tabBarController_didSelectControl(tabBarController: CYLTabBarController, control: android.view.View) { controls += control }
         }
         controller.tabBar.cyl_moreButton!!.performClick()
         idle()
         assertTrue(controller.cyl_isMoreSelected)
         assertSame(controller.cyl_moreViewController, asked.last())
         assertSame(controller.cyl_moreViewController, selected.last())
+        assertEquals("the delegate hears the More control once", listOf<android.view.View>(controller.tabBar.cyl_moreButton!!), controls)
         assertTrue(controller.cyl_moreViewController.isAdded && !controller.cyl_moreViewController.isHidden)
         assertTrue("the selected tab's page is hidden", controller.viewControllers[0].isHidden)
         assertTrue(controller.tabBar.cyl_moreButton!!.isSelected)

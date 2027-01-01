@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ nya meddelanden";
 "加号按钮" = "Plusknapp";
 "更多" = "Mer";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Dra i handtagen för att ändra ordningen. Raderna ovanför linjen får platserna i fältet.";
+"未显示在标签栏" = "Inte i fältet";
+"已固定" = "Fäst";
+"还原顺序" = "Återställ ordningen";
 "模拟内存警告" = "Simulera minnesvarning";
 "卸载未选中的 Tab，切换时重新加载" = "Laddar ur flikar som inte är valda; de laddas igen när de väljs";
 "内存警告" = "Minnesvarning";

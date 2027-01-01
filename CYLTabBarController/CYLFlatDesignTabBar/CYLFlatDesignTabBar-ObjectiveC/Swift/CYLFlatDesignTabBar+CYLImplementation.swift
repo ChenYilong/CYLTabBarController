@@ -210,6 +210,19 @@ extension CYLFlatDesignTabBar {
     @objc(cyl_flatDesignSetItems:)
     func cylFlatDesignSetItems(_ items: [CYLFlatDesignTabBarItem]?) {
         let storage = cylFlatDesignStorage
+        // [EN] An Objective-C caller can pass `UITabBarItem`s: its array is not type-checked until an element is read, which
+        //      traps. Read it as `NSArray` first; a `UITabBarItem` becomes a FlatDesign item (title, image, selected image),
+        //      any other object is skipped.
+        // [CN] Objective-C 调用方可能传入 `UITabBarItem`：其数组在读取元素前不做类型检查，读取时会崩溃。因此先按 `NSArray` 读取；
+        //      `UITabBarItem` 转为扁平样式 item（标题、图片、选中图片），其他对象忽略。
+        var items = items
+        if let objects = items as NSArray?, !objects.allSatisfy({ $0 is CYLFlatDesignTabBarItem }) {
+            items = objects.compactMap { object in
+                if let item = object as? CYLFlatDesignTabBarItem { return item }
+                guard let item = object as? UITabBarItem else { return nil }
+                return CYLFlatDesignTabBarItem(title: item.title, image: item.image, selectedImage: item.selectedImage)
+            }
+        }
         // [EN] As before: only two equal arrays are skipped (nil always reloads). [CN] 与以前相同：只跳过两个相等的数组（nil 总会重新加载）。
         if let oldItems = storage.items, let items, (oldItems as NSArray).isEqual(to: items) {
             return
@@ -489,6 +502,12 @@ extension CYLFlatDesignTabBar {
         let item = items[selectedIndex]
         guard item.isEnabled else { return }
 
+        // [EN] The library "More" presents its sheet: no selection and no report. [CN] 库的「更多」弹出面板：不选中、不上报。
+        if let controller = cylOwningTabBarController(), let more = controller.cylLibraryMore, item === more.cyl_tabBarItem {
+            controller.cylPresentMoreSheet()
+            return
+        }
+
         // FIX: issue #19 — a tab that needs login, tapped while logged out: the button is not selected (no animation), the
         // tap is not reported as a selection, and the login starts instead.
         // 需要登录的 Tab 在未登录时被点击：按钮不会被选中（不播放动画），不作为选中上报，改为发起登录。
@@ -626,7 +645,14 @@ extension CYLFlatDesignTabBar {
         let itemCount = items.count
         guard itemCount > 0, storage.buttons.count == itemCount else { return }
 
-        let buttonInsets = cylHorizontalButtonInsets(from: layoutInsets)
+        var buttonInsets = cylHorizontalButtonInsets(from: layoutInsets)
+        // [EN] Symmetric: the larger inset on both sides, so the plus button stays in the middle.
+        // [CN] 对称布局：两端使用较大的空白，使 PlusButton 居中。
+        if cylFlatDesignHasPlusButton() && CYLPlusButton(forOwner: self)?.cylKeepsTabBarItemsSymmetric() == true {
+            let inset = max(buttonInsets.left, buttonInsets.right)
+            buttonInsets.left = inset
+            buttonInsets.right = inset
+        }
         let contentWidth = storage.contentView.frame.width - buttonInsets.left - buttonInsets.right
         var margin: CGFloat = 0
         var buttonSpace: CGFloat = 0
@@ -659,6 +685,8 @@ extension CYLFlatDesignTabBar {
         }
         if cylFlatDesignHasPlusButton() {
             cylLayoutPlusButton()
+            (cylFlatDesignOwningTabBarController as? CYLTabBarController)?
+                .cylUpdateFoldedTabsBadge(onMoreButton: cylFlatDesignStorage.buttons.last)
         }
     }
 

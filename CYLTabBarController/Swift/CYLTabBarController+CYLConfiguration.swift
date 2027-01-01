@@ -548,7 +548,7 @@ enum CYLConfigurationValues {
         for key in [cylPlusButtonSize, cylPlusButtonImageSize] {
             attributes[key] = value[key].flatMap { sizeValue($0, key: key) }
         }
-        for key in [cylPlusButtonAlignsTitle, cylPlusButtonKeepsTitleVisible, cylPlusButtonShowsSelection] {
+        for key in [cylPlusButtonAlignsTitle, cylPlusButtonKeepsItemsSymmetric, cylPlusButtonKeepsTitleVisible, cylPlusButtonShowsSelection] {
             attributes[key] = value[key].flatMap { boolValue($0) }
         }
         for key in [cylTabBarItemIdentifier, cylTabBarItemPageIdentifier] {
@@ -1059,7 +1059,9 @@ enum CYLConfigurationSkins {
 
     /**
      * [EN] A tab with its "@name" values taken from `values`; "@@text" is the literal "@text"; a missing name drops the key.
+     *      A badge style taken by name loses its colors: a skin does not color a `CYLBadge`.
      * [CN] 用 `values` 替换 Tab 中的 "@name" 值；"@@text" 表示普通文本 "@text"；缺少的名称会移除该键。
+     *      按名称取得的角标样式会去掉颜色：皮肤不给 `CYLBadge` 着色。
      */
     static func item(_ item: NSDictionary, resolving values: [String: Any], references: inout [String: String]) -> NSDictionary {
         let resolved = NSMutableDictionary(dictionary: item)
@@ -1073,13 +1075,20 @@ enum CYLConfigurationSkins {
             guard !name.isEmpty else { continue }
             references[key] = name
             if let themed = values[name] {
-                resolved[key] = themed
+                resolved[key] = key == cylTabBarItemBadgeAttributes ? withoutBadgeColors(themed) : themed
             } else {
                 Values.debugLog("🟡 CYLTabBarController configuration: no skin gives the value \"\(name)\" of \(key); the key is left out.")
                 resolved.removeObject(forKey: key)
             }
         }
         return resolved
+    }
+
+    private static func withoutBadgeColors(_ value: Any) -> Any {
+        guard let style = Values.dictionaryFromMapEntries(value) as? NSDictionary else { return value }
+        let kept = NSMutableDictionary(dictionary: style)
+        kept.removeObjects(forKeys: [CYLBadgeAttributeKey.color, CYLBadgeAttributeKey.textColor, CYLBadgeAttributeKey.borderColor])
+        return kept
     }
 
     static func info(of configuration: [String: Any]) -> [String: Any]? {
@@ -1286,6 +1295,39 @@ extension CYLTabBarController {
         return (value as AnyObject).isKind(of: blockClass)
     }
 
+    /**
+     * FIX: a page resolver or plus button action written in Swift was dropped, so the controller had no pages and
+     *      `CYLTabBarHostView` added no tab bar (seen on iOS 17.5).
+     * [EN] Those two values, when they are Swift closures, as Objective-C blocks. Read before the dictionary is bridged to
+     *      `NSDictionary`: held as `Any`, a Swift closure is not always an `NSBlock`: a plain one (also one typed
+     *      `CYLTabBarPageProvider`) on no iOS version, a `@convention(block)` one not on iOS 17.5.
+     * [CN] 这两个值若是 Swift 闭包，则转为 Objective-C block。须在字典桥接为 `NSDictionary` 之前读取：以 `Any` 保存的 Swift 闭包不一定是
+     *      `NSBlock`：普通闭包（包括标注为 `CYLTabBarPageProvider` 的）在任何 iOS 版本上都不是，`@convention(block)` 闭包在 iOS 17.5 上不是。
+     */
+    private static func cylSwiftClosureBlocks(in configuration: Any?) -> [String: AnyObject] {
+        typealias PageBlock = @convention(block) (String, [String: Any]) -> UIViewController?
+        typealias ActionBlock = @convention(block) (CYLPlusButton) -> Void
+        guard let dictionary = configuration as? [String: Any] else { return [:] }
+        var blocks: [String: AnyObject] = [:]
+        if let value = dictionary[cylTabBarControllerPageResolver] {
+            if let block = value as? PageBlock {
+                blocks[cylTabBarControllerPageResolver] = unsafeBitCast(block, to: AnyObject.self)
+            } else if let closure = value as? CYLTabBarPageProvider {
+                let block: PageBlock = { closure($0, $1) }
+                blocks[cylTabBarControllerPageResolver] = unsafeBitCast(block, to: AnyObject.self)
+            }
+        }
+        if let value = dictionary[cylTabBarControllerPlusButtonAction] {
+            if let block = value as? ActionBlock {
+                blocks[cylTabBarControllerPlusButtonAction] = unsafeBitCast(block, to: AnyObject.self)
+            } else if let closure = value as? ((CYLPlusButton) -> Void) {
+                let block: ActionBlock = { closure($0) }
+                blocks[cylTabBarControllerPlusButtonAction] = unsafeBitCast(block, to: AnyObject.self)
+            }
+        }
+        return blocks
+    }
+
     class func cylNormalizedConfiguration(_ configuration: Any?) -> [String: Any] {
         var normalized: [String: Any] = [:]
         if let dictionary = configuration as? NSDictionary {
@@ -1295,6 +1337,9 @@ extension CYLTabBarController {
         } else {
             // E.g. an untyped JSON result that is a list (B18). 例如类型不明、实际为数组的 JSON 结果（B18）。
             Values.logInvalid("configuration", configuration)
+        }
+        for (key, block) in cylSwiftClosureBlocks(in: configuration) {
+            normalized[key] = block
         }
         // [EN] The routed file first, then its localized texts. [CN] 先读取路由指向的文件，再本地化文本。
         CYLConfigurationLocalization.applyRoutes(&normalized)

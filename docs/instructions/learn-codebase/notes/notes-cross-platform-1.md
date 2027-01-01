@@ -1,6 +1,6 @@
 # Cross-platform components: React Native, Flutter, Flutter HarmonyOS (area note 1)
 
-- commit read: e63965aa3 (branch master; diff base 05448162)
+- commit read: e63965aa3 (branch master; diff base 05448162) · update of 2026-12-31 read at c83110378 (section at the end)
 - date: 2026-12-16
 - status: unverified (static reading only; nothing was built, run or tested)
 - area: CrossPlatform/react-native-cyltabbar, CrossPlatform/flutter_cyltabbar, CrossPlatform/flutter_cyltabbar_ohos
@@ -285,3 +285,11 @@ react-native-cyltabbar/src/index.tsx	12	12
 flutter_cyltabbar_ohos/ohos/oh-package.json5	11	11
 flutter_cyltabbar_ohos/ohos/build-profile.json5	10	10
 flutter_cyltabbar_ohos/.dart_tool/package_config.json	70	8 (head only; generated, see leads)
+
+## Update 2026-12-31: e63965aa3..c83110378 (master)
+
+Unverified; diff read of the manifests, the React Native README and one iOS trait package. The diff stat shows no Flutter or React Native library source change; example projects were not read.
+
+- Versions 1.110.0: `CrossPlatform/flutter_cyltabbar/pubspec.yaml`, `CrossPlatform/react-native-cyltabbar/package.json`.
+- The React Native README now imports `CYLTabBar` with an `items` prop (`CrossPlatform/react-native-cyltabbar/README.md` line 17).
+- `example/ios/CYLTabBarTraits/Package.swift` of React Native takes the library by local path (line 14); its comment says it was not built with Xcode since.

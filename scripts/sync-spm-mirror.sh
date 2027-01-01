@@ -14,12 +14,12 @@
 #      ChenYilong/CYLTabBarController-Swift 具有 Contents 读写权限的细粒度 token）。可重复执行：失败后重跑会继续。
 #
 # [EN] Copies Package.swift, CYLTabBarController/, LICENSE, the agent skills (published as .agents/skills/) and .claude-plugin/ (each only when the commit has it) of a PUSHED branch of this repository into the same-named branch of the
-#      source mirror ChenYilong/CYLTabBarController-Swift (docs/Swift-Package-Slimming.md). A project that depends on the mirror clones a few
+#      source mirror ChenYilong/CYLTabBarController-Swift (docs/Swift-Package-Slimming.md); in the mirror, plugin.json is rewritten to name .agents/skills/. A project that depends on the mirror clones a few
 #      megabytes, not the whole repository (issue 826). Never forces a push; the branch must already be on origin, so the mirror never
 #      holds a commit that the source does not. Everything in the mirror is replaced by the archive, and its README.md is written from
 #      scripts/spm-mirror-README.md. The mirror is the abandoned repository CYLTabBarController-Swift, which the owner released for this on 2026-12-02.
 # [CN] 把本仓库某个【已推送】分支的 Package.swift、CYLTabBarController/、LICENSE，以及（提交中存在时的）agent skills（在镜像中位于 .agents/skills/）与 .claude-plugin/ 复制到源码镜像 ChenYilong/CYLTabBarController-Swift 的同名分支
-#      （docs/Swift-Package-Slimming.md）。依赖镜像的项目只克隆几 MB，而不是整个仓库（issue 826）。不会强制推送；分支必须已在 origin 上，
+#      （docs/Swift-Package-Slimming.md）；镜像中的 plugin.json 会改写为指向 .agents/skills/。依赖镜像的项目只克隆几 MB，而不是整个仓库（issue 826）。不会强制推送；分支必须已在 origin 上，
 #      因此镜像不会有源仓库没有的提交。镜像中的内容全部以归档内容替换，其 README.md 由 scripts/spm-mirror-README.md 生成。
 #      镜像使用已废弃的仓库 CYLTabBarController-Swift，所有者于 2026-12-02 授权用于此用途。
 set -euo pipefail
@@ -85,6 +85,17 @@ if [[ "$SKILLS_SOURCE" == docs/instructions/skills ]]; then
     mkdir "$WORK/archive/.agents"
     mv "$WORK/archive/docs/instructions/skills" "$WORK/archive/.agents/skills"
     rmdir "$WORK/archive/docs/instructions" "$WORK/archive/docs"
+    # [EN] plugin.json names the skills where they are here; the mirror has them in .agents/skills, so its copy is rewritten.
+    # [CN] plugin.json 写的是本仓库中的 skills 路径；镜像中它们位于 .agents/skills，因此改写镜像中的副本。
+    if [[ -f "$WORK/archive/.claude-plugin/plugin.json" ]]; then
+        sed 's|\./docs/instructions/skills/|./.agents/skills/|g' "$WORK/archive/.claude-plugin/plugin.json" > "$WORK/plugin.json"
+        mv "$WORK/plugin.json" "$WORK/archive/.claude-plugin/plugin.json"
+        # [EN] Stop before the mirror is changed when a docs path is left behind. [CN] 若仍残留 docs 路径，在改动镜像之前停止。
+        if grep -q '\./docs/instructions/skills' "$WORK/archive/.claude-plugin/plugin.json"; then
+            echo "error: the mirror's .claude-plugin/plugin.json still names docs/instructions/skills" >&2
+            exit 1
+        fi
+    fi
 fi
 
 if "${GIT_MIRROR[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then

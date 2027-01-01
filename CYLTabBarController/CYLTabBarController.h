@@ -484,6 +484,8 @@ NS_ASSUME_NONNULL_BEGIN
  *        (`+multiplierOfTabBarHeight:` / `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`).
  *      - `CYLPlusButtonAlignsTitle`: BOOL, whether the title lines up with the tab titles (`+alignsTitleWithTabBarItemTitles`).
  *        Default: YES with a title and no background image.
+ *      - `CYLPlusButtonKeepsItemsSymmetric`: BOOL, both sides of the plus button keep the same number of items
+ *        (`+keepsTabBarItemsSymmetric`). Default: YES, and `CYLPlusButtonIndexInTabBar` then has no effect.
  *      - `CYLPlusButtonKeepsTitleVisible`: BOOL, the title stays visible on Liquid Glass (`cyl_keepShowingPlusButtonLabel`).
  *      - `CYLPlusButtonShowsSelection`: BOOL, Liquid Glass shows the selection (the lens and the selected title) under the
  *        plus button while its own page is selected, as an app returning YES from
@@ -504,6 +506,8 @@ NS_ASSUME_NONNULL_BEGIN
  *      - `CYLPlusButtonCenterYMultiplier` / `CYLPlusButtonCenterYOffset`：NSNumber，垂直中心位置
  *        （`+multiplierOfTabBarHeight:` / `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`）。
  *      - `CYLPlusButtonAlignsTitle`：BOOL，标题是否与 Tab 标题对齐（`+alignsTitleWithTabBarItemTitles`）。默认：有标题且没有背景图时为 YES。
+ *      - `CYLPlusButtonKeepsItemsSymmetric`：BOOL，PlusButton 两侧保持相同的项目数（`+keepsTabBarItemsSymmetric`）。默认：YES，
+ *        此时 `CYLPlusButtonIndexInTabBar` 不生效。
  *      - `CYLPlusButtonKeepsTitleVisible`：BOOL，液态玻璃下保持显示标题（`cyl_keepShowingPlusButtonLabel`）。
  *      - `CYLPlusButtonShowsSelection`：BOOL，选中 PlusButton 自己的页面时，液态玻璃在 PlusButton 下方显示选中效果（放大镜与选中标题），
  *        与 App 在 `-tabBarController:shouldShowPlatterLiquidLensViewForControl:` 中返回 YES 相同（Objective-C 示例）。默认：NO。
@@ -528,6 +532,9 @@ NS_ASSUME_NONNULL_BEGIN
 #endif
 #ifndef __swift__
 #define CYLPlusButtonAlignsTitle @"CYLPlusButtonAlignsTitle"
+#endif
+#ifndef __swift__
+#define CYLPlusButtonKeepsItemsSymmetric @"CYLPlusButtonKeepsItemsSymmetric"
 #endif
 #ifndef __swift__
 #define CYLPlusButtonKeepsTitleVisible @"CYLPlusButtonKeepsTitleVisible"
