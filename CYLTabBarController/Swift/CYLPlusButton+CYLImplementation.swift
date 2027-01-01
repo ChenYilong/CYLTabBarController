@@ -53,6 +53,7 @@ import CYLBadge
     @objc(shouldSelectPlusChildViewController) optional func shouldSelectPlusChildViewController() -> Bool
     @objc(tabBarContext) optional func tabBarContext() -> String?
     @objc(alignsTitleWithTabBarItemTitles) optional func alignsTitleWithTabBarItemTitles() -> Bool
+    @objc(keepsTabBarItemsSymmetric) optional func keepsTabBarItemsSymmetric() -> Bool
     @objc(selectedContentView) optional func selectedContentView() -> UIButton?
     @objc(contentImage) optional func contentImage() -> UIImage?
     @objc(selectedContentImage) optional func selectedContentImage() -> UIImage?
@@ -765,6 +766,13 @@ extension CYLPlusButton {
         storage.isLayingOutContent = false
     }
 
+    /// [EN] `+keepsTabBarItemsSymmetric` of the button's class; true when it is not implemented.
+    /// [CN] 按钮类的 `+keepsTabBarItemsSymmetric`；未实现时为 true。
+    @objc(cyl_keepsTabBarItemsSymmetric)
+    func cylKeepsTabBarItemsSymmetric() -> Bool {
+        cylClass.keepsTabBarItemsSymmetric?() ?? true
+    }
+
     @objc(cyl_alignsTitleWithTabBarItemTitles)
     func cylAlignsTitleWithTabBarItemTitles() -> Bool {
         if let aligns = cylClass.alignsTitleWithTabBarItemTitles?() {
@@ -1448,9 +1456,15 @@ extension CYLPlusButton {
         var shownColors: [(label: UILabel, color: UIColor)] = []
         for label in labels {
             if let color = cylShownTextColor(of: label) {
-                colors.add(color)
                 shownColors.append((label, color))
             }
+        }
+        // [EN] The selected title has its own color: with two titles (a folded bar: one tab and "More") it would tie with the
+        //      normal one, so only the others are counted when there are any.
+        // [CN] 选中标题有自己的颜色：只有两个标题时（折叠后的栏：一个 Tab 与「更多」）会与未选中颜色打平，因此有其他标题时只统计它们。
+        let unselected = shownColors.filter { !(cylTabButton(ofTabBarItemTitleLabel: $0.label)?.isSelected ?? false) }
+        for (_, color) in unselected.isEmpty ? shownColors : unselected {
+            colors.add(color)
         }
         var mostCommonColor: UIColor?
         for case let color as UIColor in colors where mostCommonColor == nil || colors.count(for: color) > colors.count(for: mostCommonColor!) {
@@ -1529,6 +1543,12 @@ extension CYLPlusButton {
      */
     private func cylIsTabBarItemTitleLabel(_ label: UILabel, tabBar: UIView) -> Bool {
         guard let text = label.text, !text.isEmpty, let labelSuperview = label.superview else { return false }
+        // [EN] A badge's text is not a title, also on a control (a FlatDesign tab button): the badge label, or the label inside a
+        //      badge view.
+        // [CN] 角标文字不是标题，位于控件（扁平样式的 Tab 按钮）上时也一样：角标标签本身，或角标视图内的标签。
+        if labelSuperview is CYLBadgeTextDisplaying || NSStringFromClass(type(of: label)) == "CYLBadgeLabel" {
+            return false
+        }
         if !(labelSuperview is UIControl), label === labelSuperview.cyl_badge {
             return false
         }
@@ -1618,7 +1638,9 @@ extension CYLPlusButton {
             if let plusButton {
                 cylPlusButtonAddSelectViewControllerTarget(plusButton)
             }
-            if let index = classAPI.indexOfPlusButtonInTabBar?() {
+            if classAPI.keepsTabBarItemsSymmetric?() ?? true {
+                // [EN] The index has no effect: nothing to store, and none is required. [CN] 下标不生效：无需保存，也不要求实现。
+            } else if let index = classAPI.indexOfPlusButtonInTabBar?() {
                 // [EN] Not stored per context: `+indexForTabbarItemsCount:` returns the class's `+indexOfPlusButtonInTabBar`.
                 // [CN] 不按 context 保存：`+indexForTabbarItemsCount:` 返回该类的 `+indexOfPlusButtonInTabBar`。
                 CYLPlusButtonIndex = UInt(index)
@@ -2385,6 +2407,9 @@ extension CYLPlusButton {
 
     @objc(cyl_plusButtonIndexForTabbarItemsCount:)
     class func cylPlusButtonIndex(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt {
+        if cylPlusButtonClass(self).keepsTabBarItemsSymmetric?() ?? true {
+            return tabbarItemsCount / 2
+        }
         if let index = cylPlusButtonClass(self).indexOfPlusButtonInTabBar?() {
             return index
         }
@@ -2488,6 +2513,13 @@ extension CYLPlusButton {
             return aligns.boolValue
         }
         return !((attributes[cylTabBarItemTitle] as? String) ?? "").isEmpty && attributes[cylPlusButtonBackgroundImage] == nil
+    }
+
+    /// [EN] `+keepsTabBarItemsSymmetric` of a configuration: `CYLPlusButtonKeepsItemsSymmetric`, else true.
+    /// [CN] 配置的 `+keepsTabBarItemsSymmetric`：`CYLPlusButtonKeepsItemsSymmetric`，未设置时为 true。
+    @objc(cyl_configurationPlusButtonKeepsItemsSymmetricWithAttributes:)
+    class func cylConfigurationPlusButtonKeepsItemsSymmetric(attributes: [String: Any]?) -> Bool {
+        (attributes?[cylPlusButtonKeepsItemsSymmetric] as? NSNumber)?.boolValue ?? true
     }
 
     private func cylConfigure(attributes: [String: Any], title: String) {

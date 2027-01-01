@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ new messages";
 "加号按钮" = "Plus button";
 "更多" = "More";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Drag the handles to change the order. Rows above the line take the bar's slots.";
+"未显示在标签栏" = "Not in the bar";
+"已固定" = "Pinned";
+"还原顺序" = "Restore order";
 "模拟内存警告" = "Simulate memory warning";
 "卸载未选中的 Tab，切换时重新加载" = "Unloads unselected tabs; they load again when selected";
 "内存警告" = "Memory warning";

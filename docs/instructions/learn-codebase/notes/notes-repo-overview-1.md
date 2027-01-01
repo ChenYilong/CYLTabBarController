@@ -1,6 +1,6 @@
 # Repository overview, install routes and agent rules (notes-repo-overview-1)
 
-- commit read: e63965aa3 (branch master); previous snapshot read: 05448162
+- commit read: e63965aa3 (branch master); previous snapshot read: 05448162 · update of 2026-12-31 read at c83110378 (section at the end)
 - date: 2026-12-16
 - status: **unverified**. Nothing was built, run, installed or published. Registry state (what is really on Maven Central, npm, pub.dev, ohpm, CocoaPods trunk) was NOT queried; every "published" statement below comes from repository text only.
 - scope: scripts, .github, .agents, .claude-plugin, root files, top-level docs/*.md, docs/instructions. Old content of this note (session chatter from the 2026-11-29 run) was replaced; the facts that stay valid are folded in.
@@ -152,3 +152,14 @@ Legend: **S** = checked in source (file text read or script-checked), **U** = un
 - Install order for new integrators: SwiftPM on the -Swift mirror; CocoaPods only by git tag; Carthage binary JSON; Maven/npm/pub.dev/ohpm names above (new names since 1.101.1, old ones frozen).
 - The 8 plugin skills are listed in section 2; cyl-new-project is not one of them.
 - Never describe CocoaPods trunk installs or `~> 1.100.0` as working.
+
+## Update 2026-12-31: e63965aa3..c83110378 (master)
+
+Unverified; mostly file names, header comments and selected diffs of `scripts/`, `.github/`, `lint/`, `.claude-plugin/`.
+
+- Skills moved to `docs/instructions/skills`; `.agents/skills` and `.claude/skills` are symlinks (checked by `scripts/sync-agent-skills.py`).
+- `.claude-plugin/plugin.json` names 8 skills under `docs/instructions/skills` (from line 10); `scripts/sync-spm-mirror.sh` rewrites the mirror's copy to `.agents/skills` (line 91).
+- New lint gate: `scripts/lint.sh`, `lint/`, `.github/workflows/lint.yml`.
+- Release: `scripts/release.sh` checks `scripts/version-floor.sh` (lines 169, 197) and the Flutter changelog (line 182), and `bump` runs `scripts/bump-package-versions.sh` (line 211).
+- CI: `ios.yml` has the job `conflict-gate` ("Merge conflicts", line 32); the Android workflow captures example screenshots.
+- Not read: the other changed scripts and workflows, and most of `docs/` (493 changed paths).
