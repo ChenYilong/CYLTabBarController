@@ -16,6 +16,11 @@ on:
       - "CrossPlatform/lottie-miniprogram/**"
       - "CrossPlatform/rive-miniprogram/**"
       - ".github/workflows/wechat-miniprogram.yml"
+      - "docs/**"
+      - "CrossPlatform/animated-item-fixtures/**"
+      - "CrossPlatform/pag-miniprogram/**"
+      - "CrossPlatform/svga-miniprogram/**"
+      - "Example/Classes/Other/LottieResources/**"
   push:
     branches: [master, feat/cross-platform-components]
     paths:
@@ -23,6 +28,11 @@ on:
       - "CrossPlatform/lottie-miniprogram/**"
       - "CrossPlatform/rive-miniprogram/**"
       - ".github/workflows/wechat-miniprogram.yml"
+      - "docs/**"
+      - "CrossPlatform/animated-item-fixtures/**"
+      - "CrossPlatform/pag-miniprogram/**"
+      - "CrossPlatform/svga-miniprogram/**"
+      - "Example/Classes/Other/LottieResources/**"
   workflow_dispatch:
     inputs:
       ui-tests:
