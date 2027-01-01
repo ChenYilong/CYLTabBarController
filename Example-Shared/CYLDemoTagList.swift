@@ -273,12 +273,27 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     /// [EN] A tag from a row's cell: its main title and icon, its subtitle (and a checkmark) as the callout. [CN] 由一行的 cell 生成 Tag：主标题与图标，副标题（及勾号）为浮层。
     private static func item(from cell: UITableViewCell, identifier: String) -> [String: Any] {
         let mark = cell.accessoryType == .checkmark ? "✓" : nil
-        let text = tagText(title: cell.textLabel?.text ?? "",
-                           subtitle: [mark, cell.detailTextLabel?.text].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+        var title = cell.textLabel?.text ?? ""
+        var detail = cell.detailTextLabel?.text
+        // [EN] A row with its own labels (the touchable area slider, "respond outside the superview"): the first is its title, the next its subtitle. [CN] 使用自有标签的行（点击范围滑块、超出父视图响应点击）：第一个为标题，下一个为副标题。
+        if title.isEmpty {
+            let labels = labelTexts(in: cell.contentView)
+            title = labels.first ?? ""
+            detail = labels.dropFirst().first
+        }
+        let text = tagText(title: title, subtitle: [mark, detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
         var item: [String: Any] = [CYLTagItemKey.identifier: identifier, CYLTagItemKey.title: text[0]]
         if !text[1].isEmpty { item[CYLTagItemKey.subtitle] = text[1] }
         if let image = cell.imageView?.image { item[CYLTagItemKey.image] = image }
         return item
+    }
+
+    /// [EN] The texts of the labels in `view`, in subview order; controls are skipped. [CN] `view` 中各标签的文字，按子视图顺序；跳过控件。
+    private static func labelTexts(in view: UIView) -> [String] {
+        view.subviews.flatMap { subview -> [String] in
+            if let label = subview as? UILabel { return [label.text ?? ""].filter { !$0.isEmpty } }
+            return subview is UIControl ? [] : labelTexts(in: subview)
+        }
     }
 
     /**

@@ -136,6 +136,10 @@ tabBarController.viewControllers = tabBarController.viewControllers;
 
 ## 限制 / Limits
 
+**[EN]** Since `keepsTabBarItemsSymmetric` (default true) the statements in this document about where the slot goes and how many tabs fit describe the false case; with true see [PlusButton Symmetry](PlusButton-Symmetry.md).
+
+**[CN]** 自 `keepsTabBarItemsSymmetric`（默认 true）起，本文中关于 slot 位置和可容纳 Tab 数的说法描述的是 false 的情况；true 见 [PlusButton Symmetry](PlusButton-Symmetry.md)。
+
 | 中文 | English |
 |:---|:---|
 | 2026-11-09 在 iPhone 17 Pro Max 模拟器（iOS 26.1，Xcode 27.2）上运行 ObjC 示例 `Example` 验证：① 液态玻璃下用「批量更换标题」重新设置 Tab（`-updateTabBarItemsWithAttributes:`）并恢复，TabBar 始终是 4 个 Tab 加一个 PlusButton，PlusButton 位于中间的 slot，点击后打开 PlusButton 页面；② 切换到扁平样式，PlusButton 位于 slot 中、没有崩溃；③ 扁平样式下两次「Show / hide CYLFlatDesignTabBar」（隐藏再显示）后，点击 PlusButton 高出 TabBar 的部分仍打开其页面（问题 7）。测试中修复：示例的 PlusButton 子控制器标题使用 `NSLocalizedString(@"发布", nil)`，扁平样式下该 slot 的 Tab 在所有语言中都显示「发布」，现改为 `CYLLocalizedString`。经典样式与超过 5 个 Tab 的情况尚未验证。 | Verified on 2026-11-09 with the ObjC `Example` on an iPhone 17 Pro Max simulator (iOS 26.1, Xcode 27.2): ① on Liquid Glass, "Change all titles" re-sets the tabs (`-updateTabBarItemsWithAttributes:`) and restores them, and the tab bar stays at four tabs and one plus button, in the middle slot, which opens the plus button's page; ② switched to FlatDesign, the plus button sits in its slot, with no crash; ③ on FlatDesign, after hiding and showing the bar ("Show / hide CYLFlatDesignTabBar"), a tap on the part of the plus button above the bar still opens its page (problem 7). Fixed while testing: the example titled the plus child view controller with `NSLocalizedString(@"发布", nil)`, so on FlatDesign that slot's tab read "发布" in every language; it now uses `CYLLocalizedString`. The classic style and more than five tabs are not verified yet. |
