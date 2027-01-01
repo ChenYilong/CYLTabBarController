@@ -411,6 +411,7 @@ final class CYLTabSelectionSequenceTests: XCTestCase {
         let configuration = view.configuration
         view.configuration = nil
         XCTAssertEqual(view.tapNumber, 0, "a new life")
+        XCTAssertEqual(view.selectedIndex, -1, "a new life has no remembered tab")
         view.selectedIndex = -1
         view.configuration = configuration
         answer(view, 1, tap: 1)

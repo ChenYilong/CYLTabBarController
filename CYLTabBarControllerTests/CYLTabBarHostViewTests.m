@@ -1030,6 +1030,8 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     [(id<UITabBarControllerDelegate>)hostView tabBarController:tabBarController didSelectViewController:plusPage];
     XCTAssertEqual(selectedIndex, -1);
     XCTAssertEqualObjects(selectedIdentifier, @"plus");
+    XCTAssertEqual(hostView.tapNumber, 1);
+    XCTAssertEqual(hostView.selectedIndex, 1, @"the plus button does not replace the remembered tab");
 }
 
 /// [EN] A plus button that only the routed file describes: it gets the tap action, and its page reports index -1 with the page ID.

@@ -205,6 +205,7 @@ open class CYLTabBarHostView: UIView {
             if configuration == nil {
                 tapNumber = 0
                 answeredTapNumber = 0
+                currentSelectedIndex = -1
             }
             appConfiguration = configuration
             reloadConfiguration()
@@ -1158,7 +1159,6 @@ extension CYLTabBarHostView {
         // [EN] The configured identifier (or page ID) first: without one the plus button's identifier is its run-time class name.
         // [CN] 先用配置的标识（或页面 ID）：没有时 PlusButton 的标识是其运行时类名。
         let identifier = plusButtonIdentifier.isEmpty ? CYLPlusButton(forTabBarContext: controller.context)?.cyl_tabBarItemIdentifier : plusButtonIdentifier
-        currentSelectedIndex = -1
         tapNumber += 1
         didSelectTab?(-1, identifier ?? "")
     }
