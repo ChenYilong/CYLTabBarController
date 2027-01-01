@@ -855,6 +855,57 @@ Each verdict is same, fixed in this change, or kept with the reason.
 | | The rule "Upstream projects used for translation" of AGENTS.md: the five custom tab bar references were used for the approach only, no code was translated (see the component's NOTICE); their open issues and pull requests are now listed in [Custom tab bar reference issues](#encustom-tab-bar-reference-issues) (2026-11-14), since the task asks for a CYLTabBarController translation of them. lottie-miniprogram, which was ported, has its table below. |
 | TODO（2026-11-15，用户要求原文：「在跨端相关文档中标记TODO：小程序封装成库 cyl- 开头的小程序库，用 npm 打包加「构建 npm」实际验证过。提醒我的话先运行 ! npm login。」）：把小程序组件封装成以 `cyl-` 开头的 npm 小程序库（当前包名 `cyl-tab-bar-controller-miniprogram`），用 `npm pack` 打包，在一个新的小程序项目中 `npm install` 该 tgz，在微信开发者工具中执行「工具 → 构建 npm」并实际运行验证；发布前先运行 `! npm login`。 | TODO (2026-11-15, user prompt, verbatim: "在跨端相关文档中标记TODO：小程序封装成库 cyl- 开头的小程序库，用 npm 打包加「构建 npm」实际验证过。提醒我的话先运行 ! npm login。" English: "mark a TODO in the cross-platform docs: package the mini program as a library whose name starts with cyl-, verified for real with an npm package plus 'Build npm'; remind me to run ! npm login first"): package the mini program component as an npm mini program library named `cyl-…` (now `cyl-tab-bar-controller-miniprogram`), pack it with `npm pack`, `npm install` the tgz in a new mini program project, run "Tools → Build npm" in WeChat DevTools and check that it really runs; run `! npm login` before publishing. |
 
+<details><summary>中文 TODO（分数 60/100）：两处修复与回归用例已加入；测试和文档导航检查尚未运行（命令执行器不可用）。评分标准：100 = 两处修复均有回归覆盖且小程序包测试通过；60 = 两处修复与回归用例已加入。</summary>
+<pre>
+You have 2 independent fix plans to apply. Apply ALL of them in this session — each `## Fix` section below is a separate task, so do not stop after the first.
+
+## Fix 1 of 2: Stale async slot measurement can overwrite newer lefts after resize
+
+Location: file://CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js:1123-1132
+Suggested fix:
+```
+this.cylMeasureGen = (this.cylMeasureGen || 0) + 1;
+      const generation = this.cylMeasureGen;
+      const query = this.createSelectorQuery();
+      query.selectAll('.cyl-tab').boundingClientRect();
+      query.exec((result) => {
+        if (generation !== this.cylMeasureGen) {
+          return;
+        }
+        const rects = result?.[0];
+        if (Array.isArray(rects) && rects.length === keys.length) {
+          this.cylMeasuredSignature = signature;
+          this.cylSlotLeftKeys = keys;
+          this.cylSlotLefts = rects.map((rect) => rect.left);
+        }
+      });
+```
+
+
+---
+## Fix 2 of 2: Route sync keeps stale `from`/lefts in cylLastSelection for later follows
+
+Location: file://CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js:2811-2818
+Suggested fix:
+```
+if (cylLastSelection.key && cylLastSelection.context === (model.context || '') && cylLastSelection.key !== keys[index]) {
+        cylLastSelection.key = keys[index];
+        cylLastSelection.time = Date.now();
+        cylLastSelection.from = '';
+        cylLastSelection.lefts = null;
+        cylLastSelection.leftKeys = null;
+      }
+```
+
+
+---
+</pre>
+</details>
+
+<details><summary>English TODO (score 60/100): both fixes and regression tests are in place; package tests and the documentation-navigation check remain unrun because the command runner is unavailable. Rubric: 100 = both fixes have regression coverage and the Mini Program package tests pass; 60 = both fixes and regression tests are in place.</summary>
+See the full user prompt, quoted verbatim, in the bilingual task record above.
+</details>
+
 ## [CN]lottie-miniprogram issues
 ## [EN]lottie-miniprogram issues
 

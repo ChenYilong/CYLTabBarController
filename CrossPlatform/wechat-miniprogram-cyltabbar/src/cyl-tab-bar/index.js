@@ -1120,9 +1120,14 @@ Component({
       if (this.cylMeasuredSignature === signature) {
         return;
       }
+      this.cylMeasureGen = (this.cylMeasureGen || 0) + 1;
+      const generation = this.cylMeasureGen;
       const query = this.createSelectorQuery();
       query.selectAll('.cyl-tab').boundingClientRect();
       query.exec((result) => {
+        if (generation !== this.cylMeasureGen) {
+          return;
+        }
         const rects = result?.[0];
         if (Array.isArray(rects) && rects.length === keys.length) {
           this.cylMeasuredSignature = signature;
@@ -2815,6 +2820,9 @@ Component({
       if (cylLastSelection.key && cylLastSelection.context === (model.context || '') && cylLastSelection.key !== keys[index]) {
         cylLastSelection.key = keys[index];
         cylLastSelection.time = Date.now();
+        cylLastSelection.from = '';
+        cylLastSelection.lefts = null;
+        cylLastSelection.leftKeys = null;
       }
       this.cylSelect(keys[index], false, followed);
       this.cylPlayLottie(keys[index]);
