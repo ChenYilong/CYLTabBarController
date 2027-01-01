@@ -307,8 +307,9 @@ per push, `before` to head); it runs the jobs unless every file changed since th
 No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.
 A failed job that has a `stop-<job>` job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its run, so a
 `cancelled` run is not always a superseded one (rule 10). No stop job: the five matrix jobs (`language`, `test`, `self-test`,
-the `screenshots` job of `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, the workflows with one job besides `conflict-gate` and `changes` (`release.yml`,
-`docs-navigation.yml`, `animation-tests.yml`, `harmonyos.yml`), `android.yml` and `wechat-miniprogram.yml` (their jobs run one
+the `screenshots` job of `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, `release.yml`
+(one job; no `conflict-gate`, no `changes` job), `docs-navigation.yml` (one job besides `conflict-gate`; no `changes` job),
+`animation-tests.yml` and `harmonyos.yml` (one job besides `conflict-gate` and `changes`), `android.yml` and `wechat-miniprogram.yml` (their jobs run one
 after the other).
 
 ## GitHub MCP first for every CI query (added 2026-12-02)
