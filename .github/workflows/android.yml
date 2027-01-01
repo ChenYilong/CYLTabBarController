@@ -285,17 +285,38 @@ jobs:
           overwrite: true
           retention-days: 7
 
+  # [EN] Tests the PR revision in a read-only job, after `screenshots`, so the test script is present without running PR code in the
+  #      privileged comment job. [CN] 在只读 job 中测试 PR 版本，且在 `screenshots` 之后运行，确保有测试脚本，同时不在有权限的评论 job 中运行 PR 代码。
+  screenshot-comment-test:
+    name: Screenshot comment test 截图评论测试
+    needs: [changes, screenshots]
+    if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && needs.screenshots.result == 'success'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('android-{0}-screenshot-comment-test', github.ref) || format('android-skip-{0}-screenshot-comment-test', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Test the script 测试脚本
+        run: sh scripts/test-ci-screenshot-comment.sh
+
   # [EN] Posts the screenshots of `screenshots` on the pull request (scripts/ci-screenshot-comment.sh): the PNG files go to the image
   #      repository as new files of this run (docs/Screenshot-Guidelines.md, "Where screenshots are stored"), and one marked comment shows
   #      them. Only on a pull request that is not a draft, from this repository (a fork's token cannot write or read the secret), and
-  #      after `screenshots` succeeded. The script comes from the base branch, so the secret never runs code of the pull request. Nothing
-  #      here is a test: a missing screenshot only warns. It runs after `screenshots`, so it needs no stop job (docs/instructions/ci-cd.md, rule 10).
+  #      after `screenshots` succeeded. The publishing script comes from the base branch, so the secret never runs code of the pull request.
+  #      Missing screenshots only warn. It runs after `screenshots`, so it needs no stop job (docs/instructions/ci-cd.md, rule 10).
   # [CN] 把 `screenshots` 的截图发布到拉取请求（scripts/ci-screenshot-comment.sh）：PNG 作为本次运行的新文件进入图片仓库
   #      （docs/Screenshot-Guidelines.md，“存放位置”），并由一条带标记的评论展示。仅限非草稿 PR、来自本仓库的 PR（fork 的 token 无写入与读取 secret
-  #      的权限），且 `screenshots` 成功之后。脚本取自基础分支，因此 secret 从不运行拉取请求中的代码。这里不是测试：缺少截图只给出警告。
+  #      的权限），且 `screenshots` 成功之后。发布脚本取自基础分支，因此 secret 从不运行拉取请求中的代码。缺少截图只给出警告。
   screenshot-comment:
     name: Screenshot comment 截图评论
-    needs: [changes, screenshots]
+    needs: [changes, screenshots, screenshot-comment-test]
     if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository && needs.screenshots.result == 'success'
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('android-{0}-screenshot-comment', github.ref) || format('android-skip-{0}-screenshot-comment', github.run_id) }}
@@ -311,8 +332,6 @@ jobs:
           # [EN] The base branch, not the head: see the job comment. [CN] 基础分支而非 head：见 job 注释。
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
-      - name: Test the script 测试脚本
-        run: sh scripts/test-ci-screenshot-comment.sh
       - id: needed
         name: Screenshot sources changed? 截图来源是否改变？
         env:
