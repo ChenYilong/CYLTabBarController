@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">Artı düğmesi</string>
     <string name="cyl_more">Diğer</string>
+    <string name="cyl_tab_card_menu">Menü</string>
+    <string name="cyl_more_sheet_explainer">Sırayı değiştirmek için tutamaçları sürükleyin. Çizginin üstündeki satırlar çubuktaki yerleri alır.</string>
+    <string name="cyl_more_sheet_not_in_bar">Çubukta değil</string>
+    <string name="cyl_more_sheet_pinned">Sabitlendi</string>
+    <string name="cyl_more_sheet_restore">Sırayı geri yükle</string>
     <string name="cyl_memory_warning_title">Bellek uyarısını taklit et</string>
     <string name="cyl_memory_warning_detail">Seçili olmayan sekmeleri boşaltır; seçilince yeniden yüklenir</string>
     <string name="cyl_memory_warning_alert_title">Bellek uyarısı</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">Manuel: %1$s</string>
     <string name="cyl_scroll_title_real">Gerçek: %1$s</string>
     <string name="cyl_scroll_title_self_test">Otomatik test: tüm otomatik simülasyonları çalıştır, PASS / FAIL bildir</string>
+    <string name="cyl_more_sheet_move_up">Yukarı taşı</string>
+    <string name="cyl_more_sheet_move_down">Aşağı taşı</string>
 </resources>

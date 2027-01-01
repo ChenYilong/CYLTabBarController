@@ -19,6 +19,8 @@ export default class TestAbility extends UIAbility {
     windowStage.loadContent('testability/pages/Index', () => {
       // [EN] For tests that read the component tree (CYLAnimatedItemBadgeAnchor.test). [CN] 供读取组件树的测试使用。
       AppStorage.setOrCreate('cylTestUIContext', windowStage.getMainWindowSync().getUIContext());
+      // [EN] For the test that opens a second window (CYLKeyboardTabBar.test). [CN] 供打开第二个窗口的测试使用（CYLKeyboardTabBar.test）。
+      AppStorage.setOrCreate('cylTestWindowStage', windowStage);
     });
   }
 }

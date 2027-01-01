@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ új üzenet";
 "加号按钮" = "Plusz gomb";
 "更多" = "Továbbiak";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "A sorrend módosításához húzza a fogantyúkat. A vonal feletti sorok kapják a sáv helyeit.";
+"未显示在标签栏" = "Nincs a sávon";
+"已固定" = "Rögzítve";
+"还原顺序" = "Sorrend visszaállítása";
 "模拟内存警告" = "Memóriafigyelmeztetés szimulálása";
 "卸载未选中的 Tab，切换时重新加载" = "Felszabadítja a nem kiválasztott lapokat; kiválasztáskor újratöltődnek";
 "内存警告" = "Memóriafigyelmeztetés";

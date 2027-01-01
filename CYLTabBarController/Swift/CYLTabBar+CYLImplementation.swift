@@ -600,6 +600,7 @@ extension CYLTabBar {
     /// [EN] Runs the `.end` blocks of this tab bar's layout. [CN] 执行本 TabBar 布局的 `.end` block。
     private func cylInvokeLayoutBlocks() {
         cylInvokeLifecycleCallbacks(for: .viewDidLayoutSubviews, timing: .end)
+        cylTabBarOwningTabBarController()?.cylUpdateFoldedTabsBadge(onMoreButton: cylTabBarStorage.tabBarButtonArray.last)
     }
 
     /// [EN] `-[UITabBarItem cyl_viewDidLayoutSubviewsBlock]` of every item, after the layout. [CN] 布局之后执行各 item 的 `cyl_viewDidLayoutSubviewsBlock`。
@@ -636,6 +637,7 @@ extension CYLTabBar {
             cylInvokeLayoutBlocks()
             return
         }
+        cylKeepPlusButtonAbovePlatter()
         let addedToTabBar = storage.plusButton?.superview == self
         if !addedToTabBar && cylTabBarHasPlusButton() {
             let layout = cylItemLayout(forTabCount: Int(cyl_tabbarItemsCount), plusWidth: 0)
@@ -650,7 +652,19 @@ extension CYLTabBar {
             return
         }
         let plusButtonWidth = cylPlusButtonWidth()
-        let layout = cylItemLayout(forTabCount: Int(cyl_tabbarItemsCount), plusWidth: plusButtonWidth)
+        // [EN] Symmetric: equal insets, and when tabs fold into "More" the width is shared by the buttons on the bar, not by
+        //      all tabs.
+        // [CN] 对称布局：两端空白相等；Tab 收入「更多」时，宽度由栏上的按钮平分，而不是所有 Tab。
+        let isSymmetric = cylTabBarPlusButton()?.cylKeepsTabBarItemsSymmetric() == true
+        var layoutTabCount = Int(cyl_tabbarItemsCount)
+        if isSymmetric {
+            let slotButtonCount = cylPlusButtonViewControllerIndex(fallback: NSNotFound) != NSNotFound ? 1 : 0
+            let tabButtonCount = storage.tabBarButtonArray.count - slotButtonCount
+            if tabButtonCount > 0 && tabButtonCount < layoutTabCount {
+                layoutTabCount = tabButtonCount
+            }
+        }
+        let layout = cylItemLayout(forTabCount: layoutTabCount, plusWidth: plusButtonWidth, mirroringInsets: isSymmetric)
         storage.itemLayoutLeading = layout.leading
         storage.itemLayoutSpacing = layout.spacing
         cyl_tabBarItemWidth = layout.itemWidth
@@ -699,6 +713,19 @@ extension CYLTabBar {
             cylChangeX(forChildView: childView, childViewX: childViewX, tabBarItemWidth: tabBarItemWidth, index: visibleTabIndex)
         }
         cylInvokeLayoutBlocks()
+    }
+
+    /**
+     * [EN] FIX: the Liquid Glass platter covered the raised plus button. What is below the platter is seen through the
+     *      glass: iPhone's glass shows the button almost unchanged, iPad's blurs it. The button goes above the platter.
+     * [CN] FIX：液态玻璃 platter 盖住凸起的加号按钮。platter 下方的内容要透过玻璃才能看到：iPhone 的玻璃几乎不改变按钮外观，
+     *      iPad 的玻璃会把它模糊。因此把按钮放到 platter 之上。
+     */
+    private func cylKeepPlusButtonAbovePlatter() {
+        guard CYLConstants.isLiquidGlassActive(), let plusButton = cylTabBarPlusButton(), let platterView = cylPlatterView(),
+              let buttonIndex = subviews.firstIndex(of: plusButton), let platterIndex = subviews.firstIndex(of: platterView),
+              buttonIndex < platterIndex else { return }
+        insertSubview(plusButton, aboveSubview: platterView)
     }
 
     /**
@@ -906,8 +933,15 @@ extension CYLTabBar {
      *      位置之间的间距。未设置居中、item 宽度或间距时与以前的布局相同：leading 为 0、无间距，各 Tab 平分 PlusButton 之外的宽度。
      *      居中时：各位置使用 `itemWidth`（为 0 时使用平分宽度）与 `itemSpacing`，整体居中；放不下时使用以前的布局。
      */
-    private func cylItemLayout(forTabCount count: Int, plusWidth: CGFloat) -> (leading: CGFloat, itemWidth: CGFloat, spacing: CGFloat) {
-        let edgeInsets = cylTabBarStorage.itemEdgeInsets
+    private func cylItemLayout(forTabCount count: Int, plusWidth: CGFloat,
+                               mirroringInsets: Bool = false) -> (leading: CGFloat, itemWidth: CGFloat, spacing: CGFloat) {
+        var edgeInsets = cylTabBarStorage.itemEdgeInsets
+        if mirroringInsets {
+            // [EN] The larger inset on both sides, so the plus button stays in the middle. [CN] 两端使用较大的空白，使 PlusButton 居中。
+            let inset = max(edgeInsets.left, edgeInsets.right)
+            edgeInsets.left = inset
+            edgeInsets.right = inset
+        }
         let availableWidth = max(0, cylBoundsSize().width - edgeInsets.left - edgeInsets.right)
         let fillWidth = count > 0 ? (availableWidth - plusWidth) / CGFloat(count) : 0
         let fill = (leading: edgeInsets.left, itemWidth: fillWidth, spacing: CGFloat(0))

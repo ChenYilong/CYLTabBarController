@@ -33,4 +33,31 @@ abstract class CYLRobolectricTestCase {
         idle()
         return controller
     }
+
+    private var framesAreSlow = false
+
+    // [EN] No frame may stay pending: the next test would wait for it for ever. [CN] 不能留下待处理的帧：下一个测试会一直等待它。
+    @org.junit.After
+    fun runPendingFrames() {
+        if (framesAreSlow) settle()
+    }
+
+    /**
+     * [EN] One frame per 16 ms of the looper's clock, so a test can look at a scroll part way. By default Robolectric moves the clock on for
+     *      every posted frame, and an animation is over at once.
+     * [CN] looper 时钟每 16 ms 一帧，使测试能观察滚动中途的状态。默认情况下 Robolectric 为每个提交的帧推进时钟，动画瞬间结束。
+     */
+    protected fun slowFrames() {
+        framesAreSlow = true
+        // [EN] The clock starts again for every test, the animation clock of Android does not: go past what earlier tests reached.
+        // [CN] 每个测试的时钟重新开始，Android 的动画时钟却不会：先越过之前测试到达的时间。
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofHours(1))
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        org.robolectric.shadows.ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+    }
+
+    // [EN] With `slowFrames`, one long idle does not run every frame: the clock moves on frame by frame. [CN] 使用 `slowFrames` 时一次长 idle 不会运行所有帧：逐帧推进时钟。
+    protected fun settle() {
+        repeat(100) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
+    }
 }

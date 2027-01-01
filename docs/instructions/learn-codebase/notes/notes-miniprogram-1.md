@@ -1,6 +1,6 @@
 # Notes: WeChat Mini Program packages (notes-miniprogram-1)
 
-- commit read: e63965aa3 (branch master); range since 05448162
+- commit read: e63965aa3 (branch master); range since 05448162 · update of 2026-12-31 read at c83110378 (section at the end)
 - date: 2026-12-16
 - status: UNVERIFIED. Nothing was built, run or tested. Defect claims are leads.
 - **Coverage warning (read this first):** the task asked for a full line-by-line read. The changed set is about 1.5 MB (26,906 lines in 191 text files). Only about 3,060 lines (about 11 percent) were delivered to the reader: all engine packages (lottie, pag mostly, rive, gif, svga README/package files), all READMEs and NOTICE files, the small helper files of cyl-tab-bar, and the first half plus the tail of cyl_configuration.js. The large core components (cyl-tab-bar/index.js, cyl-animated-item/index.js and model, cyl-tab-bar-item, badge, stack), all 50 tests and the example pages were NOT read line by line; for them only property lists, key names and counts were extracted with grep/awk. Statements about those files below come from those extracts, from README text, and from the git log subjects. Re-read them in a follow-up run (notes-miniprogram-2).
@@ -286,3 +286,11 @@ wechat-miniprogram-cyltabbar/test/remote_config_demo_page.test.js	79	0	not read 
 wechat-miniprogram-cyltabbar/test/remote_config_skin_demo.test.js	227	0	not read (budget): test
 	?	0	not read (budget): src
 Changes:	?	0	not read (budget): src
+
+## Update 2026-12-31: e63965aa3..c83110378 (master)
+
+Unverified; diff read of `CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar` and `package.json` only. The core components not read on 2026-12-16 are still not read.
+
+- A URL fragment value that cannot be percent-decoded is kept as written instead of throwing (`cyl_configuration.js` line 396, `cylDecodeFragmentValue`).
+- Plus button title alignment uses image height 0 when no image is shown (`index.js` line 884).
+- Package version 1.110.0.

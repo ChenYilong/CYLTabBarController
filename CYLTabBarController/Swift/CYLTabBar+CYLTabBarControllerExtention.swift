@@ -503,7 +503,7 @@ extension CYLTabBar {
         guard CYLConstants.isLiquidGlassActive() else { return false }
         let tabBarController = theTabBarController ?? self.owningTabBarController
         // [EN] Its own tab bar when that is a CYLTabBar, otherwise this one. [CN] 控制器自己的 TabBar 是 CYLTabBar 时用它，否则用本 TabBar。
-        let tabBar = (tabBarController?.tabBar as? CYLTabBar) ?? self
+        let tabBar = tabBarController?.cylCheckedTabBar ?? self
         // [EN] The plus button and its child view controller are bound to the controller (by its `context`), so ask it.
         // [CN] PlusButton 和它的子控制器绑定的是控制器（通过它的 `context`），所以向它询问。
         let plusOwner: Any = tabBarController ?? self

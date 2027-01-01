@@ -122,6 +122,7 @@ NSDictionary *live = @{
 | 经典 · Classic | 选中背景色直接填充选中的 Tab 按钮，切换时移动。 | The selected background fills the selected tab button and moves with the selection. |
 | 扁平样式 · FlatDesign | 标题颜色写入扁平 item 的标题属性，选中背景色写入其 `selectedBackgroundColor`。 | Title colors go to the flat item's title attributes, the background to its `selectedBackgroundColor`. |
 | 扁平样式 · FlatDesign（Android，D2） | 未设置渲染模式时，没有图标颜色的未选中静态图标取 TabBar 的 `unselectedTintColor`（负责人决定 D2，2026-11-27，与 iOS 扁平样式一致）；选中图标保持自身颜色；`original` 从不着色。鸿蒙同日实现（`cylStaticIconTintColor` 的 `fallsBackWhenUnset`，hypium 通过）。小程序同日实现（`cyl-tab-bar` 的 `cylFlatUnselectedIconTint`，取未选中标题颜色，仅做了语法检查）。 | With no rendering mode set, an unselected static icon without an icon color takes the bar's `unselectedTintColor` (owner decision D2, 2026-11-27, as iOS flat); the selected icon keeps its own colors; `original` never tints. HarmonyOS done the same day (`cylStaticIconTintColor`'s `fallsBackWhenUnset`, hypium passes). Mini program done the same day (`cyl-tab-bar` `cylFlatUnselectedIconTint`, the unselected title colour; syntax-checked only). |
+| PlusButton 选中（Android，与鸿蒙相同） | 有页面的 PlusButton 选中时，标题颜色依次取它自己的选中颜色、`cyl_tabBarItemSelectedTitleColor`、着色，所有样式相同；画在背景图上的配置标题没有选中颜色时保持自身颜色。 | A selected plus button with a page takes, in every style, its own selected title color, else `cyl_tabBarItemSelectedTitleColor`, else the tint; a configured title drawn on a background image keeps its color without a selected one. |
 
 ## 限制 / Limits
 

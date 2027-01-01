@@ -73,6 +73,10 @@
       "value": "Accessory 80 x 60"
     },
     {
+      "name": "cyl_l10n_bc493f30140b",
+      "value": "Add a tab"
+    },
+    {
       "name": "cyl_l10n_4d3d8ce4d921",
       "value": "Animation ended: %d"
     },
@@ -185,6 +189,10 @@
       "value": "CYLFlatDesignTabBarItem di tengah"
     },
     {
+      "name": "cyl_l10n_d35b51b63952",
+      "value": "Classic"
+    },
+    {
       "name": "cyl_l10n_5adb0dc263ad",
       "value": "Color: %@"
     },
@@ -285,6 +293,14 @@
       "value": "Favorit"
     },
     {
+      "name": "cyl_l10n_7fb55ed0b7a3",
+      "value": "First"
+    },
+    {
+      "name": "cyl_l10n_780ccce2d18f",
+      "value": "Flat Design"
+    },
+    {
       "name": "cyl_l10n_cea22048a266",
       "value": "Flat item"
     },
@@ -303,6 +319,10 @@
     {
       "name": "cyl_l10n_026b984bb8d8",
       "value": "Membalik ×2"
+    },
+    {
+      "name": "cyl_l10n_f763be6d50de",
+      "value": "Folded tabs, long press card and More sheet"
     },
     {
       "name": "cyl_l10n_c5d4cd682981",
@@ -357,8 +377,16 @@
       "value": "Icon shown"
     },
     {
+      "name": "cyl_l10n_c6e7fa93b192",
+      "value": "Index: %@"
+    },
+    {
       "name": "cyl_l10n_7d74f3b92b19",
       "value": "Item"
+    },
+    {
+      "name": "cyl_l10n_d55b30607c2a",
+      "value": "Last"
     },
     {
       "name": "cyl_l10n_7af422717fea",
@@ -375,6 +403,10 @@
     {
       "name": "cyl_l10n_d52d30723b2f",
       "value": "Kiri ke kanan sekali"
+    },
+    {
+      "name": "cyl_l10n_f4cd222c8693",
+      "value": "Liquid Glass"
     },
     {
       "name": "cyl_l10n_1aae3277f8d3",
@@ -453,6 +485,10 @@
       "value": "Pesan"
     },
     {
+      "name": "cyl_l10n_b1ca34f82e83",
+      "value": "Middle"
+    },
+    {
       "name": "cyl_l10n_2aee0be2678e",
       "value": "Missing"
     },
@@ -463,6 +499,14 @@
     {
       "name": "cyl_l10n_d3da97e2d9ae",
       "value": "Lainnya"
+    },
+    {
+      "name": "cyl_l10n_dd9f0c7e1bb3",
+      "value": "Pindahkan ke bawah"
+    },
+    {
+      "name": "cyl_l10n_f77af7695f71",
+      "value": "Pindahkan ke atas"
     },
     {
       "name": "cyl_l10n_f52beaaf8a8d",
@@ -481,12 +525,20 @@
       "value": "Baru"
     },
     {
+      "name": "cyl_l10n_b671e70f7fa1",
+      "value": "New item"
+    },
+    {
       "name": "cyl_l10n_1e8f217bdf71",
       "value": "Tab berikutnya (cyl_selectNextTab, issue #535)"
     },
     {
       "name": "cyl_l10n_3826b8552c94",
       "value": "Lagu berikutnya"
+    },
+    {
+      "name": "cyl_l10n_6adf97f83acf",
+      "value": "None"
     },
     {
       "name": "cyl_l10n_960b44c579bc",
@@ -573,6 +625,10 @@
       "value": "Putar"
     },
     {
+      "name": "cyl_l10n_7d48e6e92a4d",
+      "value": "PlusButton page: %@"
+    },
+    {
       "name": "cyl_l10n_41b77539cc64",
       "value": "Gambar PlusButton dimuat belakangan"
     },
@@ -653,6 +709,10 @@
       "value": "Remote Config (template in the app)"
     },
     {
+      "name": "cyl_l10n_98c59aed5fc9",
+      "value": "Remove a tab"
+    },
+    {
       "name": "cyl_l10n_56e8fac7007d",
       "value": "Replay"
     },
@@ -711,6 +771,10 @@
     {
       "name": "cyl_l10n_401ea21c7a44",
       "value": "Berputar (terus)"
+    },
+    {
+      "name": "cyl_l10n_1642c816a950",
+      "value": "Row %@"
     },
     {
       "name": "cyl_l10n_bd001817e373",
@@ -781,6 +845,10 @@
       "value": "Start 5 s"
     },
     {
+      "name": "cyl_l10n_129b767a5e10",
+      "value": "Start over"
+    },
+    {
       "name": "cyl_l10n_cddbd3031f6f",
       "value": "Still"
     },
@@ -791,6 +859,18 @@
     {
       "name": "cyl_l10n_11a755d598c0",
       "value": "Stop"
+    },
+    {
+      "name": "cyl_l10n_d060f83aa5e1",
+      "value": "Style: %@"
+    },
+    {
+      "name": "cyl_l10n_5a6feb53e44a",
+      "value": "Symmetric PlusButton"
+    },
+    {
+      "name": "cyl_l10n_7a3c36fd84c6",
+      "value": "Symmetric: %@"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -835,6 +915,10 @@
     {
       "name": "cyl_l10n_75ccb7ef4864",
       "value": "Tampilan tab bar"
+    },
+    {
+      "name": "cyl_l10n_4b99d3ae7d26",
+      "value": "Tabs: %@"
     },
     {
       "name": "cyl_l10n_abf44ef609ef",
@@ -1169,6 +1253,14 @@
       "value": "numberInput=Rooms: each select or tap again sets Rooms to the next value (3, 4, 5, 6)"
     },
     {
+      "name": "cyl_l10n_3262d48df5d7",
+      "value": "off"
+    },
+    {
+      "name": "cyl_l10n_ed2b5c0139ce",
+      "value": "on"
+    },
+    {
       "name": "cyl_l10n_47a695466e49",
       "value": "onAnimationEnd calls"
     },
@@ -1489,6 +1581,10 @@
       "value": "dibebaskan"
     },
     {
+      "name": "cyl_l10n_e9f22422c8c0",
+      "value": "Disematkan"
+    },
+    {
       "name": "cyl_l10n_f79d05d929aa",
       "value": "TabBarController dibuat dengan aman: %@ tab"
     },
@@ -1557,6 +1653,10 @@
       "value": "Ambil foto"
     },
     {
+      "name": "cyl_l10n_4aa3aae79966",
+      "value": "Seret pegangan untuk mengubah urutan. Baris di atas garis menempati tempat di bilah."
+    },
+    {
       "name": "cyl_l10n_0be5a194844c",
       "value": "Skin"
     },
@@ -1601,6 +1701,10 @@
       "value": "Imlek"
     },
     {
+      "name": "cyl_l10n_0ec9eaf9c352",
+      "value": "Lainnya"
+    },
+    {
       "name": "cyl_l10n_5f1de850fb46",
       "value": "Ubah judul tab"
     },
@@ -1623,6 +1727,10 @@
     {
       "name": "cyl_l10n_467b3e031441",
       "value": "belum dimuat"
+    },
+    {
+      "name": "cyl_l10n_a3add58b5e4f",
+      "value": "Tidak di bilah"
     },
     {
       "name": "cyl_l10n_2c8d9e877a54",
@@ -1775,6 +1883,10 @@
     {
       "name": "cyl_l10n_110abc875180",
       "value": "Haptik ringan"
+    },
+    {
+      "name": "cyl_l10n_ae025a9e34f9",
+      "value": "Pulihkan urutan"
     },
     {
       "name": "cyl_l10n_fad7c8a21fe3",
