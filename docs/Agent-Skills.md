@@ -13,7 +13,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 本仓库为 AI 编程工具（Claude Code、Codex 等）提供 skill。规则写在 [AGENTS.md](../AGENTS.md)，[CLAUDE.md](../CLAUDE.md) 只引用它；skill 放在 `.agents/skills`，`.claude/skills` 只是指向它的符号链接。 | This repository provides skills for AI coding tools (Claude Code, Codex and others). The rules are in [AGENTS.md](../AGENTS.md), and [CLAUDE.md](../CLAUDE.md) only references it. The skills are in `.agents/skills`; `.claude/skills` is a symlink to them. |
+| 本仓库为 AI 编程工具（Claude Code、Codex 等）提供 skill。规则写在 [AGENTS.md](../AGENTS.md)，[CLAUDE.md](../CLAUDE.md) 只引用它；skill 放在 `docs/instructions/skills`，`.agents/skills` 与 `.claude/skills` 只是指向它的符号链接。 | This repository provides skills for AI coding tools (Claude Code, Codex and others). The rules are in [AGENTS.md](../AGENTS.md), and [CLAUDE.md](../CLAUDE.md) only references it. The skills are in `docs/instructions/skills`; `.agents/skills` and `.claude/skills` are symlinks to them. |
 
 ## [CN]目录
 ## [EN]Contents
@@ -25,6 +25,10 @@
 |:---|:---|
 | [项目专属 Skill](#cn项目专属-skill) | [Project skills](#enproject-skills) |
 | [用 Skill 集成本库：详细步骤](#cn用-skill-集成本库详细步骤) | [Integrating with the skills: step by step](#enintegrating-with-the-skills-step-by-step) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [学习产出的阅读顺序](#cn学习产出的阅读顺序) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Order to read the learning outputs](#enorder-to-read-the-learning-outputs) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Objective-C 与 CocoaPods 路径](#cnobjective-c-与-cocoapods-路径) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Objective-C and CocoaPods paths](#enobjective-c-and-cocoapods-paths) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [运行文档检查](#cn运行文档检查) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Running the documentation checks](#enrunning-the-documentation-checks) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [已知限制](#cn已知限制) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Known limits](#enknown-limits) |
 | [第三方 Skill](#cn第三方-skill) | [Third-party skills](#enthird-party-skills) |
 | [指令文件按标签整理](#cn指令文件按标签整理) | [Instruction files by tag](#eninstruction-files-by-tag) |
 | [必须全文阅读的行为准则](#cn必须全文阅读的行为准则) | [Behavioral guidelines read in full](#enbehavioral-guidelines-read-in-full) |
@@ -46,6 +50,14 @@
 | `cyl-docs` | 文档规则 | Documentation rules |
 | `cyl-verify` | 构建、测试、模拟器与常见问题 | Build, test, simulator and common failures |
 | `cyl-task-workflow` | 开始任务：先查看其他会话、顶部 TODO 与当前分支、任务文档与评分；模拟器卡死时重启 | Starting a task: other sessions, the TODO header with the branch, the task document and its score; restarting a hung emulator |
+| `cyl-naming` | 新代码命名与公开名称改名 | Naming new code and renaming public names |
+| `cyl-resources` | 各平台一致的核心库资源图片 | Core library resource images, the same on every platform |
+| `cyl-harmonyos-setup` | 为鸿蒙版准备 Windows 与 DevEco Studio、本地模拟器的前置条件 | Preparing Windows and DevEco Studio for the HarmonyOS port, and the local emulator's prerequisites |
+| `cyl-harmonyos-a11y-l10n` | 鸿蒙版的无障碍、本地化与无障碍优先的 UI 测试 | Accessibility, localization and accessibility-first UI tests for the HarmonyOS port |
+
+| 中文 | English |
+|:---|:---|
+| Claude 插件只加载 `.claude-plugin/plugin.json` 里列出的 8 个 Skill；其余 `cyl-*` Skill 面向维护者，见 [learn-codebase 指南](instructions/learn-codebase/README.md) 第 10 节。 | The Claude plugin loads only the 8 skills listed in `.claude-plugin/plugin.json`; the other `cyl-*` skills are for maintainers, see section 10 of the [learn-codebase guide](instructions/learn-codebase/README.md). |
 
 | 中文 | English |
 |:---|:---|
@@ -56,14 +68,14 @@
 
 | 中文 | English |
 |:---|:---|
-| 面向使用本库的开发者（集成方）。Skill 是给 AI 编程工具读的指引：它告诉工具该用哪个 API、哪些限制不能碰、改哪份文档。库与 Skill 必须使用同一个版本（tag）。**状态（2026-12-16）**：插件清单已用 `claude plugin validate .` 校验，但镜像仓库还没有做过包含 `.claude-plugin` 的同步，下面“方案 B”需要先同步一次；两种方案都没有在真实的 `claude plugin install` 中实际装过。 | For developers who use this library (integrators). A skill is guidance that an AI coding tool reads: which API to use, which limits not to touch, which document to change. Use the same version (tag) for the library and the skills. **State (2026-12-16):** the plugin manifest passes `claude plugin validate .`, but the mirror has not yet been synced with a commit that contains `.claude-plugin`, so route B below needs one sync first; neither route has been run as a real `claude plugin install`. |
+| 面向使用本库的开发者（集成方）。Skill 是给 AI 编程工具读的指引：它告诉工具该用哪个 API、哪些限制不能碰、改哪份文档。库与 Skill 必须使用同一个版本（tag）。**状态（2026-12-29）**：镜像仓库 `ChenYilong/CYLTabBarController-Swift` 的默认分支和 tag 1.110.0 都带有 `.claude-plugin`，镜像的 `plugin.json` 指向 `.agents/skills`；源码仓库的 tag 1.110.0 带有 `.claude-plugin`，已检查的 1.101.2、1.101.1、1.101.0、1.100.0 和 1.100.3 至 1.100.6 没有；镜像的 tag 1.101.2、1.101.1、1.101.0 和 1.100.0 至 1.100.6 也没有。从本次改动起，`scripts/sync-spm-mirror.sh` 在发布时改写镜像里的 `plugin.json` 副本（下一个 tag 发布时首次实际运行），源码仓库的清单指向 `docs/instructions/skills`，见第 4 步。两种方案都没有在真实的 `claude plugin install` 中实际装过。 | For developers who use this library (integrators). A skill is guidance that an AI coding tool reads: which API to use, which limits not to touch, which document to change. Use the same version (tag) for the library and the skills. **State (2026-12-29):** the default branch and the tag 1.110.0 of the mirror `ChenYilong/CYLTabBarController-Swift` carry `.claude-plugin`, and the mirror's `plugin.json` names `.agents/skills`; the tag 1.110.0 of the source repository carries `.claude-plugin`, while 1.101.2, 1.101.1, 1.101.0, 1.100.0 and 1.100.3 to 1.100.6, as checked, do not; nor do the mirror's tags 1.101.2, 1.101.1, 1.101.0 and 1.100.0 to 1.100.6. From this change on, `scripts/sync-spm-mirror.sh` rewrites the mirror's copy of `plugin.json` when it publishes (first exercised by the next tag release), and the source manifest points at `docs/instructions/skills`, see step 4. Neither route has been run as a real `claude plugin install`. |
 
 | 步骤 | 中文 | English |
 |:---|:---|:---|
 | 1 | 确认环境：Swift 6.1 工具链（Xcode 16.3 或更新，包 traits 需要）、App 最低 iOS 15、已安装 Claude Code（或能读取 `.agents/skills` 的其他工具）。 | Check the environment: a Swift 6.1 toolchain (Xcode 16.3 or later; package traits need it), the app's minimum iOS 15, Claude Code installed (or another tool that reads `.agents/skills`). |
-| 2 | 选一个版本。用最新的 tag（当前 1.101.2）；库与 Skill 用同一个。 | Pick one version: the latest tag (1.101.2 today), the same for the library and the skills. |
+| 2 | 选一个版本。用最新的 tag（当前 1.110.0）；库与 Skill 用同一个。 | Pick one version: the latest tag (1.110.0 today), the same for the library and the skills. |
 | 3 | 添加库（见下方代码 1）。App 里不要同时用 SPM 和 CocoaPods 引入本库。PAG、SVGA、Rive 用同名 trait 开启，默认只有 Lottie；写出 trait 名会替换默认值，所以要同时写上 Lottie。 | Add the library (code 1 below). Never bring the library in through both SPM and CocoaPods. PAG, SVGA and Rive are switched on with traits of the same name; Lottie is the default, and naming a trait replaces the default, so name Lottie too. |
-| 4 | 安装 Skill，方案 A（源码仓库，现在可用）：见下方代码 2，把 `<tag>` 换成 tag；在下一个发布前，源码仓库的 tag 里还没有 `.claude-plugin`，请改用 `#master`。方案 B（镜像，体积小）：同一命令，把仓库换成 `ChenYilong/CYLTabBarController-Swift`，需要所有者先做一次同步。其他工具：把同一个 tag 的 `.agents/skills` 复制进你的项目。 | Install the skills. Route A (source repository, usable now): code 2 below with `<tag>` replaced; until the next release the tags of the source repository contain no `.claude-plugin`, so use `#master`. Route B (the small mirror): the same commands with the repository `ChenYilong/CYLTabBarController-Swift`, after the owner has synced it once. Other tools: copy `.agents/skills` of the same tag into your project. |
+| 4 | 安装 Skill，方案 A（源码仓库，现在可用）：见下方代码 2，把 `<tag>` 换成第 2 步的 tag（1.110.0 或更新），或改用 `#master`；1.110.0 之前的 tag（见上方状态）没有 `.claude-plugin`。方案 B（镜像，体积小）：同一命令，把仓库换成 `ChenYilong/CYLTabBarController-Swift`，用同一个 tag。镜像的默认分支和 tag 1.110.0 带有 `.claude-plugin`；1.110.0 之前的 tag（见上方状态）没有。在源码仓库本次改动之后的 master 以及从它打的 tag 上，插件清单 `.claude-plugin/plugin.json` 指向 `docs/instructions/skills`；tag 1.110.0（源码仓库与镜像）仍指向 `.agents/skills`。`.agents/skills` 与 `.claude/skills` 两个符号链接保留给读取它们的工具；镜像同步脚本把镜像里那份清单改写为 `.agents/skills`。其他工具：把同一个 tag 的 skill 复制进你的项目（源码仓库在 `docs/instructions/skills`，其中 `.agents/skills` 只是符号链接；镜像在 `.agents/skills`）。 | Install the skills. Route A (source repository, usable now): code 2 below with `<tag>` replaced by the tag from step 2 (1.110.0 or newer), or use `#master`; the tags before 1.110.0 (listed in the state above) do not carry `.claude-plugin`. Route B (the small mirror): the same commands with the repository `ChenYilong/CYLTabBarController-Swift`, same tag. The mirror's default branch and tag 1.110.0 carry `.claude-plugin`; the tags before 1.110.0 (listed in the state above) do not. In the source repository, on master after this change and in tags cut from it, the plugin manifest `.claude-plugin/plugin.json` points at `docs/instructions/skills`; tag 1.110.0 (source and mirror) still names `.agents/skills`; the symlinks `.agents/skills` and `.claude/skills` stay for the tools that read them; the mirror sync script rewrites the mirror's copy of the manifest to `.agents/skills`. Other tools: copy the skills of the same tag into your project (in the source repository they are in `docs/instructions/skills`, where `.agents/skills` is only a symlink; in the mirror they are in `.agents/skills`). |
 | 5 | 重启会话。Claude Code 把它们显示为 `/cyltabbarcontroller-skills:<skill>`。 | Restart the session. Claude Code shows them as `/cyltabbarcontroller-skills:<skill>`. |
 | 6 | 先问地图：让工具先用 `cyl-api-map` 找功能对应的 API 与文档，再写代码。 | Ask the map first: have the tool use `cyl-api-map` to find the API and document of a feature before it writes code. |
 | 7 | 按任务选 Skill（下方表）。每个请求都点名 Skill，并写明页面、Tab 数、是否要 PlusButton。 | Pick the skill by task (table below). Name the skill in each request and say the screen, the number of tabs and whether you want a plus button. |
@@ -75,10 +87,10 @@ Code 1 (SwiftPM, `Package.swift` of your app, or Xcode: File ▸ Add Package Dep
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.101.2"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.110.0"),
 ],
 // Lottie is the default trait. Naming a trait replaces the default, so list Lottie too:
-// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.101.2", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
+// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.110.0", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
 ```
 
 Code 2 (Claude Code; replace `<ref>` with a tag or `master`):
@@ -109,6 +121,62 @@ claude plugin install cyltabbarcontroller-skills@cyltabbarcontroller
 | 中文 | English |
 |:---|:---|
 | 非 iOS 平台没有对应的 Skill 包，但 `cyl-api-map` 会把功能指到各平台的文档。各仓库（npm、Maven、pub.dev、ohpm）的上线状态我没有查询，以各文档为准。 | The non-iOS platforms have no skill package of their own, but `cyl-api-map` points each feature to the platform document. I did not query the registries (npm, Maven, pub.dev, ohpm); the documents are the reference. |
+
+### [CN]学习产出的阅读顺序
+### [EN]Order to read the learning outputs
+
+| 步骤 | 中文 | English |
+|:---|:---|:---|
+| 1 | 先读 Skill：`cyl-api-map`，再读它指向的 `docs/` 文档。发生冲突时以代码为准，其次是 `docs/`。 | Read the skills first: `cyl-api-map`, then the `docs/` page it points to. When they disagree, code wins, then `docs/`. |
+| 2 | 需要代码层面的背景时，读 [notes/report.md](instructions/learn-codebase/notes/report.md)（读取的提交与覆盖范围），再读 [notes/CHANGES.md](instructions/learn-codebase/notes/CHANGES.md)。 | For background on the code, read [notes/report.md](instructions/learn-codebase/notes/report.md) (the commit read and the coverage), then [notes/CHANGES.md](instructions/learn-codebase/notes/CHANGES.md). |
+| 3 | 按平台读一份笔记：`notes-ios-1.md`、`notes-android-1.md`、`notes-harmonyos-1.md`、`notes-cross-platform-1.md`（React Native、Flutter）、`notes-miniprogram-1.md`。这些笔记**未经验证**（静态阅读，未编译未运行），只在源码仓库里，不会同步到镜像。 | Then one note per platform: `notes-ios-1.md`, `notes-android-1.md`, `notes-harmonyos-1.md`, `notes-cross-platform-1.md` (React Native, Flutter), `notes-miniprogram-1.md`. The notes are **unverified** (static reading, nothing built or run) and are only in the source repository; the mirror sync does not copy them. |
+
+### [CN]Objective-C 与 CocoaPods 路径
+### [EN]Objective-C and CocoaPods paths
+
+| 中文 | English |
+|:---|:---|
+| SwiftPM 下的 Objective-C：`@import CYLTabBarController;`；`#import <CYLTabBarController/CYLTabBarController.h>` 在 1.100.2 之后的版本也可用（需开启 Clang modules），见 [README](../README.md)。有记录的 Objective-C 工程编译用的是本地仓库包（[Swift-Package-Slimming](Swift-Package-Slimming.md)，4d 行），远程包未记录。 | Objective-C with SwiftPM: `@import CYLTabBarController;`; `#import <CYLTabBarController/CYLTabBarController.h>` also works in releases after 1.100.2 (Clang modules on), see the [README](../README.md). The recorded build of an Objective-C app used a local checkout as the package ([Swift-Package-Slimming](Swift-Package-Slimming.md), row 4d); none is recorded with the remote package. |
+| CocoaPods：Trunk 自 2026-12-02 起只读（见 [CocoaPods](CocoaPods.md)），四个 pod 按 git tag 引用（代码 3）。Objective-C 用 `#import <CYLTabBarController/CYLTabBarController.h>`。可选动画子库：`/Lottie`、`/PAG`、`/Rive`、`/SVGA`、`/GIF`。 | CocoaPods: Trunk is read-only since 2026-12-02 (see [CocoaPods](CocoaPods.md)), so name the four pods by git tag (code 3). In Objective-C use `#import <CYLTabBarController/CYLTabBarController.h>`. Optional animation subspecs: `/Lottie`, `/PAG`, `/Rive`, `/SVGA`, `/GIF`. |
+| `master` 上的 podspec 写着 1.130.0，但没有这个 tag（2026-12-31 用 `git ls-remote --tags` 查过）。用 1.110.0。[CocoaPods](CocoaPods.md) 里的示例 tag 仍是 1.101.2。 | The podspec on `master` says 1.130.0, but no such tag exists (checked with `git ls-remote --tags` on 2026-12-31). Use 1.110.0. The sample in [CocoaPods](CocoaPods.md) still shows 1.101.2. |
+| Swift：`import CYLTabBarController`，导入失败见 [Swift-Guide](Swift-Guide.md)。入口代码见 [Usage-Guide](Usage-Guide.md)；`cyl-new-project` Skill 不在插件清单里，需从仓库读取。 | Swift: `import CYLTabBarController`; if the import fails, see [Swift-Guide](Swift-Guide.md). Entry code is in the [usage guide](Usage-Guide.md); the `cyl-new-project` skill is not in the plugin list, so read it from the repository. |
+
+Code 3 (`Podfile`):
+
+```ruby
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.110.0' }
+pod 'CYLUtils', cyl
+pod 'CYLBadge', cyl
+pod 'CYLAnimatedItem', cyl
+pod 'CYLTabBarController', cyl
+```
+
+### [CN]运行文档检查
+### [EN]Running the documentation checks
+
+| 中文 | English |
+|:---|:---|
+| 只在修改源码仓库时需要。改了 `docs/` 或 README 后先运行 `python3 scripts/update-docs-navigation.py`，再运行代码 4（来自 `cyl-docs` Skill），每条都要以 0 退出。`docs-navigation.yml` workflow 还运行其他检查。 | Needed only when you change the source repository. After editing `docs/` or the README run `python3 scripts/update-docs-navigation.py`, then code 4 (from the `cyl-docs` skill); each must exit 0. The `docs-navigation.yml` workflow runs further checks. |
+
+Code 4:
+
+```sh
+python3 scripts/update-docs-navigation.py --check
+python3 scripts/sync-agent-skills.py --check
+python3 scripts/android-api-map.py --check
+python3 scripts/android-library-strings.py --check
+python3 scripts/sync-example-shared.py --check
+```
+
+### [CN]已知限制
+### [EN]Known limits
+
+| 中文 | English |
+|:---|:---|
+| 最低 iOS 15。iOS 25 及更早、以及 iOS 26 兼容模式显示经典系统 TabBar；iOS 26+ 默认液态玻璃，PlusButton 在其中使用替身。要保持经典外观，用 `CYLTabBarStyleTypeFlatDesign`（需要 FlatDesign 子库；SwiftPM 产品已包含）。 | Minimum iOS 15. iOS 25 and earlier, and iOS 26 compatibility mode, show the classic system tab bar; iOS 26+ defaults to Liquid Glass, where the plus button uses a stand-in. To keep the classic look use `CYLTabBarStyleTypeFlatDesign` (needs the FlatDesign subspec; the SwiftPM product includes it). |
+| iOS 27 SDK 要求 UIScene 生命周期。iOS 27.1（展开的 iPhone Duo）开启 `allowsVerticalBar` 时为竖向栏，PlusButton 的 Y 偏移方法被忽略。详见 `cyl-xcode-compat` 与 `cyl-plus-button`。 | The iOS 27 SDK requires the UIScene life cycle. On iOS 27.1 (unfolded iPhone Duo) with `allowsVerticalBar` the bar is vertical and the plus button's Y offset methods are ignored. See `cyl-xcode-compat` and `cyl-plus-button`. |
+| Lottie 2.x 不受支持。`master` 上的 Skill 比 tag 1.110.0 新：例如 `cyl-api-map` 里“运行时改 Tab”的忽略保护在该 tag 中没有。 | Lottie 2.x is not supported. The skills on `master` are newer than tag 1.110.0: for example, the guards in the `cyl-api-map` row on changing tabs at run time are not in that tag. |
+| 本节只覆盖 iOS。Android、Flutter、React Native、微信小程序、鸿蒙见各自文档（上表）。本节没有编译或运行验证。 | This section covers iOS only. For Android, Flutter, React Native, the WeChat Mini Program and HarmonyOS see their documents (table above). Nothing in this section was built or run. |
 
 ## [CN]第三方 Skill
 ## [EN]Third-party skills

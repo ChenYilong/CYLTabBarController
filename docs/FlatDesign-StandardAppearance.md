@@ -35,7 +35,7 @@ flowchart LR
         direction TB
         I1["titleTextAttributes · iconColor"]
         I2["titlePositionAdjustment"]
-        I3["badgeBackgroundColor · badgeTextAttributes"]
+        I3["badgeTextAttributes (font)"]
         I4["badgePositionAdjustment"]
         I1 ~~~ I2 ~~~ I3 ~~~ I4
     end
@@ -60,6 +60,8 @@ flowchart LR
 | 中文 | English |
 |:---|:---|
 | [用法](#用法--usage) | [Usage](#用法--usage) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [`items` 中的 `UITabBarItem`](#items-中的-uitabbaritem--uitabbaritem-in-items) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [`UITabBarItem` in `items`](#items-中的-uitabbaritem--uitabbaritem-in-items) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO](#todo) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO](#todo) |
 | [映射关系](#映射关系--mapping) | [Mapping](#映射关系--mapping) |
 | [Demo](#demo) | [Demo](#demo) |
 | [截图](#截图--screenshots) | [Screenshots](#截图--screenshots) |
@@ -100,6 +102,20 @@ tabBarController.tabBar.standardAppearance = appearance
 | 单个 Tab：设置子控制器的 `tabBarItem.standardAppearance`（或 `CYLFlatDesignTabBarItem.standardAppearance`），该 Tab 选中时整个 TabBar 使用它，与 `UITabBar` 相同。 | One tab: set the child's `tabBarItem.standardAppearance` (or `CYLFlatDesignTabBarItem.standardAppearance`); while that tab is selected the whole bar uses it, as `UITabBar` does. |
 | 运行时可随时重新赋值，扁平样式 TabBar 立即更新（KVO；未收到 KVO 时在下次布局更新）。 | Assign a new one at any time; the flat design tab bar updates at once (KVO; otherwise on the next layout). |
 
+### `items` 中的 `UITabBarItem` / `UITabBarItem` in `items`
+
+| 中文 | English |
+|:---|:---|
+| 缺陷：Objective-C 向 `CYLFlatDesignTabBar.items` 传入 `UITabBarItem` 会崩溃。修复：`cylFlatDesignSetItems` 将其转为扁平样式 item。 | Bug: `UITabBarItem`s set on `CYLFlatDesignTabBar.items` from Objective-C trapped. Fix: `cylFlatDesignSetItems` converts them. |
+| 已验证（2026-12-28，Xcode 27.2，iPhone 15 iOS 17.5，对比页）：修复前 HEAD `c55c475e6` 报 `Expected CYLFlatDesignTabBarItem but found UITabBarItem`；HEAD 加修复与 Swift 版示例均不再崩溃。单元测试 525 个：扁平样式 38 个通过；27 个用例失败，HEAD 上同样失败。 | Verified (2026-12-28, Xcode 27.2, iPhone 15 iOS 17.5, comparison page): HEAD `c55c475e6` failed with `Expected CYLFlatDesignTabBarItem but found UITabBarItem`; HEAD plus the fix and the Swift example no longer trap. Unit tests, 525 run: the 38 FlatDesign tests pass; 27 cases fail, as they do on HEAD. |
+
+### TODO
+
+| 中文 | English |
+|:---|:---|
+| 转换只复制标题、图片、选中图片；代理与 `selectedItem` 返回转换后的 item，之后对原 item 的修改不会同步。`tabBarItems` 仍静默丢弃 `UITabBarItem`。 | Only title, image and selected image are copied; the delegate and `selectedItem` return the converted item, and later changes to the original do not reach the bar. `tabBarItems` still silently drops `UITabBarItem`s. |
+| 单元测试：`CYLTabBarControllerTests/CYLFlatDesignDelegateTests.swift` 中的 `CYLFlatDesignSystemItemsTests`（数量、标题、图片、选中图片；全扁平数组原样传递）。未验证：Release 构建；其他 iOS 版本。`tabBarItems` 丢弃问题为 item 149。 | Unit test: `CYLFlatDesignSystemItemsTests` in `CYLTabBarControllerTests/CYLFlatDesignDelegateTests.swift` (count, title, image, selected image; an all-FlatDesign array passes through unchanged). Not verified: a Release build; other iOS versions. The `tabBarItems` drop is item 149. |
+
 ## 映射关系 / Mapping
 
 | UITabBarAppearance | 扁平样式 TabBar 中的效果 | Effect on the flat design tab bar |
@@ -116,12 +132,12 @@ tabBarController.tabBar.standardAppearance = appearance
 | `stackedLayoutAppearance.{normal, selected, disabled}.titleTextAttributes` | 标题字体、颜色等。字体等属性覆盖 item 自身的设置；前景色例外：item 为当前状态设置的颜色优先（2026-11-26，见 [Animated-Item.md](Animated-Item.md) 的 Tab 着色优先级） | Title font, color and other attributes. The font and other attributes override the item's own; the foreground color is the exception: the color the item sets for the current state wins (2026-11-26, see the tab tint priority in [Animated-Item.md](Animated-Item.md)) |
 | `… .iconColor` | 图标颜色（模板图片） | Icon color (template images) |
 | `… .titlePositionAdjustment` | Tab 没有自身偏移时使用；`CYLTabBarController.titlePositionAdjustment` 优先，与系统 TabBar 一致 | Used when the tab has no offset of its own; `CYLTabBarController.titlePositionAdjustment` wins, as on the system tab bar |
-| `… .badgeBackgroundColor` | 角标背景色 | Badge background color |
-| `… .badgeTextAttributes` | 角标文字颜色与字体 | Badge text color and font |
+| `… .badgeTextAttributes` | 只用角标字体 | Badge font only |
 | `… .badgePositionAdjustment` | 角标中心偏移 | Badge center offset |
 
 | 中文 | English |
 |:---|:---|
+| 角标颜色从不取自 appearance、tint 或主题：`badgeBackgroundColor` 与文字前景色被忽略。请用 `CYLBadge` 的 API（`cyl_badgeBackgroundColor`、`cyl_badgeTextColor`、`CYLBadgeAppearance`）设置。 | A badge's colors never come from the appearance, a tint or a theme: `badgeBackgroundColor` and the text's foreground color are ignored. Set them with the `CYLBadge` API (`cyl_badgeBackgroundColor`, `cyl_badgeTextColor`, `CYLBadgeAppearance`). |
 | 未映射：inline / compactInline 布局（扁平样式始终为 stacked）、`scrollEdgeAppearance`、`badgeTitlePositionAdjustment`、focused 状态。 | Not mapped: the inline / compact inline layouts (FlatDesign is always stacked), `scrollEdgeAppearance`, `badgeTitlePositionAdjustment`, the focused state. |
 | 角标值只有在与新建的 `UITabBarAppearance` 不同时才生效，不会覆盖 `CYLBadgeAppearance` 等全局设置。 | Badge values apply only when they differ from a new `UITabBarAppearance`, so they do not override `CYLBadgeAppearance` and other global settings. |
 | 未设置 appearance（或恢复为系统默认值）时，扁平样式保持原有外观，`barTintColor` / `backgroundImage` / `shadowImage` 继续生效。 | Without an appearance (or back to the system default), FlatDesign keeps its own look, and `barTintColor` / `backgroundImage` / `shadowImage` still apply. |

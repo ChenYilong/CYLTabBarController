@@ -49,12 +49,24 @@ extension CYLTabBarController {
     func cylSetSelectedViewController(_ selectedViewController: UIViewController?) {
         cylSetNeedsUpdateTabBarItemIconViews()
         cylSetNeedsUpdateSelectedBackgroundColors()
-        guard let selectedViewController,
-              children.contains(where: { $0 === selectedViewController }) || (viewControllers ?? []).contains(where: { $0 === selectedViewController }) else {
+        guard let requested = selectedViewController,
+              children.contains(where: { $0 === requested }) || (viewControllers ?? []).contains(where: { $0 === requested }) else {
             return
         }
-        super.selectedViewController = selectedViewController
-        cylPrivate.cylSetSelectedViewControllerStorage(selectedViewController)
+        // [EN] A tab folded into the library "More" is not in UIKit's list: UIKit selects "More", which shows it; the stored
+        //      selection is the tab.
+        // [CN] 收入库「更多」的 Tab 不在 UIKit 的列表中：UIKit 选中「更多」并由它显示；记录的选中项是该 Tab。
+        var routed = cylRouteSelectionThroughLibraryMore(requested)
+        // [EN] UIKit picks a default when the view appears, and can pick the plus button's placeholder slot, which is not in its
+        //      list (FlatDesign): take the first tab instead of raising.
+        // [CN] 视图显示时 UIKit 会选默认项，可能选中不在其列表中的 PlusButton 占位 slot（扁平样式）：改选第一个 Tab，避免抛出异常。
+        if routed.shownByUIKit.cyl_isPlaceholder, super.viewControllers?.contains(routed.shownByUIKit) != true,
+           let first = super.viewControllers?.first(where: { !$0.cyl_isPlaceholder }) {
+            routed = (shownByUIKit: first, stored: first)
+        }
+        super.selectedViewController = routed.shownByUIKit
+        cylPrivate.cylSetSelectedViewControllerStorage(routed.stored)
+        let selectedViewController = routed.stored
         // FIX: issue #433 — the selected tab shows its selected title. [CN] 选中的 Tab 显示选中标题。
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
         if selectedViewController.cyl_isPlaceholder {
@@ -74,7 +86,7 @@ extension CYLTabBarController {
                 first.alpha = 1
             }
         }
-        guard CYLConstants.isLiquidGlassActive() else {
+        guard CYLConstants.isLiquidGlassActive(), !isHandingTabsToUIKit else {
             return
         }
         // [EN] Liquid Glass reports the change here, not in a tap action (a tap and code both come here).
@@ -155,12 +167,18 @@ extension CYLTabBarController {
     func cylSetSelectedIndex(_ selectedIndex: UInt) {
         cylSetNeedsUpdateTabBarItemIconViews()
         cylSetNeedsUpdateSelectedBackgroundColors()
+        let selectedIndex = isUIKitReplacingTabs && selectedIndex <= UInt(Int.max)
+            ? UInt(cylIndexBesidePlusSlot(Int(selectedIndex))) : selectedIndex
         let viewControllers = self.viewControllers ?? []
         if selectedIndex < UInt(viewControllers.count), viewControllers[Int(selectedIndex)].cyl_isPlaceholder {
             #if DEBUG
             NSLog("[CYLTabBarController] setSelectedIndex:%lu is the plus button's placeholder and is ignored; use cyl_selectedIndexIgnoringPlusButton for the index without the plus button (issue #441).",
                   selectedIndex)
             #endif
+            return
+        }
+        if selectedIndex < UInt(viewControllers.count), cylLibraryMore?.folds(viewControllers[Int(selectedIndex)]) == true {
+            selectedViewController = viewControllers[Int(selectedIndex)]
             return
         }
         guard tabBarStyleType != .flatDesign else {
@@ -175,7 +193,7 @@ extension CYLTabBarController {
         }
         // [EN] Liquid Glass no longer uses tap actions: a tab selected in code is reported here.
         // [CN] 液态玻璃不再使用点击事件：代码切换的 Tab 在这里上报。
-        if selectedViewController?.cyl_isPlaceholder == true {
+        if selectedViewController?.cyl_isPlaceholder == true || isHandingTabsToUIKit {
             return
         }
         tabChanged(toSelectedIndex: selectedIndex, viewController: selected,

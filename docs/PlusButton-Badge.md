@@ -32,6 +32,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Objective-C](#objective-c) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Objective-C](#objective-c) |
 | [相关 API](#cn相关-api) | [Related API](#enrelated-api) |
 | [测试与截图](#cn测试与截图) | [Testing and screenshots](#entesting-and-screenshots) |
+| [TODO：iOS 27.1 竖向栏（issue #653）](#cntodoios-271-竖向栏issue-653) | [TODO: the iOS 27.1 vertical bar (issue #653)](#entodo-the-ios-271-vertical-bar-issue-653) |
 
 <!-- navigation:end -->
 
@@ -107,7 +108,7 @@ class MainTabBarController: CYLTabBarController {
 
 | 中文 | English |
 |:---|:---|
-| 摘自 [`Example/MainTabBarController.m`](../Example/MainTabBarController.m)： | From [`Example/MainTabBarController.m`](../Example/MainTabBarController.m): |
+| 摘自 [`Example/MainTabBarController.m`](https://github.com/ChenYilong/CYLTabBarController/blob/fb9434a190dd3eec321aff514a8128ac65a09eea/Example/MainTabBarController.m)（该示例现已改用 Swift：[`MainTabBarController.swift`](../Example/MainTabBarController.swift)）： | From [`Example/MainTabBarController.m`](https://github.com/ChenYilong/CYLTabBarController/blob/fb9434a190dd3eec321aff514a8128ac65a09eea/Example/MainTabBarController.m) (the example is in Swift now: [`MainTabBarController.swift`](../Example/MainTabBarController.swift)): |
 
 ```objc
 - (void)tabBarController:(CYLTabBarController *)tabBarController didSelectControl:(UIControl *)control {
@@ -165,3 +166,10 @@ class MainTabBarController: CYLTabBarController {
 | ![点击 PlusButton 前](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-badge-before.png) | ![Before tapping the plus button](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-badge-before.png) |
 | 连续点击 3 次后（角标 4，选中 PlusButton 页面）： | After three taps (badge 4, the plus button's page selected): |
 | ![点击 PlusButton 3 次后](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-badge-after-3-taps.png) | ![After three taps on the plus button](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-badge-after-3-taps.png) |
+
+## [CN]TODO：iOS 27.1 竖向栏（issue #653）
+## [EN]TODO: the iOS 27.1 vertical bar (issue #653)
+
+| 中文 | English |
+|:---|:---|
+| TODO（部分已验证）：角标锚点与浮层现在按 frame 放置，不再使用约束，使 TabBar 不进入 Auto Layout。已验证（2026-12-31，iPhone Duo 模拟器，iOS 27.3）：展开横屏、折叠竖屏、折叠横屏下，全部 Tab、PlusButton 与角标都显示在竖向栏中；iOS 27.2 折叠竖屏下逐个点击切换 Tab，布局保持正确。待验证：展开竖屏；iOS 27.2 的其他姿态；非 Duo 机型；单元测试；截图尚未入库。限制：目标视图若嵌套在控件的多层子视图中，只跟随目标与控件本身的移动。 | TODO (partly verified): the badge anchor and overlay are now placed by frame instead of constraints, which keeps the tab bar out of Auto Layout. Verified (2026-12-31, iPhone Duo simulator, iOS 27.3): unfolded landscape, folded portrait and folded landscape show every tab, the plus button and the badges in the vertical bar; on iOS 27.2, folded portrait, the layout stays correct while switching tabs by tap. To verify: unfolded portrait; other postures on iOS 27.2; a device that is not a Duo; unit tests; the screenshots are not stored yet. Limit: for a target nested several levels inside its control, only moves of the target and of the control are followed. |
