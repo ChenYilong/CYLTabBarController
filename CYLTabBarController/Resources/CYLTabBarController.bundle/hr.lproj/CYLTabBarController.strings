@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Slaba referenca: dohvaćena dok živi %@, nil nakon otpuštanja %@. Od %@ do gumba odabrane kartice: %@";
 "点击声 + 触感反馈" = "Klik + haptika";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Odskok + zvjezdani vatromet (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Dodirnite strelice desno za poziv cyl_switchToAdjacentTabWithStep:-1 / 1. Kao i povlačenje, preskače PlusButton i provjerava prijavu. Posljednji rezultat: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Dodirnite strelice desno za poziv cyl_switchToAdjacentTabWithStep:-1 / 1. Kao i povlačenje, zaustavlja se na tipki PlusButton koja ima stranicu i provjerava prijavu. Posljednji rezultat: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Dodirnite za promjenu, zatim dodirnite bilo koju karticu ili PlusButton da biste čuli. Haptika vibrira samo na stvarnom uređaju. Sada: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Dodirnite za pokretanje: cyl_setWeakAssociatedObject:forKey: vraća nil nakon otpuštanja objekta; cyl_nearestControlBelowView: pronalazi gumb odabrane kartice iz njezine ikone.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Dodirnite za promjenu. cyl_tabBarItemLongPressDuration: %@ s, cyl_tabButtonLongPressMinimumDuration: %@ s, cyl_tabBarItemDoubleTapInterval: %@ s";

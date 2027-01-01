@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Referință slabă: obținută în viață %@, nil după eliberare %@. De la %@ la butonul filei selectate: %@";
 "点击声 + 触感反馈" = "Clic + haptic";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Săritură + artificii cu stele (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Atingeți săgețile din dreapta pentru a apela cyl_switchToAdjacentTabWithStep:-1 / 1. Ca o glisare, sare peste PlusButton și verifică autentificarea. Ultimul rezultat: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Atingeți săgețile din dreapta pentru a apela cyl_switchToAdjacentTabWithStep:-1 / 1. Ca o glisare, se oprește la un PlusButton care are o pagină și verifică autentificarea. Ultimul rezultat: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Atingeți pentru a comuta, apoi atingeți orice filă sau PlusButton pentru a-l auzi. Hapticul vibrează doar pe un dispozitiv real. Acum: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Atingeți pentru a rula: cyl_setWeakAssociatedObject:forKey: returnează nil după eliberarea obiectului; cyl_nearestControlBelowView: găsește butonul filei selectate din pictograma sa.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Atingeți pentru a comuta. cyl_tabBarItemLongPressDuration: %@ s, cyl_tabButtonLongPressMinimumDuration: %@ s, cyl_tabBarItemDoubleTapInterval: %@ s";

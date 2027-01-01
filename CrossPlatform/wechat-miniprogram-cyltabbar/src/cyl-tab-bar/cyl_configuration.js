@@ -766,6 +766,8 @@ function cylPlusButton(configuration, environment, theme, defaults, tabCount) {
     hasPage,
     backgroundImage: cylImagePath(attributes.CYLPlusButtonBackgroundImage, environment),
     index: resolvePlusLayout(tabCount, CYL_MINIPROGRAM_STYLE_ROW, hasPage, requestedIndex, keepsItemsSymmetric).plusIndex,
+    // [EN] Where the button is without the symmetric layout: the scrollable mode's index (rule F1). [CN] 不使用对称布局时按钮的位置：可滚动模式的索引（规则 F1）。
+    ownIndex: resolvePlusLayout(tabCount, CYL_MINIPROGRAM_STYLE_ROW, hasPage, requestedIndex, false).plusIndex,
     // [EN] CYLPlusButtonKeepsItemsSymmetric (default true): the plus button in the middle, tabs that do not fit in pairs fold into "More". [CN] 默认 true：PlusButton 居中，
     //      凑不成对的 Tab 折叠进「More」。
     keepsItemsSymmetric,

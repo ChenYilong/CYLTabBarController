@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Heikko viittaus: löytyi elossa %@, nil vapautuksen jälkeen %@. Kohteesta %@ valitun välilehden painikkeeseen: %@";
 "点击声 + 触感反馈" = "Napsautus + haptiikka";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Pomppu + tähtiilotulitus (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Napauta oikealla olevia nuolia kutsuaksesi cyl_switchToAdjacentTabWithStep:-1 / 1. Pyyhkäisyn tavoin se ohittaa PlusButtonin ja tarkistaa kirjautumisen. Viimeisin tulos: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Napauta oikealla olevia nuolia kutsuaksesi cyl_switchToAdjacentTabWithStep:-1 / 1. Pyyhkäisyn tavoin se pysähtyy PlusButtoniin, jolla on sivu, ja tarkistaa kirjautumisen. Viimeisin tulos: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Vaihda napauttamalla ja napauta sitten mitä tahansa välilehteä tai PlusButtonia kuullaksesi sen. Haptiikka värisee vain oikeassa laitteessa. Nyt: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Suorita napauttamalla: cyl_setWeakAssociatedObject:forKey: palauttaa nil, kun olio on vapautettu; cyl_nearestControlBelowView: löytää valitun välilehden painikkeen sen kuvakkeesta.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Vaihda napauttamalla. cyl_tabBarItemLongPressDuration: %@ s, cyl_tabButtonLongPressMinimumDuration: %@ s, cyl_tabBarItemDoubleTapInterval: %@ s";

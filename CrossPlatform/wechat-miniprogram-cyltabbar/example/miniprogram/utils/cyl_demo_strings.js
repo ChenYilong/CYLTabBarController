@@ -271,7 +271,10 @@ module.exports = {
     "Last": "Last",
     "Symmetric": "Symmetric",
     "PlusButton page": "PlusButton page",
-    "Chosen": "Chosen"
+    "Chosen": "Chosen",
+    "Scrolling tabs": "Scrolling tabs",
+    "Item space": "Item space",
+    "Right to left": "Right to left"
   },
   "zh-Hans": {
     "Close button of the plus button": "PlusButton 的关闭按钮",
@@ -540,7 +543,10 @@ module.exports = {
     "Last": "最后一个",
     "Symmetric": "对称",
     "PlusButton page": "PlusButton 页面",
-    "Chosen": "已选择"
+    "Chosen": "已选择",
+    "Scrolling tabs": "滚动 Tab",
+    "Item space": "Item 间距",
+    "Right to left": "从右到左"
   },
   "zh-Hant": {
     "Close button of the plus button": "PlusButton 的關閉按鈕",
@@ -809,6 +815,9 @@ module.exports = {
     "Last": "最後一個",
     "Symmetric": "對稱",
     "PlusButton page": "PlusButton 頁面",
-    "Chosen": "已選擇"
+    "Chosen": "已選擇",
+    "Scrolling tabs": "捲動 Tab",
+    "Item space": "Item 間距",
+    "Right to left": "從右到左"
   }
 };

@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "การอ้างอิงแบบอ่อน: พบขณะยังอยู่ %@, เป็น nil หลังปล่อย %@ จาก %@ ไปยังปุ่มแท็บที่เลือก: %@";
 "点击声 + 触感反馈" = "เสียงคลิก + การสั่น";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "เด้ง + พลุดาว (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "แตะลูกศรด้านขวาเพื่อเรียก cyl_switchToAdjacentTabWithStep:-1 / 1 เช่นเดียวกับการปัด จะข้าม PlusButton และตรวจสอบการเข้าสู่ระบบ ผลล่าสุด: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "แตะลูกศรด้านขวาเพื่อเรียก cyl_switchToAdjacentTabWithStep:-1 / 1 เช่นเดียวกับการปัด จะหยุดที่ PlusButton ที่มีหน้า และตรวจสอบการเข้าสู่ระบบ ผลล่าสุด: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "แตะเพื่อสลับ แล้วแตะแท็บใดก็ได้หรือ PlusButton เพื่อฟัง การสั่นตอบสนองทำงานบนอุปกรณ์จริงเท่านั้น ปัจจุบัน: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "แตะเพื่อเรียกใช้: cyl_setWeakAssociatedObject:forKey: คืนค่า nil เมื่อวัตถุถูกปล่อย; cyl_nearestControlBelowView: หาปุ่มของแท็บที่เลือกจากไอคอน";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "แตะเพื่อสลับ cyl_tabBarItemLongPressDuration: %@ วินาที, cyl_tabButtonLongPressMinimumDuration: %@ วินาที, cyl_tabBarItemDoubleTapInterval: %@ วินาที";

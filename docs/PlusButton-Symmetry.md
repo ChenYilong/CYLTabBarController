@@ -247,7 +247,7 @@ The same row ids are used by [Platform status](#platform-status) and by the case
 | `android-showsAllTabs` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | `cyl_showsAllTabs`; an odd `N` still folds |
 | `android-scroll` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | a scroll mode: every tab is in the row, no "More", the symmetric layout is not used, and the PlusButton is at its own index ([Tab-Bar-Scroll](Tab-Bar-Scroll.md), F1) |
 | `harmonyos` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn |
-| `miniprogram` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn, and an odd `N` of 3 or more still folds (rule 3 with no limit) |
+| `miniprogram` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn; in the fixed mode an odd `N` of 3 or more still folds (rule 3 with no limit), in the scrollable mode nothing folds |
 | `reactnative-ios` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `ios-*` | the host shows the native iOS bar |
 | `reactnative-android` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `android-*` | the host shows the native Android bar |
 | `flutter-ios` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `ios-*` | the host shows the native iOS bar |
@@ -261,7 +261,7 @@ The iOS values are read for an iPhone. iPad, the top bar, the sidebar and the ve
 
 ## Precedence over the custom index
 
-While the method returns true, also when it is not implemented, no custom PlusButton index acts. An explicit false, from
+While the method returns true, also when it is not implemented, no custom PlusButton index acts, except in a scrollable mode ([Tab-Bar-Scroll](Tab-Bar-Scroll.md), F1). An explicit false, from
 the subclass or from the key, restores the previous release's behavior. On iOS Liquid Glass the previous release ignores
 the custom index (`CYLTabBarController+CYLPlusSlot.swift:120`), so nothing changes there. These are the sources of a
 custom index:
@@ -362,7 +362,7 @@ and E23 on 25 Dec 2026, and E4 and E24 on 27 Dec 2026; E9 is partly done.
 |:---|:---|:---|:---|
 | E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
 | E2 | `C < 2` | no symmetry and no folding (rule 0) | documented, behaviour as built (answered on 29 Dec 2026, as reported); covered by CYLPlusButtonLayoutTest on Android (hosted run 52137434978 on `fb1ab1681`, passed), on the layout function; the HarmonyOS and Mini Program layout tests read the same rows (passed locally on `5380ae41a`, Windows 11, Node 22.23.5); iOS `testEveryRowOfTheCaseTable` reads them too (last recorded run `e6db38041`, iOS 27.2 simulators, passed; not run on this head); read from the code (`CYLPlusSymmetry.capacity`), `C` on iOS is 4, 5 or no limit, so it does not occur there |
-| E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted, 25 Dec 2026; a scroll mode does not use the symmetric layout ([Tab-Bar-Scroll](Tab-Bar-Scroll.md), F1) |
+| E3 | Android and Mini Program scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | accepted, 25 Dec 2026; the scroll mode has no "More" and no symmetric layout ([Tab-Bar-Scroll](Tab-Bar-Scroll.md), F1) |
 | E4 | iOS Liquid Glass with titles of different widths, long ones included | UIKit's glass bar widens a tab button with a wider title even when all titles fit, and the library keeps the PlusButton on its slot. Measured with four tabs: 191.23 pt against the bar center 195.00 (3.77 pt) on the simulator, 190.47 pt in a host view 390 pt wide without a host app ([runs](#runs-of-2026-12-27-fixes-on-ios)) | accepted, 27 Dec 2026, Q3 |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | measured in part on 27 Dec 2026, see [Wide screens and vertical bars](#wide-screens-and-vertical-bars); iPad split view not verified: opening a second app beside this one is not automated here; whether a vertical bar should take more than `C` = 4 items is not decided | not measured |
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | accepted, 25 Dec 2026, [Tab-Card](Tab-Card.md#open-questions) Q8 |
@@ -434,7 +434,7 @@ PlusButton center; what was measured on iOS is in the last column (E5), the othe
 ## Open questions
 
 1. E5: these layouts may be unable to show a centered PlusButton. A run on each decides.
-2. E3, Android scroll mode: accepted, 25 Dec 2026.
+2. E3, Android scroll mode: accepted, 25 Dec 2026; no "More" ([Tab-Bar-Scroll](Tab-Bar-Scroll.md), F1).
 3. E4: can the 1 px criterion be met on iOS Liquid Glass? Long titles move the PlusButton off the center with its slot.
    Answer: no; the PlusButton stays on its slot and the measured offset is the exception E4; accepted,
    27 Dec 2026.
@@ -1598,7 +1598,7 @@ Each is proved by the test named in the [Test plan](#test-plan) or by a D step o
 - Committed rows: the PlusButton center equals the tab bar center within 1 px (iOS: `1 / scale` pt).
 - iOS Liquid Glass with long titles: the same criterion is met, or recorded as an exception to be approved after the
   simulator measurement.
-- While the method returns true, no custom index acts, through any reader, configuration or manifest path.
+- While the method returns true, no custom index acts, through any reader, configuration or manifest path, except in a scrollable mode ([Tab-Bar-Scroll](Tab-Bar-Scroll.md), F1).
 - Method not implemented, no provider, key absent or key value invalid: true.
 - False equals the previous release. No PlusButton gives no difference. Except the fixes named under "What changes for
   existing apps".

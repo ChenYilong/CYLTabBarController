@@ -94,7 +94,7 @@ test('templates: the item gets both images and the lens flag; no src binding dep
   assert.ok(item.includes('animated="{{lensAnimated}}"'))
   const animated = read('cyl-animated-item/index.wxml')
   assert.ok(animated.includes('src="{{m.still.normalImage}}"') && animated.includes('src="{{m.still.selectedImage}}"'))
-  const bar = read('cyl-tab-bar/index.wxml')
+  const bar = require('./helpers/wxml').readSource(path.join(__dirname, '../src/cyl-tab-bar/index.wxml'))
   assert.ok(bar.includes('lens-animated="{{cylLensAnimated}}"') && bar.includes('animated="{{cylLensAnimated}}"'))
   assert.ok(read('cyl-glass-lens/index.wxml').includes('cyl-glass-lens-still'))
   assert.match(read('cyl-glass-lens/index.wxss'), /\.cyl-glass-lens-still\s*\{\s*animation: none;/)

@@ -42,6 +42,7 @@ const BARS = [
   ['pages/pushed/locked.wxml', 'cyl-pushed-tab-bar', 'utils/cyl_pushed_page.js', ['select', 'reselect', 'plustap']],
   ['pages/glass/index.wxml', 'cyl-gallery-tab-bar', 'pages/glass/index.js', ['select']],
   ['pages/symmetry/index.wxml', 'cyl-symmetry-tab-bar', 'pages/symmetry/index.js', ['select', 'reselect', 'plustap', 'longpressitem']],
+  ['pages/tab-scroll/index.wxml', 'cyl-scroll-tab-bar', 'pages/tab-scroll/index.js', ['select', 'reselect', 'plustap', 'longpressitem']],
   ['pages/more-sheet/index.wxml', 'cyl-more-sheet-tab-bar', 'pages/more-sheet/index.js', ['select', 'reselect', 'plustap', 'longpressitem']],
   ['pages/remote-config/index.wxml', 'cyl-remote-tab-bar', 'pages/remote-config/index.js', ['select']],
   ['pages/remote-config-skin/index.wxml', 'cyl-skin-tab-bar', 'pages/remote-config-skin/index.js', ['select']],

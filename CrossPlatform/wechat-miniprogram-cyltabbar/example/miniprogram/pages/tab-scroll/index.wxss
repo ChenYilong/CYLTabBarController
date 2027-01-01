@@ -1,0 +1,13 @@
+/* [EN] A gradient that moves, a light one by day and a dark one by night, so the glass has something to show. [CN] 流动的渐变背景：白天浅色、夜间深色，使玻璃有内容可透。 */
+page { min-height: 100%; }
+.cyl-scroll-page { min-height: 100vh; padding: 16px 16px 140px; box-sizing: border-box; background: linear-gradient(120deg, #a6ffe8 0%, #b8b8c9 50%, #a6ffe8 100%); background-size: 300% 300%; animation: cyl-scroll-wave 9s ease-in-out infinite; }
+@keyframes cyl-scroll-wave { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.cyl-scroll-title { display: block; font-size: 20px; font-weight: 600; margin-bottom: 12px; }
+.cyl-scroll-control { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 15px; }
+.cyl-scroll-label { display: block; margin: 14px 0 6px; font-size: 13px; opacity: 0.7; }
+.cyl-scroll-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cyl-scroll-pill { min-width: 40px; padding: 6px 14px; border-radius: 16px; text-align: center; font-size: 14px; background: rgba(120, 120, 128, 0.16); }
+.cyl-scroll-pill-selected { background: #34c759; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .cyl-scroll-page { color: #ffffff; background-image: linear-gradient(120deg, #00033f 0%, #005b6b 50%, #00033f 100%); }
+}
