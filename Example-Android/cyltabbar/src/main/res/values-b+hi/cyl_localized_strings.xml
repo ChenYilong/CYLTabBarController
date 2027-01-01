@@ -4,6 +4,11 @@
 <resources>
     <string name="cyl_plus_button">प्लस बटन</string>
     <string name="cyl_more">अधिक</string>
+    <string name="cyl_tab_card_menu">मेनू</string>
+    <string name="cyl_more_sheet_explainer">क्रम बदलने के लिए हैंडल खींचें। रेखा के ऊपर की पंक्तियाँ बार के स्थान लेती हैं।</string>
+    <string name="cyl_more_sheet_not_in_bar">बार में नहीं</string>
+    <string name="cyl_more_sheet_pinned">पिन किया गया</string>
+    <string name="cyl_more_sheet_restore">क्रम पुनर्स्थापित करें</string>
     <string name="cyl_memory_warning_title">मेमोरी चेतावनी का अनुकरण करें</string>
     <string name="cyl_memory_warning_detail">न चुने गए टैब अनलोड करता है; चुनने पर फिर से लोड होते हैं</string>
     <string name="cyl_memory_warning_alert_title">मेमोरी चेतावनी</string>
@@ -18,4 +23,6 @@
     <string name="cyl_scroll_title_manual">मैन्युअल: %1$s</string>
     <string name="cyl_scroll_title_real">वास्तविक: %1$s</string>
     <string name="cyl_scroll_title_self_test">स्व-परीक्षण: सभी स्वचालित सिमुलेशन चलाएँ, PASS / FAIL रिपोर्ट करें</string>
+    <string name="cyl_more_sheet_move_up">ऊपर ले जाएँ</string>
+    <string name="cyl_more_sheet_move_down">नीचे ले जाएँ</string>
 </resources>

@@ -125,6 +125,10 @@
 "%@ 条新消息" = "Mesaje noi: %@";
 "加号按钮" = "Buton plus";
 "更多" = "Mai multe";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Trageți de mânere pentru a schimba ordinea. Rândurile de deasupra liniei ocupă locurile din bară.";
+"未显示在标签栏" = "Nu este în bară";
+"已固定" = "Fixat";
+"还原顺序" = "Restabilește ordinea";
 "模拟内存警告" = "Simulează avertisment de memorie";
 "卸载未选中的 Tab，切换时重新加载" = "Descarcă filele neselectate; se reîncarcă la selectare";
 "内存警告" = "Avertisment de memorie";

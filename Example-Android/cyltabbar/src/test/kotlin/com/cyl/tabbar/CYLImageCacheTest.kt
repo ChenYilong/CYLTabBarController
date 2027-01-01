@@ -14,6 +14,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -65,8 +66,34 @@ class CYLImageCacheTest {
         assertNotNull("read back from disk", cache.imageFromCacheForURL("https://example.com/a.png"))
         assertTrue(cache.totalDiskSize() > 0)
         cache.removeImageForURL("https://example.com/a.png")
+        assertEquals("a successful delete logs nothing", 0, warnings().size)
         assertNull(cache.imageFromCacheForURL("https://example.com/a.png"))
         assertEquals(0L, cache.totalDiskSize())
+    }
+
+    private fun warnings() = ShadowLog.getLogs().filter { it.tag == "CYLImageCache" && it.type == android.util.Log.WARN }
+
+    @Test
+    fun aFailedDiskDeleteIsLogged() {
+        val cache = cache()
+        cache.storeImageData(png(), "https://example.com/f.png")
+        val file = File(cache.diskCachePath).listFiles()!!.single()
+        // [EN] A non-empty folder in the file's place makes `delete()` fail on every system. [CN] 用非空目录占住文件位置，使 `delete()` 在任何系统上都失败。
+        check(file.delete()) { "setup: cannot delete $file" }
+        check(file.mkdir()) { "setup: cannot make the folder $file" }
+        check(File(file, "child").createNewFile()) { "setup: cannot make a file in $file" }
+        cache.removeImageForURL("https://example.com/f.png")
+        val logged = ShadowLog.getLogs().filter { file.path in it.msg }
+        assertEquals(1, logged.size)
+        assertEquals("CYLImageCache", logged[0].tag)
+        assertEquals(android.util.Log.WARN, logged[0].type)
+        assertNull("the memory entry still goes", cache.imageFromCacheForURL("https://example.com/f.png"))
+    }
+
+    @Test
+    fun removingAnImageThatWasNeverCachedLogsNothing() {
+        cache().removeImageForURL("https://example.com/none.png")
+        assertEquals(0, warnings().size)
     }
 
     @Test

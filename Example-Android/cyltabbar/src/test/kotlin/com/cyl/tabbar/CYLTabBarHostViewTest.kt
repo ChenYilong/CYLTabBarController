@@ -599,6 +599,8 @@ class CYLTabBarHostViewTest {
         val plusButton = CYLPlusButton.plusButtonForTabBarContext("host-test-layout", activity)!!
         val provider = plusButton.provider!!
         assertEquals(1, provider.indexOfPlusButtonInTabBar())
+        // [EN] No symmetry key: the default, so the index above is carried but does not act. [CN] 没有对称键：使用默认值 true，上面的下标会被保留但不生效。
+        assertTrue(provider.keepsTabBarItemsSymmetric())
         assertEquals(0.3f, provider.multiplierOfTabBarHeight(56f), 0.0001f)
         assertEquals(-10f, provider.constantOfPlusButtonCenterYOffsetForTabBarHeight(56f), 0.0001f)
         assertEquals("plus", provider.tabBarItemIdentifier())
@@ -626,6 +628,29 @@ class CYLTabBarHostViewTest {
         assertEquals(1, CYLPlusButton.plusButtonForTabBarContext("host-test-page", activity)!!.provider!!.indexOfPlusButtonInTabBar())
         assertEquals(CYLEnums.CYLTabButtonTapAnimationType.Bounce, controller.cyl_tabButtonTapAnimationType)
         assertTrue(controller.cyl_swipeToSwitchTabEnabled)
+    }
+
+    /**
+     * [EN] The bar of a host has no pages, so the key of the page swipe moves nothing. [CN] 宿主的 TabBar 没有页面，因此页面滑动的配置键不移动任何内容。
+     */
+    @Test
+    fun theSwipeKeySwitchesNothingInAHost() = withActivity { activity ->
+        val host = hostView(activity)
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("A", "B"),
+            CYLConstants.CYLTabBarControllerSwipeToSwitchTab to true,
+        )
+        val controller = waitForController(host)
+        val view = controller.pagesContainer
+        val start = android.os.SystemClock.uptimeMillis()
+        fun event(at: Long, action: Int, part: Float) =
+            view.dispatchTouchEvent(android.view.MotionEvent.obtain(start, start + at, action, view.width * part, view.height / 2f, 0))
+        assertTrue(view.width > 0 && view.height > 0)
+        event(0, android.view.MotionEvent.ACTION_DOWN, 0.9f)
+        for (step in 1..8) event(step * 60L, android.view.MotionEvent.ACTION_MOVE, 0.9f - 0.1f * step)
+        event(540, android.view.MotionEvent.ACTION_UP, 0.1f)
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
+        assertEquals(0, controller.selectedIndex)
     }
 
     @Test
@@ -675,6 +700,32 @@ class CYLTabBarHostViewTest {
         assertEquals(android.graphics.Color.RED, drawnColor())
         plus.isSelected = false
         assertEquals(android.graphics.Color.WHITE, drawnColor())
+    }
+
+    @Test
+    fun aConfiguredPlusButtonOnLiquidGlassShowsItsSelectedImage() = withActivity { activity ->
+        val host = hostView(activity)
+        val normal = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888)
+        val selected = Bitmap.createBitmap(24, 24, Bitmap.Config.ARGB_8888)
+        // [EN] As the React Native and Flutter hosts: two images and a page. [CN] 与 React Native、Flutter 宿主相同：两张图片与一个页面。
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Me"),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(CYLConstants.CYLTabBarItemImage to BitmapDrawable(activity.resources, normal),
+                CYLConstants.CYLTabBarItemSelectedImage to BitmapDrawable(activity.resources, selected),
+                CYLConstants.CYLTabBarItemPageIdentifier to "menu"),
+        )
+        val controller = waitForController(host)
+        controller.tabBarStyleType = CYLEnums.CYLTabBarStyleType.LiquidGlass
+        shadowOf(Looper.getMainLooper()).idle()
+        val plus = controller.tabBar.plusButton!!
+        fun shown() = (plus.currentImage as BitmapDrawable).bitmap
+        assertSame(normal, shown())
+        plus.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSame(selected, shown())
+        controller.tabBar.tabBarButtonArray[0].performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertSame(normal, shown())
     }
 
     @Test

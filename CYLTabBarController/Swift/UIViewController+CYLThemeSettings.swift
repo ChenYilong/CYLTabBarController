@@ -195,7 +195,6 @@ final class CYLDemoTheme: NSObject, CYLTabBarTheme {
             itemAppearance.normal.titleTextAttributes = [.foregroundColor: normalColor]
             itemAppearance.selected.iconColor = tintColor
             itemAppearance.selected.titleTextAttributes = [.foregroundColor: tintColor]
-            itemAppearance.normal.badgeBackgroundColor = tintColor
         }
         return appearance
     }

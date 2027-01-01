@@ -73,6 +73,10 @@
       "value": "附加图标 80 x 60"
     },
     {
+      "name": "cyl_l10n_bc493f30140b",
+      "value": "增加一个 Tab"
+    },
+    {
       "name": "cyl_l10n_4d3d8ce4d921",
       "value": "动画结束次数：%d"
     },
@@ -185,6 +189,10 @@
       "value": "CYLFlatDesignTabBarItem 居中显示"
     },
     {
+      "name": "cyl_l10n_d35b51b63952",
+      "value": "经典"
+    },
+    {
       "name": "cyl_l10n_5adb0dc263ad",
       "value": "颜色：%@"
     },
@@ -285,6 +293,14 @@
       "value": "收藏"
     },
     {
+      "name": "cyl_l10n_7fb55ed0b7a3",
+      "value": "第一个"
+    },
+    {
+      "name": "cyl_l10n_780ccce2d18f",
+      "value": "扁平"
+    },
+    {
       "name": "cyl_l10n_cea22048a266",
       "value": "扁平条目"
     },
@@ -303,6 +319,10 @@
     {
       "name": "cyl_l10n_026b984bb8d8",
       "value": "翻转 ×2"
+    },
+    {
+      "name": "cyl_l10n_f763be6d50de",
+      "value": "折叠的 Tab、长按卡片与「更多」面板"
     },
     {
       "name": "cyl_l10n_c5d4cd682981",
@@ -357,8 +377,16 @@
       "value": "图标已显示"
     },
     {
+      "name": "cyl_l10n_c6e7fa93b192",
+      "value": "下标：%@"
+    },
+    {
       "name": "cyl_l10n_7d74f3b92b19",
       "value": "条目"
+    },
+    {
+      "name": "cyl_l10n_d55b30607c2a",
+      "value": "最后"
     },
     {
       "name": "cyl_l10n_7af422717fea",
@@ -375,6 +403,10 @@
     {
       "name": "cyl_l10n_d52d30723b2f",
       "value": "从左到右一次"
+    },
+    {
+      "name": "cyl_l10n_f4cd222c8693",
+      "value": "液态玻璃"
     },
     {
       "name": "cyl_l10n_1aae3277f8d3",
@@ -453,6 +485,10 @@
       "value": "消息"
     },
     {
+      "name": "cyl_l10n_b1ca34f82e83",
+      "value": "中间"
+    },
+    {
       "name": "cyl_l10n_2aee0be2678e",
       "value": "缺失"
     },
@@ -463,6 +499,14 @@
     {
       "name": "cyl_l10n_d3da97e2d9ae",
       "value": "更多"
+    },
+    {
+      "name": "cyl_l10n_dd9f0c7e1bb3",
+      "value": "下移"
+    },
+    {
+      "name": "cyl_l10n_f77af7695f71",
+      "value": "上移"
     },
     {
       "name": "cyl_l10n_f52beaaf8a8d",
@@ -481,12 +525,20 @@
       "value": "新"
     },
     {
+      "name": "cyl_l10n_b671e70f7fa1",
+      "value": "新建"
+    },
+    {
       "name": "cyl_l10n_1e8f217bdf71",
       "value": "下一个 Tab（cyl_selectNextTab，issue #535）"
     },
     {
       "name": "cyl_l10n_3826b8552c94",
       "value": "下一首"
+    },
+    {
+      "name": "cyl_l10n_6adf97f83acf",
+      "value": "无"
     },
     {
       "name": "cyl_l10n_960b44c579bc",
@@ -573,6 +625,10 @@
       "value": "播放"
     },
     {
+      "name": "cyl_l10n_7d48e6e92a4d",
+      "value": "PlusButton 页面：%@"
+    },
+    {
       "name": "cyl_l10n_41b77539cc64",
       "value": "PlusButton 图片之后才加载"
     },
@@ -653,6 +709,10 @@
       "value": "远程配置（应用内模板）"
     },
     {
+      "name": "cyl_l10n_98c59aed5fc9",
+      "value": "减少一个 Tab"
+    },
+    {
       "name": "cyl_l10n_56e8fac7007d",
       "value": "重新播放"
     },
@@ -711,6 +771,10 @@
     {
       "name": "cyl_l10n_401ea21c7a44",
       "value": "旋转（持续）"
+    },
+    {
+      "name": "cyl_l10n_1642c816a950",
+      "value": "第 %@ 行"
     },
     {
       "name": "cyl_l10n_bd001817e373",
@@ -781,6 +845,10 @@
       "value": "开始 5 秒"
     },
     {
+      "name": "cyl_l10n_129b767a5e10",
+      "value": "重新开始"
+    },
+    {
       "name": "cyl_l10n_cddbd3031f6f",
       "value": "静态"
     },
@@ -791,6 +859,18 @@
     {
       "name": "cyl_l10n_11a755d598c0",
       "value": "停止"
+    },
+    {
+      "name": "cyl_l10n_d060f83aa5e1",
+      "value": "样式：%@"
+    },
+    {
+      "name": "cyl_l10n_5a6feb53e44a",
+      "value": "对称 PlusButton"
+    },
+    {
+      "name": "cyl_l10n_7a3c36fd84c6",
+      "value": "对称：%@"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -835,6 +915,10 @@
     {
       "name": "cyl_l10n_75ccb7ef4864",
       "value": "TabBar 外观"
+    },
+    {
+      "name": "cyl_l10n_4b99d3ae7d26",
+      "value": "Tab 数：%@"
     },
     {
       "name": "cyl_l10n_abf44ef609ef",
@@ -1169,6 +1253,14 @@
       "value": "numberInput=Rooms：每次选中或再次点击时 Rooms 变为下一个值（3、4、5、6）"
     },
     {
+      "name": "cyl_l10n_3262d48df5d7",
+      "value": "关"
+    },
+    {
+      "name": "cyl_l10n_ed2b5c0139ce",
+      "value": "开"
+    },
+    {
       "name": "cyl_l10n_47a695466e49",
       "value": "onAnimationEnd 的调用次数"
     },
@@ -1489,6 +1581,10 @@
       "value": "已卸载"
     },
     {
+      "name": "cyl_l10n_e9f22422c8c0",
+      "value": "已固定"
+    },
+    {
       "name": "cyl_l10n_f79d05d929aa",
       "value": "已安全创建 TabBarController：%@ 个 Tab"
     },
@@ -1557,6 +1653,10 @@
       "value": "拍照"
     },
     {
+      "name": "cyl_l10n_4aa3aae79966",
+      "value": "拖动手柄调整顺序，线以上的行占用标签栏的位置。"
+    },
+    {
       "name": "cyl_l10n_0be5a194844c",
       "value": "换肤"
     },
@@ -1601,6 +1701,10 @@
       "value": "春节"
     },
     {
+      "name": "cyl_l10n_0ec9eaf9c352",
+      "value": "更多"
+    },
+    {
       "name": "cyl_l10n_5f1de850fb46",
       "value": "更换 Tab 标题"
     },
@@ -1623,6 +1727,10 @@
     {
       "name": "cyl_l10n_467b3e031441",
       "value": "未加载"
+    },
+    {
+      "name": "cyl_l10n_a3add58b5e4f",
+      "value": "未显示在标签栏"
     },
     {
       "name": "cyl_l10n_2c8d9e877a54",
@@ -1775,6 +1883,10 @@
     {
       "name": "cyl_l10n_110abc875180",
       "value": "轻触感反馈"
+    },
+    {
+      "name": "cyl_l10n_ae025a9e34f9",
+      "value": "还原顺序"
     },
     {
       "name": "cyl_l10n_fad7c8a21fe3",

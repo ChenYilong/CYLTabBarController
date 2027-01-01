@@ -80,6 +80,9 @@ static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
 - (void)tearDown {
     self.window.hidden = YES;
     self.window = nil;
+    // [EN] A configuration's plus button stays registered, and a later configuration without a context would get it.
+    // [CN] 配置注册的 PlusButton 会保留，之后没有 context 的配置会取到它。
+    [CYLPlusButton removePlusButton];
     [super tearDown];
 }
 
