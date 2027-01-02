@@ -3,6 +3,7 @@ import { CYLTabBarDefaultHeight } from './CYLConstants';
 import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassContainerModifier, CYLLiquidGlassCapsuleEdge } from './CYLLiquidGlass';
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { ApplicationStateChangeCallback } from '@kit.AbilityKit';
+import { i18n } from '@kit.LocalizationKit';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
 import { CYLSymbolTabBarItemAttributes } from './CYLTabBarItemSymbolImages';
 import { CYLPlusButton, cyl_liquidGlassContentDy, cyl_plusButtonOverhang } from './CYLPlusButton';
@@ -21,7 +22,7 @@ import { cylTabSlotWidths } from './CYLTabSlotWidths';
 import { cylFindTab,
   CYL_MORE_SLOT, CYL_PLUS_SLOT, CYLBarSlots, cylBarSlots, cylMirroredInputs, cylPlusSymmetryLayout, cylShownSelection,
   cylTabIndexes,
-  cylPlusCentered, cylRowStillPaths, cylSwipeTarget
+  cylPlusCentered, cylRowStillPaths, cylSwipeStep, cylSwipeTarget
 } from './CYLPlusSymmetry';
 import { CYLMoreItem } from './CYLMoreItem';
 import { CYLCardFrame, CYLCardInsets, CYLCardRect, cylCardFrame, cylCardRowHeight, cylCardSpace,
@@ -3502,7 +3503,8 @@ export struct CYLTabBarController {
         .onActionEnd((event: GestureEvent) => {
           if (this.cylCard === undefined && !this.cylSheetShown && this.swipeToSwitchTabEnabled && Math.abs(event.offsetX) > 60) {
             // [EN] As iOS: the swipe skips a disabled tab; calls from code do not. [CN] 与 iOS 相同：滑动跳过不可用的 Tab；代码调用不跳过。
-            const next = cylSwipeTarget(this.cylOrderNow(), this.selectedIndex, event.offsetX < 0 ? 1 : -1,
+            const next = cylSwipeTarget(this.cylOrderNow(), this.selectedIndex,
+              cylSwipeStep(event.offsetX, i18n.isRTL(i18n.System.getAppPreferredLanguage())),
               (index: number): boolean => this.tabBarItemsAttributes[index]?.enabled !== false);
             if (next >= 0) {
               this.cylSelect(next);
