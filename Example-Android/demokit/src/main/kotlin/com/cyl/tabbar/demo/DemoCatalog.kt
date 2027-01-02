@@ -83,12 +83,25 @@ object DemoCatalog {
                 }) + badgeRows(page, maxOf(30, cylBadgeStyleCount())))
             }
             MESSAGE -> {
-                // [EN] Not on the first tab (AGENTS.md "Demo table rows"). [CN] 不放在第一个 Tab（AGENTS.md「Demo table rows」）。
+                // [EN] Not on the first tab (docs/instructions/examples.md, demo rows never on the first tab). [CN] 不放在第一个 Tab（docs/instructions/examples.md，演示行不放在第一个 Tab）。
                 sections += playbackSection()
                 sections += DemoSection(cylDemoText("Badges"), messageRows() + badgeRows(page, maxOf(15, cylBadgeStyleCount())).drop(2))
             }
-            DISCOVER -> sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(15, cylBadgeStyleCount())))
-            else -> sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(30, cylBadgeStyleCount())))
+            DISCOVER -> {
+                // [EN] Not on the first tab, and the next tab in turn after Message (docs/instructions/examples.md, demo rows never on the first tab). [CN] 不放在第一个 Tab，且轮到消息之后的下一个 Tab（docs/instructions/examples.md，演示行不放在第一个 Tab）。
+                sections += DemoSection("Symmetric PlusButton", listOf(DemoRow("keepsTabBarItemsSymmetric",
+                    { "The PlusButton stays in the middle: choose the number of tabs, the requested index, the symmetry and the plus page" }) {
+                    startActivity(android.content.Intent(requireContext(), DemoPlusSymmetryActivity::class.java))
+                }))
+                sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(15, cylBadgeStyleCount())))
+            }
+            else -> {
+                // [EN] Not on the first tab; the last tab's turn. [CN] 不放在第一个 Tab；轮到最后一个 Tab。
+                sections += DemoSection("Scrollable tab bar", listOf(DemoRow("cyl_scrollMode", { "Eight tabs that scroll sideways, and swiping onto the PlusButton" }) {
+                    startActivity(android.content.Intent(requireContext(), DemoScrollableActivity::class.java))
+                }))
+                sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(30, cylBadgeStyleCount())))
+            }
         }
         return sections
     }
@@ -352,10 +365,13 @@ object DemoTabs {
     private val objcImages = listOf("home", "message", "fishpond", "account")
 
     fun attributes(context: Context, count: Int = 4): List<Map<String, Any?>> = (0 until count).map { index ->
+        DemoAssets.install()
         val name = objcImages[index % 4]
+        // [EN] Names, as the iOS example passes them: the "automatic" mode keeps a named image original. [CN] 与 iOS 示例一样传名称："automatic" 下按名称给出的图片保持原图。
+        val normal = "${name}_normal".takeIf { DemoAssets.drawable(context, it) != null } ?: context.resources.getResourceName(icons[index % 4])
         mapOf(CYLConstants.CYLTabBarItemTitle to titles[index % 4] + (if (index >= 4) " ${index + 1}" else ""),
-              CYLConstants.CYLTabBarItemImage to (DemoAssets.drawable(context, "${name}_normal") ?: androidx.core.content.ContextCompat.getDrawable(context, icons[index % 4])),
-              CYLConstants.CYLTabBarItemSelectedImage to DemoAssets.drawable(context, "${name}_highlight"),
+              CYLConstants.CYLTabBarItemImage to normal,
+              CYLConstants.CYLTabBarItemSelectedImage to "${name}_highlight".takeIf { DemoAssets.drawable(context, it) != null },
               CYLConstants.CYLTabBarItemIdentifier to pages[index % 4] + (if (index >= 4) "${index + 1}" else ""))
     }
 

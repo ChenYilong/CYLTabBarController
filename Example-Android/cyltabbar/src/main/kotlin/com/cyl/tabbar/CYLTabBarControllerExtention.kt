@@ -143,10 +143,10 @@ object CYLImages {
     @JvmStatic var cyl_darkImageNameSuffix: String? = "_dark"
         set(value) { field = value?.takeIf { it.isNotEmpty() } }
 
-    /** [EN] `+cyl_imageWithColor:size:` (pixels): null for a null color or an empty size. [CN] 纯色图片（像素）；颜色为空或尺寸为 0 时返回 null。 */
+    /** [EN] `+cyl_imageWithColor:size:` (pixels): null for a null color or an empty size; as a tab icon it stays original under "automatic", as on iOS. [CN] 纯色图片（像素）；颜色为空或尺寸为 0 时返回 null；作为 Tab 图标时在 "automatic" 下与 iOS 一样保持原图。 */
     @JvmStatic fun cyl_imageWithColor(@ColorInt color: Int?, width: Int, height: Int): Bitmap? {
         if (color == null || width <= 0 || height <= 0) return null
-        return cyl_imageWithColor(color, width, height, 0f)
+        return cyl_imageWithColor(color, width, height, 0f)?.also { CYLIconSource.markOriginalBitmap(it) }
     }
 
     /** [EN] `+cyl_imageWithColor:size:cornerRadius:` (pixels). [CN] 带圆角的纯色图片（像素）。 */
@@ -159,7 +159,7 @@ object CYLImages {
     }
 
     /** [EN] `+cyl_tabItemPlaceholderImage`: a clear 1 x 1 image. [CN] 1 x 1 的透明占位图。 */
-    @JvmStatic fun cyl_tabItemPlaceholderImage(): Bitmap = cyl_imageWithColor(android.graphics.Color.TRANSPARENT, 1, 1)!!
+    @JvmStatic fun cyl_tabItemPlaceholderImage(): Bitmap = cyl_imageWithColor(android.graphics.Color.TRANSPARENT, 1, 1, 0f)!!
 
     /** [EN] `+cyl_imageWithLightImage:darkImage:`: switches with the appearance; one of them alone is returned as it is. [CN] 随外观切换；只有一张时原样返回。 */
     @JvmStatic fun cyl_imageWithLightImage(context: Context, light: Drawable?, dark: Drawable?): Drawable? =
@@ -176,11 +176,11 @@ object CYLImages {
         return if (CYLUserInterface.isDark(host)) dark else light
     }
 
-    /** [EN] `+cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:`. [CN] 按名称取浅色与深色图片。 */
+    /** [EN] `+cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:`: tinted as a drawable object, as iOS loads these `.automatic`; without a dark name the light one may be an absolute path. [CN] 按名称取浅色与深色图片；与 iOS 按 `.automatic` 加载一致，按 drawable 对象着色；没有深色名称时浅色可为绝对路径。 */
     @JvmStatic fun cyl_lightOrDarkModeImageWithOwner(owner: View, lightImageName: String, darkImageName: String?): Drawable? {
         val context = owner.context
-        if (darkImageName.isNullOrEmpty()) return lightImageName.takeIf { it.isNotEmpty() }?.let { cyl_getImageFromImageInfo(context, it) }
-        return cyl_lightOrDarkModeImageWithOwner(owner, drawableNamed(context, lightImageName), drawableNamed(context, darkImageName))
+        if (darkImageName.isNullOrEmpty()) return lightImageName.takeIf { it.isNotEmpty() }?.let { automaticImageFollowingDarkMode(context, it) }
+        return cyl_lightOrDarkModeImageWithOwner(owner, drawableNamed(context, lightImageName, asObject = true), drawableNamed(context, darkImageName, asObject = true))
     }
 
     /** [EN] `+cyl_imageWithImageInfo:darkImageInfo:`: image infos are names or drawables. [CN] 图片信息为名称或 Drawable。 */
@@ -210,7 +210,7 @@ object CYLImages {
     @JvmStatic fun cyl_assetImageName(context: Context, name: String, isDark: Boolean?): Drawable? {
         val suffix = cyl_darkImageNameSuffix
         val dark = isDark ?: CYLUserInterface.isDark(context)
-        return (if (dark && suffix != null) drawableNamed(context, name + suffix) else null) ?: drawableNamed(context, name)
+        return (if (dark && suffix != null) drawableNamed(context, name + suffix, asObject = true) else null) ?: drawableNamed(context, name, asObject = true)
     }
 
     /**
@@ -225,10 +225,23 @@ object CYLImages {
         thread(name = "CYLImageLoad") { val bitmap = cache.loadBitmap(url, options); main.post { completion(bitmap) } }
     }
 
-    private fun drawableNamed(context: Context, name: String): Drawable? {
+    // [EN] A name or an absolute path, with its `_dark` variant in dark mode, not listed as a named image. [CN] 名称或绝对路径（深色模式下取带后缀的图片），不记为具名图片。
+    private fun automaticImageFollowingDarkMode(context: Context, name: String): Drawable? {
+        val suffix = cyl_darkImageNameSuffix?.takeIf { CYLUserInterface.isDark(context) }
+        val file = java.io.File(name)
+        if (!file.isAbsolute) return suffix?.let { drawableNamed(context, name + it, asObject = true) } ?: drawableNamed(context, name, asObject = true)
+        val dark = suffix?.takeUnless { file.nameWithoutExtension.endsWith(it) }?.let {
+            val extension = if (file.extension.isEmpty()) "" else "." + file.extension
+            Drawable.createFromPath(java.io.File(file.parentFile, file.nameWithoutExtension + it + extension).path)
+        }
+        return dark ?: Drawable.createFromPath(name)
+    }
+
+    // [EN] `asObject`: not listed in `CYLIconSource`, so it is tinted as a drawable object; a "system:" name is listed either way. [CN] `asObject`：不记入 `CYLIconSource`，按 drawable 对象着色；"system:" 名称仍会记录。
+    private fun drawableNamed(context: Context, name: String, asObject: Boolean = false): Drawable? {
         val id = context.resources.getIdentifier(name, "drawable", context.packageName).takeIf { it != 0 }
             ?: context.resources.getIdentifier(name, "mipmap", context.packageName).takeIf { it != 0 } ?: return null
-        return androidx.core.content.res.ResourcesCompat.getDrawable(context.resources, id, context.theme)
+        return androidx.core.content.res.ResourcesCompat.getDrawable(context.resources, id, context.theme).also { if (!asObject || name.startsWith("system:")) CYLIconSource.mark(it, name) }
     }
 }
 

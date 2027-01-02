@@ -88,7 +88,7 @@ const CYL_DEMO_OBJC_ITEMS = [
 ];
 
 /**
- * [EN] The Objective-C example's plus button (CYLPlusButtonSubclass, items 3 and 4): "Post" with its images at index 2,
+ * [EN] The Objective-C example's plus button (CYLPlusButtonSubclass, items 3 and 4): "Post" with its images in the middle (index 2 of four tabs),
  *      55 x 80 with a 55 x 55 image, its center 14 pt above the bar's middle (+constantOfPlusButtonCenterYOffsetForTabBarHeight:
  *      returns -14), the title on the tab titles' line, a 9.5 pt title that is green when selected, and its own page.
  * [CN] Objective-C 示例的 PlusButton（CYLPlusButtonSubclass，第 3、4 项）：位于第 2 位、带图片的「Post」，55 x 80，图片
@@ -103,7 +103,8 @@ const CYL_DEMO_PLUS_BUTTON = {
   CYLTabBarItemPageIdentifier: 'publish',
   CYLTabBarItemSelectedTitleColor: '#34C759',
   CYLTabBarItemTitleFont: 9.5,
-  CYLPlusButtonIndexInTabBar: 2,
+  // [EN] No CYLPlusButtonIndexInTabBar: with CYLPlusButtonKeepsItemsSymmetric (the default) no custom index acts, and four tabs put the plus button at 2 anyway. [CN] 不设置 CYLPlusButtonIndexInTabBar：
+  //      在 CYLPlusButtonKeepsItemsSymmetric（默认）下自定义索引不生效，四个 Tab 本来也把 PlusButton 放在第 2 位。
   CYLPlusButtonSize: '{55, 80}',
   CYLPlusButtonImageSize: '{55, 55}',
   CYLPlusButtonCenterYMultiplier: 0.5,

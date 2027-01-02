@@ -7,9 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CAFEF2000000000000000050 /* CYLBridgeTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF2000000000000000051 /* CYLBridgeTestSupport.swift */; };
+		CAFEF2000000000000000001 /* CyltabbarAnimationViewTestSupport.mm in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF2000000000000000002 /* CyltabbarAnimationViewTestSupport.mm */; };
 		091FFD36242740ED8D5349A3 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4CB1784706444803A5CCF29C /* Inter-SemiBold.ttf */; };
 		0AC45C5AA8BB4D54BB7CD92E /* menu_button.riv in Resources */ = {isa = PBXBuildFile; fileRef = 870A1328DB234BEDA6A64FB0 /* menu_button.riv */; };
-		0C59B4DB197D53BB194DC95B /* CyltabbarAnimationViewTests.mm in Sources */ = {isa = PBXBuildFile; fileRef = C273F8AE7236833CF0192CDF /* CyltabbarAnimationViewTests.mm */; };
+		0C59B4DB197D53BB194DC95B /* CyltabbarAnimationViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C273F8AE7236833CF0192CDF /* CyltabbarAnimationViewTests.swift */; };
 		0F32264E7ACDAC014BB08384 /* svga in Resources */ = {isa = PBXBuildFile; fileRef = A2DEEDE5F74CC088715E7EB8 /* svga */; };
 		12ECA1F8AF8A82ECFD7447AC /* tab_profile.svga in Resources */ = {isa = PBXBuildFile; fileRef = C93E3AC9606624B280DD22D2 /* tab_profile.svga */; };
 		133130F591F1489DB707BDA7 /* confetti.riv in Resources */ = {isa = PBXBuildFile; fileRef = 3DF31ED183B14BA6B4E0FC37 /* confetti.riv */; };
@@ -52,6 +54,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CAFEF2000000000000000051 /* CYLBridgeTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLBridgeTestSupport.swift; path = "../../../ios-test-support/CYLBridgeTestSupport.swift"; sourceTree = SOURCE_ROOT; };
+		CAFEF2000000000000000002 /* CyltabbarAnimationViewTestSupport.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; path = CyltabbarAnimationViewTestSupport.mm; sourceTree = "<group>"; };
+		CAFEF2000000000000000003 /* CyltabbarAnimationViewTestSupport.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = CyltabbarAnimationViewTestSupport.h; sourceTree = "<group>"; };
 		07F82F282911F9CBAFDF3193 /* CyltabbarExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CyltabbarExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07F961A680F5B00A75B9A /* CyltabbarExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CyltabbarExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = CyltabbarExample/Images.xcassets; sourceTree = "<group>"; };
@@ -77,7 +82,7 @@
 		824A37227822460EBBB05705 /* shapes.riv */ = {isa = PBXFileReference; lastKnownFileType = file; name = shapes.riv; path = "../../../../Example-SwiftUI-Rive/AnimatedApp/RiveAssets/shapes.riv"; sourceTree = SOURCE_ROOT; };
 		870A1328DB234BEDA6A64FB0 /* menu_button.riv */ = {isa = PBXFileReference; lastKnownFileType = file; name = menu_button.riv; path = "../../../../Example-SwiftUI-Rive/AnimatedApp/RiveAssets/menu_button.riv"; sourceTree = SOURCE_ROOT; };
 		A2DEEDE5F74CC088715E7EB8 /* svga */ = {isa = PBXFileReference; lastKnownFileType = folder; name = svga; path = ../configurations/svga; sourceTree = SOURCE_ROOT; };
-		C273F8AE7236833CF0192CDF /* CyltabbarAnimationViewTests.mm */ = {isa = PBXFileReference; includeInIndex = 1; path = CyltabbarAnimationViewTests.mm; sourceTree = "<group>"; };
+		C273F8AE7236833CF0192CDF /* CyltabbarAnimationViewTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CyltabbarAnimationViewTests.swift; sourceTree = "<group>"; };
 		C93E3AC9606624B280DD22D2 /* tab_profile.svga */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_profile.svga; path = "../../../../Example-SwiftUI-Rive/AnimatedApp/SVGAAssets/tab_profile.svga"; sourceTree = SOURCE_ROOT; };
 		D8C45E6EC22F31F5DE0302B8 /* tab_list.svga */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_list.svga; path = "../../../../Example-SwiftUI-Rive/AnimatedApp/SVGAAssets/tab_list.svga"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -132,7 +137,10 @@
 		3272D4CCF9B1995E04D4EF43 /* CyltabbarExampleTests */ = {
 			isa = PBXGroup;
 			children = (
-				C273F8AE7236833CF0192CDF /* CyltabbarAnimationViewTests.mm */,
+				C273F8AE7236833CF0192CDF /* CyltabbarAnimationViewTests.swift */,
+				CAFEF2000000000000000051 /* CYLBridgeTestSupport.swift */,
+				CAFEF2000000000000000003 /* CyltabbarAnimationViewTestSupport.h */,
+				CAFEF2000000000000000002 /* CyltabbarAnimationViewTestSupport.mm */,
 			);
 			name = CyltabbarExampleTests;
 			path = CyltabbarExampleTests;
@@ -240,6 +248,8 @@
 				8C5B2A953D043FD09AE9D227 /* PBXTargetDependency */,
 			);
 			name = CyltabbarExampleTests;
+			packageProductDependencies = (
+			);
 			productName = CyltabbarExampleTests;
 			productReference = 07F82F282911F9CBAFDF3193 /* CyltabbarExampleTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -397,7 +407,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0C59B4DB197D53BB194DC95B /* CyltabbarAnimationViewTests.mm in Sources */,
+				0C59B4DB197D53BB194DC95B /* CyltabbarAnimationViewTests.swift in Sources */,
+				CAFEF2000000000000000050 /* CYLBridgeTestSupport.swift in Sources */,
+				CAFEF2000000000000000001 /* CyltabbarAnimationViewTestSupport.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -755,9 +767,38 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/CYLAnimatedItem/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/Utils/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/ObjC/include",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"$(RN_SPM_REACT_BINARY)",
+					"$(RN_SPM_HERMES_BINARY)",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.cyltabbar.CyltabbarExampleTests;
+				SWIFT_OBJC_BRIDGING_HEADER = "CyltabbarExampleTests/CyltabbarAnimationViewTestSupport.h";
+				SWIFT_INCLUDE_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/CYLAnimatedItem/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/Utils/include",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RN_SPM_FLAVOR = release;
+				"RN_SPM_HERMES_BINARY[sdk=appletvos*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/tvos-arm64/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=appletvsimulator*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/tvos-arm64_x86_64-simulator/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=iphoneos*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/ios-arm64/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=iphonesimulator*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/ios-arm64_x86_64-simulator/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=macosx*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/ios-arm64_x86_64-maccatalyst/hermesvm.framework/Versions/1/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=xros*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/xros-arm64/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=xrsimulator*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/xros-arm64_x86_64-simulator/hermesvm.framework/hermesvm";
+				"RN_SPM_REACT_BINARY[sdk=iphoneos*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/React.xcframework/ios-arm64/React.framework/React";
+				"RN_SPM_REACT_BINARY[sdk=iphonesimulator*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/React.xcframework/ios-arm64_x86_64-simulator/React.framework/React";
+				"RN_SPM_REACT_BINARY[sdk=macosx*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/React.xcframework/ios-arm64_x86_64-maccatalyst/React.framework/React";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CyltabbarExample.app/CyltabbarExample";
@@ -774,9 +815,38 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/CYLAnimatedItem/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/Utils/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/ObjC/include",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"$(RN_SPM_REACT_BINARY)",
+					"$(RN_SPM_HERMES_BINARY)",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.cyltabbar.CyltabbarExampleTests;
+				SWIFT_OBJC_BRIDGING_HEADER = "CyltabbarExampleTests/CyltabbarAnimationViewTestSupport.h";
+				SWIFT_INCLUDE_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/CYLAnimatedItem/include",
+					"$(SRCROOT)/../../../../Example-Swift/LocalPackages/CYLTabBarController-Swift/CYLTabBarController/Package/Utils/include",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				RN_SPM_FLAVOR = debug;
+				"RN_SPM_HERMES_BINARY[sdk=appletvos*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/tvos-arm64/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=appletvsimulator*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/tvos-arm64_x86_64-simulator/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=iphoneos*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/ios-arm64/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=iphonesimulator*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/ios-arm64_x86_64-simulator/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=macosx*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/ios-arm64_x86_64-maccatalyst/hermesvm.framework/Versions/1/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=xros*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/xros-arm64/hermesvm.framework/hermesvm";
+				"RN_SPM_HERMES_BINARY[sdk=xrsimulator*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/hermes-engine.xcframework/xros-arm64_x86_64-simulator/hermesvm.framework/hermesvm";
+				"RN_SPM_REACT_BINARY[sdk=iphoneos*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/React.xcframework/ios-arm64/React.framework/React";
+				"RN_SPM_REACT_BINARY[sdk=iphonesimulator*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/React.xcframework/ios-arm64_x86_64-simulator/React.framework/React";
+				"RN_SPM_REACT_BINARY[sdk=macosx*]" = "$(SRCROOT)/build/xcframeworks/$(RN_SPM_FLAVOR)/React.xcframework/ios-arm64_x86_64-maccatalyst/React.framework/React";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CyltabbarExample.app/CyltabbarExample";
