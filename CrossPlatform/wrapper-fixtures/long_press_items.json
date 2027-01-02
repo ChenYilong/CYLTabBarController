@@ -1,0 +1,45 @@
+{
+  "comment": [
+    "[EN] The long press rows React Native and Flutter emit for a tab bar. Each wrapper's test builds the same tabs with its own API and compares the rows it writes to CYLTabBarItemLongPressItems with expectedTabRows and expectedPlusRows (null: the key is absent). The native side's Swift test (CYLMoreSheetTests) reads the same two cases as JSON.",
+    "[CN] React Native 与 Flutter 为 TabBar 输出的长按行。每个封装层的测试用自己的 API 生成相同的 Tab，并把写入 CYLTabBarItemLongPressItems 的行与 expectedTabRows、expectedPlusRows 比较（null 表示没有该键）。原生端的 Swift 测试（CYLMoreSheetTests）以 JSON 读取同样的两个用例。"
+  ],
+  "cases": [
+    {
+      "name": "rows_on_tab_and_plus",
+      "tabs": [
+        { "title": "Home", "identifier": "home" },
+        { "title": "Message", "identifier": "message", "longPressItems": [
+          { "identifier": "mark", "title": "Mark as read", "kind": "normal", "showsUnreadDot": true },
+          { "identifier": "new", "title": "New item", "kind": "create" }
+        ] },
+        { "title": "Me", "identifier": "me" },
+        { "title": "Settings", "identifier": "settings" }
+      ],
+      "plusButton": {
+        "image": "system:ic_menu_add",
+        "title": "Menu",
+        "longPressItems": [ { "identifier": "p1", "title": "Plus first", "kind": "normal" } ]
+      },
+      "expectedTabRows": [
+        null,
+        [
+          { "identifier": "mark", "title": "Mark as read", "kind": "normal", "showsUnreadDot": true },
+          { "identifier": "new", "title": "New item", "kind": "create" }
+        ],
+        null,
+        null
+      ],
+      "expectedPlusRows": [ { "identifier": "p1", "title": "Plus first", "kind": "normal" } ]
+    },
+    {
+      "name": "no_rows",
+      "tabs": [
+        { "title": "Home", "identifier": "home" },
+        { "title": "Shop", "identifier": "shop" }
+      ],
+      "plusButton": { "image": "system:ic_menu_add", "title": "Menu" },
+      "expectedTabRows": [null, null],
+      "expectedPlusRows": null
+    }
+  ]
+}

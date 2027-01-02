@@ -108,6 +108,14 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
         _hostView.didLongPressTab = ^(NSInteger index, NSString *identifier, NSString *title) {
             [weakChannel invokeMethod:@"onTabLongPress" arguments:@{ @"index" : @(index), @"identifier" : identifier, @"title" : title }];
         };
+        // [EN] Not in CYLTabBarController releases before the long press card (this package resolves a released one): set by key, only when
+        //      the host view has the property. [CN] 长按卡片之前发布的版本没有该属性（本包解析已发布版本）：仅当宿主视图有该属性时按 key 设置。
+        if ([_hostView respondsToSelector:NSSelectorFromString(@"setDidSelectLongPressItem:")]) {
+            [_hostView setValue:^(NSInteger index, NSString *identifier, NSString *itemIdentifier, NSString *title) {
+                [weakChannel invokeMethod:@"onTabLongPressItemSelect"
+                                arguments:@{ @"index" : @(index), @"identifier" : identifier, @"itemIdentifier" : itemIdentifier, @"title" : title }];
+            } forKey:@"didSelectLongPressItem"];
+        }
         _hostView.didRequestLogin = ^(NSInteger index, NSString *identifier, NSString *title) {
             [weakChannel invokeMethod:@"onLoginRequest" arguments:@{ @"index" : @(index), @"identifier" : identifier, @"title" : title }];
         };

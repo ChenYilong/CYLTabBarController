@@ -674,6 +674,17 @@ public let cylTabBarItemBadgeValue = "CYLTabBarItemBadgeValue"
 public let cylTabBarItemBadgeAttributes = "CYLTabBarItemBadgeAttributes"
 
 /**
+ * [EN] Tab item key, also inside `CYLTabBarControllerPlusButton`: the static rows of the long press tab card, an array of
+ *      dictionaries with `identifier`, `title`, `showsUnreadDot`, `enabled` and `kind` ("normal" or "create"). The host view
+ *      (`CYLTabBarHostView`) shows them and reports a chosen row to `didSelectLongPressItem` (docs/Tab-Card.md). A controller
+ *      built in code takes its rows from `cyl_itemsForLongPressControlBlock`, not from this key.
+ * [CN] Tab item 键，也可写在 `CYLTabBarControllerPlusButton` 中：长按 Tab 卡片的静态行，字典数组，键为 `identifier`、`title`、
+ *      `showsUnreadDot`、`enabled` 与 `kind`（"normal" 或 "create"）。宿主视图（`CYLTabBarHostView`）显示这些行，选中某行时回调
+ *      `didSelectLongPressItem`（docs/Tab-Card.md）。代码创建的控制器用 `cyl_itemsForLongPressControlBlock` 提供行，不读取本键。
+ */
+public let cylTabBarItemLongPressItems = "CYLTabBarItemLongPressItems"
+
+/**
  * [EN] Skin key (since 2026-12-09, PR #813), in a skin of `CYLTabBarControllerThemes` or at the top level: a badge background
  *      color (`#RRGGBB`). iOS ignores it: a skin never changes a badge's color. Use the `color` of a tab's badge style or the
  *      `CYLBadge` API.

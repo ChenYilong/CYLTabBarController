@@ -51,6 +51,12 @@ internal class CYLFlutterTabBarView(
     hostView.didLongPressTab = { index, identifier, title ->
       channel.invokeMethod("onTabLongPress", mapOf("index" to index, "identifier" to identifier, "title" to title))
     }
+    hostView.didSelectLongPressItem = { index, identifier, itemIdentifier, title ->
+      channel.invokeMethod(
+        "onTabLongPressItemSelect",
+        mapOf("index" to index, "identifier" to identifier, "itemIdentifier" to itemIdentifier, "title" to title),
+      )
+    }
     hostView.didRequestLogin = { index, identifier, title ->
       channel.invokeMethod("onLoginRequest", mapOf("index" to index, "identifier" to identifier, "title" to title))
     }

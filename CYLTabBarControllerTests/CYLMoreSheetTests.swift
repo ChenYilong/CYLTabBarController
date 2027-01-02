@@ -1159,6 +1159,169 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertEqual(reports, ["\(8 - folded) t\(8 - folded)"])
     }
 
+    /// [EN] A host view's static rows (`cylTabBarItemLongPressItems`) on a tab and on the plus button become the card's rows,
+    ///      and a chosen row is reported with the tab's index, identifier and title, and the row's identifier (docs/Tab-Card.md).
+    /// [CN] 宿主视图中 Tab 与 PlusButton 的静态行成为卡片行，选中行时上报 Tab 的下标、标识、标题与行的标识。
+    func testAHostViewShowsStaticLongPressRowsAndReportsTheChosenOne() throws {
+        let rows: [Any] = [
+            ["identifier": "new", "title": "New", "kind": "create"],
+            ["identifier": "off", "title": "Off", "enabled": false, "showsUnreadDot": true],
+            ["title": "no identifier"], ["identifier": "no title"], "not a row",
+        ]
+        let hostView = try hostViewWithRows(tabRows: rows, plusRows: [["identifier": "scan", "title": "Scan"]])
+        var reports: [String] = []
+        hostView.didSelectLongPressItem = { reports.append("\($0) \($1) \($2) \($3)") }
+        let controller = try XCTUnwrap(hostView.tabBarController)
+        let block = try XCTUnwrap(controller.cyl_itemsForLongPressControlBlock)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+
+        let second = block(controller, try XCTUnwrap(tabs[1].cyl_tabButton))
+        XCTAssertEqual(second.map { $0.identifier }, ["new", "off"])
+        XCTAssertEqual(second.map { $0.title }, ["New", "Off"])
+        XCTAssertEqual(second.map { $0.kind }, [.create, .normal])
+        XCTAssertEqual(second.map { $0.isEnabled }, [true, false])
+        XCTAssertEqual(second.map { $0.showsUnreadDot }, [false, true])
+        second.first.map { $0.action?($0) }
+        XCTAssertEqual(block(controller, try XCTUnwrap(tabs[0].cyl_tabButton)).count, 0, "a tab without rows")
+
+        let plus = try XCTUnwrap(CYLPlusButton(forTabBarContext: controller.context))
+        let plusItems = block(controller, plus)
+        XCTAssertEqual(plusItems.map { $0.identifier }, ["scan"])
+        plusItems.first.map { $0.action?($0) }
+        XCTAssertEqual(reports, ["1 t1 new T1", "-1 post scan Post"])
+
+        // [EN] The library's own long press path presents the card. [CN] 库自身的长按路径弹出卡片。
+        controller.cylReportLongPress(on: try XCTUnwrap(tabs[1].cyl_tabButton))
+        XCTAssertNotNil(controller.cylPresentedTabCard)
+    }
+
+    /// [EN] Every bar tab gets its own rows, on both sides of the plus button, with identifiers and with titles only.
+    /// [CN] 栏上每个 Tab（PlusButton 两侧，有标识或仅有标题）都得到自己的行。
+    func testAHostViewGivesEveryBarTabItsOwnStaticRows() throws {
+        for identified in [true, false] {
+            let hostView = try hostViewWithRows(tabRows: nil, plusRows: nil, everyTabHasARow: true, identified: identified)
+            var reports: [String] = []
+            hostView.didSelectLongPressItem = { index, _, row, title in reports.append("\(index) \(row) \(title)") }
+            let controller = try XCTUnwrap(hostView.tabBarController)
+            let block = try XCTUnwrap(controller.cyl_itemsForLongPressControlBlock)
+            let plus = try XCTUnwrap(CYLPlusButton(forTabBarContext: controller.context))
+            let plusX = plus.convert(plus.bounds, to: nil).midX
+            var sides = Set<Bool>()
+            var expected: [String] = []
+            for (index, tab) in controller.cylViewControllersIgnoringPlusButton().enumerated() {
+                guard let button = tab.cyl_tabButton, button.window != nil, !button.isHidden else { continue }
+                let items = block(controller, button)
+                XCTAssertEqual(items.map { $0.identifier }, ["r\(index)"], "identified \(identified), tab \(index)")
+                items.first.map { $0.action?($0) }
+                expected.append("\(index) r\(index) T\(index)")
+                sides.insert(button.convert(button.bounds, to: nil).midX > plusX)
+            }
+            XCTAssertEqual(reports, expected, "identified \(identified)")
+            XCTAssertEqual(sides, [true, false], "tabs on both sides of the plus button")
+            hostView.removeFromSuperview()
+        }
+    }
+
+    /// [EN] The two cases of the fixture the wrappers share (CrossPlatform/wrapper-fixtures/long_press_items.json), read as the
+    ///      wrappers pass it, as JSON: the titles of the card's rows and the report of the first row.
+    /// [CN] 封装层共用用例文件的两个场景，按封装层传入的 JSON 读取：卡片各行标题与第一行的上报内容。
+    func testAHostViewMatchesTheWrappersLongPressFixture() throws {
+        let json = """
+        {"CYLTabBarControllerTabBarItemsAttributes": [
+           {"CYLTabBarItemTitle": "Home", "CYLTabBarItemIdentifier": "home"},
+           {"CYLTabBarItemTitle": "Message", "CYLTabBarItemIdentifier": "message", "CYLTabBarItemLongPressItems": [
+              {"identifier": "mark", "title": "Mark as read", "kind": "normal", "showsUnreadDot": true},
+              {"identifier": "new", "title": "New item", "kind": "create"}]},
+           {"CYLTabBarItemTitle": "Me", "CYLTabBarItemIdentifier": "me"},
+           {"CYLTabBarItemTitle": "Settings", "CYLTabBarItemIdentifier": "settings"}],
+         "CYLTabBarControllerPlusButton": {"CYLTabBarItemImage": "system:ic_menu_add", "CYLTabBarItemTitle": "Menu",
+           "CYLTabBarItemIdentifier": "plus",
+           "CYLTabBarItemLongPressItems": [{"identifier": "p1", "title": "Plus first", "kind": "normal"}]}}
+        """
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        windows.append(window)
+        let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+        root.view.addSubview(hostView)
+        var report: [String] = []
+        hostView.didSelectLongPressItem = { report = ["\($0)", $1, $2, $3] }
+        XCTAssertTrue(hostView.setConfigurationJSON(json))
+        waitUntil("built") {
+            hostView.layoutIfNeeded()
+            return hostView.tabBarController != nil
+        }
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        let controller = try XCTUnwrap(hostView.tabBarController)
+        _ = newContext(controller.context ?? "")
+        let block = try XCTUnwrap(controller.cyl_itemsForLongPressControlBlock)
+
+        let tab = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton()[1].cyl_tabButton)
+        let rows = block(controller, tab)
+        XCTAssertEqual(rows.map { $0.title }, ["Mark as read", "New item"])
+        rows.first.map { $0.action?($0) }
+        XCTAssertEqual(report, ["1", "message", "mark", "Message"])
+
+        tab.cyl_tabBarChildViewControllerIndex = Int.max
+        let fallbackRows = block(controller, tab)
+        XCTAssertEqual(fallbackRows.map { $0.title }, ["Mark as read", "New item"])
+        report = []
+        fallbackRows.first.map { $0.action?($0) }
+        XCTAssertEqual(report, ["1", "message", "mark", "Message"])
+
+        let plusRows = block(controller, try XCTUnwrap(CYLPlusButton(forTabBarContext: controller.context)))
+        XCTAssertEqual(plusRows.map { $0.title }, ["Plus first"])
+        plusRows.first.map { $0.action?($0) }
+        XCTAssertEqual(report, ["-1", "plus", "p1", "Menu"])
+    }
+
+    /// [EN] Without static rows no block is set, so lifting after a long press behaves as before; a long press on "More" still
+    ///      opens the library's card.
+    /// [CN] 没有静态行时不设置 block，长按后抬手的行为与之前相同；长按「更多」仍弹出库的卡片。
+    func testAHostViewWithoutStaticRowsHasOnlyTheMoreCard() throws {
+        let hostView = try hostViewWithRows(tabRows: nil, plusRows: nil)
+        let controller = try XCTUnwrap(hostView.tabBarController)
+        XCTAssertNil(controller.cyl_itemsForLongPressControlBlock)
+        let tab = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton()[1].cyl_tabButton)
+        controller.cylReportLongPress(on: tab)
+        XCTAssertNil(controller.cylPresentedTabCard)
+        controller.cylReportLongPress(on: try XCTUnwrap(controller.cylLibraryMore?.cyl_tabButton))
+        XCTAssertNotNil(controller.cylPresentedTabCard)
+    }
+
+    /// [EN] A built host view with eight tabs and a plus button; the second tab and the plus button take the rows.
+    /// [CN] 已创建的宿主视图：八个 Tab 与一个 PlusButton；第二个 Tab 与 PlusButton 带静态行。
+    private func hostViewWithRows(tabRows: [Any]?, plusRows: [Any]?, everyTabHasARow: Bool = false,
+                                  identified: Bool = true) throws -> CYLTabBarHostView {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        windows.append(window)
+        let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+        root.view.addSubview(hostView)
+        var tabs: [[String: Any]] = (0..<8).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)"] }
+        tabs[1][cylTabBarItemLongPressItems] = tabRows
+        if everyTabHasARow {
+            for index in tabs.indices {
+                tabs[index][cylTabBarItemLongPressItems] = [["identifier": "r\(index)", "title": "R"]]
+                if !identified { tabs[index][cylTabBarItemIdentifier] = nil }
+            }
+        }
+        var plus: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemIdentifier: "post",
+                                   cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()]
+        plus[cylTabBarItemLongPressItems] = plusRows
+        hostView.configuration = [cylTabBarControllerContext: newContext(), cylTabBarControllerTabBarItemsAttributes: tabs,
+                                  cylTabBarControllerPlusButton: plus]
+        waitUntil("built") {
+            hostView.layoutIfNeeded()
+            return hostView.tabBarController != nil
+        }
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        return hostView
+    }
+
     /// [EN] E15: the app's own delegate lets UIKit select "More"; the sheet opens once the list has appeared. Closing it without
     /// a choice leaves "More" selected: that is what happens, not a promise.
     /// [CN] E15：App 自己的代理让 UIKit 选中「更多」，列表出现后弹出面板。不选择直接关闭后「更多」仍为选中项：这是实际行为，并非承诺。

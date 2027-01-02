@@ -450,6 +450,15 @@ open class CYLTabBarHostView: UIView {
     @objc open var didLongPressTab: ((Int, String, String) -> Void)?
 
     /**
+     * [EN] A row of a long press card made from the static rows (`cylTabBarItemLongPressItems`) was chosen: the tab's index
+     *      (-1 for the plus button), its identifier, the row's identifier and the tab's title (docs/Tab-Card.md). A row's
+     *      `image` is not read.
+     * [CN] 选中了由静态行（`cylTabBarItemLongPressItems`）生成的长按卡片中的一行：Tab 的下标（PlusButton 为 -1）、其标识、该行的标识与
+     *      Tab 的标题（docs/Tab-Card.md）。不读取行的 `image`。
+     */
+    @objc open var didSelectLongPressItem: ((Int, String, String, String) -> Void)?
+
+    /**
      * [EN] The app's login state; until it sets one, the cached state of the library is used and reported. [CN] App 的登录状态；
      *      设置之前使用并上报库中缓存的状态。
      */
@@ -763,6 +772,17 @@ open class CYLTabBarHostView: UIView {
         tabBarController.cyl_didLongPressControlBlock = { [weak self] _, control in
             self?.didLongPress(control)
         }
+        // [EN] Only with rows: a set block changes what lifting after a long press does. [CN] 仅在有静态行时设置：设置该 block 会改变长按后抬手的行为。
+        func hasRows(_ attributes: [AnyHashable: Any]?) -> Bool {
+            guard let rows = attributes?[cylTabBarItemLongPressItems] as? [Any] else { return false }
+            return !rows.isEmpty
+        }
+        let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any]
+        if tabBarController.tabBarItemsAttributes.contains(where: { hasRows($0) }) || hasRows(plusButton) {
+            tabBarController.cyl_itemsForLongPressControlBlock = { [weak self] controller, control in
+                self?.longPressItems(for: control, of: controller, plusButton: plusButton) ?? []
+            }
+        }
         // [EN] The app's state once it set one; until then the cached one. [CN] App 设置过时使用其状态；之前使用缓存的状态。
         if loggedInSet {
             tabBarController.cyl_loggedIn = currentLoggedIn
@@ -961,6 +981,12 @@ open class CYLTabBarHostView: UIView {
 
     private func didLongPress(_ control: UIControl) {
         guard let didLongPressTab else { return }
+        let tab = longPressedTab(control)
+        didLongPressTab(tab.index, tab.identifier, tab.title)
+    }
+
+    /// [EN] What `didLongPressTab` and `didSelectLongPressItem` report for `control`. [CN] `didLongPressTab` 与 `didSelectLongPressItem` 对 `control` 上报的内容。
+    private func longPressedTab(_ control: UIControl) -> (index: Int, identifier: String, title: String) {
         var identifier = control.cyl_tabBarItemIdentifier ?? ""
         // [EN] The plus button: its configured identifier (or page ID) first, as `didSelectTab` and Android.
         // [CN] PlusButton：先用配置的标识（或页面 ID），与 `didSelectTab` 及 Android 相同。
@@ -971,7 +997,63 @@ open class CYLTabBarHostView: UIView {
         if !control.cylIsPlusControl(), !identifier.isEmpty {
             index = CYLTabBarHostSupport.pages(of: tabBarController).firstIndex { $0.cyl_tabBarItemIdentifier == identifier } ?? -1
         }
-        didLongPressTab(index, identifier, control.cyl_tabBarItemDisplayName)
+        return (index, identifier, control.cyl_tabBarItemDisplayName)
+    }
+
+    /**
+     * [EN] The card rows of `control`'s tab or of the plus button, from the static rows. "More" has none here: the library
+     *      lists the folded tabs itself. A row without an identifier or a title is dropped.
+     * [CN] 由静态行生成 `control` 对应 Tab 或 PlusButton 的卡片行。「更多」在此没有行：由库列出折叠的 Tab。缺少标识或标题的行被丢弃。
+     */
+    private func longPressItems(for control: UIControl, of controller: CYLTabBarController,
+                                plusButton: [String: Any]?) -> [CYLTabCardItem] {
+        guard !controller.cylIsLibraryMoreControl(control) else { return [] }
+        let tab = longPressedTab(control)
+        // [EN] The tab's title, as on Android: the button's accessibility label is not always set yet. [CN] 取 Tab 标题（与 Android 相同）：按钮的 accessibility label 未必已设置。
+        let pages = CYLTabBarHostSupport.pages(of: controller)
+        let tabTitle = pages.indices.contains(tab.index) ? pages[tab.index].tabBarItem.title ?? "" : tab.title
+        var resolvedTabIndex = tab.index
+        var attributes: [AnyHashable: Any]?
+        if control.cylIsPlusControl() {
+            attributes = plusButton
+        } else {
+            let viewControllers = controller.viewControllers ?? []
+            let viewController: UIViewController?
+            if let flatButtonClass = CYLControlTabBarSupport.flatDesignTabBarButtonClass, control.isKind(of: flatButtonClass) {
+                viewController = control.value(forKeyPath: "tabBarItem.childViewController") as? UIViewController
+            } else {
+                let index = control.cyl_tabBarChildViewControllerIndex
+                viewController = viewControllers.indices.contains(index) ? viewControllers[index] : nil
+            }
+            var viewControllerIndex: Int? = nil
+            if let viewController {
+                viewControllerIndex = viewControllers.firstIndex(of: viewController)
+            }
+            if viewControllerIndex == nil, pages.indices.contains(tab.index) {
+                // [EN] Fall back to the identifier-resolved page if the control has no usable child view controller.
+                // [CN] 控件的子视图控制器不可用时，回退到标识解析出的页面。
+                viewControllerIndex = viewControllers.firstIndex(of: pages[tab.index])
+            }
+            if let index = viewControllerIndex {
+                let viewController = viewControllers[index]
+                // [EN] Resolve attributes from the control's page, not its identifier. [CN] 通过控件对应页面而非标识解析属性。
+                attributes = controller.tabBarItemAttributes(at: UInt(index))
+                resolvedTabIndex = pages.firstIndex(of: viewController) ?? tab.index
+            }
+        }
+        let rows = attributes?[cylTabBarItemLongPressItems] as? [Any] ?? []
+        return rows.compactMap { row in
+            guard let row = row as? [String: Any], let identifier = row["identifier"] as? String, !identifier.isEmpty,
+                  let title = row["title"] as? String, !title.isEmpty else { return nil }
+            let item = CYLTabCardItem(identifier: identifier, title: title, image: nil) { [weak self] _ in
+                self?.didSelectLongPressItem?(resolvedTabIndex, tab.identifier, identifier, tabTitle)
+            }
+            func flag(_ key: String) -> Bool? { row[key].flatMap { CYLConfigurationValues.boolValue($0) }?.boolValue }
+            item.showsUnreadDot = flag("showsUnreadDot") == true
+            item.isEnabled = flag("enabled") != false
+            item.kind = row["kind"] as? String == "create" ? .create : .normal
+            return item
+        }
     }
 
     // MARK: Height

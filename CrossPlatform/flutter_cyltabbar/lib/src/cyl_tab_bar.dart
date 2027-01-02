@@ -25,6 +25,40 @@ class CYLTabBarImage {
   final String value;
 }
 
+/// A static row of a long press card (`CYLTabBarItemLongPressItems`); a chosen row is reported by
+/// [CYLTabBar.onTabLongPressItemSelect]. The native side reads [identifier] and [title], and the optional keys below
+/// (the same names as the native configuration; unset keys take the native default).
+@immutable
+class CYLTabBarLongPressItem {
+  const CYLTabBarLongPressItem({
+    required this.identifier,
+    required this.title,
+    this.enabled,
+    this.kind,
+    this.showsUnreadDot,
+  });
+
+  final String identifier;
+  final String title;
+
+  /// `false` shows the row disabled. Default: enabled.
+  final bool? enabled;
+
+  /// `'create'` marks the row as a create action; default `'normal'`.
+  final String? kind;
+
+  /// `true` shows an unread dot on the row.
+  final bool? showsUnreadDot;
+
+  Map<String, Object?> toConfiguration() => {
+        'identifier': identifier,
+        'title': title,
+        if (enabled != null) 'enabled': enabled,
+        if (kind != null) 'kind': kind,
+        if (showsUnreadDot != null) 'showsUnreadDot': showsUnreadDot,
+      };
+}
+
 /// A tab: the keys of `CYLTabBarControllerTabBarItemsAttributes`.
 @immutable
 class CYLTabBarItem {
@@ -37,6 +71,7 @@ class CYLTabBarItem {
     this.iconColor,
     this.selectedIconColor,
     this.attributes = const {},
+    this.longPressItems,
   });
 
   final String? title;
@@ -54,6 +89,9 @@ class CYLTabBarItem {
   final String? iconColor;
   final String? selectedIconColor;
 
+  /// Static rows of this tab's long press card; chosen rows go to [CYLTabBar.onTabLongPressItemSelect].
+  final List<CYLTabBarLongPressItem>? longPressItems;
+
   /// Any other key of a tab in the configuration file, e.g. `CYLTabBarItemTitlePositionAdjustment`.
   final Map<String, Object?> attributes;
 
@@ -66,6 +104,7 @@ class CYLTabBarItem {
         if (iconRenderingMode != null) 'CYLTabBarItemIconRenderingMode': iconRenderingMode,
         if (iconColor != null) 'CYLTabBarItemIconColor': iconColor,
         if (selectedIconColor != null) 'CYLTabBarItemSelectedIconColor': selectedIconColor,
+        if (longPressItems != null) 'CYLTabBarItemLongPressItems': [for (final row in longPressItems!) row.toConfiguration()],
       };
 }
 
@@ -91,7 +130,11 @@ class CYLTabBarPlusButton {
     this.showsSelection,
     this.identifier,
     this.pageIdentifier,
+    this.longPressItems,
   }) : assert(image != null || backgroundImage != null, 'a plus button needs an image or a background image');
+
+  /// Static rows of the plus button's long press card; chosen rows go to [CYLTabBar.onTabLongPressItemSelect] (index -1).
+  final List<CYLTabBarLongPressItem>? longPressItems;
 
   /// The button's image; or [backgroundImage], a picture with the title drawn on it.
   final CYLTabBarImage? image;
@@ -163,6 +206,7 @@ class CYLTabBarPlusButton {
         if (showsSelection != null) 'CYLPlusButtonShowsSelection': showsSelection,
         if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
         if (pageIdentifier != null) 'CYLTabBarItemPageIdentifier': pageIdentifier,
+        if (longPressItems != null) 'CYLTabBarItemLongPressItems': [for (final row in longPressItems!) row.toConfiguration()],
       };
 }
 
@@ -238,6 +282,7 @@ class CYLTabBar extends StatefulWidget {
     this.onTabSelect,
     this.onPlusButtonPress,
     this.onTabLongPress,
+    this.onTabLongPressItemSelect,
     this.loggedIn,
     this.onLoginRequest,
     this.onLoginStateChange,
@@ -313,6 +358,10 @@ class CYLTabBar extends StatefulWidget {
 
   /// A long press on a tab (its index) or the plus button (-1), with the title it shows. On Android the plus button reports only when some tab or the button has long press rows.
   final void Function(int index, String identifier, String title)? onTabLongPress;
+
+  /// A static row of the long press card was chosen: the tab's index and identifier, the row's identifier and the tab's
+  /// title. Rows come from the configuration key `CYLTabBarItemLongPressItems`.
+  final void Function(int index, String identifier, String itemIdentifier, String title)? onTabLongPressItemSelect;
 
   /// Login (issue #19): whether the user is logged in. While logged out, tapping a tab listed in the configuration's
   /// `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers` calls [onLoginRequest] instead of selecting it; show your
@@ -543,6 +592,11 @@ class _CYLTabBarState extends State<CYLTabBar> {
           if (arguments is Map) {
             widget.onTabLongPress?.call(
                 arguments['index'] as int, (arguments['identifier'] as String?) ?? '', (arguments['title'] as String?) ?? '');
+          }
+        case 'onTabLongPressItemSelect':
+          if (arguments is Map) {
+            widget.onTabLongPressItemSelect?.call(arguments['index'] as int, (arguments['identifier'] as String?) ?? '',
+                (arguments['itemIdentifier'] as String?) ?? '', (arguments['title'] as String?) ?? '');
           }
         case 'onLoginRequest':
           if (arguments is Map) {

@@ -20,6 +20,13 @@ type TabLongPressEvent = Readonly<{
   title: string;
 }>;
 
+type TabLongPressItemSelectEvent = Readonly<{
+  index: CodegenTypes.Int32;
+  identifier: string;
+  itemIdentifier: string;
+  title: string;
+}>;
+
 type MemoryWarningEvent = Readonly<{
   report: string;
 }>;
@@ -137,6 +144,10 @@ export interface NativeProps extends ViewProps {
    */
   onLifecycleEvent?: CodegenTypes.DirectEventHandler<LifecycleMomentEvent>;
   onTabLongPress?: CodegenTypes.DirectEventHandler<TabLongPressEvent>;
+  /**
+   * A static row of the long press card was chosen: `itemIdentifier` is the row's identifier, `title` the tab's title.
+   */
+  onTabLongPressItemSelect?: CodegenTypes.DirectEventHandler<TabLongPressItemSelectEvent>;
   /**
    * A tab that needs login was tapped while logged out; it is not selected.
    */
