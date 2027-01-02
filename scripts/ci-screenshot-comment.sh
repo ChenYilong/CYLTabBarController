@@ -128,11 +128,11 @@ comment() {
     COLUMN=0
     echo '<table>'
     while IFS= read -r FILE; do
-      NAME=$(shot_name "$1" "$FILE")
-      NAME=${NAME%.png}
-      NAME=$(printf '%s' "$NAME" | LC_ALL=C tr -c 'A-Za-z0-9._@-' '_')
+      RAWNAME=$(shot_name "$1" "$FILE")
+      RAWNAME=${RAWNAME%.png}
+      NAME=$(printf '%s' "$RAWNAME" | LC_ALL=C tr -c 'A-Za-z0-9._@-' '_')
       if [ "$COLUMN" = 0 ]; then echo '<tr>'; fi
-      echo "<td><img src=\"$RAW/$PREFIX$NAME.png\" width=\"180\" alt=\"$NAME\"><br>$NAME</td>"
+      echo "<td><img src=\"$RAW/$PREFIX$RAWNAME.png\" width=\"180\" alt=\"$NAME\"><br>$NAME</td>"
       COLUMN=$(((COLUMN + 1) % 4))
       if [ "$COLUMN" = 0 ]; then echo '</tr>'; fi
     done

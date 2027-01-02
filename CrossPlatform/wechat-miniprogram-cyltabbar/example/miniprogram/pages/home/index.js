@@ -527,6 +527,7 @@ Component({
         if (!page && (this.cylFillRetries || 0) < 3 && this.cylShownSections < current.length) {
           // [EN] The page node is not rendered yet: retry shortly instead of stopping with a short list.
           // [CN] 页面节点尚未渲染：稍后重试，避免列表过短时停止加载。
+          if (rerun) this.cylFillPending = true;
           this.cylFillRetries = (this.cylFillRetries || 0) + 1;
           setTimeout(() => this.cylFillViewport(), 100);
           return;

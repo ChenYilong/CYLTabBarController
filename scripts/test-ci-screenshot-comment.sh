@@ -141,8 +141,7 @@ mkdir "$WORK/unsafe"
 printf image > "$WORK/unsafe/<img>.png"
 : > "$FAKE_LOG"
 FAKE_IDS="" sh "$SCRIPT" comment "$WORK/unsafe" f00d > /dev/null
-! grep -qF '<img>' "$FAKE_LOG" || fail "unescaped artifact name"
-if ! grep -qF 'alt="_img_"' "$FAKE_LOG" || ! grep -qF 'br>_img_</td>' "$FAKE_LOG"; then
-  fail "sanitized artifact name"
+if ! grep -qF '<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/f00d/CYLTabBarController/docs/assets/ci-pr-7-5-1-<img>.png" width="180" alt="_img_"><br>_img_</td>' "$FAKE_LOG"; then
+  fail "raw artifact URL with sanitized label"
 fi
-echo "ok artifact names are safe in comment HTML"
+echo "ok image URLs match pushed names and labels stay sanitized"
