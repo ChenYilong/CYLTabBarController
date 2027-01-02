@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const { CYLCardCloser } = await import('../src/main/ets/CYLCardCloser.ts');
 const { cylAvoidEdges, cylBarHoles, cylBarMoved, cylBarShift, cylCardShift, cylBallOverhang } = await import('../src/main/ets/CYLTabCard.ts');
 const { cylSheetRowState } = await import('../src/main/ets/CYLMoreSheetOrder.ts');
-const { cylRowStillPaths, cylPlusCentered, cylSwipeTarget, CYL_PLUS_SLOT } = await import('../src/main/ets/CYLPlusSymmetry.ts');
+const { cylRowStillPaths, cylPlusCentered, cylSwipeStep, cylSwipeTarget, CYL_PLUS_SLOT } = await import('../src/main/ets/CYLPlusSymmetry.ts');
 
 // [EN] A clock the test moves. [CN] 由测试推进的时钟。
 function clock() {
@@ -160,6 +160,13 @@ test('a page swipe skips the tabs that cannot be selected', () => {
   assert.equal(cylSwipeTarget([2, 0, 1], 2, 1, not(0)), 1);
   assert.equal(cylSwipeTarget(order, -1, 1, not()), 1);
   assert.equal(cylSwipeTarget([], 0, 1, not()), -1);
+});
+
+test('a page swipe goes the other way in right to left', () => {
+  assert.equal(cylSwipeStep(-100, false), 1);
+  assert.equal(cylSwipeStep(100, false), -1);
+  assert.equal(cylSwipeStep(-100, true), -1);
+  assert.equal(cylSwipeStep(100, true), 1);
 });
 
 test('the bar is moved to where the pressed control is now', () => {

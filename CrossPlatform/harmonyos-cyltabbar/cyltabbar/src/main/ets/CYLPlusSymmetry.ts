@@ -108,6 +108,15 @@ export function cylFindTab(identifiers: string[], index: number, identifier: str
 }
 
 /**
+ * [EN] The step of a page swipe: a swipe that moves the content left (`offsetX` below zero) goes to the next tab, and a swipe
+ *      to the right to the previous one. In right to left the two change places, as iOS does.
+ * [CN] 页面滑动的步长：内容向左（`offsetX` 小于零）切换到下一个 Tab，向右切换到上一个。右到左布局时两者对调，与 iOS 一致。
+ */
+export function cylSwipeStep(offsetX: number, rightToLeft: boolean): number {
+  return (offsetX < 0) !== rightToLeft ? 1 : -1;
+}
+
+/**
  * [EN] The tab a page swipe goes to: the next one in `step`'s direction that can be selected, wrapping at the ends; -1 when
  *      there is no other. `order` holds the tab indexes as shown; a `selected` that is not in it (the PlusButton's page) steps as
  *      the first does, and may reach every tab, the first included.
