@@ -23,6 +23,7 @@ import { cylFindTab,
   cylTabIndexes,
   cylPlusCentered, cylRowStillPaths, cylSwipeTarget
 } from './CYLPlusSymmetry';
+import { cylPlusImageAlignsTop } from './CYLPlusImageAlignment';
 import { CYLMoreItem } from './CYLMoreItem';
 import { CYLCardFrame, CYLCardInsets, CYLCardRect, cylCardFrame, cylCardRowHeight, cylCardSpace,
   cylAvoidEdges, cylBarHoles, cylBarMoved,
@@ -3288,6 +3289,11 @@ export struct CYLTabBarController {
         .width(this.plusButton?.imageSize ?? 54)
         .height(this.plusButton?.imageSize ?? 54)
       }
+      // [EN] This Stack is no taller than the slot: with an aligned title, keep a taller image at its top, not centred, so
+      //      that it ends at the title. [CN] 此 Stack 不高于槽位：标题对齐时让更高的图片靠顶而非居中，使其底边停在标题处。
+      .alignContent(cylPlusImageAlignsTop(this.cylPlusAlignsTitle(), this.plusButton?.imageSize ?? 54,
+        this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? this.cylGlassRowHeight() : this.tabBarHeight)
+        ? Alignment.Top : Alignment.Center)
       // [EN] As CYLPlusButton.kt: with an aligned title the image sits right above the title (item 4); otherwise it is
       //      centred and moved by centerYOffset. [CN] 与 CYLPlusButton.kt 相同：标题对齐时图片紧贴标题上方（第 4 项）；否则居中并按 centerYOffset 移动。
       .position(this.cylPlusAlignsTitle()

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: a titled plus button image taller than the tab bar no longer rises above its formula position on HarmonyOS / 修复：鸿蒙端高于 TabBar 的带标题加号图片不再超出公式位置
+
+- **[EN]** With a title and `alignsTitle`, a plus image taller than the slot (for example 66 vp in the 56 vp bar) was centred in a container only as tall as the slot, so it rose by half the difference and left a gap above the title. It now keeps its top where the layout puts it, as `cyl_plusButtonOverhang` computes. Images that fit the slot do not move.
+- **[CN]** 带标题且 `alignsTitle` 时，高于槽位的加号图片（例如 56 vp TabBar 中的 66 vp 图片）会在仅与槽位同高的容器中居中，因而上移一半差值，并在标题上方留下空隙。现在图片顶部保持在布局指定处，与 `cyl_plusButtonOverhang` 的计算一致。能放进槽位的图片位置不变。
+
 ### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
 - **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.
