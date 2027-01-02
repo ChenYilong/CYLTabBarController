@@ -323,7 +323,8 @@ test('the animated item title is 15 pt, as the iOS reference', () => {
 })
 
 test('the glass item inset is 14 pt from the border to the content, and an explicit inset is the inset itself', () => {
-  assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item \{[^}]*padding: 4px var\(--cyl-item-inset, 4px\);/)
+  // [EN] A stand-alone item's default inset is 0. [CN] 独立 Item 的默认内缩为 0。
+  assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item \{[^}]*padding: 4px var\(--cyl-item-inset, 0px\);/)
   // [EN] A bare item without a background has no default side inset; a glass item gets its inset from the model variable. [CN] 无背景的 bare 条目默认没有侧向内缩；玻璃条目从模型变量获取内缩值。
   assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item-bare \{[^}]*padding: 0 var\(--cyl-item-inset, 0px\);/)
   assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item-countdown \{[^}]*padding: 8px var\(--cyl-item-inset, 12px\);/)
@@ -338,4 +339,16 @@ test('a pressed countdown fades its icon and title to half, as the iOS reference
   assert.match(read('cyl-animated-item/index.wxss'), /\.cyl-animated-item-countdown\.cyl-animated-item-pressed \.cyl-animated-item-icon,\s*\.cyl-animated-item-countdown\.cyl-animated-item-pressed \.cyl-animated-item-title \{\s*opacity: 0\.5;/)
   assert.match(read('cyl-animated-item/index.wxml'), /cyl-animated-item-pressed/)
   assert.match(read('cyl-animated-item/index.js'), /itemStyle !== 'countdown'/)
+})
+
+test('glass titles move down 2.2 pt to the iOS height (35.7 pt), the PlusButton title follows, and the demo green is systemGreen in both modes', () => {
+  // [EN] The shift is added to a glass tab's own offset only; the PlusButton line reads the same offset (cylTitleLine). [CN] 位移只加在玻璃 Tab 自身的偏移上；PlusButton 行读取同一偏移（cylTitleLine）。
+  const bar = fs.readFileSync(path.join(__dirname, '../src/cyl-tab-bar/index.js'), 'utf8')
+  assert.match(bar, /const CYL_GLASS_TITLE_SHIFT = 2\.2;/)
+  assert.match(bar, /titlePositionAdjustment: glass \? cylGlassTitleOffset\(item\.titleOffset\) : item\.titleOffset,/)
+  assert.match(bar, /vertical: \(own\.vertical \|\| 0\) \+ CYL_GLASS_TITLE_SHIFT/)
+  // [EN] The main iOS Example's green: systemGreen, #34C759 in light mode (the demo's default) and #30D158 in dark mode. [CN] 主 iOS 示例的绿色：systemGreen，浅色 #34C759（示例默认），深色 #30D158。
+  const demo = fs.readFileSync(path.join(__dirname, '../example/miniprogram/utils/cyl_demo_configuration.js'), 'utf8')
+  assert.match(demo, /CYLTabBarItemSelectedTitleColor: '#30D158', CYLTabBarItemSelectedIconColor: '#30D158'/)
+  assert.match(demo, /CYLTabBarItemSelectedTitleColor: '#34C759',\r?\n  CYLTabBarItemSelectedIconColor: '#34C759'/)
 })

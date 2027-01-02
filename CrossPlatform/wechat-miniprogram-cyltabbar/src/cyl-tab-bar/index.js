@@ -45,15 +45,17 @@ const CYL_LIQUID_GLASS_BAR_HEIGHT = 62;
 const CYL_ITEM_ICON_HEIGHT = 28;
 const CYL_ITEM_TITLE_HEIGHT = 14;
 const CYL_PLUS_TITLE_HEIGHT = 14;
+// [EN] The glass tab titles' move down to the iOS height (35.7 pt; master placed them 2.2 pt higher). [CN] 玻璃上 Tab 标题下移至 iOS 高度（35.7 pt；master 的位置高 2.2 pt）。
+const CYL_GLASS_TITLE_SHIFT = 2.2;
 
 /**
  * [EN] The line of the tab titles, from the first tab: its icon height (animation or image size, else 28 px, as
  *      cyl-tab-bar-item draws it) and the vertical offset of its title (CYLTabBarItemTitlePositionAdjustment). Glass tab
- *      titles have no shift of their own: they sit where master puts them, 2.2 pt above the iOS reference
- *      (35.7 pt), a known difference recorded in docs/WeChat-Mini-Program.md. The PlusButton title follows the same line.
+ *      titles move down by CYL_GLASS_TITLE_SHIFT (2.2 pt) to the iOS reference (35.7 pt), added to their own offset in cylSlot.
+ *      The PlusButton title follows the same line.
  * [CN] Tab 标题所在的行，取自第一个 Tab：其图标高度（动画或图片尺寸，否则 28 px，与 cyl-tab-bar-item 的绘制一致）与其标题的垂直偏移
- *      （CYLTabBarItemTitlePositionAdjustment）。玻璃上的 Tab 标题没有自身的位移：它们位于与 master 相同的位置，比 iOS 参考
- *      （35.7 pt）高 2.2 pt，已知差异记录于 docs/WeChat-Mini-Program.md。PlusButton 标题跟随同一行。
+ *      （CYLTabBarItemTitlePositionAdjustment）。玻璃上的 Tab 标题下移 CYL_GLASS_TITLE_SHIFT（2.2 pt）至 iOS 参考（35.7 pt），
+ *      在 cylSlot 中加到其自身偏移上。PlusButton 标题跟随同一行。
  */
 /**
  * [EN] The classic bar's height: `tabBarHeight` when the app sets one (more than 0), else the system tab bar's 48 px.
@@ -80,6 +82,15 @@ function cylCatcherStyle(glass, tabBarHeight, slots) {
   return glass
     ? `height: calc(${CYL_LIQUID_GLASS_BAR_HEIGHT}px + max(8px, env(safe-area-inset-bottom)) + ${raise}px);`
     : `height: calc(${cylBarHeight(tabBarHeight)}px + env(safe-area-inset-bottom) + ${raise}px);`;
+}
+
+/**
+ * [EN] A glass tab's title offset: its own offset with CYL_GLASS_TITLE_SHIFT added to the vertical part.
+ * [CN] 玻璃 Tab 的标题偏移：自身偏移，其垂直分量加上 CYL_GLASS_TITLE_SHIFT。
+ */
+function cylGlassTitleOffset(offset) {
+  const own = offset || {};
+  return { horizontal: own.horizontal || 0, vertical: (own.vertical || 0) + CYL_GLASS_TITLE_SHIFT };
 }
 
 function cylTitleLine(slots) {
@@ -1432,7 +1443,9 @@ Component({
         ...cylAnimationProperties(lottie, isDarkBar),
         imageSize: item.imageSize ? `{${item.imageSize.width}, ${item.imageSize.height}}` : null,
         imageInsets: item.imageInsets,
-        titlePositionAdjustment: item.titleOffset,
+        // [EN] Glass titles move down by CYL_GLASS_TITLE_SHIFT to the iOS height; the PlusButton title follows (cylTitleLine reads this offset).
+        // [CN] 玻璃上的标题下移 CYL_GLASS_TITLE_SHIFT 至 iOS 高度；PlusButton 标题随之（cylTitleLine 读取此偏移）。
+        titlePositionAdjustment: glass ? cylGlassTitleOffset(item.titleOffset) : item.titleOffset,
         iconTint,
         selectedIconTint,
         backgroundColor: item.backgroundColor,

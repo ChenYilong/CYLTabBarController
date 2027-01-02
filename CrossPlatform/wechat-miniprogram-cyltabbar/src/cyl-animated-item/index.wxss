@@ -1,10 +1,12 @@
 /* [EN] Layout of cyl-animated-item. [CN] cyl-animated-item 的布局。 */
+/* [EN] A stand-alone item's default inset is 0 (as the bare and embedded layouts); a host sets --cyl-item-inset to change it.
+ * [CN] 独立 Item 的默认内缩为 0（与 bare 与 embedded 布局相同）；宿主设置 --cyl-item-inset 可改变它。 */
 .cyl-animated-item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 4px var(--cyl-item-inset, 4px);
+  padding: 4px var(--cyl-item-inset, 0px);
   box-sizing: border-box;
 }
 .cyl-animated-item-embedded {

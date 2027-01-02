@@ -389,8 +389,10 @@ function cylDemoConfiguration(overrides, skin) {
     CYLTabBarControllerThemes: {
       ...cylSharedConfiguration.CYLTabBarControllerThemes,
       light: { ...cylSharedConfiguration.CYLTabBarControllerThemes.light, ...CYL_DEMO_OBJC_COLORS },
+      // [EN] The green selected colour of the main iOS Example is UIColor.systemGreen (cyl_systemGreen): #34C759 in light, #30D158 in dark.
+      // [CN] 主 iOS 示例的绿色选中色是 UIColor.systemGreen（cyl_systemGreen）：浅色 #34C759，深色 #30D158。
       dark: { ...cylSharedConfiguration.CYLTabBarControllerThemes.dark, ...CYL_DEMO_DARK_ICON_COLORS,
-        ...CYL_DEMO_OBJC_COLORS },
+        ...CYL_DEMO_OBJC_COLORS, CYLTabBarItemSelectedTitleColor: '#30D158', CYLTabBarItemSelectedIconColor: '#30D158' },
       christmas: CYL_DEMO_CHRISTMAS_THEME,
     },
     // [EN] -[MainTabBarController tabBarController:didSelectControl:] scales the tapped icon. [CN] 点击的图标播放缩放动画。
