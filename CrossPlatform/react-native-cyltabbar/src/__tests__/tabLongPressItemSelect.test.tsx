@@ -67,3 +67,28 @@ describe('longPressItems', () => {
   });
 });
 
+
+describe('onTabLongPressItemSelect reports the chosen row, not its position', () => {
+  // [EN] The first row of the card is skipped by the host (no valid identifier); the chosen row is the second one.
+  // [CN] 卡片的第一行被宿主跳过（没有有效标识）；被选中的是第二行。
+  it('passes the chosen row identifier when an earlier row was skipped', () => {
+    const onTabLongPressItemSelect = jest.fn();
+    const element = CYLTabBar({
+      items: [
+        {
+          title: 'Home',
+          image: 'home',
+          longPressItems: [
+            { identifier: '', title: 'Skipped' },
+            { identifier: 'chosen', title: 'Chosen' },
+          ],
+        },
+      ],
+      onTabLongPressItemSelect,
+    }) as unknown as NativeElement;
+    element.props.onTabLongPressItemSelect({
+      nativeEvent: { index: 0, identifier: 'home', itemIdentifier: 'chosen', title: 'Home' },
+    });
+    expect(onTabLongPressItemSelect).toHaveBeenCalledWith(0, 'home', 'chosen', 'Home');
+  });
+});

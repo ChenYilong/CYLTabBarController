@@ -75,6 +75,51 @@ void main() {
     ]);
   });
 
+  // [EN] The first row of the card is skipped by the host; the chosen row is the second one and is reported by its identifier.
+  // [CN] 卡片的第一行被宿主跳过；被选中的是第二行，按其标识上报。
+  testWidgets('onTabLongPressItemSelect reports the chosen row identifier when an earlier row was skipped', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    int? viewId;
+    messenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
+      if (call.method == 'create') viewId = (call.arguments as Map)['id'] as int;
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform_views, null));
+
+    final chosen = <List<Object>>[];
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: CYLTabBar(
+        items: const [
+          CYLTabBarItem(title: 'Home', identifier: 'home', longPressItems: [
+            CYLTabBarLongPressItem(identifier: '', title: 'Skipped'),
+            CYLTabBarLongPressItem(identifier: 'chosen', title: 'Chosen'),
+          ]),
+        ],
+        onTabLongPressItemSelect: (index, identifier, itemIdentifier, title) =>
+            chosen.add([index, identifier, itemIdentifier, title]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final channel = 'flutter_cyltabbar/CYLTabBar/$viewId';
+    await messenger.handlePlatformMessage(
+      channel,
+      const StandardMethodCodec().encodeMethodCall(const MethodCall('onTabLongPressItemSelect', {
+        'index': 0,
+        'identifier': 'home',
+        'itemIdentifier': 'chosen',
+        'title': 'Home',
+      })),
+      (_) {},
+    );
+    expect(chosen, [
+      [0, 'home', 'chosen', 'Home'],
+    ]);
+  });
+
   // [EN] Both cases of wrapper-fixtures/long_press_items.json: the rows written for each tab and for the plus button.
   // [CN] wrapper-fixtures/long_press_items.json 的两个场景：每个 Tab 与加号按钮写入的行。
   test('the rows of the shared fixture match what the wrapper writes', () {
