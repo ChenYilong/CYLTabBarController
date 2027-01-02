@@ -13,6 +13,9 @@ import CYLUtilsKit
 #if canImport(CYLBadge)
 import CYLBadge
 #endif
+#if SWIFT_PACKAGE
+import CYLAnimatedItemSwift // [EN] `cylTabBarAnimationOptionsFromURLEntryPoint`. [CN] 提供 `cylTabBarAnimationOptionsFromURLEntryPoint`。
+#endif
 #if canImport(CYLAnimatedItem)
 import CYLAnimatedItem
 #endif
@@ -243,7 +246,9 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         // [EN] Without an engine there is no animation view to tint (and no tint functions to call). [CN] 没有引擎时没有可着色的动画视图（也没有可调用的着色函数）。
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         let url = tabBarAnimationURL
-        let options = (CYLTabBarAnimationOptionsFromURL(url) as? [String: String]) ?? [:]
+        // [EN] The Swift entry point, not the C name: the C name is an Objective-C forwarder to it (CYLAnimationKeys.m, Swift 6.2 crash).
+        // [CN] 使用 Swift 入口函数而非 C 名称：C 名称是转发到它的 Objective-C 函数（CYLAnimationKeys.m，Swift 6.2 崩溃）。
+        let options = (cylTabBarAnimationOptionsFromURLEntryPoint(url as NSURL?) as? [String: String]) ?? [:]
         var tint = options[CYLTabBarAnimationOption.tint.rawValue]
         if isSelected, let fixed = tint, fixed != "title",
            CYLTabBarItemAnimationResolveTint(fixed, nil, false, false, .black, nil) != nil {
@@ -363,6 +368,28 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         updateBadgeAppearance()
         updateTabBarItemAnimation()
         setNeedsLayout()
+    }
+
+    /// [EN] W1: the wider of the title (normal or selected font) and the icon, plus the item's own left and right insets.
+    /// [CN] W1：标题（普通与选中字体中较宽者）与图标中较宽者，加上 item 自身的左右边距。
+    func cylScrollContentWidth() -> CGFloat {
+        let item = tabBarItemStorage
+        var titleWidth: CGFloat = 0
+        if let title = titleLabel.text, !title.isEmpty {
+            let states: [UIControl.State] = [.normal, .selected]
+            for state in states {
+                let font = (itemAppearance.map { Self.stateAppearance($0, for: state) }?.titleTextAttributes[.font]
+                    ?? item?.titleTextAttributes(for: state)?[.font] ?? item?.titleTextAttributes(for: .normal)?[.font]) as? UIFont
+                    ?? UIFont.systemFont(ofSize: 10, weight: .medium)
+                titleWidth = max(titleWidth, ceil((title as NSString).size(withAttributes: [.font: font]).width))
+            }
+        }
+        var iconWidth = max(item?.image?.size.width ?? 0, item?.selectedImage?.size.width ?? 0)
+        if tabBarAnimationURL != nil {
+            iconWidth = max(iconWidth, item?.lottieSizeValue?.cgSizeValue.width ?? 0)
+        }
+        let insets = item?.imageInsets ?? .zero
+        return max(titleWidth, iconWidth) + max(insets.left + insets.right, 0)
     }
 
     private func updateLayout() {

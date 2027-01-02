@@ -114,7 +114,7 @@ class CYLFlatDesignTableViewController: UITableViewController {
             cell.textLabel?.text = UITableViewCell.cylBadgeTitle(forRow: row)
             cell.detailTextLabel?.text = String.localizedStringWithFormat(cylDemoLocalizedString("%@ CYLTabBarController on iOS %@"),
                                                                           self?.title ?? "",
-                                                                          "\(Float(UIDevice.current.systemVersion) ?? 0)")
+                                                                          UIDevice.current.systemVersion)
             return cell
         }, didSelectBadgeRow: { [weak self] _ in
             let vc = UIViewController()
@@ -176,6 +176,7 @@ private enum CYLTabBarDemoRow: Int, CaseIterable {
     case pushSystemStyle
     case pushFlatDesign
     case popPushDemo
+    case scrollTabs
 }
 
 private var cylTabBarDemoItemTitleKey: UInt8 = 0
@@ -260,6 +261,10 @@ extension UIViewController {
             title = cylDemoLocalizedString("cyl_pop / cyl_push 系列方法演示")
             symbolName = "arrow.uturn.left"
             pushes = true
+        case .scrollTabs:
+            title = cylDemoLocalizedString("可横向滚动的 Tab 与滑动切换")
+            symbolName = "arrow.left.and.right"
+            pushes = true
         }
         let supported = cyl_isTabBarDemoRowSupported(row)
         cell.textLabel?.text = title
@@ -334,6 +339,8 @@ extension UIViewController {
             let viewController = CYLPopPushDemoViewController()
             viewController.hidesBottomBarWhenPushed = true
             navigationController?.pushViewController(viewController, animated: true)
+        case .scrollTabs:
+            navigationController?.pushViewController(CYLDemoScrollTabsController.makeTabBarController(), animated: true)
         }
     }
 }
@@ -476,9 +483,14 @@ extension UIViewController {
                 sections.append((cylThemeListSectionTitle(), (0..<cylThemeListRowCount()).map { .theme($0) }))
             }
         }
-        sections.append((cylDemoLocalizedString("跳转与对比"),
-                         [.tabBarDemo(.compareSystemTabBar), .tabBarDemo(.pushSystemStyle), .tabBarDemo(.pushFlatDesign),
-                          .tabBarDemo(.popPushDemo)]))
+        var navigationRows: [CYLDemoRow] = [.tabBarDemo(.compareSystemTabBar), .tabBarDemo(.pushSystemStyle),
+                                            .tabBarDemo(.pushFlatDesign), .tabBarDemo(.popPushDemo)]
+        // [EN] A new demo row goes on a tab other than the first (the examples rule): the second tab only.
+        // [CN] 新增演示行放在第一个以外的 Tab（示例规则）：仅第二个 Tab。
+        if self is CYLSameCityViewController {
+            navigationRows.append(.tabBarDemo(.scrollTabs))
+        }
+        sections.append((cylDemoLocalizedString("跳转与对比"), navigationRows))
         return sections
     }
 

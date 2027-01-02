@@ -580,6 +580,9 @@ public class CYLTabBarManifest: NSObject {
         let themeList = Values.dictionary(themes, "list") ?? [:]
         var configuration: [String: Any] = [:]
         configuration[Keys.styleType] = Values.string(tabBar, "styleType")
+        // [EN] A name or a number, checked where the configuration is read. [CN] 名称或数字，在读取配置处检查。
+        configuration[cylTabBarControllerScrollMode] = tabBar?["scrollMode"]
+        configuration[cylTabBarControllerItemSpaceInScrollMode] = tabBar?["itemSpaceInScrollMode"]
         var items: [[String: Any]] = []
         var imageItems: [[String: Any]] = []
         for case let item as [String: Any] in Values.array(tabBar, "list") ?? [] {
