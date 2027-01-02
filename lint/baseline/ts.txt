@@ -44,14 +44,8 @@
 @typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLLocalization.ts	const language = { iw: 'he', in: 'id', no: 'nb' }[parts[0]!] ?? parts[0]!;
 @typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/CYLLocalization.ts	return RIGHT_TO_LEFT.has(language.split('-')[0]!);
 @typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigDemo.tsx	const text = values[key]!.trim();
-@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const hex = match[1]!.length === 3 ? [...match[1]!].map((digit) => digit + digit).join('') : match[1]!;
-@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const hex = match[1]!.length === 3 ? [...match[1]!].map((digit) => digit + digit).join('') : match[1]!;
-@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const hex = match[1]!.length === 3 ? [...match[1]!].map((digit) => digit + digit).join('') : match[1]!;
 @typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const icon = THEME_ICONS[icons[index % icons.length]!];
 @typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	const urls = skin.network.tabs[index % skin.network.tabs.length]!;
-@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.6;
-@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.6;
-@typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.6;
 @typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	return SKINS.find((skin) => skinId(skin) === id) ?? remoteSkin(id, remoteThemes) ?? SKINS[0]!;
 @typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/example/src/demo/__tests__/RemoteConfigFirebase.test.ts	const stop = iosFirebaseSourceIfConfigured(native, emitter)!.listen(() => { updates += 1; });
 @typescript-eslint/no-non-null-assertion	CrossPlatform/react-native-cyltabbar/src/CYLAnimationView.native.tsx	const base = file.split('#')[0]!;
