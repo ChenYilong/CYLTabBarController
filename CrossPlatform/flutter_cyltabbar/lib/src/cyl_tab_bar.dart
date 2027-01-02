@@ -238,6 +238,7 @@ class CYLTabBar extends StatefulWidget {
     this.onTabSelect,
     this.onPlusButtonPress,
     this.onTabLongPress,
+    this.onTabLongPressItemSelect,
     this.loggedIn,
     this.onLoginRequest,
     this.onLoginStateChange,
@@ -313,6 +314,10 @@ class CYLTabBar extends StatefulWidget {
 
   /// A long press on a tab (its index) or the plus button (-1), with the title it shows. On Android the plus button reports only when some tab or the button has long press rows.
   final void Function(int index, String identifier, String title)? onTabLongPress;
+
+  /// A static row of the long press card was chosen: the tab's index and identifier, the row's identifier and the tab's
+  /// title. Rows come from the configuration key `CYLTabBarItemLongPressItems`.
+  final void Function(int index, String identifier, String itemIdentifier, String title)? onTabLongPressItemSelect;
 
   /// Login (issue #19): whether the user is logged in. While logged out, tapping a tab listed in the configuration's
   /// `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers` calls [onLoginRequest] instead of selecting it; show your
@@ -543,6 +548,11 @@ class _CYLTabBarState extends State<CYLTabBar> {
           if (arguments is Map) {
             widget.onTabLongPress?.call(
                 arguments['index'] as int, (arguments['identifier'] as String?) ?? '', (arguments['title'] as String?) ?? '');
+          }
+        case 'onTabLongPressItemSelect':
+          if (arguments is Map) {
+            widget.onTabLongPressItemSelect?.call(arguments['index'] as int, (arguments['identifier'] as String?) ?? '',
+                (arguments['itemIdentifier'] as String?) ?? '', (arguments['title'] as String?) ?? '');
           }
         case 'onLoginRequest':
           if (arguments is Map) {

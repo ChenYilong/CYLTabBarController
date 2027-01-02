@@ -231,6 +231,10 @@ export type CYLTabBarProps = ViewProps & {
    */
   onTabLongPress?: (index: number, identifier: string, title: string) => void;
   /**
+   * A static row of the long press card was chosen: the tab's index and identifier, the row's identifier and the tab's title. Rows come from the configuration key `CYLTabBarItemLongPressItems`.
+   */
+  onTabLongPressItemSelect?: (index: number, identifier: string, itemIdentifier: string, title: string) => void;
+  /**
    * Login (issue #19): whether the user is logged in. While logged out, tapping a tab listed in the configuration's
    * `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers` calls `onLoginRequest` instead of selecting it; show your
    * login screen, then set `loggedIn` and `selectedIndex`. Left undefined, the tab bar uses the state the library cached
@@ -446,6 +450,7 @@ export function CYLTabBar(props: CYLTabBarProps) {
     onTabSelect,
     onPlusButtonPress,
     onTabLongPress,
+    onTabLongPressItemSelect,
     onLoginRequest,
     onLoginStateChange,
     loggedIn,
@@ -527,6 +532,14 @@ export function CYLTabBar(props: CYLTabBarProps) {
       }
       onTabLongPress={(event) =>
         onTabLongPress?.(event.nativeEvent.index, event.nativeEvent.identifier, event.nativeEvent.title)
+      }
+      onTabLongPressItemSelect={(event) =>
+        onTabLongPressItemSelect?.(
+          event.nativeEvent.index,
+          event.nativeEvent.identifier,
+          event.nativeEvent.itemIdentifier,
+          event.nativeEvent.title,
+        )
       }
       onTabSelect={(event) => onTabSelect?.(event.nativeEvent.index, event.nativeEvent.identifier)}
       onPlusButtonPress={() => onPlusButtonPress?.()}
