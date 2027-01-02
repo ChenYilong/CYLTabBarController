@@ -47,4 +47,28 @@ void main() {
       [1, 'shop', 'row-2', 'Shop'],
     ]);
   });
+
+  // [EN] Rows of a tab and of the plus button become CYLTabBarItemLongPressItems in the configuration.
+  // [CN] 标签与加号按钮的行在配置中成为 CYLTabBarItemLongPressItems。
+  test('longPressItems of a tab and of the plus button become CYLTabBarItemLongPressItems', () {
+    final bar = CYLTabBar(
+      items: const [
+        CYLTabBarItem(title: 'Home', longPressItems: [CYLTabBarLongPressItem(identifier: 'a', title: 'A')]),
+      ],
+      plusButton: CYLTabBarPlusButton(
+        image: CYLTabBarImage.name('post_normal'),
+        longPressItems: const [CYLTabBarLongPressItem(identifier: 'p', title: 'P')],
+      ),
+    );
+    final configuration = bar.buildConfiguration();
+    expect((configuration['CYLTabBarControllerTabBarItemsAttributes'] as List)[0], {
+      'CYLTabBarItemTitle': 'Home',
+      'CYLTabBarItemLongPressItems': [
+        {'identifier': 'a', 'title': 'A'},
+      ],
+    });
+    expect((configuration['CYLTabBarControllerPlusButton'] as Map)['CYLTabBarItemLongPressItems'], [
+      {'identifier': 'p', 'title': 'P'},
+    ]);
+  });
 }

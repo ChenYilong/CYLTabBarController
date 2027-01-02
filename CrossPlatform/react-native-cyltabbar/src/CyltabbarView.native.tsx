@@ -7,6 +7,15 @@ import NativeCyltabbarView from './CyltabbarViewNativeComponent';
  */
 export type CYLTabBarImage = string | ImageSourcePropType;
 
+/**
+ * A static row of a long press card (`CYLTabBarItemLongPressItems`); a chosen row is reported by `onTabLongPressItemSelect`.
+ * The native side reads `identifier` and `title` only.
+ */
+export type CYLTabBarLongPressItem = {
+  identifier: string;
+  title: string;
+};
+
 export type CYLTabBarItem = {
   title?: string;
   image?: CYLTabBarImage;
@@ -22,6 +31,10 @@ export type CYLTabBarItem = {
    */
   iconColor?: string;
   selectedIconColor?: string;
+  /**
+   * Static rows of this tab's long press card; chosen rows go to `onTabLongPressItemSelect`.
+   */
+  longPressItems?: CYLTabBarLongPressItem[];
   /**
    * Any other key of the configuration file, e.g. CYLTabBarItemTitlePositionAdjustment.
    */
@@ -92,6 +105,10 @@ export type CYLTabBarPlusButton = {
    * The plus button selects a page of its own: `onTabSelect(-1, identifier)`.
    */
   pageIdentifier?: string;
+  /**
+   * Static rows of the plus button's long press card; chosen rows go to `onTabLongPressItemSelect` (index -1).
+   */
+  longPressItems?: CYLTabBarLongPressItem[];
 };
 
 /**
@@ -348,6 +365,7 @@ const CONTROLLER_KEYS: CYLKeyMap = [
 const ITEM_KEYS: CYLKeyMap = [
   ['title', 'CYLTabBarItemTitle', 'defined'],
   ['identifier', 'CYLTabBarItemIdentifier', 'defined'],
+  ['longPressItems', 'CYLTabBarItemLongPressItems', 'defined'],
   ['iconRenderingMode', 'CYLTabBarItemIconRenderingMode', 'truthy'],
   ['iconColor', 'CYLTabBarItemIconColor', 'truthy'],
   ['selectedIconColor', 'CYLTabBarItemSelectedIconColor', 'truthy'],
@@ -367,6 +385,7 @@ const PLUS_BUTTON_KEYS: CYLKeyMap = [
   ['showsSelection', 'CYLPlusButtonShowsSelection', 'defined'],
   ['identifier', 'CYLTabBarItemIdentifier', 'truthy'],
   ['pageIdentifier', 'CYLTabBarItemPageIdentifier', 'truthy'],
+  ['longPressItems', 'CYLTabBarItemLongPressItems', 'defined'],
   ['size', 'CYLPlusButtonSize', 'truthy'],
   ['imageSize', 'CYLPlusButtonImageSize', 'truthy'],
 ];
@@ -384,9 +403,9 @@ function copyKeys(target: Record<string, unknown>, source: object, keys: CYLKeyM
   }
 }
 
-function itemAttributes({ title, image, selectedImage, identifier, iconRenderingMode, iconColor, selectedIconColor, ...rest }: CYLTabBarItem): Record<string, unknown> {
+function itemAttributes({ title, image, selectedImage, identifier, iconRenderingMode, iconColor, selectedIconColor, longPressItems, ...rest }: CYLTabBarItem): Record<string, unknown> {
   const item: Record<string, unknown> = { ...rest };
-  copyKeys(item, { title, identifier, iconRenderingMode, iconColor, selectedIconColor }, ITEM_KEYS);
+  copyKeys(item, { title, identifier, iconRenderingMode, iconColor, selectedIconColor, longPressItems }, ITEM_KEYS);
   addImage(item, 'CYLTabBarItemImage', image);
   addImage(item, 'CYLTabBarItemSelectedImage', selectedImage);
   return item;

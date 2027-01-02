@@ -25,6 +25,18 @@ class CYLTabBarImage {
   final String value;
 }
 
+/// A static row of a long press card (`CYLTabBarItemLongPressItems`); a chosen row is reported by
+/// [CYLTabBar.onTabLongPressItemSelect]. The native side reads [identifier] and [title] only.
+@immutable
+class CYLTabBarLongPressItem {
+  const CYLTabBarLongPressItem({required this.identifier, required this.title});
+
+  final String identifier;
+  final String title;
+
+  Map<String, Object?> toConfiguration() => {'identifier': identifier, 'title': title};
+}
+
 /// A tab: the keys of `CYLTabBarControllerTabBarItemsAttributes`.
 @immutable
 class CYLTabBarItem {
@@ -37,6 +49,7 @@ class CYLTabBarItem {
     this.iconColor,
     this.selectedIconColor,
     this.attributes = const {},
+    this.longPressItems,
   });
 
   final String? title;
@@ -54,6 +67,9 @@ class CYLTabBarItem {
   final String? iconColor;
   final String? selectedIconColor;
 
+  /// Static rows of this tab's long press card; chosen rows go to [CYLTabBar.onTabLongPressItemSelect].
+  final List<CYLTabBarLongPressItem>? longPressItems;
+
   /// Any other key of a tab in the configuration file, e.g. `CYLTabBarItemTitlePositionAdjustment`.
   final Map<String, Object?> attributes;
 
@@ -66,6 +82,7 @@ class CYLTabBarItem {
         if (iconRenderingMode != null) 'CYLTabBarItemIconRenderingMode': iconRenderingMode,
         if (iconColor != null) 'CYLTabBarItemIconColor': iconColor,
         if (selectedIconColor != null) 'CYLTabBarItemSelectedIconColor': selectedIconColor,
+        if (longPressItems != null) 'CYLTabBarItemLongPressItems': [for (final row in longPressItems!) row.toConfiguration()],
       };
 }
 
@@ -91,7 +108,11 @@ class CYLTabBarPlusButton {
     this.showsSelection,
     this.identifier,
     this.pageIdentifier,
+    this.longPressItems,
   }) : assert(image != null || backgroundImage != null, 'a plus button needs an image or a background image');
+
+  /// Static rows of the plus button's long press card; chosen rows go to [CYLTabBar.onTabLongPressItemSelect] (index -1).
+  final List<CYLTabBarLongPressItem>? longPressItems;
 
   /// The button's image; or [backgroundImage], a picture with the title drawn on it.
   final CYLTabBarImage? image;
@@ -163,6 +184,7 @@ class CYLTabBarPlusButton {
         if (showsSelection != null) 'CYLPlusButtonShowsSelection': showsSelection,
         if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
         if (pageIdentifier != null) 'CYLTabBarItemPageIdentifier': pageIdentifier,
+        if (longPressItems != null) 'CYLTabBarItemLongPressItems': [for (final row in longPressItems!) row.toConfiguration()],
       };
 }
 

@@ -10,7 +10,7 @@ jest.mock('react', () => ({
   useMemo: (factory: () => unknown) => factory(),
 }));
 
-import { CYLTabBar } from '../CyltabbarView.native';
+import { buildConfiguration, CYLTabBar } from '../CyltabbarView.native';
 
 type NativeElement = { props: { onTabLongPressItemSelect: (event: { nativeEvent: Record<string, unknown> }) => void } };
 
@@ -38,3 +38,32 @@ describe('CYLTabBar onTabLongPressItemSelect', () => {
     ).not.toThrow();
   });
 });
+
+describe('longPressItems', () => {
+  // [EN] Rows of a tab and of the plus button become CYLTabBarItemLongPressItems; the native side reads identifier and title.
+  // [CN] 标签与加号按钮的行成为 CYLTabBarItemLongPressItems；原生端只读取 identifier 与 title。
+  it('maps the tab rows and the plus button rows to CYLTabBarItemLongPressItems', () => {
+    const configuration = buildConfiguration({
+      items: [
+        { title: 'Home', image: 'home' },
+        { title: 'Shop', image: 'shop', longPressItems: [{ identifier: 'a', title: 'A' }] },
+      ],
+      plusButton: { image: 'post_normal', longPressItems: [{ identifier: 'p', title: 'P' }] },
+    });
+    expect(configuration.CYLTabBarControllerTabBarItemsAttributes).toEqual([
+      { CYLTabBarItemTitle: 'Home', CYLTabBarItemImage: 'home' },
+      { CYLTabBarItemTitle: 'Shop', CYLTabBarItemImage: 'shop', CYLTabBarItemLongPressItems: [{ identifier: 'a', title: 'A' }] },
+    ]);
+    expect(configuration.CYLTabBarControllerPlusButton).toEqual({
+      CYLTabBarItemImage: 'post_normal',
+      CYLTabBarItemLongPressItems: [{ identifier: 'p', title: 'P' }],
+    });
+  });
+
+  it('omits the key when no rows are given', () => {
+    const configuration = buildConfiguration({ items: [{ title: 'Home' }], plusButton: { image: 'post_normal' } });
+    expect(configuration.CYLTabBarControllerTabBarItemsAttributes).toEqual([{ CYLTabBarItemTitle: 'Home' }]);
+    expect('CYLTabBarItemLongPressItems' in (configuration.CYLTabBarControllerPlusButton as object)).toBe(false);
+  });
+});
+
