@@ -133,7 +133,9 @@ const STYLES = ['liquidGlass', 'flatDesign'] as const;
 // [CN] 位于流动渐变上的文字随系统模式变化：深色模式为浅色文字，浅色模式为深色文字。
 function useInk() {
   const dark = useColorScheme() === 'dark';
-  return dark ? { text: '#FFFFFF', dim: '#FFFFFFB3' } : { text: '#000000', dim: '#3C3C43B3' };
+  return dark
+    ? { text: '#FFFFFF', dim: '#FFFFFFB3', surface: '#1C1C1E' }
+    : { text: '#000000', dim: '#3C3C43B3', surface: '#FFFFFF' };
 }
 
 function NavigationBar({ title }: Readonly<{ title: string }>) {
@@ -349,20 +351,20 @@ function EngineApiRow() {
         accessibilityLabel="CYLAnimationView, icons.riv"
       />
       <Pressable onPress={() => animation.current?.play()} accessibilityRole="button" accessibilityLabel={chinese ? '播放' : 'Play'}>
-        <Text style={styles.playStop}>{chinese ? '播放' : 'Play'}</Text>
+        <Text style={[styles.playStop, { color: ink.text }]}>{chinese ? '播放' : 'Play'}</Text>
       </Pressable>
       <Pressable onPress={() => animation.current?.restart()} accessibilityRole="button" accessibilityLabel={chinese ? '全部播放' : 'Play all'}>
-        <Text style={styles.playStop}>{chinese ? '全部播放' : 'Play all'}</Text>
+        <Text style={[styles.playStop, { color: ink.text }]}>{chinese ? '全部播放' : 'Play all'}</Text>
       </Pressable>
       <View style={styles.speedStepper} accessible accessibilityRole="adjustable" accessibilityLabel={chinese ? `倍速，${speedText} 倍` : `Speed, ${speedText} times`}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(event) => setSpeed((value) => Math.min(3, Math.max(0.25, value + (event.nativeEvent.actionName === 'increment' ? 0.25 : -0.25))))}>
         <Pressable onPress={() => setSpeed((value) => Math.max(0.25, value - 0.25))} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={styles.playStop}>−</Text>
+          <Text style={[styles.playStop, { color: ink.text }]}>−</Text>
         </Pressable>
         <Text style={[styles.rowTitle, { color: ink.text }]}>{`${speedText}×`}</Text>
         <Pressable onPress={() => setSpeed((value) => Math.min(3, value + 0.25))} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={styles.playStop}>+</Text>
+          <Text style={[styles.playStop, { color: ink.text }]}>+</Text>
         </Pressable>
       </View>
       <Switch value={loops} onValueChange={setLoops} accessibilityLabel={chinese ? '循环播放' : 'Loop'} />
@@ -385,7 +387,7 @@ function BellPage({ styleIndex, onStyle, iconSource, onIconSource, playback }: R
         <View style={styles.bellHeader}>
           <CYLAnimationView file="menu_button.riv" options={{ stateMachine: 'State Machine', input: 'isOpen', duration: 0 }} playing={open} style={styles.menuButton} />
           <Pressable onPress={() => setOpen((value) => !value)}>
-            <Text style={styles.playStop}>{chinese ? '播放 / 停止' : 'Play / Stop'}</Text>
+            <Text style={[styles.playStop, { color: ink.text }]}>{chinese ? '播放 / 停止' : 'Play / Stop'}</Text>
           </Pressable>
         </View>
         {/* FIX: issue #415 — SVGATabIconDemoView: SVGA files through the same engine, and the tab icon source. */}
@@ -396,19 +398,19 @@ function BellPage({ styleIndex, onStyle, iconSource, onIconSource, playback }: R
             ))}
           </View>
           <Pressable onPress={() => setSVGAPlaying((value) => !value)} accessibilityRole="button" accessibilityHint="SVGA">
-            <Text style={styles.playStop}>{chinese ? '播放 / 停止' : 'Play / Stop'}</Text>
+            <Text style={[styles.playStop, { color: ink.text }]}>{chinese ? '播放 / 停止' : 'Play / Stop'}</Text>
           </Pressable>
           <Pressable onPress={onIconSource} accessibilityRole="button" testID="SVGATabIconSourceSwitch">
-            <Text style={styles.playStop}>{chinese ? `Tab 图标来源：${source.titleCN}` : `Tab icon source: ${source.title}`}</Text>
+            <Text style={[styles.playStop, { color: ink.text }]}>{chinese ? `Tab 图标来源：${source.titleCN}` : `Tab icon source: ${source.title}`}</Text>
           </Pressable>
         </View>
         <EngineApiRow />
         <PlaybackControls {...playback} chinese={chinese} dark />
         <Text style={[styles.sectionTitle, { color: ink.text }]}>{chinese ? 'TabBar 外观' : 'Tab bar appearance'}</Text>
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: ink.surface }]}>
           <Pressable style={styles.row} onPress={onStyle}>
-            <Text style={styles.rowTitle}>{chinese ? '样式' : 'Style'}</Text>
-            <Text style={styles.rowDetail}>{STYLES[styleIndex] === 'flatDesign' ? 'FlatDesign' : 'Liquid Glass'}</Text>
+            <Text style={[styles.rowTitle, { color: ink.text }]}>{chinese ? '样式' : 'Style'}</Text>
+            <Text style={[styles.rowDetail, { color: ink.dim }]}>{STYLES[styleIndex] === 'flatDesign' ? 'FlatDesign' : 'Liquid Glass'}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -609,16 +611,16 @@ const styles = StyleSheet.create({
   startLabel: { color: '#000000', marginTop: 8, marginLeft: 8 },
   bellHeader: { alignItems: 'center', paddingTop: 16, paddingBottom: 8, gap: 12 },
   menuButton: { width: 88, height: 88 },
-  playStop: { color: '#0A84FF', fontSize: 17, fontWeight: '600' },
+  playStop: { fontSize: 17, fontWeight: '600' },
   sectionTitle: { fontSize: 15, fontWeight: '600', color: '#EBEBF5', marginHorizontal: 32, marginTop: 24, marginBottom: 8 },
-  card: { borderRadius: 14, backgroundColor: '#1C1C1E', marginHorizontal: 16, overflow: 'hidden' },
+  card: { borderRadius: 14, marginHorizontal: 16, overflow: 'hidden' },
   row: { minHeight: 52, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   svgaIcons: { flexDirection: 'row', gap: 24 },
   engineRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: 8, marginHorizontal: 16, marginTop: 12 },
   speedStepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   svgaIcon: { width: 64, height: 64 },
-  rowTitle: { fontSize: 16, color: '#FFFFFF' },
-  rowDetail: { fontSize: 14, color: '#8E8E93' },
+  rowTitle: { fontSize: 16 },
+  rowDetail: { fontSize: 14 },
   signIn: { backgroundColor: '#F2F2F7', borderRadius: 20, padding: 30, gap: 12 },
   signInCenter: { textAlign: 'center' },
   field: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 10, borderWidth: 1, borderColor: '#0000001A', paddingLeft: 8 },
