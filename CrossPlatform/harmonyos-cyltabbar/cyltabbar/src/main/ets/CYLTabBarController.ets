@@ -604,7 +604,7 @@ export struct CYLTabBarController {
   didDoubleTap?: (index: number, identifier: string) => void;
   /** [EN] cyl_tabBarItemDoubleTapInterval (ms), 300 by default. [CN] 双击间隔（毫秒），默认 300。 */
   @Prop doubleTapInterval: number = 300;
-  /** [EN] cyl_swipeToSwitchTabEnabled: swipe the page left / right for the next / previous tab. [CN] 左右滑动页面切换到下一个 / 上一个 Tab。 */
+  /** [EN] cyl_swipeToSwitchTabEnabled: swipe the page left / right for the next / previous tab; in right to left the two change places, as iOS. [CN] 左右滑动页面切换到下一个 / 上一个 Tab；右到左布局时两者对调，与 iOS 一致。 */
   @Prop swipeToSwitchTabEnabled: boolean = false;
   @State private tapScale: number[] = [];
   @State private tapAngle: number[] = [];
@@ -1632,7 +1632,9 @@ export struct CYLTabBarController {
     }
     if (this.slideTransitionDuration > 0 && index !== this.selectedIndex && index >= 0 && this.selectedIndex >= 0) {
       const order = this.cylOrderNow();
-      this.slideOffset = order.indexOf(index) > order.indexOf(this.selectedIndex) ? 100 : -100;
+      // [EN] The new page comes in from the side the swipe moves toward: the other side in right to left, as iOS. [CN] 新页面从滑动的方向一侧进入：右到左布局时为另一侧，与 iOS 一致。
+      const rightToLeft = i18n.isRTL(i18n.System.getAppPreferredLanguage());
+      this.slideOffset = (order.indexOf(index) > order.indexOf(this.selectedIndex)) !== rightToLeft ? 100 : -100;
       animateTo({ duration: this.slideTransitionDuration, curve: Curve.EaseOut }, () => { this.slideOffset = 0; });
     }
     if (index === this.selectedIndex && index >= 0) {

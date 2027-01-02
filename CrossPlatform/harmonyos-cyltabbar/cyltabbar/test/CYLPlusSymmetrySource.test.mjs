@@ -72,3 +72,10 @@ test('More: no property of the name of an attribute, the title offset, the dot w
   assert.match(more, /markAnchor\(\{ x: '50%', y: '50%' \}\)\s+\.position\(\{ x: this\.iconSize \+ 2 \+ CYLBadgeAppearance\.globalAppearance\.centerOffset\.horizontal,\s+y: CYLBadgeAppearance\.globalAppearance\.centerOffset\.vertical \}\)/);
   assert.match(controller, /titleOffsetY: this\.titlePositionAdjustment\.vertical,/);
 });
+
+test('the page swipe step and the slide of the new page both follow the layout direction', () => {
+  // [EN] A sign written inline would pass the node tests of cylSwipeStep and still fail in right to left on the device. [CN] 直接写入的符号会通过 cylSwipeStep 的 node 测试，却在右到左设备上出错。
+  assert.match(controller, /cylSwipeStep\(event\.offsetX, i18n\.isRTL\(i18n\.System\.getAppPreferredLanguage\(\)\)\)/);
+  assert.doesNotMatch(controller, /offsetX < 0 \? 1 : -1/);
+  assert.match(member('private cylDoSelect('), /const rightToLeft = i18n\.isRTL\(i18n\.System\.getAppPreferredLanguage\(\)\);\s+this\.slideOffset = \(order\.indexOf\(index\) > order\.indexOf\(this\.selectedIndex\)\) !== rightToLeft \? 100 : -100;/);
+});

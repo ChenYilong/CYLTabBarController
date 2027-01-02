@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: HarmonyOS page swipe and slide follow the layout direction in right to left / 修复：HarmonyOS 页面滑动与滑入动画在右到左布局下跟随布局方向
+
+- **[EN]** Swiping the page now switches tabs the way iOS does in right to left: a swipe to the right goes to the next tab, a swipe to the left to the previous one. With a slide transition, the new page comes in from the side the swipe moves toward, so it follows the finger. Left to right does not change. The direction comes from the app's preferred language (`i18n.isRTL`), as the badge mirroring does; an app that follows the system language and runs on an Arabic system is the case to check on a device. Not run on a device yet (see `docs/HarmonyOS-Issues.md`, row 65).
+- **[CN]** 页面滑动切换 Tab 在右到左布局下与 iOS 一致：向右滑动切换到下一个 Tab，向左滑动切换到上一个。使用滑入动画时，新页面从滑动的方向一侧进入，跟随手指。从左到右的布局不变。方向取自应用的首选语言（`i18n.isRTL`），与角标镜像相同；跟随系统语言且系统为阿拉伯语的情况需要在设备上确认。尚未在设备上运行（见 `docs/HarmonyOS-Issues.md` 第 65 行）。
+
 ### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
 - **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.
