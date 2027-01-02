@@ -131,8 +131,9 @@ comment() {
       RAWNAME=$(shot_name "$1" "$FILE")
       RAWNAME=${RAWNAME%.png}
       NAME=$(printf '%s' "$RAWNAME" | LC_ALL=C tr -c 'A-Za-z0-9._@-' '_')
+      URLNAME=$(printf '%s' "$RAWNAME" | LC_ALL=C sed -e 's/%/%25/g' -e 's/"/%22/g' -e 's/</%3C/g' -e 's/>/%3E/g' -e 's/ /%20/g' -e 's/#/%23/g' -e 's/?/%3F/g')
       if [ "$COLUMN" = 0 ]; then echo '<tr>'; fi
-      echo "<td><img src=\"$RAW/$PREFIX$RAWNAME.png\" width=\"180\" alt=\"$NAME\"><br>$NAME</td>"
+      echo "<td><img src=\"$RAW/$PREFIX$URLNAME.png\" width=\"180\" alt=\"$NAME\"><br>$NAME</td>"
       COLUMN=$(((COLUMN + 1) % 4))
       if [ "$COLUMN" = 0 ]; then echo '</tr>'; fi
     done

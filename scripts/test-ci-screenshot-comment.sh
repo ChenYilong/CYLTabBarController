@@ -141,7 +141,7 @@ mkdir "$WORK/unsafe"
 printf image > "$WORK/unsafe/<img>.png"
 : > "$FAKE_LOG"
 FAKE_IDS="" sh "$SCRIPT" comment "$WORK/unsafe" f00d > /dev/null
-if ! grep -qF '<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/f00d/CYLTabBarController/docs/assets/ci-pr-7-5-1-<img>.png" width="180" alt="_img_"><br>_img_</td>' "$FAKE_LOG"; then
-  fail "raw artifact URL with sanitized label"
+if ! grep -qF '<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/f00d/CYLTabBarController/docs/assets/ci-pr-7-5-1-%3Cimg%3E.png" width="180" alt="_img_"><br>_img_</td>' "$FAKE_LOG"; then
+  fail "encoded artifact URL with sanitized label"
 fi
-echo "ok image URLs match pushed names and labels stay sanitized"
+echo "ok image URLs are encoded and labels stay sanitized"
