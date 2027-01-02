@@ -574,5 +574,23 @@
     "evidence": "Emulator run on fd786fa59 (Mate 70 Pro emulator, 1316x2832, API 21, 2026-12-24), pixels of the window about every 100 ms: the Liquid Glass bar (at rest y 2510) is painted at the top of the page (y 178) while the keyboard opens and at y 1786 to 1886 while it closes; the FlatDesign bar (at rest y 2538) at y 2400 to 2464 while it opens. With the keyboard up nothing is wrong. In the classic style no picture shows it; in some runs the layout has the bar right above the keyboard for about 20 ms while it opens [CN] 在 fd786fa59 上的模拟器运行（Mate 70 Pro 模拟器，1316x2832，API 21，2026-12-24），约每 100 ms 读取一次窗口像素：Liquid Glass 的 TabBar（静止时 y 2510）在键盘弹出时绘制于页面顶部（y 178），收起时绘制于 y 1786 到 1886；扁平样式的 TabBar（静止时 y 2538）在弹出时绘制于 y 2400 到 2464。键盘弹出后均正常。经典样式下没有截图显示该问题；在部分运行中，键盘弹出期间布局里的 TabBar 会在键盘紧上方停留约 20 ms",
     "cause": "The bar leaves the layout with Visibility.None on its container, which has a slide transition: ArkUI draws the bar on its way out from wherever the resized page puts it, and on its way back at the bottom of a page that is still growing [CN] TabBar 通过容器的 Visibility.None 退出布局，而容器带有滑动过渡：ArkUI 在其离开途中从缩小后的页面所给的位置开始绘制，返回时则绘制在仍在变高的页面底部",
     "fix": "The row is hidden at once when the keyboard comes, on a node between the container and the row, so the slide of the container draws nothing and the fill of the Liquid Glass capsule is kept. On API 21 ArkUI lays out the resized page right after keyboardHeightChange, before the next frame writes the state, so the layout still had the bar visible above the keyboard for 6 to 47 ms: an empty animateTo writes the state at the event. In the public source of API 12 to 18 the page is laid out before the event reaches the app, and the call only saves the wait for the next frame; API 12 to 20 were not run. avoidAreaChange is no help here, it came 1 to 37 ms after keyboardHeightChange in 23 of 23 openings; it is only the way back when the keyboard of another window goes. It is shown 400 ms after the keyboardHeightChange to 0, when the keyboard has gone and the page has its size back but for the last 4 px. Known limits: a keyboard that the app draws itself (customKeyboard with supportAvoidance) is not followed in RESIZE mode; the app can set tabBarHidden while it is up. A controller that appears in RESIZE mode while the keyboard of its own window is up may show the bar for the first frames [CN] 键盘弹出时立即隐藏 Row 的内容；隐藏作用于容器与 Row 之间的节点，因此容器的滑动不绘制任何内容，液态玻璃胶囊的填充色也得以保留。在 API 21 上，ArkUI 在 keyboardHeightChange 之后立即为缩小的页面布局，早于下一帧写入状态，因此布局中 TabBar 仍会在键盘上方可见 6 到 47 ms：空的 animateTo 会在事件发生时立即写入状态。在 API 12 到 18 的公开源码中，页面在事件到达 App 之前已完成布局，此调用只是省去等待下一帧；API 12 到 20 未运行验证。avoidAreaChange 对此没有帮助，23 次弹出中它每次都比 keyboardHeightChange 晚 1 到 37 ms；它仅用于在其他窗口的键盘收起时恢复 TabBar。keyboardHeightChange 变为 0 之后 400 ms 再显示，此时键盘已收起，页面大小只差最后 4 px。已知限制：RESIZE 模式下不跟踪 App 自己绘制的键盘（customKeyboard 且 supportAvoidance）；App 可在其显示期间设置 tabBarHidden。若控制器在 RESIZE 模式下出现时，自己窗口的键盘已经弹出，最初几帧可能会显示 TabBar"
+  },
+  {
+    "id": 65,
+    "status": "TODO",
+    "scope": "CrossPlatform/harmonyos-cyltabbar/cyltabbar",
+    "title": "Right to left: the page swipe and the Liquid Glass drag are not mirrored [CN] 从右到左：翻页滑动与 Liquid Glass 拖动没有镜像",
+    "evidence": "Read from the code, not run on a device or emulator [CN] 来自代码阅读，未在设备或模拟器上运行",
+    "cause": "CYLTabBarController.ets: a swipe with offsetX < 0 goes to the next tab in any direction, and cylGlassSlotAt reads the finger's localX from the left edge; master does the same. The lens position is row 61 [CN] CYLTabBarController.ets：任何方向下 offsetX < 0 的滑动都切到下一个 Tab，cylGlassSlotAt 从左边缘读取手指的 localX；master 相同。镜片位置见第 61 行",
+    "fix": "None here; the fix for row 61 also changes the drag [CN] 本处未修复；第 61 行的修复也改动了拖动"
+  },
+  {
+    "id": 66,
+    "status": "TODO need 模拟器截图验证",
+    "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
+    "title": "Liquid Glass: the bar is solid white until a tab is tapped (owner report, 2026-12-30) [CN] 液态玻璃：点击 Tab 之前 TabBar 是纯白的（所有者报告，2026-12-30）",
+    "evidence": "Owner report; no screenshot yet. CYLLiquidGlassFill.test.mjs fails on e09a91518 [CN] 所有者报告；尚无截图。CYLLiquidGlassFill.test.mjs 在 e09a91518 上失败",
+    "cause": "Not traced. The bar row set a transparent background and the capsule modifier set a default fill; on the emulator the bar stayed white until a tab was tapped [CN] 未跟踪原因。TabBar 行设置透明背景，胶囊 modifier 设置默认填充；模拟器上点击 Tab 之前 TabBar 一直是白色的",
+    "fix": "The capsule modifier sets no background color; the row sets barTintColor, else none, so the bar is see-through from the start. FlatDesign still sets a fill in both places and is not changed [CN] 胶囊 modifier 不再设置背景色；行设置 barTintColor，否则无，因此 TabBar 从一开始就是透明的。扁平样式仍在两处设置填充，未改动"
   }
 ]

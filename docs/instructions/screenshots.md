@@ -13,8 +13,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - **CI preview screenshots of the Android examples (added 2026-12-31)**: on a pull request that is not a draft, the job `screenshots` of
   `.github/workflows/android.yml` uploads one artifact per example, `example-screenshot-android-<example>` (`app`, `example-gif`,
   `example-pag`, `example-rive`, `example-remoteconfig`), holding `01.png` (launch screen, first tab), then one PNG per further tab from left
-  to right, then one after a tap on the plus button. The files are the emulator's original PNGs without header, captions or footer, are not
-  committed, and are deleted after 7 days. They are previews, an exception to the **Screenshots** rule at the top of this
+  to right, then one after a tap on the plus button. The files are the emulator's original PNGs without header, captions or footer, are pushed to the image repository by the job `screenshot-comment` as new files (`ci-pr-<PR>-<run>-<attempt>-<name>.png`) and posted in a pull request comment; the run artifacts are deleted after 7 days. They are previews, an exception to the **Screenshots** rule at the top of this
   file and to its summary in `AGENTS.md` (tag `screenshots`): a screenshot used as evidence is still committed and labelled as described here.
 
 ## From instructions.md (moved 2026-11-22)

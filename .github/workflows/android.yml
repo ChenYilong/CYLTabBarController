@@ -2,12 +2,12 @@
 #      apps) on a Linux runner: unit tests (Robolectric), lint, release builds (R8), and the Maven bundle of
 #      scripts/publish-android.sh (built and checked, not uploaded). See docs/Android-Library.md.
 #      On a pull request that is not a draft, the job `screenshots` then runs the example apps on an emulator and uploads one PNG per tab and one
-#      after a tap on the plus button as the artifacts example-screenshot-android-<example> (nothing is committed or commented).
+#      after a tap on the plus button as the artifacts example-screenshot-android-<example> (the job `screenshot-comment` then posts them on the pull request).
 #      Run the same locally with: cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease
 # [CN] Android CI：在 Linux runner 上用 Gradle 构建 Example-Android（`cyltabbar` 库、`tabpages`、`demokit` 与五个演示 App）：单元测试
 #      （Robolectric）、lint、release 构建（R8），以及 scripts/publish-android.sh 的 Maven 上传包（构建并检查，不上传）。见 docs/Android-Library.md。
 #      非草稿 PR 上，之后 `screenshots` job 在模拟器上运行示例应用，为每个 Tab 各截一张 PNG，点击 PlusButton 后再截一张，作为 artifact
-#      example-screenshot-android-<示例> 上传（不提交、不评论）。
+#      example-screenshot-android-<示例> 上传（随后由 `screenshot-comment` job 在 PR 中发布）。
 #      本地运行：cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease
 name: Android
 
@@ -23,6 +23,8 @@ on:
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
       - "scripts/ci-android-example-screenshots.sh"
+      - "scripts/ci-screenshot-comment.sh"
+      - "scripts/test-ci-screenshot-comment.sh"
       - "scripts/android-api-map.py"
       - "scripts/ios-public-api.json"
       - "scripts/harmonyos-api-map.py"
@@ -42,6 +44,8 @@ on:
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
       - "scripts/ci-android-example-screenshots.sh"
+      - "scripts/ci-screenshot-comment.sh"
+      - "scripts/test-ci-screenshot-comment.sh"
       - "scripts/android-api-map.py"
       - "scripts/ios-public-api.json"
       - "scripts/harmonyos-api-map.py"
@@ -167,12 +171,11 @@ jobs:
             Example-Android/*/build/test-results/
           if-no-files-found: ignore
 
-  # [EN] Screenshots of the Android example apps, as artifacts only (scripts/ci-android-example-screenshots.sh): nothing is committed, commented or
-  #      published. It runs after `android`, on a pull request that is not a draft, never after a failed or cancelled build; being sequential, it needs
+  # [EN] Screenshots of the Android example apps, as artifacts only (scripts/ci-android-example-screenshots.sh): the job `screenshot-comment` posts them on the pull request. It runs after `android`, on a pull request that is not a draft, never after a failed or cancelled build; being sequential, it needs
   #      no stop job (docs/instructions/ci-cd.md, rule 10). A failed debug build, KVM setup or capture is a warning and the job stays green; a failed upload does not fail the job either.
   #      For example, checkout, Java setup, Gradle setup, the job's 70-minute limit, or a lost runner can still turn it red.
   #      A build or KVM step killed by its timeout prints no warning of its own; what the run page shows for that case has not been seen.
-  # [CN] Android 示例应用截图，仅作为 artifact（scripts/ci-android-example-screenshots.sh）：不提交、不评论、不发布。在 `android` 之后运行，仅限非草稿
+  # [CN] Android 示例应用截图，仅作为 artifact（scripts/ci-android-example-screenshots.sh）：上传为 artifact，由 `screenshot-comment` job 在 PR 中发布。在 `android` 之后运行，仅限非草稿
   #      PR，构建失败或取消后不运行；因为是串行的，不需要 stop job（docs/instructions/ci-cd.md，规则 10）。debug 构建、KVM 设置或截图失败只给出警告，job 仍为绿色；上传失败也不会让 job 失败。
   #      例如 checkout、Java 设置、Gradle 设置、job 的 70 分钟时限，或 runner 丢失，仍会让 job 变红。
   #      因超时被终止的构建或 KVM 步骤不会打印自己的警告；这种情况下运行页面显示什么，尚未观察到。
@@ -281,3 +284,88 @@ jobs:
           if-no-files-found: warn
           overwrite: true
           retention-days: 7
+
+  # [EN] Tests the PR revision in a read-only job, after `screenshots`, so the test script is present without running PR code in the
+  #      privileged comment job. [CN] 在只读 job 中测试 PR 版本，且在 `screenshots` 之后运行，确保有测试脚本，同时不在有权限的评论 job 中运行 PR 代码。
+  screenshot-comment-test:
+    name: Screenshot comment test 截图评论测试
+    needs: [changes, screenshots]
+    if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && needs.screenshots.result == 'success'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('android-{0}-screenshot-comment-test', github.ref) || format('android-skip-{0}-screenshot-comment-test', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Test the script 测试脚本
+        run: sh scripts/test-ci-screenshot-comment.sh
+
+  # [EN] Posts the screenshots of `screenshots` on the pull request (scripts/ci-screenshot-comment.sh): the PNG files go to the image
+  #      repository as new files of this run (docs/Screenshot-Guidelines.md, "Where screenshots are stored"), and one marked comment shows
+  #      them. Only on a pull request that is not a draft, from this repository (a fork's token cannot write or read the secret), and
+  #      after `screenshots` succeeded. The publishing script comes from the base branch, so the secret never runs code of the pull request.
+  #      Missing screenshots only warn. It runs after `screenshots`, so it needs no stop job (docs/instructions/ci-cd.md, rule 10).
+  # [CN] 把 `screenshots` 的截图发布到拉取请求（scripts/ci-screenshot-comment.sh）：PNG 作为本次运行的新文件进入图片仓库
+  #      （docs/Screenshot-Guidelines.md，“存放位置”），并由一条带标记的评论展示。仅限非草稿 PR、来自本仓库的 PR（fork 的 token 无写入与读取 secret
+  #      的权限），且 `screenshots` 成功之后。发布脚本取自基础分支，因此 secret 从不运行拉取请求中的代码。缺少截图只给出警告。
+  screenshot-comment:
+    name: Screenshot comment 截图评论
+    needs: [changes, screenshots, screenshot-comment-test]
+    if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository && needs.screenshots.result == 'success'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('android-{0}-screenshot-comment', github.ref) || format('android-skip-{0}-screenshot-comment', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # [EN] The base branch, not the head: see the job comment. [CN] 基础分支而非 head：见 job 注释。
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - id: needed
+        name: Screenshot sources changed? 截图来源是否改变？
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: sh scripts/ci-screenshot-comment.sh needed
+      - if: steps.needed.outputs.needed == 'true'
+        name: Download the screenshots 下载截图
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: example-screenshot-android-*
+          path: ${{ runner.temp }}/screenshots
+      - id: files
+        if: steps.needed.outputs.needed == 'true'
+        name: Any screenshot? 有截图吗？
+        run: |
+          COUNT=$(find "$RUNNER_TEMP/screenshots" -type f -name '*.png' | wc -l | tr -d ' ')
+          echo "PNG files: $COUNT"
+          if [ "$COUNT" = 0 ]; then echo "::warning::No screenshot artifact; nothing pushed or commented."; fi
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+      - id: push
+        name: Push to the image repository 推送到图片仓库
+        if: steps.needed.outputs.needed == 'true' && steps.files.outputs.count != '0'
+        env:
+          IMAGE_REPO_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/ci-screenshot-comment.sh push "$RUNNER_TEMP/screenshots"
+      - name: Comment on the pull request 在拉取请求中评论
+        if: steps.needed.outputs.needed == 'true' && steps.files.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          IMAGE_SHA: ${{ steps.push.outputs.sha }}
+        run: sh scripts/ci-screenshot-comment.sh comment "$RUNNER_TEMP/screenshots" "$IMAGE_SHA"

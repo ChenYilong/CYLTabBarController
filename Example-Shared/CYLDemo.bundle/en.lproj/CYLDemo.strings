@@ -485,4 +485,7 @@
 "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected" = "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected";
 "Flat: itemContentHorizontalInset unset" = "Flat: itemContentHorizontalInset unset";
 "Normal" = "Normal";
+"Refreshing…" = "Refreshing…";
+"Loading more…" = "Loading more…";
+"No more data" = "No more data";
 "Liquid Glass: itemContentHorizontalInset unset" = "Liquid Glass: itemContentHorizontalInset unset";

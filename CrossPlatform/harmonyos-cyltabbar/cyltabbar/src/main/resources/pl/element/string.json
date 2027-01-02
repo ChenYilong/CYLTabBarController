@@ -433,6 +433,10 @@
       "value": "Liquid Glass"
     },
     {
+      "name": "cyl_l10n_348d69965adb",
+      "value": "Loading more…"
+    },
+    {
       "name": "cyl_l10n_2e8e48a2ebfd",
       "value": "Przytrzymaj kartę lub przycisk plus"
     },
@@ -535,6 +539,10 @@
     {
       "name": "cyl_l10n_3826b8552c94",
       "value": "Następny utwór"
+    },
+    {
+      "name": "cyl_l10n_fd2346ac9e8d",
+      "value": "No more data"
     },
     {
       "name": "cyl_l10n_6adf97f83acf",
@@ -691,6 +699,10 @@
     {
       "name": "cyl_l10n_255c00a63f9d",
       "value": "Promień czerwonej kropki"
+    },
+    {
+      "name": "cyl_l10n_5c123dffc872",
+      "value": "Refreshing…"
     },
     {
       "name": "cyl_l10n_ba2e321351b3",

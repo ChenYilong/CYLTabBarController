@@ -45,7 +45,7 @@ written; (3) no build or simulator job of this task is running; (4) the machine 
 Mini Program home page. Android and HarmonyOS paging was verified later, see "Android and HarmonyOS paging". Flutter and
 React Native demos have no sectioned tag list: nothing to page. The remote config skin pages outside iOS stay unpaged.
 
-A pull to refresh (or a second tap on the selected tab, which starts the same header) shows the first page again and arms the load-more footer; a theme or appearance rebuild keeps the loaded pages. Only `Example` has pull to refresh on these pages; `Example-Swift`, `Example-Swift-04`, Android, HarmonyOS and the Mini Program demos have none.
+A pull to refresh (or a second tap on the selected tab, which starts the same header) shows the first page again and arms the load-more footer; a theme or appearance rebuild keeps the loaded pages. Only `Example` (iOS), HarmonyOS and the Mini Program demo have pull to refresh on these pages; `Example-Swift`, `Example-Swift-04` and Android have none.
 
 | Step | What | Expected |
 |:---|:---|:---|
@@ -68,9 +68,24 @@ HarmonyOS emulator (release build).
   came to rest at its end. It now also runs when the list is laid out, and keeps 100 dp of scroll room, so a tab loads its
   second page about 100 ms after it is first shown.
 - HarmonyOS: the tag list component reads its list once. The longer list is now applied to the same state.
-- Mini Program, read from the code, not run: nothing fills a page whose first 5 sections are shorter than the screen, so
-  `onReachBottom` has nothing to scroll.
+- Mini Program: `onReachBottom` had nothing to scroll when the first 5 sections were shorter than the screen; see the
+  next section for the fill and the retry.
 - Not verified: an Android release build, switch timing after this change, an expanded section kept across a new page.
+
+## [EN] Mini Program and HarmonyOS refresh header and footer (2 Jan 2027)
+
+Both demos now match the iOS table: a pull-to-refresh header and a load-more footer (PR 960 head `5ede34b80`, written on
+top of it, not committed).
+
+- Footer: "Loading more…" while sections remain, "No more data" after the last one. The strings are in
+  `Example-Shared/DemoList/ui-texts.json` and `CYLDemo.strings` (en, zh-Hans, zh-Hant), so the generated string tables keep them.
+- Header: "Refreshing…". Mini Program: `enablePullDownRefresh` and `onPullDownRefresh`. HarmonyOS: `Refresh` around the page
+  `List` (`cylRefreshTagPage`). A refresh shows the first 5 sections again, then fills the screen.
+- Mini Program fill: `cylFillViewport` retries up to 3 times, 100 ms apart, when `.cyl-page` is not found yet.
+- Verified: Mini Program in WeChat DevTools (5 → 10 → 14 sections, footer text, header while refreshing, a forced
+  missing-selector case still pages to the end) and HarmonyOS on the Mate 70 Pro emulator (API 21; footer at the end, header
+  on a pull from the top, 0 `DispatchKeyEvent failed`). Mini Program `npm test`: 1043 pass.
+- Not verified: the "Loading more…" footer text on HarmonyOS in a screenshot, other languages (they fall back to English).
 
 ## [CN] 计划
 
@@ -109,8 +124,21 @@ HarmonyOS emulator (release build).
 - Android：填充检查只执行一次，此时隐藏的 Tab 页高度为 0；仅略高于列表的页面也无法在末尾停稳。现在列表布局时也会检查，并保留
   100 dp 滚动余量，因此 Tab 首次显示约 100 毫秒后会加载第二页。
 - 鸿蒙：TagList 组件只读取一次列表，现在把更长的列表应用到同一个状态对象上。
-- 小程序（仅读代码，未运行）：首批 5 个分组不足一屏时没有补充加载，页面无法滚动，`onReachBottom` 无法触发。
+- 小程序：首批 5 个分组不足一屏时 `onReachBottom` 无法触发；补充加载与重试见下一节。
 - 未验证：Android release 包、本次修改后的切换耗时、加载新分页后已展开分组是否保持展开。
+
+## [CN] 小程序与鸿蒙的下拉刷新头和上拉加载尾（2027-01-02）
+
+两端示例现与 iOS 表格一致：下拉刷新头与上拉加载尾（PR 960 的 `5ede34b80` 之上编写，未提交）。
+
+- 加载尾：还有分组时显示 “Loading more…”，最后一个分组之后显示 “No more data”。文字在 `Example-Shared/DemoList/ui-texts.json`
+  与 `CYLDemo.strings`（en、zh-Hans、zh-Hant）中，生成的字符串表因此保留它们。
+- 刷新头：“Refreshing…”。小程序：`enablePullDownRefresh` 与 `onPullDownRefresh`。鸿蒙：页面 `List` 外包一层 `Refresh`
+  （`cylRefreshTagPage`）。刷新后重新只显示前 5 个分组，再补满一屏。
+- 小程序补充加载：找不到 `.cyl-page` 时 `cylFillViewport` 最多重试 3 次，间隔 100 毫秒。
+- 已验证：小程序在微信开发者工具中（5 → 10 → 14 个分组、加载尾文字、刷新中的刷新头、强制选择器为空时仍能翻到最后）；
+  鸿蒙在 Mate 70 Pro 模拟器上（API 21；末尾的加载尾、从顶部下拉的刷新头、`DispatchKeyEvent failed` 为 0）。小程序 `npm test`：1043 通过。
+- 未验证：鸿蒙 “Loading more…” 加载尾文字的截图，以及其他语言（回退为英文）。
 
 ## [CN] 一次性集中测试（2026-12-31）
 
@@ -122,7 +150,7 @@ HarmonyOS emulator (release build).
 **范围。** 本次验证：三个 iOS 示例、CollectionViewClassifyMenu（本地 CI 预演）以及 `release.sh 1.120.0 --dry-run`。
 **未验证（静态编写，由所有者手动确认）：** 小程序首页的每页 5 个分组。Android 与鸿蒙的分页已在之后验证，见“Android 与鸿蒙分页”。Flutter 与 React Native 示例没有分组 TagList，无需分页。非 iOS 的远程配置换肤页未分页。
 
-下拉刷新（或再次点击已选中的 Tab，触发同一个刷新头）后只显示第一页，并重新启用上拉加载；切换主题或外观的重建保留已加载分页。只有 `Example` 的这些页面带下拉刷新；`Example-Swift`、`Example-Swift-04`、Android、HarmonyOS 与小程序示例没有。
+下拉刷新（或再次点击已选中的 Tab，触发同一个刷新头）后只显示第一页，并重新启用上拉加载；切换主题或外观的重建保留已加载分页。只有 `Example`（iOS）、鸿蒙与小程序示例的这些页面带下拉刷新；`Example-Swift`、`Example-Swift-04` 与 Android 没有。
 
 | 步骤 | 内容 | 预期 |
 |:---|:---|:---|

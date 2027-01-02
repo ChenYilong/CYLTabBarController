@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CAFEF2000000000000000010 /* CYLFirebaseRemoteConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF2000000000000000011 /* CYLFirebaseRemoteConfig.swift */; };
 		0D3076B2A7534FEFAD5D536E /* green_lottie_tab_news_dark.json in Resources */ = {isa = PBXBuildFile; fileRef = 9DA7B521B8514204A8080998 /* green_lottie_tab_news_dark.json */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		17CA21E30A8FFCB9D0FC1E35 /* ReactNativeHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = 920F69A9DF98D37C8308D020 /* ReactNativeHeaders */; };
@@ -34,6 +35,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		CAFEF2000000000000000011 /* CYLFirebaseRemoteConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLFirebaseRemoteConfig.swift; path = CyltabbarExample/CYLFirebaseRemoteConfig.swift; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* CyltabbarExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CyltabbarExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = CyltabbarExample/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = CyltabbarExample/Info.plist; sourceTree = "<group>"; };
@@ -80,6 +82,7 @@
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
 				CAFEF1000000000000000211 /* CYLFirebaseRemoteConfig.m */,
+				CAFEF2000000000000000011 /* CYLFirebaseRemoteConfig.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
@@ -312,6 +315,7 @@
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
 				CAFEF1000000000000000210 /* CYLFirebaseRemoteConfig.m in Sources */,
+				CAFEF2000000000000000010 /* CYLFirebaseRemoteConfig.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
