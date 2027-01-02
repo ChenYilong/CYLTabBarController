@@ -1,16 +1,20 @@
-# macOS only: Xcode, simulator, local builds (tag: `macos`)
+# iOS, macOS only: Xcode, simulator, local builds (tag: `macos`)
 
-Full text of the `macos` rules. [AGENTS.md](../../AGENTS.md#macos-only-xcode-simulator-local-builds-tag-macos) keeps the summary of this tag;
+Full text of the `macos` rules. [AGENTS.md](../../AGENTS.md#ios-macos-only-xcode-simulator-local-builds-tag-macos) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
+
+**Superseded 2026-12-27 (owner):** where this file says "the ObjC example", read the root example `Example/`, in whatever
+language it is written; the project format, app icon and launch screen rules stay. Native iOS examples must have no
+Objective-C code and no `Podfile` ([examples.md](examples.md)).
 
 - **Xcode project files** keep the ObjC example's format (`objectVersion = 46`, `compatibilityVersion = "Xcode 3.2"`, no folder sync, deployment target below 27), or CI on Xcode 26 fails. Check before committing any `.xcodeproj` change. Full rules: the `cyl-xcode-compat` skill.
 - **Clean before every build and run**: build into an empty derived data folder (delete it first, or pass a new
-  `-derivedDataPath`), for apps, tests and scripts alike. The Objective-C demo does not relink after a change in the
+  `-derivedDataPath`), for apps, tests and scripts alike. The root demo does not relink after a change in the
   library only, so a reused build tests an old binary and its result means nothing (2026-11-09: two experiments ran
   stale code). Confirm a new symbol is in the app (`strings <app>/<binary> | grep <symbol>`) when in doubt.
 - **Simulator**: run `scripts/free-ram.sh` before every simulator use. Details and common failures: the `cyl-verify` skill.
-- **Releasing RAM by hand** (a developer step, never an agent step unless the owner asks): [docs/Release-RAM.md](../Release-RAM.md) with `release-ram.sh` (macOS) and `release-ram.ps1` (Windows); it quits apps and restarts simulators, so run it only when no session is debugging, and never shut down simulators of other sessions.
+- **Releasing RAM by hand** (a developer step, never an agent step unless the owner asks): [docs/Release-RAM.md](../Release-RAM.md) with `scripts/release-ram.sh` (macOS) and `scripts/release-ram.ps1` (Windows); it quits apps and restarts simulators, so run it only when no session is debugging, and never shut down simulators of other sessions.
 
 ## Xcode projects: packages, app icon, launch screen
 

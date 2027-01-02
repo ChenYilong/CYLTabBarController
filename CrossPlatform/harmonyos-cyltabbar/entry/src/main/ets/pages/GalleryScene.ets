@@ -1,4 +1,4 @@
-import { promptAction } from '@kit.ArkUI';
+import { promptAction, LengthMetrics } from '@kit.ArkUI';
 import {
   CYLLocalizedString, cyl_localizationKey, CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLBadge, CYLBadgeAnimationType,
   CYLTabBarStyleType, CYLTabButtonTapAnimationType, CYLEdgeInsets
@@ -73,8 +73,9 @@ struct GalleryScene {
     this.badges = this.tabs.map(() => new CYLBadge());
     (scene.badges ?? []).forEach((value: string | undefined, i: number) => {
       if (value !== undefined && i < this.badges.length) {
-        if (scene.badgeColor !== undefined) {
-          this.badges[i].backgroundColor = scene.badgeColor;
+        const color: string | undefined = scene.badgeColors?.[i] ?? scene.badgeColor;
+        if (color !== undefined) {
+          this.badges[i].backgroundColor = color;
         }
         this.badges[i].showBadgeValue(value, scene.tapAnimation === CYLTabButtonTapAnimationType.Bounce ? CYLBadgeAnimationType.Bounce : CYLBadgeAnimationType.None);
       }
@@ -135,7 +136,7 @@ struct GalleryScene {
           .accessibilityGroup(true)
           .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
-        Text(this.scene.title)
+        Text(CYLLocalizedString(this.scene.title))
           .fontSize(17)
           .fontWeight(FontWeight.Medium)
           .layoutWeight(1)
@@ -144,11 +145,11 @@ struct GalleryScene {
           .maxFontSize(17)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .textAlign(TextAlign.Center)
-          .margin({ right: 52 })
+          .margin({ end: LengthMetrics.vp(52) })
       }
       .height(44)
       .width('100%')
-      .padding({ left: 12 })
+      .padding({ start: LengthMetrics.vp(12) })
       .backgroundColor($r('app.color.cyl_bar_background'))
 
       CYLTabBarController({

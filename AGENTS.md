@@ -15,7 +15,7 @@ When code and `docs/` disagree, code wins, then `docs/`. Fix the wrong one in th
 
 ## Instruction format
 
-Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference` (not required; do not read by default): open it only when a task touches the tag (a keyword of the tag appears in the task). Instruction files (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) stay under 200 lines; what does not fit goes into the tag's file in `docs/instructions/`. Except for the final table, no other part of this file may contain links.
+Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference`. Four of these files are required in full: `behavioral` (before any task), `examples` (before any example operation), `ci-cd` (before any CI/CD operation) and `git` (before any git operation). The others are by reference only, opened when a task touches the tag (a keyword of the tag appears in the task): `file-scope`, `task-workflow`, `documentation`, `code`, `accessibility-localization`, `animation`, `resources`, `plus-button`, `badges`, `cross-platform`, `dependencies`, `macos`, `windows-harmonyos`, `testing`, `screenshots`, `assets`, `docs-lookup`, `reply-greeting`, `instructions` (the simulator run rules in `macos` are read before a simulator run). An agent file (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) is 200 lines or less; what does not fit goes where it fits: rules into `docs/instructions/`, how-to into the `cyl-*` skills, the code map and background into `docs/instructions/learn-codebase/`. Except for the final table, no other part of this file may contain links.
 
 ## File access scope (tag: `file-scope`)
 
@@ -35,7 +35,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Documentation and skills (tag: `documentation`)
 
-- Skills live in `.agents/skills` (`.claude/skills` points there); use the `cyl-*` skills; third-party skills only through `scripts/sync-agent-skills.py`.
+- Skills live in `docs/instructions/skills` (`.agents/skills` and `.claude/skills` link there); use the `cyl-*` skills; third-party skills only through `scripts/sync-agent-skills.py`. Links inside `cyl-*` skills are written for `docs/instructions/skills/<skill>/`; through `.claude/skills` open the document by the path in the link text, from the repository root.
 - Every new API, feature, limit, or demo updates its `docs/` file, `README.md`, and the `cyl-*` skills (at least a `cyl-api-map` row) in the same change.
 - Docs and comments are bilingual: read the `[EN]` part, skip `[CN]`; write both. Run `python3 scripts/update-docs-navigation.py` after doc changes; never edit generated blocks.
 - Full rule: at reference of this tag (not required; do not read by default).
@@ -68,7 +68,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Run `python3 scripts/check-resource-parity.py`.
 - Full rule: at reference of this tag (not required; do not read by default).
 
-## Plus button (tag: `plus-button`)
+## Plus button, iOS (tag: `plus-button`)
 
 - Read `docs/PlusButton.md` before changing plus button images, its stand-in, or theming (Liquid Glass stand-in shows only the normal image).
 - `-[CYLPlusButton cyl_updateLiquidGlassMask]` and the title-keeps-lens switch are known sources of plus button bugs: turn them off first on any plus button bug.
@@ -81,7 +81,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Examples and demos (tag: `examples`)
 
-- iOS examples, CI and README demos take dependencies through SwiftPM versions, with no Podfile (owner, 2026-12-06). Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example. Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+- iOS examples, CI and README demos take dependencies through SwiftPM versions, with no Podfile (owner, 2026-12-06). Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example. **Superseded 2026-12-27 (owner):** that is the root example `Example/`, in whatever language it is written; native iOS examples must have no `Podfile.lock` either and no Objective-C code, and use SwiftPM in every project and workspace (a workspace only where SwiftPM needs it). React Native and Flutter iOS hosts (added 2026-12-28): Swift wherever Swift can do the job (scope, named files and the exception to confirm: tag `examples`). Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
 - Tag lists and CYLTabBarController show Liquid Glass first, with a tap control to switch to flat; pages behind the bar have a waving gradient: `#A6FFE8` → `#B8B8C9` in light mode, `#00033F` → `#005B6B` in dark mode (the owner's iTerm2 colors on a light or dark base).
 - Principle: in light mode an example page has a light background, in dark mode a dark one, clearly different, so components are tested over both.
 - The first tab's cover is the example app's own icon, round and 37 pt, with a light and a dark image: on iOS the resources `home_select_cover_light` and `home_select_cover_dark` (`home_select_cover` keeps the light one), the image files named `home_select_cover_ios_light` / `_ios_dark` / `_android_light` / `_android_dark`; no third-party mark without the owner's go; record where the image comes from.
@@ -100,9 +100,9 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Upstream projects used for a port: bring in their open pull requests and list their open issues with a score.
 - Full rule: at reference of this tag (not required; do not read by default).
 
-## macOS only: Xcode, simulator, local builds (tag: `macos`)
+## iOS, macOS only: Xcode, simulator, local builds (tag: `macos`)
 
-- Xcode projects keep the Objective-C example's format (`objectVersion = 46`); dependencies are Swift packages (no Podfile); app icon and launch screen from the ObjC example; no copied sources.
+- Xcode projects keep the Objective-C example's format (`objectVersion = 46`); dependencies are Swift packages (no Podfile); app icon and launch screen from the ObjC example; no copied sources. **Superseded 2026-12-27 (owner):** "the ObjC example" is the root example `Example/`, in whatever language it is written; the format, icon and launch screen rules stay.
 - Clean before every build (new derived data folder); run `scripts/free-ram.sh` before the simulator; details in `cyl-verify` and `cyl-xcode-compat`.
 - **Before you run a simulator you must read the simulator run rules** ([docs/instructions/macos.md](docs/instructions/macos.md#simulator-run-rules-added-2026-11-25), or the `cyl-verify` skill, "Running the simulator"), or this text: After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done.
 - Full rule: at reference of this tag (not required; do not read by default).
@@ -122,8 +122,8 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Screenshots (tag: `screenshots`)
 
-- Every screenshot is committed under `docs/assets/` with its document, original pixels, labeled header / captions / footer by `scripts/stitch-screenshots.py`, checked by `scripts/check-screenshot-labels.py`; one column first; 72 px above a raised plus button. Full rules: `docs/Screenshot-Guidelines.md`.
-- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+- Every screenshot (exception: the Android example artifacts named in `docs/instructions/screenshots.md`, previews that live only in the CI run) is committed under `docs/assets/` with its document, original pixels, labeled header / captions / footer by `scripts/stitch-screenshots.py`, checked by `scripts/check-screenshot-labels.py`; one column first; 72 px above a raised plus button. Full rules: `docs/Screenshot-Guidelines.md`.
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored" (exception: the CI previews named in docs/instructions/screenshots.md). All label and layout rules stay.**
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Attachments and images (tag: `assets`)
@@ -137,19 +137,20 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## CI/CD waiting and local verification (tag: `ci-cd`)
 
 - **Before any CI/CD operation (push to watch, merge after CI, tag, release, publish, environment, secret or workflow change), read the `ci-cd` reference doc in full, then operate (owner, 2026-12-07).** Set up the `release` environment and the publish workflow on master yourself with `gh` (workflow scope); publish a new pub.dev package's first version by hand on this machine (`dart pub publish`), then give the owner the automated-publishing values (tag pattern `{{version}}`, "require environment" off); set and confirm `PUB_DEV_ENABLED=true` with `gh variable set` / `gh variable list`. Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner).
-- Push once after the fixes (batch them; a push no longer cancels the previous head's run); no skip markers; read results by the full head SHA; do not poll in short loops. **With every CI run, dry-run the local CI on the same commit, fix it until it is all green before GitHub CI reports, post the dry-run result on the pull request, and when GitHub CI fails, find why the local CI missed it and align the CI YAML or local scripts (owner, 2026-12-10; rule 20). **Simulator work in the dry run (screenshots, debugging) uses `simslim` (Mobai) first; install it when missing: `brew install mobai-app/tap/simslim` (owner, 2026-12-18; rule 23).** Once the local CI is green, have the advisor (or, without one, the default model as review comments) review the pull request, then fix the code from the review and reply to each comment (rule 21).**
-- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; documents = `*.md`, `docs/`, `LICENSE`; reference = nearest commit with a green run of that workflow; only documents since it: skipped; per-job concurrency, no workflow-level group, never cancel); no skip markers; after such a push there is nothing to watch: the checks show `skipped`.
+- Push once after the fixes (batch them; a push no longer cancels the previous head's run); no skip markers; read results by the full head SHA; do not poll in short loops. **With every CI run, dry-run the local CI on the same commit, fix it until it is all green before GitHub CI reports, post the dry-run result on the pull request, and when GitHub CI fails, find why the local CI missed it and align the CI YAML or local scripts (owner, 2026-12-10; rule 20). **Simulator work in the dry run (screenshots, debugging) uses `simslim` (Mobai) first; install it when missing: `brew install mobai-app/tap/simslim` (owner, 2026-12-18; rule 23).** Once the local CI is green, have the advisor (or, without one, the default model as review comments) review the pull request, then fix the code from the review and reply to each comment (rule 21).** **Merge conflict gate (rule 25):** every pull request workflow starts with the job `Merge conflicts`; before a push run `git -c http.version=HTTP/1.1 fetch origin <base>`, then `git merge-tree --write-tree origin/<base> HEAD` (git 2.38).
+- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; documents = `*.md`, `docs/`, `LICENSE`; reference = nearest commit with a green run of that workflow; only documents since it: skipped; per-job concurrency, no workflow-level group; a newer push never cancels a running job, although its pending job replaces an older pending one; the only other automatic cancel is the stop job of a failed job, rule 10); no skip markers; after such a push there is nothing to watch: the checks show `skipped`. A workflow file you modify must not run its jobs for a draft pull request: trigger types `opened`, `synchronize`, `reopened`, `ready_for_review`, and every root job (one without `needs`) guarded with `if: github.event_name != 'pull_request' || github.event.pull_request.draft == false` (a job whose `if` uses `always()`, `failure()` or `cancelled()` keeps it, with the guard ANDed in parentheses); marking a draft ready starts the checks (owner, 2026-12-27; rule 24). A draft is made ready before it is merged, then its checks run; a skipped draft run is not a green result.
 - Query CI through the GitHub MCP first (`actions_list`, `get_job_logs`, ...), never an unauthenticated curl; an error or empty answer is UNKNOWN, never finished or green.
 - Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version); report in an `Item | State` table, the `Local CI` row before the `GitHub CI on <sha>` row. **At every commit** check the running CI of every open PR (this PR first) and cancel the runs the commit makes useless, or give the owner the `! gh run cancel <id>` command (owner, 2026-12-04; rule 14).
-- Full rule: at reference of this tag (not required; do not read by default).
+- Full rule: at reference of this tag (required in full before any CI/CD operation).
 
 ## Git, commits and pull requests (tag: `git`)
 
-- **Before any git operation, read the `git` reference doc in full, then run the git command.**
-- `touch .git/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body.
-- On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first; pull over HTTP/1.1 before HTTP/2 (`git -c http.version=HTTP/1.1 fetch|pull|clone`; HTTP/2 streams were cancelled on the large repository; also rule 12 of tag `ci-cd`).
+- **Before any git operation, read the `git` reference doc in full, then run the git command.** The same holds for examples: before any example operation, read the `examples` reference doc in full (heading `examples`).
+- `touch .git/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body. Commits authored by Gitar are exempt from the message rules (author line, subject form) and are not amended; the GitHub squash message lists every commit message, and the local squash is written by whoever squashes and keeps the author line.
+- On a branch other than `master` / `main`: commit and push at the end of every turn without asking (a push to a lower stack member is pushed as usual and **Rebase stack** follows it: see `docs/instructions/git.md`, "Stacked pull requests"); every branch with commits has an open pull request (ask when more than two are open); after a new one, comment `gitar auto-apply:on` on the new pull request and on each open pull request whose Gitar dashboard comment does not show `Auto-apply is on`; push over SSH first; pull over HTTP/1.1 before HTTP/2 (`git -c http.version=HTTP/1.1 fetch|pull|clone`; HTTP/2 streams were cancelled on the large repository; also rule 12 of tag `ci-cd`).
+- Stacked pull requests (owner order, 2026-12-29): stack only pull requests whose branches are cut one from the other and hold no merge commit (a branch with merge commits, or one that conflicts with `master`, stays chained by base branch). A pull request that builds on an open one goes on the top of its GitHub stack made by REST (ready ones lower, drafts above). Never rewrite a stack member ourselves: no `gh stack` command that writes, no force push from a clone, no local squash of a stack member or of a pull request another open pull request is based on, no auto-merge, never merge `master` or another branch into a stack member (GitHub's own **Rebase stack** is allowed). Merge bottom up with `merge-async`. Anything else: stop and report to the owner (**Unstack** is allowed at once).
 - Never commit `._*` or `*.lock` files; check `docs/` for stale `TODO` / `Linux` notes before every commit.
-- Full rule: at reference of this tag (not required; do not read by default).
+- Full rule: at reference of this tag (required in full before any git operation).
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)
 
@@ -167,14 +168,14 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## How this file is organized (tag: `instructions`)
 
 - This file is the compact index. Each tag heading gives the summary; the final table gives the `reference` link for full details.
-- Do not read reference docs by default; open a reference only when the task touches that tag.
+- Do not read reference docs by default; open a reference only when the task touches that tag. The four files required in full (`behavioral`, `examples`, `ci-cd`, `git`) are read before the matching work.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Tag reference
 
-| Tag | Heading | Reference (not required; do not read by default) |
+| Tag | Heading | Reference (required in full only where the row says so) |
 |:---|:---|:---|
-| `behavioral` | Behavioral guidelines: read in full first | [reference](docs/instructions/behavioral.md) (not required; do not read by default) |
+| `behavioral` | Behavioral guidelines: read in full first | [reference](docs/instructions/behavioral.md) (required in full before any task) |
 | `file-scope` | File access scope | [reference](docs/instructions/file-scope.md) (not required; do not read by default) |
 | `task-workflow` | Task workflow and sessions | [reference](docs/instructions/task-workflow.md) (not required; do not read by default) |
 | `documentation` | Documentation and skills | [reference](docs/instructions/documentation.md) (not required; do not read by default) |
@@ -182,18 +183,18 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `accessibility-localization` | Accessibility and localization | [reference](docs/instructions/accessibility-localization.md) (not required; do not read by default) |
 | `animation` | Animated items and optional components | [reference](docs/instructions/animation.md) (not required; do not read by default) |
 | `resources` | Resource files | [reference](docs/instructions/resources.md) (not required; do not read by default) |
-| `plus-button` | Plus button | [reference](docs/instructions/plus-button.md) (not required; do not read by default) |
+| `plus-button` | Plus button, iOS | [reference](docs/instructions/plus-button.md) (not required; do not read by default) |
 | `badges` | Badge debugging | [reference](docs/instructions/badges.md) (not required; do not read by default) |
 | `examples` | Examples and demos | [reference](docs/instructions/examples.md) (required in full before any example operation) |
 | `cross-platform` | React Native and Flutter | [reference](docs/instructions/cross-platform.md) (not required; do not read by default) |
 | `dependencies` | Dependencies and upstream ports | [reference](docs/instructions/dependencies.md) (not required; do not read by default) |
-| `macos` | macOS only: Xcode, simulator, local builds | [reference](docs/instructions/macos.md) (not required; do not read by default) |
+| `macos` | iOS, macOS only: Xcode, simulator, local builds | [reference](docs/instructions/macos.md) (not required; do not read by default) |
 | `windows-harmonyos` | Windows and HarmonyOS | [reference](docs/instructions/windows-harmonyos.md) (not required; do not read by default) |
 | `testing` | Testing, CI and commands | [reference](docs/instructions/testing.md) (not required; do not read by default) |
 | `ci-cd` | Waiting for CI and local verification | [reference](docs/instructions/ci-cd.md) (required in full before any CI/CD operation) |
 | `screenshots` | Screenshots | [reference](docs/instructions/screenshots.md) (not required; do not read by default) |
 | `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
-| `git` | Git, commits and pull requests | [reference](docs/instructions/git.md) (not required; do not read by default) |
+| `git` | Git, commits and pull requests | [reference](docs/instructions/git.md) (required in full before any git operation) |
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
 | `instructions` | How this file is organized | [reference](docs/instructions/instructions.md) (not required; do not read by default) |

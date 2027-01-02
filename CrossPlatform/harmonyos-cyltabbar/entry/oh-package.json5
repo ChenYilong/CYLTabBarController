@@ -9,6 +9,7 @@
     "cyl-tab-bar-controller": "file:../cyltabbar",
     "cyl-collection-view-classify-menu": "file:../cylclassifymenu",
     "cyl-animated-item": "file:../cylanimateditem",
+    "cyl-utils": "file:../cylutils",
     "cyl-animated-item-rive": "file:../cylanimateditem_rive",
     "cyl-animated-item-pag": "file:../cylanimateditem_pag",
     "@tencent/libpag": "4.4.31"

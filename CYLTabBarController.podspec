@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name         = "CYLTabBarController"
-  s.version      = "1.120.0"
+  s.version      = "1.131.0"
   s.summary      = "Highly customizable tabBar and tabBarController for iOS"
-  s.description  = "[EN]An iOS tab bar library with classic, Liquid Glass and FlatDesign styles; Lottie, PAG, Rive and GIF animated tab icons; a raised center plus button; built-in badges with live updates; theme (skin) switching; accessibility and localization. Part of the cross-platform CYLTabBarController (also Android, Flutter, React Native, WeChat Mini Program, HarmonyOS).  [CN]【中国特色 TabBar】一行代码实现 Lottie / PAG / Rive / GIF 动画 TabBar，支持液态玻璃与 FlatDesign 样式、中间凸起的 + 号、自带红点角标（支持动态刷新）、主题切换、无障碍与多语言；跨平台版本另有 Android、Flutter、React Native、微信小程序、鸿蒙。【iOS27 & Dark Mode tested】"
+  s.description  = "[EN] [EN]A cross-platform tab bar library (iOS, Android, Flutter, React Native, WeChat Mini Program and HarmonyOS) with classic, Liquid Glass and FlatDesign styles; Lottie, PAG, Rive and GIF animated tab icons; a raised center plus button; built-in badges with live updates; theme (skin) switching; accessibility and localization. Tested on iOS 27; a tab bar library with classic, Liquid Glass and FlatDesign styles; Lottie, PAG, Rive and GIF animated tab icons; a raised center plus button; built-in badges with live updates; theme (skin) switching; accessibility and localization. Part of the cross-platform CYLTabBarController (also Android, Flutter, React Native, WeChat Mini Program, HarmonyOS).  [CN]【中国特色 TabBar】一行代码实现 Lottie / PAG / Rive / GIF 动画 TabBar，支持液态玻璃与 FlatDesign 样式、中间凸起的 + 号、自带红点角标（支持动态刷新）、主题切换、无障碍与多语言；跨平台版本另有 Android、Flutter、React Native、微信小程序、鸿蒙。【iOS27 & Dark Mode tested】"
   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"
   s.license      = { :type => 'MIT', :file => 'LICENSE' }
   s.author       = { "ChenYilong" => "luohanchenyilong@163.com" }
@@ -207,7 +207,9 @@ Pod::Spec.new do |s|
     # [EN] Core's engine-only Swift code (`#if CYL_ANIMATION_ENGINE_AVAILABLE`, the Swift side of the C macro) is compiled.
     # [CN] 编译 Core 中只在有引擎时才编译的 Swift 代码（`#if CYL_ANIMATION_ENGINE_AVAILABLE`，对应同名 C 宏）。
     # [EN] Also `CYL_PAG_AVAILABLE`: Core's PAG helper (Swift/CYLPAGTabBarItemAttributes.swift). [CN] 另加 `CYL_PAG_AVAILABLE`：Core 的 PAG 工具函数。
-    pag.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE CYL_PAG_AVAILABLE' }
+    # [EN] `CYL_PAG_SWIFT_HELPER` tells Objective-C that the Swift helper is compiled, for its C forwarder. [CN] 告知 Objective-C 已编译该 Swift 函数，供其 C 转发函数使用。
+    pag.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE CYL_PAG_AVAILABLE',
+        'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) CYL_PAG_SWIFT_HELPER=1' }
     # [EN] The tab bar (Core) plus the component's engine `CYLAnimatedItemPAG` (no Core).
     # [CN] TabBar（Core）加组件的动效引擎 `CYLAnimatedItemPAG`（不依赖 Core）。
     pag.dependency 'CYLTabBarController/Core'
@@ -222,7 +224,9 @@ Pod::Spec.new do |s|
     # [EN] Core's engine-only Swift code (`#if CYL_ANIMATION_ENGINE_AVAILABLE`, the Swift side of the C macro) is compiled.
     # [CN] 编译 Core 中只在有引擎时才编译的 Swift 代码（`#if CYL_ANIMATION_ENGINE_AVAILABLE`，对应同名 C 宏）。
     # [EN] Also `CYL_PAG_AVAILABLE`: Core's PAG helper (Swift/CYLPAGTabBarItemAttributes.swift). [CN] 另加 `CYL_PAG_AVAILABLE`：Core 的 PAG 工具函数。
-    pagenterprise.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE CYL_PAG_AVAILABLE' }
+    # [EN] `CYL_PAG_SWIFT_HELPER` tells Objective-C that the Swift helper is compiled, for its C forwarder. [CN] 告知 Objective-C 已编译该 Swift 函数，供其 C 转发函数使用。
+    pagenterprise.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE CYL_PAG_AVAILABLE',
+        'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) CYL_PAG_SWIFT_HELPER=1' }
     # [EN] The tab bar (Core) plus the component's engine `CYLAnimatedItemPAGEnterprise` (no Core).
     # [CN] TabBar（Core）加组件的动效引擎 `CYLAnimatedItemPAGEnterprise`（不依赖 Core）。
     pagenterprise.dependency 'CYLTabBarController/Core'

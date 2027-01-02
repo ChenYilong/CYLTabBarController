@@ -143,7 +143,10 @@ public final class CYLLegacyGlass: NSObject, UIGestureRecognizerDelegate {
         //      不会被当成本类赋予的那个。
         static let assignedColor = UIColor(red: 2.0 / 255, green: 0, blue: 0, alpha: 0)
         private static func isMarker(_ color: UIColor?) -> Bool { color == clearedColor || color == assignedColor }
-        static let clearedImage = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { _ in }
+        static let clearedImage = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { _ in
+            // [EN] Draws nothing on purpose: the 1x1 image stays transparent. It is compared by identity (===) and never drawn.
+            // [CN] 有意不绘制：1x1 图像保持透明，只按对象身份（===）比较，从不绘制。
+        }
 
         var effect: UIBlurEffect?
         var color: UIColor?

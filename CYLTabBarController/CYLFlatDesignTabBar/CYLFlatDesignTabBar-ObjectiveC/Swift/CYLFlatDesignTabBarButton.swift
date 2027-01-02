@@ -13,6 +13,9 @@ import CYLUtilsKit
 #if canImport(CYLBadge)
 import CYLBadge
 #endif
+#if SWIFT_PACKAGE
+import CYLAnimatedItemSwift // [EN] `cylTabBarAnimationOptionsFromURLEntryPoint`. [CN] 提供 `cylTabBarAnimationOptionsFromURLEntryPoint`。
+#endif
 #if canImport(CYLAnimatedItem)
 import CYLAnimatedItem
 #endif
@@ -75,8 +78,6 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
     private var selectionIndicatorView: UIImageView?
     /// [EN] The badge values this button set from an appearance, so they can be given back when it no longer sets them.
     /// [CN] 本按钮按 appearance 设置过的角标属性，appearance 不再设置时可以还原。
-    private var appliedAppearanceBadgeBackgroundColor = false
-    private var appliedAppearanceBadgeTextColor = false
     private var appliedAppearanceBadgeFont = false
     private var appliedAppearanceBadgeOffset = false
 
@@ -242,7 +243,9 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         // [EN] Without an engine there is no animation view to tint (and no tint functions to call). [CN] 没有引擎时没有可着色的动画视图（也没有可调用的着色函数）。
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         let url = tabBarAnimationURL
-        let options = (CYLTabBarAnimationOptionsFromURL(url) as? [String: String]) ?? [:]
+        // [EN] The Swift entry point, not the C name: the C name is an Objective-C forwarder to it (CYLAnimationKeys.m, Swift 6.2 crash).
+        // [CN] 使用 Swift 入口函数而非 C 名称：C 名称是转发到它的 Objective-C 函数（CYLAnimationKeys.m，Swift 6.2 崩溃）。
+        let options = (cylTabBarAnimationOptionsFromURLEntryPoint(url as NSURL?) as? [String: String]) ?? [:]
         var tint = options[CYLTabBarAnimationOption.tint.rawValue]
         if isSelected, let fixed = tint, fixed != "title",
            CYLTabBarItemAnimationResolveTint(fixed, nil, false, false, .black, nil) != nil {
@@ -296,27 +299,21 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
     }
 
     /**
-     * [EN] Badge values of the appearance: background color, text color and font, center offset. A value that is not
-     *      customized (equal to a new `UITabBarAppearance`) is left to the badge's own settings and `CYLBadgeAppearance`; one
-     *      set here earlier is given back to them (nil restores the global value).
-     * [CN] appearance 的角标属性：背景色、文字颜色与字体、中心偏移。未自定义的值（与新建的 `UITabBarAppearance` 相同）交给角标自身设置
-     *      与 `CYLBadgeAppearance`；之前在这里设置过的会还给它们（nil 恢复全局值）。
+     * [EN] Badge values of the appearance: font and center offset. Never a color: a badge's colors come only from the CYLBadge
+     *      API, so no tint or theme changes them. A value that is not customized (equal to a new `UITabBarAppearance`) is left
+     *      to the badge's own settings and `CYLBadgeAppearance`; one set here earlier is given back to them (nil restores the
+     *      global value).
+     * [CN] appearance 的角标属性：字体、中心偏移。从不设置颜色：角标颜色只来自 CYLBadge 的 API，因此 tint 与主题都不会改变它。
+     *      未自定义的值（与新建的 `UITabBarAppearance` 相同）交给角标自身设置与 `CYLBadgeAppearance`；之前在这里设置过的会还给它们
+     *      （nil 恢复全局值）。
      */
     private func updateBadgeAppearance() {
-        var backgroundColor: UIColor?
-        var textColor: UIColor?
         var font: UIFont?
         var offset: UIOffset?
         if let stateAppearance = currentStateAppearance {
             let defaults = defaultStateAppearance
-            if Self.isCustomized(stateAppearance.badgeBackgroundColor, default: defaults.badgeBackgroundColor) {
-                backgroundColor = stateAppearance.badgeBackgroundColor
-            }
             let attributes = stateAppearance.badgeTextAttributes
             let defaultAttributes = defaults.badgeTextAttributes
-            if Self.isCustomized(attributes[.foregroundColor] as AnyObject?, default: defaultAttributes[.foregroundColor] as AnyObject?) {
-                textColor = attributes[.foregroundColor] as? UIColor
-            }
             if Self.isCustomized(attributes[.font] as AnyObject?, default: defaultAttributes[.font] as AnyObject?) {
                 font = attributes[.font] as? UIFont
             }
@@ -325,14 +322,6 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
             }
         }
         let badgeSuperView = actualBadgeSuperView()
-        if backgroundColor != nil || appliedAppearanceBadgeBackgroundColor {
-            badgeSuperView.cyl_badgeBackgroundColor = backgroundColor
-            appliedAppearanceBadgeBackgroundColor = backgroundColor != nil
-        }
-        if textColor != nil || appliedAppearanceBadgeTextColor {
-            badgeSuperView.cyl_badgeTextColor = textColor
-            appliedAppearanceBadgeTextColor = textColor != nil
-        }
         if font != nil || appliedAppearanceBadgeFont {
             badgeSuperView.cyl_badgeFont = font
             appliedAppearanceBadgeFont = font != nil
@@ -376,6 +365,28 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         updateBadgeAppearance()
         updateTabBarItemAnimation()
         setNeedsLayout()
+    }
+
+    /// [EN] W1: the wider of the title (normal or selected font) and the icon, plus the item's own left and right insets.
+    /// [CN] W1：标题（普通与选中字体中较宽者）与图标中较宽者，加上 item 自身的左右边距。
+    func cylScrollContentWidth() -> CGFloat {
+        let item = tabBarItemStorage
+        var titleWidth: CGFloat = 0
+        if let title = titleLabel.text, !title.isEmpty {
+            let states: [UIControl.State] = [.normal, .selected]
+            for state in states {
+                let font = (itemAppearance.map { Self.stateAppearance($0, for: state) }?.titleTextAttributes[.font]
+                    ?? item?.titleTextAttributes(for: state)?[.font] ?? item?.titleTextAttributes(for: .normal)?[.font]) as? UIFont
+                    ?? UIFont.systemFont(ofSize: 10, weight: .medium)
+                titleWidth = max(titleWidth, ceil((title as NSString).size(withAttributes: [.font: font]).width))
+            }
+        }
+        var iconWidth = max(item?.image?.size.width ?? 0, item?.selectedImage?.size.width ?? 0)
+        if tabBarAnimationURL != nil {
+            iconWidth = max(iconWidth, item?.lottieSizeValue?.cgSizeValue.width ?? 0)
+        }
+        let insets = item?.imageInsets ?? .zero
+        return max(titleWidth, iconWidth) + max(insets.left + insets.right, 0)
     }
 
     private func updateLayout() {

@@ -605,6 +605,7 @@ extension CYLTabBar {
     /// [EN] Runs the `.end` blocks of this tab bar's layout. [CN] 执行本 TabBar 布局的 `.end` block。
     private func cylInvokeLayoutBlocks() {
         cylInvokeLifecycleCallbacks(for: .viewDidLayoutSubviews, timing: .end)
+        cylTabBarOwningTabBarController()?.cylUpdateFoldedTabsBadge(onMoreButton: cylTabBarStorage.tabBarButtonArray.last)
     }
 
     /// [EN] `-[UITabBarItem cyl_viewDidLayoutSubviewsBlock]` of every item, after the layout. [CN] 布局之后执行各 item 的 `cyl_viewDidLayoutSubviewsBlock`。
@@ -643,6 +644,7 @@ extension CYLTabBar {
             cylInvokeLayoutBlocks()
             return
         }
+        cylKeepPlusButtonAbovePlatter()
         let addedToTabBar = storage.plusButton?.superview == self
         if !addedToTabBar && cylTabBarHasPlusButton() {
             let layout = cylItemLayout(forTabCount: Int(cyl_tabbarItemsCount), plusWidth: 0)
@@ -657,7 +659,19 @@ extension CYLTabBar {
             return
         }
         let plusButtonWidth = cylPlusButtonWidth()
-        let layout = cylItemLayout(forTabCount: Int(cyl_tabbarItemsCount), plusWidth: plusButtonWidth)
+        // [EN] Symmetric: equal insets, and when tabs fold into "More" the width is shared by the buttons on the bar, not by
+        //      all tabs.
+        // [CN] 对称布局：两端空白相等；Tab 收入「更多」时，宽度由栏上的按钮平分，而不是所有 Tab。
+        let isSymmetric = cylTabBarPlusButton()?.cylKeepsTabBarItemsSymmetric() == true
+        var layoutTabCount = Int(cyl_tabbarItemsCount)
+        if isSymmetric {
+            let slotButtonCount = cylPlusButtonViewControllerIndex(fallback: NSNotFound) != NSNotFound ? 1 : 0
+            let tabButtonCount = storage.tabBarButtonArray.count - slotButtonCount
+            if tabButtonCount > 0 && tabButtonCount < layoutTabCount {
+                layoutTabCount = tabButtonCount
+            }
+        }
+        let layout = cylItemLayout(forTabCount: layoutTabCount, plusWidth: plusButtonWidth, mirroringInsets: isSymmetric)
         storage.itemLayoutLeading = layout.leading
         storage.itemLayoutSpacing = layout.spacing
         cyl_tabBarItemWidth = layout.itemWidth
@@ -706,6 +720,19 @@ extension CYLTabBar {
             cylChangeX(forChildView: childView, childViewX: childViewX, tabBarItemWidth: tabBarItemWidth, index: visibleTabIndex)
         }
         cylInvokeLayoutBlocks()
+    }
+
+    /**
+     * [EN] FIX: the Liquid Glass platter covered the raised plus button. What is below the platter is seen through the
+     *      glass: iPhone's glass shows the button almost unchanged, iPad's blurs it. The button goes above the platter.
+     * [CN] FIX：液态玻璃 platter 盖住凸起的加号按钮。platter 下方的内容要透过玻璃才能看到：iPhone 的玻璃几乎不改变按钮外观，
+     *      iPad 的玻璃会把它模糊。因此把按钮放到 platter 之上。
+     */
+    private func cylKeepPlusButtonAbovePlatter() {
+        guard CYLConstants.isLiquidGlassActive(), let plusButton = cylTabBarPlusButton(), let platterView = cylPlatterView(),
+              let buttonIndex = subviews.firstIndex(of: plusButton), let platterIndex = subviews.firstIndex(of: platterView),
+              buttonIndex < platterIndex else { return }
+        insertSubview(plusButton, aboveSubview: platterView)
     }
 
     /**
@@ -913,8 +940,15 @@ extension CYLTabBar {
      *      位置之间的间距。未设置居中、item 宽度或间距时与以前的布局相同：leading 为 0、无间距，各 Tab 平分 PlusButton 之外的宽度。
      *      居中时：各位置使用 `itemWidth`（为 0 时使用平分宽度）与 `itemSpacing`，整体居中；放不下时使用以前的布局。
      */
-    private func cylItemLayout(forTabCount count: Int, plusWidth: CGFloat) -> (leading: CGFloat, itemWidth: CGFloat, spacing: CGFloat) {
-        let edgeInsets = cylTabBarStorage.itemEdgeInsets
+    private func cylItemLayout(forTabCount count: Int, plusWidth: CGFloat,
+                               mirroringInsets: Bool = false) -> (leading: CGFloat, itemWidth: CGFloat, spacing: CGFloat) {
+        var edgeInsets = cylTabBarStorage.itemEdgeInsets
+        if mirroringInsets {
+            // [EN] The larger inset on both sides, so the plus button stays in the middle. [CN] 两端使用较大的空白，使 PlusButton 居中。
+            let inset = max(edgeInsets.left, edgeInsets.right)
+            edgeInsets.left = inset
+            edgeInsets.right = inset
+        }
         let availableWidth = max(0, cylBoundsSize().width - edgeInsets.left - edgeInsets.right)
         let fillWidth = count > 0 ? (availableWidth - plusWidth) / CGFloat(count) : 0
         let fill = (leading: edgeInsets.left, itemWidth: fillWidth, spacing: CGFloat(0))
@@ -1531,6 +1565,16 @@ extension CYLTabBar {
 
     // MARK: - [EN] Hit testing [CN] 点击判定
 
+    /// [EN] The plus button's picture in this tab bar's coordinates: its image, else (a background image) its frame.
+    /// [CN] PlusButton 的图片在本 TabBar 坐标系中的范围：有图片时为图片，否则（背景图）为按钮 frame。
+    private func cylPictureFrame(of plusButton: CYLPlusButton) -> CGRect {
+        // [EN] An empty image (one that arrives later) has an empty rect: the frame then. [CN] 空图片（稍后才到）范围为空：此时用 frame。
+        guard let imageView = plusButton.imageView, imageView.image != nil, !imageView.bounds.isEmpty else {
+            return cylConvertFrame(of: plusButton)
+        }
+        return cylConvertFrame(of: imageView)
+    }
+
     /**
      * FIX: issue #653
      * [EN] `view.frame` converted from its superview's coordinate space to this tab bar's; `.null` if `view` is nil.
@@ -1592,7 +1636,12 @@ extension CYLTabBar {
                let hitView = accessory.hitTest(accessory.convert(point, from: self), with: event) {
                 return hitView
             }
-            if plusButton.touchableRect(in: self).contains(point) {
+            // [EN] In the iOS 27.1 vertical bar the tabs are stacked, so the button's frame and outsets cover its neighbours:
+            //      there it takes a touch only inside its picture.
+            // [CN] iOS 27.1 竖向栏中 Tab 上下排列，PlusButton 的 frame 与扩展区域会盖住相邻 Tab：此时只在图片范围内接收触摸。
+            let plusTouchRect = cylTabBarShowsVerticalBar() ? cylPictureFrame(of: plusButton)
+                : plusButton.touchableRect(in: self)
+            if plusTouchRect.contains(point) {
                 return plusButton
             }
         }
@@ -1601,7 +1650,7 @@ extension CYLTabBar {
             tabBarButtons = cylVisibleControls() ?? []
         }
         for tabBarButton in tabBarButtons {
-            let imageView = tabBarButton is UIControl ? tabBarButton.cyl_getActualBadgeSuperView() as? UIView : nil
+            let imageView = (tabBarButton as? UIControl)?.cylHitTestBadgeHost()
             // FIX: issue #653 — in Liquid Glass the tab buttons live in the platter, not in this tab bar, so their `frame`
             // is in the platter's coordinate space while `point` is in this tab bar's. On the unfolded iPhone Duo the platter
             // is centered with a large horizontal offset, so a tap on the 2nd tab hit-tested as another tab and a repeat tap on
@@ -1848,6 +1897,11 @@ extension CYLTabBar {
         // [CN] 液态玻璃下，PlusButton 中自己接收触摸的子视图（例如 X 按钮）收不到触摸：上面的 hitTest 已返回它，但 UIKit 的选中手势仍会开始，
         //      选中 PlusButton 下方的替身 Tab 并取消该子视图的触摸。这样的子视图自己保留这次触摸。
         if let plusButtonView = cylTabBarPlusButton(), let hitView, hitView !== plusButtonView, hitView.isDescendant(of: plusButtonView) {
+            return false
+        }
+        // [EN] A disabled plus button takes the touch and nothing happens: no selection of the tab under it and no tap report.
+        // [CN] 被禁用的 PlusButton 接收触摸但不做任何事：不选中其下方的 Tab，也不上报点击。
+        if let plusButton = hitView as? CYLPlusButton, !plusButton.isEnabled {
             return false
         }
         let tabBarController = cylTabBarOwningTabBarController()

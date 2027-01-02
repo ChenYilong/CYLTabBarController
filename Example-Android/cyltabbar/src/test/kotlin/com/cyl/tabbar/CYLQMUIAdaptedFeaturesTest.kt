@@ -158,8 +158,8 @@ class CYLQMUIAdaptedFeaturesTest : CYLRobolectricTestCase() {
         swipe(controller.pagesContainer, width * 0.9f, width * 0.1f)
         idle()
         assertEquals(0, controller.selectedIndex)
-        assertNull(controller.cyl_swipeTargetPage(1))
-        assertNull("no tab beyond the edges", controller.cyl_swipeTargetPage(-1))
+        assertNull(controller.cyl_swipeTarget(1))
+        assertNull("no tab beyond the edges", controller.cyl_swipeTarget(-1))
     }
 
     // MARK: - Theme values 主题值

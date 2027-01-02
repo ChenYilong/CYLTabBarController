@@ -2,6 +2,9 @@
 <!-- [EN] View tag keys of the library. [CN] 库使用的视图 tag key。 -->
 <resources>
     <item name="cyl_tab_bar_item_animation_view" type="id" />
+    <!-- [EN] The More sheet's screen reader actions. [CN] 「更多」面板的读屏操作。 -->
+    <item name="cyl_more_sheet_move_up" type="id" />
+    <item name="cyl_more_sheet_move_down" type="id" />
     <item name="cyl_tab_button_replacement" type="id" />
     <item name="cyl_tab_button_cover_view" type="id" />
     <!-- [EN] Theme values (adapted from QMUI skin). [CN] 主题值（改编自 QMUI 换肤）。 -->

@@ -57,9 +57,10 @@ extension CYLTabBarController {
     }
 
     /// [EN] The tab buttons exist once the first real tab's badge host is a laid-out view: until then it is nil, or a
-    ///      `UITabBarItem` (Liquid Glass) or a not yet sized control, and a badge shown on it would be dropped.
-    /// [CN] 第一个真实 Tab 的角标宿主成为已布局的视图时，Tab 按钮即已创建：在此之前它为 nil、`UITabBarItem`（液态玻璃）或尚未确定尺寸的控件，
-    ///      此时显示的角标会被丢弃。
+    ///      `UITabBarItem` (Liquid Glass) or a not yet sized control (iOS 27: 54 x 0 points at first), and a badge shown on it would be
+    ///      dropped.
+    /// [CN] 第一个真实 Tab 的角标宿主成为已布局的视图时，Tab 按钮即已创建：在此之前它为 nil、`UITabBarItem`（液态玻璃）或尚未确定尺寸的控件（iOS 27：
+    ///      起初为 54 x 0），此时显示的角标会被丢弃。
     private func cylTabButtonsAreReadyForBadges() -> Bool {
         guard isViewLoaded else { return false }
         if tabBarStyleType != .flatDesign && (tabBar.items?.isEmpty ?? true) { return false }
@@ -68,7 +69,11 @@ extension CYLTabBarController {
             if let item = host as? UITabBarItem {
                 host = item.cyl_getActualBadgeSuperView()
             }
-            if let view = host as? UIView, view.bounds.width > 10 {
+            // FIX: before iOS 26, tabs without an icon whose titles are narrower than 10 pt never counted as ready.
+            // [EN] Such a tab holds its badge on an anchor as wide as its title ("A" is about 7 pt): laid out is enough for it.
+            // [CN] 这样的 Tab 把角标放在与标题同宽的锚点上（"A" 约 7 pt）：锚点只要已布局即可。
+            if let view = host as? UIView, view.bounds.height > 0,
+               view.bounds.width > 10 || (view is CYLBadgeAnchorView && !view.bounds.isEmpty) {
                 return true
             }
         }

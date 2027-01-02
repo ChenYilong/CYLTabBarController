@@ -146,36 +146,23 @@ public final class CYLLegacyGlassView: UIView {
  *      `itemBackgroundColor`、`itemHighlightedBackgroundColor`、`itemGlassTintAlpha` 与 `itemCornerRadius`。iOS 26 及以上与父类完全一致。
  */
 @objc(CYLLegacyGlassItemView)
-open class CYLLegacyGlassItemView: CYLAnimatedItemView {
+open class CYLLegacyGlassItemView: CYLAnimatedItemView, CYLLegacyGlassHost {
 
     private let legacyBackground = CYLLegacyGlassBackground()
-    private var requestedBackgroundColor: UIColor?
-
-    private var drawsLegacyGlass: Bool {
-        if #available(iOS 26.0, *) { return false }
-        return itemBackgroundStyle == .liquidGlass
-    }
 
     // [EN] The superclass writes its flat color here; with legacy glass it becomes the glass's tint instead.
     // [CN] 父类把扁平颜色写到这里；使用旧系统玻璃时它改为玻璃的着色。
     open override var backgroundColor: UIColor? {
         get { super.backgroundColor }
         set {
-            requestedBackgroundColor = newValue
-            super.backgroundColor = drawsLegacyGlass ? .clear : newValue
-            updateLegacyGlass()
+            super.backgroundColor = legacyBackground.setRequestedColor(newValue, in: self)
+            legacyBackground.refresh(self)
         }
     }
 
     open override func layoutSubviews() {
         super.layoutSubviews()
-        updateLegacyGlass()
-    }
-
-    private func updateLegacyGlass() {
-        let inset = legacyBackground.update(self, isOn: drawsLegacyGlass, color: requestedBackgroundColor, tintAlpha: itemGlassTintAlpha,
-                                            style: itemGlassStyle, cornerRadius: itemCornerRadius, contentInset: itemContentHorizontalInset)
-        if inset != itemContentHorizontalInset { itemContentHorizontalInset = inset }
+        legacyBackground.refresh(self)
     }
 }
 
@@ -186,37 +173,34 @@ open class CYLLegacyGlassItemView: CYLAnimatedItemView {
  *      iOS 26 及以上与父类完全一致。
  */
 @objc(CYLLegacyGlassStackView)
-open class CYLLegacyGlassStackView: CYLAnimatedItemStackView {
+open class CYLLegacyGlassStackView: CYLAnimatedItemStackView, CYLLegacyGlassHost {
 
     private let legacyBackground = CYLLegacyGlassBackground()
-    private var requestedBackgroundColor: UIColor?
-
-    private var drawsLegacyGlass: Bool {
-        if #available(iOS 26.0, *) { return false }
-        return itemBackgroundStyle == .liquidGlass
-    }
 
     // [EN] The superclass writes its flat color here; with legacy glass it becomes the glass's tint instead.
     // [CN] 父类把扁平颜色写到这里；使用旧系统玻璃时它改为玻璃的着色。
     open override var backgroundColor: UIColor? {
         get { super.backgroundColor }
         set {
-            requestedBackgroundColor = newValue
-            super.backgroundColor = drawsLegacyGlass ? .clear : newValue
-            updateLegacyGlass()
+            super.backgroundColor = legacyBackground.setRequestedColor(newValue, in: self)
+            legacyBackground.refresh(self)
         }
     }
 
     open override func layoutSubviews() {
         super.layoutSubviews()
-        updateLegacyGlass()
+        legacyBackground.refresh(self)
     }
+}
 
-    private func updateLegacyGlass() {
-        let inset = legacyBackground.update(self, isOn: drawsLegacyGlass, color: requestedBackgroundColor, tintAlpha: itemGlassTintAlpha,
-                                            style: itemGlassStyle, cornerRadius: itemCornerRadius, contentInset: itemContentHorizontalInset)
-        if inset != itemContentHorizontalInset { itemContentHorizontalInset = inset }
-    }
+/// [EN] The item properties the legacy glass reads from its host. [CN] 旧系统玻璃从宿主读取的条目属性。
+@MainActor
+protocol CYLLegacyGlassHost: UIView {
+    var itemBackgroundStyle: CYLAnimatedItemBackgroundStyle { get }
+    var itemGlassStyle: CYLAnimatedItemGlassStyle { get }
+    var itemGlassTintAlpha: CGFloat? { get }
+    var itemCornerRadius: CGFloat? { get }
+    var itemContentHorizontalInset: CGFloat? { get set }
 }
 
 /// [EN] The glass behind an animated item or stack. [CN] 动画条目或堆叠视图背后的玻璃。
@@ -225,9 +209,30 @@ private final class CYLLegacyGlassBackground {
 
     private var glassView: CYLLegacyGlassView?
     private var setsInset = false
+    private var requestedColor: UIColor?
+
+    /// [EN] Records the colour the superclass asked for; returns the colour to give it (clear while the glass is drawn).
+    /// [CN] 记下父类请求的颜色；返回应交给父类的颜色（绘制玻璃时为透明）。
+    func setRequestedColor(_ color: UIColor?, in host: some CYLLegacyGlassHost) -> UIColor? {
+        requestedColor = color
+        return drawsGlass(host) ? .clear : color
+    }
+
+    /// [EN] Redraws the glass for the host and applies the content inset it reports. [CN] 为宿主重绘玻璃，并应用其报告的内容内缩。
+    func refresh(_ host: some CYLLegacyGlassHost) {
+        let inset = update(host, isOn: drawsGlass(host), tintAlpha: host.itemGlassTintAlpha, style: host.itemGlassStyle,
+                           cornerRadius: host.itemCornerRadius, contentInset: host.itemContentHorizontalInset)
+        if inset != host.itemContentHorizontalInset { host.itemContentHorizontalInset = inset }
+    }
+
+    /// [EN] This glass is drawn only on iOS 15 to 25, and only for the liquid-glass background style. [CN] 本玻璃仅在 iOS 15 至 25 绘制，且仅用于液态玻璃背景样式。
+    private func drawsGlass(_ host: some CYLLegacyGlassHost) -> Bool {
+        if #available(iOS 26.0, *) { return false }
+        return host.itemBackgroundStyle == .liquidGlass
+    }
 
     /// [EN] Draws or removes the glass; returns the content inset the host should now have. [CN] 绘制或移除玻璃；返回宿主应使用的内容内缩。
-    func update(_ host: UIView, isOn: Bool, color: UIColor?, tintAlpha: CGFloat?, style: CYLAnimatedItemGlassStyle,
+    func update(_ host: UIView, isOn: Bool, tintAlpha: CGFloat?, style: CYLAnimatedItemGlassStyle,
                 cornerRadius: CGFloat?, contentInset: CGFloat?) -> CGFloat? {
         guard isOn else {
             glassView?.removeFromSuperview()
@@ -246,8 +251,8 @@ private final class CYLLegacyGlassBackground {
         }
         glass.glassStyle = style
         var alpha: CGFloat = 0
-        color?.resolvedColor(with: host.traitCollection).getRed(nil, green: nil, blue: nil, alpha: &alpha)
-        glass.glassTintColor = alpha > 0 ? color?.withAlphaComponent(alpha * (tintAlpha ?? 0.75)) : CYLAnimatedItemView.defaultGlassTint
+        requestedColor?.resolvedColor(with: host.traitCollection).getRed(nil, green: nil, blue: nil, alpha: &alpha)
+        glass.glassTintColor = alpha > 0 ? requestedColor?.withAlphaComponent(alpha * (tintAlpha ?? 0.75)) : CYLAnimatedItemView.defaultGlassTint
         glass.cornerRadius = host.layer.cornerRadius
         glass.frame = host.bounds
         if contentInset == nil {

@@ -2,13 +2,13 @@
 
 Full text of the `windows-harmonyos` rules. [AGENTS.md](../../AGENTS.md#windows-and-harmonyos-tag-windows-harmonyos) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
-by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+by tag; agent files are 200 lines or less, full-text tag files like this one may be longer: see [instructions.md](instructions.md)).
 
 ## HarmonyOS port
 
 **CYLTabBarController ships a HarmonyOS component and a HarmonyOS example (added 2026-11-16, required).** The repository must always contain (1) the HarmonyOS tab bar component, the library module `CrossPlatform/harmonyos-cyltabbar/cyltabbar` (ArkTS / ArkUI, the HarmonyOS version of the tab bar), and (2) the HarmonyOS example, the `entry` module next to it, which shows that component's features as a showcase. Never delete, move out or leave them behind when merging or closing branches and pull requests; a branch or pull request that carries HarmonyOS work keeps both modules buildable (`hvigorw assembleHap`), and both reach `master` with the pull request that merges the cross-platform work.
 
-HarmonyOS (HarmonyOS 6.0.1, API 21, DevEco Studio 6.0, ArkTS / ArkUI, code in `CrossPlatform/harmonyos-cyltabbar`) principles: the public API matches the iOS library; the example (entry) is a one-to-one replica of the iOS Objective-C Example; the internal implementation is ported from the Android Kotlin sources (`Example-Android/cyltabbar`). Progress and score: [docs/HarmonyOS-Parity.md](docs/HarmonyOS-Parity.md); remove one TODO per feature done, until the score is 100. Build from an ASCII path without spaces (hvigor refuses others), e.g. a copy at `C:cyl-hm`.
+HarmonyOS (HarmonyOS 6.0.1, API 21, DevEco Studio 6.0, ArkTS / ArkUI, code in `CrossPlatform/harmonyos-cyltabbar`) principles: the public API matches the iOS library; the example (entry) is a one-to-one replica of the iOS Objective-C Example (**Superseded 2026-12-27 (owner):** the "iOS Objective-C Example" is the root example `Example/`, in whatever language it is written.); the internal implementation is ported from the Android Kotlin sources (`Example-Android/cyltabbar`). Progress and score: [docs/HarmonyOS-Parity.md](../HarmonyOS-Parity.md); remove one TODO per feature done, until the score is 100. Build from an ASCII path without spaces (hvigor refuses others), e.g. a copy at `C:cyl-hm`.
 
 **DevEco Studio setup and emulator prerequisites** (full steps: the `cyl-harmonyos-setup` skill):
 - Windows features `Microsoft-Hyper-V-All`, `Microsoft-Hyper-V-Hypervisor`, `VirtualMachinePlatform` and
@@ -103,3 +103,7 @@ Status (2026-11-23): the debug-build guard was removed with the owner's approval
   `Failure: 0, Error: 0`. The script also fetches the PAG sample of the `Rive and PAG` page (`scripts/fetch-animation-resources.py PAGResources`, env `PYTHON`) into the git-ignored `rawfile/pag/`. 
   Install the app on the x86_64 emulator with `cylanimateditem/tools/cyl_hap_x86_64.py install` (adds the Rive and PAG debug engines), then run the ohosTest. Launch parameters of the example: `cylColorMode dark|light`, `cylScreen <row id>` 
   (`rive-and-pag`, `content-inset`, `default-tint`, `gallery`).
+- **Pictures in device tests (added 2026-12-26, Mate 70 Pro emulator, API 21).** Under `aa test` a page's `$r('app.…')` id is looked up in the resources of the app, not of the test module, whose ids differ: the log has 
+  `GetMediaById error` / `GetColorById` and the picture, colour or text is not drawn, or is another one. A page whose picture a test measures takes it as a data URI or by name. `getComponentSnapshot()` also returned pictures without their content 
+  while the screen was right (22 of 40): a test that counts pixels reads a picture of the whole screen
+  (`Driver.screenCapture`, as `cylShot` in `ParityBatch3.test.ets`), deletes the old file first, and takes another only when no part of the page is in it. The same page in the demo app is not affected.

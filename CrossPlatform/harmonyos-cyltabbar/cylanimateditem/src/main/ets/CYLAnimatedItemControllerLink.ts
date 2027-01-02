@@ -29,7 +29,7 @@ export function cylControllerNoResume(): void {
 }
 
 /** [EN] The empty start-countdown closure of a controller that is not attached. [CN] 未关联控制器的空开始倒计时闭包。 */
-export function cylControllerNoStartCountdown(_seconds: number): void {
+export function cylControllerNoStartCountdown(_seconds?: number): void {
   // [EN] Empty on purpose: a detached member stays callable and does nothing. [CN] 有意为空：分离后的成员仍可调用，且什么也不做。
 }
 
@@ -49,7 +49,7 @@ export interface CYLAnimatedItemControllerTarget {
   cylHold: (lastFrame: boolean) => void;
   cylPause: () => void;
   cylResume: () => void;
-  cylStartCountdown: (seconds: number) => void;
+  cylStartCountdown: (seconds?: number) => void;
   cylResetCountdown: () => void;
   cylRefreshCountdown: () => void;
   cylReadout: CYLAnimatedItemReadout;
@@ -61,7 +61,7 @@ export class CYLAnimatedItemControllerLink {
   private hold?: (lastFrame: boolean) => void;
   private pause?: () => void;
   private resume?: () => void;
-  private startCountdown?: (seconds: number) => void;
+  private startCountdown?: (seconds?: number) => void;
   private resetCountdown?: () => void;
   private refreshCountdown?: () => void;
 
@@ -74,6 +74,7 @@ export class CYLAnimatedItemControllerLink {
   attachPlayback(controller: CYLAnimatedItemControllerTarget, restart: () => void, hold: (lastFrame: boolean) => void,
     pause: () => void, resume: () => void): void {
     this.controller = controller;
+    controller.cylReadout.attachedOnce = true;
     this.restart = restart;
     this.hold = hold;
     this.pause = pause;
@@ -90,7 +91,7 @@ export class CYLAnimatedItemControllerLink {
    * [CN] 把三个倒计时闭包安装到控制器，并保存该控制器与这些闭包。
    *      attachPlayback 与 attachCountdown 应传入同一个控制器：后一次 attach 会替换所保存的控制器。
    */
-  attachCountdown(controller: CYLAnimatedItemControllerTarget, start: (seconds: number) => void, reset: () => void,
+  attachCountdown(controller: CYLAnimatedItemControllerTarget, start: (seconds?: number) => void, reset: () => void,
     refresh: () => void): void {
     this.controller = controller;
     this.startCountdown = start;
@@ -127,15 +128,7 @@ export class CYLAnimatedItemControllerLink {
     if (this.resume !== undefined && controller.cylResume === this.resume) {
       controller.cylResume = cylControllerNoResume;
     }
-    if (this.startCountdown !== undefined && controller.cylStartCountdown === this.startCountdown) {
-      controller.cylStartCountdown = cylControllerNoStartCountdown;
-    }
-    if (this.resetCountdown !== undefined && controller.cylResetCountdown === this.resetCountdown) {
-      controller.cylResetCountdown = cylControllerNoResetCountdown;
-    }
-    if (this.refreshCountdown !== undefined && controller.cylRefreshCountdown === this.refreshCountdown) {
-      controller.cylRefreshCountdown = cylControllerNoRefreshCountdown;
-    }
+    this.detachCountdown(controller);
     if (ownsReadout) {
       controller.cylReadout.resetAnimation();
       controller.cylReadout.noteCountdown(0, 0);
@@ -148,5 +141,18 @@ export class CYLAnimatedItemControllerLink {
     this.startCountdown = undefined;
     this.resetCountdown = undefined;
     this.refreshCountdown = undefined;
+  }
+
+  /** [EN] The three countdown members of `detach()`. [CN] `detach()` 中的三个倒计时成员。 */
+  private detachCountdown(controller: CYLAnimatedItemControllerTarget): void {
+    if (this.startCountdown !== undefined && controller.cylStartCountdown === this.startCountdown) {
+      controller.cylStartCountdown = cylControllerNoStartCountdown;
+    }
+    if (this.resetCountdown !== undefined && controller.cylResetCountdown === this.resetCountdown) {
+      controller.cylResetCountdown = cylControllerNoResetCountdown;
+    }
+    if (this.refreshCountdown !== undefined && controller.cylRefreshCountdown === this.refreshCountdown) {
+      controller.cylRefreshCountdown = cylControllerNoRefreshCountdown;
+    }
   }
 }

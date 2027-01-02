@@ -67,7 +67,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 摘自 [`Example-Swift/Podfile`](../Example-Swift/Podfile)。按需要选择一个 subspec： | From [`Example-Swift/Podfile`](../Example-Swift/Podfile). Pick one subspec: |
+| 摘自 [`Example-Swift/Podfile`](https://github.com/ChenYilong/CYLTabBarController/blob/9b206c66e4fbcd9a56e065e83b2ac0b1774c3ff1/Example-Swift/Podfile)（示例改用 Swift Package Manager 后该文件已删除）。按需要选择一个 subspec： | From [`Example-Swift/Podfile`](https://github.com/ChenYilong/CYLTabBarController/blob/9b206c66e4fbcd9a56e065e83b2ac0b1774c3ff1/Example-Swift/Podfile) (removed when the examples moved to Swift Package Manager). Pick one subspec: |
 
 ```ruby
 platform :ios, '15.0'
@@ -115,7 +115,7 @@ pod 'CYLTabBarController', :modular_headers => true
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.120.0"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.131.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [

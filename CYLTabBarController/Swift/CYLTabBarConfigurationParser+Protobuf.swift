@@ -371,6 +371,8 @@ enum CYLProtobufConfigurationReader {
             14: ("CYLTabBarControllerIconColor", "string"),
             15: ("CYLTabBarControllerSelectedIconColor", "string"),
             16: ("CYLTabBarControllerBadgeAnimationType", "string"),
+            17: ("CYLTabBarControllerScrollMode", "string"),
+            18: ("CYLTabBarControllerItemSpaceInScrollMode", "string"),
         ],
         "CYLTabBarTheme": [
             1: ("CYLTabBarThemeIdentifier", "string"),

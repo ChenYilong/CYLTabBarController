@@ -120,7 +120,11 @@ public struct CYLAnimationSource: Equatable {
       `CYLAnimationSource` 的共同规则；没有值的选项被省略（从不会写入这样的选项）。文件 URL 的 query 也会读取（`file?名称=值` 写法；同名选项以
       fragment 为准；query 中的 "#" 需写作 "%23"）。远程 URL 的 query 属于其服务器，不读取。
  */
-@_cdecl("CYLTabBarAnimationOptionsFromURL")
+// [EN] FIX: the public C name `CYLTabBarAnimationOptionsFromURL` is defined in CYLAnimationKeys.m, which forwards here. Do not give
+//      this function that name: Swift 6.2 (Xcode 26.2, 26.3) then crashes in every Swift module that calls it.
+// [CN] FIX：公开的 C 名称 `CYLTabBarAnimationOptionsFromURL` 在 CYLAnimationKeys.m 中定义并转发到这里。不要给本函数起这个名称：否则
+//      Swift 6.2（Xcode 26.2、26.3）在任何调用它的 Swift 模块中都会崩溃。
+@_cdecl("_CYLTabBarAnimationOptionsFromURLSwift")
 public func cylTabBarAnimationOptionsFromURLEntryPoint(_ url: NSURL?) -> NSDictionary {
     guard let url = url as URL?, let components = URLComponents(url: url, resolvingAgainstBaseURL: true) else {
         return [:]

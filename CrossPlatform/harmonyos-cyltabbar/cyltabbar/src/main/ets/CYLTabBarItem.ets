@@ -90,9 +90,14 @@ export interface CYLTabBarItemAttributes {
   /**
    * [EN] CYLTabBarItemIconRenderingMode: how this tab's static icon is drawn (docs/Tab-Item-Colors.md, #787, as iOS and Android): 'template'
    *      tints it (unselected: iconColor, else the title color; selected: selectedIconColor, else the selected title color), 'original'
-   *      never tints it, 'automatic' (default, also unset) tints only when an icon color is set. Case-insensitive; other values act as 'automatic'.
+   *      never tints it, 'automatic' (default, also unset) is a template for a "system:" image only and keeps any other image original, as on iOS.
+   *      A URL icon (imageURL, or an http(s) image) is never tinted. Case-insensitive; other values act as 'automatic'.
+   *      Exception: in an animation tab with a `tint` option, the still image shown while the animation loads or after it fails takes the tab color,
+   *      also under 'original'.
    * [CN] 此 Tab 静态图标的渲染方式（与 iOS、Android 一致）：'template' 着色（未选中：iconColor，否则标题色；选中：selectedIconColor，否则选中标题色），
-   *      'original' 从不着色，'automatic'（默认，未设置时同）只有设置了图标颜色才着色。不区分大小写；其他值按 'automatic' 处理。
+   *      'original' 从不着色，'automatic'（默认，未设置时同）只把 "system:" 图片当作模板，其他图片保持原图，与 iOS 一致。网络图标（imageURL，或 http(s) 图片）从不着色。
+   *      不区分大小写；其他值按 'automatic' 处理。
+   *      例外：带 `tint` 选项的动画 Tab，动画加载中或加载失败后显示的静态图片取 Tab 颜色，'original' 下也一样。
    */
   iconRenderingMode?: string;
   /** [EN] CYLTabBarItemBackgroundColor: the tab's background while not selected. [CN] 未选中时此 Tab 的背景色。 */
