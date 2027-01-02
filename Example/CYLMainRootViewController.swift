@@ -111,7 +111,7 @@ class CYLMainRootViewController: UINavigationController {
     private static let registerManifestPages: Void = {
         let pages: [String: UIViewController.Type] = [
             "home": CYLHomeViewController.self, "discover": CYLSameCityViewController.self,
-            "Message": CYLMessageViewController.self, "me": CYLMineViewController.self,
+            "message": CYLMessageViewController.self, "me": CYLMineViewController.self,
             "publish": CYLPlusDemoChildViewController.self,
         ]
         CYLTabBarPageRegistry.shared.register({ pageIdentifier, _ in
