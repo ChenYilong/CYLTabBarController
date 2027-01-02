@@ -373,6 +373,23 @@ final class CYLTabBarSwipeTests: XCTestCase {
         }
     }
 
+    /// [EN] Removing a disabled plus button enables the tab item it disabled, so its page works as an ordinary tab again.
+    /// [CN] 移除被禁用的 PlusButton 会重新启用它禁用的 Tab item，其页面可再作为普通 Tab 使用。
+    func testARemovedDisabledPlusButtonEnablesItsPageTab() throws {
+        for style in styles where style != .flatDesign {
+            let (controller, pages) = makeController(style, ["A", "B"], plus: .withPage)
+            let message = "style \(style.rawValue)"
+            let plusButton = try XCTUnwrap(controller.cylContextPlusButton())
+            let page = try XCTUnwrap(pages["plus"])
+            plusButton.isEnabled = false
+            settle(controller)
+            XCTAssertFalse(page.tabBarItem.isEnabled, message)
+            CYLPlusButton.remove(forTabBarContext: try XCTUnwrap(contexts.last))
+            settle(controller)
+            XCTAssertTrue(page.tabBarItem.isEnabled, message)
+        }
+    }
+
     /// [EN] A left pan is the next tab in a left-to-right layout and the previous one in a right-to-left layout, and the
     ///      new page slides in from that side.
     /// [CN] 从左到右布局下左滑是下一个 Tab，从右到左布局下是上一个；新页面从对应一侧滑入。
@@ -402,13 +419,13 @@ final class CYLTabBarSwipeTests: XCTestCase {
                 controller.selectedIndex = 1
                 settle(controller)
                 UIView.setAnimationsEnabled(true)
+                defer { UIView.setAnimationsEnabled(false) }
                 XCTAssertTrue(controller.cyl_switchToAdjacentTab(withStep: 1, animated: true), message)
                 let leaving = try XCTUnwrap(controller.view.subviews.first { $0.transform.tx != 0 }, message)
                 XCTAssertEqual(leaving.transform.tx > 0, isRightToLeft, message)
                 wait { !controller.cylInteraction.isSwitchingToAdjacentTab }
                 XCTAssertFalse(controller.cylInteraction.isSwitchingToAdjacentTab, message)
                 XCTAssertNil(leaving.superview, message)
-                UIView.setAnimationsEnabled(false)
                 NSLog("swipe test: %@ ran", message)
             }
         }
