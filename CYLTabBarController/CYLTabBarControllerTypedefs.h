@@ -41,9 +41,10 @@ NS_ASSUME_NONNULL_BEGIN
 /*!
  * FIX: issue #19
  * [EN] Called once a login started by `-cyl_loginHandler` / `-tabBarController:presentLoginForViewController:completion:`
- *      ends: YES when the user logged in (the tab they tapped is then selected), NO when they cancelled.
+ *      ends: YES when the user logged in (the tab they tapped is then selected, unless they tapped elsewhere, started another
+ *      login or the selection changed meanwhile), NO when they cancelled.
  * [CN] 由 `-cyl_loginHandler` / `-tabBarController:presentLoginForViewController:completion:` 发起的登录结束时调用：用户登录成功
- *      为 YES（随后选中用户点击的 Tab），取消为 NO。
+ *      为 YES（随后选中用户点击的 Tab；期间点击了其他位置、发起了另一次登录或选中发生变化时除外），取消为 NO。
  */
 typedef void (^CYLTabBarLoginCompletion)(BOOL loggedIn);
 

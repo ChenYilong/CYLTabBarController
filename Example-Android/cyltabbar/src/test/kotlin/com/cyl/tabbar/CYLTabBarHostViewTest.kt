@@ -9,6 +9,7 @@ import androidx.fragment.app.FragmentActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -78,6 +79,187 @@ class CYLTabBarHostViewTest {
     /** [EN] Where the library caches `cyl_loggedIn` (the iOS NSUserDefaults key). [CN] 库缓存 `cyl_loggedIn` 的位置（iOS NSUserDefaults 键）。 */
     private fun cacheLoggedIn(activity: FragmentActivity, value: Boolean) =
         activity.getSharedPreferences("CYLTabBarController", android.content.Context.MODE_PRIVATE).edit().putBoolean("CYLTabBarControllerLoggedIn", value).commit()
+
+    /** [EN] A logged out host on A; B needs login, is requested, and the app logs in and selects it, as the examples do. [CN] 未登录、位于 A 的宿主；B 需要登录，App 按示例的方式登录后选中它。 */
+    private fun hostAfterLoggingInToB(activity: FragmentActivity): Pair<CYLTabBarHostView, CYLTabBarController> {
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        var requested = -1
+        host.didRequestLogin = { index, _, _ -> requested = index }
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = loginConfiguration()
+        val controller = waitForController(host)
+        tap(controller, 1)
+        assertEquals(1, requested)
+        assertEquals(0, controller.selectedIndex)
+        host.loggedIn = true
+        host.selectedIndex = 1
+        assertEquals(1, controller.selectedIndex)
+        return host to controller
+    }
+
+    private fun tap(controller: CYLTabBarController, index: Int) = controller.cyl_tabButtonTapped(controller.tabBar.tabBarButtonArray[index])
+
+    /** [EN] What React Native and Flutter do with an answer: the number, then the index. [CN] React Native 与 Flutter 应答的做法：先编号，后下标。 */
+    private fun answer(host: CYLTabBarHostView, index: Int, tapNumber: Int) {
+        host.answeredTapNumber = tapNumber
+        host.selectedIndex = index
+    }
+
+    @Test
+    fun aLateAnswerToAnOlderTapIsNotApplied() = withActivity { activity ->
+        val (host, controller) = hostAfterLoggingInToB(activity)
+        val numbers = mutableListOf<Int>()
+        host.didSelectTab = { _, _ -> numbers += host.tapNumber }
+        tap(controller, 0)
+        tap(controller, 1)
+        assertEquals(listOf(1, 2), numbers)
+        answer(host, 0, 1)
+        assertEquals(1, controller.selectedIndex)
+        // [EN] The newest answer names another tab: a host that drops it keeps tab 1. [CN] 最新的应答指向另一个 Tab：丢弃它的宿主会停留在 Tab 1。
+        answer(host, 0, 2)
+        assertEquals(0, controller.selectedIndex)
+    }
+
+    @Test
+    fun theAnswerToTheNewestTapAndTheAppsOwnChoiceAreApplied() = withActivity { activity ->
+        val (host, controller) = hostAfterLoggingInToB(activity)
+        // [EN] The app answers the newest tap with another tab; the answer is applied. [CN] App 用另一个 Tab 应答最新的点击；该应答生效。
+        tap(controller, 0)
+        answer(host, 1, host.tapNumber)
+        assertEquals(1, controller.selectedIndex)
+        // [EN] The app's own choice has no number, also after taps it did not answer. [CN] App 自己的选择没有编号，未应答的点击之后也是如此。
+        tap(controller, 0)
+        tap(controller, 1)
+        host.selectedIndex = 0
+        assertEquals(0, controller.selectedIndex)
+        // [EN] A number above the current count is applied (this view has not counted it yet). [CN] 高于当前计数的编号会被应用（本视图尚未计数到它）。
+        answer(host, 1, host.tapNumber + 5)
+        assertEquals(1, controller.selectedIndex)
+    }
+
+    /** [EN] Tabs A (0), B (1, needs login) and C (2). [CN] Tab A（0）、B（1，需要登录）与 C（2）。 */
+    private fun threeTabsWithBLoginRequired() = mapOf(
+        CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("A", "B", "C"),
+        CYLConstants.CYLTabBarControllerLoginRequiredTabBarItemIdentifiers to listOf("b"),
+    )
+
+    /**
+     * [EN] A logged out host on A (0). B (1) needs login and is requested; then the user taps C (2), and the app has not
+     *      answered that tap.
+     * [CN] 未登录、位于 A（0）的宿主。B（1）需要登录并被请求；随后用户点击 C（2），App 尚未应答该点击。
+     */
+    private fun hostAfterTappingLoginTabThenC(activity: FragmentActivity, requested: MutableList<Int>): Pair<CYLTabBarHostView, CYLTabBarController> {
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        host.didRequestLogin = { index, _, _ -> requested += index }
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = threeTabsWithBLoginRequired()
+        val controller = waitForController(host)
+        tap(controller, 1)
+        tap(controller, 2)
+        assertEquals(listOf(1), requested)
+        assertEquals(2, controller.selectedIndex)
+        return host to controller
+    }
+
+    @Test
+    fun aTapTheAppHasNotAnsweredIsKeptAcrossLoginCompletion() = withActivity { activity ->
+        val requested = mutableListOf<Int>()
+        val (host, controller) = hostAfterTappingLoginTabThenC(activity, requested)
+        // [EN] Only the login completion: the app has not answered the tap on C. [CN] 只有登录完成：App 尚未应答对 C 的点击。
+        host.loggedIn = true
+        assertEquals(2, controller.selectedIndex)
+    }
+
+    /**
+     * [EN] A logged out controller with a login handler that keeps its completion. B (1) needs login and is tapped; the handler
+     *      keeps the completion, so the answer can come later.
+     * [CN] 未登录且带登录处理器的控制器；B（1）需要登录并被点击，处理器保留 completion，应答可以稍后到达。
+     */
+    private fun controllerWithHeldLoginAnswer(activity: FragmentActivity): Pair<CYLTabBarController, CYLTabBarLoginCompletion> {
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = threeTabsWithBLoginRequired()
+        val controller = waitForController(host)
+        var held: CYLTabBarLoginCompletion? = null
+        controller.cyl_loginHandler = { _, _, completion -> held = completion }
+        tap(controller, 1)
+        assertEquals(0, controller.selectedIndex)
+        return controller to checkNotNull(held) { "the login was not started" }
+    }
+
+    @Test
+    fun aLateLoginAnswerDoesNotSelectATabTheUserMovedOnFrom() = withActivity { activity ->
+        val (controller, answer) = controllerWithHeldLoginAnswer(activity)
+        // [EN] The user taps C (2) while the login is still open; the late success must not select B. [CN] 登录仍未完成时用户点击 C（2）；迟到的成功不得选中 B。
+        tap(controller, 2)
+        assertEquals(2, controller.selectedIndex)
+        answer(true)
+        assertEquals(2, controller.selectedIndex)
+    }
+
+    @Test
+    fun aLoginAnswerSelectsTheRequestedTabWhenNothingHappenedMeanwhile() = withActivity { activity ->
+        val (controller, answer) = controllerWithHeldLoginAnswer(activity)
+        answer(true)
+        assertEquals(1, controller.selectedIndex)
+    }
+
+    @Test
+    fun aTapTheAppHasNotAnsweredIsKeptAcrossARebuild() = withActivity { activity ->
+        val (host, controller) = hostAfterTappingLoginTabThenC(activity, mutableListOf())
+        host.configuration = threeTabsWithBLoginRequired()
+        // [EN] The old controller stays until the new one is built, so wait for a different one.
+        // [CN] 新控制器建好之前旧控制器仍在，因此等待另一个控制器。
+        waitUntil { host.tabBarController.let { it != null && it !== controller } }
+        val rebuilt = checkNotNull(host.tabBarController) { "the tab bar was not rebuilt" }
+        assertNotSame(controller, rebuilt)
+        assertEquals(2, rebuilt.selectedIndex)
+    }
+
+    /**
+     * [EN] Sets the same configuration again and returns the controller it builds; the old controller stays until then.
+     * [CN] 再次设置同一配置并返回它创建的控制器；在此之前旧控制器仍在。
+     */
+    private fun rebuild(host: CYLTabBarHostView, old: CYLTabBarController): CYLTabBarController {
+        host.configuration = threeTabsWithBLoginRequired()
+        waitUntil { host.tabBarController.let { it != null && it !== old } }
+        val rebuilt = checkNotNull(host.tabBarController) { "the tab bar was not rebuilt" }
+        assertNotSame(old, rebuilt)
+        return rebuilt
+    }
+
+    @Test
+    fun aRefusedTapKeepsTheOldTabAcrossARebuild() = withActivity { activity ->
+        val (host, controller) = hostAfterTappingLoginTabThenC(activity, mutableListOf())
+        // [EN] The app refuses the tap on C: it answers with that tap's number and keeps A (0).
+        // [CN] App 拒绝对 C 的点击：以该点击的编号应答，并保持 A（0）。
+        answer(host, 0, host.tapNumber)
+        assertEquals(0, controller.selectedIndex)
+        assertEquals(0, rebuild(host, controller).selectedIndex)
+    }
+
+    @Test
+    fun aCancelledLoginDoesNotSelectTheLoginTabAfterARebuild() = withActivity { activity ->
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        var requested = -1
+        host.didRequestLogin = { index, _, _ -> requested = index }
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = threeTabsWithBLoginRequired()
+        val controller = waitForController(host)
+        tap(controller, 1)
+        assertEquals(1, requested)
+        // [EN] The user cancels the login: the app does nothing. [CN] 用户取消登录：App 不做任何操作。
+        assertEquals(0, controller.selectedIndex)
+        assertEquals(0, rebuild(host, controller).selectedIndex)
+    }
 
     @Test
     fun withoutTheAppsLoginStateTheCachedOneIsUsedAndReported() = withActivity { activity ->
@@ -323,6 +505,30 @@ class CYLTabBarHostViewTest {
             assertNotNull("the host's image", it.iconView.drawable)
             assertNull("original", it.iconView.colorFilter)
         }
+    }
+
+    @Test
+    fun removingConfigurationRestartsTapNumbersAndRetainsTheLastTappedTab() = withActivity { activity ->
+        val host = hostView(activity)
+        val configuration = mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("A", "B", "C"))
+        host.selectedIndex = 1
+        host.configuration = configuration
+        val controller = waitForController(host)
+        assertEquals(1, controller.selectedIndex)
+        controller.delegate?.tabBarController_didSelectViewController(controller, controller.viewControllers[2])
+        assertEquals(1, host.tapNumber)
+
+        host.answeredTapNumber = host.tapNumber
+        host.configuration = null
+        assertEquals(0, host.tapNumber)
+        assertEquals(0, host.answeredTapNumber)
+
+        host.configuration = configuration
+        val rebuilt = waitForController(host)
+        assertEquals(2, rebuilt.selectedIndex)
+        host.didSelectTab = { _, _ -> }
+        rebuilt.delegate?.tabBarController_didSelectViewController(rebuilt, rebuilt.viewControllers[1])
+        assertEquals(1, host.tapNumber)
     }
 
     @Test

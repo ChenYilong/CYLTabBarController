@@ -2505,14 +2505,31 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         return identifier in cyl_loginRequiredTabBarItemIdentifiers
     }
 
+    /** [EN] The login the user still waits for: the latest tap that asked for it, and the page selected at that tap (as iOS). [CN] 用户仍在等待的登录：最近一次要求登录的点击，及该次点击时选中的页面（与 iOS 相同）。 */
+    private class CYLLoginRequest(val selectedAtRequest: Fragment?)
+    private var cyl_loginRequest: CYLLoginRequest? = null
+
     /**
      * [EN] `-cyl_interceptLoginIfNeededForViewController:`: true when the selection was intercepted (login is presented; `completion` continues it). [CN] 被拦截时返回 true（展示登录；`completion` 继续选中）。
      */
     fun cyl_interceptLoginIfNeededForViewController(viewController: Fragment, completion: (Boolean) -> Unit = {}): Boolean {
-        if (cyl_loggedIn) return false
+        if (cyl_loggedIn) { cyl_loginRequest = null; return false }
         val required = delegate?.tabBarController_requiresLoginToSelectViewController(this, viewController) ?: cyl_isLoginRequiredForViewController(viewController)
-        if (!required) return false
-        val finish: (Boolean) -> Unit = { loggedIn -> if (loggedIn) cyl_loggedIn = true; completion(loggedIn) }
+        if (!required) { cyl_loginRequest = null; return false }
+        val request = CYLLoginRequest(viewControllers.getOrNull(selectedIndex))
+        cyl_loginRequest = request
+        var answered = false
+        val finish: (Boolean) -> Unit = { loggedIn ->
+            // [EN] Only the first answer counts. As iOS, a late answer does not select the page when the user tapped or logged in since the request, or
+            //      selected another page; the login state is saved in any case. [CN] 只有第一次应答有效。与 iOS 相同：自请求以来用户有过点击或登录，或选中了其他页面时，
+            //      迟到的应答不选中该页面；登录状态无论如何都保存。
+            if (!answered) {
+                answered = true
+                val stillWanted = cyl_loginRequest === request && viewControllers.getOrNull(selectedIndex) === request.selectedAtRequest
+                if (loggedIn) cyl_loggedIn = true
+                if (stillWanted) completion(loggedIn)
+            }
+        }
         cyl_presentLoginBlock?.let { it(this, viewController, finish); return true }
         delegate?.tabBarController_presentLoginForViewController(this, viewController, finish)
         return true

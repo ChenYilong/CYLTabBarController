@@ -1,5 +1,7 @@
 ## Unreleased
 
+* New: `answeredTapNumber` and `onTapNumber`: tab taps are numbered, `onTapNumber` reports the number of each tap, and an answer to an older tap is not applied, so quick taps do not move the selection back (Android and iOS). Leave `answeredTapNumber` at 0 when the app chooses the tab itself.
+* Requires a CYLTabBarController release with `tapNumber` and `answeredTapNumber`: 1.110.0 and master's 1.130.0 do not have them. With an older core, `onTapNumber` is not called on iOS and a late answer applies as before.
 * New: `keepsItemsSymmetric` on the plus button, default true; while it is true the plus button's `index` is ignored. Set it to false to restore the previous layout.
 * Changed: with a plus button and `keepsItemsSymmetric` true, an odd number of tabs, three or more, now folds into "More".
 * Release: raise the native pins by hand: iOS `Package.swift` takes `CYLTabBarController-Swift` from 1.100.4, and Android `cylAndroidVersion` is 1.101.1.

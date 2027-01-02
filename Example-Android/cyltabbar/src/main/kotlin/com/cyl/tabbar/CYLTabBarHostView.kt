@@ -69,6 +69,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     var configuration: Map<String, Any?>? = null
         set(value) {
+            if (value == null) {
+                tapNumber = 0
+                answeredTapNumber = 0
+            }
             field = value
             reloadConfiguration()
         }
@@ -191,9 +195,37 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     var selectedIndex: Int = -1
         set(value) {
+            val answered = answeredTapNumber
+            answeredTapNumber = 0
+            // [EN] An answer to an older tap: a newer one is still to be answered. [CN] 对较早点击的应答：更新的点击尚未应答。
+            if (answered in 1 until tapNumber) return
             field = value
+            storedSelectedIndex = value
             applySelectedIndex()
         }
+
+    /**
+     * [EN] The tab a login or a rebuild selects: the app's [selectedIndex], or the tab the user tapped (or logout selected)
+     *      after it, so a tap the app has not answered yet is kept. [selectedIndex] itself still returns the app's value.
+     * [CN] 登录或重建时选中的 Tab：App 的 [selectedIndex]，或其后用户点击（或退出登录选中）的 Tab，使尚未应答的点击得以保留。
+     *      [selectedIndex] 本身仍返回 App 的值。
+     */
+    private var storedSelectedIndex: Int = -1
+
+    /**
+     * [EN] The number of the latest tab tap, read it inside [didSelectTab]: 1 for the first, one more for each later
+     *      report, 0 before any.
+     * [CN] 最近一次点击 Tab 的编号，在 [didSelectTab] 中读取：第一次为 1，之后每次报告加 1，尚无点击时为 0。
+     */
+    var tapNumber: Int = 0
+        private set
+
+    /**
+     * [EN] The [tapNumber] that the next [selectedIndex] answers, set it just before; 0 (the default) for the app's own
+     *      choice. It is used once.
+     * [CN] 下一次设置的 [selectedIndex] 所应答的 [tapNumber]，在其之前设置；0（默认）表示 App 自己的选择。只使用一次。
+     */
+    var answeredTapNumber: Int = 0
 
     /**
      * [EN] A badge per tab: "" none, "dot" a red dot, anything else a text. [CN] 每个 Tab 一个角标：""无，"dot"红点，其他为文字。
@@ -330,7 +362,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             // [CN] App 在未登录时设置的选中（可能先于登录状态到达）现在生效。
             if (value) return applySelectedIndex()
             val after = controller.selectedIndex
-            if (after != before && after >= 0) didSelectTab?.invoke(after, controller.cyl_tabBarItemIdentifiers.getOrNull(after).orEmpty())
+            if (after != before && after >= 0) {
+                // [EN] Newer than any tap still to be answered. [CN] 新于任何尚未应答的点击。
+                tapNumber++
+                storedSelectedIndex = after
+                didSelectTab?.invoke(after, controller.cyl_tabBarItemIdentifiers.getOrNull(after).orEmpty())
+            }
         }
     var didRequestLogin: ((index: Int, identifier: String, title: String) -> Unit)? = null
     /**
@@ -650,7 +687,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         return {
             didTapPlusButton?.invoke()
             // [EN] Its own page is shown: reported like iOS, index -1. [CN] 显示其自己的页面：与 iOS 相同，报告下标 -1。
-            if (plusHasPage) didSelectTab?.invoke(-1, plusIdentifier)
+            if (plusHasPage) {
+                tapNumber++
+                didSelectTab?.invoke(-1, plusIdentifier)
+            }
         }
     }
 
@@ -720,7 +760,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         controller.delegate = object : CYLTabBarControllerDelegate {
             override fun tabBarController_didSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController) {
                 val index = tabBarController.viewControllers.indexOf(viewController)
-                if (index >= 0) didSelectTab?.invoke(index, tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty())
+                if (index < 0) return
+                tapNumber++
+                storedSelectedIndex = index
+                didSelectTab?.invoke(index, tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty())
             }
         }
         controller.cyl_didLongPressControlBlock = { tabBarController, control ->
@@ -864,11 +907,11 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     private fun applySelectedIndex() {
         val controller = tabBarController ?: return
-        val page = controller.viewControllers.getOrNull(selectedIndex) ?: return
+        val page = controller.viewControllers.getOrNull(storedSelectedIndex) ?: return
         // [EN] Never a tab that needs login while logged out, whatever the order the app sets the values in (as iOS).
         // [CN] 未登录时不选中需要登录的 Tab，无论 App 以何种顺序设置这些值（与 iOS 相同）。
         if (!controller.cyl_loggedIn && controller.cyl_isLoginRequiredForViewController(page)) return
-        if (controller.selectedIndex != selectedIndex) controller.selectedIndex = selectedIndex
+        if (controller.selectedIndex != storedSelectedIndex) controller.selectedIndex = storedSelectedIndex
     }
 
     private fun applyBadgeValues() {

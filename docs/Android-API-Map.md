@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：98 / 100**（done + 0.5 × partial，共 1253 个计入的符号；done 1220、partial 28、planned 5、n/a 256）。 | **Migration score: 98 / 100** (done + 0.5 × partial over 1253 counted symbols; done 1220, partial 28, planned 5, n/a 256). |
+| **迁移完成率：98 / 100**（done + 0.5 × partial，共 1255 个计入的符号；done 1222、partial 28、planned 5、n/a 256）。 | **Migration score: 98 / 100** (done + 0.5 × partial over 1255 counted symbols; done 1222, partial 28, planned 5, n/a 256). |
 
 ## 目录 / Contents
 
@@ -977,6 +977,8 @@
 | `CYLTabBarHostView` `-setConfigurationJSON:` | `CYLTabBarHostView.setConfigurationJSON` | done |  |
 | `CYLTabBarHostView` `imageResolver` | `CYLTabBarHostView.imageResolver` | done | (Any?) -> Drawable? |
 | `CYLTabBarHostView` `selectedIndex` | `CYLTabBarHostView.selectedIndex` | done |  |
+| `CYLTabBarHostView` `tapNumber` | `CYLTabBarHostView.tapNumber` | done |  |
+| `CYLTabBarHostView` `answeredTapNumber` | `CYLTabBarHostView.answeredTapNumber` | done |  |
 | `CYLTabBarHostView` `badgeValues` | `CYLTabBarHostView.badgeValues` | done |  |
 | `CYLTabBarHostView` `plusButtonBadgeValue` | `CYLTabBarHostView.plusButtonBadgeValue` | done |  |
 | `CYLTabBarHostView` `badgeAnimationType` | `CYLTabBarHostView.badgeAnimationType` | done |  |

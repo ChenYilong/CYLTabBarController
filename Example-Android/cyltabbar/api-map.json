@@ -5603,6 +5603,14 @@
   "status": "done",
   "android": "CYLTabBarHostView.selectedIndex"
  },
+ "CYLTabBarHostView tapNumber": {
+  "status": "done",
+  "android": "CYLTabBarHostView.tapNumber"
+ },
+ "CYLTabBarHostView answeredTapNumber": {
+  "status": "done",
+  "android": "CYLTabBarHostView.answeredTapNumber"
+ },
  "CYLTabBarHostView badgeValues": {
   "status": "done",
   "android": "CYLTabBarHostView.badgeValues"

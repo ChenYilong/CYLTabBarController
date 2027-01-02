@@ -14,6 +14,7 @@ import { SKINS, THEME_ICONS, type CYLSkin } from './CYLSkins';
 import { CYLDemoList, type CYLDemoRow } from './demo/CYLDemoList';
 import { CYLPlaybackControls } from './demo/CYLPlaybackControls';
 import { CYLBadgeTagsPage } from './demo/CYLBadgeTagsPage';
+import { loginCompletionAnswer } from './demo/LoginCompletion';
 import { CYL_PICKER_LANGUAGES, CYLDemoLanguage, CYLFlaggedLanguageName, CYLIsRightToLeft, CYLLanguageName, CYLSetDemoLanguage, t, tDevice } from './demo/CYLLocalization';
 
 /** A required image's URL, for the keys the component passes as they are. 被原样传递的键使用 require 图片的 URL。 */
@@ -464,6 +465,10 @@ function CYLMainTabBar({
   const dark = useColorScheme() === 'dark';
   const colors = dark ? DARK : LIGHT;
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [answeredTapNumber, setAnsweredTapNumber] = useState(0);
+  // [EN] The newest tap number the app has seen (onTabSelect); a login answers with the number it was requested at.
+  // [CN] App 已见到的最新点击编号（onTabSelect）；登录以请求时的编号应答。
+  const latestTapNumber = useRef(0);
   const [plusPageSelected, setPlusPageSelected] = useState(false);
   const [decorated, setDecorated] = useState(false);
   const [coverShown, setCoverShown] = useState(true);
@@ -637,7 +642,10 @@ function CYLMainTabBar({
         plusButtonBadge={decorated ? { value: '1', animation: 'bounce' } : undefined}
         tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].light] : []}
         tabCoverDarkImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].dark] : []}
-        onTabSelect={(index) => {
+        answeredTapNumber={answeredTapNumber}
+        onTabSelect={(index, _identifier, tapNumber) => {
+          latestTapNumber.current = tapNumber;
+          setAnsweredTapNumber(tapNumber);
           setPlusPageSelected(index < 0);
           if (index < 0) return;
           if (index !== selectedIndex || plusPageSelected) markBadge(index);
@@ -656,20 +664,28 @@ function CYLMainTabBar({
         onMemoryWarning={(report) => Alert.alert(t('Memory warning'), report, [{ text: t('OK') }])}
         // -[MainTabBarController cyl_demo_presentLoginForViewController:completion:]: "Messages" and "Me" need login; the
         // alert logs in, then selects the tapped tab. 「Messages」「Me」需要登录；弹窗登录后选中所点击的 Tab。
-        onLoginRequest={(index, _identifier, title) =>
+        onLoginRequest={(index, _identifier, title) => {
+          // [EN] The newest tap the app had seen when the login was requested: the login's answer.
+          // [CN] 请求登录时 App 已知的最新点击：登录的应答。
+          const tapNumberWhenRequested = latestTapNumber.current;
           Alert.alert(t('Login required'), t('Log in to view “{title}”', { title }), [
             { text: t('Cancel'), style: 'cancel' },
             {
               text: t('Log in'),
               onPress: () => {
                 onLoggedInChange(true);
+                // [EN] A tap after the request leaves the login tab unselected; the host drops an older answer too.
+                // [CN] 请求之后有点击则不选中登录的 Tab；宿主也会丢弃较早的应答。
+                const answer = loginCompletionAnswer(tapNumberWhenRequested, latestTapNumber.current);
+                if (answer === null) return;
                 setPlusPageSelected(false);
                 markBadge(index);
+                setAnsweredTapNumber(answer);
                 setSelectedIndex(index);
               },
             },
-          ])
-        }
+          ]);
+        }}
       />
       {/* -[CYLHomeViewController pushToNewViewController]: a full screen orange page without a navigation bar, over the
           tab bar; tap to go back. 覆盖 TabBar 的全屏橙色页面，无导航栏；点击返回。 */}

@@ -41,7 +41,7 @@ internal class CYLFlutterTabBarView(
     // Flutter clips platform views: the widget also holds what rises above the bar. Flutter 会裁剪平台视图：组件高度包含高出 TabBar 的部分。
     hostView.heightIncludesOverflow = true
     hostView.imageResolver = { value -> (value as? String)?.takeIf { it.startsWith(ASSET_PREFIX) }?.let { assetImage(it.removePrefix(ASSET_PREFIX)) } }
-    hostView.didSelectTab = { index, identifier -> channel.invokeMethod("onTabSelect", mapOf("index" to index, "identifier" to identifier)) }
+    hostView.didSelectTab = { index, identifier -> channel.invokeMethod("onTabSelect", mapOf("index" to index, "identifier" to identifier, "tapNumber" to hostView.tapNumber)) }
     hostView.didTapPlusButton = { channel.invokeMethod("onPlusButtonPress", null) }
     hostView.preferredHeightDidChange = { height -> channel.invokeMethod("onTabBarLayout", height.toDouble()) }
     // [EN] Dart hit-tests the platform view: only these rects take touches. [CN] Dart 对平台视图做命中测试：只有这些矩形接收触摸。
@@ -71,6 +71,7 @@ internal class CYLFlutterTabBarView(
     hostView.titlePositionAdjustment = titleOffset(arguments["titlePositionAdjustment"])
     hostView.plusButtonBadgeValue = arguments["plusButtonBadgeValue"] as? String
     hostView.badgeAnimationType = badgeAnimation(arguments["badgeAnimation"])
+    hostView.answeredTapNumber = (arguments["answeredTapNumber"] as? Number)?.toInt() ?: 0
     hostView.selectedIndex = (arguments["selectedIndex"] as? Number)?.toInt() ?: -1
     hostView.badgeValues = (arguments["badgeValues"] as? List<*>)?.map { it?.toString().orEmpty() } ?: emptyList()
     hostView.badgeAttributes = badgeStyles(arguments["badgeStyles"])
@@ -93,7 +94,12 @@ internal class CYLFlutterTabBarView(
   override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
     when (call.method) {
       "setConfiguration" -> if (!hostView.setConfigurationJSON(call.arguments as? String)) hostView.configuration = null
-      "setSelectedIndex" -> hostView.selectedIndex = (call.arguments as? Number)?.toInt() ?: -1
+      "setSelectedIndex" -> {
+        // [EN] An index, or an answer to a tap: the index and the tap's number. [CN] 下标，或对点击的应答：下标与点击编号。
+        val answer = call.arguments as? Map<*, *>
+        hostView.answeredTapNumber = (answer?.get("answeredTapNumber") as? Number)?.toInt() ?: 0
+        hostView.selectedIndex = ((answer?.get("index") ?: call.arguments) as? Number)?.toInt() ?: -1
+      }
       "setBadgeValues" -> hostView.badgeValues = (call.arguments as? List<*>)?.map { it?.toString().orEmpty() } ?: emptyList()
       "setPlusButtonBadgeValue" -> hostView.plusButtonBadgeValue = call.arguments as? String
       "setBadgeAnimation" -> hostView.badgeAnimationType = badgeAnimation(call.arguments)

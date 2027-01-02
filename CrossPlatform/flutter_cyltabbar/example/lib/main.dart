@@ -18,6 +18,7 @@ import 'demo/cyl_badge_view.dart';
 import 'demo/cyl_demo_list.dart';
 import 'demo/cyl_localization.dart';
 import 'demo/cyl_playback_controls.dart';
+import 'demo/login_completion.dart';
 import 'cyl_skins.dart';
 
 Future<void> main() async {
@@ -501,6 +502,8 @@ class CYLExamplePage extends StatefulWidget {
 
 class _ExamplePageState extends State<CYLExamplePage> {
   int _selectedIndex = 0;
+  int _tapNumber = 0;
+  int _answeredTapNumber = 0;
   // -[CYLFlatDesignTableViewController tableView:didSelectRowAtIndexPath:]: setTabBarHidden:!isTabBarHidden animated:YES,
   // in every style. 在所有样式下切换 TabBar 的显示与隐藏。
   bool _tabBarHidden = false;
@@ -1005,6 +1008,8 @@ class _ExamplePageState extends State<CYLExamplePage> {
         plusButton: _skinnedPlusButton(skin),
         configuration: _skinnedConfiguration(skin),
         selectedIndex: _plusPageSelected ? null : _selectedIndex,
+        answeredTapNumber: _answeredTapNumber,
+        onTapNumber: (tapNumber) => _tapNumber = tapNumber,
         badgeStyles: badges,
         plusButtonBadge: _decorated
             ? const CYLTabBarBadge(
@@ -1043,28 +1048,9 @@ class _ExamplePageState extends State<CYLExamplePage> {
         ),
         // -[MainTabBarController cyl_demo_presentLoginForViewController:completion:]: "Messages" and "Me" need login; the
         // alert logs in, then selects the tapped tab. 「Messages」「Me」需要登录；弹窗登录后选中所点击的 Tab。
-        onLoginRequest: (index, identifier, title) => showDialog<void>(
-          context: context,
-          builder: (dialogContext) => AlertDialog.adaptive(
-            title: Text(t('Login required')),
-            content: Text(t('Log in to view “{title}”', {'title': title})),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(t('Cancel')),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop();
-                  widget.onLoggedInChange(true);
-                  setState(() => _select(index));
-                },
-                child: Text(t('Log in')),
-              ),
-            ],
-          ),
-        ),
+        onLoginRequest: (index, identifier, title) => _requestLogin(index, title),
         onTabSelect: (index, identifier) => setState(() {
+          _answeredTapNumber = _tapNumber;
           final reselected = index == _selectedIndex && !_plusPageSelected;
           _plusPageSelected = index < 0;
           if (index < 0) return;
@@ -1073,6 +1059,44 @@ class _ExamplePageState extends State<CYLExamplePage> {
           }
           _select(index);
         }),
+      ),
+    );
+  }
+
+  /// Asks to log in for a tab that needs it; the login then selects that tab, unless a tap came since. 请求登录；登录后选中该 Tab，除非之后有点击。
+  Future<void> _requestLogin(int index, String title) {
+    // [EN] The newest tap the app had seen when the login was requested: the login's answer.
+    // [CN] 请求登录时 App 已知的最新点击：登录的应答。
+    final tapNumberWhenRequested = _tapNumber;
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog.adaptive(
+        title: Text(t('Login required')),
+        content: Text(t('Log in to view “{title}”', {'title': title})),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(t('Cancel')),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              widget.onLoggedInChange(true);
+              setState(() {
+                // [EN] A tap after the request leaves the login tab unselected; the host drops an older answer too.
+                // [CN] 请求之后有点击则不选中登录的 Tab；宿主也会丢弃较早的应答。
+                final answer = loginCompletionAnswer(
+                  tapNumberWhenRequested: tapNumberWhenRequested,
+                  latestTapNumber: _tapNumber,
+                );
+                if (answer == null) return;
+                _answeredTapNumber = answer;
+                _select(index);
+              });
+            },
+            child: Text(t('Log in')),
+          ),
+        ],
       ),
     );
   }
