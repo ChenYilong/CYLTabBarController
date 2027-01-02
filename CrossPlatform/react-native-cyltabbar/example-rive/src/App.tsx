@@ -21,6 +21,7 @@ import {
   Text,
   TextInput,
   View,
+  useColorScheme,
   type ImageSourcePropType,
 } from 'react-native';
 import { CYLAnimationView, CYLTabBar, type CYLAnimationViewHandle, type CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
@@ -36,7 +37,6 @@ const chinese = locale.startsWith('zh');
 
 // MARK: - Course styles (Styles/CustomFont.swift; the app is dark: Assets.xcassets/Colors) 课程样式
 
-const BACKGROUND = '#25254B';
 const font = {
   largeTitle: { fontFamily: 'Poppins-Bold', fontSize: 34 },
   title2: { fontFamily: 'Poppins-Bold', fontSize: 24 },
@@ -129,12 +129,20 @@ const STYLES = ['liquidGlass', 'flatDesign'] as const;
 
 // MARK: - Navigation bar (a UINavigationController with the tab's title) 导航栏
 
-function NavigationBar({ title, dark = true }: Readonly<{ title: string; dark?: boolean }>) {
+// [EN] The text on the moving gradient follows the system mode: light text in dark mode, dark text in light mode.
+// [CN] 位于流动渐变上的文字随系统模式变化：深色模式为浅色文字，浅色模式为深色文字。
+function useInk() {
+  const dark = useColorScheme() === 'dark';
+  return dark ? { text: '#FFFFFF', dim: '#FFFFFFB3' } : { text: '#000000', dim: '#3C3C43B3' };
+}
+
+function NavigationBar({ title }: Readonly<{ title: string }>) {
   const top = useSafeAreaInsetsTop();
+  const ink = useInk();
   return (
-    <View style={{ paddingTop: top, backgroundColor: dark ? BACKGROUND : '#FFFFFF' }}>
+    <View style={{ paddingTop: top, backgroundColor: 'transparent' }}>
       <View style={styles.navigationContent}>
-        <Text style={[styles.navigationTitle, { color: dark ? '#FFFFFF' : '#000000' }]}>{title}</Text>
+        <Text style={[styles.navigationTitle, { color: ink.text }]}>{title}</Text>
       </View>
     </View>
   );
@@ -155,11 +163,12 @@ const SECTIONS = [
 ];
 
 function HomePage() {
+  const ink = useInk();
   return (
     <View style={styles.dark}>
       <NavigationBar title="Chat" />
       <ScrollView contentContainerStyle={styles.bottomRoom}>
-        <Text style={[font.largeTitle, styles.white, styles.horizontal20]}>Courses</Text>
+        <Text style={[font.largeTitle, { color: ink.text }, styles.horizontal20]}>Courses</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cards}>
           {COURSES.map((course) => (
             <View
@@ -181,7 +190,7 @@ function HomePage() {
           ))}
         </ScrollView>
         <View style={styles.padding20}>
-          <Text style={[font.title3, styles.white, styles.recent]}>Recent</Text>
+          <Text style={[font.title3, { color: ink.text }, styles.recent]}>Recent</Text>
           {SECTIONS.map((section) => (
             <View key={section.title} style={[styles.hCard, { backgroundColor: section.color }]}>
               <View style={styles.flex}>
@@ -213,6 +222,7 @@ const HISTORY = [
 
 function MenuRow({ item, selected, onPress }: Readonly<{ item: (typeof BROWSE)[number]; selected: boolean; onPress: () => void }>) {
   const [playing, setPlaying] = useState(false);
+  const ink = useInk();
   return (
     <Pressable
       onPress={() => {
@@ -228,7 +238,7 @@ function MenuRow({ item, selected, onPress }: Readonly<{ item: (typeof BROWSE)[n
         playing={playing}
         style={styles.menuIcon}
       />
-      <Text style={[font.headline, styles.white]}>{item.text}</Text>
+      <Text style={[font.headline, { color: ink.text }]}>{item.text}</Text>
     </Pressable>
   );
 }
@@ -236,6 +246,7 @@ function MenuRow({ item, selected, onPress }: Readonly<{ item: (typeof BROWSE)[n
 function SideMenuPage() {
   const [selected, setSelected] = useState('Home');
   const [dark, setDark] = useState(true);
+  const ink = useInk();
   return (
     <View style={[styles.flex, { backgroundColor: 'transparent' }]}>
       <NavigationBar title="Search" />
@@ -245,21 +256,21 @@ function SideMenuPage() {
             <Text style={styles.profileGlyph}>👤</Text>
           </View>
           <View>
-            <Text style={[font.body, styles.white]}>Meng To</Text>
-            <Text style={[font.subheadline, styles.whiteDim]}>UI Designer</Text>
+            <Text style={[font.body, { color: ink.text }]}>Meng To</Text>
+            <Text style={[font.subheadline, { color: ink.dim }]}>UI Designer</Text>
           </View>
         </View>
-        <Text style={[font.subheadline2, styles.menuHeader]}>BROWSE</Text>
+        <Text style={[font.subheadline2, styles.menuHeader, { color: ink.dim }]}>BROWSE</Text>
         {BROWSE.map((item) => (
           <MenuRow key={item.text} item={item} selected={selected === item.text} onPress={() => setSelected(item.text)} />
         ))}
-        <Text style={[font.subheadline2, styles.menuHeader]}>HISTORY</Text>
+        <Text style={[font.subheadline2, styles.menuHeader, { color: ink.dim }]}>HISTORY</Text>
         {HISTORY.map((item) => (
           <MenuRow key={item.text} item={item} selected={selected === item.text} onPress={() => setSelected(item.text)} />
         ))}
         <View style={styles.menuRow}>
           <CYLAnimationView file="icons.riv" options={{ artboard: 'SETTINGS', stateMachine: 'SETTINGS_Interactivity', input: 'active', duration: 0 }} playing={dark} style={styles.menuIcon} />
-          <Text style={[font.headline, styles.white, styles.flex]}>Dark Mode</Text>
+          <Text style={[font.headline, { color: ink.text }, styles.flex]}>Dark Mode</Text>
           <Switch value={dark} onValueChange={setDark} />
         </View>
       </ScrollView>
@@ -271,14 +282,15 @@ function SideMenuPage() {
 
 function OnboardingPage() {
   const [pressed, setPressed] = useState(false);
+  const ink = useInk();
   return (
     <View style={[styles.flex, { backgroundColor: 'transparent' }]}>
       <Image source={IMAGES.spline!} style={styles.spline} blurRadius={50} />
       <CYLAnimationView file="shapes.riv" options={{ legacy: 1 }} playing style={StyleSheet.absoluteFill} />
       <NavigationBar title="Start" />
       <View style={styles.onboarding}>
-        <Text style={styles.onboardingTitle}>Learn design & code</Text>
-        <Text style={[font.body, styles.whiteDim]}>
+        <Text style={[styles.onboardingTitle, { color: ink.text }]}>Learn design & code</Text>
+        <Text style={[font.body, { color: ink.dim }]}>
           Don’t skip design. Learn design and code, by building real apps with React and Swift. Complete courses about the best tools.
         </Text>
         <View style={styles.flex} />
@@ -292,7 +304,7 @@ function OnboardingPage() {
           <CYLAnimationView file="button.riv" options={{ animation: 'active' }} playing={pressed} style={StyleSheet.absoluteFill} />
           <Text style={[font.headline, styles.startLabel]}>→  Start the course</Text>
         </Pressable>
-        <Text style={[font.footnote, styles.whiteDim]}>
+        <Text style={[font.footnote, { color: ink.dim }]}>
           Purchase includes access to 30+ courses, 240+ premium tutorials, 120+ hours of videos, source files and certificates.
         </Text>
       </View>

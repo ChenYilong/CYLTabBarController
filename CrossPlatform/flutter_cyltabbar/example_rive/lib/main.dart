@@ -15,18 +15,21 @@ import 'playback_controls.dart';
 
 final bool _chinese = PlatformDispatcher.instance.locale.languageCode == 'zh';
 
+// [EN] Text on the moving gradient follows the system mode: light text in dark mode, dark text in light mode.
+// [CN] 位于流动渐变上的文字随系统模式变化：深色模式为浅色文字，浅色模式为深色文字。
+Color _inkOf(BuildContext context) => MediaQuery.platformBrightnessOf(context) == Brightness.dark ? Colors.white : Colors.black;
+
 // MARK: - Course styles (Styles/CustomFont.swift; the app is dark: Assets.xcassets/Colors) 课程样式
 
-const Color _background = Color(0xFF25254B);
-const TextStyle _largeTitle = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 34, color: Colors.white);
-const TextStyle _title2 = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 24, color: Colors.white);
-const TextStyle _title3 = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 20, color: Colors.white);
-const TextStyle _body = TextStyle(fontFamily: 'Inter', fontSize: 17, color: Colors.white);
-const TextStyle _headline = TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 17, color: Colors.white);
-const TextStyle _subheadline = TextStyle(fontFamily: 'Inter', fontSize: 15, color: Colors.white);
-const TextStyle _subheadline2 = TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 15, color: Colors.white);
-const TextStyle _footnote = TextStyle(fontFamily: 'Inter', fontSize: 13, color: Colors.white);
-const TextStyle _footnote2 = TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 13, color: Colors.white);
+const TextStyle _largeTitle = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 34);
+const TextStyle _title2 = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 24);
+const TextStyle _title3 = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 20);
+const TextStyle _body = TextStyle(fontFamily: 'Inter', fontSize: 17);
+const TextStyle _headline = TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 17);
+const TextStyle _subheadline = TextStyle(fontFamily: 'Inter', fontSize: 15);
+const TextStyle _subheadline2 = TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 15);
+const TextStyle _footnote = TextStyle(fontFamily: 'Inter', fontSize: 13);
+const TextStyle _footnote2 = TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600, fontSize: 13);
 const Color _secondary = Color(0xFF8E8E93);
 
 void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: RiveDemo()));
@@ -90,7 +93,7 @@ const List<String> _styles = ['liquidGlass', 'flatDesign'];
 // MARK: - Navigation bar (a UINavigationController with the tab's title) 导航栏
 
 class _NavigationBar extends StatelessWidget {
-  const _NavigationBar(this.title, {this.color = _background});
+  const _NavigationBar(this.title, {this.color = Colors.transparent});
 
   final String title;
   final Color color;
@@ -101,7 +104,7 @@ class _NavigationBar extends StatelessWidget {
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
         height: MediaQuery.paddingOf(context).top + 44,
         alignment: Alignment.center,
-        child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+        child: Text(title, style: TextStyle(color: _inkOf(context), fontSize: 17, fontWeight: FontWeight.w600)),
       );
 }
 
@@ -148,11 +151,11 @@ class _HomePage extends StatelessWidget {
                         child: Stack(children: [
                           Positioned(top: -10, right: -10, child: Image.asset('assets/course/$image.png')),
                           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            SizedBox(width: 170, child: Text(title, style: _title2)),
+                            SizedBox(width: 170, child: Text(title, style: _title2.copyWith(color: Colors.white))),
                             const SizedBox(height: 8),
-                            Flexible(child: Opacity(opacity: 0.7, child: Text(subtitle, style: _body, overflow: TextOverflow.fade))),
+                            Flexible(child: Opacity(opacity: 0.7, child: Text(subtitle, style: _body.copyWith(color: Colors.white), overflow: TextOverflow.fade))),
                             const SizedBox(height: 8),
-                            Opacity(opacity: 0.7, child: Text(caption.toUpperCase(), style: _footnote2)),
+                            Opacity(opacity: 0.7, child: Text(caption.toUpperCase(), style: _footnote2.copyWith(color: Colors.white))),
                             const Spacer(),
                             SizedBox(
                               height: 44,
@@ -180,8 +183,8 @@ class _HomePage extends StatelessWidget {
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                            Text(title, style: _title2.copyWith(height: 1.2), maxLines: 1),
-                            Text(caption, style: _body.copyWith(height: 1.2)),
+                            Text(title, style: _title2.copyWith(height: 1.2, color: Colors.white), maxLines: 1),
+                            Text(caption, style: _body.copyWith(height: 1.2, color: Colors.white)),
                           ]),
                         ),
                         const VerticalDivider(color: Colors.white54, width: 40),
@@ -266,7 +269,7 @@ class _SideMenuPageState extends State<_SideMenuPage> {
   @override
   Widget build(BuildContext context) => GradientPage(
         child: Column(children: [
-          const _NavigationBar('Search', color: _background),
+          const _NavigationBar('Search'),
           Expanded(
             child: ListView(padding: const EdgeInsets.only(bottom: 140), children: [
               const Padding(
@@ -339,7 +342,7 @@ class _OnboardingPageState extends State<_OnboardingPage> {
                   const SizedBox(
                     width: 260,
                     child: Text('Learn design & code',
-                        style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 60, height: 1.1, color: Colors.white)),
+                        style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 60, height: 1.1)),
                   ),
                   const SizedBox(height: 16),
                   const Opacity(
@@ -455,7 +458,7 @@ class _BellPageState extends State<_BellPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(32, 24, 32, 8),
                 child: Text(_chinese ? 'TabBar 外观' : 'Tab bar appearance',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFEBEBF5))),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: _inkOf(context))),
               ),
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -666,6 +669,7 @@ class _RiveDemoState extends State<RiveDemo> {
     final index = _tabs.indexWhere((tab) => tab.$1 == _selected);
     return Material(
       color: Colors.black,
+      textStyle: TextStyle(color: _inkOf(context)),
       child: Stack(children: [
         Positioned.fill(child: KeyedSubtree(key: ValueKey(_selected), child: _page())),
         Positioned(
