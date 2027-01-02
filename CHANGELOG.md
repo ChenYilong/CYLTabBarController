@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Fixed: iOS a plus button title in a rounded corner of the button was cut ([#904](https://github.com/ChenYilong/CYLTabBarController/issues/904)) / 修复：iOS 伸入按钮圆角的 PlusButton 标题被裁掉
+
+- **[EN]** Cause: a plus button that uses `UIButtonConfiguration` (one built from a configuration without `CYLPlusButtonBackgroundImage`, for one; with a background image no button configuration is set and this change does not apply) has a content view with rounded corners, and the library turned that view's clip off only when the title left its rectangle.
+- **[EN]** Fix, iOS 26 and later (built with Xcode 26, Swift 6.2 or later), for a plus button with a `UIButtonConfiguration`: the clip goes off when the title box leaves the rounded rectangle, aligned or not, and on again, only where the library turned it off, once a later layout with a visible, non-empty title finds the whole box shown, or when Liquid Glass moves the title into the tab item. The new check requires a configuration; without one it does not run; the old rectangle check is unchanged (read in the code, not run). Below iOS 26 nothing changes.
+- **[EN]** Guards the new code: a title label that is not inside the button is not checked.
+- **[EN]** Image: while the clip is off, a mask on the image view keeps the content view's corners on the image, each with its own radius. A mask the app set on that image view is kept instead, and then nothing trims the image at the corners. An aligned title that leaves the content view's rectangle gets no mask: where the title was moved, as before this fix (checked by geometry, not by a render).
+- **[EN]** Limits: [docs/PlusButton.md](docs/PlusButton.md#enbug-record-a-title-cut-by-the-content-views-rounded-corners). The tests were not run on Mac Catalyst. On the iPhone 17 (3x, iOS 26.5 and 27.2), with a title that is not aligned, also on Liquid Glass, the image's leftmost device pixel column can differ from the code without the fix. Without the fix, letters of a title that is not aligned were cut on the iPhone 17 (3x, iOS 26.5, flat and Liquid Glass): a title with descenders at default text size, and that title and "Search bar" at accessibility-large. With the fix none of these states showed a cut. "Search bar" at default text size was not cut without the fix either; the clip still goes off there because the check judges the label box; accepted.
+- **[CN]** 原因：使用 `UIButtonConfiguration` 的 PlusButton（例如未设置 `CYLPlusButtonBackgroundImage` 的配置所生成的按钮；设置了背景图片时不设置按钮配置，不涉及本次改动）的内容视图带圆角，而库只在标题超出该视图矩形时才关闭其裁剪。
+- **[CN]** 修复（iOS 26 及以上，使用 Xcode 26，即 Swift 6.2 或更高版本构建；使用 `UIButtonConfiguration` 的 PlusButton）：标题框超出圆角矩形时关闭裁剪，无论标题是否对齐；之后带可见、非空标题的布局发现整个标题框可见时，或液态玻璃把标题移到 TabBarItem 中时恢复，且只恢复核心库自己关闭的裁剪。新的判断需要 configuration；没有时不运行；原有的矩形判断不变（这一点来自阅读代码，未运行验证）。iOS 26 以下行为不变。
+- **[CN]** 新代码的防护：不在按钮内部的标题 label 不做检查。
+- **[CN]** 图片：裁剪关闭期间，图片视图上的遮罩让图片保留内容视图的圆角（各角按自己的半径）。App 在该图片视图上设置的遮罩保持不变，此时圆角处不再修剪图片。对齐后的标题超出内容视图矩形时不设置遮罩：标题被移动过的情况下与修复前一样（按几何检查，未做渲染比较）。
+- **[CN]** 限制见 [docs/PlusButton.md](docs/PlusButton.md#cn问题记录标题被内容视图的圆角裁掉)。测试未在 Mac Catalyst 上运行。在 iPhone 17（3x，iOS 26.5 与 27.2）上，标题未对齐时（含液态玻璃），图片最左一列设备像素可能与无修复的代码不同。没有修复时，在 iPhone 17（3x，iOS 26.5，扁平与液态玻璃）上，未对齐标题的字母会被裁掉：默认字号下是带下伸部的标题，accessibility-large 字号下是该标题与 "Search bar"。有修复时这些状态都没有裁切。默认字号下的 "Search bar" 没有修复时也未被裁掉；由于判断依据是标题 label 的矩形框，该状态下裁剪仍会关闭；可以接受。
+
 ### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
 - **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.
