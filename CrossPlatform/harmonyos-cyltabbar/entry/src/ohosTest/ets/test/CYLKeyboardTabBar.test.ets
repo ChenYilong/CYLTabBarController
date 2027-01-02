@@ -67,6 +67,8 @@ class CYLKeyboardTrace {
   private deadline: number = Date.now() + 13500;
   private ui: UIContext;
   private appWindow: window.Window;
+  /** [EN] False for Liquid Glass: its bar paints no fill, so its rows in a picture come from the layout. [CN] 液态玻璃的 TabBar 不绘制填充，因此截图中其行取自布局。 */
+  private readsBar: boolean;
   private timer: number = -1;
   private sampling: Promise<void> = Promise.resolve();
   private onHeight: (height: number) => void = (height: number) => {
@@ -82,9 +84,10 @@ class CYLKeyboardTrace {
     this.events.push(`+${Date.now() - this.began} ms windowEvent ${event}`);
   };
 
-  constructor(ui: UIContext, appWindow: window.Window) {
+  constructor(ui: UIContext, appWindow: window.Window, readsBar: boolean = true) {
     this.ui = ui;
     this.appWindow = appWindow;
+    this.readsBar = readsBar;
     appWindow.on('keyboardHeightChange', this.onHeight);
     appWindow.on('avoidAreaChange', this.onArea);
     appWindow.on('windowEvent', this.onWindow);
@@ -296,10 +299,21 @@ class CYLKeyboardTrace {
       const map: image.PixelMap = await this.appWindow.snapshot();
       const read = this.scan(map);
       await map.release();
-      return read;
+      return this.readsBar ? read : this.layoutBar(read);
     } catch (error) {
       return undefined;
     }
+  }
+
+  /**
+   * [EN] Liquid Glass paints no fill for its bar, so the picture has no bar to find: its rows are the layout's, and the field is still read from the pixels.
+   * [CN] 液态玻璃的 TabBar 不绘制填充，截图中找不到它：其行取自布局，搜索框仍从像素读取。
+   */
+  private layoutBar(read: CYLPaintedRows): CYLPaintedRows {
+    const layout = this.read();
+    read.barTop = layout.barDrawn ? layout.barTop : -1;
+    read.barBottom = layout.barDrawn ? layout.barBottom : -1;
+    return read;
   }
 
   /** [EN] What the middle columns of a snapshot show. [CN] 截图中间若干列的内容。 */
@@ -579,7 +593,7 @@ export default function cylKeyboardTabBarTest() {
         const ui = AppStorage.get<UIContext>('cylTestUIContext')!;
         const appWindow: window.Window = await window.getLastWindow(ui.getHostContext()!);
         const driver = Driver.create();
-        const trace = new CYLKeyboardTrace(ui, appWindow);
+        const trace = new CYLKeyboardTrace(ui, appWindow, test.style !== 'glass');
         await cylOpenKeyboardPage(ui, test);
         try {
           await trace.start();

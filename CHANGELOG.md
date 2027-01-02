@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Behaviour change: the HarmonyOS Liquid Glass tab bar is not filled by `barTintColor` / 行为变化：鸿蒙液态玻璃 TabBar 不再由 `barTintColor` 填充
+
+- **[EN]** On HarmonyOS the Liquid Glass tab bar is no longer filled by `barTintColor`, so a skin's bar colour does not reach it either: the glass stays see-through from the start. Before, the bar took that colour and, on the emulator, stayed white until a tab was tapped (issue 66). FlatDesign and classic are not changed.
+- **[CN]** 鸿蒙上，液态玻璃 TabBar 不再由 `barTintColor` 填充，因此皮肤的 TabBar 颜色也不再作用于它：玻璃从一开始就是透明的。之前 TabBar 会被该颜色填充，并且在模拟器上点击 Tab 之前一直是白色的（问题 66）。扁平样式与经典样式不变。
+
 ### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
 - **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.
