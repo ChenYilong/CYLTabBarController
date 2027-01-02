@@ -177,7 +177,9 @@ test('the glass capsule is the button, 4 pt from the bar edge, each button start
   const iosMessagesTitle = 143 / 3
   const sidePadding = (93.73 - iosMessagesTitle) / 2
   assert.ok(Math.abs(sidePadding - 23) <= 0.05, `side padding ${sidePadding}`)
-  assert.equal(rules(ITEM).find((rule) => rule.selector === '.cyl-item-style-liquidGlass').declarations.padding, '0 23px')
+  const glassItem = rules(ITEM).find((rule) => rule.selector === '.cyl-item-style-liquidGlass').declarations
+  assert.equal(glassItem['--cyl-item-side-padding'], '23px')
+  assert.equal(glassItem.padding, '0 var(--cyl-item-side-padding)')
   // [EN] The demo's Medium title (45.3 pt) is 2.4 pt narrower than the iOS title, so its button is 91.3 pt.
   // [CN] 示例 Medium 标题（45.3 pt）比 iOS 标题窄 2.4 pt，因此其按钮为 91.3 pt。
   assert.equal(Math.round((45.3 + 2 * 23) * 10) / 10, 91.3)
@@ -193,8 +195,9 @@ test('the glass title may use the whole button, so the side padding does not cut
   //      ellipsis only at the lens edge.
   // [CN] 项目的左右内边距（每侧 23 px）位于项目之内。标题的上限若为内容盒的 100%，就会损失这 46 px；在等宽的玻璃槽位上，"Messages" 被截为 "Messa…"。
   //      标题可以占满整个按钮（内容加两侧内边距），只在透镜边缘以省略号结束。
-  const [, side] = /^0 (\d+)px$/.exec(rules(ITEM).find((rule) => rule.selector === '.cyl-item-style-liquidGlass').declarations.padding)
-  assert.equal(computed(ITEM, ['cyl-item-title'], ['cyl-item-style-liquidGlass'], 'max-width'), `calc(100% + ${2 * Number(side)}px)`)
+  assert.equal(computed(ITEM, ['cyl-item-style-liquidGlass'], [], '--cyl-item-side-padding'), '23px')
+  assert.equal(computed(ITEM, ['cyl-item-title'], ['cyl-item-style-liquidGlass'], 'max-width'),
+    'calc(100% + var(--cyl-item-side-padding) + var(--cyl-item-side-padding))')
   // [EN] The flat item keeps its title capped at its content box, as before. [CN] 扁平 Item 的标题仍按内容盒限制，与之前相同。
   assert.equal(computed(ITEM, ['cyl-item-title'], [], 'max-width'), '100%')
 })

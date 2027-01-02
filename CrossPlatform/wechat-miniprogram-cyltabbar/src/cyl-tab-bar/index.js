@@ -1100,6 +1100,7 @@ Component({
      */
     cylRemeasureSlots() {
       this.cylMeasuredSignature = null;
+      this.cylMeasureLayoutGen = (this.cylMeasureLayoutGen || 0) + 1;
       this.cylMeasureSlots();
     },
 
@@ -1122,14 +1123,18 @@ Component({
       }
       this.cylMeasureGen = (this.cylMeasureGen || 0) + 1;
       const generation = this.cylMeasureGen;
+      const layoutGeneration = this.cylMeasureLayoutGen || 0;
       const query = this.createSelectorQuery();
       query.selectAll('.cyl-tab').boundingClientRect();
       query.exec((result) => {
-        if (generation !== this.cylMeasureGen) {
+        const currentKeys = (this.data.cylSlots || []).map((slot) => slot.key);
+        const currentSignature = `${this.data.cylStyleType || ''}\n${currentKeys.join('\n')}`;
+        if (layoutGeneration !== (this.cylMeasureLayoutGen || 0) || signature !== currentSignature) {
           return;
         }
         const rects = result?.[0];
-        if (Array.isArray(rects) && rects.length === keys.length) {
+        if (Array.isArray(rects) && rects.length === keys.length && generation >= (this.cylMeasuredGen || 0)) {
+          this.cylMeasuredGen = generation;
           this.cylMeasuredSignature = signature;
           this.cylSlotLeftKeys = keys;
           this.cylSlotLefts = rects.map((rect) => rect.left);

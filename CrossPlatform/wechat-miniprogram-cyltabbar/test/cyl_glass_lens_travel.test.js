@@ -138,6 +138,29 @@ test('a followed tap stops travelling when its shared selection expires', () => 
   }
 })
 
+test('a valid older slot measurement is retained when the newest measurement fails', () => {
+  const b = bar(4, null)
+  const callbacks = []
+  b.createSelectorQuery = () => {
+    const query = {
+      selectAll() { return query },
+      boundingClientRect() { return query },
+      exec(callback) { callbacks.push(callback) },
+    }
+    return query
+  }
+  b.cylMeasuredSignature = null
+  b.cylMeasureSlots()
+  b.cylMeasureSlots()
+  const lefts = b.data.cylSlots.map((slot, index) => ({ left: 10 + index * 10 }))
+
+  callbacks[0]([lefts])
+  callbacks[1]([null])
+  assert.ok(b.cylMeasuredSignature)
+  assert.deepEqual(b.cylSlotLeftKeys, b.data.cylSlots.map((slot) => slot.key))
+  assert.deepEqual(b.cylSlotLefts, [10, 20, 30, 40])
+})
+
 test('an older slot measurement cannot overwrite the measurement after resize', () => {
   const b = bar(4, null)
   const callbacks = []

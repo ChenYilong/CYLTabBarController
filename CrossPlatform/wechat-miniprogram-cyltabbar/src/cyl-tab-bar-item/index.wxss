@@ -105,7 +105,8 @@
 .cyl-item-style-liquidGlass {
   position: relative;
   box-sizing: border-box;
-  padding: 0 23px;
+  --cyl-item-side-padding: 23px;
+  padding: 0 var(--cyl-item-side-padding);
 }
 .cyl-item-style-liquidGlass.cyl-item-pressed {
   /* [EN] Held, the lens is clear and unblurred: the reference's held pictures show the colors behind it, not a white tint.
@@ -161,7 +162,7 @@
  * [CN] 上面的侧边内边距属于按钮，不属于标题：标题可以占满整个按钮（内容加两侧内边距），因此放得下的标题不会被截断（等宽槽位下标题曾被省略）；
  *      更长的标题在透镜边缘以省略号结束。 */
 .cyl-item-style-liquidGlass .cyl-item-title {
-  max-width: calc(100% + 46px);
+  max-width: calc(100% + var(--cyl-item-side-padding) + var(--cyl-item-side-padding));
 }
 
 .cyl-item-style-liquidGlass .cyl-item-icon-box,
