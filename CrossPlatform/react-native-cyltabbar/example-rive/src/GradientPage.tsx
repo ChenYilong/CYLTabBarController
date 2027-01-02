@@ -17,10 +17,21 @@ export function GradientPage({ children }: Readonly<{ children?: ReactNode }>) {
   const [active, setActive] = useState(AppState.currentState !== 'background');
 
   useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setStill);
-    const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
+    let received = false;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((value) => {
+        if (!received) setStill(value);
+      })
+      .catch(() => {
+        if (!received) setStill(false);
+      });
+    const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', (value) => {
+      received = true;
+      setStill(value);
+    });
     const state = AppState.addEventListener('change', (next) => setActive(next === 'active'));
     return () => {
+      received = true;
       motion.remove();
       state.remove();
     };

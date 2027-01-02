@@ -212,6 +212,8 @@ class _PAGDemoState extends State<PAGDemo> {
   @override
   void dispose() {
     _timer?.cancel();
+    _style.removeListener(_refresh);
+    _badges.removeListener(_refresh);
     _style.dispose();
     _badges.dispose();
     super.dispose();
