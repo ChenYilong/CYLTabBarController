@@ -7,7 +7,7 @@ The demo tag list is as tall as its content inside one table cell, so the first 
 1. CollectionViewClassifyMenu gets `appendSections(_:)`, which measures and inserts only the new sections
    ([CollectionViewClassifyMenu#119](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/119), release 1.120.0).
 2. `Example/` shows 5 sections first. The table's load-more footer (`CYLRefreshAutoNormalFooter`) adds the next 5.
-   `Example-Swift` and `Example-Swift-04` share the file and keep showing every section.
+   `Example-Swift` and `Example-Swift-04` share the file and page the same way.
 3. Measure the first visit of each tab before and after (Time Profiler, alternating runs).
 4. Only if that is not enough: let the tag list be the page's scroll view, so UIKit reuses its cells. That also moves the
    page rows, pull to refresh, the placeholders and the tab bar scroll hiding, and changes a rule in
@@ -18,7 +18,8 @@ The demo tag list is as tall as its content inside one table cell, so the first 
 - Step 1: written. The append test passes on an iOS simulator. A test for overlapping reused cells is written, not run.
 - Step 2: written, not built. `Example/` and `Example-Swift-04` require CollectionViewClassifyMenu-Swift 1.120.0, which is not
   released, so they do not build until it is. `Example-Swift` pins a commit of the pull request.
-- Step 3: no first-visit number exists yet. An unchanged `master` builds for the baseline.
+- Step 3: preliminary Debug numbers are in a PR comment (one round, iOS Simulator, Xcode 27.3):
+  https://github.com/ChenYilong/CYLTabBarController/pull/960#issuecomment-8248787169. No Release number yet. An unchanged `master` builds for the baseline.
 - Step 4: tried and removed (`79c8320c3`): it did not reduce the switch delay.
 
 ### TODO
@@ -44,8 +45,8 @@ the criteria below are the writing session's own.
 written; (3) no build or simulator job of this task is running; (4) the machine lock can be taken; (5) at least 20 GB is free.
 
 **Scope.** Verified by the session: the three iOS examples, CollectionViewClassifyMenu (its local CI dry run) and
-`release.sh 1.120.0 --dry-run`. **UNVERIFIED (written statically, the owner checks by hand):** 5-section paging in the
-Mini Program home page. Android and HarmonyOS paging was verified later, see "Android and HarmonyOS paging". Flutter and
+`release.sh 1.120.0 --dry-run`. The 5-section paging of the Mini Program, Android and HarmonyOS was verified later, see
+"Android and HarmonyOS paging" and "Mini Program and HarmonyOS refresh header and footer". Flutter and
 React Native demos have no sectioned tag list: nothing to page. The remote config skin pages outside iOS stay unpaged.
 
 A pull to refresh (or a second tap on the selected tab, which starts the same header) shows the first page again and arms the load-more footer; a theme or appearance rebuild keeps the loaded pages. Only `Example` (iOS), HarmonyOS and the Mini Program demo have pull to refresh on these pages; `Example-Swift`, `Example-Swift-04` and Android have none.
@@ -77,8 +78,7 @@ HarmonyOS emulator (release build).
 
 ## [EN] Mini Program and HarmonyOS refresh header and footer (2 Jan 2027)
 
-Both demos now match the iOS table: a pull-to-refresh header and a load-more footer (PR 960 head `5ede34b80`, written on
-top of it, not committed).
+Both demos now match the iOS table: a pull-to-refresh header and a load-more footer (written on top of PR 960 head `5ede34b80`, committed in `e1cb6b41d`).
 
 - Footer: "Loading more…" while sections remain, "No more data" after the last one. The strings are in
   `Example-Shared/DemoList/ui-texts.json` and `CYLDemo.strings` (en, zh-Hans, zh-Hant), so the generated string tables keep them.
@@ -97,7 +97,7 @@ top of it, not committed).
 1. CollectionViewClassifyMenu 新增 `appendSections(_:)`，只测量并插入新分组
    （[CollectionViewClassifyMenu#119](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/119)，版本 1.120.0）。
 2. `Example/` 首先显示 5 个分组，表格的上拉加载控件（`CYLRefreshAutoNormalFooter`）追加接下来的 5 个。
-   `Example-Swift` 与 `Example-Swift-04` 共用该文件，仍显示全部分组。
+   `Example-Swift` 与 `Example-Swift-04` 共用该文件，分页方式相同。
 3. 测量修改前后每个 Tab 的首次进入耗时（Time Profiler，交替多次）。
 4. 仅当上述不够时：让 TagList 作为页面的滚动视图，由 UIKit 复用 cell。这需要同时迁移页面行、下拉刷新、占位图与
    TabBar 滚动隐藏，并修改 `docs/instructions/examples.md` 中的一条规则。
@@ -107,7 +107,7 @@ top of it, not committed).
 - 第 1 步：已编写。追加分组的测试在 iOS 模拟器上通过；复用 cell 重叠的测试已编写、未运行。
 - 第 2 步：已编写、未编译。`Example/` 与 `Example-Swift-04` 依赖尚未发布的 CollectionViewClassifyMenu-Swift 1.120.0，
   发布前无法编译。`Example-Swift` 固定到该拉取请求的一个提交。
-- 第 3 步：尚无首次进入的数据；未修改的 `master` 可编译，用作基线。
+- 第 3 步：PR 评论中有初步的 Debug 数据（一轮，iOS 模拟器，Xcode 27.3）：https://github.com/ChenYilong/CYLTabBarController/pull/960#issuecomment-8248787169 。尚无 Release 数据；未修改的 `master` 可编译，用作基线。
 - 第 4 步：已尝试并移除（`79c8320c3`）：没有减少切换耗时。
 
 ### TODO
@@ -134,7 +134,7 @@ top of it, not committed).
 
 ## [CN] 小程序与鸿蒙的下拉刷新头和上拉加载尾（2027-01-02）
 
-两端示例现与 iOS 表格一致：下拉刷新头与上拉加载尾（PR 960 的 `5ede34b80` 之上编写，未提交）。
+两端示例现与 iOS 表格一致：下拉刷新头与上拉加载尾（在 PR 960 的 `5ede34b80` 之上编写，已提交于 `e1cb6b41d`）。
 
 - 加载尾：还有分组时显示 “Loading more…”，最后一个分组之后显示 “No more data”。文字在 `Example-Shared/DemoList/ui-texts.json`
   与 `CYLDemo.strings`（en、zh-Hans、zh-Hant）中，生成的字符串表因此保留它们。
@@ -153,7 +153,7 @@ top of it, not committed).
 （4）可以拿到机器锁；（5）至少 20 GB 空闲。
 
 **范围。** 本次验证：三个 iOS 示例、CollectionViewClassifyMenu（本地 CI 预演）以及 `release.sh 1.120.0 --dry-run`。
-**未验证（静态编写，由所有者手动确认）：** 小程序首页的每页 5 个分组。Android 与鸿蒙的分页已在之后验证，见“Android 与鸿蒙分页”。Flutter 与 React Native 示例没有分组 TagList，无需分页。非 iOS 的远程配置换肤页未分页。
+小程序、Android 与鸿蒙的每页 5 个分组已在之后验证，见“Android 与鸿蒙分页”与“小程序与鸿蒙的下拉刷新头和上拉加载尾”。Flutter 与 React Native 示例没有分组 TagList，无需分页。非 iOS 的远程配置换肤页未分页。
 
 下拉刷新（或再次点击已选中的 Tab，触发同一个刷新头）后只显示第一页，并重新启用上拉加载；切换主题或外观的重建保留已加载分页。只有 `Example`（iOS）、鸿蒙与小程序示例的这些页面带下拉刷新；`Example-Swift`、`Example-Swift-04` 与 Android 没有。
 
