@@ -357,7 +357,13 @@ extension UIView {
         guard let view = cyl_getActualBadgeSuperView() as? UIView else {
             return false
         }
-        return view.frame.size.width > 10
+        // FIX: a tab without an icon and with a title narrower than 10 pt ("A") holds its badge on an anchor as wide as the title.
+        // [EN] Laid out is enough for such an anchor, as in `cylTabButtonsAreReadyForBadges()`.
+        // [CN] 无图标、标题窄于 10 pt（如 "A"）的 Tab 把角标放在与标题同宽的锚点上：锚点已布局即可，与 `cylTabButtonsAreReadyForBadges()` 一致。
+        // [EN] CYLBadge is its own pod and cannot name the core's `CYLBadgeAnchorView`: match its runtime name (`@objc(CYLBadgeAnchorView)`).
+        // [CN] CYLBadge 是独立的 pod，无法引用核心中的 `CYLBadgeAnchorView`：按运行时名称（`@objc(CYLBadgeAnchorView)`）匹配。
+        let isTitleAnchor = NSStringFromClass(type(of: view)) == "CYLBadgeAnchorView" && !view.bounds.isEmpty
+        return view.frame.size.width > 10 || isTitleAnchor
     }
 
     /**
