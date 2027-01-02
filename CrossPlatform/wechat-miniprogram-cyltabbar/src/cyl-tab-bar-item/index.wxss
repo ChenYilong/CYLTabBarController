@@ -95,13 +95,13 @@
  * [CN] 与 iOS 一致，按住时透镜每侧加宽 8 pt、高为 70 pt（iOS 参考：Pond 上 100.6 x 70，Messages 上 109.7 x 70：按钮加每侧 8 pt；
  *      静止时胶囊高 54 pt），在 TabBar 中居中。图标尺寸不变。时长与曲线未测量，近似 bilalgursen/liquid-glass 中源自
  *      unzoid/liquid-glass 的按压弹簧（均为 MIT）。 */
-/* [EN] The glass item is its button: its content plus 23 pt per side, so the lens, which fills the item, is the button's width.
- *      The side padding comes from the iOS reference: the Messages button is 93.73 pt and its title 47.7 pt (143 px at 3 px per pt in the
- *      Messages reference picture), so (93.73 - 47.7) / 2 = 23.0 pt: the 13.0 pt slot padding plus the 10 pt overlap on each side.
- *      With the demo's Medium title (45.3 pt) the button is 91.3 pt, 2.4 pt narrower than iOS (font metrics). Verified for the demo titles only.
- * [CN] 玻璃 Item 即按钮：内容加每侧 23 pt，因此填满 Item 的透镜与按钮等宽。侧边距取自 iOS 参考：消息按钮 93.73 pt，其标题 47.7 pt
- *      （消息参考图中 3 px/pt 下为 143 px），故 (93.73 - 47.7) / 2 = 23.0 pt，即每侧 13.0 pt 的槽位边距加 10 pt 的重叠。
- *      示例 Medium 标题（45.3 pt）下按钮为 91.3 pt，比 iOS 窄 2.4 pt（字体度量）。仅对示例标题验证。 */
+/* [EN] The side padding is the button's, as on iOS: the Messages reference button is 93.73 pt and its title 47.7 pt (143 px at 3 px per pt),
+ *      so (93.73 - 47.7) / 2 = 23.0 pt per side. The slots share the bar equally (`.cyl-tab`, min-width 0, so the PlusButton stays centred), so a
+ *      button is its slot, narrower than the iOS Messages button; the lens fills the slot. The title may use the whole button, so a label that
+ *      fits is never cut.
+ * [CN] 侧边内边距属于按钮，与 iOS 一致：消息参考按钮 93.73 pt，其标题 47.7 pt（3 px/pt 下为 143 px），故 (93.73 - 47.7) / 2 = 23.0 pt（每侧）。
+ *      槽位等分（`.cyl-tab`，min-width 0，使 PlusButton 居中），因此按钮即槽位，比 iOS 的消息按钮窄；透镜充满槽位。标题可以占满整个按钮，
+ *      因此放得下的标题不会被截断。 */
 .cyl-item-style-liquidGlass {
   position: relative;
   box-sizing: border-box;
@@ -154,6 +154,14 @@
 
 .cyl-item-style-liquidGlass.cyl-item-selected .cyl-item-title {
   font-weight: 600;
+}
+
+/* [EN] The side padding above belongs to the button, not to the label: the title may use the whole button (content plus both paddings),
+ *      so a label that fits is never cut (on equal-width slots a title was cut to an ellipsis); a longer one ends in an ellipsis at the lens edge.
+ * [CN] 上面的侧边内边距属于按钮，不属于标题：标题可以占满整个按钮（内容加两侧内边距），因此放得下的标题不会被截断（等宽槽位下标题曾被省略）；
+ *      更长的标题在透镜边缘以省略号结束。 */
+.cyl-item-style-liquidGlass .cyl-item-title {
+  max-width: calc(100% + 46px);
 }
 
 .cyl-item-style-liquidGlass .cyl-item-icon-box,

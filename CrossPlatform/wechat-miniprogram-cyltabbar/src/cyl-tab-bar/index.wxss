@@ -242,11 +242,11 @@
   margin-left: -20px;
 }
 
-/* [EN] The button is its slot: the buttons share the bar's width, a wider title taking the room it needs first (the slot's min-width is its content).
- *      The glass item fills its slot, so the lens is the button's width, as on iOS (equal buttons, Messages at its content width). Its height is the
- *      bar's, so its lens spans 54 pt, as iOS.
- * [CN] 按钮即槽位：按钮分享 TabBar 宽度，较宽的标题先取得所需宽度（槽位的最小宽度为其内容）。玻璃 Item 充满槽位，因此透镜宽即按钮宽，与 iOS 一致
- *      （按钮等宽，消息按钮取其内容宽）。高度与 TabBar 相同，因此透镜高 54 pt，与 iOS 一致。 */
+/* [EN] The button is its slot: the slots share the bar's width equally (`.cyl-tab`, min-width 0), so the PlusButton stays centred. The glass
+ *      item fills its slot, so the lens is the button's width. Its height is the bar's, so its lens spans 54 pt, as iOS. On iOS the Messages
+ *      button is wider (its content); that is not reproduced (see cyl-tab-bar-item).
+ * [CN] 按钮即槽位：槽位等分 TabBar 宽度（`.cyl-tab`，min-width 0），使 PlusButton 居中。玻璃 Item 充满槽位，因此透镜宽即按钮宽。高度与 TabBar
+ *      相同，因此透镜高 54 pt，与 iOS 一致。iOS 的消息按钮取其内容宽，此处未复现（见 cyl-tab-bar-item）。 */
 .cyl-style-liquidGlass .cyl-tab:not(.cyl-plus-slot) .cyl-tab-item {
   display: block;
   box-sizing: border-box;

@@ -158,13 +158,13 @@ test('the dark rim is as bright as on iOS at the top and faint at the bottom', (
 })
 
 // [EN] 360 pt bar, 5 tabs: pitch 68.6, capsule 77, ends inset 4. [CN] 360 pt 宽、5 个 Tab：间距 68.6，胶囊 77，两端内缩 4。
-test('the glass item fills its slot, so the lens is the button width (iOS: equal buttons, Messages at its content width)', () => {
+test('the glass item fills its slot, so the lens is the button width (equal slots, so the PlusButton stays centred)', () => {
   // [EN] The slot is a flex item of the bar (`.cyl-tab`); a block item with `width: auto` shrinks to its content and leaves the lens narrower than the button. [CN] 槽位是 TabBar 的弹性项（`.cyl-tab`）；`width: auto` 的块级 Item 会收缩到内容宽，使透镜比按钮窄。
   assert.match(read(BAR), /\.cyl-style-liquidGlass \.cyl-tab:not\(\.cyl-plus-slot\) \.cyl-tab-item \{[^}]*width: 100%;/)
   assert.doesNotMatch(read(BAR), /\.cyl-style-liquidGlass \.cyl-tab:not\(\.cyl-plus-slot\) \.cyl-tab-item \{[^}]*width: auto;/)
 })
 
-test('the glass buttons are content-sized: the capsule is the button, 4 pt from the bar edge, each button starts 20 pt before the previous one ends (iOS; checked for the demo titles only)', () => {
+test('the glass capsule is the button, 4 pt from the bar edge, each button starts 20 pt before the previous one ends (iOS; checked for the demo titles only)', () => {
   // [EN] The 1 px border plus the 3 px bar padding give the 4 pt inset. [CN] 1 px 边框加上 3 px 的 TabBar 内边距，得到 4 pt 的内缩。
   const [, side] = /^0 (\d+)px$/.exec(computed(BAR, ['cyl-style-liquidGlass'], [], 'padding'))
   assert.equal(1 + Number(side), 4, 'inset')
@@ -185,6 +185,18 @@ test('the glass buttons are content-sized: the capsule is the button, 4 pt from 
   assert.match(read(LENS), /:host \{[^}]*left: 0;[^}]*right: 0;/)
   assert.match(read(LENS), /:host \{[^}]*top: 4px;[^}]*bottom: 4px;/)
   assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab').declarations.margin, '-1rpx 0')
+})
+
+test('the glass title may use the whole button, so the side padding does not cut a label that fits (Messages shows in full)', () => {
+  // [EN] The item's side padding (23 px on each side) is inside the item. A title capped at 100% of the content box lost those 46 px, and on the
+  //      equal-width glass slots "Messages" was cut to "Messa…". The title may use the whole button (content plus both paddings): it ends in an
+  //      ellipsis only at the lens edge.
+  // [CN] 项目的左右内边距（每侧 23 px）位于项目之内。标题的上限若为内容盒的 100%，就会损失这 46 px；在等宽的玻璃槽位上，"Messages" 被截为 "Messa…"。
+  //      标题可以占满整个按钮（内容加两侧内边距），只在透镜边缘以省略号结束。
+  const [, side] = /^0 (\d+)px$/.exec(rules(ITEM).find((rule) => rule.selector === '.cyl-item-style-liquidGlass').declarations.padding)
+  assert.equal(computed(ITEM, ['cyl-item-title'], ['cyl-item-style-liquidGlass'], 'max-width'), `calc(100% + ${2 * Number(side)}px)`)
+  // [EN] The flat item keeps its title capped at its content box, as before. [CN] 扁平 Item 的标题仍按内容盒限制，与之前相同。
+  assert.equal(computed(ITEM, ['cyl-item-title'], [], 'max-width'), '100%')
 })
 
 test('a held glass lens grows 8 pt on each side and to 70 pt high (insets), and the icon keeps its size, as on iOS', () => {
