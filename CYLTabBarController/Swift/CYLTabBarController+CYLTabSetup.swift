@@ -656,6 +656,11 @@ extension CYLTabBarController {
         }
         cylHandToUIKit(tabs)
         cylTabSetupStorage.cylSetViewControllersStorage(cylUIKitTabs)
+        // [EN] UIKit reports no selected index after the hand-off (NSNotFound) although its page is set: select the first tab.
+        // [CN] 移交后 UIKit 报告没有选中下标（NSNotFound），尽管它的页面已设置：选中第一个 Tab。
+        if !(0..<(cylUIKitTabs ?? []).count).contains(super.selectedIndex) {
+            selectedIndex = 0
+        }
     }
 
     // MARK: - Tab icons from URLs (issue #601)

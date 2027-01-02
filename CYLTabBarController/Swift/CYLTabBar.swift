@@ -218,8 +218,62 @@ open class CYLTabBar: UITabBar, UIGestureRecognizerDelegate {
         return changed
     }
 
+    /// [EN] Overridden only to tell the legacy glass, see `cylStandardAppearanceDidChange`. [CN] 仅为通知旧系统玻璃而重写。
+    open override var standardAppearance: UITabBarAppearance {
+        didSet { cylTabBarStorage.standardAppearanceDidChange?() }
+    }
+
+    /// [EN] Set while the legacy glass is on (iOS 15 to 25): its capsule answers `cyl_platterView` and `cyl_platterViewSize`.
+    /// [CN] 旧系统玻璃启用期间（iOS 15 至 25）设置：`cyl_platterView` 与 `cyl_platterViewSize` 返回其胶囊视图。
+    @_spi(CYLLegacyGlass) public weak var cylLegacyPlatterView: UIView?
+
+    /// [EN] Set while the legacy glass shows an inline accessory: it takes the touches where it covers the PlusButton's touchable area.
+    /// [CN] 旧系统玻璃显示行内附件期间设置：附件覆盖 PlusButton 可点击区域的位置，由附件接收触摸。
+    @_spi(CYLLegacyGlass) public weak var cylLegacyAccessoryView: UIView?
+
+    /**
+     [EN] For `CYLTabBarControllerLegacyGlass`: points for which it returns true go to what is behind the bar.
+     [CN] 供 `CYLTabBarControllerLegacyGlass` 使用：返回 true 的位置，触摸交给 TabBar 后面的内容。
+     */
+    @_spi(CYLLegacyGlass) public var cylPassesThroughTouch: ((CGPoint) -> Bool)? {
+        get { cylTabBarStorage.passesThroughTouch }
+        set { cylTabBarStorage.passesThroughTouch = newValue }
+    }
+
+    /**
+     [EN] For `CYLTabBarControllerLegacyGlass`: called right after `standardAppearance` is assigned. An assignment that changes only
+          item colors lays nothing out, and a scroll edge appearance rebuilt in a later layout pass was not painted (iOS 17.5).
+     [CN] 供 `CYLTabBarControllerLegacyGlass` 使用：`standardAppearance` 赋值后立即调用。只改 item 颜色的赋值不会触发布局，而在之后的布局中才重建的
+          scroll edge 外观不会被绘制出来（iOS 17.5）。
+     */
+    @_spi(CYLLegacyGlass) public var cylStandardAppearanceDidChange: (() -> Void)? {
+        get { cylTabBarStorage.standardAppearanceDidChange }
+        set { cylTabBarStorage.standardAppearanceDidChange = newValue }
+    }
+
+    /**
+     [EN] For `CYLTabBarControllerLegacyGlass`: added to the plus button's computed center on the classic tab bar.
+     [CN] 供 `CYLTabBarControllerLegacyGlass` 使用：经典 TabBar 上叠加到 PlusButton 计算中心的纵向偏移。
+     */
+    @_spi(CYLLegacyGlass) public var cylPlusButtonAlignmentOffset: CGFloat {
+        get { cylTabBarStorage.plusButtonAlignmentOffset }
+        set { cylTabBarStorage.plusButtonAlignmentOffset = newValue }
+    }
+
+    /**
+     [EN] For `CYLTabBarControllerLegacyGlass`: the button it moved into its circle, and the `frame.origin.x` the layout had given it.
+          Tabs are ordered by position, so the button is ordered by that value. Cleared by the next layout pass.
+     [CN] 供 `CYLTabBarControllerLegacyGlass` 使用：被移入圆形内的按钮，以及布局原先给它的 `frame.origin.x`。Tab 按位置排序，因此按该值排序。
+          下一次布局时清除。
+     */
+    @_spi(CYLLegacyGlass) public var cylLegacyMovedControl: (view: UIView, originX: CGFloat)? {
+        get { cylTabBarStorage.legacyMovedControl }
+        set { cylTabBarStorage.legacyMovedControl = newValue }
+    }
+
     open override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        cylTabBarHitTest(point, with: event) { superPoint in
+        if cylTabBarStorage.passesThroughTouch?(point) == true { return nil }
+        return cylTabBarHitTest(point, with: event) { superPoint in
             super.hitTest(superPoint, with: event)
         }
     }

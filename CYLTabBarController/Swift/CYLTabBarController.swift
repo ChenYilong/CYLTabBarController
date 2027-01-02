@@ -527,6 +527,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
         cylHasBeenOnScreen = true
         cylRegisterViewWillAppearCallback()
         super.viewWillAppear(animated)
+        cylEnableLegacyGlassForRequestedStyle()
     }
 
     open override func viewDidAppear(_ animated: Bool) {

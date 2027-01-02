@@ -17,7 +17,7 @@ def swift(*paths):
         out += [p] if p.endswith(".swift") else glob.glob(p + "/**/*.swift", recursive=True)
     return sorted(set(out))
 pkgmods = ["CYLUtilsObjC","CYLBadgeObjC","CYLAnimatedItemSwift","CYLAnimatedItem","CYLUtilsKit","CYLBadge","CYLAnimatedItemViews",
-           "CYLTabBarControllerLottieSwift","CYLTabBarControllerRiveSwift","CYLTabBarControllerObjC","CYLTabBarController","CYLTabBarControllerEngine","CYLDeallocBlockExecutor"]
+           "CYLTabBarControllerLottieSwift","CYLTabBarControllerRiveSwift","CYLTabBarControllerObjC","CYLTabBarController","CYLTabBarControllerEngine","CYLDeallocBlockExecutor","CYLTabBarControllerLegacyGlass"]
 direct = {
  "CYLUtilsObjC": [], "CYLBadgeObjC": ["CYLUtilsObjC"], "CYLAnimatedItemSwift": [],
  "CYLAnimatedItem": ["CYLAnimatedItemSwift","CYLUtilsObjC"],
@@ -26,6 +26,7 @@ direct = {
  "CYLAnimatedItemViews": ["CYLAnimatedItem","CYLBadge","CYLUtilsKit"],
  "CYLTabBarControllerLottieSwift": ["CYLAnimatedItem","CYLBadge","CYLUtilsKit"],
  "CYLTabBarControllerRiveSwift": ["CYLAnimatedItem","CYLAnimatedItemSwift","CYLAnimatedItemViews","CYLBadge","CYLUtilsKit"],
+ "CYLTabBarControllerLegacyGlass": ["CYLTabBarController","CYLTabBarControllerObjC","CYLAnimatedItem","CYLAnimatedItemViews","CYLBadge","CYLUtilsKit"],
  "CYLTabBarControllerObjC": ["CYLAnimatedItem","CYLAnimatedItemSwift","CYLUtilsObjC","CYLBadgeObjC"],
  "CYLTabBarController": ["CYLTabBarControllerObjC","CYLAnimatedItem","CYLAnimatedItemSwift","CYLAnimatedItemViews","CYLBadge","CYLUtilsKit","CYLTabBarControllerLottieSwift"],
 }
@@ -42,6 +43,7 @@ srcs = {
  "CYLAnimatedItemViews": swift("CYLAnimatedItem/Swift","CYLTabBarItemAnimation/GIF/CYLGIFTabBarItemAnimationView.swift"),
  "CYLTabBarControllerLottieSwift": swift("LottieSwift"),
  "CYLTabBarControllerRiveSwift": swift("RiveSwift"),
+ "CYLTabBarControllerLegacyGlass": swift("LegacyGlass"),
  "CYLTabBarController": swift("Swift","CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/Swift"),
 }
 bad = 0
