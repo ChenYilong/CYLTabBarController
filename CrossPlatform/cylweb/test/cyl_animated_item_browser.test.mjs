@@ -25,18 +25,6 @@ const rect = (id) => page.run(`(() => { const r = document.getElementById('${id}
 const centre = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 const layer = (id, name, property) => page.run(`getComputedStyle(document.getElementById('${id}').shadowRoot.querySelector('.${name}')).${property}`);
 
-// [EN] Frames come late on a busy machine: wait for the state, up to 5 s, then assert it. [CN] 机器繁忙时帧会延后：等待状态出现（最多 5 秒）后再断言。
-async function until(check) {
-  // [EN] A spring passes through its target on the way to the overshoot: the state must still hold 300 ms later. [CN] 弹簧过冲途中会经过目标值：300 毫秒后仍须成立。
-  for (let i = 0; i < 20; i++) {
-    if (await check()) {
-      await wait(300);
-      if (await check()) return;
-    }
-    await wait(50);
-  }
-}
-
 async function press(id, hold = 900) {
   const rest = await rect(id);
   const at = centre(rest);
