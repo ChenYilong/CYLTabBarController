@@ -1686,6 +1686,9 @@ extension CYLPlusButton {
         // [EN] The page leaves the plus button: a tab item disabled for a disabled plus button is enabled again.
         // [CN] 页面脱离 PlusButton：为被禁用的 PlusButton 而禁用的 Tab item 重新启用。
         registration.plusChildViewController?.cylEnableTabItemDisabledForPlusButton()
+        for copy in registration.boundCopies.allObjects {
+            (copy as? UIViewController)?.cylEnableTabItemDisabledForPlusButton()
+        }
         // [EN] The registered instances, and the copies made for the other tab bar controllers of this context.
         // [CN] 已注册的实例，以及为该 context 其他 TabBarController 创建的副本。
         var removed = registration.boundCopies.allObjects
