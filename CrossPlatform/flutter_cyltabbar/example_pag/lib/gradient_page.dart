@@ -16,14 +16,30 @@ class GradientPage extends StatefulWidget {
   State<GradientPage> createState() => _GradientPageState();
 }
 
-class _GradientPageState extends State<GradientPage> with SingleTickerProviderStateMixin {
+class _GradientPageState extends State<GradientPage> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _wave = AnimationController(vsync: this, duration: const Duration(seconds: 4), value: 0.5);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // [EN] Runs again when the setting changes. The engine pauses the ticker in the background. [CN] 设置改变时重新执行。后台时引擎暂停 ticker。
-    if (MediaQuery.disableAnimationsOf(context)) {
+    _applyMotion();
+  }
+
+  // [EN] iOS Reduce Motion arrives as accessibilityFeatures.reduceMotion, not as disableAnimationsOf (Android's "Remove
+  // animations"), so both are read. [CN] iOS 的「减弱动态效果」经 accessibilityFeatures.reduceMotion 传入，两者都要读取。
+  @override
+  void didChangeAccessibilityFeatures() => _applyMotion();
+
+  void _applyMotion() {
+    if (!mounted) return;
+    final still = MediaQuery.disableAnimationsOf(context) || View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
+    if (still) {
       _wave.stop();
       _wave.value = 0.5;
     } else if (!_wave.isAnimating) {
@@ -33,6 +49,7 @@ class _GradientPageState extends State<GradientPage> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _wave.dispose();
     super.dispose();
   }
