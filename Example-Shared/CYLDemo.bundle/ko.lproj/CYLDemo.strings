@@ -486,3 +486,6 @@
 "Flat: itemContentHorizontalInset unset" = "플랫: itemContentHorizontalInset 설정 안 됨";
 "Normal" = "일반";
 "Liquid Glass: itemContentHorizontalInset unset" = "Liquid Glass: itemContentHorizontalInset 설정 안 됨";
+"可横向滚动的 Tab 与滑动切换" = "스크롤 탭과 페이지 스와이프";
+"页面 %ld" = "%ld 페이지";
+"发布" = "게시";

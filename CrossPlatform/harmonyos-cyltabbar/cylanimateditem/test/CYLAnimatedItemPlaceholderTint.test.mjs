@@ -21,7 +21,7 @@ function method(name) {
 }
 
 const $r = (name) => ({ id: -1, type: 0, params: [name], bundleName: 'b', moduleName: 'm' });
-const names = ['cylStaticTintColor', 'cylShowsBuiltInPlaceholder', 'cylStaticImageKey', 'cylStaticImage', 'cylFallbackImage', 'cylIsEmpty'];
+const names = ['cylStaticTintColor', 'cylShowsBuiltInPlaceholder', 'cylStaticImageKey', 'cylStaticImage', 'cylRestingImage', 'cylFallbackImage', 'cylIsEmpty'];
 assert.ok(method('cylStaticTintColor') && method('cylFallbackImage'), 'the methods under test');
 const source = stripTypeScriptTypes(`class View {${names.map(method).join('\n')}\n}`);
 const scope = {

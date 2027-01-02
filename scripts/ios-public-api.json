@@ -1,5 +1,5 @@
 {
- "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift; CYLTabCardItem with its members, CYLTabCardItemKind and the card supplier). 2026-12-23: the four tab order members of the \"More\" sheet and their delegate method, new in Swift.",
+ "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift; CYLTabCardItem with its members, CYLTabCardItemKind and the card supplier). 2026-12-23: the four tab order members of the \"More\" sheet and their delegate method, new in Swift. 2026-12-26: cyl_scrollMode, cyl_itemSpaceInScrollMode and their configuration keys, new in Swift.",
  "symbols": [
   {
    "header": "CYLTabBarController/CYLBadgeView/CAAnimation+CYLBadgeExtention.h",
@@ -11440,6 +11440,38 @@
    "name": "-tabBarController:didReorderTabsWithIdentifiers:",
    "key": "CYLTabBarControllerDelegate -tabBarController:didReorderTabsWithIdentifiers:",
    "comment": "The tabs were reordered or the order was reset."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "property",
+   "owner": "CYLTabBarController",
+   "name": "cyl_scrollMode",
+   "key": "CYLTabBarController cyl_scrollMode",
+   "comment": "Whether the tabs that do not fit scroll sideways (CYLTabBarScrollMode). Default fixed. Only the FlatDesign tab bar scrolls."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "property",
+   "owner": "CYLTabBarController",
+   "name": "cyl_itemSpaceInScrollMode",
+   "key": "CYLTabBarController cyl_itemSpaceInScrollMode",
+   "comment": "The space between tabs in the scrollable mode, in points. Default 24."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "constant",
+   "owner": "",
+   "name": "CYLTabBarControllerScrollMode",
+   "key": "CYLTabBarControllerScrollMode",
+   "comment": "Configuration key of cyl_scrollMode: \"fixed\" (default) or \"scrollable\"."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "constant",
+   "owner": "",
+   "name": "CYLTabBarControllerItemSpaceInScrollMode",
+   "key": "CYLTabBarControllerItemSpaceInScrollMode",
+   "comment": "Configuration key of cyl_itemSpaceInScrollMode: a number of 0 or more. Default 24."
   }
  ]
 }

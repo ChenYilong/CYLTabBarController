@@ -87,7 +87,11 @@ public func cylAnimationTypeOfFileEntryPoint(_ attributes: NSDictionary?, _ file
 /**
  [EN] The names of the known animation types. [CN] 已知动画类型的名称。
  */
-@_cdecl("CYLAnimationKnownTypes")
+// [EN] FIX: `CYLAnimationKnownTypes` is an Objective-C forwarder to this symbol (CYLAnimationKeys.m): a `@_cdecl` array return
+//      under the C name crashes the Swift 6.2 compiler in a module that imports the header.
+// [CN] FIX：`CYLAnimationKnownTypes` 是转发到本符号的 Objective-C 函数（CYLAnimationKeys.m）：以 C 名称直接导出返回数组的 `@_cdecl`，
+//      会使导入该头文件的模块在 Swift 6.2 编译器上崩溃。
+@_cdecl("_CYLAnimationKnownTypesSwift")
 public func cylAnimationKnownTypesEntryPoint() -> NSArray {
     cylAnimationTypeTable.map { $0.type } as NSArray
 }
@@ -104,7 +108,11 @@ public func cylAnimationSubspecOfTypeEntryPoint(_ type: NSString?) -> NSString? 
 /**
  [EN] The file extensions of a type. [CN] 某类型的文件扩展名。
  */
-@_cdecl("CYLAnimationFileExtensionsOfType")
+// [EN] FIX: `CYLAnimationFileExtensionsOfType` is an Objective-C forwarder to this symbol (CYLAnimationKeys.m): a `@_cdecl` array return
+//      under the C name crashes the Swift 6.2 compiler in a module that imports the header.
+// [CN] FIX：`CYLAnimationFileExtensionsOfType` 是转发到本符号的 Objective-C 函数（CYLAnimationKeys.m）：以 C 名称直接导出返回数组的 `@_cdecl`，
+//      会使导入该头文件的模块在 Swift 6.2 编译器上崩溃。
+@_cdecl("_CYLAnimationFileExtensionsOfTypeSwift")
 public func cylAnimationFileExtensionsOfTypeEntryPoint(_ type: NSString?) -> NSArray {
     guard let type, type.length > 0 else { return [] as NSArray }
     return (cylAnimationTypeTable.first { $0.type == type as String }?.extensions ?? []) as NSArray
