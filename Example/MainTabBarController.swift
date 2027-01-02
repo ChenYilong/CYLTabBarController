@@ -8,6 +8,7 @@
 
 import UIKit
 import ObjectiveC
+import os
 import CYLTabBarController
 
 /// [EN] The tab bar height the selection indicator image is drawn for. [CN] 绘制选中指示图所用的 TabBar 高度。
@@ -28,6 +29,8 @@ private var cYLDemoIsIOS26: Bool {
  */
 @objc(MainTabBarController)
 class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarControllerDelegate {
+    /// [EN] Signpost log for the tab switch interval (Instruments). [CN] 切换 Tab 区间的 signpost 日志（Instruments）。
+    static let tabSwitchLog = OSLog(subsystem: "CYL.Demo", category: "TabSwitch")
 
     /// [EN] The covers of the first tab, kept: the decoration runs again after a theme switch or a tab reload, and covering
     ///      with the same views moves them instead of adding more.
@@ -371,6 +374,15 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
 
     override func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
         let shouldSelect = super.tabBarController(tabBarController, shouldSelect: viewController)
+        // [EN] Profiling: an os_signpost interval from this call to the end of the run-loop turn that performs the switch
+        //      (Instruments, os-signpost table, subsystem CYL.Demo, name TabSwitch). [CN] 性能分析：从本次调用到完成切换的 run-loop 周期结束为一个 os_signpost 区间。
+        if viewController !== selectedViewController {
+            let signpostID = OSSignpostID(log: Self.tabSwitchLog)
+            os_signpost(.begin, log: Self.tabSwitchLog, name: "TabSwitch", signpostID: signpostID)
+            DispatchQueue.main.async {
+                os_signpost(.end, log: Self.tabSwitchLog, name: "TabSwitch", signpostID: signpostID)
+            }
+        }
         // [EN] Debug launch argument `-CYLDemoColdSwitch YES`: a simulated memory warning before every tab switch unloads the other
         //      tabs, so each switch builds its page as the first visit does.
         // [CN] 调试启动参数 `-CYLDemoColdSwitch YES`：每次切换 Tab 前模拟内存警告卸载其他 Tab，使每次切换都像首次进入一样构建页面。
