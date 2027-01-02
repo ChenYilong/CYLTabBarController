@@ -73,9 +73,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   your clone holds or you are about to push, stop and report to the owner: see "Stacked pull requests". If
   `origin/<branch>` has commits you lack:
   - with nothing unpushed, use `git merge --ff-only origin/<branch>`;
-  - with ordinary unpushed commits, rebase only those onto `origin/<branch>`. On a stack member that the newest notice
-    names, do that only if the notice's `<sha>` is an ancestor of both `<branch>` and `origin/<branch>`; with no notice,
-    rebase as usual. Otherwise stop and report;
+  - with ordinary unpushed commits, rebase only those onto `origin/<branch>`. On a stack member, do that only if the
+    newest notice names it and its `<sha>` is an ancestor of both `<branch>` and `origin/<branch>`. Otherwise stop and
+    report;
   - with an unpushed merge of `master` or the base branch, do not rebase: note your ordinary unpushed commits with
     `git log --first-parent --no-merges origin/<branch>..HEAD`, then, for a pull request that is in a stack, stop and
     report to the owner; otherwise run `git reset --hard origin/<branch>` (clean tree), make the merge again, then
