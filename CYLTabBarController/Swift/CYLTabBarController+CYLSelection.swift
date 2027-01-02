@@ -23,8 +23,7 @@ extension UIViewController {
     /// [EN] Enables the tab item that `cylSyncDisabledPlusButtonPage` disabled for a disabled plus button, and clears the mark.
     /// [CN] 重新启用 `cylSyncDisabledPlusButtonPage` 因 PlusButton 被禁用而禁用的 Tab item，并清除标记。
     func cylEnableTabItemDisabledForPlusButton() {
-        let item = tabBarItem
-        guard objc_getAssociatedObject(item, &cylDisabledForPlusButtonKey) != nil else { return }
+        guard let item = tabBarItem, objc_getAssociatedObject(item, &cylDisabledForPlusButtonKey) != nil else { return }
         item.isEnabled = true
         objc_setAssociatedObject(item, &cylDisabledForPlusButtonKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
