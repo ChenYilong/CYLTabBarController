@@ -34,7 +34,7 @@ test('the web-view shows the served cylweb example, and its scripts load', async
     const page = await fetch(url);
     assert.equal(page.status, 200);
     const scripts = [...(await page.text()).matchAll(/<script src="([^"]+)"/g)].map((match) => match[1]);
-    assert.equal(scripts.length, 2);
+    assert.deepEqual(scripts, ['../src/cyl_animated_item.js']);
     for (const script of scripts) {
       const answer = await fetch(new URL(script, url));
       assert.equal(answer.status, 200, script);
