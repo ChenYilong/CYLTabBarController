@@ -10,10 +10,10 @@ import com.cyl.tabbar.demo.DemoAssets
 
 /**
  * [EN] Example-PAG's plus button (iOS `CYLPlusButtonSubclass`): the title "Menu" drawn on the tabbar_database background
- *      image, the third item, raised (multiplier 0.3), whose page is "Menu" (orange). Example-Rive shows the other layout,
+ *      image, the third item, raised (multiplier 0.3), whose page is "Menu". Example-Rive shows the other layout,
  *      an image above a title aligned with the tab titles.
  * [CN] Example-PAG 的 PlusButton（iOS `CYLPlusButtonSubclass`）：标题 "菜单" 画在 tabbar_database 背景图上，位于第三项，向上凸出（倍数 0.3），
- *      其页面为 "菜单"（橙色）。Example-Rive 演示另一种布局：图片在上，标题与 Tab 标题对齐。
+ *      其页面为 "菜单"。Example-Rive 演示另一种布局：图片在上，标题与 Tab 标题对齐。
  */
 object MenuPlusButton : CYLPlusButtonSubclassing {
     const val CONTEXT = "ExamplePAG"
@@ -30,6 +30,6 @@ object MenuPlusButton : CYLPlusButtonSubclassing {
 
     override fun indexOfPlusButtonInTabBar() = 2
     override fun multiplierOfTabBarHeight(tabBarHeight: Float) = 0.3f
-    override fun plusChildViewController(): Fragment = ColorPage.newInstance(R.string.menu, Color.rgb(255, 165, 0))
+    override fun plusChildViewController(): Fragment = ColorPage.newInstance(R.string.menu)
     override fun tabBarContext() = CONTEXT
 }

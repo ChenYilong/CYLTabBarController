@@ -62,6 +62,9 @@
 | Rive | User：登录，check.riv（Check / Error 触发）与 confetti.riv | `SignInPage` | done | User: sign in, check.riv (Check / Error triggers) and confetti.riv | `SignInPage` |
 | Rive | 深色 TabBar、白色强调色；西柚皮肤互换 Chat 与 User 的图标 | TabBar 颜色；`CYLThemeManager` 监听 | done | A dark tab bar with white tints; the Grapefruit skin swaps the icons of Chat and User | Bar colors; a `CYLThemeManager` listener |
 | 全部 / All | PlusButton 角标（启动后为 1，每次点击加 1）、弹性点击动画、长按、滑动切换；导航栏的样式切换 | `DemoPlusButtonBadge`、`DemoTabBarStyle`（ActionBar 按钮） | done | The plus button badge (1 after launch, +1 per tap), bounce taps, long press, swipe; the style switch in the navigation bar | `DemoPlusButtonBadge`, `DemoTabBarStyle` (an action bar button) |
+| 全部 / All | 默认液态玻璃；ActionBar 在扁平样式与液态玻璃之间切换，TagList 一起切换，选择保存在偏好设置中 | `DemoTabBarStyle`（主演示 `app` 同样使用）、`DemoTagList` | done | Liquid Glass by default; the action bar switches between flat and Liquid Glass, the tag lists with it, and the choice is kept in the preferences | `DemoTabBarStyle` (the main demo `app` too), `DemoTagList` |
+| 全部 / All | TabBar 背后的渐变背景以波浪方式移动；系统关闭动画时静止，启动时加 `--ez CYLDemoStaticGradient true` 也静止（截图、UI 测试） | `cylDemoPlate`；自带颜色的页面将颜色作为浅色调叠在渐变上；Rive Search 的深色侧边菜单是渐变上的卡片 | done | The gradient behind the tab bar moves in a wave; it stands still with system animations off, or when launched with `--ez CYLDemoStaticGradient true` (screenshots, UI tests) | `cylDemoPlate`; a page with a color of its own tints the gradient with it, and Rive Search's dark side menu is a card over it |
+| 全部 / All | 设置列表末行打开播放控件（全部播放、倍速、循环） | `DemoCatalog.SETTINGS` 的 "Playback" 分组、`DemoPlaybackControls` | done | The last group of the settings list opens the playback controls (Play all, speed, loop) | The "Playback" group of `DemoCatalog.SETTINGS`, `DemoPlaybackControls` |
 
 ## [CN]运行与验证
 ## [EN]Running and checking

@@ -106,8 +106,15 @@ class DemoBadgeTagActivity : AppCompatActivity() {
         iconSizeDp = CYLSize(30f, 30f)
         image = cylBadgeIcon(this)
         spacingDp = 8f
-        // [EN] The look of the example's tag lists: Liquid Glass capsules. [CN] 示例 TagList 的外观：液态玻璃胶囊。
-        itemBackgroundStyle = CYLAnimatedItemBackgroundStyle.LiquidGlass
+        // [EN] The look of the example's tag lists: capsules, Liquid Glass or flat as the style chosen (docs/instructions/examples.md).
+        // [CN] 示例 TagList 的外观：胶囊，随所选样式使用液态玻璃或扁平（docs/instructions/examples.md）。
+        if (DemoTabBarStyle.isGlass(context)) {
+            itemBackgroundStyle = CYLAnimatedItemBackgroundStyle.LiquidGlass
+        } else {
+            itemBackgroundStyle = CYLAnimatedItemBackgroundStyle.Flat
+            val night = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+            itemBackgroundColor = android.graphics.Color.parseColor(if (night) "#2C2C2E" else "#E5E5EA")
+        }
         itemCornerRadius = CYLAnimatedItemCornerRadiusCapsule
         itemContentHorizontalInset = 14f
         minimumHeight = dp(52f)

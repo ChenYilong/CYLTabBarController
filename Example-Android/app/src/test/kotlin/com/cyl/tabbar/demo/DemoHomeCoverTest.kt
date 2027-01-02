@@ -48,6 +48,20 @@ class DemoHomeCoverTest {
     }
 
     @Test
+    fun theCoverIsAddedAgainAfterASkinChange() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        activity.coverImage = { ColorDrawable(Color.RED) }
+        val controller = CYLTabBarController.cyl_activeTabBarController() ?: error("no tab bar controller")
+        idle(2000)
+        val button = controller.tabBar.tabBarButtonArray.first()
+        button.cyl_coverView = null
+        DemoTheme.apply("Dark")
+        idle(2000)
+        assertNotNull("the cover, after the skin", controller.tabBar.tabBarButtonArray.first().cyl_coverView)
+        DemoTheme.apply("Default")
+    }
+
+    @Test
     fun theCopiedCoverImagesAreTheIOSOnes() {
         for (file in listOf("home_select_cover.imageset/home_select_cover@2x.png", "home_select_cover.imageset/home_select_cover@3x.png",
                             "home_select_cover_dark.imageset/home_select_cover_ios_dark@2x.png", "home_select_cover_dark.imageset/home_select_cover_ios_dark@3x.png")) {

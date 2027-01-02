@@ -36,9 +36,12 @@ class DemoAppearanceSwitchTest {
         val host = Robolectric.buildActivity(MainActivity::class.java).setup().visible()
         idle()
         val pageCount = pages(host.get()).size
+        assertEquals("starts in Liquid Glass", CYLEnums.CYLTabBarStyleType.LiquidGlass, controller().tabBarStyleType)
+        assertEquals("glass tag lists", true, DemoTabBarStyle.isGlass(host.get()))
         host.get().onOptionsItemSelected(org.robolectric.fakes.RoboMenuItem(1))
         idle()
         assertEquals(CYLEnums.CYLTabBarStyleType.FlatDesign, controller().tabBarStyleType)
+        assertEquals("flat tag lists", false, DemoTabBarStyle.isGlass(host.get()))
         for ((qualifiers, dark) in listOf("+notnight" to false, "+night" to true, "+notnight" to false)) {
             RuntimeEnvironment.setQualifiers(qualifiers)
             host.recreate().visible()

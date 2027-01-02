@@ -82,9 +82,11 @@ object CourseAppearance {
 /**
  * [EN] The Android port of Example-Rive (iOS `SceneDelegate` + `RiveTabBarController` + `CourseTabBarController`): a dark
  *      tab bar with white tints, Rive tab icons, the "Start" plus button, the shared plus button badge, and the Grapefruit
- *      skin swapping the icons of "Chat" and "User" in place (#216).
+ *      skin swapping the icons of "Chat" and "User" in place (#216). With the Rive icons and the SVGA keys the tab items are
+ *      built in code; only the SVGA configuration mode reads a configuration file (SVGATabIcons.kt).
  * [CN] Example-Rive 的 Android 版（iOS `SceneDelegate` + `RiveTabBarController` + `CourseTabBarController`）：白色强调色的深色 TabBar、Rive Tab
- *      图标、"Start" PlusButton、共用的 PlusButton 角标，以及西柚皮肤原地互换 "Chat" 与 "User" 的图标（#216）。
+ *      图标、"Start" PlusButton、共用的 PlusButton 角标，以及西柚皮肤原地互换 "Chat" 与 "User" 的图标（#216）。使用 Rive 图标与 SVGA key 时
+ *      Tab item 在代码中创建；只有 SVGA 配置文件模式读取配置文件（SVGATabIcons.kt）。
  */
 class MainActivity : DemoTabBarActivity() {
 
@@ -173,7 +175,12 @@ object StartPlusButton : CYLPlusButtonSubclassing {
         fun circle(fill: Int, plus: Int) = android.graphics.drawable.LayerDrawable(arrayOf(
             GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(fill) },
             ContextCompat.getDrawable(context, android.R.drawable.ic_input_add)?.mutate()?.apply { setTint(plus) },
-        )).apply { setLayerInset(1, (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt()) }
+        )).apply {
+            setLayerInset(1, (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt(), (10 * density).toInt())
+            // [EN] An aligned title places the image right above it, whatever the height methods say, so the image's size raises the
+            //      button above the bar (docs/instructions/examples.md). [CN] 标题对齐时图片紧贴在标题上方（高度方法不起作用），因此由图片尺寸让按钮凸出 TabBar。
+            setLayerSize(0, (60 * density).toInt(), (60 * density).toInt())
+        }
         setImageDrawable(circle(CourseColors.accent, Color.WHITE))
         setSelectedImageDrawable(circle(Color.rgb(255, 214, 10), Color.BLACK))
         // [EN] No title colors of its own, as iOS: the tab bar's title colors apply, on a light and on a dark bar.

@@ -33,6 +33,7 @@ import com.cyl.tabbar.CYLTabBarItemAnimationFactory
 import com.cyl.tabbar.demo.DemoAssets
 import com.cyl.tabbar.demo.DemoCatalog
 import com.cyl.tabbar.demo.DemoListFragment
+import com.cyl.tabbar.demo.cylDemoPlate
 
 // [EN] A direct translation of the course screens of Example-SwiftUI-Rive, as Example-Rive shows them in its tabs
 //      (HomeView, VCard, HCard, SideMenu, OnboardingView, SignInView, RiveMenuButtonDemoView): the same texts, fonts, sizes,
@@ -141,7 +142,7 @@ class CoursesPage : TitledPage("Chat") {
         recent.addView(context.text("Recent", TextStyle.Title3))
         courseSections.forEach { recent.addView(hCard(context, it), lp(-1, context.dp(110f)) { topMargin = context.dp(20f) }) }
         content.addView(recent)
-        return ScrollView(context).apply { setBackgroundColor(context.color("Background")); addView(content) }
+        return ScrollView(context).apply { background = cylDemoPlate(context); addView(content) }
     }
 
     /** [EN] iOS `VCard`: 260 × 310, a gradient of the course color, three overlapping avatars, the topic image at the top right. [CN] iOS `VCard`：260 × 310，课程颜色的渐变，三个重叠的头像，右上角的主题图片。 */
@@ -252,7 +253,8 @@ class SideMenuPage : TitledPage("Search") {
             addView(SwitchCompat(context).apply { setOnCheckedChangeListener { _, on -> if (on) darkIcon.play() else darkIcon.stop() } })
         })
         return FrameLayout(context).apply {
-            setBackgroundColor(background2)
+            // [EN] The gradient around the menu, which keeps its own dark card (iOS `SideMenu`, 288 wide). [CN] 菜单周围为渐变背景，菜单保留自身的深色卡片（iOS `SideMenu`，宽 288）。
+            background = cylDemoPlate(context)
             addView(ScrollView(context).apply {
                 isFillViewport = true
                 addView(menu)
@@ -326,7 +328,7 @@ class OnboardingPage : TitledPage("Start") {
                 TextStyle.Footnote, alpha = 0.7f), lp(-1, -2) { topMargin = context.dp(16f) })
         }
         root.addView(content, FrameLayout.LayoutParams(-1, -1))
-        root.setBackgroundColor(context.color("Background"))
+        root.background = cylDemoPlate(context)
         root.post { shapes.play() }
         return root
     }
@@ -403,6 +405,7 @@ class BellPage : TitledPage("Bell") {
         if (savedInstanceState == null) childFragmentManager.beginTransaction().add(list.id, DemoListFragment.newInstance(DemoCatalog.SETTINGS)).commit()
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            background = cylDemoPlate(context)
             addView(header)
             addView(list, lp(-1, 0) { weight = 1f })
         }
@@ -420,7 +423,7 @@ class SignInPage : TitledPage("User") {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val context = inflater.context
         return ScrollView(context).apply {
-            setBackgroundColor(context.color("Background"))
+            background = cylDemoPlate(context)
             addView(FrameLayout(context).apply { setPadding(context.dp(16f), context.dp(16f), context.dp(16f), context.dp(16f)); addView(card(context) {}) })
         }
     }

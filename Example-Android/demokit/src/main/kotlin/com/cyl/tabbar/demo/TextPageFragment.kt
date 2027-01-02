@@ -1,6 +1,9 @@
 package com.cyl.tabbar.demo
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -10,6 +13,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
 import com.cyl.tabbar.demokit.R
 import androidx.fragment.app.Fragment
@@ -45,11 +49,17 @@ class TextPageFragment : Fragment() {
                 setOnClickListener { startActivity(Intent(context, TwoTabBarsActivity::class.java)) }
             })
         }
-        arguments.getInt(BACKGROUND, 0).takeIf { it != 0 }?.let(layout::setBackgroundColor)
+        // [EN] The gradient plate behind the tab bar (docs/instructions/examples.md); a page told apart by a color of its own gets it as a
+        //      light tint over the plate. [CN] TabBar 背后为渐变背景板（docs/instructions/examples.md）；靠自身颜色区分的页面将该颜色作为浅色调叠在背景板上。
+        val color = arguments.getInt(BACKGROUND, 0)
+        val plate = cylDemoPlate(context)
+        layout.background = if (color == 0) plate else
+            LayerDrawable(arrayOf(plate, ColorDrawable(ColorUtils.setAlphaComponent(color, minOf(Color.alpha(color), TINT_ALPHA)))))
         return layout
     }
 
     companion object {
+        private const val TINT_ALPHA = 64
         private const val TEXT = "text"
         private const val URL = "url"
         private const val OPENS_TWO_TAB_BARS = "opensTwoTabBars"
