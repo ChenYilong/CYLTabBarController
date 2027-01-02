@@ -34,7 +34,8 @@ for (const dark of [false, true]) {
   test(`Liquid Glass, ${mode}: the first show has no fill, as after an update`, () => {
     assert.deepEqual(fills(undefined, dark), { shown: 'transparent', updated: 'transparent' });
   });
-  test(`Liquid Glass, ${mode}: a barTintColor fills the first show and stays after an update`, () => {
-    assert.deepEqual(fills('#166534', dark), { shown: '#166534', updated: '#166534' });
+  test(`Liquid Glass, ${mode}: a skin's barTintColor never fills the bar, first show or after an update`, () => {
+    assert.deepEqual(fills('#166534', dark), { shown: 'transparent', updated: 'transparent' });
+    assert.deepEqual(fills('#0B1D4A', dark), { shown: 'transparent', updated: 'transparent' });
   });
 }
