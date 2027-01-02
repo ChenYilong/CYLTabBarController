@@ -36,7 +36,7 @@ import com.cyl.classifymenu.applyConfiguration
 object DemoTagList {
     const val TITLE_MAX_LINES = 3
     const val VISIBLE_ROWS = 3
-    /** [EN] One page of sections: shown at first and added by each load more. UNVERIFIED (written statically). [CN] 一页的分组数：首次显示及每次加载更多追加的数量。未验证（静态编写）。 */
+    /** [EN] One page of sections: shown at first and added by each load more. [CN] 一页的分组数：首次显示及每次加载更多追加的数量。 */
     const val PAGE_SIZE = 5
 
     private val BRACKETS = Regex("\\s*[（(]([^）)]*)[）)]")
@@ -111,7 +111,7 @@ object DemoTagList {
             show(built)
         }
 
-        /** [EN] Adds the next page of sections; false when every section is shown. UNVERIFIED. [CN] 追加下一页分组；已全部显示时返回 false。未验证。 */
+        /** [EN] Adds the next page of sections; false when every section is shown. [CN] 追加下一页分组；已全部显示时返回 false。 */
         fun loadMore(): Boolean {
             if (pageSize <= 0 || shown >= all.size) return false
             shown += pageSize

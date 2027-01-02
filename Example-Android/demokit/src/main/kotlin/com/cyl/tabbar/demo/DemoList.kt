@@ -192,7 +192,7 @@ class DemoListFragment : Fragment() {
             // [EN] The tab icon animations pause while the user scrolls (CYLAnimatedItemView.pausesAnimationsWhileUserScrolls).
             // [CN] 用户滚动时 Tab 图标动画暂停。
             com.cyl.tabbar.CYLScrollReporting.listViewScrollStateChanged(view, scrollState)
-            // [EN] Load more at the end of the list. UNVERIFIED. [CN] 滚动到末尾时加载更多。未验证。
+            // [EN] Load more at the end of the list. [CN] 滚动到末尾时加载更多。
             if (scrollState == AbsListView.OnScrollListener.SCROLL_STATE_IDLE && !view.canScrollVertically(1)) tagList?.loadMore()
         }
         override fun onScroll(view: AbsListView, firstVisibleItem: Int, visibleItemCount: Int, totalItemCount: Int) {
