@@ -8,6 +8,7 @@
 import UIKit
 import CYLTabBarController
 import CollectionViewClassifyMenu
+import CYLTableViewPlaceHolder
 
 /**
  [EN] Where the tag list gets its sections from: the Objective-C example's `UIViewController (CYLDemoSections)` (through an adapter in
@@ -22,20 +23,28 @@ protocol CYLDemoTagSectionSource: AnyObject {
     func demoTitle(forSection section: Int) -> String?
     func demoCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell
     func demoDidSelectRow(at indexPath: IndexPath, in tableView: UITableView)
+    /// [EN] Runs `body`, which reads several rows; a source may build its sections once for all of them.
+    /// [CN] 执行读取多行的 `body`；来源可在其中只构建一次分组。
+    func demoReading(_ body: () -> Void)
+}
+
+extension CYLDemoTagSectionSource {
+    func demoReading(_ body: () -> Void) { body() }
 }
 
 /**
- [EN] The demo sections (`CYLDemoTagSectionSource`) as a CollectionViewClassifyMenu tag list (docs/instructions/examples.md,
-      "Demo lists that need sections use a ClassifyMenu tag list"): one tag per row (its main title and icon; the subtitle is the
-      long-press callout), a titled header per section, tags as wide as their title, titles that wrap up to 3 lines, a More / Less
-      icon as the last tag after 3 rows of tags, the library's Liquid Glass tag style and a clear list background, so the page's grouped
-      background shows. A tap does what tapping the old row did. The badge samples are tags too: a round badge image before the title
-      (`CYLTag.badgeText` / `badgeColor` / `badgeAccessibilityLabel`, drawn by `CYLTagDataSource.menuImageForItem(at:)`). The twin of HarmonyOS `demoTagText`, Android `DemoTagList.tagText` and the mini
-      program `cylTagText`.
- [CN] 演示 section（`UIViewController (CYLDemoSections)`）以 CollectionViewClassifyMenu 的 TagList 显示：每行一个 Tag（主标题与图标；
-      副标题为长按浮层），每个分组有标题，Tag 宽度随标题自适应，标题最多换行 3 行，超过 3 行 Tag 后最后一个 Tag 是 More / Less 图标，
-      使用库的液态玻璃 Tag 样式与透明的列表背景，让页面的分组背景显示出来。点击 Tag 与点击原行效果相同。角标样例也是 Tag：
-      标题前的圆形角标图片（`CYLTag.badgeText` / `badgeColor` / `badgeAccessibilityLabel`，由 `CYLTagDataSource.menuImageForItem(at:)` 绘制）。对应 HarmonyOS 的 `demoTagText`、Android 的 `DemoTagList.tagText` 与小程序的 `cylTagText`。
+ [EN] The page-owned sections followed by the shared demo sections (`CYLDemoTagSectionSource`) as a CollectionViewClassifyMenu tag list
+      (docs/instructions/examples.md, "Demo lists that need sections use a ClassifyMenu tag list"): one tag per row (its main title and icon;
+      the subtitle is the long-press callout), a titled header per section, tags as wide as their title, titles that wrap up to 3 lines, a More / Less
+      icon as the last tag after 3 rows of tags, the library's Liquid Glass tag style and a clear list background, so the page's grouped background
+      shows. A tap does what tapping the old row did. The badge samples are tags too: a round badge image before the title (`CYLTag.badgeText` /
+      `badgeColor` / `badgeAccessibilityLabel`, drawn by `CYLTagDataSource.menuImageForItem(at:)`). The twin of HarmonyOS `demoTagText`, Android
+      `DemoTagList.tagText` and the mini program `cylTagText`.
+ [CN] 本页自己的分组排在共用演示分组（`CYLDemoTagSectionSource`）之前，以 CollectionViewClassifyMenu 的 TagList 显示（docs/instructions/examples.md，
+      “Demo lists that need sections use a ClassifyMenu tag list”）：每行一个 Tag（主标题与图标；副标题为长按浮层），每个分组有标题，Tag 宽度随标题自适应，
+      标题最多换行 3 行，超过 3 行 Tag 后最后一个 Tag 是 More / Less 图标，使用库的液态玻璃 Tag 样式与透明的列表背景，让页面的分组背景显示出来。
+      点击 Tag 与点击原行效果相同。角标样例也是 Tag：标题前的圆形角标图片（`CYLTag.badgeText` / `badgeColor` / `badgeAccessibilityLabel`，
+      由 `CYLTagDataSource.menuImageForItem(at:)` 绘制）。对应 HarmonyOS 的 `demoTagText`、Android 的 `DemoTagList.tagText` 与小程序的 `cylTagText`。
  */
 @objc(CYLDemoTagList)
 final class CYLDemoTagList: NSObject, CYLMenuDelegate {
@@ -74,7 +83,18 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     private let sourceTable = UITableView(frame: .zero, style: .insetGrouped)
     /// [EN] The table's row 0 of section 0. [CN] 表格第 0 个 section 的唯一一行。
     @objc let cell = CYLDemoTagListCell()
-    private var signature: String?
+    /// [EN] One entry per section the list shows, then the cleared badges and the appearance. [CN] 列表中每个分组一项，最后是已清除的角标与外观。
+    private var signature: [String]?
+    /// [EN] One page: how many sections are shown at first and added by each load from the table's footer; 0 shows all.
+    /// [CN] 一页的分组数：首次显示以及表格上拉加载每次追加的数量；0 表示全部显示。
+    private var pageSize = 0
+    /// [EN] The load-more footer (it stays after the last page and then shows "no more data").
+    /// [CN] 上拉加载控件（最后一页后仍保留并显示“没有更多数据”）。
+    private weak var footer: CYLRefreshFooter?
+    /// [EN] How many sections there are, and how many of them the list shows; rows are read only for shown sections.
+    /// [CN] 分组总数，以及列表当前显示的数量；只读取已显示分组的行。
+    private var totalSections = 0
+    private var loadedCount = 0
     /**
      [EN] Grows when what a row shows may have changed: a tag tap on any page, a skin, the login state. A new way for a row's
           state to change must raise it too, or `reloadIfChanged(for:)` leaves the old tags on screen.
@@ -97,9 +117,11 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
     /// [EN] Makes the tag list; the host's table shows `cell` as the only row of its first section. [CN] 生成 TagList；宿主的表格把 `cell` 作为第一个 section 的唯一一行显示。
     @discardableResult
     static func install(on tableView: UITableView, host: UIViewController, source: CYLDemoTagSectionSource, badgeRowCount: Int,
-                        badgeCell: @escaping (Int) -> UITableViewCell, didSelectBadgeRow: @escaping (Int) -> Void) -> CYLDemoTagList {
+                        badgeCell: @escaping (Int) -> UITableViewCell, didSelectBadgeRow: @escaping (Int) -> Void,
+                        pageSize: Int = 5) -> CYLDemoTagList {
         _ = contentObservers
         let list = CYLDemoTagList()
+        list.pageSize = pageSize
         list.source = source
         list.badgeRowCount = badgeRowCount
         list.badgeCell = badgeCell
@@ -114,6 +136,10 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         // [EN] Row icons depend on the appearance: build the tags again in light / dark. [CN] 行图标取决于外观：浅色 / 深色切换时重新生成 Tag。
         list.cell.colorAppearanceDidChange = { [weak list] in list?.reload() }
         list.reload()
+        // [EN] Read once: without this, the first `viewWillAppear` reads every row again. A theme or login change still moves
+        //      `contentVersion`. [CN] 只读取一次：否则首次 `viewWillAppear` 会重新读取所有行。主题或登录状态变化仍会改变 `contentVersion`。
+        list.builtVersion = contentVersion
+        list.showsFirstPageOnRefresh(tableView)
         return list
     }
 
@@ -134,40 +160,114 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         if !waits { builtVersion = version }
     }
 
+    /// [EN] Whether `loadMoreSections()` has sections left to add. [CN] `loadMoreSections()` 是否还有分组可追加。
+    @objc var hasMoreSections: Bool { loadedCount < totalSections }
+
+    /// [EN] Adds the next `pageSize` sections; the shown ones are not rebuilt. [CN] 追加接下来的 `pageSize` 个分组，已显示的分组不重建。
+    @objc func loadMoreSections() {
+        guard hasMoreSections else { return }
+        var next: [[String: Any]] = []
+        source?.demoReading { next = (loadedCount..<min(loadedCount + pageSize, totalSections)).map(section(at:)) }
+        loadedCount += next.count
+        if let count = signature?.count { signature?.insert(contentsOf: next.map(Self.signature(of:)), at: count - 1) }
+        cell.list.appendSections(next)
+        cell.setNeedsLayout()
+    }
+
+    /// [EN] After a pull to refresh: the first page only, rows read again, the load-more footer armed again.
+    /// [CN] 下拉刷新后：只显示第一页，重新读取各行，上拉加载控件重新启用。
+    @objc func showFirstPage() {
+        signature = nil
+        loadedCount = 0
+        reload()
+    }
+
+    /// [EN] Adds `showFirstPage()` to the refresh header of `scrollView`; a second tap on the tab starts the same header.
+    /// [CN] 让 `scrollView` 的刷新头执行 `showFirstPage()`；再次点击 Tab 触发的是同一个刷新头。
+    private func showsFirstPageOnRefresh(_ scrollView: UIScrollView) {
+        guard let header = scrollView.cylHeader, let refresh = header.refreshingBlock else { return }
+        header.refreshingBlock = { [weak self] in
+            self?.showFirstPage()
+            refresh()
+        }
+    }
+
     /// [EN] Builds the tags again when a row's title, subtitle or checkmark changed; the sections the user expanded stay expanded. [CN] 行的标题、副标题或勾号变化时重新生成 Tag；用户已展开的分组保持展开。
     @objc func reload() {
+        source?.demoReading { readSections() }
+    }
+
+    private func readSections() {
         guard let source else { return }
         let sectionCount = source.demoSectionCount()
-        var sections: [[String: Any]] = []
-        var counts: [Int] = []
-        for section in 0..<sectionCount {
-            let rows = source.demoRowCount(inSection: section)
-            counts.append(rows)
-            let items: [[String: Any]] = (0..<rows).map { row in
-                Self.item(from: source.demoCell(for: sourceTable, at: IndexPath(row: row, section: section)), identifier: "\(section)-\(row)")
-            }
-            sections.append([CYLTagSectionKey.title: source.demoTitle(forSection: section) ?? "", CYLTagSectionKey.items: items])
-        }
-        let traits = tableView?.traitCollection ?? UITraitCollection(userInterfaceStyle: .light)
-        // [EN] The badge samples are tags too (docs/instructions/examples.md): the sample's title, its page, its icon and its badge. [CN] 角标样例也是 Tag（docs/instructions/examples.md）：样例的标题、页面、图标与角标。
-        if let badgeCell, badgeRowCount > 0 {
-            counts.append(badgeRowCount)
-            sections.append([CYLTagSectionKey.title: cylDemoLocalizedString("角标"),
-                             CYLTagSectionKey.items: (0..<badgeRowCount).map { Self.badgeItem(from: badgeCell($0), row: $0, cleared: clearedBadgeRows.contains($0)) }])
-        }
-        let newSignature = sections.map { section in
-            let items = (section[CYLTagSectionKey.items] as? [[String: Any]]) ?? []
-            return ((section[CYLTagSectionKey.title] as? String) ?? "") + "|" + items.map {
-                "\($0[CYLTagItemKey.title] ?? "")-\($0[CYLTagItemKey.subtitle] ?? "")"
-            }.joined(separator: "|")
-        }.joined(separator: "||") + "|cleared:" + clearedBadgeRows.sorted().map(String.init).joined(separator: ",") + "|style:\(traits.userInterfaceStyle.rawValue)"
-        guard newSignature != signature else { return }
-        let expanded = (0..<sectionCount).filter { signature != nil && cell.list.isSectionExpanded($0) }
-        signature = newSignature
+        // [EN] Row counts of every section (for taps); rows are read below only for the sections shown.
+        // [CN] 记录全部分组的行数（供点击使用）；下面只读取要显示分组的行。
+        var counts = (0..<sectionCount).map { source.demoRowCount(inSection: $0) }
+        if badgeCell != nil, badgeRowCount > 0 { counts.append(badgeRowCount) }
         rowCounts = counts
+        totalSections = counts.count
+        // [EN] A rebuild keeps the pages already loaded. [CN] 重建时保留已加载的分页。
+        let shown = pageSize > 0 ? min(max(loadedCount, pageSize), totalSections) : totalSections
+        let sections = (0..<shown).map(section(at:))
+        let traits = tableView?.traitCollection ?? UITraitCollection(userInterfaceStyle: .light)
+        let newSignature = sections.map(Self.signature(of:))
+            + ["cleared:" + clearedBadgeRows.sorted().map(String.init).joined(separator: ",") + "|style:\(traits.userInterfaceStyle.rawValue)"]
+        guard newSignature != signature else { return }
+        let expanded = (0..<max((signature?.count ?? 1) - 1, 0)).filter { $0 < shown && cell.list.isSectionExpanded($0) }
+        signature = newSignature
+        loadedCount = shown
         cell.list.applyConfiguration(Self.configuration(sections: sections))
         expanded.forEach { cell.list.setExpanded(true, forSection: $0, animated: false) }
         cell.setNeedsLayout()
+        updateFooter()
+    }
+
+    /// [EN] One section of the list, its rows read now; the badge samples are the section after the source's last one.
+    /// [CN] 列表的一个分组，此时读取其行；角标样例是来源最后一个分组之后的分组。
+    private func section(at section: Int) -> [String: Any] {
+        guard let source else { return [:] }
+        // [EN] The badge samples are tags too (docs/instructions/examples.md): the sample's title, its page, its icon and its badge. [CN] 角标样例也是 Tag（docs/instructions/examples.md）：样例的标题、页面、图标与角标。
+        if section == source.demoSectionCount(), let badgeCell {
+            return [CYLTagSectionKey.title: cylDemoLocalizedString("角标"),
+                    CYLTagSectionKey.items: (0..<badgeRowCount).map { Self.badgeItem(from: badgeCell($0), row: $0, cleared: clearedBadgeRows.contains($0)) }]
+        }
+        let items: [[String: Any]] = (0..<source.demoRowCount(inSection: section)).map { row in
+            Self.item(from: source.demoCell(for: sourceTable, at: IndexPath(row: row, section: section)), identifier: "\(section)-\(row)")
+        }
+        return [CYLTagSectionKey.title: source.demoTitle(forSection: section) ?? "", CYLTagSectionKey.items: items]
+    }
+
+    private static func signature(of section: [String: Any]) -> String {
+        let items = (section[CYLTagSectionKey.items] as? [[String: Any]]) ?? []
+        return ((section[CYLTagSectionKey.title] as? String) ?? "") + "|" + items.map {
+            "\($0[CYLTagItemKey.title] ?? "")-\($0[CYLTagItemKey.subtitle] ?? "")"
+        }.joined(separator: "|")
+    }
+
+    /// [EN] Adds the footer when sections remain; it stays attached after the last one and is re-armed if a rebuild adds sections.
+    /// [CN] 有分组剩余时添加上拉加载控件；耗尽后仍保留，重建增加分组时重新启用。
+    private func updateFooter() {
+        guard hasMoreSections, let tableView else { return }
+        if let footer {
+            if footer.isNoMoreData { footer.resetNoMoreData() }
+            return
+        }
+        let footer = CYLRefreshAutoNormalFooter { [weak self] in
+            self?.loadMoreSections()
+            // [EN] Ended on the next turn: this block runs inside the footer's state setter, which would then draw
+            //      "Loading..." over the finished state.
+            // [CN] 在下一轮主循环结束刷新：本闭包在刷新尾的 state setter 内执行，同步结束后 setter 会再画出“加载中”。
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if self.hasMoreSections {
+                    self.footer?.endRefreshing()
+                } else {
+                    self.footer?.endRefreshingWithNoMoreData()
+                }
+            }
+        }
+        tableView.cylFooter = footer
+        self.footer = footer
     }
 
     /// [EN] A tag from a row's cell: its main title and icon, its subtitle (and a checkmark) as the callout. [CN] 由一行的 cell 生成 Tag：主标题与图标，副标题（及勾号）为浮层。

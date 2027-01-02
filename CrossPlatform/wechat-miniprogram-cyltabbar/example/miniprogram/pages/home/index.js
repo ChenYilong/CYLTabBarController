@@ -29,6 +29,7 @@ const cylDemoList = require('../../shared/demo_list');
 const { cylHomeAction, CYL_TAP_STEPS, CYL_SOUND_STEPS } = require('../../utils/cyl_home_actions');
 const cylTeardown = require('../../utils/cyl_demo_teardown');
 const { cylSectionIsTags, cylTagConfiguration } = require('../../utils/cyl_demo_tags');
+const CYL_PAGE_SIZE = 5;
 const { cylNextTabKey, cylDemoSelection } = require('../../utils/cyl_next_tab');
 const { CYL_DEMO_SKINS, cylEffectiveSkin, cylSkinSummary, cylSkinPreview } = require('../../utils/cyl_demo_skins');
 
@@ -206,7 +207,38 @@ Component({
       // [CN] MainTabBarController：液态玻璃下第一个页面的标题加上「 (Liquid)」；角标行设为「首页(N)」。
       const liquidGlass = state.itemStyle ? state.itemStyle === 'liquidGlass' : configuration.CYLTabBarControllerStyleType === 'liquidGlass';
       const navigationTitle = this.cylBadgeTitle || (liquidGlass ? `${this.t('Home')} (Liquid)` : this.t('Home'));
-      this.setData({ sections, navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null });
+      // [EN] Starts with 5 sections; onReachBottom and viewport filling add the rest. [CN] 初始显示 5 个分组；触底或视口补齐时加载其余分组。
+      this.cylAllSections = sections;
+      this.cylShownSections = Math.max(this.cylShownSections || 0, CYL_PAGE_SIZE);
+      this.setData({ sections: sections.slice(0, Math.min(this.cylShownSections, sections.length)), navigationTitle, skinMenu: this.data.skinMenu ? this.cyl_skinMenuRows(state) : null, ...this.cylRefreshTexts(this.cylShownSections, sections.length) }, () => this.cylFillViewport());
+    },
+
+    /**
+     * [EN] The refresh header and load-more footer texts (CYLRefreshNormalHeader, CYLRefreshAutoNormalFooter): the footer
+     *      reads "Loading more…" while sections remain and "No more data" after the last page.
+     * [CN] 刷新头与上拉加载尾部的文字（CYLRefreshNormalHeader、CYLRefreshAutoNormalFooter）：还有分组时为「正在加载更多…」，最后一页后为「没有更多数据」。
+     */
+    cylRefreshTexts(shown, total) {
+      return {
+        cylRefreshingText: this.t('Refreshing…'),
+        cylFooterText: this.t(shown >= total ? 'No more data' : 'Loading more…'),
+      };
+    },
+
+    /**
+     * [EN] Pull down to refresh (page `enablePullDownRefresh`): back to the first page, the rows read again, then the
+     *      header closes; the next pages load again on scrolling.
+     * [CN] 下拉刷新（页面 `enablePullDownRefresh`）：回到第一页并重新读取各行，然后收起刷新头；后续分组在滚动时再加载。
+     */
+    onPullDownRefresh() {
+      this.cylShownSections = CYL_PAGE_SIZE;
+      this.setData({ cylRefreshing: true });
+      this.cylRender();
+      setTimeout(() => {
+        this.setData({ cylRefreshing: false });
+        wx.stopPullDownRefresh();
+        this.cylFillViewport();
+      }, 800);
     },
 
     // [EN] -[CYLHomeViewController flatDesignTabBar:]. [CN] 用新的扁平样式 TabBar 替换当前 TabBar。
@@ -474,6 +506,48 @@ Component({
       this.cylBadgeTitle = this.t('Home (%@)').replace('%@', index);
       this.setData({ navigationTitle: this.cylBadgeTitle });
       wx.navigateTo({ url: `/pages/pushed/index?color=orange&note=${encodeURIComponent('Pushed by Home: the navigation bar is hidden')}` });
+    },
+
+    /**
+     * [EN] Adds sections until the page extends past the viewport.
+     * [CN] 继续加载分组，直到页面超出窗口。
+     */
+    cylFillViewport() {
+      const all = this.cylAllSections || [];
+      if (this.cylShownSections >= all.length) return;
+      if (this.cylFillingViewport) { this.cylFillPending = true; return; }
+      this.cylFillingViewport = true;
+      this.createSelectorQuery().select('.cyl-page').boundingClientRect().exec((result) => {
+        this.cylFillingViewport = false;
+        const rerun = this.cylFillPending;
+        this.cylFillPending = false;
+        const page = result && result[0];
+        const windowInfo = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync();
+        const current = this.cylAllSections || [];
+        if (!page && (this.cylFillRetries || 0) < 3 && this.cylShownSections < current.length) {
+          // [EN] The page node is not rendered yet: retry shortly instead of stopping with a short list.
+          // [CN] 页面节点尚未渲染：稍后重试，避免列表过短时停止加载。
+          if (rerun) this.cylFillPending = true;
+          this.cylFillRetries = (this.cylFillRetries || 0) + 1;
+          setTimeout(() => this.cylFillViewport(), 100);
+          return;
+        }
+        this.cylFillRetries = 0;
+        if (!page || page.bottom > windowInfo.windowHeight || this.cylShownSections >= current.length) {
+          if (rerun) this.cylFillViewport();
+          return;
+        }
+        this.cylShownSections += CYL_PAGE_SIZE;
+        this.setData({ sections: current.slice(0, this.cylShownSections), ...this.cylRefreshTexts(this.cylShownSections, current.length) }, () => this.cylFillViewport());
+      });
+    },
+
+    onReachBottom() {
+      const all = this.cylAllSections || [];
+      const shown = this.cylShownSections || CYL_PAGE_SIZE;
+      if (shown >= all.length) return;
+      this.cylShownSections = shown + CYL_PAGE_SIZE;
+      this.setData({ sections: all.slice(0, this.cylShownSections), ...this.cylRefreshTexts(this.cylShownSections, all.length) }, () => this.cylFillViewport());
     },
 
     /**

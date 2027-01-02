@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C1A5CE0E2E00000000FD0A01 /* CYLTableViewPlaceHolder in Frameworks */ = {isa = PBXBuildFile; productRef = C1A5CE0E2E00000000FD0A02 /* CYLTableViewPlaceHolder */; };
 		204C38646E0F44C896CD214F /* CYLPlusButtonSubclass+Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB35D245850242059F64FAE8 /* CYLPlusButtonSubclass+Layout.swift */; };
 		3B72288BE2FD3D0B08139445 /* green_lottie_tab_home.json in Resources */ = {isa = PBXBuildFile; fileRef = 21A11829269AE46006F8CBDA /* green_lottie_tab_home.json */; };
 		3D46EEA394A17849E1BEA482 /* CYLDemo.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 2AC7E8649A3F2FF6109E47BF /* CYLDemo.bundle */; };
@@ -83,6 +84,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C1A5CE0E2E00000000FD0A01 /* CYLTableViewPlaceHolder in Frameworks */,
 				3DDA2F022B901EDF550B6BA7 /* CYLTabBarController in Frameworks */,
 				977D79F944E3CA5A8AED1DA5 /* Lottie in Frameworks */,
 				C1A5CE0E2E00000000FC0AB1 /* CollectionViewClassifyMenu in Frameworks */,
@@ -270,6 +272,7 @@
 			);
 			name = "CYLTabBarController-Swift";
 			packageProductDependencies = (
+				C1A5CE0E2E00000000FD0A02 /* CYLTableViewPlaceHolder */,
 				E47E639E5F70A42AD911317F /* CYLTabBarController */,
 				0CF7153613CDC526F6B63DC7 /* Lottie */,
 				C1A5CE0E2E00000000FC09B2 /* CollectionViewClassifyMenu */,
@@ -308,6 +311,7 @@
 			);
 			mainGroup = 922DCED41FF63399005C89BE;
 			packageReferences = (
+				C1A5CE0E2E00000000FD0A03 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder-Swift" */,
 				3D3E4E65085668B59C659451 /* XCLocalSwiftPackageReference "LocalPackages/CYLTabBarController-Swift" */,
 				D81E444A868A3D2F7548290D /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				C1A5CE0E2E00000000FC08B2 /* XCRemoteSwiftPackageReference "CollectionViewClassifyMenu" */,
@@ -582,6 +586,14 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		C1A5CE0E2E00000000FD0A03 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder-Swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
 		D81E444A868A3D2F7548290D /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/airbnb/lottie-spm.git";
@@ -595,7 +607,7 @@
 			repositoryURL = "https://github.com/ChenYilong/CollectionViewClassifyMenu.git";
 			requirement = {
 				kind = revision;
-				revision = 505a18146a062499d2776ccff2ace1776f032420;
+				revision = e17c09b825e6618b7403f6933f2b7072ef57a3e4;
 			};
 		};
 		CAFEF1000000000000000001 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
@@ -609,6 +621,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		C1A5CE0E2E00000000FD0A02 /* CYLTableViewPlaceHolder */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1A5CE0E2E00000000FD0A03 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder-Swift" */;
+			productName = CYLTableViewPlaceHolder;
+		};
 		0CF7153613CDC526F6B63DC7 /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D81E444A868A3D2F7548290D /* XCRemoteSwiftPackageReference "lottie-spm" */;

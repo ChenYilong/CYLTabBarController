@@ -80,6 +80,9 @@ interface DemoPushParams {
 
 const CYL_BADGE_ICON: number = 30;
 
+/** [EN] One page of tag list sections. [CN] TagList 一页的分组数。 */
+const CYL_TAG_PAGE_SIZE: number = 5;
+
 @Entry
 @Component
 struct Index {
@@ -109,6 +112,16 @@ struct Index {
   /** [EN] The tag lists of the sectioned demo lists and their content heights per page (docs/instructions/examples.md). [CN] 分组演示列表的 TagList 及各页内容高度。 */
   private cylTagLists: DemoTagLists = new DemoTagLists();
   @State cylTagHeights: Map<string, number> = new Map<string, number>();
+  /** [EN] Sections shown per page, initially 5; layout fills more until the list can scroll. [CN] 每页显示的分组数，初始为 5；布局会继续填充分组，直到列表可滚动。 */
+  @State cylTagShown: Map<string, number> = new Map<string, number>();
+  /** [EN] List viewport heights, used to fill a short initial page. [CN] 列表可视区域高度，用于填充过短的首页。 */
+  @State cylTagListViewportHeights: Map<string, number> = new Map<string, number>();
+  /** [EN] Section count represented by the latest tag-height measurement. [CN] 最近一次 Tag 高度测量对应的分组数。 */
+  private cylTagMeasuredSectionCount: Map<string, number> = new Map<string, number>();
+  /** [EN] onReachEnd also fires on first layout; this distinguishes real user scrolling from initial fill. [CN] onReachEnd 在首次布局时也会触发；此标记用于区分用户滚动与初始填充。 */
+  private cylUserScrolled: boolean = false;
+  /** [EN] True while a pull to refresh runs, one flag per tab (index in CYL_TABS): a shared flag made every visited page refresh. [CN] 下拉刷新进行时为 true，每个 Tab 一个标志（CYL_TABS 中的索引）：共用一个标志会使每个已访问页面一起刷新。 */
+  @State cylRefreshing: boolean[] = CYL_TABS.map(() => false);
   /** [EN] Items 33-37: tab interactions (#535). [CN] 第 33-37 项：Tab 交互（#535）。 */
   @State tapAnimation: CYLTabButtonTapAnimationType = CYLTabButtonTapAnimationType.None;
   @State feedbackStep: number = 0;
@@ -257,12 +270,17 @@ struct Index {
   }
 
   aboutToAppear(): void {
-    this.cylTagLists.onHeight = (page: string, height: number): void => {
+    this.cylTagLists.onHeight = (page: string, height: number, sectionCount: number): void => {
+      if (sectionCount !== this.cylTagSections(page).length) {
+        return;
+      }
       if (this.cylTagHeights.get(page) !== height) {
         const heights = new Map<string, number>(this.cylTagHeights);
         heights.set(page, height);
         this.cylTagHeights = heights;
       }
+      this.cylTagMeasuredSectionCount.set(page, sectionCount);
+      this.cylFillTagPage(page);
     };
     cyl_pausesAnimationsWhileUserScrolls(true);
     demoRegisterThemes();
@@ -1159,7 +1177,78 @@ struct Index {
 
   /** [EN] The sections shown as tags: every section, the badge samples too (docs/instructions/examples.md). [CN] 以 Tag 显示的分组：所有分组，含角标样例。 */
   private cylTagSections(page: string): DemoSection[] {
-    return this.sections(page);
+    return this.sections(page).slice(0, this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE);
+  }
+
+  private cylShowNextTagPage(page: string): void {
+    const shown = this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE;
+    if (shown >= this.sections(page).length) {
+      return;
+    }
+    const next = new Map<string, number>(this.cylTagShown);
+    next.set(page, shown + CYL_TAG_PAGE_SIZE);
+    this.cylTagShown = next;
+    // [EN] The tag list component reads its list once, so the longer list is applied to its state here.
+    // [CN] TagList 组件只读取一次列表，因此在这里把更长的列表应用到它的状态上。
+    this.cylTagLists.listFor(page, this.cylTagSections(page));
+  }
+
+  /** [EN] Fills a short page after layout; Home's badge-entry row uses 72 vp (56 height plus 16 padding). [CN] 布局后填充分组不足一屏的页面；首页角标入口占 72 vp（56 高度加 16 内边距）。 */
+  private cylFillTagPage(page: string): void {
+    const shown = this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE;
+    const sectionCount = this.cylTagSections(page).length;
+    const measuredSectionCount = this.cylTagMeasuredSectionCount.get(page);
+    const viewportHeight = this.cylTagListViewportHeights.get(page);
+    const tagHeight = this.cylTagHeights.get(page);
+    const otherListItemHeight = page === DEMO_HOME ? 72 : 0;
+    const listEndOffset = CYL_LIST_END_INSET + this.cylBottomOverlayInset;
+    if (measuredSectionCount !== sectionCount || viewportHeight === undefined || viewportHeight <= 0 ||
+      tagHeight === undefined || tagHeight <= 0 || shown >= this.sections(page).length ||
+      tagHeight + otherListItemHeight + listEndOffset > viewportHeight) {
+      return;
+    }
+    this.cylShowNextTagPage(page);
+  }
+
+  private cylLoadMoreSections(page: string): void {
+    if (!this.cylUserScrolled) {
+      // [EN] Reached on first layout, before any scroll: a list shorter than the viewport still needs sections, so fill it (no-op when it overflows).
+      // [CN] 首次布局即触发、尚未滚动：短于可视区域的列表仍需要更多分组，因此填充它（列表已溢出时不做任何事）。
+      this.cylFillTagPage(page);
+      return;
+    }
+    this.cylUserScrolled = false;
+    this.cylShowNextTagPage(page);
+  }
+
+  /** [EN] The load-more footer text: "Loading more…" while sections remain, "No more data" after the last page. [CN] 上拉加载尾部文字：还有分组时为「正在加载更多…」，最后一页后为「没有更多数据」。 */
+  private cylFooterText(page: string): string {
+    const shown = this.cylTagShown.get(page) ?? CYL_TAG_PAGE_SIZE;
+    return shown >= this.sections(page).length ? CYLLocalizedString('No more data') : CYLLocalizedString('Loading more…');
+  }
+
+  /** [EN] After a pull to refresh: the first page only, the next pages load again on scrolling. [CN] 下拉刷新后：只显示第一页，后续分组在滚动时再加载。 */
+  private cylRefreshTagPage(page: string, index: number): void {
+    const next = new Map<string, number>(this.cylTagShown);
+    next.set(page, CYL_TAG_PAGE_SIZE);
+    this.cylTagShown = next;
+    this.cylTagLists.listFor(page, this.cylTagSections(page));
+    setTimeout(() => {
+      this.cylRefreshing[index] = false;
+      this.cylFillTagPage(page);
+    }, 800);
+  }
+
+  @Builder
+  cylRefreshHeader() {
+    Row() {
+      LoadingProgress().width(24).height(24).color('#8E8E93')
+      Text(CYLLocalizedString('Refreshing…')).fontSize(14).fontColor('#8E8E93').margin({ left: 8 })
+    }
+    .width('100%')
+    .height(44)
+    .justifyContent(FlexAlign.Center)
+    .id('cyl-refresh-header')
   }
 
   private cylBadgeSections(page: string): DemoSection[] {
@@ -1308,6 +1397,9 @@ struct Index {
         .justifyContent(FlexAlign.Center)
         .backgroundColor('#E6E6FA')
       } else if (index !== CYLPlusButtonPageIndex) {
+        // [EN] The refresh header (CYLRefreshNormalHeader): pull down to go back to the first page; the load-more footer is the last list item.
+        // [CN] 刷新头（CYLRefreshNormalHeader）：下拉回到第一页；上拉加载尾部是列表的最后一项。
+        Refresh({ refreshing: $$this.cylRefreshing[index], builder: this.cylRefreshHeader() }) {
         List() {
           // [EN] The sections are one tag list (a titled header per section, More / Less after 3 rows, long press shows the subtitle);
           //      the badge samples stay rows, because a badge is drawn over a row's icon, which a tag has no place for.
@@ -1347,8 +1439,17 @@ struct Index {
           //      is rebuilt; with the title alone ArkUI kept the old rows.
           // [CN] 问题清单：key 包含各行的 key，副标题变化的分组（如换肤后的「当前：海洋」）会重建；只用标题时 ArkUI 保留旧行。
           }, (section: DemoSection) => `${section.title}|${section.rows.map((row: DemoRow) => `${row.id}-${row.title}-${row.subtitle ?? ''}`).join('|')}`)
+          ListItem() {
+            Text(this.cylFooterText(identifier))
+              .fontSize(14)
+              .fontColor('#8E8E93')
+              .width('100%')
+              .height(44)
+              .textAlign(TextAlign.Center)
+              .id(`cyl-refresh-footer-${identifier}`)
+          }
         }
-        .layoutWeight(1)
+        .height('100%')
         .width('100%')
         // [EN] FIX (HarmonyOS screenshot issue 5): the last rows scroll above the tab bar, the raised plus button and the
         //      gesture bar instead of staying under them. [CN] 修复（鸿蒙截图问题 5）：最后几行可以滚动到 TabBar、凸起的 PlusButton
@@ -1357,11 +1458,28 @@ struct Index {
         // [EN] The colorful backing plate of the example (light and dark colors in resources): a gradient behind the list, so the Liquid Glass tags,
         //      cards and tail control have colors to bend (docs/instructions/examples.md). [CN] 示例的彩色背板（浅色与深色颜色在资源中）：列表后的渐变色，液态玻璃有可折射的颜色。
         .linearGradient({ direction: GradientDirection.RightBottom, colors: [[$r('app.color.cyl_plate_start'), 0], [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })
+        .onAreaChange((oldArea: Area, newArea: Area) => {
+          const height = Number(newArea.height);
+          if (this.cylTagListViewportHeights.get(identifier) !== height) {
+            const heights = new Map<string, number>(this.cylTagListViewportHeights);
+            heights.set(identifier, height);
+            this.cylTagListViewportHeights = heights;
+            this.cylFillTagPage(identifier);
+          }
+        })
         .onDidScroll((offset: number) => cyl_reportScroll(offset))
         // [EN] The tab icon animations pause while the user scrolls (cyl_pausesAnimationsWhileUserScrolls). [CN] 用户滚动时 Tab 图标动画暂停。
-        .onScrollStart(() => cyl_reportScrollStarted())
+        .onScrollStart(() => {
+          this.cylUserScrolled = true;
+          cyl_reportScrollStarted();
+        })
         .onScrollStop(() => cyl_reportScrollStopped())
+        .onReachEnd(() => this.cylLoadMoreSections(identifier))
         .id(`cyl-page-${identifier}`)
+        }
+        .layoutWeight(1)
+        .width('100%')
+        .onRefreshing(() => this.cylRefreshTagPage(identifier, index))
       } else {
         Column()
           .layoutWeight(1)

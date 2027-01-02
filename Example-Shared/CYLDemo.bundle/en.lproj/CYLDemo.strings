@@ -71,7 +71,7 @@
 "栈中已有演示页时，Pop 回最早的那个；否则 push 一个新的演示页" = "If the stack has a demo page, pop back to the earliest one; otherwise push a new one";
 "栈顶已经是演示页，push 另一个演示页会被忽略，防止重复 push" = "The top page is already a demo page, so pushing another one is ignored to prevent a duplicate push";
 "每个场景都是用公开 API 构建的 TabBar：样式、动画、提醒、Lottie 以及较新的 Tab API" = "Every scene is a tab bar built with the public API: styles, animations, reminders, Lottie and the newer tab APIs";
-"消息" = "Messages";
+"消息" = "Message";
 "液态玻璃不支持：TabBar 高度由系统决定（扁平样式与经典样式支持）" = "Not supported by Liquid Glass: the system sets the tab bar height (FlatDesign and the classic style support it)";
 "点击 PlusButton 右上角的 X：X 随机改变颜色，PlusButton 不响应" = "Tap the X at the PlusButton's top right: the X changes to a random color, the PlusButton does not react";
 "点击屏幕可跳转到“我的”，执行testPush" = "Tap the screen to go to “Me” (testPush)";
@@ -485,6 +485,9 @@
 "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected" = "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected";
 "Flat: itemContentHorizontalInset unset" = "Flat: itemContentHorizontalInset unset";
 "Normal" = "Normal";
+"Refreshing…" = "Refreshing…";
+"Loading more…" = "Loading more…";
+"No more data" = "No more data";
 "Liquid Glass: itemContentHorizontalInset unset" = "Liquid Glass: itemContentHorizontalInset unset";
 "可横向滚动的 Tab 与滑动切换" = "Scrolling tabs and page swipes";
 "页面 %ld" = "Page %ld";

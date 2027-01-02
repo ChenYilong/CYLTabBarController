@@ -98,6 +98,7 @@ class CYLTintDeviceRunner : Instrumentation() {
             code = Activity.RESULT_CANCELED
         }
         report.append("TOTAL rows=$rows failed=$failed\n")
+        if (failed > 0) code = Activity.RESULT_CANCELED
         finish(code, Bundle().apply { putString(REPORT_KEY_STREAMRESULT, report.toString()) })
     }
 

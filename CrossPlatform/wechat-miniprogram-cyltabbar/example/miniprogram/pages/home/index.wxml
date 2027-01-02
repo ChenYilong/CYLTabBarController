@@ -34,6 +34,11 @@
   </view>
 </view>
 <view class="cyl-page" style="padding-top: {{nav.top + nav.height + 8}}px;" bindtouchstart="cylOnSwipeStart" bindtouchend="cylOnSwipeEnd">
+  <!-- [EN] The refresh header (CYLRefreshNormalHeader): shown while a pull down to refresh runs. [CN] 刷新头（CYLRefreshNormalHeader）：下拉刷新进行时显示。 -->
+  <view wx:if="{{cylRefreshing}}" id="cyl-refresh-header" class="cyl-refresh-row" aria-role="status" aria-label="{{cylRefreshingText}}">
+    <view class="cyl-refresh-spinner" aria-hidden="true"></view>
+    <text class="cyl-refresh-text" aria-hidden="true">{{cylRefreshingText}}</text>
+  </view>
   <!-- [EN] The navigation title, as a large title: the capsule leaves no room for it between the buttons. [CN] 导航标题以大标题显示：胶囊按钮使按钮之间没有放标题的空间。 -->
   <text id="cyl-navigation-title" class="cyl-large-title" aria-role="heading">{{navigationTitle}}</text>
   <view class="cyl-header">
@@ -70,4 +75,8 @@
       </view>
     </view>
   </block>
+  <!-- [EN] The load-more footer (CYLRefreshAutoNormalFooter): "Loading more…" while sections remain, "No more data" after the last page. [CN] 上拉加载尾部（CYLRefreshAutoNormalFooter）：还有分组时为「正在加载更多…」，最后一页后为「没有更多数据」。 -->
+  <view wx:if="{{cylFooterText}}" id="cyl-refresh-footer" class="cyl-refresh-row" aria-role="status" aria-label="{{cylFooterText}}">
+    <text class="cyl-refresh-text" aria-hidden="true">{{cylFooterText}}</text>
+  </view>
 </view>

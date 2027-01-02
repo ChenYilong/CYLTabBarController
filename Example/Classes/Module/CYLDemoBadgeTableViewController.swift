@@ -10,12 +10,12 @@ import CYLTabBarController
 import CYLTableViewPlaceHolder
 
 /**
- [EN] What the four tab pages of the Objective-C example share (docs/Swift-Migration.md, step 112): inset grouped sections, the
-      shared demo sections first (`UIViewController (CYLDemoSections)`), then this page's badge rows; pull to refresh and the
-      placeholders (CYLTableViewPlaceHolder). The pages were four Objective-C copies of this code; Swift now, because
-      `CYLBaseTableViewController` becomes an `open` Swift class in phase ②.
- [CN] Objective-C 示例四个 Tab 页面的共同部分（docs/Swift-Migration.md，第 112 步）：圆角分组样式，先显示共用的演示 section
-      （`UIViewController (CYLDemoSections)`），再显示本页的角标行；下拉刷新与占位图（CYLTableViewPlaceHolder）。原为四份相同的
+ [EN] What the four tab pages of the Objective-C example share (docs/Swift-Migration.md, step 112): an inset grouped table with
+      one tag list, whose first sections come from the page, followed by the shared demo sections (`UIViewController (CYLDemoSections)`)
+      and badge samples; pull to refresh and placeholders (CYLTableViewPlaceHolder). The pages were four Objective-C copies of this code;
+      Swift now, because `CYLBaseTableViewController` becomes an `open` Swift class in phase ②.
+ [CN] Objective-C 示例四个 Tab 页面的共同部分（docs/Swift-Migration.md，第 112 步）：圆角分组表格中显示一个 TagList，先显示本页的分组，
+      再显示共用的演示分组（`UIViewController (CYLDemoSections)`）与角标样例；下拉刷新与占位图（CYLTableViewPlaceHolder）。原为四份相同的
       Objective-C 代码；改为 Swift，因为第 ② 阶段 `CYLBaseTableViewController` 将成为 `open` 的 Swift 类。
  */
 class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
@@ -26,10 +26,10 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
     /// [EN] At least this many badge rows (every badge style has one). [CN] 至少这么多角标行（每种角标样式一行）。
     var minimumBadgeRowCount: Int { 15 }
 
-    /// [EN] This page's own table sections after the tag list section (the badge samples are tags). [CN] TagList 一组之后本页自己的表格 section 数（角标样例是 Tag）。
+    /// [EN] This page's own sections, prepended to the tag list's shared demo sections. [CN] 本页自己的分组，排在 TagList 共用演示分组之前。
     var pageSectionCount: Int { 0 }
 
-    /// [EN] The demo sections are one tag list (`CYLDemoTagList`) in the first section of the table. [CN] 演示 section 是表格第一个 section 中的一个 TagList（`CYLDemoTagList`）。
+    /// [EN] The tag list (`CYLDemoTagList`) is the first section of the table. [CN] TagList（`CYLDemoTagList`）是表格的第一个 section。
     final var tagListSectionCount: Int { 1 }
 
     /// [EN] The demo sections' tag list. [CN] 演示 section 的 TagList。
@@ -114,7 +114,7 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
     // MARK: - UITableViewDataSource / UITableViewDelegate
 
     override func numberOfSections(in _: UITableView) -> Int {
-        tagListSectionCount + pageSectionCount
+        tagListSectionCount
     }
 
     override func tableView(_ _: UITableView, titleForHeaderInSection _: Int) -> String? {
@@ -140,26 +140,63 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
 }
 
 /**
- [EN] The Objective-C example's demo sections (`UIViewController (CYLDemoSections)`, implemented in `CYLFlatDesignTableViewController.swift`) as the source of the
-      shared tag list (`Example-Shared/CYLDemoTagList.swift`), which Example-Swift-04 also compiles and so cannot name those Objective-C methods itself.
- [CN] Objective-C 示例的演示 section（`UIViewController (CYLDemoSections)`，实现在 `CYLFlatDesignTableViewController.swift`）作为共用 TagList
-      （`Example-Shared/CYLDemoTagList.swift`）的来源；Example-Swift-04 也编译该文件，因此它自己不能引用这些 Objective-C 方法。
+ [EN] The Objective-C example's page-owned sections followed by its shared demo sections (`UIViewController (CYLDemoSections)`, implemented in
+      `CYLFlatDesignTableViewController.swift`) as the source of the shared tag list (`Example-Shared/CYLDemoTagList.swift`), which Example-Swift-04
+      also compiles and so cannot name those Objective-C methods itself.
+ [CN] Objective-C 示例中本页自己的分组以及共用演示分组（`UIViewController (CYLDemoSections)`，实现在 `CYLFlatDesignTableViewController.swift`）
+      作为共用 TagList（`Example-Shared/CYLDemoTagList.swift`）的来源；Example-Swift-04 也编译该文件，因此它自己不能引用这些 Objective-C 方法。
  */
 private final class CYLDemoObjCSectionSource: NSObject, CYLDemoTagSectionSource {
     private weak var host: UIViewController?
+    private var page: CYLDemoBadgeTableViewController? { host as? CYLDemoBadgeTableViewController }
+    private var pageSections: Int { page?.pageSectionCount ?? 0 }
 
     init(host: UIViewController) {
         self.host = host
     }
 
-    func demoSectionCount() -> Int { host?.cyl_demoSectionCount() ?? 0 }
-    func demoRowCount(inSection section: Int) -> Int { host?.cyl_demoRowCount(inSection: section) ?? 0 }
-    func demoTitle(forSection section: Int) -> String? { host?.cyl_demoTitle(forSection: section) }
-    func demoCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
-        host?.cyl_demoCell(for: tableView, indexPath: indexPath) ?? UITableViewCell()
+    func demoReading(_ body: () -> Void) {
+        if let host { host.cyl_demoReading(body) } else { body() }
     }
+
+    func demoSectionCount() -> Int { pageSections + (host?.cyl_demoSectionCount() ?? 0) }
+
+    func demoRowCount(inSection section: Int) -> Int {
+        guard section >= 0 else { return 0 }
+        if section < pageSections, let page {
+            return page.tableView(page.tableView, numberOfRowsInSection: page.tagListSectionCount + section)
+        }
+        return host?.cyl_demoRowCount(inSection: section - pageSections) ?? 0
+    }
+
+    func demoTitle(forSection section: Int) -> String? {
+        guard section >= 0 else { return nil }
+        if section < pageSections, let page {
+            let tableSection = page.tagListSectionCount + section
+            if let title = page.tableView(page.tableView, titleForHeaderInSection: tableSection) { return title }
+            guard page.tableView(page.tableView, numberOfRowsInSection: tableSection) > 0 else { return nil }
+            return page.pageCell(for: page.tableView, at: IndexPath(row: 0, section: tableSection)).textLabel?.text
+        }
+        return host?.cyl_demoTitle(forSection: section - pageSections)
+    }
+
+    func demoCell(for tableView: UITableView, at indexPath: IndexPath) -> UITableViewCell {
+        if indexPath.section < pageSections, let page {
+            let tableSection = page.tagListSectionCount + indexPath.section
+            return page.pageCell(for: tableView, at: IndexPath(row: indexPath.row, section: tableSection))
+        }
+        let demoIndexPath = IndexPath(row: indexPath.row, section: indexPath.section - pageSections)
+        return host?.cyl_demoCell(for: tableView, indexPath: demoIndexPath) ?? UITableViewCell()
+    }
+
     func demoDidSelectRow(at indexPath: IndexPath, in tableView: UITableView) {
-        host?.cyl_demoDidSelectRow(at: indexPath, in: tableView)
+        if indexPath.section < pageSections, let page {
+            let tableSection = page.tagListSectionCount + indexPath.section
+            page.didSelectPageRow(at: IndexPath(row: indexPath.row, section: tableSection))
+            return
+        }
+        let demoIndexPath = IndexPath(row: indexPath.row, section: indexPath.section - pageSections)
+        host?.cyl_demoDidSelectRow(at: demoIndexPath, in: tableView)
     }
 }
 

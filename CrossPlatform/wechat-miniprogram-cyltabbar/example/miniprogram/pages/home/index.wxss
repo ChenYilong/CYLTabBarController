@@ -298,3 +298,35 @@ page {
     background-attachment: fixed;
   }
 }
+
+/* [EN] The refresh header and the load-more footer (CYLRefreshNormalHeader, CYLRefreshAutoNormalFooter). [CN] 刷新头与上拉加载尾部。 */
+.cyl-refresh-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  box-sizing: border-box;
+}
+
+#cyl-refresh-footer {
+  margin-bottom: 120px;
+}
+
+.cyl-refresh-text {
+  font-size: 14px;
+  color: #8e8e93;
+}
+
+.cyl-refresh-spinner {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border: 2px solid #8e8e93;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: cyl-refresh-spin 0.8s linear infinite;
+}
+
+@keyframes cyl-refresh-spin { to { transform: rotate(360deg); } }

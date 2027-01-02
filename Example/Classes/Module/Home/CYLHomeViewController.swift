@@ -29,7 +29,7 @@ class CYLHomeViewController: CYLDemoBadgeTableViewController, UITabBarController
 
     override var minimumBadgeRowCount: Int { 30 }
 
-    /// [EN] The gallery section, then the badge rows. [CN] 图库一组，然后是角标行。
+    /// [EN] The gallery section comes first in the tag list. [CN] 图库分组排在 TagList 的最前面。
     override var pageSectionCount: Int { 1 }
 
     private var gallerySection: Int { tagListSectionCount }

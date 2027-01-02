@@ -81,6 +81,12 @@ class CYLFlatDesignMainTabBarController: CYLTabBarController, CYLFlatDesignUITab
         if let flatTabBar = cyl_tabBar as? CYLFlatDesignTabBar, index < flatTabBar.tabBarButtons.count {
             springAnimation(on: flatTabBar.tabBarButtons[index].imageView)
         }
+        // [EN] Debug launch argument `-CYLDemoColdSwitch YES`: a simulated memory warning before every tab switch unloads the other
+        //      tabs, so each switch builds its page as the first visit does.
+        // [CN] 调试启动参数 `-CYLDemoColdSwitch YES`：每次切换 Tab 前模拟内存警告卸载其他 Tab，使每次切换都像首次进入一样构建页面。
+        if UserDefaults.standard.bool(forKey: "CYLDemoColdSwitch"), viewController !== selectedViewController {
+            CYLTabBarController.cylSimulateMemoryWarning(for: self)
+        }
         // [EN] The middle tab opens a modal page instead (`-tabBar:didSelectItem:`). [CN] 中间的 Tab 改为打开模态页面（`-tabBar:didSelectItem:`）。
         return index != 2
     }
@@ -150,6 +156,13 @@ class CYLFlatDesignMainTabBarController: CYLTabBarController, CYLFlatDesignUITab
         let isBlackTheme = index == 4
         let titleTextAttributes: [NSAttributedString.Key: Any] = [.foregroundColor: isBlackTheme ? UIColor.white : UIColor.gray]
         tabBar.barTintColor = isBlackTheme ? .black : .white
+        // [EN] A set `standardAppearance` draws the background and `barTintColor` is ignored, so the color goes on a copy of the
+        //      appearance; without this the white titles sit on a white bar.
+        // [CN] 设置了 `standardAppearance` 时背景按它绘制，`barTintColor` 被忽略，因此颜色设置在 appearance 的副本上；否则白色标题会落在白色 TabBar 上。
+        if let appearance = tabBar.standardAppearance?.copy() as? UITabBarAppearance {
+            appearance.backgroundColor = isBlackTheme ? .black : nil
+            tabBar.standardAppearance = appearance
+        }
         for viewController in viewControllers ?? [] {
             viewController.cyl_tabBarItem?.setTitleTextAttributes(titleTextAttributes, for: .normal)
         }

@@ -36,6 +36,8 @@ import com.cyl.classifymenu.applyConfiguration
 object DemoTagList {
     const val TITLE_MAX_LINES = 3
     const val VISIBLE_ROWS = 3
+    /** [EN] One page of sections: shown at first and added by each load more. [CN] 一页的分组数：首次显示及每次加载更多追加的数量。 */
+    const val PAGE_SIZE = 5
 
     private val BRACKETS = Regex("\\s*[（(]([^）)]*)[）)]")
 
@@ -80,10 +82,13 @@ object DemoTagList {
      *      tap), and the sections the user expanded stay expanded.
      * [CN] 一页的 TagList。行的标题或副标题变化（如点击后显示当前皮肤）时 `update` 重新配置，用户已展开的分组保持展开。
      */
-    class Holder(context: Context, private val onTap: (DemoRow) -> Unit) {
+    class Holder(context: Context, private val pageSize: Int = 0, private val onTap: (DemoRow) -> Unit) {
         val view = CYLTagListView(context)
         private var signature: String? = null
         private var rows: List<List<DemoRow>> = emptyList()
+        private var all: List<DemoSection> = emptyList()
+        private var subtitles: (DemoRow) -> String? = { null }
+        private var shown = pageSize
 
         init {
             view.menuDelegate = object : CYLMenuDelegate {
@@ -98,10 +103,26 @@ object DemoTagList {
                 section.title + "|" + section.rows.joinToString("|") { it.title + "-" + (subtitleOf(it) ?: "") }
             }
             if (newSignature == signature) return
-            val expanded = sections.indices.filter { signature != null && view.isSectionExpanded(it) }
+            val built = signature != null
             signature = newSignature
+            all = sections
+            subtitles = subtitleOf
             rows = sections.map { it.rows }
-            view.applyConfiguration(configuration(sections, subtitleOf))
+            show(built)
+        }
+
+        /** [EN] Adds the next page of sections; false when every section is shown. [CN] 追加下一页分组；已全部显示时返回 false。 */
+        fun loadMore(): Boolean {
+            if (pageSize <= 0 || shown >= all.size) return false
+            shown += pageSize
+            show(true)
+            return true
+        }
+
+        private fun show(keepsExpanded: Boolean) {
+            val visible = if (pageSize > 0) all.take(shown) else all
+            val expanded = visible.indices.filter { keepsExpanded && view.isSectionExpanded(it) }
+            view.applyConfiguration(configuration(visible, subtitles))
             expanded.forEach { view.setExpanded(true, it, false) }
         }
     }

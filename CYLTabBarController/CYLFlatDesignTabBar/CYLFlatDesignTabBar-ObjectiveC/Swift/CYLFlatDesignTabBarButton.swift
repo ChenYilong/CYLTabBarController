@@ -148,6 +148,9 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
             // [EN] A GIF given as the tab image plays when its tab is selected, as on the classic tab bar (915bddbd).
             // [CN] 作为 Tab 图片传入的 GIF 在选中其 Tab 时播放，与经典 TabBar 相同（915bddbd）。
             if newValue, tabBarAnimationURL == nil { playAnimatedImage(animatedTabImage) }
+            // [EN] A deselected tab stops its own GIF frames here, at once: the bar's reset notification runs later and does not reach them.
+            // [CN] 取消选中的 Tab 在此立即停止自己的 GIF 帧动画；TabBar 的重置通知稍后才到，且不作用于这些帧。
+            if !newValue { stopAnimatedImage() }
         }
     }
 

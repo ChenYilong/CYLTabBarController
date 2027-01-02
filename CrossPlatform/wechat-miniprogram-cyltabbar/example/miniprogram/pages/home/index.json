@@ -1,1 +1,1 @@
-{ "usingComponents": { "cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list" }, "navigationStyle": "custom" }
+{ "usingComponents": { "cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list" }, "navigationStyle": "custom", "enablePullDownRefresh": true, "backgroundTextStyle": "dark" }

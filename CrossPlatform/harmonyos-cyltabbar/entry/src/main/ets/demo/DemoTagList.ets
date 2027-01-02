@@ -101,8 +101,9 @@ export class DemoTagLists {
   private states: Map<string, CYLTagListState> = new Map<string, CYLTagListState>();
   private signatures: Map<string, string> = new Map<string, string>();
   private rows: Map<string, DemoRow[][]> = new Map<string, DemoRow[][]>();
-  /** [EN] Called with the page and the list's content height when it changes. [CN] 内容高度变化时回调（页面，高度）。 */
-  onHeight: (page: string, height: number) => void = (page: string, height: number): void => {};
+  /** [EN] Called with the page, content height and section count used for that list. [CN] 内容高度变化时回调（页面、高度、列表分组数）。 */
+  onHeight: (page: string, height: number, sectionCount: number) => void =
+    (page: string, height: number, sectionCount: number): void => {};
 
   listFor(page: string, sections: DemoSection[]): CYLTagListState {
     const signature = sections.map((section: DemoSection) =>
@@ -111,25 +112,30 @@ export class DemoTagLists {
     if (existing !== undefined && this.signatures.get(page) === signature) {
       return existing;
     }
-    const state = CYLTagListState.withConfiguration(demoTagListConfiguration(sections));
+    // [EN] One state per page: `CYLTagListView` takes its `tagList` only when it appears, so a changed list is applied to the
+    //      state it already has; a new state would never be shown.
+    // [CN] 每页一个状态对象：`CYLTagListView` 只在出现时读取 `tagList`，因此列表变化要应用到已有的状态上；新建的状态对象不会显示。
+    const state = existing ?? CYLTagListState.withConfiguration(demoTagListConfiguration(sections));
     const rowsBySection: DemoRow[][] = sections.map((section: DemoSection) => section.rows);
     this.rows.set(page, rowsBySection);
-    if (existing !== undefined) {
-      for (let section = 0; section < sections.length; section++) {
-        if (existing.isSectionExpanded(section)) {
-          state.setExpanded(true, section);
-        }
-      }
-    }
     state.menuDelegate = {
       menuDidSelectItem: (menu: Object, indexPath: CYLIndexPath) => {
         const row = this.rows.get(page)?.[indexPath.section]?.[indexPath.item];
         row?.action();
       },
-      menuDidChangeContentHeight: (menu: Object, height: number) => this.onHeight(page, height)
+      menuDidChangeContentHeight: (menu: Object, height: number) => this.onHeight(page, height, sections.length)
     };
     this.states.set(page, state);
     this.signatures.set(page, signature);
+    if (existing !== undefined) {
+      // [EN] After this render pass: `listFor` is called while the page builds. [CN] 在本次渲染之后应用：`listFor` 在页面构建时调用。
+      setTimeout(() => {
+        const expanded: number[] = sections.map((section: DemoSection, index: number) => index)
+          .filter((index: number) => state.isSectionExpanded(index));
+        state.applyConfiguration(demoTagListConfiguration(sections));
+        expanded.forEach((index: number) => state.setExpanded(true, index));
+      }, 0);
+    }
     return state;
   }
 }

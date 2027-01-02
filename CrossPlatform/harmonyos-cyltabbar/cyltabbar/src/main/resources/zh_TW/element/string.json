@@ -633,6 +633,10 @@
       "value": "液態玻璃"
     },
     {
+      "name": "cyl_l10n_348d69965adb",
+      "value": "正在載入更多…"
+    },
+    {
       "name": "cyl_l10n_2e8e48a2ebfd",
       "value": "長按任意 Tab 或加號按鈕"
     },
@@ -767,6 +771,10 @@
     {
       "name": "cyl_l10n_3826b8552c94",
       "value": "下一首"
+    },
+    {
+      "name": "cyl_l10n_fd2346ac9e8d",
+      "value": "沒有更多資料"
     },
     {
       "name": "cyl_l10n_6adf97f83acf",
@@ -959,6 +967,10 @@
     {
       "name": "cyl_l10n_255c00a63f9d",
       "value": "紅點半徑"
+    },
+    {
+      "name": "cyl_l10n_5c123dffc872",
+      "value": "正在重新整理…"
     },
     {
       "name": "cyl_l10n_ba2e321351b3",
