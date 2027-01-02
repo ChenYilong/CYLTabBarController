@@ -154,7 +154,11 @@ public func cylTabBarItemAttributesAnimationValueEntryPoint(_ attributes: NSDict
     CYLTabBarItemAnimationCore.attributesAnimationValue(attributes as? [AnyHashable: Any], genericKey as String)
 }
 
-@_cdecl("CYLTabBarItemsAttributesAddingLottieFiles")
+// [EN] FIX: the C name is an Objective-C forwarder to this symbol (CYLTabBarItemAnimationEngine.m); a `@_cdecl` bridged return
+//      under the C name crashes the Swift 6.2 compiler in a module that imports the header.
+// [CN] FIX：C 名称是转发到本符号的 Objective-C 函数（CYLTabBarItemAnimationEngine.m）；以 C 名称直接导出桥接返回类型的
+//      `@_cdecl`，会使导入该头文件的模块在 Swift 6.2 编译器上崩溃。
+@_cdecl("_CYLTabBarItemsAttributesAddingLottieFilesSwift")
 public func cylTabBarItemsAttributesAddingLottieFilesEntryPoint(_ attributes: NSArray, _ lottieFileNames: NSArray,
                                                                 _ bundle: Bundle?) -> NSArray {
     let items = attributes.compactMap { $0 as? [AnyHashable: Any] }
@@ -163,7 +167,11 @@ public func cylTabBarItemsAttributesAddingLottieFilesEntryPoint(_ attributes: NS
                                                  darkFilePathKey: "CYLTabBarLottieDarkFilePath" /* CYLTabBarLottieDarkFilePath, deprecated without Lottie */) as NSArray
 }
 
-@_cdecl("CYLTabBarItemAttributesAddingAnimationFile")
+// [EN] FIX: the C name is an Objective-C forwarder to this symbol (CYLTabBarItemAnimationEngine.m); a `@_cdecl` bridged return
+//      under the C name crashes the Swift 6.2 compiler in a module that imports the header.
+// [CN] FIX：C 名称是转发到本符号的 Objective-C 函数（CYLTabBarItemAnimationEngine.m）；以 C 名称直接导出桥接返回类型的
+//      `@_cdecl`，会使导入该头文件的模块在 Swift 6.2 编译器上崩溃。
+@_cdecl("_CYLTabBarItemAttributesAddingAnimationFileSwift")
 public func cylTabBarItemAttributesAddingAnimationFileEntryPoint(_ attributes: NSDictionary, _ fileName: NSString,
                                                                  _ bundle: Bundle?) -> NSDictionary {
     let name = fileName as String
@@ -190,7 +198,11 @@ public func cylTabBarItemAttributesAddingAnimationFileEntryPoint(_ attributes: N
     return (result.first ?? item) as NSDictionary
 }
 
-@_cdecl("CYLTabBarItemsAttributesAddingAnimationFiles")
+// [EN] FIX: the C name is an Objective-C forwarder to this symbol (CYLTabBarItemAnimationEngine.m); a `@_cdecl` bridged return
+//      under the C name crashes the Swift 6.2 compiler in a module that imports the header.
+// [CN] FIX：C 名称是转发到本符号的 Objective-C 函数（CYLTabBarItemAnimationEngine.m）；以 C 名称直接导出桥接返回类型的
+//      `@_cdecl`，会使导入该头文件的模块在 Swift 6.2 编译器上崩溃。
+@_cdecl("_CYLTabBarItemsAttributesAddingAnimationFilesSwift")
 public func cylTabBarItemsAttributesAddingAnimationFilesEntryPoint(_ attributes: NSArray, _ fileNames: NSArray,
                                                                    _ bundle: Bundle?) -> NSArray {
     attributes.enumerated().map { index, element -> Any in

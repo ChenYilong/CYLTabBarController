@@ -60,7 +60,7 @@ NSString *_Nullable CYLAnimationTypeOfFile(NSDictionary *_Nullable attributes, N
     return nil;
 }
 
-NSArray<NSString *> *CYLAnimationKnownTypes(void) {
+NSArray<NSString *> *_CYLAnimationKnownTypesSwift(void) {
     return [CYLStandInTypeTable() valueForKey:@"type"];
 }
 
@@ -71,4 +71,13 @@ NSString *_Nullable CYLAnimationSubspecOfType(NSString *_Nullable type) {
         }
     }
     return nil;
+}
+
+NSArray<NSString *> *_CYLAnimationFileExtensionsOfTypeSwift(NSString *_Nullable type) {
+    for (NSDictionary *entry in CYLStandInTypeTable()) {
+        if (type.length > 0 && [entry[@"type"] isEqualToString:type]) {
+            return entry[@"extensions"];
+        }
+    }
+    return @[];
 }

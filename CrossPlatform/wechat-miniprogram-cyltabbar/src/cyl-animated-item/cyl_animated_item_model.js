@@ -325,6 +325,8 @@ function cylAnimatedItemStillLayers(p, fallbackImage, fallbackHidden, adapt) {
   const normal = p.image || ''
   const selected = p.selectedImage || ''
   const adaptTint = adapt || ((c) => c)
+  // [EN] The animation rendering mode never changes this tint: a static image keeps its own rule (the tab's `iconRenderingMode`, applied by the configuration).
+  // [CN] 动画渲染方式从不改变这里的着色：静态图片按自身规则（Tab 的 `iconRenderingMode`，由配置解析处理）。
   const tintNormal = adaptTint(p.iconTint || '')
   const tintSelected = p.selectedIconTint === null || p.selectedIconTint === undefined ? tintNormal : adaptTint(p.selectedIconTint)
   const layered = !!normal && !!selected && normal !== selected && !!fallbackImage && !cylIsGIFImagePath(normal) && !cylIsGIFImagePath(selected)
