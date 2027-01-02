@@ -1,20 +1,15 @@
 /* [EN] `CYLAnimatedItemView` for the web (cylweb): the custom element `<cyl-animated-item>`, an icon and a title on a flat or a
-   Liquid Glass background, with the hover swell of a glass button. The tag, class and property names are the ones of the Mini
-   Program, iOS, Android and HarmonyOS; the glass values are those of the iOS spec (default tint, capsule, 14 px inset) and of
-   the other imitations (blur, saturation, brightness, rim, sheen). Not here: animation engines, badge, countdown, accessory, drag.
-   The hover swell (1.04) is ported from bilalgursen/liquid-glass (MIT), see `cyl_glass_hover.js` and `../UPSTREAM-LICENSE`. A press
-   stays still, as on iOS: a pressed item shows only its highlighted colour.
-   [CN] Web 版 `CYLAnimatedItemView`（cylweb）：自定义元素 `<cyl-animated-item>`，扁平或液态玻璃背景上的图标与标题，玻璃按钮带悬停放大。
-   标签、类与属性名与小程序、iOS、Android、鸿蒙相同；玻璃数值取 iOS 规范（默认着色、胶囊、14 px 间距）与其他平台的仿制（模糊、
-   饱和度、亮度、细边、高光）。未包含：动画引擎、角标、倒计时、附件、拖拽。悬停放大（1.04）移植自 bilalgursen/liquid-glass（MIT）。
-   按下时保持不动，与 iOS 相同：按下的条目只显示按下颜色。 */
+   Liquid Glass background. The tag, class and property names are the ones of the Mini Program, iOS, Android and HarmonyOS; the
+   glass values are those of the iOS spec (default tint, capsule, 14 px inset) and of the other imitations (blur, saturation,
+   brightness, rim, sheen). Not here: animation engines, badge, countdown, accessory, drag. A press stays still, as on iOS: a
+   pressed item shows only its highlighted colour.
+   [CN] Web 版 `CYLAnimatedItemView`（cylweb）：自定义元素 `<cyl-animated-item>`，扁平或液态玻璃背景上的图标与标题。标签、类与属性名与小程序、
+   iOS、Android、鸿蒙相同；玻璃数值取 iOS 规范（默认着色、胶囊、14 px 间距）与其他平台的仿制（模糊、饱和度、亮度、细边、高光）。未包含：
+   动画引擎、角标、倒计时、附件、拖拽。按下时保持不动，与 iOS 相同：按下的条目只显示按下颜色。 */
 
-// [EN] A classic script, so a page opened from disk (file://) can load it: load `cyl_glass_hover.js` first.
-// [CN] 普通脚本，从磁盘（file://）打开的页面也能加载：需先加载 `cyl_glass_hover.js`。
+// [EN] A classic script, so a page opened from disk (file://) can load it.
+// [CN] 普通脚本，从磁盘（file://）打开的页面也能加载。
 (() => {
-const {
-  CYL_HOVER_SPRING, cylHoverScale, cylStepSpring,
-} = globalThis.cylGlassHoverModel;
 
 const ATTRIBUTES = {
   itemBackgroundStyle: 'flat',
@@ -60,13 +55,8 @@ img + .cyl-title { margin-inline-start: 4px; }
 class CYLAnimatedItemView extends HTMLElement {
   static observedAttributes = Object.keys(ATTRIBUTES).map(kebab);
 
-  #grow = { x: 1, v: 0 };
   #held = false;
-  #hovered = false;
-  #frame = 0;
-  #last = 0;
   #dark = window.matchMedia('(prefers-color-scheme: dark)');
-  #still = window.matchMedia('(prefers-reduced-motion: reduce)');
   #parts;
   #titleLabel = false;
 
@@ -82,8 +72,6 @@ class CYLAnimatedItemView extends HTMLElement {
     };
     this.addEventListener('click', (event) => { if (!this.enabled) event.stopImmediatePropagation(); }, { capture: true });
     this.addEventListener('pointerdown', (event) => this.#down(event));
-    this.addEventListener('pointerenter', (event) => this.#hover(event.pointerType === 'mouse'));
-    this.addEventListener('pointerleave', () => this.#hover(false));
     this.addEventListener('keydown', (event) => this.#keyDown(event));
     this.addEventListener('keyup', (event) => this.#keyUp(event));
     this.addEventListener('blur', () => this.#release());
@@ -99,7 +87,6 @@ class CYLAnimatedItemView extends HTMLElement {
   disconnectedCallback() {
     this.#held = false;
     this.#dark.removeEventListener('change', this.#render);
-    this.#stop();
   }
 
   attributeChangedCallback() {
@@ -160,7 +147,6 @@ class CYLAnimatedItemView extends HTMLElement {
     this.#titleLabel = !!this.title;
     this.#mirror('aria-disabled', !this.enabled);
     this.#mirror('aria-current', this.selected);
-    if (!this.#pressable()) this.#stop();
   };
 
   // [EN] A page that sets CSS `color-scheme` to one scheme wins over the system's. [CN] 页面将 CSS `color-scheme` 设为单一模式时优先于系统。
@@ -174,17 +160,7 @@ class CYLAnimatedItemView extends HTMLElement {
     else this.removeAttribute(name);
   }
 
-  // MARK: - The pressed look and the hover swell 按下外观与悬停放大
-
-  #pressable() {
-    return this.enabled && this.drawsLiquidGlass;
-  }
-
-  #hover(on) {
-    this.#hovered = on;
-    if (!on) this.#start();
-    else if (this.#pressable()) this.#start();
-  }
+  // MARK: - The pressed look 按下外观
 
   #down(event) {
     if (!this.enabled || event.button !== 0) return;
@@ -226,42 +202,6 @@ class CYLAnimatedItemView extends HTMLElement {
     this.#release();
   }
 
-  #start() {
-    if (this.#frame) return;
-    this.#last = performance.now();
-    this.#frame = requestAnimationFrame(this.#step);
-  }
-
-  // [EN] The motion only: the pointer stays held, for the highlighted colour and Space on a flat item. [CN] 仅停止动效：按住状态保留，供扁平条目的按下颜色与空格键使用。
-  #stop() {
-    cancelAnimationFrame(this.#frame);
-    this.#frame = 0;
-    this.#hovered = false;
-    this.#grow.x = 1;
-    this.#grow.v = 0;
-    this.#apply(1);
-  }
-
-  #step = (now) => {
-    this.#frame = 0;
-    const dt = Math.min(Math.max(now - this.#last, 0) / 1000, 0.064);
-    this.#last = now;
-    if (!this.isConnected || !this.#pressable()) return;
-    let moving = false;
-    if (this.#still.matches) {
-      this.#grow.x = 1;
-    } else {
-      const target = this.#hovered ? cylHoverScale(Math.max(this.offsetWidth, 1)) : 1;
-      moving = cylStepSpring(this.#grow, target, CYL_HOVER_SPRING.omega, CYL_HOVER_SPRING.zeta, dt);
-    }
-    this.#apply(this.#grow.x);
-    if (moving) this.#frame = requestAnimationFrame(this.#step);
-  };
-
-  // [EN] The CSS `scale` property, so a host's own `transform` stays. [CN] 使用 CSS `scale` 属性，宿主自己的 `transform` 保持不变。
-  #apply(scale) {
-    this.style.scale = Math.abs(scale - 1) < 1e-4 ? '' : scale.toFixed(5);
-  }
 }
 
 for (const [name, fallback] of Object.entries(ATTRIBUTES)) {

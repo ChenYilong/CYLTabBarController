@@ -1,11 +1,10 @@
 # cylweb: CYLAnimatedItemView for the web / Web 版 CYLAnimatedItemView
 
-[EN] The custom element `<cyl-animated-item>`: an icon and a title on a flat or a Liquid Glass background, with the hover swell of a glass button. No build tool, no dependencies, no network: two classic scripts, so a page also works when opened from disk.
+[EN] The custom element `<cyl-animated-item>`: an icon and a title on a flat or a Liquid Glass background, with the Liquid Glass button look. No build tool, no dependencies, no network: two classic scripts, so a page also works when opened from disk.
 
-[CN] 自定义元素 `<cyl-animated-item>`：扁平或液态玻璃背景上的图标与标题，玻璃按钮带悬停放大。无构建工具、无依赖、无需网络：两个普通脚本，从磁盘打开的页面也能运行。
+[CN] 自定义元素 `<cyl-animated-item>`：扁平或液态玻璃背景上的图标与标题，玻璃按钮的外观与 iOS 一致。无构建工具、无依赖、无需网络：两个普通脚本，从磁盘打开的页面也能运行。
 
 ```html
-<script src="src/cyl_glass_hover.js"></script>
 <script src="src/cyl_animated_item.js"></script>
 <cyl-animated-item title="Get started" item-background-style="liquidGlass"></cyl-animated-item>
 ```
@@ -18,9 +17,9 @@
 
 ## Differences from iOS / 与 iOS 的差异
 
-[EN] The hover swell (1.04 while a pointer is over the glass) is ported from `glass-layer.tsx` of the upstream (rendered by its `glass-button.tsx`). It is a known difference from iOS, which has no hover swell on this item. A press stays still, as on iOS: a pressed item shows only its highlighted colour (`itemHighlightedBackgroundColor`). The upstream press (swell to 1.08, light, pull) is not ported. There is no drag (iOS has `isDragEnabled`), and no `clear` glass style.
+[EN] Neither a hover nor a press moves the glass, as on iOS: a pressed item shows only its highlighted colour (`itemHighlightedBackgroundColor`). There is no drag (iOS has `isDragEnabled`), and no `clear` glass style.
 
-[CN] 悬停放大（指针位于玻璃上时为 1.04）移植自上游的 `glass-layer.tsx`（由其 `glass-button.tsx` 渲染）。这是与 iOS 的差异：iOS 的该条目没有悬停放大。按下时保持不动，与 iOS 相同：按下的条目只显示按下颜色（`itemHighlightedBackgroundColor`）。上游的按压（鼓起到 1.08、按压光、拉动）未移植。没有拖拽（iOS 有 `isDragEnabled`），也没有 `clear` 玻璃样式。
+[CN] 悬停与按下都不移动玻璃，与 iOS 相同：按下的条目只显示按下颜色（`itemHighlightedBackgroundColor`）。没有拖拽（iOS 有 `isDragEnabled`），也没有 `clear` 玻璃样式。
 
 ## Not included / 未包含
 
@@ -44,6 +43,6 @@ cd CrossPlatform/cylweb && npm test
 
 ## Licence / 协议
 
-[EN] MIT (`LICENSE`). The hover swell is ported from [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT); its notice is in `UPSTREAM-LICENSE`.
+[EN] MIT (`LICENSE`). The upstream notice of the former hover port is kept in `UPSTREAM-LICENSE`.
 
-[CN] MIT（`LICENSE`）。悬停放大移植自 bilalgursen/liquid-glass（MIT）；其协议声明见 `UPSTREAM-LICENSE`。
+[CN] MIT（`LICENSE`）。先前悬停放大的上游（bilalgursen/liquid-glass，MIT）协议声明保留在 `UPSTREAM-LICENSE`。

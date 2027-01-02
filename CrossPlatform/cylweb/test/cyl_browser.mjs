@@ -22,7 +22,7 @@ export async function cylOpenBrowser(body) {
     const path = new URL(request.url, 'http://x').pathname;
     if (path === '/') {
       response.setHeader('content-type', 'text/html');
-      response.end(`<!doctype html><meta name="color-scheme" content="light dark"><style>body{margin:40px;display:flex;flex-direction:column;align-items:flex-start;gap:40px;font:16px sans-serif}</style>${body}<script src="/src/cyl_glass_hover.js"></script><script src="/src/cyl_animated_item.js"></script>`);
+      response.end(`<!doctype html><meta name="color-scheme" content="light dark"><style>body{margin:40px;display:flex;flex-direction:column;align-items:flex-start;gap:40px;font:16px sans-serif}</style>${body}<script src="/src/cyl_animated_item.js"></script>`);
       return;
     }
     try {
