@@ -1012,6 +1012,7 @@ open class CYLTabBarHostView: UIView {
         // [EN] The tab's title, as on Android: the button's accessibility label is not always set yet. [CN] 取 Tab 标题（与 Android 相同）：按钮的 accessibility label 未必已设置。
         let pages = CYLTabBarHostSupport.pages(of: controller)
         let tabTitle = pages.indices.contains(tab.index) ? pages[tab.index].tabBarItem.title ?? "" : tab.title
+        var resolvedTabIndex = tab.index
         var attributes: [AnyHashable: Any]?
         if control.cylIsPlusControl() {
             attributes = plusButton
@@ -1024,9 +1025,20 @@ open class CYLTabBarHostView: UIView {
                 let index = control.cyl_tabBarChildViewControllerIndex
                 viewController = viewControllers.indices.contains(index) ? viewControllers[index] : nil
             }
-            if let viewController, let index = viewControllers.firstIndex(of: viewController) {
+            var viewControllerIndex: Int? = nil
+            if let viewController {
+                viewControllerIndex = viewControllers.firstIndex(of: viewController)
+            }
+            if viewControllerIndex == nil, pages.indices.contains(tab.index) {
+                // [EN] Fall back to the identifier-resolved page if the control has no usable child view controller.
+                // [CN] 控件的子视图控制器不可用时，回退到标识解析出的页面。
+                viewControllerIndex = viewControllers.firstIndex(of: pages[tab.index])
+            }
+            if let index = viewControllerIndex {
+                let viewController = viewControllers[index]
                 // [EN] Resolve attributes from the control's page, not its identifier. [CN] 通过控件对应页面而非标识解析属性。
                 attributes = controller.tabBarItemAttributes(at: UInt(index))
+                resolvedTabIndex = pages.firstIndex(of: viewController) ?? tab.index
             }
         }
         let rows = attributes?[cylTabBarItemLongPressItems] as? [Any] ?? []
@@ -1034,7 +1046,7 @@ open class CYLTabBarHostView: UIView {
             guard let row = row as? [String: Any], let identifier = row["identifier"] as? String, !identifier.isEmpty,
                   let title = row["title"] as? String, !title.isEmpty else { return nil }
             let item = CYLTabCardItem(identifier: identifier, title: title, image: nil) { [weak self] _ in
-                self?.didSelectLongPressItem?(tab.index, tab.identifier, identifier, tabTitle)
+                self?.didSelectLongPressItem?(resolvedTabIndex, tab.identifier, identifier, tabTitle)
             }
             func flag(_ key: String) -> Bool? { row[key].flatMap { CYLConfigurationValues.boolValue($0) }?.boolValue }
             item.showsUnreadDot = flag("showsUnreadDot") == true

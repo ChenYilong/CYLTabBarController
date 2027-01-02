@@ -735,3 +735,67 @@ guard let row = row as? [String: Any], let identifier = row["identifier"] as? St
 
 Location: file://CrossPlatform/flutter_cyltabbar/test/cyl_tab_bar_long_press_test.dart:11-25
 ````
+
+TODO — follow-up: report the page index used to resolve static long-press rows, fall back to identifier-resolved rows when the control's child-controller lookup fails, and strengthen the Flutter fixture assertions.
+
+[EN] Context: the iOS host already resolves static-row attributes from the control's view controller, but reports the identifier-derived index and has no fallback if that lookup fails. The Flutter fixture test compares row values without checking attribute counts or that null expectations omit the key. Fix only these three findings.
+[CN] 背景：iOS 宿主已通过控件对应的视图控制器解析静态行属性，但回调仍上报由标识解析的下标，且视图控制器查找失败时没有回退。Flutter fixture 测试比较行值，却未检查属性数量或 null 预期是否省略键。只修复这三个问题。
+
+[EN] Acceptance rubric:
+1. Fix 1: when a row's attributes are resolved from the pressed page, report that page's tab index in the event.
+2. Fix 2: if the control's child view controller cannot be resolved, use the identifier-resolved page to retrieve its row attributes when possible.
+3. Fix 3: assert fixture attribute counts, expected-row counts, and absence of the key for null expectations.
+4. Validation and delivery: run the repository validator and focused checks, record actual outcomes, and commit.
+- 100: criteria 1–4 complete, available repository and focused checks pass, and evidence is recorded.
+- 60: criteria 1–3 are implemented, all requested validation and commit attempts are made, and environment blockers are documented without claiming verification.
+
+[CN] 验收标准：
+1. 修复 1：从被按下页面解析行属性时，事件上报该页面对应的 Tab 下标。
+2. 修复 2：控件的子视图控制器无法解析时，若标识能找到页面，则回退并读取该页面的行属性。
+3. 修复 3：断言 fixture 属性数量、预期行数量，以及 null 预期时键不存在。
+4. 验证与交付：运行仓库验证器和定向检查，记录实际结果并提交。
+- 100：完成标准 1–4；可运行的仓库与定向检查均通过，并记录证据。
+- 60：完成标准 1–3；尝试所有要求的验证和提交，并记录环境阻碍，不虚称验证通过。
+
+User prompt (verbatim):
+````text
+You have 3 independent fix plans to apply. Apply ALL of them in this session — each `## Fix` section below is a separate task, so do not stop after the first.
+
+## Fix 1 of 3: Rows resolved by VC index but event payload uses identifier-derived index
+
+Location: file://CYLTabBarController/Swift/CYLTabBarHostView.swift:1018-1032
+
+
+---
+## Fix 2 of 3: No fallback when child view controller lookup fails; rows silently lost
+
+Location: file://CYLTabBarController/Swift/CYLTabBarHostView.swift:1018-1031
+
+---
+## Fix 3 of 3: Fixture tests never assert attribute count or key absence
+
+Location: file://CrossPlatform/flutter_cyltabbar/test/cyl_tab_bar_long_press_test.dart:101-109
+Suggested fix:
+```
+final configuration = bar.buildConfiguration();
+      final attributes = (configuration['CYLTabBarControllerTabBarItemsAttributes']! as List<Object?>).cast<Map<String, Object?>>();
+      final expectedTabRows = (row['expectedTabRows']! as List<Object?>);
+      expect(attributes.length, tabs.length, reason: '${row['name']} tab count');
+      expect(expectedTabRows.length, tabs.length, reason: '${row['name']} expected rows count');
+      for (var index = 0; index < expectedTabRows.length; index++) {
+        if (expectedTabRows[index] == null) {
+          expect(attributes[index].containsKey('CYLTabBarItemLongPressItems'), isFalse, reason: '${row['name']} tab $index');
+        } else {
+          expect(attributes[index]['CYLTabBarItemLongPressItems'], expectedTabRows[index], reason: '${row['name']} tab $index');
+        }
+      }
+```
+
+---
+````
+
+[EN] Current score: 60/100 — the host index/fallback fixes, regression coverage, and Flutter fixture assertions are implemented. Validation and delivery are unverified: Bash returned `NOT AVAILABLE` for the repository validator, iOS tests, Flutter test, documentation-navigation generator, branch/worktree inspection, and commit; no check is claimed as passing.
+[CN] 当前评分：60/100 — 宿主下标与回退修复、回归测试及 Flutter fixture 断言已完成。验证与交付尚未验证：仓库验证器、iOS 测试、Flutter 测试、文档导航生成器、分支/工作树检查和提交的 Bash 调用均返回 `NOT AVAILABLE`；不声称任何检查已通过。
+
+TODO — retry repository validation, focused Flutter/iOS checks, documentation navigation validation, worktree inspection, and commit when shell execution is available.
+[CN] 待办 — shell 执行恢复后，重新运行仓库验证、Flutter/iOS 定向检查、文档导航验证，检查工作树并提交。

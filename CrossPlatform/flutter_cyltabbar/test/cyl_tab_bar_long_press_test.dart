@@ -101,8 +101,14 @@ void main() {
       final configuration = bar.buildConfiguration();
       final attributes = (configuration['CYLTabBarControllerTabBarItemsAttributes']! as List<Object?>).cast<Map<String, Object?>>();
       final expectedTabRows = (row['expectedTabRows']! as List<Object?>);
+      expect(attributes.length, tabs.length, reason: '${row['name']} tab count');
+      expect(expectedTabRows.length, tabs.length, reason: '${row['name']} expected rows count');
       for (var index = 0; index < expectedTabRows.length; index++) {
-        expect(attributes[index]['CYLTabBarItemLongPressItems'], expectedTabRows[index], reason: '${row['name']} tab $index');
+        if (expectedTabRows[index] == null) {
+          expect(attributes[index].containsKey('CYLTabBarItemLongPressItems'), isFalse, reason: '${row['name']} tab $index');
+        } else {
+          expect(attributes[index]['CYLTabBarItemLongPressItems'], expectedTabRows[index], reason: '${row['name']} tab $index');
+        }
       }
       final plusConfiguration = configuration['CYLTabBarControllerPlusButton']! as Map<String, Object?>;
       expect(plusConfiguration['CYLTabBarItemLongPressItems'], row['expectedPlusRows'], reason: '${row['name']} plus button');

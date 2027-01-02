@@ -1263,6 +1263,13 @@ final class CYLMoreSheetTests: XCTestCase {
         rows.first.map { $0.action?($0) }
         XCTAssertEqual(report, ["1", "message", "mark", "Message"])
 
+        tab.cyl_tabBarChildViewControllerIndex = Int.max
+        let fallbackRows = block(controller, tab)
+        XCTAssertEqual(fallbackRows.map { $0.title }, ["Mark as read", "New item"])
+        report = []
+        fallbackRows.first.map { $0.action?($0) }
+        XCTAssertEqual(report, ["1", "message", "mark", "Message"])
+
         let plusRows = block(controller, try XCTUnwrap(CYLPlusButton(forTabBarContext: controller.context)))
         XCTAssertEqual(plusRows.map { $0.title }, ["Plus first"])
         plusRows.first.map { $0.action?($0) }
