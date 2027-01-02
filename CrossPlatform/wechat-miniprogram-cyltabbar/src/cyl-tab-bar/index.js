@@ -1355,9 +1355,9 @@ Component({
       const offset = Array.isArray(attributes.centerOffset) ? attributes.centerOffset : null;
       const radius = Number(attributes.radius);
       const model = this.cylModel || {};
-      // [EN] The skin's badge color and offset apply to badges without their own (UITabBarAppearance). [CN] 皮肤的角标颜色与偏移用于没有自定值的角标。
+      // [EN] The skin's badge offset applies to badges without their own. Never a color from the skin: cyl-badge has its own. [CN] 皮肤的角标偏移用于没有自定偏移的角标。颜色从不取自皮肤：cyl-badge 有自己的颜色。
       return {
-        color: attributes.color || model.badgeBackgroundColor || '',
+        color: attributes.color || '',
         animation: attributes.animation || '',
         size: isDot && radius > 0 ? `{${radius * 2}, ${radius * 2}}` : null,
         positionAdjustment: offset ? `{${Number(offset[0]) || 0}, ${Number(offset[1]) || 0}}` : (model.badgePositionAdjustment || null),

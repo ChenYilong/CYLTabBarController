@@ -76,7 +76,7 @@ Component({
         const configured = String(this.data.configuration.CYLTabBarControllerThemeIdentifier || '').includes(':');
         tabBar.cylSetThemeIdentifier(configured ? '' : state.themeIdentifier);
         tabBar.cylSetTabBarHidden(Boolean(state.tabBarHidden));
-        const attributes = this.cyl_badgeAttributesInSkin(state.badgeAttributes || {}, state.badges, skin);
+        const attributes = state.badgeAttributes || {};
         Object.keys(state.badges).forEach((identifier) => {
           const value = state.badges[identifier];
           if (value === '' || value === null || value === undefined) {
@@ -91,25 +91,6 @@ Component({
           tabBar.cylSetCoverImage(identifier, cover?.image, cover?.size, cover?.darkImage);
         });
       });
-    },
-
-    /**
-     * [EN] FlatDesign: a skin's tint colors the badges without a color of their own (`badgeBackgroundColor` of the skin's
-     *      appearance); Liquid Glass keeps them red.
-     * [CN] 扁平样式：皮肤的 tint 为没有自定颜色的角标着色（皮肤外观的 `badgeBackgroundColor`）；液态玻璃下仍为红色。
-     */
-    cyl_badgeAttributesInSkin(attributes, badges, skin) {
-      if (!skin.tint || this.cyl_isLiquidGlass()) {
-        return attributes;
-      }
-      const tinted = { ...attributes };
-      // [EN] The plus button's badge is the button's own, not a tab item's: it stays red. [CN] PlusButton 的角标属于按钮本身，不属于 Tab Item：保持红色。
-      Object.keys(badges).filter((identifier) => identifier !== 'plus').forEach((identifier) => {
-        if (!tinted[identifier]?.color) {
-          tinted[identifier] = { ...tinted[identifier], color: skin.tint };
-        }
-      });
-      return tinted;
     },
 
     cyl_isLiquidGlass() {

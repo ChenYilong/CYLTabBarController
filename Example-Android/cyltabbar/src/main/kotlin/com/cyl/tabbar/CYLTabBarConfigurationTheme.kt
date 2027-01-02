@@ -90,7 +90,7 @@ class CYLTabBarConfigurationTheme internal constructor(
             val keys = if (identifier != null) references[identifier] else references[position]
             position++
             // [EN] An empty entry keeps that tab as it is. [CN] 空条目让该 Tab 保持不变。
-            val resolved = keys.orEmpty().mapNotNull { (key, name) -> values[name]?.let { key to it } }.toMap()
+            val resolved = keys.orEmpty().mapNotNull { (key, name) -> values[name]?.let { key to CYLConfigurationThemes.themed(key, it) } }.toMap()
             if (resolved.isNotEmpty()) themed = true
             resolved
         }
@@ -213,6 +213,13 @@ internal object CYLConfigurationThemes {
     }
 
     /**
+     * [EN] A skin's value as a tab key takes it: a `CYLTabBarItemBadgeAttributes` map loses its color keys, since a skin never colors a CYLBadge.
+     * [CN] Tab 键取用的皮肤值：`CYLTabBarItemBadgeAttributes` map 去掉颜色键，因为皮肤从不给 CYLBadge 上色。
+     */
+    fun themed(key: String, value: Any): Any =
+        if (key == CYLConstants.CYLTabBarItemBadgeAttributes) CYLConfigurationBadges.withoutColors(value) else value
+
+    /**
      * [EN] A tab with its "@name" values taken from `values`; the keys that refer to a name go to `references`. [CN] 用 `values` 替换 Tab 中的 "@name" 值；引用名称的键记录到 `references`。
      */
     fun resolve(item: Map<String, Any?>, values: Map<String, Any?>, references: MutableMap<String, String>): Map<String, Any?> {
@@ -227,7 +234,7 @@ internal object CYLConfigurationThemes {
             val name = text.substring(1).trim().takeIf { it.isNotEmpty() } ?: continue
             references[key] = name
             val themed = values[name]
-            if (themed != null) resolved[key] = themed else {
+            if (themed != null) resolved[key] = themed(key, themed) else {
                 android.util.Log.w("CYLTabBarController", "configuration: no skin gives the value \"$name\" of $key; the key is left out.")
                 resolved.remove(key)
             }

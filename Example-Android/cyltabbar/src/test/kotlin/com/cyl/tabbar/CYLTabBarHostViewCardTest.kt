@@ -392,17 +392,36 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] A colour the app removes falls back to the tab's configured colour, then the skin's, also on a rebuilt button.
-     * [CN] App 移除颜色后回到 Tab 的配置颜色，其次是皮肤的颜色，重建的按钮上也一样。
+     * [EN] A colour set on a tab that shows no badge survives a rebuild of the buttons. [CN] 在没有显示角标的 Tab 上设置的颜色，在重建按钮后保留。
      */
     @Test
-    fun aRemovedBadgeColourFallsBackToTheConfigurationThenTheSkin() = withActivity { activity ->
+    fun aColourSetOnAHiddenBadgeSurvivesARebuild() = withActivity { activity ->
+        val host = hostView(activity)
+        host.configuration = configuration(listOf(tab("Home"), tab("Message"), tab("Me")), null)
+        val controller = waitForController(host)
+        settle()
+        fun colour(index: Int) = controller.tabBar.tabBarButtonArray[index].cylBadgeState.backgroundColor
+        host.badgeAttributes = listOf(null, mapOf("color" to "#00AA00"), null)
+        settle()
+        assertEquals(0xFF00AA00.toInt(), colour(1))
+        controller.tabBar.cyl_reloadTabButtons()
+        settle()
+        assertEquals("the colour of the hidden badge", 0xFF00AA00.toInt(), colour(1))
+    }
+
+    /**
+     * [EN] A colour the app removes falls back to the tab's configured colour, then the badge's default, never the skin's, also on a rebuilt button.
+     * [CN] App 移除颜色后回到 Tab 的配置颜色，其次是角标默认颜色，从不使用皮肤的颜色，重建的按钮上也一样。
+     */
+    @Test
+    fun aRemovedBadgeColourFallsBackToTheConfigurationThenTheDefault() = withActivity { activity ->
         val host = hostView(activity)
         val configured = CYLConstants.CYLTabBarItemBadgeAttributes to mapOf("color" to "#FF0000")
         host.configuration = configuration(listOf(tab("Home"), tab("Message", configured), tab("Me")), null)
         val controller = waitForController(host)
         settle()
         fun colour(index: Int) = controller.tabBar.tabBarButtonArray[index].cylBadgeState.backgroundColor
+        val default = colour(0)
         fun badges(value: String, colour: String?) {
             val style = listOfNotNull("value" to value, colour?.let { "color" to it }).toMap()
             host.badgeAttributes = listOf(style, style)
@@ -423,7 +442,7 @@ class CYLTabBarHostViewCardTest {
                 assertNotSame(before, controller.tabBar.tabBarButtonArray[0])
             }
             badges("6", null)
-            assertEquals("the skin's", 0xFF0000FF.toInt(), colour(0))
+            assertEquals("the default, not the skin's", default, colour(0))
             assertEquals("the tab's own", 0xFFFF0000.toInt(), colour(1))
         }
     }

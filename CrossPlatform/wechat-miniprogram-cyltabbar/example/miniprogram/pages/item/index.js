@@ -20,7 +20,7 @@ Page({
       { caption: 'imageInsets', props: { title: 'Insets', image: `${S}home@3x.png`, imageInsets: '{6, 0, -6, 0}' } },
       { caption: 'layoutCentered (no image)', props: { title: 'Centered', layoutCentered: true } },
       { caption: 'backgroundColor, selectedBackgroundColor', props: { title: 'Bg', image: `${S}home@3x.png`, selected: true, backgroundColor: '#F2F2F7', selectedBackgroundColor: '#E5F1FF' } },
-      { caption: 'standardAppearance', props: { title: 'Appear', image: `${S}home@3x.png`, selected: true, standardAppearance: { stackedLayoutAppearance: { selected: { iconColor: '#AF52DE', titleTextAttributes: { color: '#AF52DE' }, badgeBackgroundColor: '#AF52DE' } } }, badgeValue: '2' } },
+      { caption: 'standardAppearance', props: { title: 'Appear', image: `${S}home@3x.png`, selected: true, standardAppearance: { stackedLayoutAppearance: { selected: { iconColor: '#AF52DE', titleTextAttributes: { color: '#AF52DE' } } } }, badgeValue: '2' } },
       { caption: 'enabled = NO', props: { title: 'Disabled', image: `${S}home@3x.png`, enabled: false } },
     ],
   },

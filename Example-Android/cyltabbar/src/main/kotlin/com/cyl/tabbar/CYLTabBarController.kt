@@ -696,7 +696,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     /** [EN] The plus button's badge style from the configuration, or null. [CN] 配置中 PlusButton 的角标样式，没有时为 null。 */
     private var cyl_configurationPlusBadgeStyle: Map<String, Any?>? = null
 
-    /** [EN] The badge look the current skin gives every tab (`CYLTabBarItemBadgeBackgroundColor`, `…PositionAdjustment`). [CN] 当前皮肤给所有 Tab 的角标外观。 */
+    /** [EN] The badge look the current skin gives every tab (`CYLTabBarItemBadgePositionAdjustment`, never a color). [CN] 当前皮肤给所有 Tab 的角标外观（不含颜色）。 */
     private var cyl_themeBadgeStyle: Map<String, Any?> = emptyMap()
 
     /**
@@ -748,10 +748,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     /**
-     * [EN] The badge look (not the value) on every tab button: the skin's `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment`, under the
-     *      tab's own `CYLTabBarItemBadgeAttributes`. Run after every rebuild of the buttons, so a runtime badge keeps the skin's look.
-     * [CN] 每个 Tab 按钮的角标外观（不含值）：皮肤的 `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment`，其上为该 Tab 自己的
-     *      `CYLTabBarItemBadgeAttributes`。每次重建按钮后执行，使运行时的角标也保持皮肤的外观。
+     * [EN] The badge look (not the value) on every tab button: the skin's `CYLTabBarItemBadgePositionAdjustment`, under the tab's own
+     *      `CYLTabBarItemBadgeAttributes`. Run after every rebuild of the buttons, so a runtime badge keeps the skin's offset.
+     * [CN] 每个 Tab 按钮的角标外观（不含值）：皮肤的 `CYLTabBarItemBadgePositionAdjustment`，其上为该 Tab 自己的
+     *      `CYLTabBarItemBadgeAttributes`。每次重建按钮后执行，使运行时的角标也保持皮肤的偏移。
      */
     private fun cyl_applyBadgeLook(previousThemeKeys: Set<String> = emptySet()) {
         val theme = cyl_themeBadgeStyle

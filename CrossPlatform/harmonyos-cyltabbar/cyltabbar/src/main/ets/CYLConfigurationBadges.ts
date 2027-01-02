@@ -64,18 +64,15 @@ export function cylBadgeStyle(attributes: Record<string, Object> | undefined): R
 }
 
 /**
- * [EN] The look a skin gives every tab's badge: `CYLTabBarItemBadgeBackgroundColor` as `color`, `CYLTabBarItemBadgePositionAdjustment` as
- *      `centerOffset`; the skin's value first, then the top level's. Empty when neither sets them.
- * [CN] 皮肤给所有 Tab 角标的外观：`CYLTabBarItemBadgeBackgroundColor` 作为 `color`，`CYLTabBarItemBadgePositionAdjustment` 作为 `centerOffset`；
- *      先取皮肤的值，再取顶层的值。都没有时为空。
+ * [EN] The look a skin gives every tab's badge: `CYLTabBarItemBadgePositionAdjustment` as `centerOffset`; the skin's value first, then the top
+ *      level's. Empty when neither sets it. Never a color: the CYLBadge has its own colors, set only through its own API, so
+ *      `CYLTabBarItemBadgeBackgroundColor` is accepted and ignored.
+ * [CN] 皮肤给所有 Tab 角标的外观：`CYLTabBarItemBadgePositionAdjustment` 作为 `centerOffset`；先取皮肤的值，再取顶层的值。都没有时为空。
+ *      从不包含颜色：CYLBadge 有自己的颜色，只能通过它自己的 API 设置，因此 `CYLTabBarItemBadgeBackgroundColor` 被接受但忽略。
  */
 export function cylThemeBadgeStyle(theme: Record<string, Object> | undefined, configuration: Record<string, Object>): Record<string, Object> {
   const style: Record<string, Object> = {};
-  const color = theme?.[CYLTabBarItemBadgeBackgroundColor] ?? configuration[CYLTabBarItemBadgeBackgroundColor];
   const offset = theme?.[CYLTabBarItemBadgePositionAdjustment] ?? configuration[CYLTabBarItemBadgePositionAdjustment];
-  if (color !== undefined && color !== null) {
-    style['color'] = color;
-  }
   if (offset !== undefined && offset !== null) {
     style['centerOffset'] = offset;
   }

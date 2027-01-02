@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed: Android, HarmonyOS and Mini Program skins no longer color a CYLBadge / 变更：Android、HarmonyOS 与小程序的皮肤不再给 CYLBadge 上色
+
+- **[EN]** A skin badge color key no longer colors a badge on Android, HarmonyOS or the Mini Program: the CYLBadge has its own colors, set through its own API. `CYLTabBarItemBadgeBackgroundColor` is still accepted and colors nothing (on the Mini Program also the color in `standardAppearance.badgeTextAttributes`). The skin offset key `CYLTabBarItemBadgePositionAdjustment` still applies to the tab badges on all three platforms, and a tab's own inline colors stay. For a skin map referenced as `"@name"` by `CYLTabBarItemBadgeAttributes`: on Android `color`, `textColor` and `borderColor` are dropped and the other keys still apply; on HarmonyOS and the Mini Program such a map applies nothing (an existing gap).
+- **[CN]** 在 Android、HarmonyOS 与小程序上，皮肤的角标颜色键不再给角标上色：CYLBadge 有自己的颜色，通过它自己的 API 设置。`CYLTabBarItemBadgeBackgroundColor` 仍被接受，但不给任何角标上色（小程序上 `standardAppearance.badgeTextAttributes` 中的颜色同样如此）。皮肤偏移键 `CYLTabBarItemBadgePositionAdjustment` 在这三个平台上对 Tab 角标仍然生效，Tab 自己直接写的颜色保留。`CYLTabBarItemBadgeAttributes` 以 `"@name"` 引用的皮肤 map：Android 上会去掉 `color`、`textColor` 与 `borderColor`，其他键仍然生效；HarmonyOS 与小程序上这样的 map 什么都不生效（原有的缺口）。
+- **[EN]** The React Native, Flutter and Mini Program demos no longer tint badges with the skin tint.
+- **[CN]** React Native、Flutter 与小程序示例不再用皮肤 tint 给角标着色。
+
 ### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
 - **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.

@@ -75,7 +75,6 @@ const CYL_APPEARANCE_THEMES = {
     CYLTabBarItemIconColor: '#AAAAAA',
     CYLTabBarItemSelectedTitleColor: '#FFFFFF',
     CYLTabBarItemSelectedIconColor: '#FFFFFF',
-    CYLTabBarItemBadgeBackgroundColor: '#FF9500',
   },
   'Centered capsule': {
     CYLTabBarItemTitleColor: '#8E8E93',
@@ -83,7 +82,6 @@ const CYL_APPEARANCE_THEMES = {
     CYLTabBarItemSelectedTitleColor: '#FF2D55',
     CYLTabBarItemSelectedIconColor: '#FF2D55',
     CYLTabBarItemSelectedBackgroundColor: '#FF2D5533',
-    CYLTabBarItemBadgeBackgroundColor: '#AF52DE',
   },
   'Green line': {
     CYLTabBarBackgroundColor: '#FFFFFF',

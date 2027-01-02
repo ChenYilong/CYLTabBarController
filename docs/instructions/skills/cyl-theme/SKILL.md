@@ -21,6 +21,8 @@ Main document: [docs/Theme-Switching.md](../../../Theme-Switching.md). In-place 
 - Liquid Glass has two layers, so theme icons use `-setTabBarItemIcon:selectedIcon:size:atIndex:`. Never change `tabBarItem.image` there: UIKit rebuilds the tab button.
 - Liquid Glass and other styles differ here: isolate the code with the guard in `cyl-xcode-compat`.
 
+- A theme or a tint never colors a CYLBadge (owner rule, 2026-12-30): the CYLBadge has its own color system, set only through its own API. On Android, HarmonyOS and the Mini Program the skin key `CYLTabBarItemBadgeBackgroundColor` is accepted and colors nothing (on the Mini Program also the color in `standardAppearance.badgeTextAttributes`; its font applies); `CYLTabBarItemBadgePositionAdjustment` still applies. On Android, a skin map that a tab references as `"@name"` in `CYLTabBarItemBadgeAttributes` loses its color keys (`color`, `textColor`, `borderColor`) and keeps the others.
+
 ## Check
 
 `scripts/plus-child-theme-test.sh` and `STYLE=FlatDesign scripts/theme-screenshots.sh`; see [docs/Plus-Child-Theme-Switching-Test.md](../../../Plus-Child-Theme-Switching-Test.md).

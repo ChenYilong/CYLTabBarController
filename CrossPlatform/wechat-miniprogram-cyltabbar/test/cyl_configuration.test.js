@@ -233,16 +233,16 @@ test('title fonts, image URL size, icon rendering mode and colors (#787), plus b
   assert.equal(model.plusButton.showsSelection, true);
 });
 
-test('skin keys of UITabBarAppearance: shadow color, badge background color, badge offset', () => {
+test('skin keys of UITabBarAppearance: shadow color and badge offset; the badge background color is accepted and colors nothing', () => {
   const model = reader.cylReadConfiguration({
     CYLTabBarControllerTabBarItemsAttributes: [{ CYLTabBarItemTitle: 'Home', CYLTabBarItemIdentifier: 'home' }],
     CYLTabBarControllerThemes: { green: { CYLTabBarShadowColor: '#34C759', CYLTabBarItemBadgeBackgroundColor: '#FF9500', CYLTabBarItemBadgePositionAdjustment: '{2, -2}' } },
   }, {});
   assert.equal(model.shadowColor, '#34C759');
-  assert.equal(model.badgeBackgroundColor, '#FF9500');
+  assert.equal(model.badgeBackgroundColor, undefined);
   assert.equal(model.badgePositionAdjustment, '{2, -2}');
   const plain = reader.cylReadConfiguration({ CYLTabBarControllerTabBarItemsAttributes: [{ CYLTabBarItemTitle: 'Home' }] }, {});
-  assert.deepEqual([plain.shadowColor, plain.badgeBackgroundColor, plain.badgePositionAdjustment], ['', '', '']);
+  assert.deepEqual([plain.shadowColor, plain.badgePositionAdjustment], ['', '']);
 });
 
 test('tap animation keys: duration, per-tab animation, frames, fireworks, flip direction, sound and haptics', () => {

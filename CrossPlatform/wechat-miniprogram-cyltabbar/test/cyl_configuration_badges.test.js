@@ -66,23 +66,26 @@ test('the reader carries the badges of the kept tabs and the plus button', () =>
   assert.equal(model.badgeAnimationType, 'bounce')
 })
 
-test('the skin badge keys: the skin first, then the top level, offsets also as a list', () => {
-  const model = reader.cylReadConfiguration({
+test('the skin badge color key colors no badge; the offset key still applies, the skin first, then the top level', () => {
+  const configuration = (identifier) => ({
     CYLTabBarItemBadgeBackgroundColor: '#123456',
     CYLTabBarItemBadgePositionAdjustment: [1, 1],
-    CYLTabBarControllerThemeIdentifier: 'orange',
-    CYLTabBarControllerThemes: { orange: { CYLTabBarItemBadgeBackgroundColor: '#FF9500' }, plain: {} },
-    CYLTabBarControllerTabBarItemsAttributes: [tab('home')],
-  }, {})
-  assert.equal(model.badgeBackgroundColor, '#FF9500')
-  assert.equal(model.badgePositionAdjustment, '{1, 1}')
-  const plain = reader.cylReadConfiguration({
-    CYLTabBarItemBadgeBackgroundColor: '#123456',
-    CYLTabBarControllerThemeIdentifier: 'plain',
-    CYLTabBarControllerThemes: { plain: {} },
-    CYLTabBarControllerTabBarItemsAttributes: [tab('home')],
-  }, {})
-  assert.equal(plain.badgeBackgroundColor, '#123456')
+    CYLTabBarControllerThemeIdentifier: identifier,
+    CYLTabBarControllerThemes: { orange: { CYLTabBarItemBadgeBackgroundColor: '#FF9500', CYLTabBarItemBadgePositionAdjustment: '{2, -2}' }, plain: {} },
+    CYLTabBarControllerTabBarItemsAttributes: [tab('home'), tab('me')],
+  })
+  for (const [skin, offset] of [['orange', '{2, -2}'], ['plain', '{1, 1}']]) {
+    const bar = cylBar()
+    bar.cylModel = reader.cylReadConfiguration(configuration(skin), {})
+    bar.cylShowBadgeValue('home', '1')
+    bar.cylShowBadgeValue('publish', 'NEW')
+    bar.cylShowBadgeValue('me', '2', { color: '#0000FF', centerOffset: [3, 4] })
+    assert.equal(bar.cylBadgeItem('home', false).color, '', `${skin}: no skin or top level color on a tab badge`)
+    assert.equal(bar.cylBadgeItem('home', false).positionAdjustment, offset)
+    assert.doesNotMatch(bar.cylPlusBadge('publish').style, /background-color/, `${skin}: nor on the plus button badge`)
+    assert.equal(bar.cylBadgeItem('me', false).color, '#0000FF', 'the color set through the badge API stays')
+    assert.equal(bar.cylBadgeItem('me', false).positionAdjustment, '{3, 4}')
+  }
 })
 
 test('the bar shows the file badges once, a badge the app set wins, a new configuration replaces the file badges', () => {
@@ -126,6 +129,47 @@ test('the shared sample (Example-Shared/Configurations) gives the example its ba
     ['discover', { value: 'NEW', attributes: { color: '#FF9500', animation: 'scaleOnce' } }],
     ['me', { value: '•', attributes: {} }],
   ], 'the iOS and Android only Message tab is left out with its badge')
-  assert.equal(light.badgeBackgroundColor, '', 'the light skin keeps the default red')
-  assert.equal(reader.cylReadConfiguration(configuration, { systemTheme: 'dark' }).badgeBackgroundColor, '#FF453A')
+  for (const systemTheme of ['light', 'dark']) {
+    const bar = cylBar()
+    bar.cylModel = reader.cylReadConfiguration(configuration, { systemTheme })
+    assert.equal(bar.cylBadgeItem('home', false).color, '', `${systemTheme}: the badge keeps its own color`)
+  }
+})
+
+// [EN] "@name" in badge attributes: the Mini Program resolves no "@name", so a skin map named this way colors nothing (nor applies).
+// [CN] 角标属性中的 "@name"：小程序不解析 "@name"，因此这样引用的皮肤 map 不上色（也不生效）。
+const nameSkins = (attributes) => ({
+  CYLTabBarControllerThemeIdentifier: 'first',
+  CYLTabBarControllerThemes: { first: { look: { color: '#800080', textColor: '#000000', borderColor: '#000000', radius: 3 }, accent: '#00FF00' } },
+  CYLTabBarControllerTabBarItemsAttributes: [tab('home', { CYLTabBarItemBadgeValue: '1', CYLTabBarItemBadgeAttributes: attributes })],
+})
+
+function shownBadge(attributes) {
+  const model = reader.cylReadConfiguration(nameSkins(attributes), {})
+  const bar = cylBar()
+  bar.cylModel = model
+  bar.cylApplyConfigurationBadges(model)
+  return { attributes: model.items[0].configurationBadge.attributes, item: bar.cylBadgeItem('home', false) }
+}
+
+test('badge attributes "@name" is not resolved: no key of the skin map reaches the badge', () => {
+  const badge = shownBadge('@look')
+  assert.deepEqual(badge.attributes, {})
+  assert.equal(badge.item.color, '')
+  assert.equal(badge.item.box, '')
+})
+
+test('an inline badge attributes map keeps its colors', () => {
+  const inline = { color: '#800080', textColor: '#112233', borderColor: '#445566' }
+  const badge = shownBadge(inline)
+  assert.deepEqual(badge.attributes, inline)
+  assert.equal(badge.item.color, '#800080')
+})
+
+test('"@name" inside an inline badge attributes map is not resolved', () => {
+  const inline = { color: '@accent', textColor: '@accent', borderColor: '@accent' }
+  const badge = shownBadge(inline)
+  assert.deepEqual(badge.attributes, inline, 'the names stay as written')
+  const parsed = require('../src/cyl-badge/cyl_badge_model').cylBadgeParseAttributes(badge.attributes)
+  assert.doesNotMatch(JSON.stringify(parsed), /00ff00|0, 255, 0/i, 'the skin value never appears')
 })

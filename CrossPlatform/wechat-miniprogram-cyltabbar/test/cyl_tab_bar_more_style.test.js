@@ -51,8 +51,11 @@ test('a selected More takes the selected color and background', () => {
 test('the badge dot of More takes the badge color of the folded tab', () => {
   const b = cylMount(cylLoad(), styled())
   assert.equal(moreSlot(b).badgeDotStyle, '')
+  // [EN] The skin's badge color key colors no badge, so the dot has no color until the tab's badge has one. [CN] 皮肤的角标颜色键不给角标上色，Tab 角标自己有颜色时圆点才有颜色。
   b.cylShowBadgeValue('t4', '3')
-  assert.equal(moreSlot(b).badgeDotStyle, 'background-color: #0000ff;')
+  assert.equal(moreSlot(b).badgeDotStyle, '')
+  b.cylShowBadgeValue('t4', '3', { color: '#00ff00' })
+  assert.equal(moreSlot(b).badgeDotStyle, 'background-color: #00ff00;')
 })
 
 test('the template binds the look of More', () => {

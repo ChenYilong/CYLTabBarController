@@ -87,12 +87,11 @@ void main() {
     expect(configuration[kThemeIdentifier], 'campaign');
     final campaign = (configuration[kThemes] as Map)['campaign'] as Map;
     expect(campaign['CYLTabBarBackgroundColor'], '#004D40');
-    // [EN] Its white tint would hide the badge's white text: the badge keeps its red. [CN] 其白色强调色会使角标的白色文字看不见：角标保持红色。
+    // [EN] A skin never colors a badge: the badge has its own colors. [CN] 皮肤从不给角标上色：角标有自己的颜色。
     expect(campaign.containsKey('CYLTabBarItemBadgeBackgroundColor'), isFalse);
-    expect(isLightColor('#FFFFFF'), isTrue);
-    expect(isLightColor('#FF3B30'), isFalse);
-    expect(isLightColor('white'), isFalse);
-    expect(isLightColor(null), isFalse);
+    for (final skin in (configuration[kThemes] as Map).values) {
+      expect((skin as Map).containsKey('CYLTabBarItemBadgeBackgroundColor'), isFalse);
+    }
   });
 
   test('bundled tab images replace the symbols (Android); the badges and the holiday icons stay', () {
