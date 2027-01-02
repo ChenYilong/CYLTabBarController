@@ -3,12 +3,12 @@ package com.cyl.animateditem
 /**
  * [EN] The player of a `CYLAnimatedItemView`: one object over whatever engine plays its file, as HarmonyOS
  *      `CYLAnimatedItemPlayer` (`item.animatedItemPlayer`). It stays valid when the file or the engine changes. The
- *      `supports…` flags say what the engine of the file's type can do (Lottie: speed, progress, colors; PAG and SVGA:
- *      speed, progress; Rive: speed, colors; GIF: none of the three); `loops` works for every type. Nothing plays and
+ *      `supports…` flags say what the engine of the file's type can do (Lottie: speed, progress, colors; SVGA: speed,
+ *      progress; GIF: speed; PAG: progress; Rive: colors); `loops` works for every type. Nothing plays and
  *      nothing is stored while the item has no animation view.
  * [CN] `CYLAnimatedItemView` 的播放器：覆盖播放其文件的任何引擎的同一个对象，对应鸿蒙的 `CYLAnimatedItemPlayer`（`item.animatedItemPlayer`）。
- *      文件或引擎变化后仍然有效。`supports…` 标志说明文件类型的引擎能做什么（Lottie：速度、进度、颜色；PAG 与 SVGA：速度、进度；
- *      Rive：速度、颜色；GIF：这三项都不支持）；`loops` 对所有类型有效。条目没有动画视图时不播放也不保存任何值。
+ *      文件或引擎变化后仍然有效。`supports…` 标志说明文件类型的引擎能做什么（Lottie：速度、进度、颜色；SVGA：速度、进度；
+ *      GIF：速度；PAG：进度；Rive：颜色）；`loops` 对所有类型有效。条目没有动画视图时不播放也不保存任何值。
  */
 class CYLAnimatedItemPlayer internal constructor(private val item: CYLAnimatedItemView) {
 
@@ -17,7 +17,7 @@ class CYLAnimatedItemPlayer internal constructor(private val item: CYLAnimatedIt
     /**
      * [EN] Whether `speed` changes the playback of this file's type. [CN] `speed` 是否会改变该文件类型的播放。
      */
-    val supportsSpeed: Boolean get() = type in setOf("Lottie", "PAG", "Rive", "SVGA")
+    val supportsSpeed: Boolean get() = type in setOf("Lottie", "SVGA", "GIF")
 
     /**
      * [EN] Whether `loops` changes the playback (every type). [CN] `loops` 是否会改变播放（所有类型）。

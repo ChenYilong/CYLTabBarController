@@ -11,8 +11,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * [EN] `supportsSpeed` / `supportsLoops` / `supportsProgress` / `supportsColors` of `CYLTabBarItemAnimationPlayer`: false unless
- *      the engine's player says otherwise (GIF: loops only, as `CYLAnimatedItemPlayer` documents).
- * [CN] `CYLTabBarItemAnimationPlayer` 的 `supports…` 标志：除非引擎的播放器另有说明，否则为 false（GIF：只有 loops，与 `CYLAnimatedItemPlayer` 的说明一致）。
+ *      the engine's player says otherwise (GIF: speed and loops, as `CYLAnimatedItemPlayer` documents).
+ * [CN] `CYLTabBarItemAnimationPlayer` 的 `supports…` 标志：除非引擎的播放器另有说明，否则为 false（GIF：只有 speed 与 loops，与 `CYLAnimatedItemPlayer` 的说明一致）。
  */
 @RunWith(RobolectricTestRunner::class)
 class CYLPlayerSupportsFlagsTest {
@@ -31,12 +31,12 @@ class CYLPlayerSupportsFlagsTest {
     }
 
     @Test
-    fun theGifPlayerSupportsLoopsOnly() {
+    fun theGifPlayerSupportsSpeedAndLoopsOnly() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val view = CYLGIFTabBarItemAnimationView(activity, ImageView.ScaleType.FIT_CENTER)
         val player = CYLGIFTabBarItemAnimator.animator.playerForAnimationView(view)!!
         assertTrue(player.supportsLoops)
-        assertFalse(player.supportsSpeed)
+        assertTrue(player.supportsSpeed)
         assertFalse(player.supportsProgress)
         assertFalse(player.supportsColors)
     }

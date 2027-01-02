@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: Android `supportsSpeed` says whether the speed changes, and SVGA has speed / 修复：Android `supportsSpeed` 与实际是否变速一致，SVGA 支持倍速
+
+- **[EN]** `animationSpeed` now changes SVGA tab icons (their frames are stepped on a clock at any speed other than 1; audio in the file is not matched to the speed then: it may be cut off or skipped, and what plays is at its normal rate; checked from the library bytecode, not heard on a device). `supportsSpeed` is now `false` for PAG and Rive, which never changed speed, and `true` for a GIF given with the animation keys, which already did. A paused SVGA icon now holds its frame, and resuming goes on from there: before, pausing at 1x showed the last frame and resuming started again from the first one. At 1x, SVGAPlayer draws the frame just before the paused one first.
+- **[CN]** `animationSpeed` 现在对 SVGA Tab 图标生效（速度不为 1 时在帧时钟上逐帧推进，此时文件中的声音不随速度变化：可能被截断或跳过，播出的部分按原速；依据库字节码核对，未在设备上试听）。PAG 与 Rive 从未变速，`supportsSpeed` 改为 `false`；动画 key 的 GIF 本来就按速度播放，改为 `true`。SVGA 图标暂停时停在当前帧，恢复时从该帧继续；此前 1 倍速暂停会显示末帧，恢复时又从第一帧开始。1 倍速恢复时，SVGAPlayer 会先绘制暂停帧的前一帧。
+
 ### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
 - **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.

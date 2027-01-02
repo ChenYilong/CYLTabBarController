@@ -1067,7 +1067,7 @@
 | `CYLTabBarItemAnimationPlayer` `-pausePlayback` | `CYLTabBarItemAnimationPlayer.pause` | done | named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked |
 | `CYLTabBarItemAnimationPlayer` `-resumePlayback` | `CYLTabBarItemAnimationPlayer.resume` | done | named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked |
 | `CYLTabBarItemAnimationPlayer` `loops` | `CYLTabBarItemAnimationPlayer.loops` | done | Lottie (repeat count) and PAG; the other libraries ignore it |
-| `CYLTabBarItemAnimationPlayer` `supportsSpeed` | `CYLTabBarItemAnimationPlayer.supportsSpeed; CYLAnimatedItemPlayer.supportsSpeed` | done | each engine's player overrides it (false by default) |
+| `CYLTabBarItemAnimationPlayer` `supportsSpeed` | `CYLTabBarItemAnimationPlayer.supportsSpeed; CYLAnimatedItemPlayer.supportsSpeed` | done | true for Lottie, SVGA (frames stepped on a clock at speeds other than 1) and a GIF given with the animation keys; false for PAG and Rive, which have no speed; a GIF given as an image has no player |
 | `CYLTabBarItemAnimationPlayer` `supportsLoops` | `CYLTabBarItemAnimationPlayer.supportsLoops; CYLAnimatedItemPlayer.supportsLoops` | done | each engine's player overrides it (false by default) |
 | `CYLTabBarItemAnimationPlayer` `supportsProgress` | `CYLTabBarItemAnimationPlayer.supportsProgress; CYLAnimatedItemPlayer.supportsProgress` | done | each engine's player overrides it (false by default) |
 | `CYLTabBarItemAnimationPlayer` `supportsColors` | `CYLTabBarItemAnimationPlayer.supportsColors; CYLAnimatedItemPlayer.supportsColors` | done | each engine's player overrides it (false by default) |

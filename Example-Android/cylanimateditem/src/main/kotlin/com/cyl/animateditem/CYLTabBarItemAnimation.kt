@@ -604,8 +604,8 @@ open class CYLTabBarItemViewAnimator(
         if (owner != null && owner != identifier) return null
         view.cyl_setTag("cyl_tab_bar_item_view_animator", identifier)
         return object : CYLTabBarItemAnimationBasePlayer(view) {
-            // [EN] Rive: speed and colors; GIF and others: neither (as `CYLAnimatedItemPlayer`). [CN] Rive：速度与颜色；GIF 等：都不支持（与 `CYLAnimatedItemPlayer` 相同）。
-            override val supportsSpeed: Boolean get() = identifier == "Rive"
+            // [EN] GIF: speed; Rive: colors (no speed); others: neither (as `CYLAnimatedItemPlayer`). [CN] GIF：速度；Rive：颜色（无速度）；其他：都不支持（与 `CYLAnimatedItemPlayer` 相同）。
+            override val supportsSpeed: Boolean get() = identifier == "GIF"
             override val supportsLoops: Boolean get() = true
             override val supportsColors: Boolean get() = identifier == "Rive"
             private var appliedColors: Map<String, Int>? = null
@@ -1110,7 +1110,7 @@ object CYLPAGTabBarItemAnimator : CYLTabBarItemAnimator {
      * [CN] `PAGImageView`：进度为帧（`numFrames` 中的 `setCurrentFrame` / `currentFrame`）。
      */
     private class PAGImagePlayer(view: View) : CYLTabBarItemAnimationBasePlayer(view) {
-        override val supportsSpeed: Boolean get() = true
+        override val supportsSpeed: Boolean get() = false
         override val supportsLoops: Boolean get() = true
         override val supportsProgress: Boolean get() = true
         override val supportsColors: Boolean get() = false
@@ -1143,7 +1143,7 @@ object CYLPAGTabBarItemAnimator : CYLTabBarItemAnimator {
     }
 
     private class PAGPlayer(view: View) : CYLTabBarItemAnimationBasePlayer(view) {
-        override val supportsSpeed: Boolean get() = true
+        override val supportsSpeed: Boolean get() = false
         override val supportsLoops: Boolean get() = true
         override val supportsProgress: Boolean get() = true
         override val supportsColors: Boolean get() = false

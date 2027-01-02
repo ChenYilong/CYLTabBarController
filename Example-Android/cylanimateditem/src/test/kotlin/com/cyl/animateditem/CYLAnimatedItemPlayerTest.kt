@@ -67,9 +67,9 @@ class CYLAnimatedItemPlayerTest {
     @Test
     fun theSupportFlagsFollowTheTypeOfTheFile() {
         val expected = mapOf(
-            "a.json" to listOf(true, true, true, true), "a.pag" to listOf(true, true, true, false),
-            "a.riv" to listOf(true, true, false, true), "a.svga" to listOf(true, true, true, false),
-            "a.gif" to listOf(false, true, false, false),
+            "a.json" to listOf(true, true, true, true), "a.pag" to listOf(false, true, true, false),
+            "a.riv" to listOf(false, true, false, true), "a.svga" to listOf(true, true, true, false),
+            "a.gif" to listOf(true, true, false, false),
         )
         for ((file, flags) in expected) {
             val player = make(file, false).first.animatedItemPlayer
