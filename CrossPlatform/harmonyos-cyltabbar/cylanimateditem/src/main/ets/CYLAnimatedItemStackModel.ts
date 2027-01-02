@@ -9,6 +9,7 @@
 import {
   cylAnimatedItemEffective, cylAnimatedItemRenderingMode, CYLAnimatedItemStateColorInput, cylAnimatedItemExplicitStateColor
 } from './CYLAnimatedItemColors';
+import type { CYLAnimatedItemControllerTarget } from './CYLAnimatedItemControllerLink';
 
 /**
  * [EN] Runs when an action is performed: a tap on an item, a tap on the background, or `performAction`.
@@ -52,7 +53,7 @@ export class CYLAnimatedItemStackItem {
   title: string = '';
   /** [EN] The static icon (a `ResourceStr`: a `$r(...)` resource or a path); '' for none. [CN] 静态图标（`ResourceStr`）；'' 表示没有。 */
   image: Object | string = '';
-  /** [EN] The animation file, played by the view's `animationBuilder`; '' for none. [CN] 动画文件，由视图的 `animationBuilder` 播放；'' 表示没有。 */
+  /** [EN] The animation file, drawn by the stack view's `animationBuilder`, or by the built-in engine without one; '' for none. [CN] 动画文件，由堆叠视图的 `animationBuilder` 绘制，未传入时由内置引擎绘制；'' 表示没有。 */
   animationUrl: string = '';
   /** [EN] The icon size in vp. [CN] 图标尺寸（vp）。 */
   iconSize: number = 48;
@@ -92,9 +93,31 @@ export class CYLAnimatedItemStackItem {
   isHidden: boolean = false;
   /** [EN] The opacity 0...1 (a faded item keeps its place). [CN] 不透明度 0...1（变淡的条目保留位置）。 */
   alpha: number = 1;
+  /**
+   * [EN] A `CYLAnimatedItemController` for this item's view (stop, last frame, restart, pause of this item alone); none by default.
+   *      Set it before the stack draws the item. Ran in `ohosTest` on `7dab8bf71`.
+   * [CN] 本条目视图的 `CYLAnimatedItemController`（只对本条目停止、显示最后一帧、重播、暂停）；默认没有。请在堆叠绘制条目之前设置。已随 `7dab8bf71` 的 `ohosTest` 运行。
+   */
+  get controller(): CYLAnimatedItemControllerTarget | undefined {
+    return this.cylController;
+  }
+
+  set controller(value: CYLAnimatedItemControllerTarget | undefined) {
+    if (value !== this.cylController) {
+      this.cylController = value;
+      this.controllerChanges += 1;
+    }
+  }
+
+  private cylController?: CYLAnimatedItemControllerTarget;
+  /** [EN] How often `controller` changed; part of the view key. [CN] `controller` 变化的次数；视图键的一部分。 */
+  controllerChanges: number = 0;
+  /** [EN] The number of this instance; unlike `id`, no two items share it. [CN] 本实例的编号；与 `id` 不同，任意两个条目都不相同。 */
+  readonly serial: number;
 
   constructor(title: string = '', image: Object | string = '', animationUrl: string = '') {
     cylNextStackItemNumber += 1;
+    this.serial = cylNextStackItemNumber;
     this.id = `cyl-stack-item-${cylNextStackItemNumber}`;
     this.title = title;
     this.image = image;
@@ -121,6 +144,18 @@ export class CYLAnimatedItemStackElement {
   /** [EN] A key unique among the elements. [CN] 元素间唯一的键。 */
   get key(): string {
     return this.isDivider ? `${this.item.id}-divider` : this.item.id;
+  }
+
+  /**
+   * [EN] What the view keeps the element by, so a change of the stack leaves the other views, as iOS: the item instance, not
+   *      its id (two items may share one), and what a kept item view, or its own `animationBuilder`, would not read again
+   *      (`iconSize`, `controller`, `animationUrl`).
+   * [CN] 视图保留元素所用的键，使堆叠的变化保留其他视图，与 iOS 一致：按条目实例而不是 id（两个条目可能同 id），并包含
+   *      保留下来的条目视图或其自定义 `animationBuilder` 不会再次读取的值（`iconSize`、`controller`、`animationUrl`）。
+   */
+  get viewKey(): string {
+    const item = this.item;
+    return this.isDivider ? `${item.serial}-divider` : `${item.serial}-${item.iconSize}-${item.controllerChanges}-${item.animationUrl}`;
   }
 }
 
@@ -346,21 +381,17 @@ export class CYLAnimatedItemStackModel {
    * [CN] 点击 `item`（由视图调用）：执行其动作；没有动作的第一个条目代表背景（见 `actsOnBackground`），执行背景动作。没有执行任何处理时返回 false。
    */
   tapItem(item: CYLAnimatedItemStackItem): boolean {
-    if (!this.taps) {
-      return false;
-    }
     const action = this.actions.get(item);
     if (action !== undefined && this.isItemInteractive(item)) {
-      return this.performAction(action);
+      // [EN] With `dispatchesItemTaps` false the item keeps the tap and nothing runs; a subclass overrides this method for it.
+      // [CN] `dispatchesItemTaps` 为 false 时条目保留该点击且不执行任何处理；子类重写本方法来处理它。
+      return this.taps ? this.performAction(action) : false;
     }
     return this.actsOnBackground(item) ? this.tapBackground() : false;
   }
 
   /** [EN] A tap on the background (the view calls it). [CN] 点击背景（由视图调用）。 */
   tapBackground(): boolean {
-    if (!this.taps) {
-      return false;
-    }
     return this.background !== undefined ? this.performAction(this.background) : false;
   }
 
@@ -375,7 +406,7 @@ export class CYLAnimatedItemStackModel {
    *      的点击交互）在子类中重写，并在开关变化后调用 `updateInteractionOfItemViews()`。与 iOS `isItemViewInteractive(_:)`、Android `isItemInteractive` 相同。
    */
   isItemInteractive(item: CYLAnimatedItemStackItem): boolean {
-    return this.taps && this.actions.has(item) && item.enabled && !item.isHidden;
+    return this.actions.has(item) && item.enabled && !item.isHidden;
   }
 
   /**
@@ -400,7 +431,7 @@ export class CYLAnimatedItemStackModel {
    * [CN] 存在背景动作时、自身不可交互的第一个条目：它作为该动作的按钮朗读。
    */
   actsOnBackground(item: CYLAnimatedItemStackItem): boolean {
-    return this.taps && !this.isItemInteractive(item) && this.background !== undefined && this.visibleItems[0] === item;
+    return !this.isItemInteractive(item) && this.background !== undefined && this.visibleItems[0] === item;
   }
 
   /** [EN] What a screen reader reads: the accessibility text, else the title. [CN] 读屏朗读的内容：无障碍文字，否则为标题。 */
@@ -538,7 +569,13 @@ export class CYLAnimatedItemStackModel {
     this.update();
   }
 
-  /** [EN] Whether the stack handles taps itself (iOS `dispatchesItemTaps`, true by default). false: no item or background action runs and the component takes no touches, so the host row gets them. [CN] 堆叠是否自己处理点击（iOS `dispatchesItemTaps`，默认 true）。false：不执行任何条目或背景动作，组件不接收触摸，由宿主行处理。 */
+  /**
+   * [EN] Whether the stack runs item actions itself (iOS `dispatchesItemTaps`, true by default). false: no item action runs; an item
+   *      with an action keeps its own tap (override `tapItem`), and a tap elsewhere still runs the background action, or reaches the host
+   *      row without one. Ran in `ohosTest` on `7dab8bf71`.
+   * [CN] 堆叠是否自己执行条目动作（iOS `dispatchesItemTaps`，默认 true）。false：不执行任何条目动作；带动作的条目保留自己的点击（重写 `tapItem`），
+   *      点击其他位置仍执行背景动作，没有背景动作时由宿主行接收。已随 `7dab8bf71` 的 `ohosTest` 运行。
+   */
   get dispatchesItemTaps(): boolean {
     return this.taps;
   }

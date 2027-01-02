@@ -78,6 +78,7 @@ Preview of the latest version on iOS 27+
 | ✅ **共用的动效 icon + title 组件 `CYLAnimatedItemView`**：独立于 TabBar，可继承，支持点击 / 长按 / 拖拽、角标、倒计时样式、扁平或液态玻璃背景（iOS 用 `itemGlassStyle` 选 `.regular`（默认）或 `.clear` 玻璃样式，纯白页面上 `.clear` 看不到边缘）；iOS、Android、鸿蒙、微信小程序、React Native、Flutter 均有。鸿蒙未发布的新增（不在任何发布 tag 中，1.101.2 中也没有，见 CHANGELOG.md 的 Unreleased；部分对齐 iOS）：控制器状态读数与 `stopAnimation()` / `showAnimationLastFrame()`、`alignment`、内容边距、附件大小（`accessoryWidth` / `accessoryHeight`）、`iconHidden`、`dragMovesView`、拖动否决与取消回调。见 [CYLAnimatedItemView](docs/Animated-Item.md)。 | ✅ **The shared animated icon + title component `CYLAnimatedItemView`**: independent of the tab bar and subclassable, with taps, long presses, dragging, badges, a countdown style and a flat or Liquid Glass background (on iOS `itemGlassStyle` picks the `.regular` (default) or `.clear` glass style; `.clear` has no visible edge on a plain white page); on iOS, Android, HarmonyOS, the WeChat mini program, React Native and Flutter. Unreleased on HarmonyOS (in no release tag, not in 1.101.2; see Unreleased in CHANGELOG.md; partial parity with iOS): controller state readouts and `stopAnimation()` / `showAnimationLastFrame()`, `alignment`, content insets, accessory size (`accessoryWidth` / `accessoryHeight`), `iconHidden`, `dragMovesView`, and a drag veto and cancelled-end callback. See [CYLAnimatedItemView](docs/Animated-Item.md). |
 | ✅ **一个配置文件生成 TabBarController**：JSON、YAML、TOML、plist 等格式，每个 Tab 只写一个跨端的页面 ID。见 [配置文件](docs/Configuration-File.md)。 | ✅ **One configuration file creates a CYLTabBarController**: JSON, YAML, TOML, plist and more; each tab names one cross-platform page ID. See [Configuration file](docs/Configuration-File.md). |
 | ✅ **换肤**：`CYLThemeManager` 一行代码切换皮肤，液态玻璃、系统 TabBar 与扁平样式原地更新。见 [换肤](docs/Theme-Switching.md)。 | ✅ **Skins**: `CYLThemeManager` switches the skin with one line; Liquid Glass, the system tab bar and the flat style update in place. See [Skins](docs/Theme-Switching.md). |
+| ✅ **可横向滚动的 Tab（iOS 扁平样式，未发布）**：`cyl_scrollMode = .scrollable`，Tab 保持自身宽度，PlusButton 随整行移动。液态玻璃等 UIKit 样式的栏不滚动。见 [滚动与滑动](docs/Tab-Bar-Scroll.md)。 | ✅ **Tabs that scroll sideways (iOS FlatDesign, unreleased)**: with `cyl_scrollMode = .scrollable` tabs keep their own width and the plus button moves with the row. The UIKit bar styles, Liquid Glass included, do not scroll. See [Scrolling and swiping](docs/Tab-Bar-Scroll.md). |
 | ✅ **滚动时缩小或隐藏 TabBar**：`cyl_hidesTabBarOnScroll = YES`，所有样式可用。见 [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md)。 | ✅ **Minimize or hide the tab bar on scroll**: `cyl_hidesTabBarOnScroll = YES`, in every style. See [minimize on scroll](docs/TabBar-Minimize-On-Scroll.md). |
 | ✅ **Tab 交互与自定义工具集**：点击动画、声音与触感、长按、左右滑动、双击、重复点击返回顶部。见 [Tab 交互](docs/Tab-Interactions.md)。 | ✅ **Tab interactions and a customization toolkit**: tap animations, sound and haptics, long press, swipe, double tap, scroll to top on a repeated tap. See [Tab interactions](docs/Tab-Interactions.md). |
 | ✅ **Android 版**：Kotlin 与 Java，按 iOS 公开 API 一比一翻译。见 [Android 库](docs/Android-Library.md)。 | ✅ **An Android version**: Kotlin and Java, translated one to one from the iOS public API. See [Android library](docs/Android-Library.md). |
@@ -174,6 +175,7 @@ Preview of the latest version on iOS 27+
 | [macOS CI/CD 调研报告：用 Mac 服务器构建本项目](docs/Mac-CI-CD.md) | [macOS CI/CD research: building this project on Mac servers](docs/Mac-CI-CD.md) |
 | [交给 macOS 会话的未满分项与待办（Windows 会话 chen-yilong-b6）](docs/Mac-Handoff.md) | [Hand-off to macOS sessions: missing points and TODOs of Windows session chen-yilong-b6](docs/Mac-Handoff.md) |
 | [合并到 master 的评估](docs/Merge-To-Master.md) | [Merge to master readiness](docs/Merge-To-Master.md) |
+| [More sheet: the page of a tap on "More", with reordering](docs/More-Sheet.md) | [More sheet: the page of a tap on "More", with reordering](docs/More-Sheet.md) |
 | [PAG 动画 Tab 图标（与 Lottie 用法相同）](docs/PAG-Animation.md) | [PAG animated tab icons (used like Lottie)](docs/PAG-Animation.md) |
 | [只有部分 Tab 有动画（Lottie 或 PAG）](docs/Per-Tab-Animation.md) | [Only some tabs animated (Lottie or PAG)](docs/Per-Tab-Animation.md) |
 | [PlusButton 子控制器换肤测试](docs/Plus-Child-Theme-Switching-Test.md) | [Plus child theme switching test](docs/Plus-Child-Theme-Switching-Test.md) |
@@ -183,6 +185,7 @@ Preview of the latest version on iOS 27+
 | [调研：配置文件与页面注册表中的 PlusButton 注册](docs/PlusButton-Registration-Research.md) | [Research: registering the PlusButton through configurations and the page registry](docs/PlusButton-Registration-Research.md) |
 | [PlusButton 的 slot：占位与数量一致](docs/PlusButton-Slot.md) | [The PlusButton Slot: Placeholders and Matching Counts](docs/PlusButton-Slot.md) |
 | [PlusButton 子控件响应各自的点击事件](docs/PlusButton-Subview-Touches.md) | [Subviews of the PlusButton receive their own touches](docs/PlusButton-Subview-Touches.md) |
+| [PlusButton Symmetry](docs/PlusButton-Symmetry.md) | [PlusButton Symmetry](docs/PlusButton-Symmetry.md) |
 | [PlusButton 点击范围：扩大、按倍数放大与调试显示](docs/PlusButton-Touchable-Area.md) | [PlusButton touchable area: grow it, scale it, and see it](docs/PlusButton-Touchable-Area.md) |
 | [PlusButton 的实现：真实按钮、液态玻璃替身与选中态图片](docs/PlusButton.md) | [How the PlusButton works: the real button, its Liquid Glass stand-in and selected images](docs/PlusButton.md) |
 | [谁在使用？已上架 App 列表](docs/Published-Apps.md) | [Who is using it? Published apps](docs/Published-Apps.md) |
@@ -207,9 +210,12 @@ Preview of the latest version on iOS 27+
 | [Tab 的无障碍与 UI 测试](docs/Tab-Accessibility.md) | [Tab Accessibility and UI Tests](docs/Tab-Accessibility.md) |
 | [TabBar 图库](docs/Tab-Bar-Gallery.md) | [Tab Bar Gallery](docs/Tab-Bar-Gallery.md) |
 | [Tab 图标动画共用子库：CYLTabBarItemAnimation（面向协议，可扩展任意动画库）](docs/Tab-Bar-Item-Animation.md) | [The shared tab icon animation subspec: CYLTabBarItemAnimation (protocol-oriented, open to any library)](docs/Tab-Bar-Item-Animation.md) |
+| [Tab bar: tabs that scroll sideways, and swiping to another tab](docs/Tab-Bar-Scroll.md) | [Tab bar: tabs that scroll sideways, and swiping to another tab](docs/Tab-Bar-Scroll.md) |
+| [Tab card: the long-press popup](docs/Tab-Card.md) | [Tab card: the long-press popup](docs/Tab-Card.md) |
 | [自定义 Tab 点击操作](docs/Tab-Custom-Action.md) | [Custom Tab Actions](docs/Tab-Custom-Action.md) |
 | [Tab 动画接入指南：Lottie、PAG、Rive](docs/Tab-Icon-Animation-Quick-Start.md) | [Tab icon animation quick start: Lottie, PAG and Rive](docs/Tab-Icon-Animation-Quick-Start.md) |
 | [Tab 交互：点击动画、长按、滑动切换及其他](docs/Tab-Interactions.md) | [Tab interactions: tap animations, long press, swipe, and more](docs/Tab-Interactions.md) |
+| [评分标准：鸿蒙动画条目按 iOS 表现（PR 899）](docs/Tab-Item-Animated-Rubric.md) | [Rubric: HarmonyOS animated items behave like iOS (PR 899)](docs/Tab-Item-Animated-Rubric.md) |
 | [单个 Tab 的颜色](docs/Tab-Item-Colors.md) | [Per-tab Colors](docs/Tab-Item-Colors.md) |
 | [Tab 的排列方式](docs/Tab-Item-Positioning.md) | [Tab Item Positioning](docs/Tab-Item-Positioning.md) |
 | [评审：页面注册表的实现是否符合最初的架构设计](docs/Tab-Page-Registry-Review.md) | [Review: does the page registry implementation match the original design](docs/Tab-Page-Registry-Review.md) |
@@ -236,6 +242,10 @@ Preview of the latest version on iOS 27+
 <!-- navigation:end -->
 
 
+| 中文 | English |
+|:---|:---|
+| 用 AI Skill 集成本库：[详细步骤](docs/Agent-Skills.md#cn用-skill-集成本库详细步骤)（含 Objective-C、CocoaPods 与已知限制）；代码阅读笔记（未经验证）：[report.md](docs/instructions/learn-codebase/notes/report.md)。 | Integrate with the agent skills: [step by step](docs/Agent-Skills.md#enintegrating-with-the-skills-step-by-step) (with Objective-C, CocoaPods and the known limits); code reading notes (unverified): [report.md](docs/instructions/learn-codebase/notes/report.md). |
+
 ## [CN]与其他自定义 TabBarController 的区别
 ## [EN]Comparison with other libraries
 
@@ -247,7 +257,8 @@ Preview of the latest version on iOS 27+
 | **自动管理 PlusButton**<br>自动检测 PlusButton、计算位置并完成布局；按钮样式和 frame 由自定义类实现。 | **Automatically manages PlusButton.**<br>The library detects the PlusButton, calculates its position, and lays it out automatically. |
 | **支持动态更新**<br>可以动态添加或删除 PlusButton，并更新 TabBar 样式。 | **Supports runtime updates.**<br>Add or remove the PlusButton and update the TabBar appearance at runtime.<br>![Runtime update](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uq38ulz8g30al02w0u1.gif) |
 | **支持超出 TabBar 区域点击**<br>PlusButton 超出 TabBar 的部分仍可响应点击。 | **Supports taps outside the TabBar bounds.**<br>The portion of PlusButton extending beyond the TabBar can still receive taps.<br>![Taps outside the bar](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uqi6prqsj30j60g8js7.jpg) |
-| **支持指定 PlusButton 位置**<br>可指定 PlusButton 的位置，并支持 Airbnb 风格布局。 | **Supports a custom PlusButton position.**<br>Place the PlusButton at a custom index and support Airbnb-style layouts.<br>![Custom position](https://tva1.sinaimg.cn/large/006y8mN6gy1g92nics1hvj30a906u3ym.jpg)<br>![Airbnb-style layout](https://tva1.sinaimg.cn/large/006y8mN6gy1g92nir57tmg308w0fsapi.gif) |
+| **支持指定 PlusButton 位置**<br>可指定 PlusButton 的位置，并支持 Airbnb 风格布局。从下一版本起，需要 `keepsTabBarItemsSymmetric` 返回 false（[PlusButton Symmetry](docs/PlusButton-Symmetry.md)）。 | **Supports a custom PlusButton position.**<br>Place the PlusButton at a custom index and support Airbnb-style layouts. From the next release this needs `keepsTabBarItemsSymmetric` to return false ([PlusButton Symmetry](docs/PlusButton-Symmetry.md)).<br>![Custom position](https://tva1.sinaimg.cn/large/006y8mN6gy1g92nics1hvj30a906u3ym.jpg)<br>![Airbnb-style layout](https://tva1.sinaimg.cn/large/006y8mN6gy1g92nir57tmg308w0fsapi.gif) |
+| **Android：保存 Tab 顺序**<br>`cyl_moreSheetReorderingEnabled`、`cyl_tabOrderStorageKey`、`cyl_didReorderTabsBlock`、`tabBarController_didReorderTabsWithIdentifiers`、`cyl_resetTabOrder()`（[More Sheet](docs/More-Sheet.md)）。点击「更多」弹出排序面板（未经设备验证）。 | **Android: a stored tab order.**<br>`cyl_moreSheetReorderingEnabled`, `cyl_tabOrderStorageKey`, `cyl_didReorderTabsBlock`, `tabBarController_didReorderTabsWithIdentifiers`, `cyl_resetTabOrder()` ([More Sheet](docs/More-Sheet.md)). A tap on "More" opens the sheet to reorder in (not verified on a device). |
 | **仅显示图标并垂直居中**<br>不设置标题即可只显示图标，并可自定义 TabBar 高度。 | **Icon-only, vertically centered items.**<br>Omit the title to show only icons and customize the TabBar height.<br>![Icon-only items](https://cloud.githubusercontent.com/assets/7238866/10777333/5d7811c8-7d55-11e5-88be-8cb11bbeaf90.png) |
 | **支持自定义角标 View**<br>可以使用自定义 View 展示角标。 | **Supports custom badge views.**<br>Use a custom view to display badges.<br>![Custom badge view](https://tva1.sinaimg.cn/large/006tKfTcly1fgl0yxcaboj30yi06at8t.jpg) |
 | **动效 item 自己的角标，图标居中**<br>`CYLAnimatedItemView.badgeValue` / `badgeAttributes` / `reservesBadgeSpace`：角标由 item 自己绘制，图标居中、尺寸不变，不需要把图标和角标合成一张图片；没有图标时角标锚定在标题上，早于图标设置的角标之后仍会显示（[说明](docs/Animated-Item-Badge.md)，[iOS 验收截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-animated-item-badge-tags-ac13.png)）。 | **The animated item's own badge, the icon stays centred.**<br>`CYLAnimatedItemView.badgeValue` / `badgeAttributes` / `reservesBadgeSpace`: the item draws the badge itself, so the icon is centred and keeps its size, and no image of icon plus badge is rendered; with no icon the badge anchors on the title, and a badge set before the icon still shows ([details](docs/Animated-Item-Badge.md)). |
@@ -319,7 +330,7 @@ Preview of the latest version on iOS 27+
 |:---|:---|
 | podspec 最低 iOS 15.0（2026-11-20 起，原为 12.0；所有子库均为 15.0）；SPM 需要 iOS 15。Xcode 27 只能构建 iOS 15.0 及以上，因此新工程使用 15.0。 | The podspec's minimum is iOS 15.0 (since 2026-11-20, was 12.0; every subspec is 15.0); SPM needs iOS 15. Xcode 27 only builds for iOS 15.0 and later, so new projects use 15.0. |
 | iOS 26 及以上默认显示液态玻璃；`CYLTabBarStyleTypeFlatDesign` 在所有系统上保持经典布局。使用 iOS 27 SDK 构建必须采用 UIScene 生命周期。 | iOS 26 and later show Liquid Glass by default; `CYLTabBarStyleTypeFlatDesign` keeps the classic layout on every system. Building with the iOS 27 SDK requires the UIScene life cycle. |
-| 用 AI 工具创建新项目时，可直接使用 [`.agents/skills`](.agents/skills) 中的 `cyl-new-project` 等 skill，见 [docs/Agent-Skills.md](docs/Agent-Skills.md)。 | When creating a new project with an AI tool, use the skills in [`.agents/skills`](.agents/skills), starting with `cyl-new-project`. See [docs/Agent-Skills.md](docs/Agent-Skills.md). |
+| 用 AI 工具创建新项目时，可直接使用 [`docs/instructions/skills`](docs/instructions/skills) 中的 `cyl-new-project` 等 skill，见 [docs/Agent-Skills.md](docs/Agent-Skills.md)。 | When creating a new project with an AI tool, use the skills in [`docs/instructions/skills`](docs/instructions/skills), starting with `cyl-new-project`. See [docs/Agent-Skills.md](docs/Agent-Skills.md). |
 
 ## [CN]快速开始（Swift）
 ## [EN]Quick start (Swift)
@@ -343,7 +354,7 @@ Preview of the latest version on iOS 27+
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.2"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.110.0"),
     // The thin source mirror (a few MB, not the whole repository).
     // No animation library: add `traits: []` to the package line. lottie-spm and rive-ios stay out of the download only with Swift 6.3+ / Xcode 27; older toolchains still fetch them (docs/Swift-Package-On-Demand-Engines.md, "Consumer troubleshooting").
     // Rive: `traits: [.trait(name: "Rive")]`; Lottie and Rive together: `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` (naming a trait replaces the default one).
@@ -446,7 +457,9 @@ PlusButton.register()
 | 角标（CYLBadgeView）/ Badges (CYLBadgeView) | [使用指南](docs/Usage-Guide.md)；最小尺寸、内边距、文字属性、VoiceOver 描述 / minimum size, insets, text attributes, VoiceOver wording：[角标选项 / badge options](docs/Animated-Item-Badge.md)；其他平台 / other platforms：[跨平台 / cross-platform](docs/Animated-Item-Badge-CrossPlatform.md) |
 | 深色模式、本地化、横竖屏 / Dark Mode, localization, orientation | [使用指南](docs/Usage-Guide.md) |
 | 换肤 / Skins | [换肤](docs/Theme-Switching.md) |
+| 对称 PlusButton 与 "More" 排序页（iOS、Android 与小程序已实现、尚未在设备上验证；HarmonyOS 已实现、已在 API 21 模拟器运行）/ Symmetric PlusButton and the "More" reorder sheet (iOS, Android and the Mini Program built, unverified on a device; HarmonyOS written and run on the API 21 emulator) | [PlusButton Symmetry](docs/PlusButton-Symmetry.md)、[More sheet](docs/More-Sheet.md) |
 | 滚动时缩小或隐藏 TabBar / Minimize or hide the bar on scroll | [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md) |
+| iOS 27+：以 `animated: false` push 且隐藏 TabBar 的页面不再从左上角放大（`CYLBaseNavigationController`、`cylPush` 或 `cylPerformStackChange`，限制见说明） / iOS 27+: a page pushed with `animated: false` that hides the tab bar no longer grows from the top left corner (`CYLBaseNavigationController`, `cylPush` or `cylPerformStackChange`; limits in the note) | [说明 / note](docs/Subclassing-In-Swift.md) |
 | 全部文档 / Every document | 见上方「文档索引」/ see the documentation index above |
 
 ## [CN]跨平台

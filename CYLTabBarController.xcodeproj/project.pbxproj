@@ -9,6 +9,11 @@
 /* Begin PBXBuildFile section */
 		002ACFDEC3236108A0445E6F /* UIColor+CYLTabBarControllerExtention.h in Headers */ = {isa = PBXBuildFile; fileRef = A494E02A66D2AE6B5B42B9E8 /* UIColor+CYLTabBarControllerExtention.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		007FC20769BD3229176B24ED /* CYLTabBarController+CYLPlusSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A45D5A42A9B49223C4D71D68 /* CYLTabBarController+CYLPlusSlot.swift */; };
+		9AC0FFEE2C90000000000102 /* CYLTabBarPlusSymmetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C90000000000101 /* CYLTabBarPlusSymmetry.swift */; };
+		9AC0FFEE2C90000000000302 /* CYLTabCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C90000000000301 /* CYLTabCard.swift */; };
+		9AC0FFEE2C90000000000502 /* CYLTabOrderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C90000000000501 /* CYLTabOrderStore.swift */; };
+		9AC0FFEE2C90000000000702 /* CYLMoreSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C90000000000701 /* CYLMoreSheet.swift */; };
+		9AC0FFEE2C90000000000402 /* CYLTabOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C90000000000401 /* CYLTabOrder.swift */; };
 		01ABE1771BD08D6CF68B70A0 /* CYLTabBarController+CYLMemoryWarning.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB746249D061B771D1BA3E95 /* CYLTabBarController+CYLMemoryWarning.swift */; };
 		028FAD0320AE983F53C7A9E6 /* CYLTabBar+CYLTabBarControllerExtention.h in Headers */ = {isa = PBXBuildFile; fileRef = 120EBF27E7ADE9A221F1993A /* CYLTabBar+CYLTabBarControllerExtention.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		0296C8C00075B28B8DD3FF62 /* CYLLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3F75A21AC28C015C4E878E4 /* CYLLocalization.swift */; };
@@ -196,10 +201,14 @@
 		93938177ECB1D4AADD33BFA8 /* CYLSettingsDemoRows+Pages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 388687182B0DF63FE786B8C0 /* CYLSettingsDemoRows+Pages.swift */; };
 		942150DB1A69AFD153DE8320 /* CYLTabBarController+CYLTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB46E9BA1507DA74E332459A /* CYLTabBarController+CYLTheme.swift */; };
 		94E113902D925FF63269743B /* CYLTabBarController+CYLInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28437B67FAED7CC857EA2B10 /* CYLTabBarController+CYLInteraction.swift */; };
+		5C011B0D2A7E4F10B3C90001 /* CYLTabBarController+CYLScrollMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C011B0D2A7E4F10B3C90002 /* CYLTabBarController+CYLScrollMode.swift */; };
 		956ABDDEFB5138F55F3E5371 /* CYLAnimatedItemTestTag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEB1B59951AD293D835F1D5 /* CYLAnimatedItemTestTag.swift */; };
 		9A9681E674AF41B1AECE0EDD /* CYLTabBarConfigurationParser+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30782717517B9EE6E41E2B4C /* CYLTabBarConfigurationParser+Text.swift */; };
 		9A975197DE889454A8CBBDE0 /* UIViewController+CYLFlatDesignTabBarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D5F41E7F84C9AF1386B45E /* UIViewController+CYLFlatDesignTabBarItem.swift */; };
 		9AC0FFEE2C3064BD00000102 /* CYLLayoutBlockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000101 /* CYLLayoutBlockTests.swift */; };
+		9AC0FFEE2C90000000000202 /* CYLPlusSymmetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C90000000000201 /* CYLPlusSymmetryTests.swift */; };
+		9AC0FFEE2C90000000000602 /* CYLMoreSheetOrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C90000000000601 /* CYLMoreSheetOrderTests.swift */; };
+		9AC0FFEE2C90000000000802 /* CYLMoreSheetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C90000000000801 /* CYLMoreSheetTests.swift */; };
 		CAFE08132C3064BD00000202 /* CYLRemoteConfigInterfacesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE08132C3064BD00000201 /* CYLRemoteConfigInterfacesTests.swift */; };
 		CAFE08132C3064BD00000204 /* CYLConfigurationBadgesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE08132C3064BD00000203 /* CYLConfigurationBadgesTests.swift */; };
 		9AC0FFEE2C3064BD00000202 /* CYLAnimationEventBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000201 /* CYLAnimationEventBridgeTests.swift */; };
@@ -207,6 +216,8 @@
 		9AC0FFEE2C3064BD00000402 /* CYLRiveInputPassTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000401 /* CYLRiveInputPassTests.swift */; };
 		9AC0FFEE2C3064BD00000502 /* CYLTabBarControllerDeallocTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000501 /* CYLTabBarControllerDeallocTests.swift */; };
 		9AC0FFEE2C3064BD00000512 /* CYLSystemBarsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000511 /* CYLSystemBarsTests.swift */; };
+		9AC0FFEE2C3064BD00000802 /* CYLBaseNavigationPushLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000801 /* CYLBaseNavigationPushLayoutTests.swift */; };
+		9AC0FFEE2C3064BD00000902 /* CYLFlatDesignHookInstallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000901 /* CYLFlatDesignHookInstallTests.swift */; };
 		9AC0FFEE2C3064BD00000602 /* CYLRiveInputPass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000601 /* CYLRiveInputPass.swift */; };
 		9AC0FFEE2C3064BD00000702 /* CYLAnimatedItemContrast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000701 /* CYLAnimatedItemContrast.swift */; };
 		9AC0FFEE2C3064BD00000712 /* CYLAnimatedItemContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000711 /* CYLAnimatedItemContrastTests.swift */; };
@@ -275,6 +286,7 @@
 		B7C0DE5A11A2233D4001FD02 /* CYLFlatDesignTintTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C0DE5A11A2233D4001FD01 /* CYLFlatDesignTintTests.swift */; };
 		B7D28B9E040BCE7B84F36FE2 /* CYLConstants+Keys+CYLDeprecatedNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539AAD46B3B7C9B03480071E /* CYLConstants+Keys+CYLDeprecatedNames.swift */; };
 		B86D6F4FFDDE546C196DF203 /* CYLFlatDesignTabBar+CYLImplementation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77788D00EDE2FD031C00EF4 /* CYLFlatDesignTabBar+CYLImplementation.swift */; };
+		5C011B0D2A7E4F10B3C90010 /* CYLFlatDesignTabBar+CYLScroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C011B0D2A7E4F10B3C90011 /* CYLFlatDesignTabBar+CYLScroll.swift */; };
 		B968EAAB1C70A49D7100F584 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B8CBEA0C6DD60DCF8E50702 /* Foundation.framework */; };
 		BC376D532BCD2E902031A845 /* UIBarItem+CYLUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5329437535BAC7D963D357DE /* UIBarItem+CYLUtils.swift */; };
 		BD5FAFC4297056155E6C059F /* CYLConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 385DC6459DD496C4482D0C09 /* CYLConstants.swift */; };
@@ -309,6 +321,10 @@
 		D7C7CA940FEEB40C26A9CDE2 /* CYLBadge.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FE8BCB7F1F2555A680DCD4D4 /* CYLBadge.bundle */; };
 		D7DE53073873012C7550BB8D /* CYLAnimatedItemStackViewTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B9742EEB9F5580FC8B76001C /* CYLAnimatedItemStackViewTests.m */; };
 		D7FC63F63FFB38293772402B /* CYLTestSubclasses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 961BC0F62694C23750891477 /* CYLTestSubclasses.swift */; };
+		7A1C5E9B2D4F8A0C6E3B9D51 /* CYLTabBarSwipeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C5E9B2D4F8A0C6E3B9D52 /* CYLTabBarSwipeTests.swift */; };
+		5C011B0D2A7E4F10B3C90003 /* CYLTabBarScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C011B0D2A7E4F10B3C90004 /* CYLTabBarScrollTests.swift */; };
+		7C2A4D9E1B5F40E8A36D0C51 /* CYLTabBarHostViewTapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D3B5EAF2C6041F9B47E1D62 /* CYLTabBarHostViewTapTests.swift */; };
+		E2A5F8E8BECCFC1F8D43A298 /* CYLConfigurationClosureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10BAA6990695D16EDBA8C68 /* CYLConfigurationClosureTests.swift */; };
 		D81661F1BEFFEB3FC7A6AF54 /* UIView+CYLBadgeDeprecatedNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F7818FC81277F377878676E /* UIView+CYLBadgeDeprecatedNames.swift */; };
 		D8660E124D9664B56820A83C /* UIColor+CYLDeprecatedNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB368375D2639A93BD5C7D4E /* UIColor+CYLDeprecatedNames.swift */; };
 		D99D1956B90B199209C4C6DE /* CYLTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB0062F644C26605D43E3E8 /* CYLTabBarController.swift */; };
@@ -473,6 +489,7 @@
 		2600BD36B2904A7E9C2D2BB9 /* CYLBadgeViewDefines.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = CYLBadgeViewDefines.h; sourceTree = "<group>"; };
 		26B9AC602823457EC70263E6 /* CYLTabBarPageRegistry+CYLDeprecatedNames.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarPageRegistry+CYLDeprecatedNames.swift"; sourceTree = "<group>"; };
 		28437B67FAED7CC857EA2B10 /* CYLTabBarController+CYLInteraction.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLInteraction.swift"; sourceTree = "<group>"; };
+		5C011B0D2A7E4F10B3C90002 /* CYLTabBarController+CYLScrollMode.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLScrollMode.swift"; sourceTree = "<group>"; };
 		28684892CB109A349C21DD84 /* UIControl+CYLTabBarItemAnimation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "UIControl+CYLTabBarItemAnimation.swift"; sourceTree = "<group>"; };
 		28B4B3989F4BED8910D1864A /* UIImage+CYLUtils.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "UIImage+CYLUtils.h"; sourceTree = "<group>"; };
 		2E493ADD327F40C89992ADAA /* UIView+CYLUtils.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "UIView+CYLUtils.h"; sourceTree = "<group>"; };
@@ -600,6 +617,10 @@
 		951463C723595A3BBC170F5E /* CYLLocalization+CYLDeprecatedNames.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLLocalization+CYLDeprecatedNames.swift"; sourceTree = "<group>"; };
 		960B1D09E23FCCE38A747AB1 /* CYLTabBarItemViewAnimator.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = CYLTabBarItemViewAnimator.m; sourceTree = "<group>"; };
 		961BC0F62694C23750891477 /* CYLTestSubclasses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLTestSubclasses.swift; sourceTree = "<group>"; };
+		7A1C5E9B2D4F8A0C6E3B9D52 /* CYLTabBarSwipeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLTabBarSwipeTests.swift; sourceTree = "<group>"; };
+		5C011B0D2A7E4F10B3C90004 /* CYLTabBarScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLTabBarScrollTests.swift; sourceTree = "<group>"; };
+		8D3B5EAF2C6041F9B47E1D62 /* CYLTabBarHostViewTapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLTabBarHostViewTapTests.swift; sourceTree = "<group>"; };
+		B10BAA6990695D16EDBA8C68 /* CYLConfigurationClosureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLConfigurationClosureTests.swift; sourceTree = "<group>"; };
 		978F8B8E04B367E13B597E7E /* CYLTabBarController+CYLTitlePositionAdjustment.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLTitlePositionAdjustment.swift"; sourceTree = "<group>"; };
 		99794EF224C8F11EEB0948A2 /* CYLTabBar+CYLDeprecatedNames.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBar+CYLDeprecatedNames.swift"; sourceTree = "<group>"; };
 		99DDC01BC3672C413B23C05A /* CYLTabBarController+CYLSetUp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLSetUp.swift"; sourceTree = "<group>"; };
@@ -610,6 +631,9 @@
 		9A9180B62FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CYLFlatDesignTabBarDemoViewController.h; sourceTree = "<group>"; };
 		9A9180B82FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CYLFlatDesignTableViewController.h; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000101 /* CYLLayoutBlockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLLayoutBlockTests.swift; sourceTree = "<group>"; };
+		9AC0FFEE2C90000000000201 /* CYLPlusSymmetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLPlusSymmetryTests.swift; sourceTree = "<group>"; };
+		9AC0FFEE2C90000000000601 /* CYLMoreSheetOrderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLMoreSheetOrderTests.swift; sourceTree = "<group>"; };
+		9AC0FFEE2C90000000000801 /* CYLMoreSheetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLMoreSheetTests.swift; sourceTree = "<group>"; };
 		CAFE08132C3064BD00000201 /* CYLRemoteConfigInterfacesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLRemoteConfigInterfacesTests.swift; sourceTree = "<group>"; };
 		CAFE08132C3064BD00000203 /* CYLConfigurationBadgesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLConfigurationBadgesTests.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000201 /* CYLAnimationEventBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLAnimationEventBridgeTests.swift; sourceTree = "<group>"; };
@@ -617,6 +641,8 @@
 		9AC0FFEE2C3064BD00000401 /* CYLRiveInputPassTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLRiveInputPassTests.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000501 /* CYLTabBarControllerDeallocTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLTabBarControllerDeallocTests.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000511 /* CYLSystemBarsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSystemBarsTests.swift; sourceTree = "<group>"; };
+		9AC0FFEE2C3064BD00000801 /* CYLBaseNavigationPushLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLBaseNavigationPushLayoutTests.swift; sourceTree = "<group>"; };
+		9AC0FFEE2C3064BD00000901 /* CYLFlatDesignHookInstallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLFlatDesignHookInstallTests.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000601 /* CYLRiveInputPass.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Swift/CYLRiveInputPass.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000701 /* CYLAnimatedItemContrast.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Swift/CYLAnimatedItemContrast.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000711 /* CYLAnimatedItemContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLAnimatedItemContrastTests.swift; sourceTree = "<group>"; };
@@ -654,6 +680,11 @@
 		A2B3147B77FFDF7425ADB784 /* CYLTabBarController+CYLSelection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLSelection.swift"; sourceTree = "<group>"; };
 		A3950BF6A76EBE0344FCDD39 /* CYLAnimatedItemViewTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CYLAnimatedItemViewTests.m; sourceTree = "<group>"; };
 		A45D5A42A9B49223C4D71D68 /* CYLTabBarController+CYLPlusSlot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Swift/CYLTabBarController+CYLPlusSlot.swift"; sourceTree = "<group>"; };
+		9AC0FFEE2C90000000000101 /* CYLTabBarPlusSymmetry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Swift/CYLTabBarPlusSymmetry.swift"; sourceTree = "<group>"; };
+		9AC0FFEE2C90000000000301 /* CYLTabCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Swift/CYLTabCard.swift"; sourceTree = "<group>"; };
+		9AC0FFEE2C90000000000501 /* CYLTabOrderStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Swift/CYLTabOrderStore.swift"; sourceTree = "<group>"; };
+		9AC0FFEE2C90000000000701 /* CYLMoreSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Swift/CYLMoreSheet.swift"; sourceTree = "<group>"; };
+		9AC0FFEE2C90000000000401 /* CYLTabOrder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Swift/CYLTabOrder.swift"; sourceTree = "<group>"; };
 		A494E02A66D2AE6B5B42B9E8 /* UIColor+CYLTabBarControllerExtention.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "UIColor+CYLTabBarControllerExtention.h"; sourceTree = "<group>"; };
 		A51C0051D3E4F5061728394A /* CYLTabBar+CYLImplementation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBar+CYLImplementation.swift"; sourceTree = "<group>"; };
 		A52C0051D3E4F5061728394A /* CYLPlusButton+CYLImplementation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLPlusButton+CYLImplementation.swift"; sourceTree = "<group>"; };
@@ -748,6 +779,7 @@
 		E512178A341EDACE86B6090E /* UIViewController+CYLDeprecatedNames.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "UIViewController+CYLDeprecatedNames.swift"; sourceTree = "<group>"; };
 		E7358A37970FCF7D3118C3E5 /* CYLAnimatedItemStackView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Swift/CYLAnimatedItemStackView.swift; sourceTree = "<group>"; };
 		E77788D00EDE2FD031C00EF4 /* CYLFlatDesignTabBar+CYLImplementation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLFlatDesignTabBar+CYLImplementation.swift"; sourceTree = "<group>"; };
+		5C011B0D2A7E4F10B3C90011 /* CYLFlatDesignTabBar+CYLScroll.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLFlatDesignTabBar+CYLScroll.swift"; sourceTree = "<group>"; };
 		E7C9166AD4EC51873347E2F2 /* CYLTabBarController+CYLTabSetup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Swift/CYLTabBarController+CYLTabSetup.swift"; sourceTree = "<group>"; };
 		EB2FC614BF198DF7F9A1E7D0 /* CYLTabBarController+CYLTabBarItemGesture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLTabBarItemGesture.swift"; sourceTree = "<group>"; };
 		EB6BD0FD57B804E4F015A608 /* CYLTabBarController+CYLConfiguration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLConfiguration.swift"; sourceTree = "<group>"; };
@@ -1038,6 +1070,7 @@
 				207DBEB9C099ECECBE1EC9CF /* CYLPlusButton.swift */,
 				A52C0051D3E4F5061728394A /* CYLPlusButton+CYLImplementation.swift */,
 				28437B67FAED7CC857EA2B10 /* CYLTabBarController+CYLInteraction.swift */,
+				5C011B0D2A7E4F10B3C90002 /* CYLTabBarController+CYLScrollMode.swift */,
 				FF128D8055C6E884727ED5E9 /* CYLTabBarController+CYLTabBarMinimize.swift */,
 				EB6BD0FD57B804E4F015A608 /* CYLTabBarController+CYLConfiguration.swift */,
 				B5F671E7E35F56C8C6EC15BE /* CYLTabBarItemAnimationStyleRegistry.swift */,
@@ -1199,14 +1232,23 @@
 				A3950BF6A76EBE0344FCDD39 /* CYLAnimatedItemViewTests.m */,
 				0CEB1B59951AD293D835F1D5 /* CYLAnimatedItemTestTag.swift */,
 				961BC0F62694C23750891477 /* CYLTestSubclasses.swift */,
+				7A1C5E9B2D4F8A0C6E3B9D52 /* CYLTabBarSwipeTests.swift */,
+				5C011B0D2A7E4F10B3C90004 /* CYLTabBarScrollTests.swift */,
+				8D3B5EAF2C6041F9B47E1D62 /* CYLTabBarHostViewTapTests.swift */,
+				B10BAA6990695D16EDBA8C68 /* CYLConfigurationClosureTests.swift */,
 				B7C0DE5A11A2233D4001FB01 /* CYLAnimatedItemCountdownTests.swift */,
 				B7C0DE5A11A2233D4001FC01 /* CYLFlatDesignDelegateTests.swift */,
 				B7C0DE5A11A2233D4001FD01 /* CYLFlatDesignTintTests.swift */,
 				9AC0FFEE2C3064BD00000101 /* CYLLayoutBlockTests.swift */,
+				9AC0FFEE2C90000000000201 /* CYLPlusSymmetryTests.swift */,
+				9AC0FFEE2C90000000000601 /* CYLMoreSheetOrderTests.swift */,
+				9AC0FFEE2C90000000000801 /* CYLMoreSheetTests.swift */,
 				CAFE08132C3064BD00000201 /* CYLRemoteConfigInterfacesTests.swift */,
 				CAFE08132C3064BD00000203 /* CYLConfigurationBadgesTests.swift */,
 				9AC0FFEE2C3064BD00000501 /* CYLTabBarControllerDeallocTests.swift */,
 				9AC0FFEE2C3064BD00000511 /* CYLSystemBarsTests.swift */,
+				9AC0FFEE2C3064BD00000801 /* CYLBaseNavigationPushLayoutTests.swift */,
+				9AC0FFEE2C3064BD00000901 /* CYLFlatDesignHookInstallTests.swift */,
 				9AC0FFEE2C3064BD00000401 /* CYLRiveInputPassTests.swift */,
 				9AC0FFEE2C3064BD00000711 /* CYLAnimatedItemContrastTests.swift */,
 				9AC0FFEE2C3064BD00000721 /* CYLAnimatedItemSubclassChannelTests.swift */,
@@ -1300,6 +1342,11 @@
 				021F00425FA55C661271AEF0 /* CYLTabBar.h */,
 				DBFB1F03FEFE78078784730F /* CYLTabBar.swift */,
 				A45D5A42A9B49223C4D71D68 /* CYLTabBarController+CYLPlusSlot.swift */,
+				9AC0FFEE2C90000000000101 /* CYLTabBarPlusSymmetry.swift */,
+				9AC0FFEE2C90000000000301 /* CYLTabCard.swift */,
+				9AC0FFEE2C90000000000501 /* CYLTabOrderStore.swift */,
+				9AC0FFEE2C90000000000701 /* CYLMoreSheet.swift */,
+				9AC0FFEE2C90000000000401 /* CYLTabOrder.swift */,
 				01081F51A71695AC59E11699 /* CYLTabBarController+CYLItemAppearance.swift */,
 				E7C9166AD4EC51873347E2F2 /* CYLTabBarController+CYLTabSetup.swift */,
 				5143810FBF9918FF561534ED /* CYLTabBarController+CYLKeyValueObserving.swift */,
@@ -1439,6 +1486,7 @@
 				323F8AB156FCDC8C7E0BFCB8 /* CYLFlatDesignTabBarButton.swift */,
 				7136C17D807B89F6DF2441D4 /* CYLFlatDesignTabBar.swift */,
 				E77788D00EDE2FD031C00EF4 /* CYLFlatDesignTabBar+CYLImplementation.swift */,
+				5C011B0D2A7E4F10B3C90011 /* CYLFlatDesignTabBar+CYLScroll.swift */,
 				D492C633ECFC9277A948886B /* Deprecated */,
 			);
 			name = Swift;
@@ -1862,6 +1910,11 @@
 				D11710A099E10169AC0717C1 /* CYLTabBarItemAnimationEngine.m in Sources */,
 				18E8308B66C435016E450941 /* CYLTabBar.swift in Sources */,
 				007FC20769BD3229176B24ED /* CYLTabBarController+CYLPlusSlot.swift in Sources */,
+				9AC0FFEE2C90000000000102 /* CYLTabBarPlusSymmetry.swift in Sources */,
+				9AC0FFEE2C90000000000302 /* CYLTabCard.swift in Sources */,
+				9AC0FFEE2C90000000000502 /* CYLTabOrderStore.swift in Sources */,
+				9AC0FFEE2C90000000000702 /* CYLMoreSheet.swift in Sources */,
+				9AC0FFEE2C90000000000402 /* CYLTabOrder.swift in Sources */,
 				4B4E587879CECC017657C08B /* CYLTabBarController+CYLItemAppearance.swift in Sources */,
 				F2DD4E136A1610B5D5490E77 /* CYLTabBarController+CYLTabSetup.swift in Sources */,
 				EB0313FDFE7EB30F80A03A2A /* CYLTabBarController+CYLKeyValueObserving.swift in Sources */,
@@ -1949,6 +2002,7 @@
 				555F8B296EC364E9EEDD2DE9 /* CYLPlusButton.swift in Sources */,
 				A52C0052D3E4F5061728394A /* CYLPlusButton+CYLImplementation.swift in Sources */,
 				94E113902D925FF63269743B /* CYLTabBarController+CYLInteraction.swift in Sources */,
+				5C011B0D2A7E4F10B3C90001 /* CYLTabBarController+CYLScrollMode.swift in Sources */,
 				7A11077D8D7DB2293F16D3FE /* CYLTabBarController+CYLTabBarMinimize.swift in Sources */,
 				3A6886DE5DA1CB74EEDEAF8F /* CYLTabBarController+CYLConfiguration.swift in Sources */,
 				A1A748FE524ABB885BC96D5B /* CYLTabBarItemAnimationStyleRegistry.swift in Sources */,
@@ -1966,6 +2020,7 @@
 				F2958163E3C92D835247B0E3 /* CYLFlatDesignTabBarButton.swift in Sources */,
 				DCC1BBA20425851756119035 /* CYLFlatDesignTabBar.swift in Sources */,
 				B86D6F4FFDDE546C196DF203 /* CYLFlatDesignTabBar+CYLImplementation.swift in Sources */,
+				5C011B0D2A7E4F10B3C90010 /* CYLFlatDesignTabBar+CYLScroll.swift in Sources */,
 				4613CA46197E67E2B74462CD /* CYLFlatDesignTabBarItem+CYLFlatDesignDeprecatedNames.swift in Sources */,
 				800C8A1F306D94BD80876E26 /* UINavigationController+CYLFlatDesignDeprecatedNames.swift in Sources */,
 				11A6FE2CF3DE4A131C8A5053 /* CYLConstants+CYLDeprecatedNames.swift in Sources */,
@@ -2009,14 +2064,23 @@
 				C519141473EF362AB972F657 /* CYLAnimatedItemViewTests.m in Sources */,
 				956ABDDEFB5138F55F3E5371 /* CYLAnimatedItemTestTag.swift in Sources */,
 				D7FC63F63FFB38293772402B /* CYLTestSubclasses.swift in Sources */,
+				7A1C5E9B2D4F8A0C6E3B9D51 /* CYLTabBarSwipeTests.swift in Sources */,
+				5C011B0D2A7E4F10B3C90003 /* CYLTabBarScrollTests.swift in Sources */,
+				7C2A4D9E1B5F40E8A36D0C51 /* CYLTabBarHostViewTapTests.swift in Sources */,
+				E2A5F8E8BECCFC1F8D43A298 /* CYLConfigurationClosureTests.swift in Sources */,
 				B7C0DE5A11A2233D4001FB02 /* CYLAnimatedItemCountdownTests.swift in Sources */,
 				B7C0DE5A11A2233D4001FC02 /* CYLFlatDesignDelegateTests.swift in Sources */,
 				B7C0DE5A11A2233D4001FD02 /* CYLFlatDesignTintTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000102 /* CYLLayoutBlockTests.swift in Sources */,
+				9AC0FFEE2C90000000000202 /* CYLPlusSymmetryTests.swift in Sources */,
+				9AC0FFEE2C90000000000602 /* CYLMoreSheetOrderTests.swift in Sources */,
+				9AC0FFEE2C90000000000802 /* CYLMoreSheetTests.swift in Sources */,
 				CAFE08132C3064BD00000202 /* CYLRemoteConfigInterfacesTests.swift in Sources */,
 				CAFE08132C3064BD00000204 /* CYLConfigurationBadgesTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000502 /* CYLTabBarControllerDeallocTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000512 /* CYLSystemBarsTests.swift in Sources */,
+				9AC0FFEE2C3064BD00000802 /* CYLBaseNavigationPushLayoutTests.swift in Sources */,
+				9AC0FFEE2C3064BD00000902 /* CYLFlatDesignHookInstallTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000402 /* CYLRiveInputPassTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000712 /* CYLAnimatedItemContrastTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000722 /* CYLAnimatedItemSubclassChannelTests.swift in Sources */,

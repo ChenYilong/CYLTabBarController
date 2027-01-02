@@ -312,9 +312,12 @@ class CYLTabBarControllerTest {
 
     /**
      * [EN] FIX: issue #787. The bar's icon defaults reach every tab without its own, the mode is lowercased and an unknown one
-     *      is dropped; "template" tints without an icon color, "original" never tints, "automatic" tints only with one.
+     *      is dropped; "template" tints without an icon color, "original" never tints. "automatic" goes by the image source: a name,
+     *      path or URL stays original even with an icon color, a "system:" name is a template, and a drawable object is a template
+     *      (with the bar tint when no icon color is set) except in FlatDesign. An icon set with `setTabBarItemIcon` is never tinted.
      * [CN] FIX: issue #787。TabBar 的图标默认值用于没有单独设置的 Tab，渲染方式转为小写，未知值被移除；"template" 没有图标颜色也着色，
-     *      "original" 从不着色，"automatic" 只在有图标颜色时着色。
+     *      "original" 从不着色。"automatic" 按图片来源决定：名称、路径、URL 即使设置了图标颜色也保持原图，"system:" 名称为模板，
+     *      drawable 对象除扁平样式外为模板（没有图标颜色时用 TabBar 着色）。用 `setTabBarItemIcon` 设置的图标从不着色。
      */
     @Test
     fun iconRenderingModeTintsOrKeepsTheIcon() = withActivity { activity ->
@@ -347,7 +350,7 @@ class CYLTabBarControllerTest {
         assertNotNull("template: tinted with the bar's tint", buttons[0].iconView.colorFilter)
         assertNull("original: never tinted", buttons[1].iconView.colorFilter)
         assertNotNull("automatic with an icon color: tinted", buttons[2].iconView.colorFilter)
-        assertNull("automatic without one: as it is", buttons[3].iconView.colorFilter)
+        assertNotNull("automatic without one: a drawable object is a template on Default, with the bar's tint", buttons[3].iconView.colorFilter)
         // [EN] In place: a new mode alone changes the tint. [CN] 原地更新：只更新渲染方式即改变着色。
         controller.updateTabBarItemAtIndex(1, mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "template"))
         idle()

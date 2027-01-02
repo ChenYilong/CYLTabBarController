@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ nouveaux messages";
 "加号按钮" = "Bouton plus";
 "更多" = "Plus";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Faites glisser les poignées pour changer l’ordre. Les lignes au-dessus du trait occupent les places de la barre.";
+"未显示在标签栏" = "Hors de la barre";
+"已固定" = "Épinglé";
+"还原顺序" = "Rétablir l’ordre";
 "模拟内存警告" = "Simuler un avertissement mémoire";
 "卸载未选中的 Tab，切换时重新加载" = "Décharge les onglets non sélectionnés ; rechargés à la sélection";
 "内存警告" = "Avertissement mémoire";

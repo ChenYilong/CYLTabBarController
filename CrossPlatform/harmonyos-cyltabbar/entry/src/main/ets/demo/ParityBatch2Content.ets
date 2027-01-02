@@ -1,13 +1,16 @@
 import { CYLLocalizedString } from 'cyl-tab-bar-controller';
-import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemStyle, CYLAnimatedItemView } from 'cyl-animated-item';
+import {
+  CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemStyle, CYLAnimatedItemView
+} from 'cyl-animated-item';
+import { ParityBatch2PlainCountdown } from './ParityBatch2PlainCountdown';
 
 /**
  * [EN] HarmonyOS parity batch 2: what a parent reads from `CYLAnimatedItemController`: `animationReady`, `animationFailed`,
- *      `animationRestartCount`, `countdownState` and `countdownRemainingSeconds`. The values are snapshots, so the page polls them every
+ *      `animationRestartCount`, `countdownState` and `countdownRemainingSeconds`. None of them triggers a render, so the page polls them every
  *      300 ms into the labels (ids `cyl-p2-*`); the buttons call `restartAnimation()`, `startCountdown(5)` and `resetCountdown()`.
  *      Shown by pages/ParityBatch2 (`cylScreen parity-batch-2`) and by the ohosTest fixture page; `ParityBatch2.test` drives it with the UI driver.
  * [CN] 鸿蒙对等批次 2：父组件从 `CYLAnimatedItemController` 读取的状态：`animationReady`、`animationFailed`、`animationRestartCount`、
- *      `countdownState`、`countdownRemainingSeconds`。这些值是快照，因此页面每 300 ms 轮询一次并写入标签（id `cyl-p2-*`）；按钮调用
+ *      `countdownState`、`countdownRemainingSeconds`。它们都不会触发渲染，因此页面每 300 ms 轮询一次并写入标签（id `cyl-p2-*`）；按钮调用
  *      `restartAnimation()`、`startCountdown(5)` 与 `resetCountdown()`。由 pages/ParityBatch2（`cylScreen parity-batch-2`）与 ohosTest 的夹具页面显示；`ParityBatch2.test`用 UI 驱动操作它。
  */
 interface CYLP2Row {
@@ -30,6 +33,10 @@ export struct ParityBatch2Content {
   private missing: CYLAnimatedItemController = new CYLAnimatedItemController();
   private countdown: CYLAnimatedItemController = new CYLAnimatedItemController();
   private timer: number = -1;
+  /** [EN] `animationReady` / `animationFailed` as first read, in the item's `.onAppear`. [CN] 在条目 `.onAppear` 中第一次读到的 `animationReady` / `animationFailed`。 */
+  @State slowFirst: string = '?';
+  @State missingFirst: string = '?';
+  private slow: CYLAnimatedItemController = new CYLAnimatedItemController();
 
   aboutToAppear(): void {
     CYLAnimatedItemEngines.register('Lottie');
@@ -54,6 +61,12 @@ export struct ParityBatch2Content {
 
   private note(text: string): void {
     this.log = `${text}\n${this.log}`.substring(0, 400);
+  }
+
+  /** [EN] An engine view that never reports loaded, as a file that is still loading. [CN] 从不报告已加载的引擎视图，代表仍在加载的文件。 */
+  @Builder
+  silentAnimation(context: CYLAnimatedItemAnimationContext) {
+    Text('…').fontSize(12).fontColor($r('app.color.cyl_label'))
   }
 
   @Builder
@@ -99,8 +112,24 @@ export struct ParityBatch2Content {
           iconSize: 40, isItemSelected: true, controller: this.missing,
         })
           .id('cyl-p2-missing-item')
+          .onAppear(() => {
+            this.missingFirst = `${this.missing.animationReady}`;
+          })
         this.row({ label: CYLLocalizedString('animationFailed'), value: this.failed, id: 'cyl-p2-failed' })
         this.row({ label: CYLLocalizedString('animationReady (the missing one)'), value: this.missingReady, id: 'cyl-p2-missing-ready' })
+        this.row({ label: 'animationReady, first read (missing)', value: this.missingFirst, id: 'cyl-p2-missing-first' })
+        CYLAnimatedItemView({
+          itemTitle: 'Slow', itemAccessibilityText: 'item whose engine view never reports loaded', image: $r('app.media.startIcon'),
+          animationUrl: 'lottie/green_lottie_tab_home.json', iconSize: 40, isItemSelected: true, controller: this.slow,
+          animationBuilder: (context: CYLAnimatedItemAnimationContext) => {
+            this.silentAnimation(context)
+          },
+        })
+          .id('cyl-p2-slow-item')
+          .onAppear(() => {
+            this.slowFirst = `${this.slow.animationReady} ${this.slow.animationFailed}`;
+          })
+        this.row({ label: 'animationReady animationFailed, first read (still loading)', value: this.slowFirst, id: 'cyl-p2-slow-first' })
 
         this.caption(CYLLocalizedString('countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds'))
         CYLAnimatedItemView({
@@ -121,6 +150,8 @@ export struct ParityBatch2Content {
         .margin({ top: 8 })
         this.row({ label: CYLLocalizedString('countdownState'), value: this.cdState, id: 'cyl-p2-cd-state' })
         this.row({ label: CYLLocalizedString('countdownRemainingSeconds'), value: this.cdRemaining, id: 'cyl-p2-cd-remaining' })
+
+        ParityBatch2PlainCountdown()
 
         this.caption(CYLLocalizedString('log'))
         Text(this.log).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p2-log').width('100%').padding({ left: 16 })
