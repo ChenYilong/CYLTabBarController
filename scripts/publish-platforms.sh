@@ -48,8 +48,10 @@ need_secret() { # name, where to read about it
 # --- npm (React Native, Mini Program) ---------------------------------------------------------------------------------
 publish_npm() { # directory under CrossPlatform
   local dir="$ROOT/CrossPlatform/$1" name version
-  name="$(node -p "require('$dir/package.json').name")"
-  version="$(node -p "require('$dir/package.json').version")"
+  # [EN] The file is piped in, not required by path: node cannot open a Git Bash path such as /c/... on Windows.
+  # [CN] 文件通过标准输入传入，而不是按路径 require：Windows 上 node 无法打开 Git Bash 的 /c/... 路径。
+  name="$(node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).name" < "$dir/package.json")"
+  version="$(node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version" < "$dir/package.json")"
   echo "== npm $name@$VERSION ($1)"
   [ "$version" = "$VERSION" ] || { echo "error: $1/package.json has version $version, not $VERSION (run scripts/release.sh bump)" >&2; return 1; }
   if npm view "$name@$VERSION" version > /dev/null 2>&1; then echo "already published: $name@$VERSION"; return 0; fi
@@ -68,6 +70,11 @@ publish_npm() { # directory under CrossPlatform
       tar -C "$dir" --exclude='./example*' --exclude=node_modules --exclude=./lib -cf - . | tar -C "$WORK/rn" -xf -
     fi
     dir="$WORK/rn"
+    # [EN] The build compiles src/__tests__, which imports ../../../wrapper-fixtures (CrossPlatform/wrapper-fixtures). The copy sits outside
+    #      the repository, so that folder is copied to the same depth above it: $WORK/wrapper-fixtures.
+    # [CN] 构建会编译 src/__tests__，其中 import 了 ../../../wrapper-fixtures（即 CrossPlatform/wrapper-fixtures）。副本位于仓库之外，
+    #      因此把该目录复制到副本上方相同的层级：$WORK/wrapper-fixtures。
+    cp -R "$ROOT/CrossPlatform/wrapper-fixtures" "$WORK/wrapper-fixtures"
     (cd "$dir" && touch yarn.lock && YARN_ENABLE_IMMUTABLE_INSTALLS=false node .yarn/releases/yarn-4.18.1.cjs install \
       && node .yarn/releases/yarn-4.18.1.cjs prepare)
   fi

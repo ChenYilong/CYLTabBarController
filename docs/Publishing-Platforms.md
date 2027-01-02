@@ -129,8 +129,4 @@ bash scripts/publish-platforms.sh all <x.y.z>
 
 | 中文 | English |
 |:---|:---|
-| 已知限制：在 Windows 的 Git Bash 中，`react-native` 与 `mini-program` 会停止，因为 `node` 无法读取脚本传给它的 `/c/...` 路径。请在 macOS 上演练这两个平台。 | Known limit: in Git Bash on Windows, `react-native` and `mini-program` stop, because `node` cannot read the `/c/...` path that the script passes to it. Dry run these two on macOS. |
-
-| 中文 | English |
-|:---|:---|
 | 某个任务失败时：修复原因后，在 Actions 中手动启动 “Publish platforms”，输入 `tag`。已发布的版本会跳过。workflow 从该 tag 取脚本和源码，因此需要改代码的修复要用新版本号。 | When a job fails: fix the cause, then start "Publish platforms" by hand in Actions with the input `tag`. Published versions are skipped. The workflow takes the script and the sources from that tag, so a fix that changes code needs a new version. |
