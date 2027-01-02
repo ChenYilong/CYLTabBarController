@@ -682,9 +682,9 @@ vc.hidesBottomBarWhenPushed = NO;
 let navigationController = CYLBaseNavigationController(rootViewController: page)
 
 // Option 2, from a page
-let page = MyPage()
-page.hidesBottomBarWhenPushed = true
-navigationController?.cylPush(page, animated: false)
+let detail = MyPage()
+detail.hidesBottomBarWhenPushed = true
+navigationController?.cylPush(detail, animated: false)
 
 // Option 2, in your own UINavigationController subclass
 override func pushViewController(_ viewController: UIViewController, animated: Bool) {
