@@ -1199,7 +1199,8 @@ extension CYLTabBarController {
     @objc(cyl_enableLegacyGlass:)
     public func cylEnableLegacyGlass(_ configuration: CYLLegacyGlassConfiguration = CYLLegacyGlassConfiguration()) -> CYLLegacyGlass? {
         if #available(iOS 26.0, *) { return nil }
-        cylDisableLegacyGlass()
+        cylLegacyGlass?.uninstall()
+        objc_setAssociatedObject(self, &CYLLegacyGlassKeys.glass, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         loadViewIfNeeded()
         // [EN] The bar is a `CYLTabBar` once the view is loaded. [CN] 视图加载后 TabBar 即为 `CYLTabBar`。
         guard tabBarStyleType != .flatDesign, (tabBar as UITabBar).isKind(of: CYLTabBar.self) else { return nil }

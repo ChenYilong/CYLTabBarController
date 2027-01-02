@@ -1221,14 +1221,9 @@ extension CYLTabBar {
         if !CYLConstants.isLiquidGlassActive() {
             let multiplierOfTabBarHeight = cylMultiplierOfTabBarHeight()
             let constantOfPlusButtonCenterYOffset = cylConstantOfPlusButtonCenterYOffset(forTabBarHeight: tabBarHeight)
-            var centerY = tabBarHeight * multiplierOfTabBarHeight + constantOfPlusButtonCenterYOffset + cylTabBarStorage.plusButtonAlignmentOffset
-            // [EN] Legacy glass: as on Liquid Glass, a plus button without a title sits on the capsule's middle.
-            // [CN] 旧系统玻璃：与液态玻璃一致，没有标题的 PlusButton 位于胶囊中线。
-            if cylLegacyPlatterView != nil, let button = registeredPlusButton, (button.currentTitle ?? "").isEmpty,
-               (button.currentAttributedTitle?.length ?? 0) == 0, !button.cylPlusButtonAppliesCenterYOffsetWithoutTitle() {
-                // [EN] From the offset, not the capsule view: the capsule is not laid out on the first pass. [CN] 由偏移计算：首次布局时胶囊尚未排版。
-                centerY = tabBarHeight * 0.5 + cylTabBarStorage.plusButtonAlignmentOffset
-            }
+            let centerY = tabBarHeight * multiplierOfTabBarHeight + constantOfPlusButtonCenterYOffset + cylTabBarStorage.plusButtonAlignmentOffset
+            // [EN] Legacy glass keeps the configured vertical position, including for a plus button without a title.
+            // [CN] 旧系统玻璃保留配置的垂直位置，包括没有标题的 PlusButton。
             cylTabBarStorage.plusButton?.center = CGPoint(x: tabBarWidth * 0.5, y: centerY)
             if let plusButton {
                 let storage = cylTabBarStorage

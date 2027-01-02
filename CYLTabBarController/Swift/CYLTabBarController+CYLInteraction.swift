@@ -1682,6 +1682,7 @@ extension CYLTabBarController {
 // MARK: - [EN] Legacy glass (iOS 15 to 25) [CN] 旧系统玻璃（iOS 15 至 25）
 
 @MainActor private var cylLegacyGlassRequestedKey: UInt8 = 0
+@MainActor private var cylLegacyGlassDeclinedKey: UInt8 = 0
 
 extension CYLTabBarController {
     /// [EN] The same decision as for the Liquid Glass lens: the delegate's, YES without one. [CN] 与液态玻璃放大镜相同的判断：由代理决定，没有代理时为 YES。
@@ -1692,7 +1693,7 @@ extension CYLTabBarController {
     /// [EN] The app turned the legacy glass off, maybe before the first appearance: the `.liquidGlass` style no longer turns it on.
     /// [CN] App 关闭了旧系统玻璃（可能在首次显示之前）：`.liquidGlass` 样式不再自动启用它。
     @_spi(CYLLegacyGlass) public func cylDeclineRequestedLegacyGlass() {
-        objc_setAssociatedObject(self, &cylLegacyGlassRequestedKey, true, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(self, &cylLegacyGlassDeclinedKey, true, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 
     /// [EN] Below iOS 26, the `.liquidGlass` style turns the legacy glass on, once, if its module is linked. Nothing otherwise.
@@ -1702,10 +1703,11 @@ extension CYLTabBarController {
         // [EN] Unwrap the class before casting: a missing class cast straight to `AnyObject` becomes `NSNull`, which passes the next cast.
         // [CN] 先解包类再做类型转换：类不存在时直接转成 `AnyObject` 会得到 `NSNull`，它能通过下一步转换。
         guard tabBarStyleType == .liquidGlass, objc_getAssociatedObject(self, &cylLegacyGlassRequestedKey) == nil,
+              objc_getAssociatedObject(self, &cylLegacyGlassDeclinedKey) == nil,
               let found: AnyClass = NSClassFromString("CYLLegacyGlassAutoEnabler"), let enabler = (found as AnyObject) as? NSObjectProtocol else {
             return
         }
-        objc_setAssociatedObject(self, &cylLegacyGlassRequestedKey, true, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         _ = enabler.perform(NSSelectorFromString("enableOn:"), with: self)
+        objc_setAssociatedObject(self, &cylLegacyGlassRequestedKey, true, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 }
