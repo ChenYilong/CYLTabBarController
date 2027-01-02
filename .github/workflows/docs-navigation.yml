@@ -64,8 +64,70 @@ permissions:
   contents: read
 
 jobs:
+  # [EN] First job: `check` needs it, so no other job starts when the base does not merge. Same steps as `conflict-gate` of ios.yml
+  #      (docs/instructions/ci-cd.md, rule 25); change them there first, then in every copy.
+  # [CN] 第一个 job：`check` 需要它，基准分支无法合并时其他 job 都不启动。步骤与 ios.yml 的 `conflict-gate` 相同
+  #      （docs/instructions/ci-cd.md，规则 25）；先改那里，再改每个副本。
+  conflict-gate:
+    name: Merge conflicts
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Merge the base branch into the pull request head
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # [EN] Exit 2 = the test could not run (never a pass, and the check is red although no conflict was found); exit 1 = the base does not merge.
+          # [CN] 退出码 2：无法测试（绝不算通过；没有发现冲突，检查也显示为红色）；1：基准分支无法合并。
+          if [ -z "${BASE_REF:-}" ]; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: no base branch given (BASE_REF is empty)."
+            exit 2
+          fi
+          if ! git rev-parse --verify --quiet "origin/$BASE_REF^{commit}" > /dev/null; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: origin/$BASE_REF not found; fetch the base branch first (checkout with fetch-depth: 0)."
+            exit 2
+          fi
+          # [EN] Refuse before the trap exists: a merge in progress is not ours to abort. A local run of this block on a tree with uncommitted edits to tracked files
+          #      would also risk them in `git merge --abort`, so it refuses that too; in an Actions checkout no merge is in progress, so the first never fires there, and the second is skipped there (GITHUB_ACTIONS=true).
+          # [CN] 在设置 trap 之前拒绝：进行中的合并不归我们撤销。在有未提交的已跟踪文件改动的工作区本地运行本块，`git merge --abort` 也可能丢失这些改动，所以同样拒绝；
+          #      Actions 的检出没有进行中的合并，所以第一项在那里不会触发，第二项在那里被跳过（GITHUB_ACTIONS=true）。
+          if git rev-parse --verify --quiet MERGE_HEAD > /dev/null; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: a merge is in progress in this checkout; nothing was changed."
+            exit 2
+          fi
+          if [ "${GITHUB_ACTIONS:-}" != "true" ] && [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: tracked files have uncommitted changes that a merge abort could lose; nothing was changed."
+            exit 2
+          fi
+          # [EN] Undo the merge on every way out; it fails when no merge is pending (already up to date). [CN] 任何退出都撤销合并；没有进行中的合并（已是最新）时它会失败，忽略。
+          trap 'git merge --abort > /dev/null 2>&1 || true' EXIT
+          if git -c user.name=ci -c user.email=ci@localhost merge --no-commit --no-ff "origin/$BASE_REF"; then
+            echo "Merge conflicts: none; origin/$BASE_REF merges into $(git rev-parse --short HEAD)"
+            exit 0
+          fi
+          FILES="$(git diff --name-only --diff-filter=U)"
+          if [ -z "$FILES" ]; then
+            echo "::error::Cannot merge $BASE_REF into this pull request head, and git lists no conflicting file (see the git message above)."
+            exit 1
+          fi
+          echo "::error::Cannot merge $BASE_REF into this pull request head. Resolve the merge conflicts; the other jobs of this workflow are skipped."
+          echo "Conflicting files:"
+          while IFS= read -r f; do echo "  $f"; done <<< "$FILES"
+          exit 1
+
   check:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: conflict-gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

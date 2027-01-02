@@ -1,0 +1,6 @@
+<!-- [EN] Six icons at 180 pt, which is 144 px in the 390 pt wide screenshot: F4 to F6, original and template. [CN] 六个 180 pt 图标（390 pt 宽的截图中为 144 px）：F4 至 F6，原图与模板。 -->
+<view class="large-page" aria-label="Tint check, 144 px boxes">
+  <view wx:for="{{cells}}" wx:key="id" class="large-cell" style="left: {{item.left}}px; top: {{item.top}}px;" aria-label="{{item.id}}">
+    <cyl-tab-bar-item id="{{item.id}}" class="large-item" index="0" title="" image="{{item.image}}" selected-image="{{item.selectedImage}}" selected="{{false}}" image-size="{{item.size}}" icon-tint="{{item.iconTint}}" />
+  </view>
+</view>

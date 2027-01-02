@@ -78,7 +78,9 @@ class DemoTheme(
         return (0 until count).map { index ->
             val selected = icon(tabBarController.activity, iconNames[index % iconNames.size]) ?: return List(count) { emptyMap() }
             val faded = icon(tabBarController.activity, iconNames[index % iconNames.size])?.mutate()?.apply { alpha = FADED_ALPHA }
-            mapOf(CYLConstants.CYLTabBarItemImage to faded, CYLConstants.CYLTabBarItemSelectedImage to selected)
+            // [EN] Full-color art, drawn as it is, as the iOS demo's `alwaysOriginal`. [CN] 全彩图片按原图绘制，与 iOS 演示的 `alwaysOriginal` 相同。
+            mapOf(CYLConstants.CYLTabBarItemImage to faded, CYLConstants.CYLTabBarItemSelectedImage to selected,
+                  CYLConstants.CYLTabBarItemIconRenderingMode to "original")
         }
     }
 
