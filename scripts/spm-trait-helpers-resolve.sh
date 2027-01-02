@@ -55,6 +55,9 @@ resolve() {
   tools="$(head -1 "$manifest")"
   dependency="$(grep -o '\.package(url: "[^"]*CYLTabBarController-Swift\.git"[^)]*)' "$manifest" | head -1)"
   if [[ "$tools" != "// swift-tools-version"* || -z "$dependency" ]]; then echo "  error: no CYLTabBarController-Swift dependency in ${manifest#"$ROOT"/}" >&2; return 1; fi
+  # [EN] The local graph asks for the component by the same local path as the helper, as the component's manifest does when the example pins it.
+  # [CN] 本地依赖图中组件与 helper 使用同一本地路径引用库，与组件清单在示例固定本地路径时的选择一致。
+  if [[ "$graph" == local ]]; then dependency=".package(path: \"$ROOT/Example-Swift/LocalPackages/CYLTabBarController-Swift\")"; fi
   echo "    component: $dependency"
   mkdir -p "$dir/App/Sources/App" "$dir/Component/Sources/Component"
   cp -R "$helper" "$dir/CYLTabBarTraits"
@@ -84,7 +87,10 @@ let package = Package(
 )
 EOP
   (cd "$dir/App" && swift package --cache-path "$WORK/cache" resolve) > "$dir/resolve.log" 2>&1 || rc=$?
-  grep -E '^error|^\* |^Computed|could not be mapped' "$dir/resolve.log" | sed 's/^/    /' || true
+  grep -E '^error|^\* |^Computed|could not be mapped|Conflicting identity' "$dir/resolve.log" | sed 's/^/    /' || true
+  # [EN] A graph with two packages of one identity is a failure even when SwiftPM exits 0.
+  # [CN] 两个同标识包的依赖图即使 SwiftPM 退出码为 0 也算失败。
+  if grep -qi 'Conflicting identity' "$dir/resolve.log"; then echo "  error: Conflicting identity in the graph" >&2; rc=1; fi
   rm -rf "$dir/App/.build"
   return "$rc"
 }
