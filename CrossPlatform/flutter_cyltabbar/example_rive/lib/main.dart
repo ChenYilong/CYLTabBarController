@@ -668,7 +668,7 @@ class _RiveDemoState extends State<RiveDemo> {
   Widget build(BuildContext context) {
     final index = _tabs.indexWhere((tab) => tab.$1 == _selected);
     return Material(
-      color: _inkOf(context) == Colors.black ? Colors.white : Colors.black,
+      color: Colors.transparent,
       textStyle: TextStyle(color: _inkOf(context)),
       child: Stack(children: [
         Positioned.fill(child: KeyedSubtree(key: ValueKey(_selected), child: _page())),
