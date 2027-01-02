@@ -120,8 +120,8 @@ struct Index {
   private cylTagMeasuredSectionCount: Map<string, number> = new Map<string, number>();
   /** [EN] onReachEnd also fires on first layout; this distinguishes real user scrolling from initial fill. [CN] onReachEnd 在首次布局时也会触发；此标记用于区分用户滚动与初始填充。 */
   private cylUserScrolled: boolean = false;
-  /** [EN] True while a pull to refresh runs. [CN] 下拉刷新进行时为 true。 */
-  @State cylRefreshing: boolean = false;
+  /** [EN] True while a pull to refresh runs, one flag per tab (index in CYL_TABS): a shared flag made every visited page refresh. [CN] 下拉刷新进行时为 true，每个 Tab 一个标志（CYL_TABS 中的索引）：共用一个标志会使每个已访问页面一起刷新。 */
+  @State cylRefreshing: boolean[] = CYL_TABS.map(() => false);
   /** [EN] Items 33-37: tab interactions (#535). [CN] 第 33-37 项：Tab 交互（#535）。 */
   @State tapAnimation: CYLTabButtonTapAnimationType = CYLTabButtonTapAnimationType.None;
   @State feedbackStep: number = 0;
@@ -1228,13 +1228,13 @@ struct Index {
   }
 
   /** [EN] After a pull to refresh: the first page only, the next pages load again on scrolling. [CN] 下拉刷新后：只显示第一页，后续分组在滚动时再加载。 */
-  private cylRefreshTagPage(page: string): void {
+  private cylRefreshTagPage(page: string, index: number): void {
     const next = new Map<string, number>(this.cylTagShown);
     next.set(page, CYL_TAG_PAGE_SIZE);
     this.cylTagShown = next;
     this.cylTagLists.listFor(page, this.cylTagSections(page));
     setTimeout(() => {
-      this.cylRefreshing = false;
+      this.cylRefreshing[index] = false;
       this.cylFillTagPage(page);
     }, 800);
   }
@@ -1399,7 +1399,7 @@ struct Index {
       } else if (index !== CYLPlusButtonPageIndex) {
         // [EN] The refresh header (CYLRefreshNormalHeader): pull down to go back to the first page; the load-more footer is the last list item.
         // [CN] 刷新头（CYLRefreshNormalHeader）：下拉回到第一页；上拉加载尾部是列表的最后一项。
-        Refresh({ refreshing: $$this.cylRefreshing, builder: this.cylRefreshHeader() }) {
+        Refresh({ refreshing: $$this.cylRefreshing[index], builder: this.cylRefreshHeader() }) {
         List() {
           // [EN] The sections are one tag list (a titled header per section, More / Less after 3 rows, long press shows the subtitle);
           //      the badge samples stay rows, because a badge is drawn over a row's icon, which a tag has no place for.
@@ -1479,7 +1479,7 @@ struct Index {
         }
         .layoutWeight(1)
         .width('100%')
-        .onRefreshing(() => this.cylRefreshTagPage(identifier))
+        .onRefreshing(() => this.cylRefreshTagPage(identifier, index))
       } else {
         Column()
           .layoutWeight(1)
