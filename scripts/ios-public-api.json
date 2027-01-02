@@ -1,5 +1,5 @@
 {
- "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift; CYLTabCardItem with its members, CYLTabCardItemKind and the card supplier). 2026-12-23: the four tab order members of the \"More\" sheet and their delegate method, new in Swift.",
+ "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift; CYLTabCardItem with its members, CYLTabCardItemKind and the card supplier). 2026-12-23: the four tab order members of the \"More\" sheet and their delegate method, new in Swift. 2026-12-26: cyl_scrollMode, cyl_itemSpaceInScrollMode and their configuration keys, new in Swift.",
  "symbols": [
   {
    "header": "CYLTabBarController/CYLBadgeView/CAAnimation+CYLBadgeExtention.h",
@@ -3887,7 +3887,7 @@
    "owner": "",
    "name": "CYLTabBarItemIconRenderingMode",
    "key": "CYLTabBarItemIconRenderingMode",
-   "comment": "FIX: issue #787 (and #159, #465, #588). How a tab's icon takes its colors, after Kongzue Tabbar's `noDyeing` and `focusColor` / `normalColor`: - `CYLTabBarItemIconRenderingMode` (a tab) / `CYLTabBarControllerIconRenderingMode` (every tab without its own): \"template\": the icon is tinted, so one image serves both states (no selected image needed): unselected with `CYLTabBarItemIconColor`, selected with `CYLTabBarItemSelectedIconColor`, else the tab bar's tint colors. \"original\": the icon keeps its own colors, even when an icon color is set (the fix for gray icons, #465 / #588). \"automatic\" (default): as before: on iOS image names keep their colors and template images (SF Symbols) are tinted; on Android an icon is tinted when it has an icon color. - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`: the icon colors of every tab without its own (\"#RRGGBB\" in a file, or a UIColor), like Kongzue Tabbar's `normalColor` / `focusColor` for icons. iOS and Android (`CYLConstants`, same keys); React Native and Flutter are a TODO in docs/Tab-Item-Colors.md."
+   "comment": "FIX: issue #787 (and #159, #465, #588). How a tab's icon takes its colors, after Kongzue Tabbar's `noDyeing` and `focusColor` / `normalColor`: - `CYLTabBarItemIconRenderingMode` (a tab) / `CYLTabBarControllerIconRenderingMode` (every tab without its own): \"template\": the icon is tinted, so one image serves both states (no selected image needed): unselected with `CYLTabBarItemIconColor`, selected with `CYLTabBarItemSelectedIconColor`, else the tab bar's tint colors. \"original\": the icon keeps its own colors, even when an icon color is set (the fix for gray icons, #465 / #588). \"automatic\" (default): on iOS image names keep their colors and template images (SF Symbols) are tinted; on Android it goes by where the image came from: a name, path or URL keeps its colors, even with an icon color; a \"system:\" name is a template; a drawable passed as an object is a template on Default and Liquid Glass and original in FlatDesign; an icon set with `setTabBarItemIcon` is never tinted. - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`: the icon colors of every tab without its own (\"#RRGGBB\" in a file, or a UIColor), like Kongzue Tabbar's `normalColor` / `focusColor` for icons. iOS and Android (`CYLConstants`, same keys); React Native and Flutter are a TODO in docs/Tab-Item-Colors.md."
   },
   {
    "header": "CYLTabBarController/CYLTabBarController.h",
@@ -11456,6 +11456,38 @@
    "name": "-tabBarController:didReorderTabsWithIdentifiers:",
    "key": "CYLTabBarControllerDelegate -tabBarController:didReorderTabsWithIdentifiers:",
    "comment": "The tabs were reordered or the order was reset."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "property",
+   "owner": "CYLTabBarController",
+   "name": "cyl_scrollMode",
+   "key": "CYLTabBarController cyl_scrollMode",
+   "comment": "Whether the tabs that do not fit scroll sideways (CYLTabBarScrollMode). Default fixed. Only the FlatDesign tab bar scrolls."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "property",
+   "owner": "CYLTabBarController",
+   "name": "cyl_itemSpaceInScrollMode",
+   "key": "CYLTabBarController cyl_itemSpaceInScrollMode",
+   "comment": "The space between tabs in the scrollable mode, in points. Default 24."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "constant",
+   "owner": "",
+   "name": "CYLTabBarControllerScrollMode",
+   "key": "CYLTabBarControllerScrollMode",
+   "comment": "Configuration key of cyl_scrollMode: \"fixed\" (default) or \"scrollable\"."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "constant",
+   "owner": "",
+   "name": "CYLTabBarControllerItemSpaceInScrollMode",
+   "key": "CYLTabBarControllerItemSpaceInScrollMode",
+   "comment": "Configuration key of cyl_itemSpaceInScrollMode: a number of 0 or more. Default 24."
   }
  ]
 }

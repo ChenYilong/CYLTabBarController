@@ -81,6 +81,7 @@ Related, not a removal:
 
 ## Other limits
 
+- A disabled plus button (`isEnabled = false`) with a plus child view controller blocks that page: swipe, the slot under it, the system tab bar (its item is disabled with it) and VoiceOver. Code (`selectedIndex`) still selects it. [docs/Tab-Interactions.md](../../../Tab-Interactions.md), "Swipe to switch tabs".
 - iOS 27.1 vertical bar (`allowsVerticalBar`, unfolded iPhone Duo): the Y offset methods are ignored, because the button is centered in the bar. Tabs are stacked there, so only the plus button's picture (its frame for a background image or an empty one) is checked before the tabs: `touchableAreaOutsets`, `touchableAreaScale` and `-touchableRect` never take a neighbouring tab's taps. Interactive subviews still get their touches.
 - Taps and `tabBarController:didSelectControl:`: use `plusButton.reportsTapsToDelegate` (default YES; NO keeps the plus button's taps out). ⚠️ `cyl_userInteractionDisabled` / `cyl_shouldNotSelect` are deprecated: they were also the library's selection lock, so the plus button stopped reporting once its page was selected. Do not decide reporting from the layout at creation. See [docs/PlusButton-Badge.md](../../../PlusButton-Badge.md).
 - Touchable area on Liquid Glass: points above the bar reach the plus button through `CYLTabBarOverflowTouchView` (iOS 26+), but a point in a neighboring tab's column goes to the system tab bar's gesture, not the plus button. Do not override `-touchableRect` to return `frame`: it disables `touchableAreaOutsets` and `touchableAreaScale`.

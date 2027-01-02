@@ -750,6 +750,13 @@ open class CYLTabBarHostView: UIView {
             let context = generatedTabBarContext ?? "CYLTabBarHostView-\(UUID().uuidString)"
             generatedTabBarContext = context
             configuration[cylTabBarControllerContext] = context
+        } else if let stale = generatedTabBarContext, (configuration[cylTabBarControllerContext] as? String) != stale {
+            // [EN] The configuration names its own context now: the generated one's plus button is no longer this host's. Remove it here,
+            //      not at deinit, so it does not stay registered while the host lives. An equal context is kept: deinit removes it.
+            // [CN] 配置现在指定了自己的 context：生成的 context 下的 PlusButton 不再属于本宿主。在此移除，而不是等到 deinit，避免宿主存活期间
+            //      它一直保留登记。与生成的 context 相同时保留它：由 deinit 移除。
+            CYLPlusButton.remove(forTabBarContext: stale)
+            generatedTabBarContext = nil
         }
         // [EN] The pages belong to the host: each tab gets an empty, transparent one. [CN] 页面由宿主绘制：每个 Tab 得到一个透明的空页面。
         // FIX: on iOS 17.5 the host view added no tab bar: the resolver was dropped, so every tab was skipped.

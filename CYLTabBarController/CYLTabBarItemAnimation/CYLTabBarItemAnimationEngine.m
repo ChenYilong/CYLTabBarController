@@ -5,6 +5,8 @@
 //  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
 //
 
+// CYL-SWIFT-MIGRATION: objc-required — [EN] the C forwarders below: a Swift `@_cdecl` bridged return crashes Swift 6.2 importers. [CN] 下面的 C 转发函数：Swift 的 `@_cdecl` 桥接返回类型会使 Swift 6.2 的导入方崩溃。
+
 #import "CYLTabBarItemAnimationEngine.h"
 // [EN] The shared reader of a URL's options, from CYLUtils. [CN] 读取 URL 选项的共用函数，来自 CYLUtils。
 #if __has_include("../CYLUtils/CYLAnimationKeys.h")
@@ -16,6 +18,43 @@
 #import "../CYLUtils/CYLUtilsMacros.h"
 #else
 #import "CYLUtilsMacros.h"
+#endif
+
+// [EN] FIX: these three public C names are Objective-C forwarders to the Swift implementations
+//      (Swift/UIControl+CYLTabBarItemAnimation.swift): exported by `@_cdecl` directly, they crashed the Swift 6.2 compiler (Xcode 26.2
+//      and 26.3) in a module that imports the header. They stay outside the guard below: every build of Core exports them. The
+//      internal names are declared here only, never in a header Swift can import.
+// [CN] FIX：这三个公开的 C 名称是转发到 Swift 实现（Swift/UIControl+CYLTabBarItemAnimation.swift）的 Objective-C 函数：直接用 `@_cdecl`
+//      导出时，导入该头文件的模块会使 Swift 6.2 编译器（Xcode 26.2、26.3）崩溃。它们位于下面的条件编译之外：Core 的任何构建都导出它们。
+//      内部名称只在本文件声明，不放入 Swift 可导入的头文件。
+FOUNDATION_EXTERN NSArray * _Nonnull _CYLTabBarItemsAttributesAddingLottieFilesSwift(NSArray * _Nonnull attributes, NSArray * _Nonnull lottieFileNames, NSBundle * _Nullable bundle);
+FOUNDATION_EXTERN NSDictionary * _Nonnull _CYLTabBarItemAttributesAddingAnimationFileSwift(NSDictionary * _Nonnull attributes, NSString * _Nonnull fileName, NSBundle * _Nullable bundle);
+FOUNDATION_EXTERN NSArray * _Nonnull _CYLTabBarItemsAttributesAddingAnimationFilesSwift(NSArray * _Nonnull attributes, NSArray * _Nonnull fileNames, NSBundle * _Nullable bundle);
+
+NSArray * _Nonnull CYLTabBarItemsAttributesAddingLottieFiles(NSArray * _Nonnull attributes, NSArray * _Nonnull lottieFileNames, NSBundle * _Nullable bundle) {
+    return _CYLTabBarItemsAttributesAddingLottieFilesSwift(attributes, lottieFileNames, bundle);
+}
+
+NSDictionary * _Nonnull CYLTabBarItemAttributesAddingAnimationFile(NSDictionary * _Nonnull attributes, NSString * _Nonnull fileName, NSBundle * _Nullable bundle) {
+    return _CYLTabBarItemAttributesAddingAnimationFileSwift(attributes, fileName, bundle);
+}
+
+NSArray * _Nonnull CYLTabBarItemsAttributesAddingAnimationFiles(NSArray * _Nonnull attributes, NSArray * _Nonnull fileNames, NSBundle * _Nullable bundle) {
+    return _CYLTabBarItemsAttributesAddingAnimationFilesSwift(attributes, fileNames, bundle);
+}
+
+// [EN] FIX: the same forwarder for the PAG helper (Swift/CYLPAGTabBarItemAttributes.swift). `CYL_PAG_SWIFT_HELPER` is set by the
+//      `PAG` and `PAGEnterprise` subspecs beside the Swift condition `CYL_PAG_AVAILABLE`, which this file cannot read. The C macro
+//      `CYL_PAG_AVAILABLE` is not the same condition: it is also 1 in builds that do not compile the Swift helper (link error).
+// [CN] FIX：PAG 工具函数（Swift/CYLPAGTabBarItemAttributes.swift）的同样转发。`CYL_PAG_SWIFT_HELPER` 由 `PAG` 与 `PAGEnterprise`
+//      子库在 Swift 条件 `CYL_PAG_AVAILABLE` 旁设置（本文件读不到 Swift 条件）。同名 C 宏并非同一条件：在不编译该 Swift 函数的
+//      构建中它也可能为 1（会导致链接错误）。
+#if CYL_PAG_SWIFT_HELPER
+FOUNDATION_EXTERN NSArray<NSDictionary *> * _Nonnull _CYLTabBarItemsAttributesAddingPAGFilesSwift(NSArray<NSDictionary *> * _Nonnull attributes, NSArray<NSString *> * _Nonnull pagFileNames, NSBundle * _Nullable bundle);
+
+NSArray<NSDictionary *> * _Nonnull CYLTabBarItemsAttributesAddingPAGFiles(NSArray<NSDictionary *> * _Nonnull attributes, NSArray<NSString *> * _Nonnull pagFileNames, NSBundle * _Nullable bundle) {
+    return _CYLTabBarItemsAttributesAddingPAGFilesSwift(attributes, pagFileNames, bundle);
+}
 #endif
 
 // [EN] The tab buttons' side of the engine, part of Core: compiled only when an animation subspec brings the engine.
