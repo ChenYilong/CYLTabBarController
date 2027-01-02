@@ -98,7 +98,10 @@ function cylHasAnimationViews() {
   return miniProgram.evaluate(() => {
     const pages = getCurrentPages();
     const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
-    return bar.selectAllComponents('.cyl-tab-item').some((item) => Boolean(item.selectComponent('#cyl-item-animation')));
+    return bar.selectAllComponents('.cyl-tab-item').some((item) => {
+      const icon = item.selectComponent('#cyl-item-icon');
+      return Boolean(icon && icon.selectComponent('#cyl-animated-item-engine'));
+    });
   });
 }
 
@@ -263,7 +266,8 @@ test('the playback controls reach the bar: speed, loop, Play all', async () => {
         loop: bar.data.animationLoop,
         // [EN] DevTools: one layer, the image of the canvas, also while playing. [CN] 开发者工具：只有一个图层（画布的图片），播放时也一样。
         snapshots: bar.selectAllComponents('.cyl-tab-item').map((item) => {
-          const view = item.selectComponent('#cyl-item-animation');
+          const icon = item.selectComponent('#cyl-item-icon');
+          const view = icon && icon.selectComponent('#cyl-animated-item-engine');
           // [EN] GIF icons are <image>s: no canvas, so no second layer. [CN] GIF 图标是 <image>：没有画布，因此不会有第二个图层。
           return view ? Boolean(view.data.cylCovered && view.data.cylSnapshot) : true;
         }),
@@ -334,7 +338,8 @@ test('the animated icons stay in the bar during and after a page scroll (WeChat 
     const pages = getCurrentPages();
     const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
     return bar.selectAllComponents('.cyl-tab-item').map((item) => {
-      const view = item.selectComponent('#cyl-item-animation');
+      const icon = item.selectComponent('#cyl-item-icon');
+      const view = icon && icon.selectComponent('#cyl-animated-item-engine');
       return Boolean(view && view.data.cylCovered && view.data.cylSnapshot);
     });
   });
@@ -385,7 +390,8 @@ function cylIconLayers() {
     const pages = getCurrentPages();
     const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
     return bar.selectAllComponents('.cyl-tab-item').map((item) => {
-      const view = item.selectComponent('#cyl-item-animation');
+      const icon = item.selectComponent('#cyl-item-icon');
+      const view = icon && icon.selectComponent('#cyl-animated-item-engine');
       return { oneLayer: Boolean(view.data.cylCovered && view.data.cylSnapshot), image: view.data.cylSnapshot };
     });
   });

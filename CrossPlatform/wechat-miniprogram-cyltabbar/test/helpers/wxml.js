@@ -6,6 +6,7 @@
  *      每个 `{{name}}` 都解析到数据键、属性或循环变量，循环中的每个 `item.field` 都是组件真正放进该列表的字段。
  */
 const fs = require('node:fs')
+const path = require('node:path')
 
 /** [EN] The attribute that starts at `j`, put into `attrs`; returns where it ends. [CN] 从 `j` 开始的属性，放入 `attrs`；返回其结束位置。 */
 function readAttribute(source, j, attrs) {
@@ -65,7 +66,21 @@ function parse(text) {
   return root
 }
 
-const readTemplate = (file) => parse(fs.readFileSync(file, 'utf8'))
+/**
+ * [EN] A template's text with its `<include>` expanded in place, as WeChat does. A file included twice (the bar's slots, one copy for each scroll
+ *      mode) is expanded once, so a test sees every element of it once.
+ * [CN] 按微信的方式把模板中的 `<include>` 原地展开后的文本。被引入两次的文件（TabBar 的槽位，两种滚动模式各一份）只展开一次，使测试中每个元素只出现一次。
+ */
+function readSource(file) {
+  const seen = new Set()
+  return fs.readFileSync(file, 'utf8').replace(/<include src="([^"]+)" \/>/g, (all, name) => {
+    if (seen.has(name)) return ''
+    seen.add(name)
+    return readSource(path.join(path.dirname(file), name))
+  })
+}
+
+const readTemplate = (file) => parse(readSource(file))
 
 const TOP_SCOPE = Object.freeze({ vars: Object.freeze([]), list: null })
 
@@ -136,4 +151,4 @@ function find(tree, test) {
   return found
 }
 
-module.exports = { parse, readTemplate, walk, expressions, paths, unresolved, find }
+module.exports = { parse, readSource, readTemplate, walk, expressions, paths, unresolved, find }

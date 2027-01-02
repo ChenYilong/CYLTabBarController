@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Référence faible : trouvée vivante %@, nil après libération %@. De %@ au bouton de l’onglet sélectionné : %@";
 "点击声 + 触感反馈" = "Clic + haptique";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Rebond + feu d’artifice d’étoiles (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Touchez les flèches à droite pour appeler cyl_switchToAdjacentTabWithStep:-1 / 1. Comme un balayage, il ignore le PlusButton et vérifie la connexion. Dernier résultat : %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Touchez les flèches à droite pour appeler cyl_switchToAdjacentTabWithStep:-1 / 1. Comme un balayage, il s'arrête sur un PlusButton qui a une page et vérifie la connexion. Dernier résultat : %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Touchez pour changer, puis touchez un onglet ou le PlusButton pour l’écouter. L’haptique ne vibre que sur un appareil réel. Actuel : %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Touchez pour exécuter : cyl_setWeakAssociatedObject:forKey: renvoie nil une fois l’objet libéré ; cyl_nearestControlBelowView: trouve le bouton de l’onglet sélectionné à partir de son icône.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Touchez pour changer. cyl_tabBarItemLongPressDuration : %@ s, cyl_tabButtonLongPressMinimumDuration : %@ s, cyl_tabBarItemDoubleTapInterval : %@ s";

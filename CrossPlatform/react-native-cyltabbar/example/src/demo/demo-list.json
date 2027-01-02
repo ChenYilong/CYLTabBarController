@@ -263,7 +263,7 @@
      "id": "adjacentTab",
      "icon": "arrow_left_arrow_right",
      "title": "Previous / next tab (issue #535)",
-     "subtitle": "Tap the arrows on the right to call cyl_switchToAdjacentTabWithStep:-1 / 1. Like a swipe, it skips the PlusButton and checks login. Last result: {adjacent}",
+     "subtitle": "Tap the arrows on the right to call cyl_switchToAdjacentTabWithStep:-1 / 1. Like a swipe, it stops at a PlusButton that has a page and checks login. Last result: {adjacent}",
      "accessory": "arrows"
     },
     {

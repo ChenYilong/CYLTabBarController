@@ -177,7 +177,7 @@ test('tab URL option renderingMode= is read; tab bars pass no mode without optio
   const source = fs.readFileSync(path.join(__dirname, '../src/cyl-tab-bar/index.js'), 'utf8')
   assert.match(source, /animationRenderingMode: lottie\.renderingMode \|\| '',/)
   assert.match(source, /animationTint: '', animationDarkTint: '', animationRenderingMode: ''/)
-  assert.match(fs.readFileSync(path.join(__dirname, '../src/cyl-tab-bar/index.wxml'), 'utf8'), /animation-rendering-mode="\{\{item\.item\.animationRenderingMode\}\}"/)
+  assert.match(require('./helpers/wxml').readSource(path.join(__dirname, '../src/cyl-tab-bar/index.wxml')), /animation-rendering-mode="\{\{item\.item\.animationRenderingMode\}\}"/)
   assert.match(fs.readFileSync(path.join(__dirname, '../src/cyl-tab-bar-item/index.wxml'), 'utf8'), /animation-rendering-mode="\{\{m\.animationRenderingMode\}\}"/)
   assert.equal(require('../src/cyl-tab-bar-item/cyl_tab_bar_item_model').cylItemModel({ animationRenderingMode: 'alwaysOriginal' }).animationRenderingMode, 'alwaysOriginal')
 })

@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "약한 참조: 살아 있을 때 가져옴 %@, 해제 후 nil %@. %@에서 선택된 탭 버튼 찾기: %@";
 "点击声 + 触感反馈" = "클릭음 + 햅틱";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "바운스 + 별 불꽃 (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "오른쪽 화살표를 탭하여 cyl_switchToAdjacentTabWithStep:-1 / 1를 호출합니다. 스와이프처럼 PlusButton을 건너뛰고 로그인을 확인합니다. 마지막 결과: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "오른쪽 화살표를 탭하여 cyl_switchToAdjacentTabWithStep:-1 / 1를 호출합니다. 스와이프처럼 페이지가 있는 PlusButton에서 멈추고 로그인을 확인합니다. 마지막 결과: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "탭하여 전환한 다음 아무 탭이나 PlusButton을 탭해 들어 보세요. 햅틱은 실제 기기에서만 진동합니다. 현재: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "탭하여 실행: cyl_setWeakAssociatedObject:forKey:는 객체가 해제되면 nil을 반환합니다. cyl_nearestControlBelowView:는 선택된 탭의 아이콘에서 버튼을 찾습니다.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "탭하여 전환. cyl_tabBarItemLongPressDuration: %@초, cyl_tabButtonLongPressMinimumDuration: %@초, cyl_tabBarItemDoubleTapInterval: %@초";

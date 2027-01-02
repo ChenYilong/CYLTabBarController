@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Słabe odwołanie: pobrane za życia %@, nil po zwolnieniu %@. Od %@ do przycisku wybranej karty: %@";
 "点击声 + 触感反馈" = "Kliknięcie + haptyka";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Odbicie + gwiezdne fajerwerki (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Stuknij strzałki po prawej, aby wywołać cyl_switchToAdjacentTabWithStep:-1 / 1. Jak przesunięcie, pomija PlusButton i sprawdza logowanie. Ostatni wynik: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Stuknij strzałki po prawej, aby wywołać cyl_switchToAdjacentTabWithStep:-1 / 1. Jak przesunięcie, zatrzymuje się na przycisku PlusButton, który ma stronę, i sprawdza logowanie. Ostatni wynik: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Stuknij, aby przełączyć, a potem stuknij dowolną kartę lub PlusButton, aby usłyszeć. Haptyka wibruje tylko na prawdziwym urządzeniu. Teraz: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Stuknij, aby uruchomić: cyl_setWeakAssociatedObject:forKey: zwraca nil po zwolnieniu obiektu; cyl_nearestControlBelowView: znajduje przycisk wybranej karty na podstawie jej ikony.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Stuknij, aby przełączyć. cyl_tabBarItemLongPressDuration: %@ s, cyl_tabButtonLongPressMinimumDuration: %@ s, cyl_tabBarItemDoubleTapInterval: %@ s";

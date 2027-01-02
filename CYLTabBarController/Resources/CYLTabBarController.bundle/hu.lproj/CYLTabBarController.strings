@@ -295,7 +295,7 @@
 "弱引用：存活时取到 %@，释放后为 nil %@。从 %@ 找到选中的 Tab 按钮：%@" = "Gyenge hivatkozás: élve megvan %@, felszabadítás után nil %@. %@ elemtől a kijelölt lap gombjáig: %@";
 "点击声 + 触感反馈" = "Kattanás + haptika";
 "弹性 + 星星烟花（CYLTabButtonBounceAnimation.fireworksImage）" = "Pattanás + csillagtűzijáték (CYLTabButtonBounceAnimation.fireworksImage)";
-"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Koppintson a jobb oldali nyilakra a(z) cyl_switchToAdjacentTabWithStep:-1 / 1 hívásához. A húzáshoz hasonlóan kihagyja a PlusButtont és ellenőrzi a bejelentkezést. Utolsó eredmény: %@";
+"点击右侧箭头调用 cyl_switchToAdjacentTabWithStep:-1 / 1，与滑动相同会跳过 PlusButton 并检查登录。上次返回：%@" = "Koppintson a jobb oldali nyilakra a(z) cyl_switchToAdjacentTabWithStep:-1 / 1 hívásához. A húzáshoz hasonlóan megáll az olyan PlusButtonon, amelynek van oldala, és ellenőrzi a bejelentkezést. Utolsó eredmény: %@";
 "点击切换，然后点击任意 Tab 或 PlusButton 试听。触感反馈只在真机上振动。当前：%@" = "Koppintson a váltáshoz, majd koppintson bármelyik lapra vagy a PlusButtonra a meghallgatáshoz. A haptika csak valódi eszközön rezeg. Most: %@";
 "点击运行：cyl_setWeakAssociatedObject:forKey: 在对象释放后返回 nil；cyl_nearestControlBelowView: 从选中 Tab 的图标找到它的按钮。" = "Koppintson a futtatáshoz: a(z) cyl_setWeakAssociatedObject:forKey: nil-t ad vissza az objektum felszabadítása után; a(z) cyl_nearestControlBelowView: a kijelölt lap ikonjából megtalálja a gombját.";
 "点击切换。cyl_tabBarItemLongPressDuration：%@ 秒，cyl_tabButtonLongPressMinimumDuration：%@ 秒，cyl_tabBarItemDoubleTapInterval：%@ 秒" = "Koppintson a váltáshoz. cyl_tabBarItemLongPressDuration: %@ mp, cyl_tabButtonLongPressMinimumDuration: %@ mp, cyl_tabBarItemDoubleTapInterval: %@ mp";
