@@ -76,7 +76,7 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   - with ordinary unpushed commits, rebase only those onto `origin/<branch>`. On a stack member that the newest notice
     names, do that only if its `<sha>` is an ancestor of both `<branch>` and `origin/<branch>`. On a stack member that no
     notice names, do that only if `git merge-base --fork-point origin/<branch> <branch>` prints the same SHA as
-    `git merge-base origin/<branch> <branch>`. Otherwise stop and report;
+    `git merge-base origin/<branch> <branch>` (if it prints nothing, stop and report). Otherwise stop and report;
   - with an unpushed merge of `master` or the base branch, do not rebase: note your ordinary unpushed commits with
     `git log --first-parent --no-merges origin/<branch>..HEAD`, then, for a pull request that is in a stack, stop and
     report to the owner; otherwise run `git reset --hard origin/<branch>` (clean tree), make the merge again, then
@@ -226,8 +226,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - Push early and open the pull request once the change is substantial; the PR body closes the issue (`Closes #N`).
 - Before merging, squash the PR into a single commit and push with `--force-with-lease` (never a plain force push).
   A push after a squash names the commit it expects on `origin`: `git push --force-with-lease=<branch>:<sha> origin <branch>`,
-  where `<sha>` is your local `<branch>`, pushed and read before the squash. If `origin/<branch>` differs
-  from it, do not squash yet.
+  where `<sha>` is your local `<branch>`, pushed and read before the squash (read it again after any reset). If
+  `origin/<branch>` differs from it, do not squash yet: run `git fetch`, bring in what Gitar committed as above, push,
+  then read `<sha>` again.
   On someone else's branch, merge `master` in instead of rebasing.
   No local squash for a pull request that is in a stack, or that another open pull request is based on; and no merge of
   `master` or of its base branch into one that is in a stack: see "Stacked pull requests".
