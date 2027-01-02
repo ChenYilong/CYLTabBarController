@@ -1399,7 +1399,7 @@ struct Index {
       ForEach([this.tabBarKey], (key: number) => {
       CYLTabBarController({
         tabBarStyleType: this.styleType,
-        // [EN] A skin's bar color tints the FlatDesign and Liquid Glass bars too. [CN] 皮肤的 TabBar 颜色也用于扁平样式与液态玻璃。
+        // [EN] A skin's bar color tints the FlatDesign bar only; the Liquid Glass bar stays see-through. [CN] 皮肤的 TabBar 颜色只用于扁平样式；液态玻璃的 TabBar 保持透明。
         barTintColor: this.theme.bar,
         tabBarItemsAttributes: this.tabs,
         plusButton: this.plus,

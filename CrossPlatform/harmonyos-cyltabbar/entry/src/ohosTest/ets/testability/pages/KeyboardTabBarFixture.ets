@@ -1,6 +1,6 @@
 import { CYLTabBarController, CYLTabBarItemAttributes, CYLTabBarStyleType } from 'cyl-tab-bar-controller';
 
-/** [EN] The colors of the bar and of the field, and of nothing else on the page: CYLKeyboardTabBar.test looks for them in the pixels of the window. [CN] 仅用于 TabBar 与搜索框的颜色：CYLKeyboardTabBar.test 在窗口像素中查找它们。 */
+/** [EN] The colors of the bar and of the field, and of nothing else on the page: CYLKeyboardTabBar.test looks for them in the pixels of the window (Liquid Glass paints no bar colour, so its bar rows come from the layout). [CN] 仅用于 TabBar 与搜索框的颜色：CYLKeyboardTabBar.test 在窗口像素中查找它们（液态玻璃不绘制 TabBar 颜色，其行取自布局）。 */
 const CYL_KEYBOARD_BAR_COLOR: string = '#FF00FF';
 const CYL_KEYBOARD_FIELD_COLOR: string = '#FFE000';
 
