@@ -170,12 +170,26 @@ test('the glass capsule is the button, 4 pt from the bar edge; the slots meet an
   assert.equal(1 + Number(side), 4, 'inset')
   // [EN] The slots do not overlap (a tap reaches only its own slot): no negative margin between tabs. [CN] 槽位不重叠（点击只到达自己的槽位）：Tab 之间没有负边距。
   assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab + .cyl-tab'), undefined)
-  // [EN] Each lens reaches 10 pt past its slot on each side, except at the bar's two ends (10 + 10 = the 20 pt iOS overlap per pair).
-  // [CN] 每个透镜在槽位两侧各伸出 10 pt，TabBar 两端除外（10 + 10 即 iOS 每对 20 pt 的重叠）。
-  assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab').declarations['--cyl-lens-overhang-left'], '10px')
-  assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab').declarations['--cyl-lens-overhang-right'], '10px')
-  assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab:first-child').declarations['--cyl-lens-overhang-left'], '0px')
-  assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab:last-child').declarations['--cyl-lens-overhang-right'], '0px')
+  // [EN] Each lens reaches 10 pt past its slot on each side, the two ends included; the ends add 10 pt of padding on their outer side, so their tap area reaches the bar edge.
+  // [CN] 每个透镜在槽位两侧各伸出 10 pt，两端同样；两端在外侧加 10 pt 内边距，使其点击区域到达 TabBar 边缘。
+  const tab = rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab').declarations
+  assert.equal(tab['--cyl-lens-overhang-left'], '10px')
+  assert.equal(tab['--cyl-lens-overhang-right'], '10px')
+  assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab:first-child').declarations['padding-left'], '10px')
+  assert.equal(rules(BAR).find((rule) => rule.selector === '.cyl-style-liquidGlass > .cyl-tab:last-child').declarations['padding-right'], '10px')
+  // [EN] Geometry of a 345.85 pt bar with 5 slots: slot (345.85 - 20) / 5 = 65.17; the first icon is 10 + 65.17 / 2 = 42.6 pt from the capsule edge,
+  //      so its lens (slot + 20 = 85.17 pt, centred on the icon) starts at the capsule edge (4 pt from the bar edge). The last tab ends there too.
+  // [CN] 345.85 pt 宽、5 个槽位的几何：槽位 (345.85 - 20) / 5 = 65.17；首个图标距胶囊边 10 + 65.17 / 2 = 42.6 pt，因此其透镜
+  //      （槽位 + 20 = 85.17 pt，以图标为中心）从胶囊边开始（距 TabBar 边 4 pt）。末个 Tab 的透镜同样止于胶囊边。
+  const bar = 345.85
+  const slot = (bar - 20) / 5
+  const lensWidth = slot + 20
+  assert.ok(Math.abs(slot - 65.17) < 0.005, String(slot))
+  const firstIcon = 10 + slot / 2
+  assert.ok(Math.abs(firstIcon - 42.6) < 0.05, String(firstIcon))
+  assert.ok(Math.abs(firstIcon - lensWidth / 2) < 0.01, 'the first lens starts at the capsule edge')
+  const lastIcon = bar - 10 - slot / 2
+  assert.ok(Math.abs(lastIcon + lensWidth / 2 - bar) < 0.01, 'the last lens ends at the capsule edge')
   assert.match(read(ITEM), /\.cyl-item-style-liquidGlass \.cyl-item-glass-lens \{[^}]*left: calc\(-1 \* var\(--cyl-lens-overhang-left, 0px\)\);/)
   // [EN] A button is its title plus the side padding. The padding comes from the iOS Messages reference: the button is 93.73 pt and its title
   //      47.7 pt (143 px at 3 px per pt), so (93.73 - 47.7) / 2 = 23.0 pt (13.0 pt slot padding + 10 pt overlap per side).
@@ -216,7 +230,7 @@ test('a held glass lens grows 8 pt on each side and to 70 pt high (insets), and 
   const above = ['cyl-item-style-liquidGlass', 'cyl-item-pressed']
   assert.equal(computed(ITEM, held, above, 'top'), '-4px')
   assert.equal(computed(ITEM, held, above, 'bottom'), '-4px')
-  // [EN] The 8 pt are added to the lens's overhang past its slot (the bar's variable; 0 at the bar's ends, 10 pt elsewhere). [CN] 8 pt 加在透镜超出槽位的 overhang 之上（TabBar 的变量；两端为 0，其他处为 10 pt）。
+  // [EN] The 8 pt are added to the lens's overhang past its slot (the bar's variable, 10 pt at every slot, the bar's ends included). [CN] 8 pt 加在透镜超出槽位的 overhang 之上（TabBar 的变量；两端为 0，其他处为 10 pt）。
   assert.equal(computed(ITEM, held, above, 'left'), 'calc(-8px - var(--cyl-lens-overhang-left, 0px))')
   assert.equal(computed(ITEM, held, above, 'right'), 'calc(-8px - var(--cyl-lens-overhang-right, 0px))')
   assert.equal(computed(ITEM, ['cyl-item-glass-lens'], ['cyl-item-style-liquidGlass'], 'transform'), undefined)

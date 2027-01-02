@@ -47,6 +47,8 @@ const CYL_ITEM_TITLE_HEIGHT = 14;
 const CYL_PLUS_TITLE_HEIGHT = 14;
 // [EN] The glass tab titles' move down to the iOS height (35.7 pt; master placed them 2.2 pt higher). [CN] 玻璃上 Tab 标题下移至 iOS 高度（35.7 pt；master 的位置高 2.2 pt）。
 const CYL_GLASS_TITLE_SHIFT = 2.2;
+// [EN] The 10 pt of end padding the first glass slot carries (index.wxss; the same 10 pt overhang at every end). [CN] 首个玻璃槽位带有的 10 pt 端部内边距（index.wxss；两端同为 10 pt 的 overhang）。
+const CYL_GLASS_END_SPACE = 10;
 
 /**
  * [EN] The line of the tab titles, from the first tab: its icon height (animation or image size, else 28 px, as
@@ -1150,7 +1152,10 @@ Component({
           this.cylMeasuredGen = generation;
           this.cylMeasuredSignature = signature;
           this.cylSlotLeftKeys = keys;
-          this.cylSlotLefts = rects.map((rect) => rect.left);
+          // [EN] On glass the first slot carries 10 pt of end padding (index.wxss): its icon starts 10 pt in, so its content edge is the measured left plus 10.
+          // [CN] 玻璃样式下首个槽位带有 10 pt 的端部内边距（index.wxss）：其图标从左侧 10 pt 处开始，因此内容边缘是测得的左边缘加 10。
+          const endSpace = this.data.cylStyleType === "liquidGlass" ? CYL_GLASS_END_SPACE : 0;
+          this.cylSlotLefts = rects.map((rect, index) => rect.left + (index === 0 ? endSpace : 0));
         }
       });
     },
