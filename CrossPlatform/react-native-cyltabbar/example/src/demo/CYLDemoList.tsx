@@ -8,6 +8,7 @@
  */
 import { Image, Pressable, SectionList, StyleSheet, Switch, Text, View, type ImageSourcePropType } from 'react-native';
 import { CYLBadgeView, type CYLBadgeSample } from './CYLBadgeView';
+import { GradientPage } from './CYLGradientPage';
 import { DEMO_ICONS } from './icons';
 import { SKINS, THEME_ICONS, type CYLSkin } from '../CYLSkins';
 import { CYLDemoLanguage, CYLFlaggedLanguageName, CYLLanguageName, t, tDevice } from './CYLLocalization';
@@ -120,9 +121,12 @@ export function CYLDemoList({ colors, tint, values, switches, currentSkin, badge
   ];
 
   // [EN] React Native only: the badge tag page (docs/Animated-Item-Badge-CrossPlatform.md, step R5). [CN] 仅 React Native：角标 Tag 页（步骤 R5）。
-  sections[0]!.data = [
+  // [EN] It heads the last section (Badges), not the first: a new demo row does not go into the Objective-C example's first section.
+  // [CN] 放在最后一节（角标）开头，不放第一节：新增的演示行不进入 Objective-C 示例的第一节。
+  const badgeSection = sections.at(-1)!;
+  badgeSection.data = [
     { id: 'badgeTags', icon: null, title: 'CYLAnimationView badges', subtitle: 'badgeValue · badgeAttributes', accessory: 'chevron' },
-    ...sections[0]!.data,
+    ...badgeSection.data,
   ];
 
   const icon = (row: CYLDemoRow) => {
@@ -173,7 +177,9 @@ export function CYLDemoList({ colors, tint, values, switches, currentSkin, badge
     }
   };
 
+  // [EN] The moving day / night gradient is the page background, behind the glass tab bar (examples.md). [CN] 页面背景是流动的日夜渐变，位于玻璃 TabBar 之后。
   return (
+    <GradientPage>
     <SectionList
       onScrollBeginDrag={() => onScrollingChanged?.(true)}
       onScrollEndDrag={(event) => {
@@ -182,7 +188,7 @@ export function CYLDemoList({ colors, tint, values, switches, currentSkin, badge
         if (!velocity || (Math.abs(velocity.x) < 0.05 && Math.abs(velocity.y) < 0.05)) onScrollingChanged?.(false);
       }}
       onMomentumScrollEnd={() => onScrollingChanged?.(false)}
-      style={{ backgroundColor: colors.background }}
+      style={{ backgroundColor: 'transparent' }}
       // [EN] The last rows scroll above the bar (UNVERIFIED, static 2026-12-05). [CN] 最后几行可滚到 TabBar 上方（未验证）。
       contentContainerStyle={[styles.content, bottomOverlayInset ? { paddingBottom: bottomOverlayInset } : null]}
       sections={sections}
@@ -242,6 +248,7 @@ export function CYLDemoList({ colors, tint, values, switches, currentSkin, badge
         );
       }}
     />
+    </GradientPage>
   );
 }
 

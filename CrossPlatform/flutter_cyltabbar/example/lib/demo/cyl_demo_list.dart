@@ -95,7 +95,10 @@ final Future<List<CYLDemoSection>> demoSections = rootBundle
             ),
         ]),
       );
-      sections.first.rows.insert(0, CYLDemoRow.custom(id: 'badgeTags', title: 'CYLAnimationView badges', subtitle: 'badgeValue · badgeAttributes'));
+      // [EN] It heads the last section (Badges), not the first: a new demo row does not go into the Objective-C example's
+      //      first section.
+      // [CN] 放在最后一节（角标）开头，不放第一节：新增的演示行不进入 Objective-C 示例的第一节。
+      sections.last.rows.insert(0, CYLDemoRow.custom(id: 'badgeTags', title: 'CYLAnimationView badges', subtitle: 'badgeValue · badgeAttributes'));
       return sections;
     });
 
@@ -451,8 +454,9 @@ class CYLDemoList extends StatelessWidget {
     future: demoSections,
     builder: (context, snapshot) {
       final sections = snapshot.data ?? const [];
+      // [EN] Transparent, so the moving gradient behind the page shows through the glass bar (examples.md). [CN] 透明，使流动渐变透过玻璃 TabBar 显示。
       return ColoredBox(
-        color: colors.background,
+        color: Colors.transparent,
         child: NotificationListener<ScrollNotification>(
           onNotification: (notification) {
             if (notification is ScrollStartNotification && notification.dragDetails != null) {

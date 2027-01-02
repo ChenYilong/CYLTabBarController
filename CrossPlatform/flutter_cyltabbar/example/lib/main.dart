@@ -16,6 +16,7 @@ import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 import 'demo/cyl_badge_tags_page.dart';
 import 'demo/cyl_badge_view.dart';
 import 'demo/cyl_demo_list.dart';
+import 'demo/cyl_gradient_page.dart';
 import 'demo/cyl_localization.dart';
 import 'demo/cyl_playback_controls.dart';
 import 'cyl_skins.dart';
@@ -785,11 +786,13 @@ class _ExamplePageState extends State<CYLExamplePage> {
               )
             : badge,
     ];
-    return Scaffold(
+    // [EN] The moving day / night gradient is the page background, behind the glass tab bar (examples.md). [CN] 页面背景是流动的日夜渐变，位于玻璃 TabBar 之后。
+    return GradientPage(
+        child: Scaffold(
       // The page scrolls under the floating bar, as in the Objective-C example. 页面在悬浮的 TabBar 下方滚动，与 Objective-C 示例相同。
       extendBody: true,
-      // UIColor.systemBackgroundColor / labelColor.
-      backgroundColor: CYLDemoColors(dark).background,
+      // The gradient shows through. 渐变透出。
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -1074,6 +1077,7 @@ class _ExamplePageState extends State<CYLExamplePage> {
           _select(index);
         }),
       ),
+    ),
     );
   }
 

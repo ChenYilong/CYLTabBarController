@@ -10,8 +10,12 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
+
+import 'gradient_page.dart';
+import 'playback_controls.dart';
 
 // MARK: - Texts (CYLTabBarController.bundle's translations of the native demo) 文本
 
@@ -27,12 +31,14 @@ String get _cancel => _chinese ? '取消' : 'Cancel';
 
 const Color _blue = Color(0xFF3A57ED);
 const String _backgroundImage = 'https://fc3tn.baidu.com/it/u=3025909226,1763324618&fm=202&src=bqdata';
-const List<String> _styles = ['default', 'flatDesign'];
+const List<String> _styles = ['liquidGlass', 'flatDesign'];
 
 void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: PAGDemo()));
 
 // MARK: - The tab bar (TabBarCommon.swift, RootTabBarController.swift, CYLPlusButtonSubclass.swift)
 
+// [EN] The tab items and the plus button are built in code, not read from a configuration file: this example has none.
+// [CN] Tab 与 PlusButton 在代码中创建，不从配置文件读取：本示例没有配置文件。
 List<CYLTabBarItem> _items() {
   CYLTabBarItem tab(String title, String identifier, String image, String animation, [Map<String, Object?> extra = const {}]) =>
       CYLTabBarItem(
@@ -99,7 +105,7 @@ class _HomePage extends StatelessWidget {
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const _ChildPage())),
           ),
         ],
-        body: const ColoredBox(color: Colors.red, child: SizedBox.expand()),
+        body: const GradientPage(),
       );
 }
 
@@ -112,7 +118,7 @@ class _ChildPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const _BlueNavigator(title: '', body: ColoredBox(color: Colors.white, child: SizedBox.expand())))),
+                builder: (_) => const _BlueNavigator(title: '', body: GradientPage()))),
             child: const Text('next', style: TextStyle(color: Colors.white, fontSize: 15)),
           ),
         ],
@@ -121,38 +127,50 @@ class _ChildPage extends StatelessWidget {
 }
 
 class _MePage extends StatelessWidget {
-  const _MePage({required this.styleIndex, required this.onStyle, required this.badges, required this.onBadges});
+  const _MePage({required this.style, required this.onStyle, required this.badges, required this.onBadges, required this.playback});
 
-  final int styleIndex;
+  // [EN] Listened to here: the route does not rebuild when the app's state changes. [CN] 路由不会随应用状态重建，因此在此监听。
+  final ValueListenable<int> style;
   final VoidCallback onStyle;
-  final bool badges;
+  final ValueListenable<bool> badges;
   final ValueChanged<bool> onBadges;
+  final Widget playback;
 
   @override
   Widget build(BuildContext context) => _BlueNavigator(
         title: _me,
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 140),
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8, top: 8),
-              child: Text(_chinese ? 'TabBar 外观' : 'Tab bar appearance',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF3C3C43))),
+        body: GradientPage(
+            child: ListenableBuilder(
+              listenable: Listenable.merge([style, badges]),
+              builder: (context, _) => ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 140),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8, top: 8),
+                child: Text(_chinese ? 'TabBar 外观' : 'Tab bar appearance',
+                    // [EN] On the gradient, so it follows the mode. [CN] 位于渐变上，随深浅模式变化。
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: MediaQuery.platformBrightnessOf(context) == Brightness.dark ? Colors.white : const Color(0xFF3C3C43))),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(color: const Color(0xFFF2F2F7), borderRadius: BorderRadius.circular(14)),
+                child: Column(children: [
+                  ListTile(
+                    title: Text(_chinese ? '样式' : 'Style'),
+                    trailing: Text(_styles[style.value] == 'flatDesign' ? 'FlatDesign' : 'Liquid Glass',
+                        style: const TextStyle(color: Color(0xFF8E8E93))),
+                    onTap: onStyle,
+                  ),
+                  const Divider(height: 1, indent: 16),
+                  SwitchListTile(title: Text(_chinese ? 'Tab 角标' : 'Tab badges'), value: badges.value, onChanged: onBadges),
+                ]),
+              ),
+              playback,
+            ],
+          ),
             ),
-            DecoratedBox(
-              decoration: BoxDecoration(color: const Color(0xFFF2F2F7), borderRadius: BorderRadius.circular(14)),
-              child: Column(children: [
-                ListTile(
-                  title: Text(_chinese ? '样式' : 'Style'),
-                  trailing: Text(_styles[styleIndex] == 'flatDesign' ? 'FlatDesign' : 'Liquid Glass / Classic',
-                      style: const TextStyle(color: Color(0xFF8E8E93))),
-                  onTap: onStyle,
-                ),
-                const Divider(height: 1, indent: 16),
-                SwitchListTile(title: Text(_chinese ? 'Tab 角标' : 'Tab badges'), value: badges, onChanged: onBadges),
-              ]),
-            ),
-          ],
         ),
       );
 }
@@ -169,41 +187,62 @@ class PAGDemo extends StatefulWidget {
 class _PAGDemoState extends State<PAGDemo> {
   /// The selected tab; -1 is the plus button's page. 选中的 Tab；-1 为 PlusButton 的页面。
   int _selected = 0;
-  int _styleIndex = 0;
+  // [EN] The style and the badges live in notifiers: the Me page sits in a nested Navigator route and reads them itself.
+  // [CN] 样式与角标保存在 notifier 中：「我的」页位于嵌套 Navigator 路由中，由它自己读取。
+  final ValueNotifier<int> _style = ValueNotifier<int>(0);
+  final ValueNotifier<bool> _badges = ValueNotifier<bool>(false);
   int _plusBadge = 0;
-  bool _tabBadges = false;
+  double _speed = 1.5;
+  bool _loops = false;
+  int _playAllRequest = 0;
   final List<CYLTabBarItem> _tabs = _items();
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
+    _style.addListener(_refresh);
+    _badges.addListener(_refresh);
     // demoShowPlusButtonBadgeAfterLayout(): 1 after launch. 启动后显示 1。
     _timer = Timer(const Duration(milliseconds: 1500), () => setState(() => _plusBadge = _plusBadge > 0 ? _plusBadge : 1));
   }
 
+  void _refresh() => setState(() {});
+
   @override
   void dispose() {
     _timer?.cancel();
+    _style.removeListener(_refresh);
+    _badges.removeListener(_refresh);
+    _style.dispose();
+    _badges.dispose();
     super.dispose();
   }
 
   Widget _page() {
     switch (_selected) {
       case -1:
-        return _BlueNavigator(title: _menu, body: const ColoredBox(color: Colors.orange, child: SizedBox.expand()));
+        return _BlueNavigator(title: _menu, body: const GradientPage());
       case 0:
         return const _HomePage();
       case 1:
-        return _BlueNavigator(title: _health, body: const ColoredBox(color: Colors.blue, child: SizedBox.expand()));
+        return _BlueNavigator(title: _health, body: const GradientPage());
       case 2:
-        return _BlueNavigator(title: _contacts, body: const ColoredBox(color: Colors.purple, child: SizedBox.expand()));
+        return _BlueNavigator(title: _contacts, body: const GradientPage());
       default:
         return _MePage(
-          styleIndex: _styleIndex,
-          onStyle: () => setState(() => _styleIndex = (_styleIndex + 1) % _styles.length),
-          badges: _tabBadges,
-          onBadges: (on) => setState(() => _tabBadges = on),
+          style: _style,
+          onStyle: () => _style.value = (_style.value + 1) % _styles.length,
+          badges: _badges,
+          onBadges: (on) => _badges.value = on,
+          playback: PlaybackControls(
+            chinese: _chinese,
+            speed: _speed,
+            loops: _loops,
+            onPlayAll: () => setState(() => _playAllRequest++),
+            onSpeed: (speed) => setState(() => _speed = speed),
+            onLoops: (loops) => setState(() => _loops = loops),
+          ),
         );
     }
   }
@@ -219,8 +258,11 @@ class _PAGDemoState extends State<PAGDemo> {
         bottom: 0,
         child: CYLTabBar(
           items: _tabs,
-          styleType: _styles[_styleIndex],
+          styleType: _styles[_style.value],
           animationSpeed: 1.5,
+          playbackSpeed: _speed,
+          playbackLoops: _loops,
+          playAllRequest: _playAllRequest,
           tapAnimation: 'bounce',
           swipeToSwitchTab: true,
           configuration: _themes,
@@ -237,7 +279,7 @@ class _PAGDemoState extends State<PAGDemo> {
             pageIdentifier: 'menu',
           ),
           selectedIndex: _selected,
-          badgeValues: _tabBadges ? const ['', 'dot', '3', ''] : const [],
+          badgeValues: _badges.value ? const ['', 'dot', '3', ''] : const [],
           plusButtonBadgeValue: _plusBadge > 0 ? '$_plusBadge' : '',
           badgeAnimation: CYLTabBarBadgeAnimation.bounce,
           onTabSelect: (index, identifier) => setState(() => _selected = index),
