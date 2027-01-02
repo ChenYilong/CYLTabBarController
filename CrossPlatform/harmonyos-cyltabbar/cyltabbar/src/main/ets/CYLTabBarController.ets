@@ -1625,6 +1625,19 @@ export struct CYLTabBarController {
     this.getUIContext().animateTo({ duration: 0 }, () => {});
   }
 
+  /**
+   * [EN] Right to left of the app: its language, or the system language when the app follows it ('default').
+   * [CN] 应用是否为右到左：取应用语言；应用跟随系统（'default'）时取系统语言。
+   */
+  private cylRightToLeft(): boolean {
+    try {
+      const preferred = i18n.System.getAppPreferredLanguage();
+      return i18n.isRTL(preferred === 'default' ? i18n.System.getSystemLanguage() : preferred);
+    } catch (error) {
+      return false;
+    }
+  }
+
   private cylDoSelect(index: number, identifier: string): void {
     // [EN] A tab change is an interruption: the bar comes back (issue #13). [CN] 切换 Tab 视为意外情况：TabBar 恢复。
     if (index !== this.selectedIndex) {
@@ -1633,8 +1646,7 @@ export struct CYLTabBarController {
     if (this.slideTransitionDuration > 0 && index !== this.selectedIndex && index >= 0 && this.selectedIndex >= 0) {
       const order = this.cylOrderNow();
       // [EN] The new page comes in from the side the swipe moves toward: the other side in right to left, as iOS. [CN] 新页面从滑动的方向一侧进入：右到左布局时为另一侧，与 iOS 一致。
-      const rightToLeft = i18n.isRTL(i18n.System.getAppPreferredLanguage());
-      this.slideOffset = (order.indexOf(index) > order.indexOf(this.selectedIndex)) !== rightToLeft ? 100 : -100;
+      this.slideOffset = (order.indexOf(index) > order.indexOf(this.selectedIndex)) !== this.cylRightToLeft() ? 100 : -100;
       animateTo({ duration: this.slideTransitionDuration, curve: Curve.EaseOut }, () => { this.slideOffset = 0; });
     }
     if (index === this.selectedIndex && index >= 0) {
@@ -3506,7 +3518,7 @@ export struct CYLTabBarController {
           if (this.cylCard === undefined && !this.cylSheetShown && this.swipeToSwitchTabEnabled && Math.abs(event.offsetX) > 60) {
             // [EN] As iOS: the swipe skips a disabled tab; calls from code do not. [CN] 与 iOS 相同：滑动跳过不可用的 Tab；代码调用不跳过。
             const next = cylSwipeTarget(this.cylOrderNow(), this.selectedIndex,
-              cylSwipeStep(event.offsetX, i18n.isRTL(i18n.System.getAppPreferredLanguage())),
+              cylSwipeStep(event.offsetX, this.cylRightToLeft()),
               (index: number): boolean => this.tabBarItemsAttributes[index]?.enabled !== false);
             if (next >= 0) {
               this.cylSelect(next);
