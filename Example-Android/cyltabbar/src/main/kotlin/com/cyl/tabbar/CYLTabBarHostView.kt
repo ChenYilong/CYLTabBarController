@@ -72,7 +72,6 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             if (value == null) {
                 tapNumber = 0
                 answeredTapNumber = 0
-                storedSelectedIndex = selectedIndex
             }
             field = value
             reloadConfiguration()

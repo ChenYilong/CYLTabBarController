@@ -508,12 +508,13 @@ class CYLTabBarHostViewTest {
     }
 
     @Test
-    fun removingConfigurationRestartsTapNumbersAndDropsTheLastTappedTab() = withActivity { activity ->
+    fun removingConfigurationRestartsTapNumbersAndRetainsTheLastTappedTab() = withActivity { activity ->
         val host = hostView(activity)
         val configuration = mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("A", "B", "C"))
-        host.selectedIndex = 0
+        host.selectedIndex = 1
         host.configuration = configuration
         val controller = waitForController(host)
+        assertEquals(1, controller.selectedIndex)
         controller.delegate?.tabBarController_didSelectViewController(controller, controller.viewControllers[2])
         assertEquals(1, host.tapNumber)
 
@@ -524,7 +525,7 @@ class CYLTabBarHostViewTest {
 
         host.configuration = configuration
         val rebuilt = waitForController(host)
-        assertEquals(0, rebuilt.selectedIndex)
+        assertEquals(2, rebuilt.selectedIndex)
         host.didSelectTab = { _, _ -> }
         rebuilt.delegate?.tabBarController_didSelectViewController(rebuilt, rebuilt.viewControllers[1])
         assertEquals(1, host.tapNumber)
