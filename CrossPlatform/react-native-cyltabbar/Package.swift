@@ -17,9 +17,11 @@ let tabBar = "CYLTabBarController-Swift"
 // [CN] 在本仓库的检出中，示例的 `CYLTabBarTraits` 以本地路径 `Example-Swift/LocalPackages/CYLTabBarController-Swift` 引用库。这里使用同一本地路径，
 //      依赖图中只有一个 `cyltabbarcontroller-swift`（不再出现 “Conflicting identity”）。npm 包不含 `example/`，所以安装它的 App 仍使用下面的镜像。
 let packageFolder = URL(fileURLWithPath: Context.packageDirectory).resolvingSymlinksInPath()
+let localLibraryFolder = packageFolder.appendingPathComponent("../../Example-Swift/LocalPackages/\(tabBar)").standardized
 let examplePinsLocalLibrary = FileManager.default.fileExists(atPath: packageFolder.appendingPathComponent("example/ios/CYLTabBarTraits/Package.swift").path)
+    && FileManager.default.fileExists(atPath: localLibraryFolder.appendingPathComponent("Package.swift").path)
 let tabBarDependency: Package.Dependency = examplePinsLocalLibrary
-    ? .package(path: packageFolder.appendingPathComponent("../../Example-Swift/LocalPackages/\(tabBar)").standardized.path)
+    ? .package(path: localLibraryFolder.path)
     : .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6")
 let flags: [CSetting] = [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])]
 
