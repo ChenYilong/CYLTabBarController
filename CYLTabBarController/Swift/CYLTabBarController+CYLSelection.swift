@@ -18,6 +18,17 @@ import CYLBadge
 /// [CN] 标记本库因 PlusButton 被禁用而禁用的 Tab item，只有这样的 item 才会被重新启用。
 private var cylDisabledForPlusButtonKey: UInt8 = 0
 
+extension UIViewController {
+
+    /// [EN] Enables the tab item that `cylSyncDisabledPlusButtonPage` disabled for a disabled plus button, and clears the mark.
+    /// [CN] 重新启用 `cylSyncDisabledPlusButtonPage` 因 PlusButton 被禁用而禁用的 Tab item，并清除标记。
+    func cylEnableTabItemDisabledForPlusButton() {
+        guard let item = tabBarItem, objc_getAssociatedObject(item, &cylDisabledForPlusButtonKey) != nil else { return }
+        item.isEnabled = true
+        objc_setAssociatedObject(item, &cylDisabledForPlusButtonKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+}
+
 extension CYLTabBarController {
 
     /// [EN] YES for the page of a disabled plus button: nothing the user does selects it. Code (`selectedIndex`) still can.
@@ -31,9 +42,10 @@ extension CYLTabBarController {
     /**
      * [EN] The system tab bar has a tab under the plus button, which a tap beside the button, VoiceOver or a dragged Liquid
      *      Glass lens can select without asking any delegate: that tab's item is disabled while the plus button is, and
-     *      enabled again with it. An item the app disabled itself stays disabled. FlatDesign checks its own tap instead.
+     *      enabled again with it. An item the app disabled before the plus button was stays disabled; one it disables while the
+     *      plus button is disabled is enabled again with the button. FlatDesign checks its own tap instead.
      * [CN] 系统 TabBar 在 PlusButton 下方有一个 Tab，点在按钮旁、VoiceOver 或拖动液态玻璃镜片都可能在不询问任何代理的情况下选中它：PlusButton
-     *      被禁用时该 Tab 的 item 一起禁用，启用时一起恢复。App 自己禁用的 item 保持禁用。扁平样式改为在它自己的点击处检查。
+     *      被禁用时该 Tab 的 item 一起禁用，启用时一起恢复。App 在 PlusButton 被禁用之前禁用的 item 保持禁用；在其被禁用期间禁用的 item 会随它一起启用。扁平样式改为在它自己的点击处检查。
      */
     func cylSyncDisabledPlusButtonPage() {
         guard tabBarStyleType != .flatDesign, hasPlusChildViewController(),

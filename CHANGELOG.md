@@ -66,6 +66,11 @@
 - **[EN]** Changing `tabBarStyleType` to FlatDesign at runtime does not make navigation controllers already in the tab bar controller follow the FlatDesign bar (the same as before this change).
 - **[CN]** 运行时把 `tabBarStyleType` 改为扁平样式后，已在 TabBarController 中的导航控制器不会跟随扁平样式 TabBar（与本次改动前相同）。
 
+### Fixed: iOS removing a disabled plus button enables the tab under it / 修复：iOS 移除被禁用的 PlusButton 会重新启用其下方的 Tab
+
+- **[EN]** A disabled plus button with its own page disables the system tab under it (not in FlatDesign). Removing the plus button left that tab disabled, so the page could not be tapped. Removal now enables it, in every tab bar controller of the context. An item the app disabled before the plus button was disabled stays disabled; one it disables while the plus button is disabled is enabled again with the button or on removal.
+- **[CN]** 带自己页面的 PlusButton 被禁用时会禁用其下方的系统 Tab（扁平样式除外）。移除 PlusButton 后该 Tab 仍是禁用的，页面无法点击。现在移除时会重新启用，同一 context 的每个 TabBarController 都如此。App 在 PlusButton 被禁用之前禁用的 item 保持禁用；在其被禁用期间禁用的 item 会在按钮启用或移除时一起启用。
+
 ### Fixed: iOS a freed `CYLTabBarHostView` kept its plus button for the next host / 修复：iOS 已释放的 `CYLTabBarHostView` 把 PlusButton 留给下一个宿主
 
 - **[EN]** A `CYLTabBarHostView` with no `CYLTabBarControllerContext` used its address as the context and never removed its plus button from the global registry. Once the view was freed, a new host at the same address took that plus button: its tab bar got an extra placeholder tab, and a tap on tab index 1 was refused, so it was not reported. This is the likely cause of an intermittent failure of `testATapAsUIKitRunsItReportsTheTappedTab`. Now each such host gets a unique context, and its plus button is removed when it is freed.

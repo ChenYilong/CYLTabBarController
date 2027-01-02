@@ -56,6 +56,23 @@ private enum CYLSwipeTestPlus {
     case none, buttonOnly, withPage
 }
 
+/// [EN] A plus button that makes a new button and a new page each time, so a second tab bar controller of its context gets
+///      its own copies. A configuration's plus button shares one page.
+/// [CN] 每次都创建新按钮与新页面的 PlusButton，使同一 context 的第二个 TabBarController 得到自己的副本。配置生成的 PlusButton 共用一个页面。
+private final class CYLCopiedPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
+    static func tabBarContext() -> String { "cyl-swipe-copied-page" }
+
+    static func plusButton() -> Any {
+        let button = CYLCopiedPagePlusButton()
+        button.frame = CGRect(x: 0, y: 0, width: 49, height: 49)
+        return button
+    }
+
+    static func plusChildViewController() -> UIViewController {
+        UIViewController()
+    }
+}
+
 /**
  [EN] The page swipe (`cyl_swipeToSwitchTabEnabled`, docs/Tab-Interactions.md). The pages are looked up by name, so the
       tests hold with and without a placeholder slot for the plus button. The log says which styles ran.
@@ -373,6 +390,63 @@ final class CYLTabBarSwipeTests: XCTestCase {
         }
     }
 
+    /// [EN] Removing a disabled plus button enables the tab item it disabled, so its page works as an ordinary tab again.
+    /// [CN] 移除被禁用的 PlusButton 会重新启用它禁用的 Tab item，其页面可再作为普通 Tab 使用。
+    func testARemovedDisabledPlusButtonEnablesItsPageTab() throws {
+        for style in styles where style != .flatDesign {
+            let (controller, pages) = makeController(style, ["A", "B"], plus: .withPage)
+            let message = "style \(style.rawValue)"
+            let plusButton = try XCTUnwrap(controller.cylContextPlusButton())
+            let page = try XCTUnwrap(pages["plus"])
+            plusButton.isEnabled = false
+            settle(controller)
+            XCTAssertFalse(page.tabBarItem.isEnabled, message)
+            CYLPlusButton.remove(forTabBarContext: try XCTUnwrap(contexts.last))
+            settle(controller)
+            XCTAssertTrue(page.tabBarItem.isEnabled, message)
+        }
+    }
+
+    /// [EN] Two tab bar controllers of one context each have their own plus page: removing the disabled plus buttons enables
+    ///      the tab items of both.
+    /// [CN] 同一 context 的两个 TabBarController 各有自己的 PlusButton 页面：移除被禁用的 PlusButton 会重新启用两者的 Tab item。
+    func testARemovedPlusButtonEnablesTheCopiedPageTabToo() throws {
+        let context = CYLCopiedPagePlusButton.tabBarContext()
+        contexts.append(context)
+        CYLCopiedPagePlusButton.register()
+        func makeShown() -> CYLTabBarController {
+            let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
+                                                 tabBarItemsAttributes: [[cylTabBarItemTitle: "A"], [cylTabBarItemTitle: "B"]],
+                                                 styleType: .default, context: context)
+            show(controller)
+            return controller
+        }
+        let first = makeShown()
+        let firstWindow = window
+        let second = makeShown()
+        defer { firstWindow?.isHidden = true }
+
+        let firstButton = try XCTUnwrap(first.cylContextPlusButton())
+        let secondButton = try XCTUnwrap(second.cylContextPlusButton())
+        let firstPage = try XCTUnwrap(first.cylContextPlusChildViewController())
+        let secondPage = try XCTUnwrap(second.cylContextPlusChildViewController())
+        XCTAssertFalse(firstButton === secondButton)
+        XCTAssertFalse(firstPage === secondPage)
+
+        firstButton.isEnabled = false
+        secondButton.isEnabled = false
+        settle(first)
+        settle(second)
+        XCTAssertFalse(firstPage.tabBarItem.isEnabled)
+        XCTAssertFalse(secondPage.tabBarItem.isEnabled)
+
+        CYLPlusButton.remove(forTabBarContext: context)
+        settle(first)
+        settle(second)
+        XCTAssertTrue(firstPage.tabBarItem.isEnabled, "the registered page")
+        XCTAssertTrue(secondPage.tabBarItem.isEnabled, "the copied page")
+    }
+
     /// [EN] A left pan is the next tab in a left-to-right layout and the previous one in a right-to-left layout, and the
     ///      new page slides in from that side.
     /// [CN] 从左到右布局下左滑是下一个 Tab，从右到左布局下是上一个；新页面从对应一侧滑入。
@@ -402,13 +476,13 @@ final class CYLTabBarSwipeTests: XCTestCase {
                 controller.selectedIndex = 1
                 settle(controller)
                 UIView.setAnimationsEnabled(true)
+                defer { UIView.setAnimationsEnabled(false) }
                 XCTAssertTrue(controller.cyl_switchToAdjacentTab(withStep: 1, animated: true), message)
                 let leaving = try XCTUnwrap(controller.view.subviews.first { $0.transform.tx != 0 }, message)
                 XCTAssertEqual(leaving.transform.tx > 0, isRightToLeft, message)
                 wait { !controller.cylInteraction.isSwitchingToAdjacentTab }
                 XCTAssertFalse(controller.cylInteraction.isSwitchingToAdjacentTab, message)
                 XCTAssertNil(leaving.superview, message)
-                UIView.setAnimationsEnabled(false)
                 NSLog("swipe test: %@ ran", message)
             }
         }
