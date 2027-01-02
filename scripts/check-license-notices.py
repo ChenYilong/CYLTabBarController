@@ -27,9 +27,6 @@ REQUIRED = [
     (APPLE, "CYLUtils", "CYLTabBarController/Resources/CYLTabBarController.bundle/LICENSE", "CYLUtils.podspec"),
     (MAVEN, "cyl-tab-bar-controller", "Example-Android/cyltabbar/src/main/resources/META-INF/cyltabbar/LICENSE", "Example-Android/cyltabbar/build.gradle.kts"),
     (MAVEN, "cyl-animated-item", "Example-Android/cylanimateditem/src/main/resources/META-INF/cylanimateditem/LICENSE", "Example-Android/cylanimateditem/build.gradle.kts"),
-    # [EN] Notices of the code ported into a package (the glass button's press motion). [CN] 移植进包内的代码的协议声明（玻璃按钮按压动效）。
-    (MAVEN, "cyl-animated-item (ported code)", "Example-Android/cylanimateditem/src/main/resources/META-INF/cylanimateditem/UPSTREAM-LICENSE", "Example-Android/cylanimateditem/build.gradle.kts"),
-    (OHPM, "cyl-animated-item (ported code)", "CrossPlatform/harmonyos-cyltabbar/cylanimateditem/UPSTREAM-LICENSE", "CrossPlatform/harmonyos-cyltabbar/cylanimateditem/oh-package.json5"),
     (MAVEN, "cyl-badge", "Example-Android/cylbadge/src/main/resources/META-INF/cylbadge/LICENSE", "Example-Android/cylbadge/build.gradle.kts"),
     (MAVEN, "cyl-utils", "Example-Android/cylutils/src/main/resources/META-INF/cylutils/LICENSE", "Example-Android/cylutils/build.gradle.kts"),
     ("npm (React Native)", "cyl-tab-bar-controller-react-native", "CrossPlatform/react-native-cyltabbar/LICENSE", "CrossPlatform/react-native-cyltabbar/package.json"),

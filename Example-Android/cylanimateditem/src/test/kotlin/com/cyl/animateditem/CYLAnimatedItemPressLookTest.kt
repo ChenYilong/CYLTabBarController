@@ -4,6 +4,9 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
+import android.os.Looper
+import android.view.MotionEvent
 import android.view.ViewGroup
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -12,8 +15,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
 
 /**
  * [EN] The pressed look as on iOS (`CYLAnimatedItemView.swift`): the highlighted colour replaces the background while pressed,
@@ -111,6 +116,27 @@ class CYLAnimatedItemPressLookTest {
         assertNotEquals(resting, item.titleView.currentTextColor)
         item.isPressed = false
         assertEquals(resting, item.titleView.currentTextColor)
+    }
+
+    /** [EN] A pressed glass button stays still, as on iOS: no swell, no pull (the draw matrix) and no light (the pixel). [CN] 与 iOS 相同，按下的玻璃按钮保持不动：无鼓起、无拉动（绘制矩阵），无光（像素）。 */
+    @Test
+    fun aPressedGlassButtonStaysStill() {
+        CYLLiquidGlass.activeOverride = true
+        val item = attached {
+            itemBackgroundStyle = CYLAnimatedItemBackgroundStyle.LiquidGlass
+            itemBackgroundColor = Color.BLUE
+        }
+        val resting = pixel(item)
+        val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 50f, 20f, 0)
+        item.onTouchEvent(down)
+        down.recycle()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
+        val matrix = FloatArray(9).also { (item.animationMatrix ?: Matrix()).getValues(it) }
+        assertEquals("scale x", 1f, matrix[Matrix.MSCALE_X], 0f)
+        assertEquals("scale y", 1f, matrix[Matrix.MSCALE_Y], 0f)
+        assertEquals("pull x", 0f, matrix[Matrix.MTRANS_X], 0f)
+        assertEquals("pull y", 0f, matrix[Matrix.MTRANS_Y], 0f)
+        assertEquals("no light where the press landed", resting, pixel(item))
     }
 
     @Test

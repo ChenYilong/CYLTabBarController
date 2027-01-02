@@ -1,19 +1,20 @@
 /* [EN] `CYLAnimatedItemView` for the web (cylweb): the custom element `<cyl-animated-item>`, an icon and a title on a flat or a
-   Liquid Glass background, with the press motion of a glass button. The tag, class and property names are the ones of the Mini
+   Liquid Glass background, with the hover swell of a glass button. The tag, class and property names are the ones of the Mini
    Program, iOS, Android and HarmonyOS; the glass values are those of the iOS spec (default tint, capsule, 14 px inset) and of
    the other imitations (blur, saturation, brightness, rim, sheen). Not here: animation engines, badge, countdown, accessory, drag.
-   The press motion is ported from bilalgursen/liquid-glass (MIT), see `cyl_glass_press.js` and `../UPSTREAM-LICENSE`.
-   [CN] Web 版 `CYLAnimatedItemView`（cylweb）：自定义元素 `<cyl-animated-item>`，扁平或液态玻璃背景上的图标与标题，带玻璃按钮的按压
-   动效。标签、类与属性名与小程序、iOS、Android、鸿蒙相同；玻璃数值取 iOS 规范（默认着色、胶囊、14 px 间距）与其他平台的仿制（模糊、
-   饱和度、亮度、细边、高光）。未包含：动画引擎、角标、倒计时、附件、拖拽。按压动效移植自 bilalgursen/liquid-glass（MIT）。 */
+   The hover swell (1.04) is ported from bilalgursen/liquid-glass (MIT), see `cyl_glass_hover.js` and `../UPSTREAM-LICENSE`. A press
+   stays still, as on iOS: a pressed item shows only its highlighted colour.
+   [CN] Web 版 `CYLAnimatedItemView`（cylweb）：自定义元素 `<cyl-animated-item>`，扁平或液态玻璃背景上的图标与标题，玻璃按钮带悬停放大。
+   标签、类与属性名与小程序、iOS、Android、鸿蒙相同；玻璃数值取 iOS 规范（默认着色、胶囊、14 px 间距）与其他平台的仿制（模糊、
+   饱和度、亮度、细边、高光）。未包含：动画引擎、角标、倒计时、附件、拖拽。悬停放大（1.04）移植自 bilalgursen/liquid-glass（MIT）。
+   按下时保持不动，与 iOS 相同：按下的条目只显示按下颜色。 */
 
-// [EN] A classic script, so a page opened from disk (file://) can load it: load `cyl_glass_press.js` first.
-// [CN] 普通脚本，从磁盘（file://）打开的页面也能加载：需先加载 `cyl_glass_press.js`。
+// [EN] A classic script, so a page opened from disk (file://) can load it: load `cyl_glass_hover.js` first.
+// [CN] 普通脚本，从磁盘（file://）打开的页面也能加载：需先加载 `cyl_glass_hover.js`。
 (() => {
 const {
-  CYL_HOVER_SCALE, CYL_PRESS_SCALE, CYL_PRESS_SPRING, CYL_PULL_SMALL_UNTIL,
-  cylLightRadius, cylPressScale, cylPullLimit, cylPullStretch, cylRubberBand, cylStepSpring,
-} = globalThis.cylGlassPressModel;
+  CYL_HOVER_SPRING, cylHoverScale, cylStepSpring,
+} = globalThis.cylGlassHoverModel;
 
 const ATTRIBUTES = {
   itemBackgroundStyle: 'flat',
@@ -43,8 +44,7 @@ const STYLE = `
 :host([axis="vertical"]) { flex-direction: column; }
 :host([enabled="false"]) { opacity: 0.5; cursor: default; }
 :host(:focus-visible) { outline: 2px solid #3291ff; outline-offset: 2px; }
-.cyl-background, .cyl-light { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-sizing: border-box; }
-.cyl-light { opacity: 0; }
+.cyl-background { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-sizing: border-box; }
 img { position: relative; width: var(--cyl-icon-size, 24px); height: var(--cyl-icon-size, 24px); object-fit: contain; }
 .cyl-title { position: relative; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 img + .cyl-title { margin-inline-start: 4px; }
@@ -61,10 +61,7 @@ class CYLAnimatedItemView extends HTMLElement {
   static observedAttributes = Object.keys(ATTRIBUTES).map(kebab);
 
   #grow = { x: 1, v: 0 };
-  #light = { x: 0, v: 0 };
-  #pullX = { x: 0, v: 0 };
-  #pullY = { x: 0, v: 0 };
-  #held = null;
+  #held = false;
   #hovered = false;
   #frame = 0;
   #last = 0;
@@ -76,11 +73,10 @@ class CYLAnimatedItemView extends HTMLElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>${STYLE}</style><style></style><span class="cyl-background" aria-hidden="true"></span><span class="cyl-light" aria-hidden="true"></span><img alt="" aria-hidden="true" hidden><span class="cyl-title" aria-hidden="true"></span>`;
+    root.innerHTML = `<style>${STYLE}</style><style></style><span class="cyl-background" aria-hidden="true"></span><img alt="" aria-hidden="true" hidden><span class="cyl-title" aria-hidden="true"></span>`;
     this.#parts = {
       host: root.querySelectorAll('style')[1],
       background: root.querySelector('.cyl-background'),
-      light: root.querySelector('.cyl-light'),
       image: root.querySelector('img'),
       title: root.querySelector('.cyl-title'),
     };
@@ -101,7 +97,7 @@ class CYLAnimatedItemView extends HTMLElement {
   }
 
   disconnectedCallback() {
-    this.#held = null;
+    this.#held = false;
     this.#dark.removeEventListener('change', this.#render);
     this.#stop();
   }
@@ -126,7 +122,7 @@ class CYLAnimatedItemView extends HTMLElement {
     const text = this.selected ? (dark ? '#0091ff' : '#0088ff') : (dark ? '#fff' : '#000');
     host.textContent = `:host { color: ${text}; border-radius: ${radius}px; --cyl-item-inset: ${inset}px; --cyl-icon-size: ${this.iconSize}px; }`;
 
-    if (!this.enabled) this.#held = null;
+    if (!this.enabled) this.#held = false;
     const pressed = this.#held && this.itemHighlightedBackgroundColor;
     const color = pressed || this.itemBackgroundColor;
     const style = background.style;
@@ -178,7 +174,7 @@ class CYLAnimatedItemView extends HTMLElement {
     else this.removeAttribute(name);
   }
 
-  // MARK: - The press motion 按压动效
+  // MARK: - The pressed look and the hover swell 按下外观与悬停放大
 
   #pressable() {
     return this.enabled && this.drawsLiquidGlass;
@@ -192,57 +188,35 @@ class CYLAnimatedItemView extends HTMLElement {
 
   #down(event) {
     if (!this.enabled || event.button !== 0) return;
-    const rect = this.getBoundingClientRect();
-    // [EN] Offsets in the item's own size, without the swell on screen. [CN] 以条目自身尺寸计算偏移，不含鼓起。
-    const x = (event.clientX - rect.left) * this.offsetWidth / rect.width;
-    const y = (event.clientY - rect.top) * this.offsetHeight / rect.height;
-    this.#press({ id: event.pointerId, x: event.clientX, y: event.clientY, nowX: event.clientX, nowY: event.clientY, localX: x, localY: y }, x, y);
+    this.#press();
     // [EN] Followed on the window, not captured: a release outside then fires no click, as a button. [CN] 在 window 上跟踪而不捕获指针：在外部松开不触发点击，与按钮一致。
-    const move = (moved) => {
-      const held = this.#held;
-      if (!held || moved.pointerId !== held.id) return;
-      held.localX += moved.clientX - held.nowX;
-      held.localY += moved.clientY - held.nowY;
-      held.nowX = moved.clientX;
-      held.nowY = moved.clientY;
-      this.#start();
-    };
     const up = (lifted) => {
       if (lifted.pointerId !== event.pointerId) return;
-      window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
       this.#release();
     };
-    window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   }
 
-  #press(held, lightX, lightY) {
-    this.#held = held;
+  // [EN] A press shows only the highlighted colour, if one is set: the glass stays still, as on iOS. [CN] 按下只显示按下颜色（若已设置）：玻璃保持不动，与 iOS 相同。
+  #press() {
+    this.#held = true;
     if (this.itemHighlightedBackgroundColor) this.#render();
-    if (!this.#pressable()) return;
-    const radius = cylLightRadius(this.offsetWidth, this.offsetHeight);
-    // [EN] White 30%, on dark glass 16%. [CN] 白色 30%，深色玻璃上 16%。
-    this.#parts.light.style.backgroundImage = `radial-gradient(circle ${radius}px at ${lightX}px ${lightY}px, rgba(255,255,255,${this.#isDark() ? 0.16 : 0.3}), rgba(255,255,255,0))`;
-    this.#start();
   }
 
   #release() {
     if (!this.#held) return;
-    this.#held = null;
+    this.#held = false;
     if (this.itemHighlightedBackgroundColor) this.#render();
-    this.#start();
   }
 
   #keyDown(event) {
     if (!this.enabled || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();
     if (event.repeat) return;
-    const x = this.offsetWidth / 2;
-    const y = this.offsetHeight / 2;
-    this.#press({ x: 0, y: 0, nowX: 0, nowY: 0, localX: x, localY: y }, x, y);
+    this.#press();
     if (event.key === 'Enter') this.click();
   }
 
@@ -263,10 +237,9 @@ class CYLAnimatedItemView extends HTMLElement {
     cancelAnimationFrame(this.#frame);
     this.#frame = 0;
     this.#hovered = false;
-    for (const spring of [this.#light, this.#pullX, this.#pullY]) spring.x = spring.v = 0;
     this.#grow.x = 1;
     this.#grow.v = 0;
-    this.#apply(1, 1);
+    this.#apply(1);
   }
 
   #step = (now) => {
@@ -274,52 +247,20 @@ class CYLAnimatedItemView extends HTMLElement {
     const dt = Math.min(Math.max(now - this.#last, 0) / 1000, 0.064);
     this.#last = now;
     if (!this.isConnected || !this.#pressable()) return;
-    const held = this.#held;
-    const width = Math.max(this.offsetWidth, 1);
-    const height = Math.max(this.offsetHeight, 1);
     let moving = false;
-    let sx = 1;
-    let sy = 1;
     if (this.#still.matches) {
-      this.#light.x = held ? 1 : 0;
       this.#grow.x = 1;
-      this.#pullX.x = this.#pullY.x = 0;
     } else {
-      const target = held ? cylPressScale(width, CYL_PRESS_SCALE) : this.#hovered ? cylPressScale(width, CYL_HOVER_SCALE) : 1;
-      moving = cylStepSpring(this.#grow, target, CYL_PRESS_SPRING.omega, CYL_PRESS_SPRING.zeta, dt);
-      // [EN] The light: up in 0.24 s with a little overshoot, gone in 0.42 s. [CN] 光：0.24 秒升起（略过冲），0.42 秒退去。
-      moving = cylStepSpring(this.#light, held ? 1 : 0, 2 * Math.PI / (held ? 0.24 : 0.42), held ? 0.8 : 1, dt) || moving;
-      const size = Math.max(width, height);
-      let tx = 0;
-      let ty = 0;
-      if (held) {
-        // [EN] Small glass follows how far the pointer has gone; larger glass, how far past its edge it is. [CN] 小玻璃跟随指针移动量；大玻璃跟随超出边缘的距离。
-        const small = size <= CYL_PULL_SMALL_UNTIL;
-        const dx = small ? held.nowX - held.x : held.localX - Math.min(width, Math.max(0, held.localX));
-        const dy = small ? held.nowY - held.y : held.localY - Math.min(height, Math.max(0, held.localY));
-        tx = cylRubberBand(dx, cylPullLimit(size));
-        ty = cylRubberBand(dy, cylPullLimit(size));
-      }
-      const omega = 2 * Math.PI / (held ? 0.18 + 5e-4 * size : 0.5);
-      const zeta = held ? 1 : 1 - 0.42;
-      moving = cylStepSpring(this.#pullX, tx, omega, zeta, dt) || moving;
-      moving = cylStepSpring(this.#pullY, ty, omega, zeta, dt) || moving;
-      const kx = cylPullStretch(this.#pullX.x, this.#pullX.v, width, size);
-      const ky = cylPullStretch(this.#pullY.x, this.#pullY.v, height, size);
-      sx = this.#grow.x * (1 + kx) / Math.sqrt(1 + ky);
-      sy = this.#grow.x * (1 + ky) / Math.sqrt(1 + kx);
+      const target = this.#hovered ? cylHoverScale(Math.max(this.offsetWidth, 1)) : 1;
+      moving = cylStepSpring(this.#grow, target, CYL_HOVER_SPRING.omega, CYL_HOVER_SPRING.zeta, dt);
     }
-    this.#apply(sx, sy);
+    this.#apply(this.#grow.x);
     if (moving) this.#frame = requestAnimationFrame(this.#step);
   };
 
-  // [EN] The CSS `scale` and `translate` properties, so a host's own `transform` stays. [CN] 使用 CSS `scale`、`translate` 属性，宿主自己的 `transform` 保持不变。
-  #apply(sx, sy) {
-    const even = Math.abs(sx - 1) < 1e-4 && Math.abs(sy - 1) < 1e-4;
-    const moved = Math.abs(this.#pullX.x) > 0.01 || Math.abs(this.#pullY.x) > 0.01;
-    this.style.scale = even ? '' : `${sx.toFixed(5)} ${sy.toFixed(5)}`;
-    this.style.translate = moved ? `${this.#pullX.x.toFixed(3)}px ${this.#pullY.x.toFixed(3)}px` : '';
-    this.#parts.light.style.opacity = String(Math.min(1, Math.max(0, this.#light.x)));
+  // [EN] The CSS `scale` property, so a host's own `transform` stays. [CN] 使用 CSS `scale` 属性，宿主自己的 `transform` 保持不变。
+  #apply(scale) {
+    this.style.scale = Math.abs(scale - 1) < 1e-4 ? '' : scale.toFixed(5);
   }
 }
 
