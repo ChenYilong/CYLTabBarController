@@ -1597,7 +1597,10 @@ Component({
       const model = this.cylModel;
       // [EN] More is not a tab: a press on it holds no lens, so the selected tab keeps its lens. [CN] More 不是 Tab：按住它不持有透镜，选中的 Tab 保留其透镜。
       const holds = !(model && model.more && key === model.more.key);
-      if (holds && key !== this.data.cylHeldKey) this.setData({ cylHeldKey: key });
+      // [EN] A hold on another tab ends the last lens travel: its lens is gone, so the held tab's lens must not replay that travel on release. [CN] 按住另一个 Tab 会结束上一次透镜移动：那个透镜已不在，因此松开时被按住 Tab 的透镜不得重放该移动。
+      if (holds && key !== this.data.cylHeldKey) {
+        this.setData(key === this.data.cylLensTravelKey ? { cylHeldKey: key } : { cylHeldKey: key, cylLensTravelX: 0 });
+      }
       clearTimeout(this.cylLongPressTimer);
       // [EN] A finished long press is still held by the finger that made it: a second finger that lands on another item (the first is still down) leaves its flag and its swallow timer, so the lift of the first finger is still the lift of a long press. [CN] 已完成的长按仍由做出它的手指持有：第二根手指落在另一个项上（第一根仍按着）时保留它的标记与吞掉计时器，因此第一根手指的抬起仍是长按的抬起。
       const held = this.cylLongPressed && this.cylLongPressKey !== undefined && key !== this.cylLongPressKey && Boolean(event.touches) && event.touches.length > 1;
@@ -1711,6 +1714,9 @@ Component({
       }
       this.cylTapRecovery.abort();
       this.cylCatcherRecovery.abort();
+      // [EN] The hold ends with the touch: the lens goes back to the selected tab even when no touch end reaches this page. A detached bar takes no setData.
+      // [CN] 按住随触摸结束：即使没有触摸结束事件到达此页面，透镜也交还给选中的 Tab。已 detached 的 TabBar 不再 setData。
+      if (!this.cylIsDetached()) this.cylReleaseHold();
     },
 
     /** [EN] Whether the bar was detached (no touch, tap or recovery then). [CN] TabBar 是否已 detached（此后不再处理触摸、tap 或补回）。 */

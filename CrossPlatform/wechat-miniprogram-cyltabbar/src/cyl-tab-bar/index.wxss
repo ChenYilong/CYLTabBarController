@@ -227,19 +227,28 @@
   color: #0091ff;
 }
 
-/* [EN] A tab spans its whole height, border included, so the lens is 54 pt high and centered.
- * [CN] Tab 占满胶囊高度（含边框），使透镜高 54 pt 且居中。 */
+/* [EN] A tab spans its whole height, border included, so the lens is 54 pt high and centered. The slots meet without overlap, so a tap
+ *      reaches only its own slot (the tap handlers are on `.cyl-tab`). Each lens reaches 10 pt past its slot on each side, as the iOS
+ *      buttons overlap by 20 pt; the lens takes no taps (pointer-events: none). The bar's two outer ends do not reach past the bar.
+ * [CN] Tab 占满胶囊高度（含边框），使透镜高 54 pt 且居中。槽位相接而不重叠，因此点击只到达自己的槽位（点击处理器在 `.cyl-tab` 上）。每个透镜
+ *      在槽位两侧各伸出 10 pt，与 iOS 按钮重叠 20 pt 一致；透镜不接收点击（pointer-events: none）。TabBar 两端的透镜不伸出 TabBar。 */
 .cyl-style-liquidGlass > .cyl-tab {
+  --cyl-lens-overhang-left: 10px;
+  --cyl-lens-overhang-right: 10px;
   height: auto;
   margin: -1rpx 0;
 }
-
-/* [EN] Adjacent glass buttons overlap by 20 pt, as on iOS (each starts 20 pt before the previous one ends). Verified for the demo
- *      titles only: a general rule for other titles or tab counts is not verified.
- * [CN] 相邻的玻璃按钮重叠 20 pt，与 iOS 一致（每个按钮在前一个结束前 20 pt 开始）。仅对示例标题验证：其他标题或 Tab 数量的
- *      通用规则未经验证。 */
-.cyl-style-liquidGlass > .cyl-tab + .cyl-tab {
-  margin-left: -20px;
+.cyl-style-liquidGlass > .cyl-tab:first-child {
+  --cyl-lens-overhang-left: 0px;
+}
+.cyl-style-liquidGlass > .cyl-tab:last-child {
+  --cyl-lens-overhang-right: 0px;
+}
+/* [EN] The PlusButton's and More's lenses are slot-sized, so they take the same overhang as a tab's lens. [CN] PlusButton 与 More 的透镜与槽位等宽，因此与 Tab 的透镜取相同的 overhang。 */
+.cyl-style-liquidGlass .cyl-plus-selection,
+.cyl-style-liquidGlass .cyl-more-lens {
+  left: calc(-1 * var(--cyl-lens-overhang-left, 0px));
+  right: calc(-1 * var(--cyl-lens-overhang-right, 0px));
 }
 
 /* [EN] The button is its slot: the slots share the bar's width equally (`.cyl-tab`, min-width 0), so the PlusButton stays centred. The glass

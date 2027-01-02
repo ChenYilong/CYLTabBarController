@@ -161,3 +161,33 @@ test('a travel lasts longer the further it goes: 0.77 s to a neighbour, 1.5 s th
   assert.equal(bar.cylTravelPatch('a', 'b').cylLensTravelMs, 770)
   assert.equal(bar.cylTravelPatch('a', 'd').cylLensTravelMs, 1500)
 })
+
+test('a hold on another tab ends the last lens travel, so the held tab does not replay it on release', () => {
+  const bar = barInstance()
+  bar.data.cylLensTravelKey = 'c'
+  bar.data.cylLensTravelX = 120
+  bar.data.cylLensTravelMs = 770
+  bar.cylOnTouchStart(touch('b'))
+  assert.equal(bar.data.cylHeldKey, 'b')
+  assert.equal(bar.data.cylLensTravelX, 0, 'the travel that belonged to the lens of C is cleared')
+  bar.cylOnTouchEnd()
+  assert.equal(bar.data.cylHeldKey, '')
+  assert.equal(bar.data.cylLensTravelX, 0, 'the lens returns to the selected tab without a travel')
+})
+
+test('a hold on the tab that travels keeps its travel', () => {
+  const bar = barInstance()
+  bar.data.cylLensTravelKey = 'c'
+  bar.data.cylLensTravelX = 120
+  bar.cylOnTouchStart(touch('c'))
+  assert.equal(bar.data.cylLensTravelX, 120)
+})
+
+test('aborting the touch (a route change or a hidden page) gives the lens back to the selected tab', () => {
+  const bar = barInstance()
+  bar.cylCatcherRecovery = new CylTapRecovery(() => {}, () => true)
+  bar.cylOnTouchStart(touch('b'))
+  assert.equal(bar.data.cylHeldKey, 'b')
+  bar.cylAbortTouch()
+  assert.equal(bar.data.cylHeldKey, '', 'the hold ends with the touch, even when no touch end reaches the page')
+})

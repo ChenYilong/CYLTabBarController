@@ -114,11 +114,19 @@
   --cyl-lens-fill: transparent;
   --cyl-lens-backdrop: none;
 }
+/* [EN] The lens reaches past its slot by the overhang the bar sets (`--cyl-lens-overhang-*`, 10 pt per side, 0 at the bar's ends); the
+ *      item's own box stays the slot, so taps stay in the slot. A held lens adds 8 pt on each side.
+ * [CN] 透镜在槽位之外伸出 TabBar 设置的 overhang（`--cyl-lens-overhang-*`，每侧 10 pt，TabBar 两端为 0）；Item 自身的盒子仍是槽位，
+ *      因此点击只在槽位内。按住时透镜每侧再加宽 8 pt。 */
+.cyl-item-style-liquidGlass .cyl-item-glass-lens {
+  left: calc(-1 * var(--cyl-lens-overhang-left, 0px));
+  right: calc(-1 * var(--cyl-lens-overhang-right, 0px));
+}
 .cyl-item-style-liquidGlass.cyl-item-pressed .cyl-item-glass-lens {
   top: -4px;
   bottom: -4px;
-  left: -8px;
-  right: -8px;
+  left: calc(-8px - var(--cyl-lens-overhang-left, 0px));
+  right: calc(-8px - var(--cyl-lens-overhang-right, 0px));
 }
 .cyl-item-style-liquidGlass .cyl-item-glass-lens {
   transition: top 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), bottom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
