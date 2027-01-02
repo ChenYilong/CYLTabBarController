@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -71,4 +74,59 @@ void main() {
       {'identifier': 'p', 'title': 'P'},
     ]);
   });
+
+  // [EN] Both cases of wrapper-fixtures/long_press_items.json: the rows written for each tab and for the plus button.
+  // [CN] wrapper-fixtures/long_press_items.json 的两个场景：每个 Tab 与加号按钮写入的行。
+  test('the rows of the shared fixture match what the wrapper writes', () {
+    final fixture = jsonDecode(File('../wrapper-fixtures/long_press_items.json').readAsStringSync()) as Map<String, Object?>;
+    final cases = (fixture['cases']! as List<Object?>).cast<Map<String, Object?>>();
+    expect(cases.map((row) => row['name']), ['rows_on_tab_and_plus', 'no_rows']);
+    for (final row in cases) {
+      final tabs = (row['tabs']! as List<Object?>).cast<Map<String, Object?>>();
+      final plus = row['plusButton']! as Map<String, Object?>;
+      final bar = CYLTabBar(
+        items: [
+          for (final tab in tabs)
+            CYLTabBarItem(
+              title: tab['title'] as String?,
+              identifier: tab['identifier'] as String?,
+              longPressItems: _rowsOf(tab['longPressItems']),
+            ),
+        ],
+        plusButton: CYLTabBarPlusButton(
+          image: CYLTabBarImage.name(plus['image']! as String),
+          longPressItems: _rowsOf(plus['longPressItems']),
+        ),
+      );
+      final configuration = bar.buildConfiguration();
+      final attributes = (configuration['CYLTabBarControllerTabBarItemsAttributes']! as List<Object?>).cast<Map<String, Object?>>();
+      final expectedTabRows = (row['expectedTabRows']! as List<Object?>);
+      for (var index = 0; index < expectedTabRows.length; index++) {
+        expect(attributes[index]['CYLTabBarItemLongPressItems'], expectedTabRows[index], reason: '${row['name']} tab $index');
+      }
+      final plusConfiguration = configuration['CYLTabBarControllerPlusButton']! as Map<String, Object?>;
+      expect(plusConfiguration['CYLTabBarItemLongPressItems'], row['expectedPlusRows'], reason: '${row['name']} plus button');
+    }
+  });
+
+  // [EN] No Android unit test runs here: this reads the Kotlin source, so a view that does not forward the event fails the test.
+  // [CN] 这里没有 Android 单元测试：本测试读取 Kotlin 源码，未转发该事件的视图会使测试失败。
+  test('Android forwards a chosen long press row to onTabLongPressItemSelect', () {
+    final source = File('android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterTabBarView.kt').readAsStringSync();
+    expect(source, contains('hostView.didSelectLongPressItem = '));
+    expect(source, contains('"onTabLongPressItemSelect"'));
+  });
+}
+
+List<CYLTabBarLongPressItem>? _rowsOf(Object? rows) {
+  if (rows == null) return null;
+  return [
+    for (final row in (rows as List<Object?>).cast<Map<String, Object?>>())
+      CYLTabBarLongPressItem(
+        identifier: row['identifier']! as String,
+        title: row['title']! as String,
+        kind: row['kind'] as String?,
+        showsUnreadDot: row['showsUnreadDot'] as bool?,
+      ),
+  ];
 }

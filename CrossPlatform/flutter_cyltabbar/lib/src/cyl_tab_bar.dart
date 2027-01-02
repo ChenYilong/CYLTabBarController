@@ -26,15 +26,37 @@ class CYLTabBarImage {
 }
 
 /// A static row of a long press card (`CYLTabBarItemLongPressItems`); a chosen row is reported by
-/// [CYLTabBar.onTabLongPressItemSelect]. The native side reads [identifier] and [title] only.
+/// [CYLTabBar.onTabLongPressItemSelect]. The native side reads [identifier] and [title], and the optional keys below
+/// (the same names as the native configuration; unset keys take the native default).
 @immutable
 class CYLTabBarLongPressItem {
-  const CYLTabBarLongPressItem({required this.identifier, required this.title});
+  const CYLTabBarLongPressItem({
+    required this.identifier,
+    required this.title,
+    this.enabled,
+    this.kind,
+    this.showsUnreadDot,
+  });
 
   final String identifier;
   final String title;
 
-  Map<String, Object?> toConfiguration() => {'identifier': identifier, 'title': title};
+  /// `false` shows the row disabled. Default: enabled.
+  final bool? enabled;
+
+  /// `'create'` marks the row as a create action; default `'normal'`.
+  final String? kind;
+
+  /// `true` shows an unread dot on the row.
+  final bool? showsUnreadDot;
+
+  Map<String, Object?> toConfiguration() => {
+        'identifier': identifier,
+        'title': title,
+        if (enabled != null) 'enabled': enabled,
+        if (kind != null) 'kind': kind,
+        if (showsUnreadDot != null) 'showsUnreadDot': showsUnreadDot,
+      };
 }
 
 /// A tab: the keys of `CYLTabBarControllerTabBarItemsAttributes`.

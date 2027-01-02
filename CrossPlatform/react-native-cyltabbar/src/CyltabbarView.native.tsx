@@ -9,11 +9,17 @@ export type CYLTabBarImage = string | ImageSourcePropType;
 
 /**
  * A static row of a long press card (`CYLTabBarItemLongPressItems`); a chosen row is reported by `onTabLongPressItemSelect`.
- * The native side reads `identifier` and `title` only.
+ * The native side reads `identifier` and `title`, and the optional keys below (the same names as the native configuration).
  */
 export type CYLTabBarLongPressItem = {
   identifier: string;
   title: string;
+  /** `false` shows the row disabled. Default: enabled. */
+  enabled?: boolean;
+  /** `'create'` marks the row as a create action; default `'normal'`. */
+  kind?: 'normal' | 'create';
+  /** `true` shows an unread dot on the row. */
+  showsUnreadDot?: boolean;
 };
 
 export type CYLTabBarItem = {
