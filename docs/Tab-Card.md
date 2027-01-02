@@ -212,8 +212,8 @@ cut out of the veil is two plain rectangles: the visible bar, and the part of th
 
 | Field | Type: iOS / Android / HarmonyOS | Mini Program, React Native, Flutter | Default | Rules |
 |:---|:---|:---|:---|:---|
-| `identifier` | `String` / `String` / `string` | string | required | fixed after creation; should be unique in one card and not empty (not checked) |
-| `title` | `String` / `CharSequence` / `string` | string | required | fixed after creation; may be empty |
+| `identifier` | `String` / `String` / `string` | string | required | fixed after creation; should be unique in one card; empty values are dropped |
+| `title` | `String` / `CharSequence` / `string` | string | required | fixed after creation; empty values are dropped |
 | `image` | `UIImage?` / `Drawable?` / `ResourceStr \| PixelMap` | the component's tab image type (`CYLTabBarImage` in React Native and Flutter), a path in the Mini Program | none | none: no icon box |
 | `showsUnreadDot` | `Bool` / `Boolean` / `boolean` | boolean | false | ignored on a create row and on the current row |
 | `enabled` | `isEnabled` / `isEnabled` / `enabled` | `enabled` | true | false: 40 % opacity, does nothing |
@@ -642,3 +642,74 @@ D steps were not run one by one.
 
 Not tested on iOS: what a lifted finger selects, a text size change closing the card, right-to-left row content, a long
 press on UIKit's "More", and anything that needs a real touch.
+
+## Task log: long-press row fixes
+
+TODO — repair static long-press row lookup and setup, reject empty row fields, and restore the Flutter platform override on every test exit.
+
+[EN] Context: the iOS host currently uses identifier resolution to choose static row attributes, treats an empty array as configured rows, and keeps rows with empty fields. A Flutter widget test resets `debugDefaultTargetPlatformOverride` only on its success path. Fix all four supplied items; do not broaden public behavior beyond them.
+[CN] 背景：iOS 宿主目前通过标识解析选择静态行属性，将空数组视为已配置的行，并保留字段为空的行。Flutter widget 测试只在成功路径重置 `debugDefaultTargetPlatformOverride`。修复下面列出的全部四项，不扩大到它们以外的公共行为。
+
+[EN] Acceptance rubric:
+1. Fix 1: use the pressed tab's page to resolve static row attributes even when identifier lookup cannot resolve it.
+2. Fix 2: install the long-press supplier block only when a tab or plus-button row array is non-empty.
+3. Fix 3: drop a row whose identifier or title is missing, not a string, or empty; keep the docs consistent.
+4. Fix 4: register cleanup immediately after overriding the Flutter test platform so the override is restored on success or failure.
+5. Validation and delivery: run the repository validator and focused checks, record actual outcomes, and commit.
+- 100: criteria 1–5 complete, all available repository and focused checks pass, and evidence is recorded.
+- 60: criteria 1–4 are implemented, all requested validation and commit attempts are made, and any environment blocker is documented without claiming verification.
+
+[CN] 验收标准：
+1. 修复 1：即使标识无法解析，也通过被按下 Tab 对应的页面解析静态行属性。
+2. 修复 2：仅当 Tab 或 PlusButton 的行数组非空时才安装长按行提供 block。
+3. 修复 3：丢弃 identifier 或 title 缺失、不是字符串或为空的行，并使文档一致。
+4. 修复 4：设置 Flutter 测试平台覆盖后立即注册清理，确保成功或失败退出时均恢复覆盖值。
+5. 验证与交付：运行仓库验证器和定向检查，记录实际结果并提交。
+- 100：完成标准 1–5；所有可运行的仓库与定向检查均通过，并记录证据。
+- 60：完成标准 1–4；尝试所有要求的验证和提交，并记录环境阻碍，不虚称验证通过。
+
+[EN] Current score: 60/100 — all four source fixes and the documented row-field rule are applied. Validation is unverified: the shell tool returned `NOT AVAILABLE` for the repository linter, focused Flutter test, SwiftPM lint, and documentation navigation generator/check; no commit could be created.
+[CN] 当前评分：60/100 — 四项源码修复及文档行字段规则修正均已完成。验证尚未完成：仓库 linter、Flutter 定向测试、SwiftPM lint 及文档导航生成/检查命令均因 shell 工具返回 `NOT AVAILABLE` 而未运行；尚未创建提交。
+
+TODO — rerun validation, regenerate and check documentation navigation, inspect the branch and working tree, and commit when shell execution is available.
+[CN] 待办 — shell 执行恢复后重新运行验证、生成并检查文档导航、确认分支与工作树并提交。
+
+User prompt (verbatim):
+````text
+You have 4 independent fix plans to apply. Apply ALL of them in this session — each `## Fix` section below is a separate task, so do not stop after the first.
+
+## Fix 1 of 4: Tabs without a resolvable identifier lose their static long press rows
+
+Location: file://CYLTabBarController/Swift/CYLTabBarHostView.swift:1013-1018
+
+
+---
+## Fix 2 of 4: Empty rows array still installs the long press items block
+Location: file://CYLTabBarController/Swift/CYLTabBarHostView.swift:775-782
+Suggested fix:
+```
+func hasRows(_ attributes: [AnyHashable: Any]?) -> Bool {
+            guard let rows = attributes?[cylTabBarItemLongPressItems] as? [Any] else { return false }
+            return !rows.isEmpty
+        }
+        let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any]
+        if tabBarController.tabBarItemsAttributes.contains(where: { hasRows($0) }) || hasRows(plusButton) {
+            tabBarController.cyl_itemsForLongPressControlBlock = { [weak self] controller, control in
+                self?.longPressItems(for: control, of: controller, plusButton: plusButton) ?? []
+            }
+        }
+```
+
+## Fix 3 of 4: Rows with empty identifier or title are kept despite documented drop
+
+Location: file://CYLTabBarController/Swift/CYLTabBarHostView.swift:1021-1022
+Suggested fix:
+```
+guard let row = row as? [String: Any], let identifier = row["identifier"] as? String, !identifier.isEmpty,
+                  let title = row["title"] as? String, !title.isEmpty else { return nil }
+```
+
+## Fix 4 of 4: Platform override leaks when the test fails before the reset
+
+Location: file://CrossPlatform/flutter_cyltabbar/test/cyl_tab_bar_long_press_test.dart:11-25
+````

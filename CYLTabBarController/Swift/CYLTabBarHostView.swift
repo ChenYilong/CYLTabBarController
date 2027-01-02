@@ -773,9 +773,12 @@ open class CYLTabBarHostView: UIView {
             self?.didLongPress(control)
         }
         // [EN] Only with rows: a set block changes what lifting after a long press does. [CN] 仅在有静态行时设置：设置该 block 会改变长按后抬手的行为。
+        func hasRows(_ attributes: [AnyHashable: Any]?) -> Bool {
+            guard let rows = attributes?[cylTabBarItemLongPressItems] as? [Any] else { return false }
+            return !rows.isEmpty
+        }
         let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any]
-        if tabBarController.tabBarItemsAttributes.contains(where: { $0[cylTabBarItemLongPressItems] is [Any] })
-            || plusButton?[cylTabBarItemLongPressItems] is [Any] {
+        if tabBarController.tabBarItemsAttributes.contains(where: { hasRows($0) }) || hasRows(plusButton) {
             tabBarController.cyl_itemsForLongPressControlBlock = { [weak self] controller, control in
                 self?.longPressItems(for: control, of: controller, plusButton: plusButton) ?? []
             }
@@ -1012,14 +1015,24 @@ open class CYLTabBarHostView: UIView {
         var attributes: [AnyHashable: Any]?
         if control.cylIsPlusControl() {
             attributes = plusButton
-        } else if let tabs = controller.cylTabBarItemsAttributesByRemovingPlusSlot(controller.tabBarItemsAttributes),
-                  tabs.indices.contains(tab.index) {
-            attributes = tabs[tab.index]
+        } else {
+            let viewControllers = controller.viewControllers ?? []
+            let viewController: UIViewController?
+            if let flatButtonClass = CYLControlTabBarSupport.flatDesignTabBarButtonClass, control.isKind(of: flatButtonClass) {
+                viewController = control.value(forKeyPath: "tabBarItem.childViewController") as? UIViewController
+            } else {
+                let index = control.cyl_tabBarChildViewControllerIndex
+                viewController = viewControllers.indices.contains(index) ? viewControllers[index] : nil
+            }
+            if let viewController, let index = viewControllers.firstIndex(of: viewController) {
+                // [EN] Resolve attributes from the control's page, not its identifier. [CN] 通过控件对应页面而非标识解析属性。
+                attributes = controller.tabBarItemAttributes(at: UInt(index))
+            }
         }
         let rows = attributes?[cylTabBarItemLongPressItems] as? [Any] ?? []
         return rows.compactMap { row in
-            guard let row = row as? [String: Any], let identifier = row["identifier"] as? String,
-                  let title = row["title"] as? String else { return nil }
+            guard let row = row as? [String: Any], let identifier = row["identifier"] as? String, !identifier.isEmpty,
+                  let title = row["title"] as? String, !title.isEmpty else { return nil }
             let item = CYLTabCardItem(identifier: identifier, title: title, image: nil) { [weak self] _ in
                 self?.didSelectLongPressItem?(tab.index, tab.identifier, identifier, tabTitle)
             }

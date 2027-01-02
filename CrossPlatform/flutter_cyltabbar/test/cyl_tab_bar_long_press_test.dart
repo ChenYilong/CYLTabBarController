@@ -9,6 +9,7 @@ void main() {
   //      index, identifier, itemIdentifier and title. [CN] 原生视图在其 platform view id 的 channel 上发送 `onTabLongPressItemSelect`。
   testWidgets('onTabLongPressItemSelect receives the native row choice', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     int? viewId;
     messenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
@@ -42,7 +43,6 @@ void main() {
       })),
       (_) {},
     );
-    debugDefaultTargetPlatformOverride = null;
     expect(chosen, [
       [1, 'shop', 'row-2', 'Shop'],
     ]);
