@@ -37,6 +37,11 @@ public protocol CYLTabBarTheme: NSObjectProtocol {
      [EN] The titles and icons of the tabs in this theme, shaped like `tabBarItemsAttributes` (one entry per tab, none for the
           plus button): e.g. holiday icons.
      [CN] 该主题下各 Tab 的标题与图标，结构与 `tabBarItemsAttributes` 相同（每个 Tab 一项，PlusButton 没有）：例如节日图标。
+     [EN] Warning: each entry goes to the tab at its place in `viewControllers` when the skin is applied. After the user reorders
+          the tabs in the More sheet that order is another one, and a fixed array labels the wrong tabs. With reordering on,
+          build the array on every call, choosing each entry by the tab's `cyl_tabBarItemIdentifier`.
+     [CN] 注意：每一项按应用皮肤时它在 `viewControllers` 中的位置交给对应的 Tab。用户在「更多」面板中重排后顺序改变，固定的数组
+          会把标题与图标给错 Tab。开启重排时，请在每次调用时按 Tab 的 `cyl_tabBarItemIdentifier` 选择各项来生成数组。
      */
     @objc(cyl_tabBarItemsAttributesForTabBarController:)
     optional func cyl_tabBarItemsAttributes(for tabBarController: CYLTabBarController) -> [[String: Any]]?

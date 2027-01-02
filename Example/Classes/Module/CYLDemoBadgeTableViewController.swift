@@ -79,7 +79,7 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        demoTagList?.reload()
+        demoTagList?.reloadIfChanged(for: self)
     }
 
     /// [EN] Refreshes the list for a second. [CN] 刷新列表一秒钟。
@@ -140,9 +140,9 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
 }
 
 /**
- [EN] The Objective-C example's demo sections (`UIViewController (CYLDemoSections)`, implemented in `CYLFlatDesignTableViewController.m`) as the source of the
+ [EN] The Objective-C example's demo sections (`UIViewController (CYLDemoSections)`, implemented in `CYLFlatDesignTableViewController.swift`) as the source of the
       shared tag list (`Example-Shared/CYLDemoTagList.swift`), which Example-Swift-04 also compiles and so cannot name those Objective-C methods itself.
- [CN] Objective-C 示例的演示 section（`UIViewController (CYLDemoSections)`，实现在 `CYLFlatDesignTableViewController.m`）作为共用 TagList
+ [CN] Objective-C 示例的演示 section（`UIViewController (CYLDemoSections)`，实现在 `CYLFlatDesignTableViewController.swift`）作为共用 TagList
       （`Example-Shared/CYLDemoTagList.swift`）的来源；Example-Swift-04 也编译该文件，因此它自己不能引用这些 Objective-C 方法。
  */
 private final class CYLDemoObjCSectionSource: NSObject, CYLDemoTagSectionSource {
@@ -164,7 +164,7 @@ private final class CYLDemoObjCSectionSource: NSObject, CYLDemoTagSectionSource 
 }
 
 extension CYLDemoTagList {
-    /// [EN] The Objective-C entry (`CYLFlatDesignTableViewController.m`): the host's `CYLDemoSections` are the source. [CN] Objective-C 入口（`CYLFlatDesignTableViewController.m`）：宿主的 `CYLDemoSections` 为来源。
+    /// [EN] The Objective-C entry (`CYLFlatDesignTableViewController.swift`): the host's `CYLDemoSections` are the source. [CN] Objective-C 入口（`CYLFlatDesignTableViewController.swift`）：宿主的 `CYLDemoSections` 为来源。
     @discardableResult
     @objc(installOnTableView:host:badgeRowCount:badgeCell:didSelectBadgeRow:)
     static func install(on tableView: UITableView, host: UIViewController, badgeRowCount: Int, badgeCell: @escaping (Int) -> UITableViewCell,

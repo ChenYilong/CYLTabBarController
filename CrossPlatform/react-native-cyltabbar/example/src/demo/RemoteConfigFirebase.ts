@@ -5,7 +5,7 @@
  * (.gitignore). Without it (no default app), or without the native module (Jest), there is no source and the demo uses its fake server.
  * The modules are required lazily so that this file loads everywhere. Not run on a device yet (no google-services.json on the Windows machine).
  * On iOS, React Native Firebase is not linked (its Swift and Objective-C sources cannot go through React Native's Swift Package Manager
- * autolinking, and the example has no Podfile): the app's own module `CYLFirebaseRemoteConfig` (ios/CyltabbarExample/CYLFirebaseRemoteConfig.m)
+ * autolinking, and the example has no Podfile): the app's own module `CYLFirebaseRemoteConfig` (ios/CyltabbarExample/CYLFirebaseRemoteConfig.swift)
  * calls the Firebase Apple SDK, configured by ios/CyltabbarExample/GoogleService-Info.plist (never committed either).
  *
  * Remote Config 演示（RemoteConfigDemo.tsx）的 Firebase SDK 来源：React Native Firebase（`@react-native-firebase/app` 与
@@ -13,7 +13,7 @@
  * （scripts/check-core-without-firebase.py 负责检查）。Firebase 由 android/app/google-services.json 配置，该文件从不提交（.gitignore）。
  * 没有它（没有默认 App）或没有原生模块（Jest）时没有该来源，演示使用 fake 服务器。模块按需加载，因此本文件在任何环境都能加载。尚未在设备上运行
  * （Windows 机器上没有 google-services.json）。iOS 上不链接 React Native Firebase（它的 Swift 与 Objective-C 源码无法通过 React Native 的
- * Swift Package Manager 自动链接，而本示例没有 Podfile）：由 App 自带的模块 `CYLFirebaseRemoteConfig`（ios/CyltabbarExample/CYLFirebaseRemoteConfig.m）
+ * Swift Package Manager 自动链接，而本示例没有 Podfile）：由 App 自带的模块 `CYLFirebaseRemoteConfig`（ios/CyltabbarExample/CYLFirebaseRemoteConfig.swift）
  * 调用 Firebase Apple SDK，由 ios/CyltabbarExample/GoogleService-Info.plist（同样从不提交）配置。
  */
 
@@ -55,7 +55,7 @@ type RemoteConfigModule = {
  * [EN] The source when Firebase is configured, else undefined. `getApp()` throws without a default app (no google-services.json).
  * [CN] 已配置 Firebase 时返回该来源，否则为 undefined。没有默认 App（没有 google-services.json）时 `getApp()` 抛出错误。
  */
-/** [EN] The iOS app's module (CYLFirebaseRemoteConfig.m). [CN] iOS App 自带的模块（CYLFirebaseRemoteConfig.m）。 */
+/** [EN] The iOS app's module (CYLFirebaseRemoteConfig.swift). [CN] iOS App 自带的模块（CYLFirebaseRemoteConfig.swift）。 */
 type IosFirebaseModule = {
   isConfigured(): boolean;
   fetchAndActivate(minimumFetchIntervalSeconds: number, timeoutSeconds: number): Promise<Record<string, string>>;

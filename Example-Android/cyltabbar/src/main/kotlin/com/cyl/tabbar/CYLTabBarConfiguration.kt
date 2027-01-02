@@ -84,6 +84,25 @@ object CYLTabBarConfiguration {
      */
     @JvmStatic
     fun drawable(context: Context, name: String): Drawable? {
+        val drawable = namedDrawable(context, name)
+        CYLIconSource.mark(drawable, name)
+        return drawable
+    }
+
+    /**
+     * [EN] A plain name as a drawable object, for `-imageForName:` (iOS `UIImage(named:)`, `.automatic`): a copy that is not listed in
+     *      `CYLIconSource`, so a resolver that hands out one instance per name does not share the record. "system:" names, paths, URLs and
+     *      assets are loaded as by `drawable`.
+     * [CN] 供 `-imageForName:` 使用（iOS `UIImage(named:)`，`.automatic`）：普通名称得到不记入 `CYLIconSource` 的副本，即使解析器对同一名称返回同一实例
+     *      也不共享记录。"system:" 名称、路径、URL 与 asset 同 `drawable`。
+     */
+    internal fun automaticDrawable(context: Context, name: String): Drawable? {
+        if (name.startsWith("system:") || name.startsWith(CYLResourceRoute.ASSET_PREFIX) || '/' in name) return drawable(context, name)
+        val drawable = namedDrawable(context, name) ?: return null
+        return drawable.constantState?.newDrawable(context.resources)?.mutate() ?: drawable
+    }
+
+    private fun namedDrawable(context: Context, name: String): Drawable? {
         if (name.startsWith(CYLResourceRoute.ASSET_PREFIX)) {
             assetDrawable(context, name.removePrefix(CYLResourceRoute.ASSET_PREFIX))?.let { return it }
         } else if ('/' in name && !name.contains("://") && !File(name).exists()) {
@@ -525,7 +544,12 @@ object CYLTabBarConfiguration {
                     CYLConstants.CYLTabBarItemIdentifier to attributes[CYLConstants.CYLTabBarItemIdentifier],
                     CYLConstants.CYLTabBarItemPageIdentifier to attributes[CYLConstants.CYLTabBarItemPageIdentifier])
             }
-            (attributes[CYLConstants.CYLTabBarItemIdentifier] as? String)?.let { attributes[CYLConstants.CYLTabBarItemIdentifier] = uniqueIdentifier(it, seen) }
+            (attributes[CYLConstants.CYLTabBarItemIdentifier] as? String)?.let {
+                val unique = uniqueIdentifier(it, seen)
+                attributes[CYLConstants.CYLTabBarItemIdentifier] = unique
+                // [EN] A renamed duplicate is not the app's own identifier: it does not allow reordering. [CN] 重命名的重复标识不是 App 自己给的标识：不允许排序。
+                if (unique != it) attributes[RENAMED_IDENTIFIER_KEY] = unique
+            }
             attributes
         }
         normalized[CYLConstants.CYLTabBarControllerPageLookupOrder] =
@@ -575,6 +599,10 @@ object CYLTabBarConfiguration {
         CYLConstants.CYLTabBarControllerSelectedIconColor to CYLConstants.CYLTabBarItemSelectedIconColor,
     ).mapNotNull { (barKey, itemKey) -> configuration[barKey]?.let { itemKey to it } }.toMap()
 
+    /**
+     * [EN] Set on a tab whose repeated identifier was renamed, to the new one: it counts while the tab still has that identifier. [CN] 在重复标识被重命名的 Tab 上设为新标识：只在该 Tab 仍使用此标识时有效。
+     */
+    internal const val RENAMED_IDENTIFIER_KEY = "cyl_identifierRenamed"
     const val EXCLUDED_KEY = "_CYLTabBarItemExcluded"
     const val EXCLUSION_REASON_KEY = "_CYLTabBarItemExclusionReason"
 }

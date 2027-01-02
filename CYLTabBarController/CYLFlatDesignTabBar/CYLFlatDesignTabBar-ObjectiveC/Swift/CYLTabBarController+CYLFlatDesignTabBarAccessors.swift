@@ -39,6 +39,9 @@ extension CYLTabBarController {
         if !tabBar.isHidden {
             tabBar.isHidden = true
         }
+        // [EN] Using the FlatDesign style means agreeing to hooking push and pop; linking the subspec alone does not (issue 671).
+        // [CN] 使用扁平样式即表示同意 hook push 与 pop；仅引入扁平样式子库不会 hook（issue 671）。
+        UINavigationController.cylNavigationBarActionHook()
         let flatDesignTabBar = CYLFlatDesignTabBar(frame: cylLayoutHooks.cylTabBarFrame())
         flatDesignTabBar.delegate = (self as AnyObject) as? CYLFlatDesignTabBarDelegate
         // [EN] `-setContext:` usually ran before this tab bar existed (it only copies the context to an existing one).
