@@ -73,9 +73,10 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   your clone holds or you are about to push, stop and report to the owner: see "Stacked pull requests". If
   `origin/<branch>` has commits you lack:
   - with nothing unpushed, use `git merge --ff-only origin/<branch>`;
-  - with ordinary unpushed commits, rebase only those onto `origin/<branch>`. On a stack member, do that only if the
-    newest notice names it and its `<sha>` is an ancestor of both `<branch>` and `origin/<branch>`. Otherwise stop and
-    report;
+  - with ordinary unpushed commits, rebase only those onto `origin/<branch>`. On a stack member that the newest notice
+    names, do that only if its `<sha>` is an ancestor of both `<branch>` and `origin/<branch>`. On a stack member that no
+    notice names, do that only if `git merge-base --fork-point origin/<branch> <branch>` prints the same SHA as
+    `git merge-base origin/<branch> <branch>`. Otherwise stop and report;
   - with an unpushed merge of `master` or the base branch, do not rebase: note your ordinary unpushed commits with
     `git log --first-parent --no-merges origin/<branch>..HEAD`, then, for a pull request that is in a stack, stop and
     report to the owner; otherwise run `git reset --hard origin/<branch>` (clean tree), make the merge again, then
@@ -84,13 +85,14 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 
   After each Gitar push on a stack member run `git log --merges --oneline <base>..<branch>` (`<base>` as in the "When"
   bullet). If it lists one, that stack member took a merge commit after it was stacked. Stop and report (see "Stacked
-  pull requests"). If it lists none, push plainly (no force push). Finish this and push before a squash, and do not
-  fetch between the squash and its `--force-with-lease` push (a fetch refreshes the lease, and the push could overwrite
-  a new Gitar commit). If the lease is rejected, run `git fetch`, then `git reset --hard origin/<branch>` (clean tree;
-  everything was pushed before the squash), squash again and push with `--force-with-lease`. Keep Gitar's commit
-  messages as they are, read each diff, correct a wrong change in a new commit, and report a skip-CI marker. A pull
-  request that is in a stack, or that another open pull request is based on, is not squashed locally; one that is in a
-  stack also takes no merge of `master` or of its base branch: see "Stacked pull requests".
+  pull requests"). If it lists none, push plainly (no force push). Finish this and push before a squash. Push a squash
+  only with the `--force-with-lease=<branch>:<sha>` form of the squash bullet, never the bare flag: a fetch moves a bare
+  lease to the new remote head, and the push could overwrite a new Gitar commit. If the lease is rejected, run
+  `git fetch`, then `git reset --hard origin/<branch>` (clean tree; everything was pushed before the squash), squash
+  again and push the same way. Keep Gitar's commit messages as they are, read each diff, correct a wrong change in a new
+  commit, and report a skip-CI marker. A pull request that is in a stack, or that another open pull request is based on,
+  is not squashed locally; one that is in a stack also takes no merge of `master` or of its base branch: see "Stacked
+  pull requests".
 - **Stacked pull requests (added 2026-12-29, the owner ordered it)**: how to open, link, update and merge pull requests
   that build on one another. Read this whole bullet before any of these operations; GitHub's pages are at
   <https://docs.github.com/en/pull-requests/get-started/about-stacked-prs>.
@@ -224,7 +226,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
 - Push early and open the pull request once the change is substantial; the PR body closes the issue (`Closes #N`).
 - Before merging, squash the PR into a single commit and push with `--force-with-lease` (never a plain force push).
   A push after a squash names the commit it expects on `origin`: `git push --force-with-lease=<branch>:<sha> origin <branch>`,
-  where `<sha>` is the `origin/<branch>` read before the squash.
+  where `<sha>` is your local `<branch>`, pushed and read before the squash. If `origin/<branch>` differs
+  from it, do not squash yet.
   On someone else's branch, merge `master` in instead of rebasing.
   No local squash for a pull request that is in a stack, or that another open pull request is based on; and no merge of
   `master` or of its base branch into one that is in a stack: see "Stacked pull requests".
