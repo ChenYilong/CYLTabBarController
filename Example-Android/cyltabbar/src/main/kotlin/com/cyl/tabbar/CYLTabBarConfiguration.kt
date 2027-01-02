@@ -66,14 +66,14 @@ object CYLTabBarConfiguration {
     }
 
     // [EN] Scaled to the device density from the @2x / @3x suffix, as an asset image. [CN] 与 asset 图片一样，按 @2x / @3x 后缀缩放到设备密度。
-    private fun fileDrawable(context: Context, path: String): Drawable? {
+    private fun fileDrawable(context: Context, path: String): Drawable? = runCatching {
         val options = android.graphics.BitmapFactory.Options().apply {
             inDensity = densityOfImageName(path)
             inTargetDensity = context.resources.displayMetrics.densityDpi
             inScaled = true
         }
-        return android.graphics.BitmapFactory.decodeFile(path, options)?.let { android.graphics.drawable.BitmapDrawable(context.resources, it) }
-    }
+        android.graphics.BitmapFactory.decodeFile(path, options)?.let { android.graphics.drawable.BitmapDrawable(context.resources, it) }
+    }.getOrNull()
 
     /**
      * [EN] An image of a configuration or manifest: an app asset ("asset:Skins/2.1.0/light/home@3x.png", or an asset name with a folder, the forms
