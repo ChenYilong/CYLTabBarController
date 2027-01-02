@@ -539,3 +539,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  # [EN] TEMPORARY probe (not for merge): CYLLocalizationLanguage called from another module (probe/loc.sh).
+  # [CN] 临时探测（不合并）：从另一个模块调用 CYLLocalizationLanguage（probe/loc.sh）。
+  localization:
+    name: localization ${{ matrix.xcode }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode: ['26.2', '26.3', '26.6']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe CYLLocalizationLanguage
+        run: |
+          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+          xcodebuild -version
+          mkdir -p build
+          bash probe/loc.sh | tee build/probe-output.txt
+          grep '^RESULT' build/probe-output.txt >> "$GITHUB_STEP_SUMMARY"
+          if grep -q 'CRASH' build/probe-output.txt; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: localization-${{ matrix.xcode }}
+          path: build/*.log
