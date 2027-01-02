@@ -50,6 +50,11 @@ Component({
       wx.navigateTo({ url: `/pages/pushed/locked?color=orange&toMe=1&note=${encodeURIComponent('Tap the screen to go to Me and run testPush')}` });
     },
 
+    // [EN] The web version of CYLAnimatedItemView (CrossPlatform/cylweb) in a web-view. [CN] 在 web-view 中显示 Web 版 CYLAnimatedItemView。
+    cyl_openCylweb() {
+      wx.navigateTo({ url: '/pages/cylweb/index' });
+    },
+
     cyl_copyLink() {
       wx.setClipboardData({
         data: this.data.url,

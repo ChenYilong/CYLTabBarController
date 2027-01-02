@@ -1287,7 +1287,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      */
     private fun contrastReferenceLuminance(): Double {
         val fill = flatFill
-        return if (drawsLiquidGlass || fill == null) CYLAnimatedItemContrast.renderedGlassReferenceLuminance(itemBackgroundColor, itemGlassTintAlpha)
+        // [EN] On glass, the colour that tints it now: the pressed one while pressed, as on iOS. [CN] 玻璃上取当前着色颜色：按下时为按下颜色，与 iOS 相同。
+        val glassColor = if (drawsLiquidGlass && highlightApplies()) itemHighlightedBackgroundColor else itemBackgroundColor
+        return if (drawsLiquidGlass || fill == null) CYLAnimatedItemContrast.renderedGlassReferenceLuminance(glassColor, itemGlassTintAlpha)
         else CYLAnimatedItemContrast.flatReferenceLuminance(fill)
     }
 
@@ -1481,6 +1483,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         super.setEnabled(enabled)
         alpha = if (enabled) 1f else disabledAlpha
         applyDisabledAnimationAlpha()
+        // [EN] A disabled item drops its pressed state: its release never arrives (onTouchEvent returns first). [CN] 禁用的条目会清除按下状态：其抬起事件不会送达（onTouchEvent 先返回）。
+        if (!enabled) isPressed = false
+        if (itemHighlightedBackgroundColor != null) refreshHighlight()
         if (disabledWinsImage) updateIcon()
         invalidate()
         applyTitleColor()
@@ -2158,12 +2163,12 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     // MARK: Options (defaults off / null) 选项（默认关闭 / null）
 
     /**
-     * [EN] The pressed background (a solid ARGB colour) drawn while the item is pressed AND enabled, clipped to the item's corner radius, over the glass or the flat colour
-     *      and under the content. null (default): no pressed look. iOS `itemHighlightedBackgroundColor`.
-     * [CN] 条目被按下且可用时绘制的按下背景（ARGB 纯色），按条目圆角裁剪，位于玻璃或扁平颜色之上、内容之下。null（默认）：没有按下外观。对应 iOS `itemHighlightedBackgroundColor`。
+     * [EN] The pressed background (a solid ARGB colour) drawn while the item is pressed AND enabled, clipped to the item's corner radius, as the glass's tint (0.75 of its alpha) or in place of the flat
+     *      colour, under the content. null (default): no pressed look. iOS `itemHighlightedBackgroundColor`.
+     * [CN] 条目被按下且可用时绘制的按下背景（ARGB 纯色），按条目圆角裁剪，玻璃上作为着色（透明度乘 0.75），扁平时替换背景色，位于内容之下。null（默认）：没有按下外观。对应 iOS `itemHighlightedBackgroundColor`。
      */
     var itemHighlightedBackgroundColor: Int? = null
-        set(value) { if (field != value) { field = value; refreshContrastColorsIfNeeded(); invalidate() } }
+        set(value) { if (field != value) { field = value; refreshHighlight() } }
 
     /**
      * [EN] The animation view's alpha while the item is disabled (0...1); null (default) is 1 (the view's own `disabledAlpha` still applies to the whole item).
@@ -2245,19 +2250,26 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
 
     override fun onDraw(canvas: android.graphics.Canvas) {
         super.onDraw(canvas)
-        // [EN] Under glass the highlight is drawn right after the glass layer (see `drawChild`). [CN] 有玻璃时按下背景紧跟在玻璃层之后绘制（见 `drawChild`）。
-        if (highlightApplies() && itemBackgroundRenderer.glassView == null) drawHighlight(canvas)
-    }
-
-    override fun drawChild(canvas: android.graphics.Canvas, child: View, drawingTime: Long): Boolean {
-        val drawn = super.drawChild(canvas, child, drawingTime)
-        if (child === itemBackgroundRenderer.glassView && highlightApplies()) drawHighlight(canvas)
-        return drawn
+        // [EN] An item with its own background takes the pressed colour as that background (see `applyItemBackground`). [CN] 自带背景的条目直接以按下颜色作为背景（见 `applyItemBackground`）。
+        if (highlightApplies() && (!usesItemBackground || itemStyle == CYLAnimatedItemStyle.Countdown) && itemBackgroundRenderer.glassView == null) drawHighlight(canvas)
     }
 
     override fun setPressed(pressed: Boolean) {
         super.setPressed(pressed)
-        if (itemHighlightedBackgroundColor != null) { refreshContrastColorsIfNeeded(); invalidate() }
+        // [EN] A countdown item dims while pressed, as on iOS. [CN] 倒计时条目按下时变淡，与 iOS 相同。
+        if (itemStyle == CYLAnimatedItemStyle.Countdown) {
+            val dimmed = if (pressed) 0.5f else 1f
+            titleView.alpha = dimmed
+            iconView.alpha = dimmed
+        }
+        if (itemHighlightedBackgroundColor != null) refreshHighlight()
+    }
+
+    /** [EN] The pressed colour comes or goes: at once, without animation. [CN] 按下颜色出现或消失：立即生效，无动画。 */
+    private fun refreshHighlight() {
+        if (itemBackgroundRenderer.glassView != null || itemStyle != CYLAnimatedItemStyle.Countdown) applyItemBackground()
+        refreshContrastColorsIfNeeded()
+        invalidate()
     }
 
     private fun drawOutline(canvas: android.graphics.Canvas) {
@@ -2373,7 +2385,8 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     /** [EN] Applies the background, radius and border for the current size ([CYLAnimatedItemBackgroundRenderer]). [CN] 按当前尺寸应用背景、圆角与边框。 */
     private fun applyItemBackground() {
         if (!usesItemBackground) return
-        itemBackgroundRenderer.apply(itemBackgroundStyle, itemBackgroundColor, itemCornerRadius, itemBorderWidth, itemBorderColor, itemGlassTintAlpha, itemGlassBackdropSource)
+        val color = if (highlightApplies()) itemHighlightedBackgroundColor else itemBackgroundColor
+        itemBackgroundRenderer.apply(itemBackgroundStyle, color, itemCornerRadius, itemBorderWidth, itemBorderColor, itemGlassTintAlpha, itemGlassBackdropSource)
         // [EN] The background (glass or fill) decides the contrast adaptation. [CN] 背景（玻璃或填充）决定对比度调整。
         refreshContrastColorsIfNeeded()
     }

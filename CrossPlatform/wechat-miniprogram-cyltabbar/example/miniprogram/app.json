@@ -18,7 +18,8 @@
     "pages/post/index",
     "pages/pushed/index",
     "pages/pushed/locked",
-    "pages/released/index"
+    "pages/released/index",
+    "pages/cylweb/index"
   ],
   "window": {
     "navigationBarTitleText": "CYLTabBarController",

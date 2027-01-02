@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### New: Liquid Glass button look for `CYLAnimatedItemView` on Android and HarmonyOS, and a web component (`cylweb`) / 新增：Android 与鸿蒙的 `CYLAnimatedItemView` 液态玻璃按钮外观，以及 Web 组件（`cylweb`）
+
+- **[EN]** Android and HarmonyOS: the glass button gets a press scale (1.08, spring ω 16, ζ 0.6), a pressed light and a pull that follows the finger. These are ported from `bilalgursen/liquid-glass` and `Glass-HQ/liquid-glass` (both MIT, licence texts in each package's `UPSTREAM-LICENSE`); iOS has no such press motion, so they are not iOS behaviour. A countdown item dims to 0.5 while pressed, as on iOS. HarmonyOS: the drag spring-back takes 200 ms (was 250 ms).
+- **[EN]** **Visible change on Android:** a flat item with `itemHighlightedBackgroundColor` shows that colour in place of its background, as iOS does (before, it was painted over the background). No public property, name or default changed.
+- **[EN]** Web: `CrossPlatform/cylweb` (npm `cyl-animated-item-web`, private, not published) is a new `<cyl-animated-item>` element with the same glass look, press and pressed light. It has no WebGL shader and no countdown.
+- **[CN]** Android 与鸿蒙：液态玻璃按钮增加按下缩放（1.08，弹簧 ω 16、ζ 0.6）、按下高光，以及跟随手指的拉伸。这些移植自 `bilalgursen/liquid-glass` 与 `Glass-HQ/liquid-glass`（均为 MIT，许可文本见各包的 `UPSTREAM-LICENSE`）；iOS 没有这种按下动效，因此它们不是 iOS 行为。倒计时条目按下时变淡到 0.5，与 iOS 相同。鸿蒙：拖动回弹时长为 200 ms（之前为 250 ms）。
+- **[CN]** **Android 的可见变化：** 设置了 `itemHighlightedBackgroundColor` 的扁平条目，现在以该颜色替代其背景显示，与 iOS 相同（之前是覆盖在背景之上）。没有新增或改动任何公开属性、名称或默认值。
+- **[CN]** Web：`CrossPlatform/cylweb`（npm `cyl-animated-item-web`，私有，未发布）是新的 `<cyl-animated-item>` 元素，外观、按下与按下高光与之相同。它没有 WebGL 着色器，也没有倒计时。
+
 ### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
 - **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.

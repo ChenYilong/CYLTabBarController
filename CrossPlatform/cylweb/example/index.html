@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- [EN] The cylweb example: CYLAnimatedItemView items in a glass tab row and as glass buttons. Works from disk, no server or network.
+          URL parameters: selected=0..3, theme=light|dark (default: the system's), style=flat (default: Liquid Glass), gradient=off.
+     [CN] cylweb 示例：玻璃标签行与玻璃按钮中的 CYLAnimatedItemView。可从磁盘打开，无需服务器与网络。
+          URL 参数：selected=0..3，theme=light|dark（默认跟随系统），style=flat（默认液态玻璃），gradient=off。 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>cylweb</title>
+<style>
+:root { color-scheme: light dark; --cyl-from: #a6ffe8; --cyl-to: #b8b8c9; --cyl-text: #1c1c1e; --cyl-tint: #007aff; }
+@media (prefers-color-scheme: dark) { :root { --cyl-from: #00033f; --cyl-to: #005b6b; --cyl-text: #f2f2f7; --cyl-tint: #0a84ff; } }
+:root[data-theme="light"] { color-scheme: light; --cyl-from: #a6ffe8; --cyl-to: #b8b8c9; --cyl-text: #1c1c1e; --cyl-tint: #007aff; }
+:root[data-theme="dark"] { color-scheme: dark; --cyl-from: #00033f; --cyl-to: #005b6b; --cyl-text: #f2f2f7; --cyl-tint: #0a84ff; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  font: 16px -apple-system, "Segoe UI", sans-serif; color: var(--cyl-text); background: linear-gradient(135deg, var(--cyl-from), var(--cyl-to), var(--cyl-from));
+  background-size: 300% 300%; animation: cyl-wave 8s ease-in-out infinite alternate; }
+@keyframes cyl-wave { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+:root[data-gradient="off"] body { animation: none; }
+@media (prefers-reduced-motion: reduce) { body { animation: none; } }
+h1 { font-size: 20px; margin: 0; }
+main { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 0 16px 96px; }
+.cyl-wide { width: 280px; }
+nav { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+nav cyl-animated-item { width: 80px; min-height: 54px; }
+cyl-animated-item[selected="true"] { color: var(--cyl-tint); }
+</style>
+<script>
+(() => {
+  const query = new URLSearchParams(location.search);
+  const theme = query.get('theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  if (query.get('gradient') === 'off') document.documentElement.dataset.gradient = 'off';
+})();
+</script>
+</head>
+<body>
+<main>
+  <h1>CYLAnimatedItemView</h1>
+  <cyl-animated-item title="Get started" item-background-style="liquidGlass"></cyl-animated-item>
+  <cyl-animated-item class="cyl-wide" title="Continue" item-background-style="liquidGlass"></cyl-animated-item>
+  <cyl-animated-item title="Disabled" item-background-style="liquidGlass" enabled="false"></cyl-animated-item>
+  <cyl-animated-item id="style" title="Show flat" item-background-style="liquidGlass"></cyl-animated-item>
+</main>
+<nav aria-label="Tabs">
+  <cyl-animated-item title="Home" axis="vertical" item-background-style="liquidGlass"></cyl-animated-item>
+  <cyl-animated-item title="Search" axis="vertical" item-background-style="liquidGlass"></cyl-animated-item>
+  <cyl-animated-item title="Inbox" axis="vertical" item-background-style="liquidGlass"></cyl-animated-item>
+  <cyl-animated-item title="Me" axis="vertical" item-background-style="liquidGlass"></cyl-animated-item>
+</nav>
+<script src="../src/cyl_animated_item.js"></script>
+<script>
+(() => {
+  const query = new URLSearchParams(location.search);
+  const tabs = [...document.querySelectorAll('nav cyl-animated-item')];
+  // [EN] Icons are drawn inline, filled with each state's colour. [CN] 图标内联绘制，按状态着色。
+  const paths = ['M3 11 12 3l9 8v10h-6v-6H9v6H3z', 'M10 3a7 7 0 1 0 4 13l5 5 2-2-5-5A7 7 0 0 0 10 3zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8z',
+    'M3 5h18v14H3zm2 3 7 5 7-5z', 'M12 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM3 21a9 7 0 0 1 18 0z'];
+  const icon = (path, colour) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${colour}" fill-rule="evenodd" d="${path}"/></svg>`)}`;
+  const style = getComputedStyle(document.documentElement);
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  tabs.forEach((tab, index) => {
+    tab.image = icon(paths[index], dark ? '#f2f2f7' : '#1c1c1e');
+    tab.selectedImage = icon(paths[index], style.getPropertyValue('--cyl-tint').trim());
+    tab.addEventListener('click', () => select(index));
+  });
+  function select(index) { tabs.forEach((tab, at) => { tab.selected = at === index; }); }
+  const wanted = Number(query.get('selected'));
+  select(Number.isInteger(wanted) && wanted >= 0 && wanted < tabs.length ? wanted : 0);
+
+  const items = [...document.querySelectorAll('cyl-animated-item')];
+  const toggle = document.getElementById('style');
+  let flat = query.get('style') === 'flat';
+  function draw() {
+    for (const item of items) {
+      item.itemBackgroundStyle = flat ? 'flat' : 'liquidGlass';
+      item.itemBackgroundColor = flat ? (dark ? '#2c2c2e' : '#ffffff') : null;
+      item.itemCornerRadius = flat ? 12 : null;
+    }
+    toggle.title = flat ? 'Show Liquid Glass' : 'Show flat';
+  }
+  toggle.addEventListener('click', () => { flat = !flat; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1223,13 +1223,21 @@ export struct CYLAnimatedItemView {
    */
   adaptedForContrast(color: ResourceColor, kind: string): ResourceColor {
     return CYLAnimatedItemContrast.adaptedForContrastState(color, kind, this.drawsLiquidGlass(), this.cylIsDark(),
-      this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined, this.itemGlassTintAlpha, this.cylFlatFill());
+      this.cylGlassContrastTint(), this.itemGlassTintAlpha, this.cylFlatFill());
+  }
+
+  /** [EN] The colour that tints the glass now, the pressed one while pressed: what title and icon contrast is judged against, as on iOS. [CN] 当前给玻璃着色的颜色（按下时为按下颜色）：标题与图标对比度的对照，与 iOS 相同。 */
+  private cylGlassContrastTint(): ResourceColor | undefined {
+    if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
+      return this.itemHighlightedBackgroundColor as ResourceColor;
+    }
+    return this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined;
   }
 
   /** [EN] A fixed animation tint is adapted on drawn glass only. [CN] 固定的动画着色只在绘制玻璃时调整。 */
   private cylAdaptedOnGlassOnly(color: ResourceColor): ResourceColor {
     return CYLAnimatedItemContrast.adaptedOnGlassState(color, CYLAnimatedItemContrastKindIcon, this.drawsLiquidGlass(), this.cylIsDark(),
-      this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined, this.itemGlassTintAlpha);
+      this.cylGlassContrastTint(), this.itemGlassTintAlpha);
   }
 
   /**
@@ -1850,7 +1858,7 @@ export struct CYLAnimatedItemView {
     input.enabled = this.isItemEnabled;
     input.dark = this.cylIsDark();
     input.drawsGlass = this.drawsLiquidGlass();
-    input.glassTint = this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined;
+    input.glassTint = this.cylGlassContrastTint();
     input.tintAlpha = this.itemGlassTintAlpha;
     input.flatFill = this.cylFlatFill();
     return input;
@@ -2108,7 +2116,7 @@ export struct CYLAnimatedItemView {
           .fontColor([this.cylEffectiveIconColor()])
           .width(this.iconSize)
           .height(this.iconSize)
-          .opacity(this.cylAnimationShows() ? 0 : 1)
+          .opacity(this.cylAnimationShows() ? 0 : this.cylPressedContentOpacity())
           .accessibilityLevel('no')
       } else if (!this.cylIsEmpty(this.cylFallbackImage()) && this.cylStaticTintColor() !== '') {
         // [EN] A tinted still image: the color is painted over the icon's alpha (source in), as for the animation tint below. Fill,
@@ -2130,14 +2138,14 @@ export struct CYLAnimatedItemView {
         .width(this.iconSize)
         .height(this.iconSize)
         .blendMode(BlendMode.SRC_OVER, BlendApplyType.OFFSCREEN)
-        .opacity(this.cylAnimationShows() ? 0 : 1)
+        .opacity(this.cylAnimationShows() ? 0 : this.cylPressedContentOpacity())
         .accessibilityLevel('no-hide-descendants')
       } else if (!this.cylIsEmpty(this.cylFallbackImage())) {
         Image(this.cylFallbackImage())
           .width(this.iconSize)
           .height(this.iconSize)
           .objectFit(ImageFit.Contain)
-          .opacity(this.cylAnimationShows() ? 0 : 1)
+          .opacity(this.cylAnimationShows() ? 0 : this.cylPressedContentOpacity())
           .accessibilityLevel('no')
       }
       if (this.cylMakesAnimation()) {
@@ -2398,6 +2406,7 @@ export struct CYLAnimatedItemView {
     Text(this.cylTitleText())
       .fontSize(this.titleFontSize)
       .fontColor(this.cylIsRunning() ? this.countdownRunningTitleColor : this.cylEffectiveTitleColor())
+      .opacity(this.cylPressedContentOpacity())
       .constraintSize({ minWidth: this.cylCountdownMinWidth() })
       .maxLines(this.titleLines > 0 ? Math.floor(this.titleLines) : CYL_UNLIMITED_LINES)
       .textOverflow({ overflow: this.titleLines > 0 ? TextOverflow.Ellipsis : TextOverflow.None })
@@ -2560,7 +2569,7 @@ export struct CYLAnimatedItemView {
       this.cylDragBegan = false;
       this.cylLongPressed = false;
     }
-    if (!CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
+    if (!CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor) && !this.cylIsCountdown()) {
       return;
     }
     if (starts) {
@@ -2568,6 +2577,11 @@ export struct CYLAnimatedItemView {
     } else if (!down) {
       this.cylPressed = false;
     }
+  }
+
+  /** [EN] A pressed countdown item dims its still icon and title, as on iOS. [CN] 按下的倒计时条目其静态图标与标题变淡，与 iOS 相同。 */
+  private cylPressedContentOpacity(): number {
+    return this.cylPressed && this.cylIsCountdown() ? 0.5 : 1;
   }
 
   /**
@@ -2615,15 +2629,78 @@ export struct CYLAnimatedItemView {
    * [EN] The background color: the tint over the glass blur, else the solid fill, '' meaning transparent. [CN] 背景色：玻璃模糊之上的着色，否则为纯色填充；'' 表示透明。
    */
   private cylItemBackgroundColor(): ResourceColor {
+    // [EN] A pressed item replaces its own colour with the highlight, as iOS and Android do. A pressed, non-countdown glass item has no colour on the node
+    //      (transparent): `cylPressedTintLayer` draws the highlight above the glass, so the rest tint does not show through it.
+    // [CN] 按下的条目以高亮颜色替换自身颜色，与 iOS 和 Android 相同。按下的非倒计时玻璃条目在节点上没有颜色（透明）：`cylPressedTintLayer` 把高亮绘制在玻璃之上，
+    //      因此静止着色不会透过它显示。
     if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
-      const pressed: ResourceColor = this.itemHighlightedBackgroundColor as ResourceColor;
-      return this.cylItemGlassDrawn() ? CYLAnimatedItemBackgroundModifier.glassTint(pressed, this.itemGlassTintAlpha) : pressed;
+      if (this.cylItemGlassDrawn() && !this.cylIsCountdown()) {
+        return Color.Transparent;
+      }
+      if (this.cylItemGlassDrawn()) {
+        return CYLAnimatedItemBackgroundModifier.glassTint(this.itemHighlightedBackgroundColor as ResourceColor, this.itemGlassTintAlpha);
+      }
+      return this.itemHighlightedBackgroundColor as ResourceColor;
     }
     // [EN] The glass tint is translucent (and a default frosted tint when none is set): the shared rule of the modifier. [CN] 玻璃着色是半透明的（未设置时为默认磨砂着色）：与修饰器共用同一规则。
     if (this.cylItemGlassDrawn()) {
       return CYLAnimatedItemBackgroundModifier.glassTint(this.itemBackgroundColor !== '' ? this.itemBackgroundColor : Color.Transparent, this.itemGlassTintAlpha);
     }
     return this.itemBackgroundColor !== '' ? this.itemBackgroundColor : Color.Transparent;
+  }
+
+  private cylBackgroundColor(): ResourceColor {
+    if (!this.cylIsCountdown()) {
+      return this.cylItemBackgroundColor();
+    }
+    if (this.cylPressed && this.cylEnabled() && this.cylItemGlassDrawn() &&
+      CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
+      return this.cylItemBackgroundColor();
+    }
+    return CYL_COUNTDOWN_FILL;
+  }
+
+  /**
+   * [EN] Whether the pressed tint is drawn above a glass item: pressed, enabled, a highlight colour set, a drawn glass, not a countdown.
+   * [CN] 是否把按下色绘制在玻璃条目之上：已按下、已启用、设置了高亮颜色、绘制了玻璃，且不是倒计时。
+   */
+  private cylPressedTintDrawn(): boolean {
+    return this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor) &&
+      this.cylItemGlassDrawn() && !this.cylIsCountdown();
+  }
+
+  /**
+   * [EN] The margin that lets the pressed tint cover the item's padding: the negated padding, so the tint spans the glass's whole box.
+   * [CN] 让按下色覆盖条目内边距的外边距：内边距的相反数，使着色铺满玻璃的整个区域。
+   */
+  private cylPressedTintMargin(): Padding {
+    const padding: Padding | number = this.cylPadding();
+    if (typeof padding === 'number') {
+      return { top: -padding, bottom: -padding, left: -padding, right: -padding };
+    }
+    return {
+      top: -(padding.top as number), bottom: -(padding.bottom as number),
+      left: -(padding.left as number), right: -(padding.right as number)
+    };
+  }
+
+  /**
+   * [EN] The non-countdown pressed tint, drawn above the glass. The glass's backdrop effect (saturation 1.6, brightness 1.05) filters everything on its own
+   *      node, the tint included: on a dark page the tint's red went below zero (HarmonyOS captures, head 3b7ca4bc1). Above the glass the tint
+   *      is an ordinary alpha blend, and a press changes only the colour. The layer is absolutely positioned and does not take touches.
+   * [CN] 非倒计时条目绘制在玻璃之上的按下色。玻璃的背景效果（饱和度 1.6、亮度 1.05）会过滤其所在节点上的一切，包括着色：在深色页面上着色的红色低于零
+   *      （鸿蒙截图，3b7ca4bc1）。在玻璃之上，着色是普通的 alpha 混合，按下只改变颜色。该层绝对定位，且不接收触摸。
+   */
+  @Builder
+  private cylPressedTintLayer() {
+    Column()
+      .position({ x: 0, y: 0 })
+      .size({ width: '100%', height: '100%' })
+      .margin(this.cylPressedTintMargin())
+      .backgroundColor(CYLAnimatedItemBackgroundModifier.glassTint(this.itemHighlightedBackgroundColor as ResourceColor, this.itemGlassTintAlpha))
+      .borderRadius(this.cylItemCornerRadius())
+      .hitTestBehavior(HitTestMode.Transparent)
+      .accessibilityLevel('no')
   }
 
   /** [EN] Where the content sits in the item for the axis and alignment (a method: `build()` takes no statements). [CN] 按轴与对齐得到内容在条目中的位置（用方法：`build()` 内不能放语句）。 */
@@ -2638,6 +2715,9 @@ export struct CYLAnimatedItemView {
       alignItems: !this.cylNests() && this.cylPlacement().crossAtStart ? ItemAlign.Start : ItemAlign.Center,
       justifyContent: !this.cylNests() && this.cylPlacement().mainAtStart ? FlexAlign.Start : FlexAlign.Center
     }) {
+      if (this.cylPressedTintDrawn()) {
+        this.cylPressedTintLayer()
+      }
       if (this.cylInternalDivider) {
         this.cylDividerLine()
       } else {
@@ -2648,7 +2728,7 @@ export struct CYLAnimatedItemView {
     .backgroundEffect(this.cylItemGlassDrawn() ?
       { radius: CYLLiquidGlass.BLUR_RADIUS, saturation: CYLLiquidGlass.BLUR_SATURATION, brightness: CYLLiquidGlass.LIGHT_BRIGHTNESS } :
       { radius: 0 })
-    .backgroundColor(this.cylIsCountdown() ? CYL_COUNTDOWN_FILL : this.cylItemBackgroundColor())
+    .backgroundColor(this.cylBackgroundColor())
     .borderRadius(this.cylIsCountdown() ? 6 : this.cylItemCornerRadius())
     .borderWidth(this.cylIsCountdown() ? 0.5 : this.itemBorderWidth)
     .borderColor(this.cylIsRunning() ? '#C7C7CC' : (this.cylUsesItemBackground() && this.itemBorderColor !== '' ?

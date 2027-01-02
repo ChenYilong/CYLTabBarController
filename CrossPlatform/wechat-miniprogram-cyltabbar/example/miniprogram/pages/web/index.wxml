@@ -21,5 +21,10 @@
       <text aria-hidden="true">{{texts['Copy link']}}</text>
     </view>
   </view>
+  <view class="cyl-section">
+    <view class="cyl-row cyl-row-action" bindtap="cyl_openCylweb" aria-role="button" aria-label="cylweb">
+      <text aria-hidden="true">cylweb</text>
+    </view>
+  </view>
   <template is="cylFeed" data="{{rows: feedRows, title: texts['Feed']}}" />
 </view>
