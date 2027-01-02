@@ -376,7 +376,7 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
         let shouldSelect = super.tabBarController(tabBarController, shouldSelect: viewController)
         // [EN] Profiling: an os_signpost interval from this call to the end of the run-loop turn that performs the switch
         //      (Instruments, os-signpost table, subsystem CYL.Demo, name TabSwitch). [CN] 性能分析：从本次调用到完成切换的 run-loop 周期结束为一个 os_signpost 区间。
-        if viewController !== selectedViewController {
+        if shouldSelect, viewController !== selectedViewController {
             let signpostID = OSSignpostID(log: Self.tabSwitchLog)
             os_signpost(.begin, log: Self.tabSwitchLog, name: "TabSwitch", signpostID: signpostID)
             DispatchQueue.main.async {
