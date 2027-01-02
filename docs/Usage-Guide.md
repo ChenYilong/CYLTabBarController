@@ -147,7 +147,11 @@
 | 在文件 `Podfile` 中加入以下内容： | Add the following content to the `Podfile`: |
 
  ```
- pod 'CYLTabBarController', '~> 1.101.2'
+ cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
+ pod 'CYLUtils', cyl
+ pod 'CYLBadge', cyl
+ pod 'CYLAnimatedItem', cyl
+ pod 'CYLTabBarController', cyl
  ```
 
 | 中文 | English |
@@ -191,7 +195,7 @@
 
 | 中文 | English |
 |:---|:---|
-| `~> 1.n.X` 会根据您本地的 CocoaPods 源列表，介于 1.n.X~1.(n+1).0 之前版本的 CYLTabBarController。 | Based on your local CocoaPods sources, imports a CYLTabBarController version from `1.n.X` up to but not including `1.(n+1).0`. |
+| `:tag => '1.n.X'` 使用该 git tag 的 CYLTabBarController，即恰好这个版本。CocoaPods Trunk 已只读，因此这里不用 `~>`。 | `:tag => '1.n.X'` takes CYLTabBarController at that git tag, exactly that version. CocoaPods Trunk is read-only, so no `~>` is used here. |
 
 | 中文 | English |
 |:---|:---|
@@ -202,7 +206,11 @@
 | （此处示例可能是旧版本，使用时请替换为最新版，最新版信息可以从这里获取：[podspec](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec)。） | This example may use an older version. Replace it with the latest version when needed; the latest version is available in the [podspec](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec). |
 
 ```
-pod 'CYLTabBarController', '~> 1.101.2'
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
+pod 'CYLUtils', cyl
+pod 'CYLBadge', cyl
+pod 'CYLAnimatedItem', cyl
+pod 'CYLTabBarController', cyl
 ```
 
 ### [CN]升级本地 CocoaPods 源
@@ -756,7 +764,11 @@ private func addRotateAnimation(on view: UIView) {
 
  ```ruby
  # 只引入角标 / badges only
- pod 'CYLTabBarController/CYLBadgeView'
+ cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
+ pod 'CYLUtils', cyl
+ pod 'CYLBadge', cyl
+ pod 'CYLAnimatedItem', cyl
+ pod 'CYLTabBarController/CYLBadgeView', cyl
  ```
 
 ```swift
@@ -1256,7 +1268,11 @@ CYLTabBar(items: items, styleType: 'liquidGlass', selectedIndex: index, badgeVal
  platform :ios, '15.0'
 # Uncomment the next line when you want all Pods as static framework
 # use_modular_headers!
-pod 'CYLTabBarController', '~> 1.101.2', :modular_headers => true
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
+pod 'CYLUtils', cyl
+pod 'CYLBadge', cyl
+pod 'CYLAnimatedItem', cyl
+pod 'CYLTabBarController', cyl.merge(:modular_headers => true)
 ```
 
 | 中文 | English |

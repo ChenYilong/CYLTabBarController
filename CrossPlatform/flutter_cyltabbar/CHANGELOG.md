@@ -1,8 +1,12 @@
-## Unreleased
+## 1.130.0
 
+* Android: the default version of the library taken from Maven Central (`cylAndroidVersion`, used when the local Android sources are not there) is now
+  1.110.0 (was 1.101.1).
 * New: `keepsItemsSymmetric` on the plus button, default true; while it is true the plus button's `index` is ignored. Set it to false to restore the previous layout.
 * Changed: with a plus button and `keepsItemsSymmetric` true, an odd number of tabs, three or more, now folds into "More".
-* Release: raise the native pins by hand: iOS `Package.swift` takes `CYLTabBarController-Swift` from 1.100.4, and Android `cylAndroidVersion` is 1.101.1.
+* The Android side of this package does not read the new key, and Android library 1.110.0 does not read it either, so it has no effect on Android.
+* Once the iOS core tag `1.130.0` is created, it will carry the iOS fixes for tab bar crashes (a tap on a title that is too wide with Liquid Glass, a refused tab tap with more than five tabs,
+  a plus button page on the first place) and for missing tabs and badges.
 
 ## 1.110.0
 

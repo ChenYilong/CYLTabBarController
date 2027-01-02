@@ -73,7 +73,7 @@
 | 步骤 | 中文 | English |
 |:---|:---|:---|
 | 1 | 确认环境：Swift 6.1 工具链（Xcode 16.3 或更新，包 traits 需要）、App 最低 iOS 15、已安装 Claude Code（或能读取 `.agents/skills` 的其他工具）。 | Check the environment: a Swift 6.1 toolchain (Xcode 16.3 or later; package traits need it), the app's minimum iOS 15, Claude Code installed (or another tool that reads `.agents/skills`). |
-| 2 | 选一个版本。用最新的 tag（当前 1.110.0）；库与 Skill 用同一个。 | Pick one version: the latest tag (1.110.0 today), the same for the library and the skills. |
+| 2 | 选一个版本。用最新的 tag（发布会创建 tag 1.130.0；在它之前最新的 tag 是 1.110.0）；库与 Skill 用同一个。 | Pick one version: the latest tag (the release creates tag 1.130.0; the latest tag before it is 1.110.0), the same for the library and the skills. |
 | 3 | 添加库（见下方代码 1）。App 里不要同时用 SPM 和 CocoaPods 引入本库。PAG、SVGA、Rive 用同名 trait 开启，默认只有 Lottie；写出 trait 名会替换默认值，所以要同时写上 Lottie。 | Add the library (code 1 below). Never bring the library in through both SPM and CocoaPods. PAG, SVGA and Rive are switched on with traits of the same name; Lottie is the default, and naming a trait replaces the default, so name Lottie too. |
 | 4 | 安装 Skill，方案 A（源码仓库，现在可用）：见下方代码 2，把 `<tag>` 换成第 2 步的 tag（1.110.0 或更新），或改用 `#master`；1.110.0 之前的 tag（见上方状态）没有 `.claude-plugin`。方案 B（镜像，体积小）：同一命令，把仓库换成 `ChenYilong/CYLTabBarController-Swift`，用同一个 tag。镜像的默认分支和 tag 1.110.0 带有 `.claude-plugin`；1.110.0 之前的 tag（见上方状态）没有。在源码仓库本次改动之后的 master 以及从它打的 tag 上，插件清单 `.claude-plugin/plugin.json` 指向 `docs/instructions/skills`；tag 1.110.0（源码仓库与镜像）仍指向 `.agents/skills`。`.agents/skills` 与 `.claude/skills` 两个符号链接保留给读取它们的工具；镜像同步脚本把镜像里那份清单改写为 `.agents/skills`。其他工具：把同一个 tag 的 skill 复制进你的项目（源码仓库在 `docs/instructions/skills`，其中 `.agents/skills` 只是符号链接；镜像在 `.agents/skills`）。 | Install the skills. Route A (source repository, usable now): code 2 below with `<tag>` replaced by the tag from step 2 (1.110.0 or newer), or use `#master`; the tags before 1.110.0 (listed in the state above) do not carry `.claude-plugin`. Route B (the small mirror): the same commands with the repository `ChenYilong/CYLTabBarController-Swift`, same tag. The mirror's default branch and tag 1.110.0 carry `.claude-plugin`; the tags before 1.110.0 (listed in the state above) do not. In the source repository, on master after this change and in tags cut from it, the plugin manifest `.claude-plugin/plugin.json` points at `docs/instructions/skills`; tag 1.110.0 (source and mirror) still names `.agents/skills`; the symlinks `.agents/skills` and `.claude/skills` stay for the tools that read them; the mirror sync script rewrites the mirror's copy of the manifest to `.agents/skills`. Other tools: copy the skills of the same tag into your project (in the source repository they are in `docs/instructions/skills`, where `.agents/skills` is only a symlink; in the mirror they are in `.agents/skills`). |
 | 5 | 重启会话。Claude Code 把它们显示为 `/cyltabbarcontroller-skills:<skill>`。 | Restart the session. Claude Code shows them as `/cyltabbarcontroller-skills:<skill>`. |
@@ -87,10 +87,10 @@ Code 1 (SwiftPM, `Package.swift` of your app, or Xcode: File ▸ Add Package Dep
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.110.0"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.130.0"),
 ],
 // Lottie is the default trait. Naming a trait replaces the default, so list Lottie too:
-// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.110.0", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
+// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.130.0", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
 ```
 
 Code 2 (Claude Code; replace `<ref>` with a tag or `master`):
@@ -112,7 +112,7 @@ claude plugin install cyltabbarcontroller-skills@cyltabbarcontroller
 
 | 平台 | 中文 | English |
 |:---|:---|:---|
-| Android | 坐标 `io.github.chenyilong:cyl-tab-bar-controller:1.101.2`；文档写明尚未上传到 Maven Central，见 [Android-Library](Android-Library.md)。 | Coordinates `io.github.chenyilong:cyl-tab-bar-controller:1.101.2`; the document says it is not yet uploaded to Maven Central, see [Android-Library](Android-Library.md). |
+| Android | 坐标 `io.github.chenyilong:cyl-tab-bar-controller:1.110.0`；已上传到 Maven Central，见 [Android-Library](Android-Library.md)。 | Coordinates `io.github.chenyilong:cyl-tab-bar-controller:1.110.0`; uploaded to Maven Central, see [Android-Library](Android-Library.md). |
 | React Native | npm `cyl-tab-bar-controller-react-native`，见 [React-Native-Component](React-Native-Component.md)。 | npm `cyl-tab-bar-controller-react-native`, see [React-Native-Component](React-Native-Component.md). |
 | Flutter | pub.dev `cyl_tab_bar_controller`；文档写明尚未发布，见 [Flutter-Component](Flutter-Component.md)。 | pub.dev `cyl_tab_bar_controller`; the document says it is not yet published, see [Flutter-Component](Flutter-Component.md). |
 | 微信小程序 | npm `cyl-tab-bar-controller-miniprogram`，见 [WeChat-Mini-Program](WeChat-Mini-Program.md)。 | npm `cyl-tab-bar-controller-miniprogram`, see [WeChat-Mini-Program](WeChat-Mini-Program.md). |
@@ -138,7 +138,7 @@ claude plugin install cyltabbarcontroller-skills@cyltabbarcontroller
 |:---|:---|
 | SwiftPM 下的 Objective-C：`@import CYLTabBarController;`；`#import <CYLTabBarController/CYLTabBarController.h>` 在 1.100.2 之后的版本也可用（需开启 Clang modules），见 [README](../README.md)。有记录的 Objective-C 工程编译用的是本地仓库包（[Swift-Package-Slimming](Swift-Package-Slimming.md)，4d 行），远程包未记录。 | Objective-C with SwiftPM: `@import CYLTabBarController;`; `#import <CYLTabBarController/CYLTabBarController.h>` also works in releases after 1.100.2 (Clang modules on), see the [README](../README.md). The recorded build of an Objective-C app used a local checkout as the package ([Swift-Package-Slimming](Swift-Package-Slimming.md), row 4d); none is recorded with the remote package. |
 | CocoaPods：Trunk 自 2026-12-02 起只读（见 [CocoaPods](CocoaPods.md)），四个 pod 按 git tag 引用（代码 3）。Objective-C 用 `#import <CYLTabBarController/CYLTabBarController.h>`。可选动画子库：`/Lottie`、`/PAG`、`/Rive`、`/SVGA`、`/GIF`。 | CocoaPods: Trunk is read-only since 2026-12-02 (see [CocoaPods](CocoaPods.md)), so name the four pods by git tag (code 3). In Objective-C use `#import <CYLTabBarController/CYLTabBarController.h>`. Optional animation subspecs: `/Lottie`, `/PAG`, `/Rive`, `/SVGA`, `/GIF`. |
-| `master` 上的 podspec 写着 1.130.0，但没有这个 tag（2026-12-31 用 `git ls-remote --tags` 查过）。用 1.110.0。[CocoaPods](CocoaPods.md) 里的示例 tag 仍是 1.101.2。 | The podspec on `master` says 1.130.0, but no such tag exists (checked with `git ls-remote --tags` on 2026-12-31). Use 1.110.0. The sample in [CocoaPods](CocoaPods.md) still shows 1.101.2. |
+| `master` 上的 podspec 与 [CocoaPods](CocoaPods.md) 的示例写着 1.130.0；在发布并推送 1.130.0 标签之前没有这个 tag（用 `git ls-remote --tags` 查看）。在此之前用 1.110.0。 | The podspec on `master` and the sample in [CocoaPods](CocoaPods.md) say 1.130.0; that tag does not exist until 1.130.0 is released and pushed (check with `git ls-remote --tags`). Until then use 1.110.0. |
 | Swift：`import CYLTabBarController`，导入失败见 [Swift-Guide](Swift-Guide.md)。入口代码见 [Usage-Guide](Usage-Guide.md)；`cyl-new-project` Skill 不在插件清单里，需从仓库读取。 | Swift: `import CYLTabBarController`; if the import fails, see [Swift-Guide](Swift-Guide.md). Entry code is in the [usage guide](Usage-Guide.md); the `cyl-new-project` skill is not in the plugin list, so read it from the repository. |
 
 Code 3 (`Podfile`):

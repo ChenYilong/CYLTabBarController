@@ -30,9 +30,9 @@ Moved from `README.md` on 2026-12-04 (owner: examples, CI and README demos use S
 
 
 ```ruby
-# [CN] CocoaPods Trunk 自 2026-12-02 起只读，1.100.0 不在 trunk 上：四个 pod 都按 git tag 引用。
-# [EN] CocoaPods Trunk is read-only since 2026-12-02 and 1.100.0 is not on it: name all four pods by git tag.
-cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.2' }
+# [CN] CocoaPods Trunk 只读，trunk 上没有 1.130.0（2026-12-31 UTC 通过 trunk API 查询）：四个 pod 都按 git tag 引用。
+# [EN] CocoaPods Trunk is read-only and does not have 1.130.0 (read on 2026-12-31 UTC from the trunk API): name all four pods by git tag.
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
 pod 'CYLUtils', cyl
 pod 'CYLBadge', cyl
 pod 'CYLAnimatedItem', cyl
@@ -47,10 +47,10 @@ pod 'CYLTabBarController/Lottie', cyl            # optional animated icons: /Lot
 ## Earlier Swift Package Manager lines
 
 ```swift
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.110.0"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.130.0"),
     // Or the thin source mirror (a few MB, not the whole repository; the package name is then "CYLTabBarController-Swift").
     // The mirror's tags (1.100.6 and later, read 2026-12-12) carry the four products and `traits: []`:
-    // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.110.0"),
+    // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.130.0"),
 ```
 
 ## Demos

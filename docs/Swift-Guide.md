@@ -67,7 +67,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 摘自 [`Example-Swift/Podfile`](https://github.com/ChenYilong/CYLTabBarController/blob/9b206c66e4fbcd9a56e065e83b2ac0b1774c3ff1/Example-Swift/Podfile)（示例改用 Swift Package Manager 后该文件已删除）。按需要选择一个 subspec： | From [`Example-Swift/Podfile`](https://github.com/ChenYilong/CYLTabBarController/blob/9b206c66e4fbcd9a56e065e83b2ac0b1774c3ff1/Example-Swift/Podfile) (removed when the examples moved to Swift Package Manager). Pick one subspec: |
+| 改自 [`Example-Swift/Podfile`](https://github.com/ChenYilong/CYLTabBarController/blob/9b206c66e4fbcd9a56e065e83b2ac0b1774c3ff1/Example-Swift/Podfile)（示例改用 Swift Package Manager 后该文件已删除）。按需要选择一个 subspec： | Adapted from [`Example-Swift/Podfile`](https://github.com/ChenYilong/CYLTabBarController/blob/9b206c66e4fbcd9a56e065e83b2ac0b1774c3ff1/Example-Swift/Podfile) (removed when the examples moved to Swift Package Manager). Pick one subspec: |
 
 ```ruby
 platform :ios, '15.0'
@@ -75,11 +75,14 @@ platform :ios, '15.0'
 target 'YourApp' do
   use_frameworks!   # [CN] 关键：让 Pod 以 framework（模块）形式构建  [EN] the key line: builds pods as frameworks (modules)
 
-  pod 'CYLTabBarController'                       # [CN] 默认 Core，不依赖 Lottie        [EN] Core only, no Lottie
-  # pod 'CYLTabBarController/LottieSwift'         # [CN] + Lottie 4.x（Swift 版）         [EN] + Lottie 4.x (Swift)
-  # pod 'CYLTabBarController/LottieSwift'         # [CN] + Lottie 4（不再支持 Lottie 2.x）  [EN] + Lottie 4 (Lottie 2.x is no longer supported)
-  # pod 'CYLTabBarController/CYLFlatDesignTabBar' # [CN] 扁平样式，含 Lottie 4.x           [EN] flat design style, includes Lottie 4.x
-  # pod 'CYLTabBarController/CYLBadgeView'        # [CN] 只要角标组件，不含 TabBar         [EN] badges only, no tab bar
+  cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
+  pod 'CYLUtils', cyl
+  pod 'CYLBadge', cyl
+  pod 'CYLAnimatedItem', cyl
+  pod 'CYLTabBarController', cyl                  # [CN] 默认 Core，不依赖 Lottie        [EN] Core only, no Lottie
+  # pod 'CYLTabBarController/LottieSwift', cyl    # [CN] + Lottie 4.x（Swift 版；不支持 2.x） [EN] + Lottie 4.x (Swift; 2.x is not supported)
+  # pod 'CYLTabBarController/CYLFlatDesignTabBar', cyl # [CN] 扁平样式，含 Lottie 4.x           [EN] flat design style, includes Lottie 4.x
+  # pod 'CYLTabBarController/CYLBadgeView', cyl   # [CN] 只要角标组件，不含 TabBar         [EN] badges only, no tab bar
 end
 ```
 
@@ -102,7 +105,11 @@ import CYLTabBarController
 ```ruby
 platform :ios, '15.0'
 # use_modular_headers!            # [CN] 对所有 Pod 生效  [EN] for every pod
-pod 'CYLTabBarController', :modular_headers => true
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.130.0' }
+pod 'CYLUtils', cyl
+pod 'CYLBadge', cyl
+pod 'CYLAnimatedItem', cyl
+pod 'CYLTabBarController', cyl.merge(:modular_headers => true)
 ```
 
 ### [CN]方式 C：Swift Package Manager
@@ -115,7 +122,7 @@ pod 'CYLTabBarController', :modular_headers => true
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.110.0"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.130.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
