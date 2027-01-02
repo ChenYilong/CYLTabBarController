@@ -5604,14 +5604,12 @@
   "android": "CYLTabBarHostView.selectedIndex"
  },
  "CYLTabBarHostView tapNumber": {
-  "status": "partial",
-  "android": "CYLTabBarHostView.tapNumber",
-  "note": "not compiled or run yet"
+  "status": "done",
+  "android": "CYLTabBarHostView.tapNumber"
  },
  "CYLTabBarHostView answeredTapNumber": {
-  "status": "partial",
-  "android": "CYLTabBarHostView.answeredTapNumber",
-  "note": "not compiled or run yet"
+  "status": "done",
+  "android": "CYLTabBarHostView.answeredTapNumber"
  },
  "CYLTabBarHostView badgeValues": {
   "status": "done",

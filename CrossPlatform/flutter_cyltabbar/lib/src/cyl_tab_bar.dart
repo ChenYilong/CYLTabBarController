@@ -290,7 +290,7 @@ class CYLTabBar extends StatefulWidget {
   /// The number from [onTapNumber] that [selectedIndex] answers, set in the same build. An answer to a tap older than the
   /// newest one is not applied, so quick taps do not move the selection back. Leave it 0 when your app chooses the tab
   /// by itself. Android and iOS. On iOS the numbers work only with a core that has `tapNumber` and `answeredTapNumber`
-  /// (a release after 1.101.2); with an older one a late answer applies as before.
+  /// (1.110.0 and master's 1.130.0 do not have these two properties; the minimum version is set after the core release that has them); with an older one a late answer applies as before.
   final int answeredTapNumber;
 
   /// Called just before [onTabSelect] with the number of that tap. Android and iOS. Not called on iOS with a core that

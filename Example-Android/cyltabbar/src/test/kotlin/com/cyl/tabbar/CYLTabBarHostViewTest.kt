@@ -174,6 +174,42 @@ class CYLTabBarHostViewTest {
         assertEquals(2, controller.selectedIndex)
     }
 
+    /**
+     * [EN] A logged out controller with a login handler that keeps its completion. B (1) needs login and is tapped; the handler
+     *      keeps the completion, so the answer can come later.
+     * [CN] 未登录且带登录处理器的控制器；B（1）需要登录并被点击，处理器保留 completion，应答可以稍后到达。
+     */
+    private fun controllerWithHeldLoginAnswer(activity: FragmentActivity): Pair<CYLTabBarController, CYLTabBarLoginCompletion> {
+        cacheLoggedIn(activity, false)
+        val host = hostView(activity)
+        host.loggedIn = false
+        host.selectedIndex = 0
+        host.configuration = threeTabsWithBLoginRequired()
+        val controller = waitForController(host)
+        var held: CYLTabBarLoginCompletion? = null
+        controller.cyl_loginHandler = { _, _, completion -> held = completion }
+        tap(controller, 1)
+        assertEquals(0, controller.selectedIndex)
+        return controller to checkNotNull(held) { "the login was not started" }
+    }
+
+    @Test
+    fun aLateLoginAnswerDoesNotSelectATabTheUserMovedOnFrom() = withActivity { activity ->
+        val (controller, answer) = controllerWithHeldLoginAnswer(activity)
+        // [EN] The user taps C (2) while the login is still open; the late success must not select B. [CN] 登录仍未完成时用户点击 C（2）；迟到的成功不得选中 B。
+        tap(controller, 2)
+        assertEquals(2, controller.selectedIndex)
+        answer(true)
+        assertEquals(2, controller.selectedIndex)
+    }
+
+    @Test
+    fun aLoginAnswerSelectsTheRequestedTabWhenNothingHappenedMeanwhile() = withActivity { activity ->
+        val (controller, answer) = controllerWithHeldLoginAnswer(activity)
+        answer(true)
+        assertEquals(1, controller.selectedIndex)
+    }
+
     @Test
     fun aTapTheAppHasNotAnsweredIsKeptAcrossARebuild() = withActivity { activity ->
         val (host, controller) = hostAfterTappingLoginTabThenC(activity, mutableListOf())
