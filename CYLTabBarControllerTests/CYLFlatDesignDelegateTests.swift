@@ -118,6 +118,9 @@ private final class CYLTitleOutsideButtonPlusButton: CYLPlusButton {
     }
 }
 
+/** [EN] An app's own `CYLPlusButton` subclass with no overrides. [CN] 应用自有的 `CYLPlusButton` 子类，不重写任何方法。 */
+private final class CYLAppSubclassPlusButton: CYLPlusButton {}
+
 /**
  [EN] Issue 904: the title of a raised FlatDesign plus button made from a configuration was cut along the rounded bottom corners
       of the button's content view. The tests compare geometry, not pixels: a title corner is cut when a clipping view between the
@@ -523,6 +526,58 @@ final class CYLFlatDesignPlusButtonTitleClipTests: XCTestCase {
     func testAnAttributeOnlyChangeKeepsTheTitleChecksPassing() throws {
         let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
         plusButton.semanticContentAttribute = .forceRightToLeft
+        layOut(plusButton)
+        assertTitleIsShownWhole(plusButton, "right to left")
+        assertImageKeepsTheContentCorners(plusButton, "right to left")
+    }
+
+    /** [EN] Rotation: the image keeps its mask, and the title stays whole, in landscape and back in portrait. [CN] 旋转：横屏及再回到竖屏时，图片保留遮罩，标题保持完整。 */
+    func testRotationKeepsTheImageMaskAndTheWholeTitle() throws {
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        let window = try XCTUnwrap(self.window)
+        layOut(plusButton)
+        assertTitleIsShownWhole(plusButton, "portrait")
+        assertImageKeepsTheContentCorners(plusButton, "portrait")
+        window.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+        layOut(plusButton)
+        assertTitleIsShownWhole(plusButton, "landscape")
+        assertImageKeepsTheContentCorners(plusButton, "landscape")
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        layOut(plusButton)
+        assertTitleIsShownWhole(plusButton, "portrait again")
+        assertImageKeepsTheContentCorners(plusButton, "portrait again")
+    }
+
+    /** [EN] An app subclass whose configuration is removed: no mask is left and the title is not cut. [CN] 应用子类移除 configuration 后：不残留遮罩，标题不被裁。 */
+    func testRemovingTheConfigurationFromAnAppSubclassLeavesNoMaskAndNoCut() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("the rounded-corner check runs on iOS 26 and later")
+        }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let plusButton = CYLAppSubclassPlusButton(frame: CGRect(x: 100, y: 100, width: 55, height: 81))
+        window.addSubview(plusButton)
+        window.isHidden = false
+        self.window = window
+        var configuration = UIButton.Configuration.plain()
+        configuration.title = "Search bar"
+        plusButton.configuration = configuration
+        layOut(plusButton)
+        plusButton.configuration = nil
+        plusButton.setTitle("Search bar", for: .normal)
+        layOut(plusButton)
+        XCTAssertNil(plusButton.configuration, "the configuration is gone")
+        XCTAssertNil(plusButton.imageView?.layer.mask, "no mask is left behind")
+        assertTitleIsShownWhole(plusButton, "configuration removed")
+    }
+
+    /** [EN] Right to left: the layout direction is checked first, so the pass proves a right-to-left layout. [CN] 从右向左：先检查布局方向，通过即证明为从右向左布局。 */
+    func testRightToLeftKeepsTheWholeTitleAndTheImageMask() throws {
+        let plusButton = try shownPlusButton(title: "Search bar", alignsTitle: false)
+        let window = try XCTUnwrap(self.window)
+        window.semanticContentAttribute = .forceRightToLeft
+        plusButton.semanticContentAttribute = .forceRightToLeft
+        XCTAssertEqual(UIView.userInterfaceLayoutDirection(for: plusButton.semanticContentAttribute), .rightToLeft,
+                       "the button lays out right to left")
         layOut(plusButton)
         assertTitleIsShownWhole(plusButton, "right to left")
         assertImageKeepsTheContentCorners(plusButton, "right to left")
