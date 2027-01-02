@@ -12,7 +12,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const { DIR } = require('./helpers/cyl_bar_harness')
+const { DIR, bar } = require('./helpers/cyl_bar_harness')
 const { declarations } = require('./helpers/wxss')
 
 const wxss = path.join(DIR, 'index.wxss')
@@ -32,7 +32,29 @@ test('right to left: the outer end padding of the first slot is on its right, th
 
 test('the bar takes the cyl-rtl class from its measured direction, and the slot edges are measured again after a change', () => {
   assert.match(wxml, /class="cyl-tab-bar[^"]*\{\{cylRtl \? 'cyl-rtl' : ''\}\}/)
-  assert.match(source, /select\('\.cyl-tab-bar'\)\.fields\(\{ computedStyle: \['direction'\] \}\)[\s\S]*Boolean\(result\?\.\[1\]\) && result\[1\]\.direction === 'rtl'/)
+  assert.match(source, /select\('\.cyl-tab-bar'\)\.fields\(\{ computedStyle: \['direction'\] \}\)[\s\S]*const directionResult = result\?\.\[1\];[\s\S]*const rtl = directionResult && directionResult\.direction\s*\? directionResult\.direction === 'rtl'\s*:\s*Boolean\(this\.data\.cylRtl\);/)
   assert.match(source, /this\.setData\(\{ cylRtl: rtl \}, \(\) => \{[\s\S]*this\.cylMeasureSlots\(\)/)
   assert.match(source, /const padded = this\.data\.cylRtl \? rects\.length - 1 : 0;/)
+})
+
+test('a missing direction result preserves the current right-to-left state', () => {
+  const b = bar(4, null)
+  b.data.cylRtl = true
+  b.cylMeasuredSignature = null
+  b.createSelectorQuery = () => {
+    const query = {
+      selectAll() { return query },
+      select() { return query },
+      fields() { return query },
+      boundingClientRect() { return query },
+      exec(callback) {
+        callback([b.data.cylSlots.map((_, index) => ({ left: index * 50 })), undefined])
+      },
+    }
+    return query
+  }
+
+  b.cylMeasureSlots()
+
+  assert.equal(b.data.cylRtl, true)
 })

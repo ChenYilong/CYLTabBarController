@@ -1153,7 +1153,10 @@ Component({
         if (layoutGeneration !== (this.cylMeasureLayoutGen || 0) || signature !== currentSignature) {
           return;
         }
-        const rtl = Boolean(result?.[1]) && result[1].direction === 'rtl';
+        const directionResult = result?.[1];
+        const rtl = directionResult && directionResult.direction
+          ? directionResult.direction === 'rtl'
+          : Boolean(this.data.cylRtl);
         if (rtl !== Boolean(this.data.cylRtl)) {
           // [EN] The class is drawn by setData: the slots are measured again after it, with the mirrored end spaces. [CN] 类由 setData 绘制：之后用镜像的端部空白重新测量槽位。
           this.setData({ cylRtl: rtl }, () => {
