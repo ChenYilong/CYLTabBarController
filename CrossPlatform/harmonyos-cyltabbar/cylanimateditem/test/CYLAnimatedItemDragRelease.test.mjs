@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 
 test('a released drag springs back in 200 ms, as iOS', async () => {
   const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
-  assert.match(view, /private cylSpringBack\(\): void \{[^}]*duration: 200, curve: Curve\.EaseOut/);
+  assert.match(view, /private cylSpringBack\(\): void \{[^}]*duration: 200, curve: Curve\.EaseInOut/);
 });
 
 test('a pressed countdown item dims its still icon and its title to 0.5, as iOS', async () => {
