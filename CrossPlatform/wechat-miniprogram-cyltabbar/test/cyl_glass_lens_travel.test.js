@@ -94,6 +94,8 @@ test('a failed slot measurement leaves the signature available for a successful 
   b.createSelectorQuery = () => {
     const query = {
       selectAll() { return query },
+      select() { return query },
+      fields() { return query },
       boundingClientRect() { return query },
       exec(callback) { callback([null]) },
     }
@@ -144,6 +146,8 @@ test('a valid older slot measurement is retained when the newest measurement fai
   b.createSelectorQuery = () => {
     const query = {
       selectAll() { return query },
+      select() { return query },
+      fields() { return query },
       boundingClientRect() { return query },
       exec(callback) { callbacks.push(callback) },
     }
@@ -167,6 +171,8 @@ test('an older slot measurement cannot overwrite the measurement after resize', 
   b.createSelectorQuery = () => {
     const query = {
       selectAll() { return query },
+      select() { return query },
+      fields() { return query },
       boundingClientRect() { return query },
       exec(callback) { callbacks.push(callback) },
     }
@@ -191,6 +197,8 @@ test('a failed resize measurement clears the pre-resize slot lefts', () => {
   b.createSelectorQuery = () => {
     const query = {
       selectAll() { return query },
+      select() { return query },
+      fields() { return query },
       boundingClientRect() { return query },
       exec(callback) { callbacks.push(callback) },
     }

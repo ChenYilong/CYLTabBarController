@@ -252,6 +252,22 @@
   --cyl-slot-pad-right: 10px;
   padding-right: 10px;
 }
+/* [EN] Right to left (the bar's class cyl-rtl, set from its computed direction) the slot order is mirrored: the first slot is on the right,
+ *      so the outer end padding moves to the right of the first slot and to the left of the last one; the overhang follows the pad. [CN] 从右到左
+ *      （TabBar 的 cyl-rtl 类，由其计算方向设置）时槽位顺序镜像：第一个槽位在右侧，因此外端内边距移到第一个槽位的右侧、最后一个槽位的左侧；
+ *      透镜的 overhang 跟随内边距。 */
+.cyl-style-liquidGlass.cyl-rtl > .cyl-tab:first-child {
+  --cyl-slot-pad-left: 0px;
+  padding-left: 0px;
+  --cyl-slot-pad-right: 10px;
+  padding-right: 10px;
+}
+.cyl-style-liquidGlass.cyl-rtl > .cyl-tab:last-child {
+  --cyl-slot-pad-right: 0px;
+  padding-right: 0px;
+  --cyl-slot-pad-left: 10px;
+  padding-left: 10px;
+}
 /* [EN] The PlusButton and More lenses are slot-sized: they start at the slot content edge less the overhang (the containing block is the slot
  *      padding box, so the end padding is added back). [CN] PlusButton 与 More 的透镜与槽位等宽：从槽位内容边缘减去 overhang 开始（包含块是槽位的
  *      padding 盒，因此要加回两端的内边距）。 */

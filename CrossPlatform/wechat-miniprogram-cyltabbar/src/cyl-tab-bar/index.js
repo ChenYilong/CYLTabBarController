@@ -706,6 +706,9 @@ Component({
     cylCardAnchor: null,
     cylCardMetrics: null,
     cylCardRtl: false,
+    // [EN] The bar reads right to left (its computed direction, cylMeasureDirection): the glass end spaces are mirrored (index.wxss, cyl-rtl).
+    // [CN] TabBar 是否从右到左（其计算方向，cylMeasureDirection）：玻璃的端部空白镜像（index.wxss，cyl-rtl）。
+    cylRtl: false,
     // [EN] The long press card (the same cyl-tab-card): open or not, its rows, and which rows the card shows ('more' or 'press'; kept while the card fades out).
     // [CN] 长按卡片（同一个 cyl-tab-card）：是否打开、各行，以及卡片显示哪一组行（'more' 或 'press'；淡出期间保持不变）。
     cylPressOpen: false,
@@ -1132,7 +1135,8 @@ Component({
       // [EN] The left edges depend on the keys, on the style (its margins move every slot) and on the bar's width (a resize clears
       //      cylMeasuredSignature), so a render with the same keys and style asks nothing new.
       // [CN] 左边缘取决于 key、样式（其边距移动每个槽位）与 TabBar 宽度（尺寸变化会清空 cylMeasuredSignature），因此 key 与样式都不变的渲染不再发起测量。
-      const signature = `${this.data.cylStyleType || ''}\n${keys.join('\n')}`;
+      // [EN] The titles join the signature: a language change keeps the keys but changes the direction (cyl-rtl), so it measures again. [CN] 标题计入签名：切换语言保持 key 不变，但会改变方向（cyl-rtl），因此需要重新测量。
+      const signature = `${this.data.cylStyleType || ''}\n${keys.join('\n')}\n${(this.data.cylSlots || []).map((slot) => slot.title || '').join('\n')}`;
       if (this.cylMeasuredSignature === signature) {
         return;
       }
@@ -1141,10 +1145,21 @@ Component({
       const layoutGeneration = this.cylMeasureLayoutGen || 0;
       const query = this.createSelectorQuery();
       query.selectAll('.cyl-tab').boundingClientRect();
+      // [EN] The bar's direction comes with the slots (one query): right to left the glass end spaces change sides. [CN] 方向与槽位一起查询（同一次查询）：从右到左时玻璃的端部空白换边。
+      query.select('.cyl-tab-bar').fields({ computedStyle: ['direction'] });
       query.exec((result) => {
         const currentKeys = (this.data.cylSlots || []).map((slot) => slot.key);
-        const currentSignature = `${this.data.cylStyleType || ''}\n${currentKeys.join('\n')}`;
+        const currentSignature = `${this.data.cylStyleType || ''}\n${currentKeys.join('\n')}\n${(this.data.cylSlots || []).map((slot) => slot.title || '').join('\n')}`;
         if (layoutGeneration !== (this.cylMeasureLayoutGen || 0) || signature !== currentSignature) {
+          return;
+        }
+        const rtl = Boolean(result?.[1]) && result[1].direction === 'rtl';
+        if (rtl !== Boolean(this.data.cylRtl)) {
+          // [EN] The class is drawn by setData: the slots are measured again after it, with the mirrored end spaces. [CN] 类由 setData 绘制：之后用镜像的端部空白重新测量槽位。
+          this.setData({ cylRtl: rtl }, () => {
+            this.cylMeasuredSignature = null;
+            this.cylMeasureSlots();
+          });
           return;
         }
         const rects = result?.[0];
@@ -1155,7 +1170,9 @@ Component({
           // [EN] On glass the first slot carries 10 pt of end padding (index.wxss): its icon starts 10 pt in, so its content edge is the measured left plus 10.
           // [CN] 玻璃样式下首个槽位带有 10 pt 的端部内边距（index.wxss）：其图标从左侧 10 pt 处开始，因此内容边缘是测得的左边缘加 10。
           const endSpace = this.data.cylStyleType === "liquidGlass" ? CYL_GLASS_END_SPACE : 0;
-          this.cylSlotLefts = rects.map((rect, index) => rect.left + (index === 0 ? endSpace : 0));
+          // [EN] Right to left the first slot on the left is the last one (cyl-rtl): its end space is there. [CN] 从右到左时左侧的第一个槽位是最后一个（cyl-rtl）：其端部空白在那里。
+          const padded = this.data.cylRtl ? rects.length - 1 : 0;
+          this.cylSlotLefts = rects.map((rect, index) => rect.left + (index === padded ? endSpace : 0));
         }
       });
     },
