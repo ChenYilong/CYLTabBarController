@@ -356,13 +356,15 @@ jobs:
           #      simulator" (exit 70): CoreSimulator was not ready yet. Retry with a pause, then check the device exists.
           # [CN] 2027-01-01 下载后第一次创建失败，报 "Unable to connect to simulator"（退出码 70）：CoreSimulator 尚未就绪。
           #      改为带间隔的重试，并确认设备已创建。
+          created=0
           for try in 1 2 3; do
             xcrun simctl list devices > /dev/null 2>&1 || true
-            if xcrun simctl create cyl-classic "iPhone 16" com.apple.CoreSimulator.SimRuntime.iOS-18-6; then break; fi
+            if xcrun simctl list devices | grep 'cyl-classic' > /dev/null; then created=1; break; fi
+            if xcrun simctl create cyl-classic "iPhone 16" com.apple.CoreSimulator.SimRuntime.iOS-18-6; then created=1; break; fi
             echo "::warning::simctl create cyl-classic, try $try of 3, failed"
-            sleep 20
+            if [ "$try" -lt 3 ]; then sleep 20; fi
           done
-          if ! xcrun simctl list devices | grep 'cyl-classic' > /dev/null; then
+          if [ "$created" -ne 1 ]; then
             echo "::error::The cyl-classic simulator was not created after 3 tries"
             exit 1
           fi
