@@ -454,8 +454,9 @@ class CYLDemoList extends StatelessWidget {
     future: demoSections,
     builder: (context, snapshot) {
       final sections = snapshot.data ?? const [];
+      // [EN] Transparent, so the moving gradient behind the page shows through the glass bar (examples.md). [CN] 透明，使流动渐变透过玻璃 TabBar 显示。
       return ColoredBox(
-        color: colors.background,
+        color: Colors.transparent,
         child: NotificationListener<ScrollNotification>(
           onNotification: (notification) {
             if (notification is ScrollStartNotification && notification.dragDetails != null) {
