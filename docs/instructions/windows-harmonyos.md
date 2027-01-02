@@ -103,3 +103,7 @@ Status (2026-11-23): the debug-build guard was removed with the owner's approval
   `Failure: 0, Error: 0`. The script also fetches the PAG sample of the `Rive and PAG` page (`scripts/fetch-animation-resources.py PAGResources`, env `PYTHON`) into the git-ignored `rawfile/pag/`. 
   Install the app on the x86_64 emulator with `cylanimateditem/tools/cyl_hap_x86_64.py install` (adds the Rive and PAG debug engines), then run the ohosTest. Launch parameters of the example: `cylColorMode dark|light`, `cylScreen <row id>` 
   (`rive-and-pag`, `content-inset`, `default-tint`, `gallery`).
+- **Pictures in device tests (added 2026-12-26, Mate 70 Pro emulator, API 21).** Under `aa test` a page's `$r('app.…')` id is looked up in the resources of the app, not of the test module, whose ids differ: the log has 
+  `GetMediaById error` / `GetColorById` and the picture, colour or text is not drawn, or is another one. A page whose picture a test measures takes it as a data URI or by name. `getComponentSnapshot()` also returned pictures without their content 
+  while the screen was right (22 of 40): a test that counts pixels reads a picture of the whole screen
+  (`Driver.screenCapture`, as `cylShot` in `ParityBatch3.test.ets`), deletes the old file first, and takes another only when no part of the page is in it. The same page in the demo app is not affected.

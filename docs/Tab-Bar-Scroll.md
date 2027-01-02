@@ -43,7 +43,7 @@
 | HarmonyOS | `scrollMode`, `CYLTabBarScrollMode` | `itemSpaceInScrollMode` |
 | Mini Program | property `scroll-mode` | property `item-space-in-scroll-mode` |
 | React Native, Flutter | `scrollMode` | `itemSpaceInScrollMode` |
-| iOS (the Mac decides the owner class) | `scrollMode`, `CYLTabBarScrollMode` | `itemSpaceInScrollMode` |
+| iOS | `CYLTabBarController.cyl_scrollMode`, `CYLTabBarScrollMode` | `cyl_itemSpaceInScrollMode` |
 
 | 中文 | English |
 |:---|:---|
@@ -115,4 +115,4 @@
 | Mini Program | P9：取整次触摸的平均速度，而不是松手时的速度。 | P9: takes the mean speed of the touch, not the speed at the release. |
 | Android | App 绑定的 `ViewPager2` 没有 PlusButton 页面，该滑动到不了它。`cyl_swipesBetweenPages` 保留：任一开关开启时页面跟随手指。 | A `ViewPager2` that the app binds has no page of the PlusButton, so that swipe cannot reach it. `cyl_swipesBetweenPages` stays: with either switch on, the page follows the finger. |
 | React Native, Flutter | TabBar 组件没有自己的页面，该开关在 TabBar 上无效。 | The bar component has no pages of its own, so the switch does nothing on the bar. |
-| iOS | 滚动模式未定：液态玻璃、默认与系统样式是 UIKit 的 `UITabBar`，它不滚动，iPhone 上最多显示五项。 | The scrollable mode is open: the Liquid Glass, default and system bars are UIKit's `UITabBar`, which does not scroll and shows at most five items on iPhone. |
+| iOS | 只有扁平样式（库自绘的栏）滚动。液态玻璃、默认与系统样式是 UIKit 的 `UITabBar`，它不滚动：`scrollMode` 不起作用，只记录一次日志。iOS 27 上设置了 `UIDesignRequiresCompatibility` 的应用，默认样式即扁平样式。最小化与键盘（S5）没有专门处理。 | Only the FlatDesign (library) bar scrolls. The Liquid Glass, default and system bars are UIKit's `UITabBar`, which does not scroll: `scrollMode` does nothing there and is logged once. On iOS 27, the default style is FlatDesign in an app that sets `UIDesignRequiresCompatibility`. Minimizing and the keyboard (S5) are not handled specifically. |

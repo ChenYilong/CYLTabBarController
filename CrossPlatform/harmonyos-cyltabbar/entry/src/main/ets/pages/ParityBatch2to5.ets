@@ -158,6 +158,10 @@ struct ParityBatch2to5 {
             itemBackgroundStyle: CYLAnimatedItemBackgroundStyle.flat,
             itemBackgroundColor: $r('app.color.cyl_inset_flat_item'),
             sizesToContent: true,
+            contentInsetTop: 0,
+            contentInsetBottom: 0,
+            contentInsetLeft: 0,
+            contentInsetRight: 0,
           })
             .id('cyl-all-p3-inset-0')
           CYLAnimatedItemView({
