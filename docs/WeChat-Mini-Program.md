@@ -33,6 +33,8 @@
 | [Example 截图](#cnexample-截图) | [Example screenshots](#enexample-screenshots) |
 | [截图（63 / 100 时）](#cn截图63--100-时) | [Screenshots (at 63 / 100)](#enscreenshots-at-63--100) |
 | [待办](#cn待办) | [TODO](#entodo) |
+| [Fix 1 of 2: Stale async slot measurement can overwrite newer lefts after resize](#fix-1-of-2-stale-async-slot-measurement-can-overwrite-newer-lefts-after-resize) | [Fix 1 of 2: Stale async slot measurement can overwrite newer lefts after resize](#fix-1-of-2-stale-async-slot-measurement-can-overwrite-newer-lefts-after-resize) |
+| [Fix 2 of 2: Route sync keeps stale `from`/lefts in cylLastSelection for later follows](#fix-2-of-2-route-sync-keeps-stale-fromlefts-in-cyllastselection-for-later-follows) | [Fix 2 of 2: Route sync keeps stale `from`/lefts in cylLastSelection for later follows](#fix-2-of-2-route-sync-keeps-stale-fromlefts-in-cyllastselection-for-later-follows) |
 | [lottie-miniprogram issues](#cnlottie-miniprogram-issues) | [lottie-miniprogram issues](#enlottie-miniprogram-issues) |
 | [自定义 TabBar 参考项目的 issues](#cn自定义-tabbar-参考项目的-issues) | [Custom tab bar reference issues](#encustom-tab-bar-reference-issues) |
 | [参考](#cn参考) | [References](#enreferences) |
