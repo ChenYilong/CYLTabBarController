@@ -26,6 +26,12 @@ class CYLTabBarItem(attributes: Map<String, Any?> = emptyMap()) {
     var title: String? = attributes[CYLConstants.CYLTabBarItemTitle] as? String
     var image: Drawable? = null
     var selectedImage: Drawable? = null
+    // [EN] The images a skin gave this tab (by instance): never tinted. [CN] 皮肤给该 Tab 的图片（按实例）：从不着色。
+    internal var cyl_themeIcons: List<Drawable> = emptyList()
+    // [EN] The images `setTabBarItemIcon` gave this tab (by instance): never tinted here. Kept per item, not on the drawable, which the
+    //      app may share with other tabs.
+    // [CN] `setTabBarItemIcon` 给本 Tab 的图片（按实例）：在本 Tab 从不着色。记录在 item 上而非 drawable 上，因为 App 可能与其他 Tab 共用该 drawable。
+    internal val cyl_setInPlaceIcons: MutableSet<Drawable> = java.util.Collections.newSetFromMap(java.util.WeakHashMap<Drawable, Boolean>())
     /**
      * [EN] `UITabBarItem.badgeValue`: shown on the tab button; null hides the badge. A new value plays the tab's
      *      badge-changed animation (`CYLTabButtonAnimation`).
@@ -54,8 +60,10 @@ class CYLTabBarItem(attributes: Map<String, Any?> = emptyMap()) {
      */
     var cyl_selectedTitle: String? = attributes[CYLConstants.CYLTabBarItemSelectedTitle] as? String
     /**
-     * [EN] `CYLTabBarItemIconRenderingMode` (#787): "template", "original" or "automatic" (null: automatic).
-     * [CN] `CYLTabBarItemIconRenderingMode`（#787）："template"、"original" 或 "automatic"（null 即 automatic）。
+     * [EN] `CYLTabBarItemIconRenderingMode` (#787): "template", "original" or "automatic" (null: automatic). Automatic keeps an image given by
+     *      name, path or URL original; a "system:" name is a template; a drawable object is a template except in FlatDesign.
+     * [CN] `CYLTabBarItemIconRenderingMode`（#787）："template"、"original" 或 "automatic"（null 即 automatic）。automatic 下按名称、路径、URL 给出的图片
+     *      保持原图；"system:" 名称为模板；drawable 对象除扁平样式外为模板。
      */
     var cyl_iconRenderingMode: String? = CYLTabBarConfiguration.iconRenderingModeValue(attributes[CYLConstants.CYLTabBarItemIconRenderingMode])
     /**
@@ -107,7 +115,12 @@ class CYLTabBarItem(attributes: Map<String, Any?> = emptyMap()) {
      * [EN] `CYLFlatDesignTabBarItem.enabled`: a disabled item ignores taps. [CN] 禁用的 item 忽略点击。
      */
     var isEnabled: Boolean = true
-        set(value) { field = value; cyl_visiableTabButton?.isEnabled = value }
+        set(value) {
+            field = value
+            cyl_visiableTabButton?.isEnabled = value
+            // [EN] The page of "More" shows the state in its rows. [CN] 「更多」页面的行显示该状态。
+            (cyl_visiableTabButton?.parent as? CYLTabBar)?.tabBarController?.cyl_reloadMoreList()
+        }
     var cyl_titlePositionAdjustment: CYLOffset = CYLOffset.zero
     var cyl_imageInsets: CYLEdgeInsets = CYLEdgeInsets.zero
     /**

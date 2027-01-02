@@ -46,6 +46,7 @@ struct Index {
   @StorageProp('cylTestAnchorWidth') anchorWidth: number = 60;
   @State slotSelectedIndex: number = 1;
   @StorageProp('cylTestLongSlotTitle') longSlotTitle: boolean = false;
+  @StorageProp('cylTestSymmetricSlots') slotSymmetric: boolean = false;
 
   aboutToAppear(): void {
     this.plusBadge.showBadgeValue('7');
@@ -127,7 +128,7 @@ struct Index {
         CYLTabBarController({
           tabBarStyleType: CYLTabBarStyleType.LiquidGlass,
           tabBarItemsAttributes: cylTestSlotTabs(this.longSlotTitle),
-          plusButton: { title: 'Add', identifier: 'cylTestSlotPlus' },
+          plusButton: { title: 'Add', identifier: 'cylTestSlotPlus', keepsItemsSymmetric: this.slotSymmetric },
           // [EN] An icon wider than the 44 vp touch floor: its slot keeps room for it. [CN] 宽于 44 vp 下限的图标：槽位为其保留空间。
           imageSize: 66,
           selectedIndex: $slotSelectedIndex,

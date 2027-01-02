@@ -5,6 +5,8 @@
   <view class="cyl-section">
     <view wx:if="{{installed === 'lottie' || installed === 'pag'}}" class="cyl-row cyl-row-action" bindtap="cyl_openPlayground" aria-role="button" aria-label="{{texts['cyl-lottie playground']}}"><text aria-hidden="true">{{texts['cyl-lottie playground']}}</text></view>
     <view class="cyl-row cyl-row-action" bindtap="cyl_openBadgeTags" aria-role="button" aria-label="{{texts['CYLAnimatedItemView badges']}}"><text aria-hidden="true">{{texts['CYLAnimatedItemView badges']}}</text></view>
+    <view class="cyl-row cyl-row-action" bindtap="cyl_openSymmetry" aria-role="button" aria-label="{{texts['Symmetry and More']}}"><text aria-hidden="true">{{texts['Symmetry and More']}}</text></view>
+    <view class="cyl-row cyl-row-action" bindtap="cyl_openMoreSheet" aria-role="button" aria-label="{{texts['More sheet']}}"><text aria-hidden="true">{{texts['More sheet']}}</text></view>
     <view class="cyl-row cyl-row-action" bindtap="cyl_openItemPlayground" aria-role="button" aria-label="{{texts['cyl-tab-bar-item playground']}}"><text aria-hidden="true">{{texts['cyl-tab-bar-item playground']}}</text></view>
   </view>
 

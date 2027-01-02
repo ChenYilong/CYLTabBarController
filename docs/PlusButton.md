@@ -46,10 +46,18 @@
 
 | 中文 | English |
 |:---|:---|
+| **PlusButton 被禁用时挡住它的页面**（有 `plusChildViewController`）：滑动、点其下方的占位按钮、系统 TabBar 与 VoiceOver 都不能选中该页面，代码仍可以。详见 [Tab-Interactions](Tab-Interactions.md#cn左右滑动切换-tab)。 | **A disabled plus button blocks its page** (with a `plusChildViewController`): neither a swipe, a tap on the slot under it, the system tab bar nor VoiceOver selects that page; code still can. See [Tab-Interactions](Tab-Interactions.md#enswipe-to-switch-tabs). |
+
+| 中文 | English |
+|:---|:---|
 | **App 主动要求标题对齐（实现 `+alignsTitleWithTabBarItemTitles`）时，替身与真实 PlusButton 只对齐图标**：提取图标的坐标，不考虑其他子视图。其他布局（没有标题、标题画在背景图上）对齐按钮中心。 | **When the app asks for the title to be aligned (it implements `+alignsTitleWithTabBarItemTitles`), the stand-in and the real plus button line up by icon only**: take the icon's coordinates and ignore the other subviews. Other layouts (no title, a title drawn over the background image) align the button centers. |
 
 ## [CN]什么场景下选中态图片被忽略
 ## [EN]When a selected image is ignored
+
+| 中文 | English |
+|:---|:---|
+| **本节的限制只针对 iOS 液态玻璃（系统限制：玻璃把图标分给真实按钮与替身两部分绘制）。** 除 iOS 液态玻璃外，所有平台都显示选中 PlusButton 的选中图片。Android（包括液态玻璃）、鸿蒙与小程序在 PlusButton 有页面且被选中时显示选中图片。 | **The limit of this section is for iOS Liquid Glass only (a system limit: the glass splits the icon between the real button and its stand-in).** All platforms except iOS Liquid Glass show the selected image of a selected PlusButton. Android (Liquid Glass included), HarmonyOS and the Mini Program show it while the PlusButton's page is selected. |
 
 | 样式 / Style | 有 `plusChildViewController` / With a plus child | 没有 `plusChildViewController` / Without a plus child |
 |:---|:---|:---|
@@ -77,7 +85,7 @@
 
 | 角色 / Role | 位置 / Where | 说明 / Notes |
 |:---|:---|:---|
-| 真实 PlusButton / The real plus button | `CYLPlusButton`，位于 `CYLTabBar` 中 / in `CYLTabBar` | 不再被 mask，玻璃下方也会绘制；`-cyl_updateLiquidGlassMask` 目前是空实现，保留为选中态布局的钩子 / no longer masked, so it is drawn under the glass too; `-cyl_updateLiquidGlassMask` is empty for now, kept as a hook for the selected layout TODO (2026-11-13, to verify): PR #793 also keeps the lens on the plus page when the plus title is drawn by its tab item (`CYL_PLUS_BUTTON_TITLE_KEEPS_LENS_ENABLED`; since Swift migration step 62, turned off with the Swift compilation condition `CYL_PLUS_BUTTON_TITLE_KEEPS_LENS_DISABLED`); as risky as the mask, see [Liquid-Glass-Robustness](Liquid-Glass-Robustness.md). |
+| 真实 PlusButton / The real plus button | `CYLPlusButton`，位于 `CYLTabBar` 中 / in `CYLTabBar` | 不再被 mask；自 2026-12-27 起位于玻璃 platter 之上（`-[CYLTabBar layoutSubviews]`；iPad 的玻璃会模糊下方内容）；`-cyl_updateLiquidGlassMask` 目前是空实现，保留为选中态布局的钩子 / no longer masked; since 2026-12-27 it is above the glass platter (`-[CYLTabBar layoutSubviews]`; iPad's glass blurs what is below it); `-cyl_updateLiquidGlassMask` is empty for now, kept as a hook for the selected layout TODO (2026-11-13, to verify): PR #793 also keeps the lens on the plus page when the plus title is drawn by its tab item (`CYL_PLUS_BUTTON_TITLE_KEEPS_LENS_ENABLED`; since Swift migration step 62, turned off with the Swift compilation condition `CYL_PLUS_BUTTON_TITLE_KEEPS_LENS_DISABLED`); as risky as the mask, see [Liquid-Glass-Robustness](Liquid-Glass-Robustness.md). |
 | 替身 / The stand-in | `-[CYLPlusButton selectedContentView]`，位于选中图层的 Tab 按钮中 / in the tab button of the selected layer | 位置由 `CYLPlusButtonCenterOfStandIn()` 经坐标转换得到：标题对齐时对齐图标，其他布局对齐按钮中心 / placed by `CYLPlusButtonCenterOfStandIn()` through a coordinate conversion: by icon with an aligned title, by button center otherwise |
 | 规则判断 / The rule | `-[CYLPlusButton cyl_standInShowsNormalImageOnly]` | 唯一决定替身是否只用普通状态图片的地方：`CYLPlusButtonIsInLiquidGlassTabBar()` 且有 PlusButton 子控制器 / the one place that decides whether the stand-in uses the normal image only: `CYLPlusButtonIsInLiquidGlassTabBar()` and a plus child |
 | 图片同步 / Image sync | `-[CYLPlusButton cyl_updateSelectedContentViewImage]` | 本文限制的唯一实现处，可重复调用 / the one place that implements the rule; idempotent |

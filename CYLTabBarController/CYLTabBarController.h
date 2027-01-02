@@ -290,6 +290,26 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN] 可选的深色图片，对应 `CYLTabBarItemImage` / `CYLTabBarItemSelectedImage`，可为图片名或 UIImage。界面风格为深色时
  *      （系统设置或 `overrideUserInterfaceStyle`）Tab 显示这些图片，并自动切换。图片在 Asset Catalog 中自带 Dark 外观或存在
  *      「<图片名>_dark」（`UIImage.cyl_darkImageNameSuffix`）时无需设置；设置后优先于它们。
+ *      [EN] A UIImage keeps its own rendering mode.
+ *      An `Automatic` one is tinted as a template on Default and Liquid Glass.
+ *      `cyl_imageWithLightImage:darkImage:` keeps the mode of each image.
+ *      A name given to these keys is loaded as original.
+ *      `cyl_imageWithImageInfo:darkImageInfo:` loads its names as original too.
+ *      `CYLTabBarItemIconRenderingMode` can override the mode of a tab's images.
+ *      `cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:` with both names loads them as their assets are.
+ *      With the light name only, it forces `Automatic`, so an Original asset gets tinted.
+ *      `cyl_assetImageName:userInterfaceStyle:` loads an asset as it is.
+ *      The theme's `imageForName:` loads an asset name as it is too.
+ *      [CN] UIImage 保持自身的渲染模式。
+ *      `Automatic` 图片在默认样式与液态玻璃样式下按模板图着色。
+ *      `cyl_imageWithLightImage:darkImage:` 保持每张图片的渲染模式。
+ *      传给这些键的图片名按原图加载。
+ *      `cyl_imageWithImageInfo:darkImageInfo:` 的图片名同样按原图加载。
+ *      `CYLTabBarItemIconRenderingMode` 可以覆盖 Tab 图片的渲染模式。
+ *      `cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:` 传两个名称时，按资源本身的设置加载。
+ *      只传浅色名称时，它强制使用 `Automatic`，因此 Original 资源会被着色。
+ *      `cyl_assetImageName:userInterfaceStyle:` 按资源本身的设置加载。
+ *      主题的 `imageForName:` 对资源名同样按资源本身的设置加载。
  */
 #ifndef __swift__
 #define CYLTabBarItemDarkImage @"CYLTabBarItemDarkImage"
@@ -484,6 +504,8 @@ NS_ASSUME_NONNULL_BEGIN
  *        (`+multiplierOfTabBarHeight:` / `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`).
  *      - `CYLPlusButtonAlignsTitle`: BOOL, whether the title lines up with the tab titles (`+alignsTitleWithTabBarItemTitles`).
  *        Default: YES with a title and no background image.
+ *      - `CYLPlusButtonKeepsItemsSymmetric`: BOOL, both sides of the plus button keep the same number of items
+ *        (`+keepsTabBarItemsSymmetric`). Default: YES, and `CYLPlusButtonIndexInTabBar` then has no effect.
  *      - `CYLPlusButtonKeepsTitleVisible`: BOOL, the title stays visible on Liquid Glass (`cyl_keepShowingPlusButtonLabel`).
  *      - `CYLPlusButtonShowsSelection`: BOOL, Liquid Glass shows the selection (the lens and the selected title) under the
  *        plus button while its own page is selected, as an app returning YES from
@@ -504,6 +526,8 @@ NS_ASSUME_NONNULL_BEGIN
  *      - `CYLPlusButtonCenterYMultiplier` / `CYLPlusButtonCenterYOffset`：NSNumber，垂直中心位置
  *        （`+multiplierOfTabBarHeight:` / `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`）。
  *      - `CYLPlusButtonAlignsTitle`：BOOL，标题是否与 Tab 标题对齐（`+alignsTitleWithTabBarItemTitles`）。默认：有标题且没有背景图时为 YES。
+ *      - `CYLPlusButtonKeepsItemsSymmetric`：BOOL，PlusButton 两侧保持相同的项目数（`+keepsTabBarItemsSymmetric`）。默认：YES，
+ *        此时 `CYLPlusButtonIndexInTabBar` 不生效。
  *      - `CYLPlusButtonKeepsTitleVisible`：BOOL，液态玻璃下保持显示标题（`cyl_keepShowingPlusButtonLabel`）。
  *      - `CYLPlusButtonShowsSelection`：BOOL，选中 PlusButton 自己的页面时，液态玻璃在 PlusButton 下方显示选中效果（放大镜与选中标题），
  *        与 App 在 `-tabBarController:shouldShowPlatterLiquidLensViewForControl:` 中返回 YES 相同（Objective-C 示例）。默认：NO。
@@ -530,6 +554,9 @@ NS_ASSUME_NONNULL_BEGIN
 #define CYLPlusButtonAlignsTitle @"CYLPlusButtonAlignsTitle"
 #endif
 #ifndef __swift__
+#define CYLPlusButtonKeepsItemsSymmetric @"CYLPlusButtonKeepsItemsSymmetric"
+#endif
+#ifndef __swift__
 #define CYLPlusButtonKeepsTitleVisible @"CYLPlusButtonKeepsTitleVisible"
 #endif
 #ifndef __swift__
@@ -548,7 +575,9 @@ NS_ASSUME_NONNULL_BEGIN
  *        `overrideUserInterfaceStyle` (iOS 13+), e.g. dark glass for white icons.
  *      - `CYLTabBarControllerTabButtonTapAnimation`: "none", "scale", "zoomIn", "bounce", "bounceWithFireworks", "rotation",
  *        "flip" or "fume" (`cyl_tabButtonTapAnimationType`).
- *      - `CYLTabBarControllerSwipeToSwitchTab`: BOOL, swiping on the tab bar switches tabs (`cyl_swipeToSwitchTabEnabled`).
+ *      - `CYLTabBarControllerSwipeToSwitchTab`: BOOL, swiping the page switches to the next or previous tab (`cyl_swipeToSwitchTabEnabled`).
+ *      - `CYLTabBarControllerScrollMode`: "fixed" (default) or "scrollable", or 0 or 1 (`cyl_scrollMode`, FlatDesign only).
+ *      - `CYLTabBarControllerItemSpaceInScrollMode`: a number of 0 or more, default 24 (`cyl_itemSpaceInScrollMode`).
  *      - `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers`: the identifiers (`CYLTabBarItemIdentifier`) of the tabs
  *        that need login (`cyl_loginRequiredTabBarItemIdentifiers`, issue #19), e.g. ["message", "mine"]; an array of
  *        strings or a comma-separated string.
@@ -562,7 +591,9 @@ NS_ASSUME_NONNULL_BEGIN
  *        （iOS 13+），例如为白色图标使用深色玻璃。
  *      - `CYLTabBarControllerTabButtonTapAnimation`："none"、"scale"、"zoomIn"、"bounce"、"bounceWithFireworks"、"rotation"、"flip" 或
  *        "fume"（`cyl_tabButtonTapAnimationType`）。
- *      - `CYLTabBarControllerSwipeToSwitchTab`：BOOL，在 TabBar 上滑动切换 Tab（`cyl_swipeToSwitchTabEnabled`）。
+ *      - `CYLTabBarControllerSwipeToSwitchTab`：BOOL，在页面上左右滑动切换到相邻 Tab（`cyl_swipeToSwitchTabEnabled`）。
+ *      - `CYLTabBarControllerScrollMode`："fixed"（默认）或 "scrollable"，或 0、1（`cyl_scrollMode`，仅扁平样式）。
+ *      - `CYLTabBarControllerItemSpaceInScrollMode`：不小于 0 的数值，默认 24（`cyl_itemSpaceInScrollMode`）。
  *      - `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers`：需要登录的 Tab 的标识（`CYLTabBarItemIdentifier`）
  *        （`cyl_loginRequiredTabBarItemIdentifiers`，issue #19），例如 ["message", "mine"]；字符串数组或逗号分隔的字符串。
  *      - `CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning`：BOOL，收到内存警告时卸载未选中 Tab 的视图
@@ -578,6 +609,12 @@ NS_ASSUME_NONNULL_BEGIN
 #endif
 #ifndef __swift__
 #define CYLTabBarControllerSwipeToSwitchTab @"CYLTabBarControllerSwipeToSwitchTab"
+#endif
+#ifndef __swift__
+#define CYLTabBarControllerScrollMode @"CYLTabBarControllerScrollMode"
+#endif
+#ifndef __swift__
+#define CYLTabBarControllerItemSpaceInScrollMode @"CYLTabBarControllerItemSpaceInScrollMode"
 #endif
 #ifndef __swift__
 #define CYLTabBarControllerLoginRequiredTabBarItemIdentifiers @"CYLTabBarControllerLoginRequiredTabBarItemIdentifiers"
@@ -897,8 +934,10 @@ NS_ASSUME_NONNULL_BEGIN
  *        "template": the icon is tinted, so one image serves both states (no selected image needed): unselected with
  *        `CYLTabBarItemIconColor`, selected with `CYLTabBarItemSelectedIconColor`, else the tab bar's tint colors.
  *        "original": the icon keeps its own colors, even when an icon color is set (the fix for gray icons, #465 / #588).
- *        "automatic" (default): as before: on iOS image names keep their colors and template images (SF Symbols) are
- *        tinted; on Android an icon is tinted when it has an icon color.
+ *        "automatic" (default): on iOS image names keep their colors and template images (SF Symbols) are tinted. On
+ *        Android it goes by where the image came from: a name, path or URL keeps its colors, even with an icon color; a
+ *        "system:" name is a template; a drawable passed as an object is a template on Default and Liquid Glass and keeps
+ *        its colors in FlatDesign. An icon set with `setTabBarItemIcon` is never tinted.
  *      - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`: the icon colors of every tab without its
  *        own ("#RRGGBB" in a file, or a UIColor), like Kongzue Tabbar's `normalColor` / `focusColor` for icons.
  *      iOS and Android (`CYLConstants`, same keys); React Native and Flutter are a TODO in docs/Tab-Item-Colors.md.
@@ -906,7 +945,9 @@ NS_ASSUME_NONNULL_BEGIN
  *      - `CYLTabBarItemIconRenderingMode`（单个 Tab）/ `CYLTabBarControllerIconRenderingMode`（没有单独设置的所有 Tab）：
  *        "template"：图标被着色，因此一张图即可用于两种状态（无需选中图片）：未选中使用 `CYLTabBarItemIconColor`，选中使用
  *        `CYLTabBarItemSelectedIconColor`，否则使用 TabBar 的着色。"original"：图标保持原色，即使设置了图标颜色（解决图标变灰，#465 / #588）。
- *        "automatic"（默认）：与之前相同：iOS 上图片名保持原色、模板图片（SF Symbols）被着色；Android 上有图标颜色时着色。
+ *        "automatic"（默认）：iOS 上图片名保持原色、模板图片（SF Symbols）被着色。Android 上按图片来源决定：名称、路径、URL 保持原色，
+ *        即使设置了图标颜色；"system:" 名称为模板；以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式保持原色。
+ *        用 `setTabBarItemIcon` 设置的图标从不着色。
  *      - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`：没有单独设置的所有 Tab 的图标颜色（文件中为 "#RRGGBB"，
  *        或 UIColor），相当于 Kongzue Tabbar 中用于图标的 `normalColor` / `focusColor`。
  *      iOS 与 Android（`CYLConstants`，键相同）已支持；React Native 与 Flutter 见 docs/Tab-Item-Colors.md 的 TODO。

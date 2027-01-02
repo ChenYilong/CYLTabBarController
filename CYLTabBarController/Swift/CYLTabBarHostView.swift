@@ -705,20 +705,28 @@ open class CYLTabBarHostView: UIView {
             let context = generatedTabBarContext ?? "CYLTabBarHostView-\(UUID().uuidString)"
             generatedTabBarContext = context
             configuration[cylTabBarControllerContext] = context
+        } else if let stale = generatedTabBarContext, (configuration[cylTabBarControllerContext] as? String) != stale {
+            // [EN] The configuration names its own context now: the generated one's plus button is no longer this host's. Remove it here,
+            //      not at deinit, so it does not stay registered while the host lives. An equal context is kept: deinit removes it.
+            // [CN] 配置现在指定了自己的 context：生成的 context 下的 PlusButton 不再属于本宿主。在此移除，而不是等到 deinit，避免宿主存活期间
+            //      它一直保留登记。与生成的 context 相同时保留它：由 deinit 移除。
+            CYLPlusButton.remove(forTabBarContext: stale)
+            generatedTabBarContext = nil
         }
         // [EN] The pages belong to the host: each tab gets an empty, transparent one. [CN] 页面由宿主绘制：每个 Tab 得到一个透明的空页面。
-        // [EN] `@convention(block)`: a plain Swift closure in a `[String: Any]` is not an Objective-C block for the controller.
-        // [CN] `@convention(block)`：`[String: Any]` 中的普通 Swift 闭包对 controller 而言不是 Objective-C block。
+        // FIX: on iOS 17.5 the host view added no tab bar: the resolver was dropped, so every tab was skipped.
+        // [EN] Both blocks are stored as the block objects: there a `@convention(block)` closure held as `Any` is not an `NSBlock`.
+        // [CN] 两个 block 都以 block 对象本身存入：在 iOS 17.5 上，以 `Any` 保存的 `@convention(block)` 闭包不是 `NSBlock`。
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in
             let page = UIViewController()
             page.view.backgroundColor = .clear
             return page
         }
-        configuration[cylTabBarControllerPageResolver] = resolver
+        configuration[cylTabBarControllerPageResolver] = unsafeBitCast(resolver, to: AnyObject.self)
         configuration[cylTabBarControllerPageLookupOrder] = [cylTabBarPageSourceResolver]
         if let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any] {
             let action: @convention(block) (CYLPlusButton) -> Void = { [weak self] _ in self?.didTapPlusButton?() }
-            configuration[cylTabBarControllerPlusButtonAction] = action
+            configuration[cylTabBarControllerPlusButtonAction] = unsafeBitCast(action, to: AnyObject.self)
             // [EN] Reported with index -1: `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`, as on Android.
             // [CN] 下标 -1 时报告的标识：`CYLTabBarItemIdentifier`，没有时为 `CYLTabBarItemPageIdentifier`，与 Android 相同。
             plusButtonIdentifier = [cylTabBarItemIdentifier, cylTabBarItemPageIdentifier]
@@ -726,6 +734,8 @@ open class CYLTabBarHostView: UIView {
         } else {
             plusButtonIdentifier = ""
         }
+        // [EN] The host views do not reorder (see `presentFoldedTabs`). [CN] 宿主视图不支持排序（见 `presentFoldedTabs`）。
+        configuration["_CYLTabBarControllerKeepsTabOrder"] = true
         let tabBarController = CYLTabBarController(configuration: configuration)
         guard let pageCount = tabBarController.viewControllers?.count, pageCount > 0 else { return }
         // [EN] The host is the delegate (it conforms to the delegate protocols in an extension): set by key, as the property's
@@ -746,6 +756,10 @@ open class CYLTabBarHostView: UIView {
         parent?.addChild(tabBarController)
         addSubview(tabBarController.view)
         tabBarController.didMove(toParent: parent)
+        tabBarController.cylMoreSheetState.didChooseFromCard = { [weak self, weak tabBarController] page in
+            guard let tabBarController else { return }
+            self?.reportFoldedTab(page, of: tabBarController)
+        }
         tabBarController.cyl_didLongPressControlBlock = { [weak self] _, control in
             self?.didLongPress(control)
         }
@@ -1017,6 +1031,12 @@ extension CYLTabBarHostView {
     @objc(tabBarController:shouldSelectViewController:)
     func cylTabBarController(_ tabBarController: UITabBarController, shouldSelectViewController viewController: UIViewController) -> Bool {
         guard let controller = self.tabBarController else { return true }
+        // [EN] A tap on "More" presents the More sheet, a long press opens the card of the folded tabs; a chosen row reports the
+        //      tab. [CN] 点击「更多」弹出「更多」面板，长按打开折叠 Tab 卡片；选中某行时上报该 Tab。
+        if let more = controller.cylLibraryMore, viewController === more {
+            presentFoldedTabs(of: controller)
+            return false
+        }
         // [EN] The plus button's own page is selected by the plus button (its page key), which the controller's check, made for
         //      tabs, refuses as the plus slot. [CN] PlusButton 自己的页面由 PlusButton 选中（其页面键）；controller 为 Tab 设计的检查会把它当作
         //      PlusButton 的位置而拒绝。
@@ -1034,9 +1054,32 @@ extension CYLTabBarHostView {
     @objc(tabBarController:didSelectControl:)
     func cyl_tabBarController(_: UITabBarController, didSelectControl control: UIControl) {
         guard let controller = self.tabBarController, control.cylIsTabButton(), !control.cylIsPlusControl() else { return }
+        // [EN] "More" is not a tab: nothing is reported for it, the chosen row is. [CN] 「更多」不是 Tab：不上报它，只上报所选的行。
+        if controller.cylIsLibraryMoreControl(control) {
+            return
+        }
         if let selected = controller.selectedViewController, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {
             didSelectTab?(index, selected.cyl_tabBarItemIdentifier ?? "")
         }
+    }
+
+    /**
+     * [EN] The folded tabs in the "More" sheet, as a plain list: the host views do not reorder yet. A chosen tab is reported
+     *      through `didSelectTab` with its index in the configuration's tabs, as a tap on the bar is.
+     * [CN] 在「更多」面板中以普通列表列出折叠的 Tab：宿主视图暂不支持排序。选中后以它在配置 Tab 中的下标通过 `didSelectTab` 上报，与点击栏上的
+     *      Tab 相同。
+     */
+    private func presentFoldedTabs(of controller: CYLTabBarController) {
+        controller.cylMoreSheetState.reorderingEnabled = false
+        controller.cylPresentMoreSheet { [weak self, weak controller] page in
+            guard let controller else { return }
+            self?.reportFoldedTab(page, of: controller)
+        }
+    }
+
+    private func reportFoldedTab(_ page: UIViewController, of controller: CYLTabBarController) {
+        guard let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: page) else { return }
+        didSelectTab?(index, page.cyl_tabBarItemIdentifier ?? "")
     }
 
     /**

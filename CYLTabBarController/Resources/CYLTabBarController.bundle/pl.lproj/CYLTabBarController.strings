@@ -125,6 +125,10 @@
 "%@ 条新消息" = "Nowe wiadomości: %@";
 "加号按钮" = "Przycisk plus";
 "更多" = "Więcej";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Przeciągaj uchwyty, aby zmienić kolejność. Wiersze nad linią zajmują miejsca na pasku.";
+"未显示在标签栏" = "Poza paskiem";
+"已固定" = "Przypięte";
+"还原顺序" = "Przywróć kolejność";
 "模拟内存警告" = "Symuluj ostrzeżenie o pamięci";
 "卸载未选中的 Tab，切换时重新加载" = "Zwalnia niewybrane karty; ładują się ponownie po wybraniu";
 "内存警告" = "Ostrzeżenie o pamięci";

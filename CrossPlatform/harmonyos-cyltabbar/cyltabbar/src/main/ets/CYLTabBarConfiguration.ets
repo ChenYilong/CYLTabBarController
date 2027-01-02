@@ -2,6 +2,7 @@ import { util } from '@kit.ArkTS';
 import { i18n } from '@kit.LocalizationKit';
 import { CYLLocalizationLanguage } from './CYLLocalization';
 import { CYLTabBarItemAttributes } from './CYLTabBarItem';
+import { CYLSymbolTabBarItemAttributes } from './CYLTabBarItemSymbolImages';
 import { CYLOffset, CYLBadge, CYLBadgeAnimationType, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cyl-badge';
 import { CYLPlusButton } from './CYLPlusButton';
 import {
@@ -17,8 +18,14 @@ import {
  * [CN] 从配置读取的 Tab：属性以及要显示的页面。
  */
 export interface CYLConfiguredTabBarItem extends CYLTabBarItemAttributes {
+  /** [EN] true: the parser made `identifier` from the position. [CN] true：`identifier` 由解析器按位置生成。 */
+  cylIdentifierFilled?: boolean;
   pageIdentifier?: string;
   pageParameters?: Record<string, Object>;
+}
+
+// [EN] Internal: a configured tab with the "system:" records. [CN] 内部类型：带 "system:" 记录的配置 Tab。
+interface CYLSymbolConfiguredTabBarItem extends CYLConfiguredTabBarItem, CYLSymbolTabBarItemAttributes {
 }
 
 /**
@@ -284,7 +291,7 @@ export class CYLTabBarConfiguration {
   /**
    * [EN] The plus button of CYLTabBarControllerPlusButton: CYLTabBarItemImage or CYLPlusButtonBackgroundImage (one is required), CYLTabBarItemSelectedImage,
    *      CYLTabBarItemTitle, CYLPlusButtonIndexInTabBar, CYLPlusButtonCenterYOffset, CYLPlusButtonImageSize
-   *      ("{55, 55}" or a number), CYLPlusButtonAlignsTitle, CYLTabBarItemIdentifier, CYLTabBarItemPageIdentifier and
+   *      ("{55, 55}" or a number), CYLPlusButtonAlignsTitle, CYLPlusButtonKeepsItemsSymmetric, CYLTabBarItemIdentifier, CYLTabBarItemPageIdentifier and
    *      CYLTabBarItemPageParameters; undefined without either image or outside this platform (CYLTabBarItemPlatforms).
    * [CN] 解析 CYLTabBarControllerPlusButton：CYLTabBarItemImage 或 CYLPlusButtonBackgroundImage（至少一个）及其余键；两者都没有或不适用于本平台时为 undefined。
    */
@@ -324,6 +331,8 @@ export class CYLTabBarConfiguration {
       centerYOffset: button['CYLPlusButtonCenterYOffset'] !== undefined && Number.isFinite(offset) ? offset : undefined,
       imageSize: size !== undefined ? Math.min(size[0], size[1]) : undefined,
       alignsTitle: CYLTabBarConfiguration.boolValue(button['CYLPlusButtonAlignsTitle']),
+      keepsItemsSymmetric: button['CYLPlusButtonKeepsItemsSymmetric'] !== undefined
+        ? CYLTabBarConfiguration.boolValue(button['CYLPlusButtonKeepsItemsSymmetric']) : undefined,
       identifier: typeof button['CYLTabBarItemIdentifier'] === 'string' ? button['CYLTabBarItemIdentifier'] as string : undefined,
       selectable: pageIdentifier !== undefined,
       pageIdentifier: pageIdentifier,
@@ -412,12 +421,17 @@ export class CYLTabBarConfiguration {
         seen.push(identifier);
         const image = item['CYLTabBarItemImage'];
         const selectedImage = item['CYLTabBarItemSelectedImage'];
-        const configured: CYLConfiguredTabBarItem = {
+        const configured: CYLSymbolConfiguredTabBarItem = {
           title: typeof item['CYLTabBarItemTitle'] === 'string' ? item['CYLTabBarItemTitle'] as string : undefined,
           selectedTitle: typeof item['CYLTabBarItemSelectedTitle'] === 'string' ? item['CYLTabBarItemSelectedTitle'] as string : undefined,
           image: typeof image === 'string' ? CYLTabBarConfiguration.imageResolver(image) : undefined,
           selectedImage: typeof selectedImage === 'string' ? CYLTabBarConfiguration.imageResolver(selectedImage) : undefined,
           identifier: identifier,
+          // [EN] Recorded before the resolver replaces the names, one per state. [CN] 在解析器替换名称前按状态分别记录。
+          cylImageIsSystem: typeof image === 'string' && image.startsWith('system:'),
+          cylSelectedImageIsSystem: typeof selectedImage === 'string' && selectedImage.startsWith('system:'),
+          // [EN] An identifier made from the position does not let the order be saved. [CN] 由位置生成的标识不能用于保存顺序。
+          cylIdentifierFilled: typeof item['CYLTabBarItemIdentifier'] !== 'string',
           lottieFilePath: typeof item['CYLTabBarLottieFilePath'] === 'string' ? item['CYLTabBarLottieFilePath'] as string : undefined,
           svgaFilePath: CYLTabBarConfiguration.stringValue(item['CYLTabBarSVGAFilePath']),
           svgaURL: CYLTabBarConfiguration.stringValue(item['CYLTabBarSVGAURL']),
