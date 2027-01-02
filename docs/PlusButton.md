@@ -45,6 +45,10 @@
 
 | 中文 | English |
 |:---|:---|
+| **PlusButton 被禁用时挡住它的页面**（有 `plusChildViewController`）：滑动、点其下方的占位按钮、系统 TabBar 与 VoiceOver 都不能选中该页面，代码仍可以。详见 [Tab-Interactions](Tab-Interactions.md#cn左右滑动切换-tab)。 | **A disabled plus button blocks its page** (with a `plusChildViewController`): neither a swipe, a tap on the slot under it, the system tab bar nor VoiceOver selects that page; code still can. See [Tab-Interactions](Tab-Interactions.md#enswipe-to-switch-tabs). |
+
+| 中文 | English |
+|:---|:---|
 | **App 主动要求标题对齐（实现 `+alignsTitleWithTabBarItemTitles`）时，替身与真实 PlusButton 只对齐图标**：提取图标的坐标，不考虑其他子视图。其他布局（没有标题、标题画在背景图上）对齐按钮中心。 | **When the app asks for the title to be aligned (it implements `+alignsTitleWithTabBarItemTitles`), the stand-in and the real plus button line up by icon only**: take the icon's coordinates and ignore the other subviews. Other layouts (no title, a title drawn over the background image) align the button centers. |
 
 ## [CN]什么场景下选中态图片被忽略
