@@ -1484,6 +1484,8 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         alpha = if (enabled) 1f else disabledAlpha
         applyDisabledAnimationAlpha()
         if (!enabled) glassPress.stop()
+        // [EN] A disabled item drops its pressed state: its release never arrives (onTouchEvent returns first). [CN] 禁用的条目会清除按下状态：其抬起事件不会送达（onTouchEvent 先返回）。
+        if (!enabled) isPressed = false
         if (itemHighlightedBackgroundColor != null) refreshHighlight()
         if (disabledWinsImage) updateIcon()
         invalidate()
