@@ -73,9 +73,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   your clone holds or you are about to push, stop and report to the owner: see "Stacked pull requests". If
   `origin/<branch>` has commits you lack:
   - with nothing unpushed, use `git merge --ff-only origin/<branch>`;
-  - with ordinary unpushed commits, rebase only those onto `origin/<branch>`. On a stack member, do that only if the
-    newest notice names it and its `<sha>` is an ancestor of both `<branch>` and `origin/<branch>`. Otherwise stop and
-    report;
+  - with ordinary unpushed commits, rebase only those onto `origin/<branch>`. On a stack member that the newest notice
+    names, do that only if the notice's `<sha>` is an ancestor of both `<branch>` and `origin/<branch>`; with no notice,
+    rebase as usual. Otherwise stop and report;
   - with an unpushed merge of `master` or the base branch, do not rebase: note your ordinary unpushed commits with
     `git log --first-parent --no-merges origin/<branch>..HEAD`, then, for a pull request that is in a stack, stop and
     report to the owner; otherwise run `git reset --hard origin/<branch>` (clean tree), make the merge again, then
@@ -154,8 +154,9 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
          Unpushed work after a rebase notice is a stop. If any lists a commit (your work, or old commits after another
          fetch), stop and report to the owner.
       2. Otherwise run `git fetch`.
-      3. For each of those branches in turn (skip one whose pull request is merged), check that `origin/<branch>` is the
-         head SHA named in the notice. If it is not, stop and report to the owner. Then check the branch out and run
+      3. For each of those branches in turn (skip one whose pull request is merged), check that the head SHA named in the
+         notice is `origin/<branch>` or an ancestor of it (`git merge-base --is-ancestor <sha> origin/<branch>`). If it is
+         not, stop and report to the owner. Then check the branch out and run
          `git reset --hard origin/<branch>`. After the loop, check out the branch you were working on.
   - **Merge bottom up, one pull request at a time.** Merging an upper stack member merges every open stack member below
     it. So each stack member from the bottom needs its own independent review and green checks on its exact head. The
@@ -222,6 +223,8 @@ by tag; agent files are 200 lines or less, full-text tag files like this one may
   commit body. Reuse existing trackers and avoid duplicate documents.
 - Push early and open the pull request once the change is substantial; the PR body closes the issue (`Closes #N`).
 - Before merging, squash the PR into a single commit and push with `--force-with-lease` (never a plain force push).
+  A push after a squash names the commit it expects on `origin`: `git push --force-with-lease=<branch>:<sha> origin <branch>`,
+  where `<sha>` is the `origin/<branch>` read before the squash.
   On someone else's branch, merge `master` in instead of rebasing.
   No local squash for a pull request that is in a stack, or that another open pull request is based on; and no merge of
   `master` or of its base branch into one that is in a stack: see "Stacked pull requests".
