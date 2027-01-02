@@ -359,7 +359,7 @@ function EngineApiRow() {
         <Pressable onPress={() => setSpeed((value) => Math.max(0.25, value - 0.25))} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={styles.playStop}>−</Text>
         </Pressable>
-        <Text style={styles.rowTitle}>{`${speedText}×`}</Text>
+        <Text style={[styles.rowTitle, { color: ink.text }]}>{`${speedText}×`}</Text>
         <Pressable onPress={() => setSpeed((value) => Math.min(3, value + 0.25))} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={styles.playStop}>+</Text>
         </Pressable>
@@ -367,7 +367,7 @@ function EngineApiRow() {
       <Switch value={loops} onValueChange={setLoops} accessibilityLabel={chinese ? '循环播放' : 'Loop'} />
       <Switch value={drives} onValueChange={setDrives} accessibilityLabel={chinese ? '视图自动播放' : 'Drives playback'} />
       <Switch value={showsImage} onValueChange={setShowsImage} accessibilityLabel={chinese ? '结束后显示图片' : 'Show image when ended'} />
-      <Text style={styles.rowTitle} accessibilityLabel={chinese ? `结束回调 ${ended} 次` : `End callback ${ended} times`}>{`end ×${ended}`}</Text>
+      <Text style={[styles.rowTitle, { color: ink.text }]} accessibilityLabel={chinese ? `结束回调 ${ended} 次` : `End callback ${ended} times`}>{`end ×${ended}`}</Text>
     </View>
   );
 }
@@ -375,6 +375,7 @@ function EngineApiRow() {
 function BellPage({ styleIndex, onStyle, iconSource, onIconSource, playback }: Readonly<{ styleIndex: number; onStyle: () => void; iconSource: number; onIconSource: () => void; playback: Playback }>) {
   const [open, setOpen] = useState(false);
   const [svgaPlaying, setSVGAPlaying] = useState(false);
+  const ink = useInk();
   const source = ICON_SOURCES[iconSource]!;
   return (
     <View style={[styles.flex, { backgroundColor: 'transparent' }]}>
@@ -402,7 +403,7 @@ function BellPage({ styleIndex, onStyle, iconSource, onIconSource, playback }: R
         </View>
         <EngineApiRow />
         <PlaybackControls {...playback} chinese={chinese} dark />
-        <Text style={styles.sectionTitle}>{chinese ? 'TabBar 外观' : 'Tab bar appearance'}</Text>
+        <Text style={[styles.sectionTitle, { color: ink.text }]}>{chinese ? 'TabBar 外观' : 'Tab bar appearance'}</Text>
         <View style={styles.card}>
           <Pressable style={styles.row} onPress={onStyle}>
             <Text style={styles.rowTitle}>{chinese ? '样式' : 'Style'}</Text>
