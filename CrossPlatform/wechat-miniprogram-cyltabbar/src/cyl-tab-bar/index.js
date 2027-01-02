@@ -1100,6 +1100,8 @@ Component({
      */
     cylRemeasureSlots() {
       this.cylMeasuredSignature = null;
+      this.cylSlotLefts = null;
+      this.cylSlotLeftKeys = null;
       this.cylMeasureLayoutGen = (this.cylMeasureLayoutGen || 0) + 1;
       this.cylMeasureSlots();
     },

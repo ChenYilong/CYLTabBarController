@@ -182,3 +182,26 @@ test('an older slot measurement cannot overwrite the measurement after resize', 
   callbacks[0]([lefts(10)])
   assert.deepEqual(b.cylSlotLefts, [200, 210, 220, 230])
 })
+
+test('a failed resize measurement clears the pre-resize slot lefts', () => {
+  const b = bar(4, null)
+  const callbacks = []
+  b.cylSlotLeftKeys = b.data.cylSlots.map((slot) => slot.key)
+  b.cylSlotLefts = [10, 20, 30, 40]
+  b.createSelectorQuery = () => {
+    const query = {
+      selectAll() { return query },
+      boundingClientRect() { return query },
+      exec(callback) { callbacks.push(callback) },
+    }
+    return query
+  }
+
+  b.cylRemeasureSlots()
+  assert.equal(b.cylSlotLefts, null)
+  assert.equal(b.cylSlotLeftKeys, null)
+
+  callbacks[0]([null])
+  assert.equal(b.cylSlotLefts, null)
+  assert.equal(b.cylSlotLeftKeys, null)
+})
