@@ -399,7 +399,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: sh scripts/ci-screenshot-comment.sh needed
+        run: |
+          # [EN] The base checkout has no script until this change is on master: skip the job's later steps cleanly.
+          # [CN] 在本变更进入 master 之前，基础分支检出中没有该脚本：干净地跳过后续步骤。
+          if [ -f scripts/ci-screenshot-comment.sh ]; then
+            sh scripts/ci-screenshot-comment.sh needed
+          else
+            echo "Skipping the screenshot comment: scripts/ci-screenshot-comment.sh is not on the base branch yet."
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          fi
       - if: steps.needed.outputs.needed == 'true'
         name: Download the screenshots 下载截图
         continue-on-error: true
