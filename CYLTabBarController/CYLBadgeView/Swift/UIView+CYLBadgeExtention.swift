@@ -155,13 +155,13 @@ public func cylBadgeAccessibilityDescriptionEntryPoint(_ value: NSString?) -> NS
  * FIX: badges cut by a host view that clips
  * [EN] A badge is a subview of its host and sits half outside the host's top-right corner, so a host that clips
  *      (`clipsToBounds`, `layer.masksToBounds` or a `layer.mask`, e.g. a round avatar) cut it. For such a host the badge goes
- *      on this transparent view instead: it is inserted right above the host in the host's superview and pinned to the
- *      host's frame with constraints, so the badge is drawn above the host at the same place and is not clipped, while the
- *      host keeps its own clipping. It follows the host's `hidden` and `alpha` (KVO on the host's layer) and goes away with
+ *      on this transparent view instead: it is inserted right above the host in the host's superview and placed on the
+ *      host by frame, so the badge is drawn above the host at the same place and is not clipped, while the host keeps its own
+ *      clipping. It follows the host's frame, `hidden` and `alpha` (KVO on the host's layer) and goes away with
  *      the host. A host that does not clip keeps the badge inside it, as before.
  * [CN] 角标是宿主视图的子视图，且有一半位于宿主右上角之外，因此会裁剪的宿主（`clipsToBounds`、`layer.masksToBounds` 或 `layer.mask`，
- *      例如圆形头像）会把角标裁掉。对这类宿主，角标改为放在这个透明视图上：它插入在宿主父视图中、紧贴宿主之上，并用约束与宿主的 frame
- *      对齐，因此角标仍在原位置、绘制在宿主之上且不被裁剪，宿主自身的裁剪不受影响。它跟随宿主的 `hidden`、`alpha`（KVO 宿主的
+ *      例如圆形头像）会把角标裁掉。对这类宿主，角标改为放在这个透明视图上：它插入在宿主父视图中、紧贴宿主之上，按 frame 与宿主
+ *      对齐，因此角标仍在原位置、绘制在宿主之上且不被裁剪，宿主自身的裁剪不受影响。它跟随宿主的 frame、`hidden`、`alpha`（KVO 宿主的
  *      layer），并随宿主一起销毁。不裁剪的宿主仍把角标放在自身内部，与以前相同。
  */
 @objc(CYLBadgeHostOverlayView)
@@ -172,7 +172,13 @@ final class CYLBadgeHostOverlayView: UIView {
      * [EN] Strong, so the observers are always removed from a live layer. [CN] 强引用，保证总是从存活的 layer 上移除观察者。
      */
     private var observedLayer: CALayer?
-    private var hostConstraints: [NSLayoutConstraint] = []
+    /**
+     * [EN] `bounds` and `position` place the overlay on its host, by frame: a constraint in a tab button pulls the tab bar
+     *      into Auto Layout, which breaks the iOS 27.1 vertical bar (issue #653).
+     * [CN] `bounds` 与 `position` 用于按 frame 把浮层放到宿主上：Tab 按钮内的约束会把 TabBar 拉进 Auto Layout，使 iOS 27.1 竖向栏
+     *      失效（issue #653）。
+     */
+    private static let observedKeyPaths = ["hidden", "opacity", "bounds", "position"]
     private static var kvoContext = 0
 
     override init(frame: CGRect) {
@@ -181,7 +187,6 @@ final class CYLBadgeHostOverlayView: UIView {
         isUserInteractionEnabled = false
         clipsToBounds = false
         isAccessibilityElement = false
-        translatesAutoresizingMaskIntoConstraints = false
     }
 
     @available(*, unavailable)
@@ -193,25 +198,30 @@ final class CYLBadgeHostOverlayView: UIView {
         guard let container = host.superview else {
             return
         }
-        if self.host !== host || superview !== container || !(hostConstraints.first?.isActive ?? false) {
+        if self.host !== host || superview !== container || observedLayer !== host.layer {
             cylDetach()
             self.host = host
             container.insertSubview(self, aboveSubview: host)
-            hostConstraints = [
-                leadingAnchor.constraint(equalTo: host.leadingAnchor),
-                topAnchor.constraint(equalTo: host.topAnchor),
-                widthAnchor.constraint(equalTo: host.widthAnchor),
-                heightAnchor.constraint(equalTo: host.heightAnchor),
-            ]
-            NSLayoutConstraint.activate(hostConstraints)
             observedLayer = host.layer
-            host.layer.addObserver(self, forKeyPath: "hidden", options: [], context: &CYLBadgeHostOverlayView.kvoContext)
-            host.layer.addObserver(self, forKeyPath: "opacity", options: [], context: &CYLBadgeHostOverlayView.kvoContext)
+            for keyPath in CYLBadgeHostOverlayView.observedKeyPaths {
+                host.layer.addObserver(self, forKeyPath: keyPath, options: [], context: &CYLBadgeHostOverlayView.kvoContext)
+            }
         } else {
             container.insertSubview(self, aboveSubview: host)
         }
-        frame = host.frame
+        followHostFrame()
         followHostVisibility()
+    }
+
+    /// [EN] From `bounds` and `center`, so a transform on the host does not move it. [CN] 使用 `bounds` 与 `center`，宿主上的 transform 不会移动它。
+    private func followHostFrame() {
+        guard let host else { return }
+        let size = host.bounds.size
+        let rect = CGRect(x: host.center.x - size.width / 2, y: host.center.y - size.height / 2,
+                          width: size.width, height: size.height)
+        if frame != rect {
+            frame = rect
+        }
     }
 
     private func followHostVisibility() {
@@ -232,12 +242,11 @@ final class CYLBadgeHostOverlayView: UIView {
 
     func cylDetach() {
         if let observedLayer {
-            observedLayer.removeObserver(self, forKeyPath: "hidden", context: &CYLBadgeHostOverlayView.kvoContext)
-            observedLayer.removeObserver(self, forKeyPath: "opacity", context: &CYLBadgeHostOverlayView.kvoContext)
+            for keyPath in CYLBadgeHostOverlayView.observedKeyPaths {
+                observedLayer.removeObserver(self, forKeyPath: keyPath, context: &CYLBadgeHostOverlayView.kvoContext)
+            }
             self.observedLayer = nil
         }
-        NSLayoutConstraint.deactivate(hostConstraints)
-        hostConstraints = []
     }
 
     override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?,
@@ -246,13 +255,15 @@ final class CYLBadgeHostOverlayView: UIView {
             super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
             return
         }
+        followHostFrame()
         followHostVisibility()
     }
 
     deinit {
         if let observedLayer {
-            observedLayer.removeObserver(self, forKeyPath: "hidden", context: &CYLBadgeHostOverlayView.kvoContext)
-            observedLayer.removeObserver(self, forKeyPath: "opacity", context: &CYLBadgeHostOverlayView.kvoContext)
+            for keyPath in CYLBadgeHostOverlayView.observedKeyPaths {
+                observedLayer.removeObserver(self, forKeyPath: keyPath, context: &CYLBadgeHostOverlayView.kvoContext)
+            }
         }
     }
 }

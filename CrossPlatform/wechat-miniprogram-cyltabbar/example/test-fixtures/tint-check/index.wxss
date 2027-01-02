@@ -1,0 +1,36 @@
+/* [EN] A white page with absolute positions in px, so every icon box has a known place. [CN] 白色页面，所有位置以 px 绝对定位，每个图标框位置已知。 */
+.tint-page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.tint-marker {
+  position: absolute;
+  left: 12px;
+  top: 120px;
+  width: 12px;
+  height: 12px;
+  background: #FF00FF;
+}
+
+.tint-head,
+.tint-label {
+  position: absolute;
+  font-size: 14px;
+  color: #000000;
+}
+
+.tint-cell {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+}
+
+.tint-item {
+  display: block;
+  width: 60px;
+  height: 60px;
+}

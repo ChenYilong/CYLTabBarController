@@ -66,11 +66,11 @@ class CYLTabBarConfigurationTheme internal constructor(
     fun fontForName(name: String): CYLFont? = CYLFont.fromConfigurationValue(values[name])
 
     /**
-     * [EN] `-imageForName:`: through `CYLTabBarConfiguration.imageResolver`, or null. [CN] 通过 `CYLTabBarConfiguration.imageResolver` 解析的图片，否则为 null。
+     * [EN] `-imageForName:`: through `CYLTabBarConfiguration.imageResolver`, or null; a plain name is tinted as a drawable object, as iOS `UIImage(named:)`. [CN] 通过 `CYLTabBarConfiguration.imageResolver` 解析的图片，否则为 null；与 iOS `UIImage(named:)` 一致，普通名称按 drawable 对象着色。
      */
     fun imageForName(context: Context, name: String): Drawable? = when (val value = values[name]) {
         is Drawable -> value
-        is String -> CYLTabBarConfiguration.drawable(context, value)
+        is String -> CYLTabBarConfiguration.automaticDrawable(context, value)
         else -> null
     }
 

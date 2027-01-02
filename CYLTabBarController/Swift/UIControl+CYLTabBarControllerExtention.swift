@@ -486,7 +486,7 @@ extension UIControl {
      */
     @objc(cyl_platterNormalControl)
     public func cylPlatterNormal() -> UIControl {
-        (cylTabBarController?.tabBar as? CYLTabBar)?.cylNormalContentControl(fromSelectedContentControl: self) ?? self
+        cylTabBarController?.cylCheckedTabBar?.cylNormalContentControl(fromSelectedContentControl: self) ?? self
     }
 
     /**

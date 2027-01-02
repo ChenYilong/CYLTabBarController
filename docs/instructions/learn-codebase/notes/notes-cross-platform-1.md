@@ -1,11 +1,11 @@
 # Cross-platform components: React Native, Flutter, Flutter HarmonyOS (area note 1)
 
-- commit read: e63965aa3 (branch master; diff base 05448162)
+- commit read: e63965aa3 (branch master; diff base 05448162) · update of 2026-12-31 read at c83110378 (section at the end)
 - date: 2026-12-16
 - status: unverified (static reading only; nothing was built, run or tested)
 - area: CrossPlatform/react-native-cyltabbar, CrossPlatform/flutter_cyltabbar, CrossPlatform/flutter_cyltabbar_ohos
-- previous content of this file: it held the claude-mem observation dump about Android contrast lifting, the WeChat mini program and HarmonyOS contrast rounding (not part of this area). It was replaced; git history keeps it. Those topics belong to the Android, HarmonyOS and mini program notes.
-- scope of this reading: every file of the area that changed since 05448162 and is project-owned source. The core libraries and their tests were read in full; the large example apps were NOT read (see the coverage table, "lines read 0").
+- previous content of this file: it held the observation dump about Android contrast lifting, the WeChat mini program and HarmonyOS contrast rounding (not part of this area). It was replaced; git history keeps it. Those topics belong to the Android, HarmonyOS and mini program notes.
+- scope of this reading: every file of the area that changed since 05448162 and is project-owned source. The core libraries and their tests were read in full; the large example apps were NOT read (see the coverage table, "lines read 0"). Rows updated after e63965aa3: the two replaced test files (now `.swift`), the shortened `CYLFirebaseRemoteConfig.m`, and the new rows for `CYLFirebaseRemoteConfig.swift`, `CyltabbarAnimationViewTestSupport.{h,mm}` and `CYLBridgeTestSupport.swift`.
 
 ## 1. What the area is and how it is built
 
@@ -18,7 +18,7 @@ Three thin wrappers around the native host view of CYLTabBarController (iOS `CYL
 - `buildConfiguration(props)` (exported from CyltabbarView.native.tsx) maps props to configuration keys with a 'truthy' / 'defined' rule table (CONTROLLER_KEYS, ITEM_KEYS, PLUS_BUTTON_KEYS); images given as `require()` become Metro URIs via `Image.resolveAssetSource`; the free-form `configuration` prop wins over all other props. The result is `JSON.stringify`ed into the native prop `configuration` (memoised on 13 props only: items, styleType, plusButton, configuration, configurationRoute, manifestRoute, userInterfaceStyle, tapAnimation, swipeToSwitchTab, animationSpeed, iconRenderingMode, iconColor, selectedIconColor).
 - iOS (ios/): Objective-C++ `CyltabbarView.mm` and `CyltabbarAnimationView.mm` are compiled WITHOUT Clang modules (they clash with React's headers), so they only see the plain-Objective-C protocols of `CyltabbarSwiftBridge.h` (`CYLRNHostView`, `CYLRNAnimatedItem`, `CYLRNAnimationPlayer`). Only `CyltabbarSwiftBridge.m` (modules on) imports the Swift modules and creates the Swift views (`CYLRNMakeHostView`, `CYLRNMakeAnimatedItem`), casting by selector (no compiler check). Two build paths: CocoaPods podspec `Cyltabbar.podspec` (depends on pod `CYLTabBarController`; HEADER_SEARCH_PATHS lists the four "Swift Compatibility Header" folders: CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtils) and Swift Package Manager `Package.swift` (swift-tools 6.1, iOS 15.1, depends on CYLTabBarController-Swift from 1.100.6: products CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtilsKit; the target path is "." with an exclude list, sources are six files; unsafeFlags prefix header `react-native-spm-prefix.h`). `spm-cli-config.js` + `spm-run-ios.sh` exist because the examples have no Podfile (CLI finds ios folder by Podfile).
 - Android (android/): Kotlin; `CyltabbarViewManager`/`CyltabbarView` (a `CYLTabBarHostView` subclass with `ReactPointerEventsView` BOX_NONE) and `CyltabbarAnimationViewManager`/`CyltabbarAnimationView` (FrameLayout around `CYLAnimatedItemView`). `build.gradle`: inside this repository (when ../../../Example-Android/cyltabbar/src/main/kotlin exists) it COMPILES the local library sources (cyltabbar, tabpages, and cylanimateditem + cylutils + cylbadge unless :cylanimateditem is provided by the app/included build, or `cylAnimatedItemProvided=true`) and adds consumer ProGuard rules; elsewhere it uses `io.github.chenyilong:cyl-tab-bar-controller:${cylAndroidVersion}` (default 1.101.1). Property switches: `cylAndroidRoot`, `cylAndroidVersion`, `cylAnimatedItemProvided`, `cylBadgeAnimationDisabled` (sets bool resource cyl_badge_animation_disabled). JitPack is needed for com.github.ChenYilong.CYLDeallocBlockExecutor (core 1.4.0).
-- Tests: Jest `src/__tests__/animationView.test.tsx` (reads shared fixture `CrossPlatform/animated-item-fixtures/source-options.json` via `../../../animated-item-fixtures`, and greps the codegen spec text for frozen names/defaults); example demo tests (RemoteConfigDemo/Firebase/Skin); XCTest `example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTests.mm` (not read).
+- Tests: Jest `src/__tests__/animationView.test.tsx` (reads shared fixture `CrossPlatform/animated-item-fixtures/source-options.json` via `../../../animated-item-fixtures`, and greps the codegen spec text for frozen names/defaults); example demo tests (RemoteConfigDemo/Firebase/Skin); XCTest `example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTests.swift` (with the C++ plumbing in `CyltabbarAnimationViewTestSupport.{h,mm}` and the fake player and factory shared with Flutter in `CrossPlatform/ios-test-support/CYLBridgeTestSupport.swift`).
 
 ### 1.2 Flutter (`CrossPlatform/flutter_cyltabbar`, pub package `cyl_tab_bar_controller` 1.101.2)
 
@@ -27,7 +27,7 @@ Three thin wrappers around the native host view of CYLTabBarController (iOS `CYL
 - Platform views: iOS `UiKitView`; Android `PlatformViewLink` + `initExpensiveAndroidView` (hybrid composition; the activity must be a `FlutterFragmentActivity`, logged as error otherwise); other platforms: `CYLTabBar.platformViewBuilder` (static hook, set by the OHOS package) or `SizedBox.shrink()`. The animation view returns `SizedBox.shrink()` on every other platform (no OHOS builder for it).
 - iOS (ios/cyl_tab_bar_controller): one Objective-C file `FlutterCyltabbarPlugin.m` (679 lines) holding the plugin, two factories and two platform views (`CYLFlutterTabBarView`, `CYLFlutterAnimationView`). SwiftPM manifest `Package.swift` (swift-tools 5.9, iOS 15.0, product `cyl-tab-bar-controller`, depends on CYLTabBarController-Swift from 1.100.4: products CYLTabBarController and CYLAnimatedItem). Guarded by `CYL_FLUTTER_ANIMATION_AVAILABLE` (0 without the CYLAnimatedItem module: the animation view stays empty and every call returns not-implemented).
 - Android (android/): Kotlin `CYLFlutterTabBarView` (CYLTabBarHostView), `CYLFlutterAnimationView` (FrameLayout around CYLAnimatedItemView), `CYLFlutterStillImage`, plus `FlutterCyltabbarPlugin.kt` (unchanged, not read). `build.gradle.kts` mirrors the RN gradle logic (local sources vs published artifact, B9 guard, JitPack regex filter); it hard-codes AGP 9.1.1 and Kotlin 2.4.0 in its own buildscript, compileSdk 36, minSdk 24, Java 17; group `com.cyl.tabbar.flutter_cyltabbar` and version `0.1.0` (stale vs pubspec).
-- Tests: `test/cyl_tab_bar_test.dart`, `cyl_animation_view_test.dart` (also reads ../animated-item-fixtures/source-options.json), `cyl_touch_regions_test.dart`; example tests for the Remote Config demo; iOS XCTest `example/ios/RunnerTests/FlutterAnimationViewTests.m` (fake factory/player/messenger; reads private ivar `_item` and `animationSource` by KVC; asserts selection/playing/restart-token rules, item background, border, onResourceMissing once per resource).
+- Tests: `test/cyl_tab_bar_test.dart`, `cyl_animation_view_test.dart` (also reads ../animated-item-fixtures/source-options.json), `cyl_touch_regions_test.dart`; example tests for the Remote Config demo; iOS XCTest `example/ios/RunnerTests/FlutterAnimationViewTests.swift` (with `CYLFakeMessenger` and `CYLFakeRegistrar`; the fake factory and player are in `CrossPlatform/ios-test-support/CYLBridgeTestSupport.swift`; reads private ivar `_item` and `animationSource` by KVC; asserts selection/playing/restart-token rules, item background, border, onResourceMissing once per resource).
 - Examples: `example` (main demo; Remote Config demo with a fake server and an optional Firebase source; assets from Example/Classes/Other/LottieResources and Example-SwiftUI-Rive/AnimatedApp/RiveAssets), `example_pag` (twin of Example-PAG; needs .pag files fetched with scripts/fetch-animation-resources.py), `example_rive` (Rive + SVGA, a course app). Each iOS example has a local SwiftPM package `CYLTabBarTraits` that asks for traits (Rive, PAG, SVGA) because an Xcode project cannot name package traits; it also names the engine packages directly (workaround for "exhausted attempts to resolve the dependencies graph" on Swift 6.3). Flutter examples keep `objectVersion = 54`; the RN examples 46 (checked in source; matches cyl-xcode-compat).
 
 ### 1.3 Flutter HarmonyOS (`CrossPlatform/flutter_cyltabbar_ohos`, package `cyl_tab_bar_controller_ohos` 0.1.0, publish_to none)
@@ -89,7 +89,7 @@ Status key: unverified | checked in source | reproduced (none reproduced; nothin
 12. Dart casts `arguments['index'] as int` in `onTabSelect`/`onTabLongPress`/`onLoginRequest` without a null check; a malformed native payload throws inside the channel handler. Low risk. Status: unverified.
 13. Flutter Android plugin pins AGP 9.1.1 and Kotlin 2.4.0 in its own buildscript classpath; a host app on other versions may conflict. RN uses the root project's ext values. Status: unverified.
 14. `CyltabbarView` JS memo omits non-config props on purpose, but note that `animationSpeed` (configuration key) and `playbackSpeed` (live) are different props with different update paths; `example/README.md` still says SPM iOS is UNVERIFIED 2026-12-06 while the pag/rive example READMEs say built (not launched) 2026-12-10/12. Doc consistency. Status: checked in source.
-15. `FlutterAnimationViewTests.m` depends on private names (class `CYLFlutterAnimationView`, ivar `_item`, KVC key `animationSource`); renaming them breaks the tests silently at runtime (NSClassFromString/KVC), not at compile time. Status: checked in source.
+15. `FlutterAnimationViewTests.swift` depends on private names (class `CYLFlutterAnimationView`, ivar `_item`, KVC key `animationSource`); renaming them breaks the tests silently at runtime (NSClassFromString/KVC), not at compile time. Status: checked in source.
 16. RN Android `CyltabbarAnimationView.applyAnimationRenderingMode` falls back to `Automatic` when parse returns null, Flutter Android passes the parse result directly (nullability of `CYLAnimationRenderingMode.parse` not checked). Status: unverified.
 17. The example iOS Package.swift for RN `example` and `example-pag` name only Rive (+SVGA for rive) traits; not checked against what the example apps actually use. The large example apps were not read. Status: unverified.
 
@@ -108,7 +108,7 @@ Status key: unverified | checked in source | reproduced (none reproduced; nothin
 
 ## 7. Coverage table (TSV: file, total lines, lines read)
 
-Totals: 173 listed files, 16638 lines; 96 files read in full or in the stated part (9804 lines); 77 files NOT read (large example apps, Android/iOS launch resources, xcconfig, .gitignore of examples, one-line Swift stubs, licenses). The listed rows exclude the skipped files below.
+Totals: 177 listed files, 16766 lines; 99 files read in full or in the stated part (9664 lines); 78 files NOT read (large example apps, Android/iOS launch resources, xcconfig, .gitignore of examples, one-line Swift stubs, licenses, the two new Swift test files `FlutterAnimationViewTests.swift`, 357 lines, and `CyltabbarAnimationViewTests.swift`, 388 lines). The listed rows exclude the skipped files below.
 Skipped (not source): 37 PNG images, 6 project.pbxproj, 3 xcscheme, 6 storyboards, 3 xcworkspacedata, 16 JSON files (Contents.json, .spm-injected.json, strings.json, tsconfig.json, generated .dart_tool/package_graph.json and the rest of package_config.json) - images, binaries, generated or project-file formats. Lockfiles: none in the diff. Vendored copies: none in the area.
 
 file	total_lines	lines_read
@@ -134,7 +134,7 @@ flutter_cyltabbar/example/ios/CYLTabBarTraits/Package.swift	25	25
 flutter_cyltabbar/example/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
 flutter_cyltabbar/example/ios/Flutter/Debug.xcconfig	1	0
 flutter_cyltabbar/example/ios/Flutter/Release.xcconfig	1	0
-flutter_cyltabbar/example/ios/RunnerTests/FlutterAnimationViewTests.m	432	432
+flutter_cyltabbar/example/ios/RunnerTests/FlutterAnimationViewTests.swift	357	0
 flutter_cyltabbar/example/lib/demo/cyl_badge_tags_page.dart	132	0
 flutter_cyltabbar/example/lib/demo/cyl_demo_list.dart	489	0
 flutter_cyltabbar/example/lib/main.dart	1096	0
@@ -193,6 +193,7 @@ flutter_cyltabbar_ohos/ohos/index.ets	3	3
 flutter_cyltabbar_ohos/ohos/src/main/ets/components/plugin/FlutterCyltabbarOhosPlugin.ets	177	177
 flutter_cyltabbar_ohos/ohos/src/main/module.json5	10	10
 flutter_cyltabbar_ohos/pubspec.yaml	22	22
+ios-test-support/CYLBridgeTestSupport.swift	105	105
 react-native-cyltabbar/.gitignore	75	75
 react-native-cyltabbar/Cyltabbar.podspec	38	38
 react-native-cyltabbar/Package.swift	64	64
@@ -232,7 +233,9 @@ react-native-cyltabbar/example-rive/android/build.gradle	45	45
 react-native-cyltabbar/example-rive/ios/.gitignore	6	0
 react-native-cyltabbar/example-rive/ios/CYLTabBarTraits/Package.swift	27	0
 react-native-cyltabbar/example-rive/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
-react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTests.mm	477	0
+react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTestSupport.h	40	40
+react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTestSupport.mm	131	131
+react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTests.swift	388	0
 react-native-cyltabbar/example-rive/package.json	35	35
 react-native-cyltabbar/example-rive/react-native.config.js	16	16
 react-native-cyltabbar/example-rive/src/App.tsx	610	0
@@ -252,7 +255,8 @@ react-native-cyltabbar/example/ios/.gitignore	6	0
 react-native-cyltabbar/example/ios/CYLTabBarTraits/Package.swift	25	0
 react-native-cyltabbar/example/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
 react-native-cyltabbar/example/ios/CyltabbarExample/AppDelegate.swift	20	20
-react-native-cyltabbar/example/ios/CyltabbarExample/CYLFirebaseRemoteConfig.m	88	88
+react-native-cyltabbar/example/ios/CyltabbarExample/CYLFirebaseRemoteConfig.m	18	18
+react-native-cyltabbar/example/ios/CyltabbarExample/CYLFirebaseRemoteConfig.swift	86	86
 react-native-cyltabbar/example/ios/CyltabbarExample/SceneDelegate.swift	70	70
 react-native-cyltabbar/example/package.json	38	38
 react-native-cyltabbar/example/react-native.config.js	25	25
@@ -285,3 +289,11 @@ react-native-cyltabbar/src/index.tsx	12	12
 flutter_cyltabbar_ohos/ohos/oh-package.json5	11	11
 flutter_cyltabbar_ohos/ohos/build-profile.json5	10	10
 flutter_cyltabbar_ohos/.dart_tool/package_config.json	70	8 (head only; generated, see leads)
+
+## Update 2026-12-31: e63965aa3..c83110378 (master)
+
+Unverified; diff read of the manifests, the React Native README and one iOS trait package. The diff stat shows no Flutter or React Native library source change; example projects were not read.
+
+- Versions 1.110.0: `CrossPlatform/flutter_cyltabbar/pubspec.yaml`, `CrossPlatform/react-native-cyltabbar/package.json`.
+- The React Native README now imports `CYLTabBar` with an `items` prop (`CrossPlatform/react-native-cyltabbar/README.md` line 17).
+- `example/ios/CYLTabBarTraits/Package.swift` of React Native takes the library by local path (line 14); its comment says it was not built with Xcode since.

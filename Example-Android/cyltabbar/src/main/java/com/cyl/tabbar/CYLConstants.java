@@ -43,9 +43,12 @@ public final class CYLConstants {
     /**
      * [EN] FIX: issue #787. How a tab's icon takes its colors: "template" (tinted with the icon colors, else the bar's tint;
      *      one image serves both states), "original" (keeps its own colors, even with an icon color set) or "automatic"
-     *      (default: tinted when it has an icon color). The controller keys are the defaults of every tab without its own.
+     *      (default: a name, path or URL keeps its colors, even with an icon color; a "system:" name is a template; a drawable object
+     *      is a template except in FlatDesign). An icon set with `setTabBarItemIcon` is never tinted. The controller keys are the
+     *      defaults of every tab without its own.
      * [CN] FIX: issue #787。Tab 图标如何取色："template"（用图标颜色着色，否则用 TabBar 的着色；一张图用于两种状态）、"original"
-     *      （保持原色，即使设置了图标颜色）或 "automatic"（默认：有图标颜色时着色）。Controller 级的键是没有单独设置的所有 Tab 的默认值。
+     *      （保持原色，即使设置了图标颜色）或 "automatic"（默认：名称、路径、URL 保持原色，即使设置了图标颜色；"system:" 名称为模板；
+     *      drawable 对象除扁平样式外为模板）。用 `setTabBarItemIcon` 设置的图标从不着色。Controller 级的键是没有单独设置的所有 Tab 的默认值。
      */
     public static final String CYLTabBarItemIconRenderingMode = "CYLTabBarItemIconRenderingMode";
     public static final String CYLTabBarControllerIconRenderingMode = "CYLTabBarControllerIconRenderingMode";
@@ -62,6 +65,11 @@ public final class CYLConstants {
     public static final String CYLTabBarItemPageParameters = "CYLTabBarItemPageParameters";
     public static final String CYLTabBarItemPlatforms = "CYLTabBarItemPlatforms";
     public static final String CYLTabBarItemMinimumAppVersion = "CYLTabBarItemMinimumAppVersion";
+    /**
+     * [EN] The static rows of the tab card (docs/Tab-Card.md): an array of row dictionaries (`identifier`, `title`, `showsUnreadDot`, `enabled`, `kind`; `image` is not read yet), on a tab's dictionary and on `CYLTabBarControllerPlusButton`. Read by the host view; the configuration parser ignores it.
+     * [CN] Tab 卡片的静态行（docs/Tab-Card.md）：行字典的数组（`identifier`、`title`、`showsUnreadDot`、`enabled`、`kind`；`image` 暂不读取），可放在 Tab 的字典与 `CYLTabBarControllerPlusButton` 上。由宿主视图读取，配置解析器忽略它。
+     */
+    public static final String CYLTabBarItemLongPressItems = "CYLTabBarItemLongPressItems";
 
     // MARK: - Tab animations 动画键 (Lottie, the generic keys, PAG, Rive, options)
 
@@ -171,6 +179,15 @@ public final class CYLConstants {
     public static final String CYLPlusButtonCenterYMultiplier = "CYLPlusButtonCenterYMultiplier";
     public static final String CYLPlusButtonCenterYOffset = "CYLPlusButtonCenterYOffset";
     public static final String CYLPlusButtonAlignsTitle = "CYLPlusButtonAlignsTitle";
+    /**
+     * [EN] Keeps the tab bar symmetric around the plus button (true by default, also when the key is absent): both sides hold the same
+     *      number of items, extra tabs fold into "More", and no custom plus index acts. false restores the previous release, except the
+     *      fixes named under "What changes for existing apps" in docs/PlusButton-Symmetry.md.
+     *      The configuration key of `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` (docs/PlusButton-Symmetry.md).
+     * [CN] 让 TabBar 以 PlusButton 为中心左右对称（默认 true，缺省键同样为 true）：两侧项数相同，多出的 Tab 折叠进「更多」，自定义的 PlusButton
+     *      位置不再生效。false 恢复上一个版本的行为（该文档 “What changes for existing apps” 中列出的修复除外）。对应 `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` 的配置键（docs/PlusButton-Symmetry.md）。
+     */
+    public static final String CYLPlusButtonKeepsItemsSymmetric = "CYLPlusButtonKeepsItemsSymmetric";
     public static final String CYLPlusButtonKeepsTitleVisible = "CYLPlusButtonKeepsTitleVisible";
     /**
      * [EN] iOS Liquid Glass: shows the selection under the plus button while its own page is selected. Android always shows
@@ -211,6 +228,14 @@ public final class CYLConstants {
      */
     // [EN] Android only: every tab in the bar, no "More" (CYLTabBarController.cyl_showsAllTabs). [CN] 仅 Android：所有 Tab 都显示在 TabBar 中，没有「更多」。
     public static final String CYLTabBarControllerShowsAllTabs = "CYLTabBarControllerShowsAllTabs";
+    /**
+     * [EN] "fixed" (default) or "scrollable" (`CYLTabBar.cyl_scrollMode`), and the space each tab gets in the scrollable mode, in dp
+     *      (`cyl_itemSpaceInScrollMode`, default 24). See docs/Tab-Bar-Scroll.md.
+     * [CN] "fixed"（默认）或 "scrollable"（`CYLTabBar.cyl_scrollMode`），以及滚动模式下每个 Tab 的间距（dp，`cyl_itemSpaceInScrollMode`，
+     *      默认 24）。见 docs/Tab-Bar-Scroll.md。
+     */
+    public static final String CYLTabBarControllerScrollMode = "CYLTabBarControllerScrollMode";
+    public static final String CYLTabBarControllerItemSpaceInScrollMode = "CYLTabBarControllerItemSpaceInScrollMode";
     public static final String CYLTabBarControllerThemes = "CYLTabBarControllerThemes";
     public static final String CYLTabBarControllerThemeIdentifier = "CYLTabBarControllerThemeIdentifier";
     public static final String CYLTabBarControllerDarkThemeIdentifier = "CYLTabBarControllerDarkThemeIdentifier";

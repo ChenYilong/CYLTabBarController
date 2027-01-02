@@ -2,6 +2,22 @@
 
 # CYLTabBarController: codebase notes, entry point (`report.md`)
 
+> Latest run: commit `c83110378` (`master`) · date: 2026-12-31 · status: **unverified, partial coverage**. The section below covers it; the table further down is the 2026-12-16 run.
+
+## Run of 2026-12-31 (incremental, `e63965aa3..c83110378`)
+
+Done by hand from the guide in [../README.md](../README.md), without the `learn-codebase` skill. Nothing was built, run or tested. Each note has an "Update 2026-12-31" section at its end.
+
+| Area | What was read |
+|---|---|
+| iOS core | library and podspec diff in full; tests and examples by name |
+| Android, HarmonyOS | library diffs (a read-only reader); demos and tests by name; not read parts are listed in each note |
+| React Native, Flutter, Mini Program | manifests and small diffs; example projects not read |
+| Scripts, CI, skills | file names, header comments, selected diffs; most of `docs/` not read |
+
+`notes-ios-2.md`, `notes-badge-task-1.md`, `notes-progress-1.md` and the inventory files were not refreshed. These notes reach claude-mem only after the main checkout, which the watch root points at, has this change.
+
+
 > **UNVERIFIED.** Static reading only: nothing was built, run or tested. Defect claims are leads. **This is not a complete read:** the table below says what was read and what was not. Re-read an area before you rely on it.
 
 Project: CYLTabBarController · weekly run of 2026-12-16 for `claude-mem:learn-codebase`: six read-only agents, one per area, over the files changed since `05448162` (2233 files, about 112k added lines).

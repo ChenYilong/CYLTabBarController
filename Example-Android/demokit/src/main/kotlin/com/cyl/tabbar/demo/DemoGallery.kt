@@ -102,7 +102,8 @@ object DemoGallery {
         android.R.drawable.ic_dialog_email, android.R.drawable.ic_menu_my_calendar, android.R.drawable.btn_star, android.R.drawable.ic_menu_agenda, android.R.drawable.ic_menu_search)
 
     private fun attributes(context: Context, count: Int, extra: (Int) -> Map<String, Any?> = { emptyMap() }) = (0 until count).map { index ->
-        mapOf(CYLConstants.CYLTabBarItemTitle to cylDemoText(titles[index]), CYLConstants.CYLTabBarItemImage to ContextCompat.getDrawable(context, icons[index]),
+        // [EN] A name ("android:drawable/…"), as iOS passes image names, so "automatic" keeps it original. [CN] 与 iOS 一样传名称，"automatic" 下保持原图。
+        mapOf(CYLConstants.CYLTabBarItemTitle to cylDemoText(titles[index]), CYLConstants.CYLTabBarItemImage to context.resources.getResourceName(icons[index]),
               CYLConstants.CYLTabBarItemIdentifier to titles[index].lowercase()) + extra(index)
     }
 
@@ -119,16 +120,16 @@ object DemoGallery {
      *      Shop 为 "automatic" 且没有图标颜色（按原图绘制）。
      */
     private fun iconRenderingController(activity: FragmentActivity, style: CYLEnums.CYLTabBarStyleType): CYLTabBarController {
-        val star = { ContextCompat.getDrawable(activity, android.R.drawable.btn_star_big_on) }
+        val star = activity.resources.getResourceName(android.R.drawable.btn_star_big_on)
         val tabs = listOf(
             mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "template", CYLConstants.CYLTabBarItemIconColor to Color.GRAY, CYLConstants.CYLTabBarItemSelectedIconColor to Color.rgb(255, 59, 48)),
             mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "template"),
-            mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "original", CYLConstants.CYLTabBarItemIconColor to Color.GRAY, CYLConstants.CYLTabBarItemImage to star()),
-            mapOf(CYLConstants.CYLTabBarItemImage to star()),
+            mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "original", CYLConstants.CYLTabBarItemIconColor to Color.GRAY, CYLConstants.CYLTabBarItemImage to star),
+            mapOf(CYLConstants.CYLTabBarItemImage to star),
         )
         val pages = listOf(0, 1, 5, 6)
         val attributes = pages.mapIndexed { index, title ->
-            mapOf(CYLConstants.CYLTabBarItemTitle to cylDemoText(titles[title]), CYLConstants.CYLTabBarItemImage to ContextCompat.getDrawable(activity, icons[title]),
+            mapOf(CYLConstants.CYLTabBarItemTitle to cylDemoText(titles[title]), CYLConstants.CYLTabBarItemImage to activity.resources.getResourceName(icons[title]),
                   CYLConstants.CYLTabBarItemIdentifier to titles[title].lowercase()) + tabs[index]
         }
         return CYLTabBarController(activity, pages.map { TextPageFragment.newInstance(cylDemoText(titles[it])) }, attributes, style, null)
@@ -417,8 +418,7 @@ object DemoGallery {
         override fun plusButton(context: Context) = CYLPlusButton(context).apply {
             val density = resources.displayMetrics.density
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.rgb(255, 45, 85)) }
-            setImageDrawable(ContextCompat.getDrawable(context, android.R.drawable.ic_input_add))
-            imageView.setColorFilter(Color.WHITE)
+            cylDemoStateImages(android.R.drawable.ic_input_add, Color.WHITE)
             minimumWidth = (72 * density).toInt(); minimumHeight = (72 * density).toInt()
         }
         override fun multiplierOfTabBarHeight(tabBarHeight: Float) = 0.1f

@@ -1,9 +1,13 @@
-# [EN] Android CI: the Gradle build of Example-Android (the `cyltabbar` library, `tabpages`, `demokit` and the four demo
+# [EN] Android CI: the Gradle build of Example-Android (the `cyltabbar` library, `tabpages`, `demokit` and the five demo
 #      apps) on a Linux runner: unit tests (Robolectric), lint, release builds (R8), and the Maven bundle of
 #      scripts/publish-android.sh (built and checked, not uploaded). See docs/Android-Library.md.
+#      On a pull request that is not a draft, the job `screenshots` then runs the example apps on an emulator and uploads one PNG per tab and one
+#      after a tap on the plus button as the artifacts example-screenshot-android-<example> (nothing is committed or commented).
 #      Run the same locally with: cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease
-# [CN] Android CI：在 Linux runner 上用 Gradle 构建 Example-Android（`cyltabbar` 库、`tabpages`、`demokit` 与四个演示 App）：单元测试
+# [CN] Android CI：在 Linux runner 上用 Gradle 构建 Example-Android（`cyltabbar` 库、`tabpages`、`demokit` 与五个演示 App）：单元测试
 #      （Robolectric）、lint、release 构建（R8），以及 scripts/publish-android.sh 的 Maven 上传包（构建并检查，不上传）。见 docs/Android-Library.md。
+#      非草稿 PR 上，之后 `screenshots` job 在模拟器上运行示例应用，为每个 Tab 各截一张 PNG，点击 PlusButton 后再截一张，作为 artifact
+#      example-screenshot-android-<示例> 上传（不提交、不评论）。
 #      本地运行：cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease
 name: Android
 
@@ -14,9 +18,11 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "Example-Android/**"
+      - "CrossPlatform/wrapper-fixtures/**"
       - "CYLTabBarController/Resources/CYLTabBarController.bundle/**"
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
+      - "scripts/ci-android-example-screenshots.sh"
       - "scripts/android-api-map.py"
       - "scripts/ios-public-api.json"
       - "scripts/harmonyos-api-map.py"
@@ -31,9 +37,11 @@ on:
     branches: [master]
     paths:
       - "Example-Android/**"
+      - "CrossPlatform/wrapper-fixtures/**"
       - "CYLTabBarController/Resources/CYLTabBarController.bundle/**"
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
+      - "scripts/ci-android-example-screenshots.sh"
       - "scripts/android-api-map.py"
       - "scripts/ios-public-api.json"
       - "scripts/harmonyos-api-map.py"
@@ -50,6 +58,67 @@ permissions:
   contents: read
 
 jobs:
+  # [EN] First job: `changes` needs it, so no other job starts when the base does not merge. Same steps as `conflict-gate` of ios.yml
+  #      (docs/instructions/ci-cd.md, rule 25); change them there first, then in every copy.
+  # [CN] 第一个 job：`changes` 需要它，基准分支无法合并时其他 job 都不启动。步骤与 ios.yml 的 `conflict-gate` 相同
+  #      （docs/instructions/ci-cd.md，规则 25）；先改那里，再改每个副本。
+  conflict-gate:
+    name: Merge conflicts
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Merge the base branch into the pull request head
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # [EN] Exit 2 = the test could not run (never a pass, and the check is red although no conflict was found); exit 1 = the base does not merge.
+          # [CN] 退出码 2：无法测试（绝不算通过；没有发现冲突，检查也显示为红色）；1：基准分支无法合并。
+          if [ -z "${BASE_REF:-}" ]; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: no base branch given (BASE_REF is empty)."
+            exit 2
+          fi
+          if ! git rev-parse --verify --quiet "origin/$BASE_REF^{commit}" > /dev/null; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: origin/$BASE_REF not found; fetch the base branch first (checkout with fetch-depth: 0)."
+            exit 2
+          fi
+          # [EN] Refuse before the trap exists: a merge in progress is not ours to abort. A local run of this block on a tree with uncommitted edits to tracked files
+          #      would also risk them in `git merge --abort`, so it refuses that too; in an Actions checkout no merge is in progress, so the first never fires there, and the second is skipped there (GITHUB_ACTIONS=true).
+          # [CN] 在设置 trap 之前拒绝：进行中的合并不归我们撤销。在有未提交的已跟踪文件改动的工作区本地运行本块，`git merge --abort` 也可能丢失这些改动，所以同样拒绝；
+          #      Actions 的检出没有进行中的合并，所以第一项在那里不会触发，第二项在那里被跳过（GITHUB_ACTIONS=true）。
+          if git rev-parse --verify --quiet MERGE_HEAD > /dev/null; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: a merge is in progress in this checkout; nothing was changed."
+            exit 2
+          fi
+          if [ "${GITHUB_ACTIONS:-}" != "true" ] && [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "::error::Merge conflicts: could not test, no conflict was found: tracked files have uncommitted changes that a merge abort could lose; nothing was changed."
+            exit 2
+          fi
+          # [EN] Undo the merge on every way out; it fails when no merge is pending (already up to date). [CN] 任何退出都撤销合并；没有进行中的合并（已是最新）时它会失败，忽略。
+          trap 'git merge --abort > /dev/null 2>&1 || true' EXIT
+          if git -c user.name=ci -c user.email=ci@localhost merge --no-commit --no-ff "origin/$BASE_REF"; then
+            echo "Merge conflicts: none; origin/$BASE_REF merges into $(git rev-parse --short HEAD)"
+            exit 0
+          fi
+          FILES="$(git diff --name-only --diff-filter=U)"
+          if [ -z "$FILES" ]; then
+            echo "::error::Cannot merge $BASE_REF into this pull request head, and git lists no conflicting file (see the git message above)."
+            exit 1
+          fi
+          echo "::error::Cannot merge $BASE_REF into this pull request head. Resolve the merge conflicts; the other jobs of this workflow are skipped."
+          echo "Conflicting files:"
+          while IFS= read -r f; do echo "  $f"; done <<< "$FILES"
+          exit 1
+
   # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
   #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also when no commit near the head has a successful run of this
   #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md, rule 10). Never use a skip marker in a commit message.
@@ -58,6 +127,7 @@ jobs:
   changes:
     name: changes (documents only?)
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: conflict-gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -158,3 +228,118 @@ jobs:
             Example-Android/*/build/reports/
             Example-Android/*/build/test-results/
           if-no-files-found: ignore
+
+  # [EN] Screenshots of the Android example apps, as artifacts only (scripts/ci-android-example-screenshots.sh): nothing is committed, commented or
+  #      published. It runs after `android`, on a pull request that is not a draft, never after a failed or cancelled build; being sequential, it needs
+  #      no stop job (docs/instructions/ci-cd.md, rule 10). A failed debug build, KVM setup or capture is a warning and the job stays green; a failed upload does not fail the job either.
+  #      For example, checkout, Java setup, Gradle setup, the job's 70-minute limit, or a lost runner can still turn it red.
+  #      A build or KVM step killed by its timeout prints no warning of its own; what the run page shows for that case has not been seen.
+  # [CN] Android 示例应用截图，仅作为 artifact（scripts/ci-android-example-screenshots.sh）：不提交、不评论、不发布。在 `android` 之后运行，仅限非草稿
+  #      PR，构建失败或取消后不运行；因为是串行的，不需要 stop job（docs/instructions/ci-cd.md，规则 10）。debug 构建、KVM 设置或截图失败只给出警告，job 仍为绿色；上传失败也不会让 job 失败。
+  #      例如 checkout、Java 设置、Gradle 设置、job 的 70 分钟时限，或 runner 丢失，仍会让 job 变红。
+  #      因超时被终止的构建或 KVM 步骤不会打印自己的警告；这种情况下运行页面显示什么，尚未观察到。
+  screenshots:
+    name: Example screenshots 示例截图
+    needs: [changes, android]
+    if: needs.changes.outputs.code == 'true' && github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('android-{0}-screenshots', github.ref) || format('android-skip-{0}-screenshots', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      contents: read
+    env:
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: "8.14.3"
+      # [EN] Debug APKs: the release builds have no signing config and cannot be installed. Any failure is tried up to three times, within 15 minutes.
+      # [CN] 使用 debug APK：release 构建没有签名配置，无法安装。任何失败在 15 分钟内最多尝试三次。
+      - name: Build the example apps (retried) 构建示例应用（重试）
+        id: build
+        continue-on-error: true
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if gradle -p Example-Android --console=plain :app:assembleDebug :example-gif:assembleDebug :example-pag:assembleDebug :example-rive:assembleDebug :example-remoteconfig:assembleDebug; then
+              exit 0
+            fi
+            if ((attempt < 3)); then
+              echo "Gradle failed (attempt ${attempt}); retrying in $((attempt * 30)) s"
+              sleep $((attempt * 30))
+            fi
+          done
+          echo "::warning::Step 'Build the example apps' failed; no screenshots."
+          exit 1
+      - name: Enable KVM 启用 KVM
+        id: kvm
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          {
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules &&
+              sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          } || { echo "::warning::Step 'Enable KVM' failed; no screenshots."; exit 1; }
+      - name: Capture on an emulator 在模拟器上截图
+        if: steps.build.outcome == 'success' && steps.kvm.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 40
+        run: bash scripts/ci-android-example-screenshots.sh
+      - name: Upload app 上传 app
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: example-screenshot-android-app
+          path: build/screenshots/app/*.png
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
+      - name: Upload example-gif 上传 example-gif
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: example-screenshot-android-example-gif
+          path: build/screenshots/example-gif/*.png
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
+      - name: Upload example-pag 上传 example-pag
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: example-screenshot-android-example-pag
+          path: build/screenshots/example-pag/*.png
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
+      - name: Upload example-rive 上传 example-rive
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: example-screenshot-android-example-rive
+          path: build/screenshots/example-rive/*.png
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
+      - name: Upload example-remoteconfig 上传 example-remoteconfig
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: example-screenshot-android-example-remoteconfig
+          path: build/screenshots/example-remoteconfig/*.png
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7

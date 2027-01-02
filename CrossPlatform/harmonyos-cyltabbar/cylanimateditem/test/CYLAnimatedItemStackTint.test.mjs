@@ -1,6 +1,7 @@
 // [EN] Unit tests of the divider color, the stack inheritance (effective = item ?? stack) and the host-row needs of the stack
 //      (spec /tmp/xpr/stack-tint-spec.txt, A, B, C, E). Node: node --test test/*.test.mjs
 // [CN] 分隔线颜色、堆叠继承（生效值 = 条目 ?? 堆叠）与堆叠对宿主行的支持的单元测试。
+import { readFileSync } from 'node:fs';
 import './cyl-ts-import.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -122,24 +123,54 @@ test('stack setters notify (so the view redraws)', () => {
   assert.equal(count, 9);
 });
 
-test('dispatchesItemTaps false: no item or background action runs, nothing takes touches', () => {
+test('dispatchesItemTaps false: no item action runs; the background action still does, as iOS', () => {
   const stack = new M.CYLAnimatedItemStackModel();
   const hit = [];
   stack.setHandler((s, action) => hit.push(action), 'x');
   stack.setHandler((s, action) => hit.push(action), 'bg');
   stack.backgroundAction = 'bg';
+  const first = stack.appendItem('Hint');
   const a = stack.appendItem('A', '', '', 'x');
   assert.equal(stack.dispatchesItemTaps, true);
   stack.tapItem(a);
   stack.tapBackground();
   assert.deepEqual(hit, ['x', 'bg']);
   stack.dispatchesItemTaps = false;
+  // [EN] An item with an action keeps its own tap and nothing runs for it. [CN] 带动作的条目保留自己的点击，且不执行任何处理。
+  assert.equal(stack.isItemInteractive(a), true);
+  assert.equal(stack.takesTaps(a), true);
+  assert.equal(stack.readsAsButton(a), true);
   assert.equal(stack.tapItem(a), false);
-  assert.equal(stack.tapBackground(), false);
-  assert.equal(stack.takesTaps(a), false);
-  assert.equal(stack.readsAsButton(a), false);
   assert.deepEqual(hit, ['x', 'bg']);
+  // [EN] A tap elsewhere and on the item that stands for the background. [CN] 点击其他位置以及代表背景的条目。
+  assert.equal(stack.tapBackground(), true);
+  assert.equal(stack.actsOnBackground(first), true);
+  assert.equal(stack.tapItem(first), true);
+  assert.deepEqual(hit, ['x', 'bg', 'bg', 'bg']);
   assert.equal(stack.performAction('x'), true, 'a host can still run an action by name');
+  a.enabled = false;
+  assert.equal(stack.isItemInteractive(a), false);
+});
+
+test('a subclass gets the tap of an item with an action while dispatchesItemTaps is false', () => {
+  class Own extends M.CYLAnimatedItemStackModel {
+    seen = [];
+    tapItem(item) {
+      this.seen.push(item.title);
+      return super.tapItem(item);
+    }
+  }
+  const stack = new Own();
+  stack.dispatchesItemTaps = false;
+  const a = stack.appendItem('A', '', '', 'x');
+  assert.equal(stack.takesTaps(a), true, 'the view gives the item an onClick, which calls tapItem');
+  stack.tapItem(a);
+  assert.deepEqual(stack.seen, ['A']);
+});
+
+test('the stack root blocks what is behind it and refuses its click without a background action, as iOS', () => {
+  const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
+  assert.match(view, /\.hitTestBehavior\(HitTestMode\.Default\)\s*\.onGestureJudgeBegin\(\(info: GestureInfo, event: BaseGestureEvent\) =>\s*info\.type === GestureControl\.GestureType\.CLICK && this\.model\.backgroundAction === undefined \?\s*GestureJudgeResult\.REJECT : GestureJudgeResult\.CONTINUE\)/);
 });
 
 test('host row: horizontal, contentMargin 0, spacing, spacingBefore, subclasses', () => {

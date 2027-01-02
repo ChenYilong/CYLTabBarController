@@ -674,18 +674,17 @@ vc.hidesBottomBarWhenPushed = NO;
 | 原因：从 iOS 27 起，UIKit 可能在隐藏 TabBar 的动画内设置被 push 页面的尺寸。在 iOS 27.0、27.1、27.2 模拟器上观察到，普通 `UITabBarController` 同样如此；26.1 与 26.5 上没有。在不链接本库的纯 UIKit Mac Catalyst 应用中（macOS 27.4，底部 TabBar，compact 宽度）也能复现。与是否引入 `CYLFlatDesignTabBar` 子库无关。 | Cause: from iOS 27, UIKit can size the pushed page inside the animation that hides the tab bar. Seen on the iOS 27.0, 27.1 and 27.2 simulators, also with a plain `UITabBarController`; not on 26.1 or 26.5. Also reproduced in a plain UIKit Mac Catalyst app that does not link this library (macOS 27.4, bottom tab bar, compact width). It does not depend on the `CYLFlatDesignTabBar` subspec. |
 | 修复：当这次 push 或 `setViewControllers` 会遇到上述情况时，`CYLBaseNavigationController` 在禁用动画的状态下执行它；条件与限制见 [Subclassing-In-Swift.md](Subclassing-In-Swift.md)。 | Fix: `CYLBaseNavigationController` runs such a push or `setViewControllers` with animations disabled; the conditions and limits are in [Subclassing-In-Swift.md](Subclassing-In-Swift.md). |
 | 扁平样式的 push / pop hook（[issue #671](https://github.com/ChenYilong/CYLTabBarController/issues/671)，所有 iOS 版本）：只在扁平样式的控制器安装 TabBar 时安装，仅引入 `CYLFlatDesignTabBar` 子库不会安装；安装后不撤销，因此各 hook 方法只在所在的 TabBarController 当前使用扁平样式时生效，液态玻璃与经典样式下只调用系统原实现。运行时把 `tabBarStyleType` 改为扁平样式后，已在 TabBarController 中的导航控制器不会跟随扁平样式 TabBar。 | FlatDesign push / pop hooks ([issue #671](https://github.com/ChenYilong/CYLTabBarController/issues/671), every iOS version): installed only when a controller with the FlatDesign style installs its tab bar, not by linking the `CYLFlatDesignTabBar` subspec alone; they stay once installed, so each hooked method acts only while its tab bar controller uses the FlatDesign style, and with Liquid Glass or the classic style only calls the system method. Changing `tabBarStyleType` to FlatDesign at runtime does not make navigation controllers already in the tab bar controller follow the FlatDesign bar. |
-| 有两种用法。方式一：使用 `CYLBaseNavigationController` 或它的子类；无需其他代码（最后一个页面把 `hidesBottomBarWhenPushed` 交给本库设置的 `setViewControllers` 不会被包裹；在 iOS 27.2 模拟器上该页面没有放大）。 | There are two ways. Option 1: use `CYLBaseNavigationController` or a subclass of it; no other code is needed (a `setViewControllers` that leaves `hidesBottomBarWhenPushed` of the last page to the library is not wrapped; on the iOS 27.2 simulator that page did not grow). |
-| 方式二：不使用该类时，用 `UIViewController` 的 `cylPerformStackChange(showing:animated:change:)`（Objective-C 为 `cyl_performStackChangeShowing:animated:change:`）包裹自己的 `pushViewController` 或 `setViewControllers`。在栈中的页面或导航控制器上调用；`showing` 传被 push 的页面（或 `setViewControllers` 的最后一个页面），并先设置它的 `hidesBottomBarWhenPushed`。iOS 版本等条件由该方法判断。该方法自 1.110.0 起提供。 | Option 2: without that class, wrap your own `pushViewController` or `setViewControllers` in the `UIViewController` method `cylPerformStackChange(showing:animated:change:)` (Objective-C `cyl_performStackChangeShowing:animated:change:`). Call it on a page of the stack or on the navigation controller; pass the pushed page (or the last one of `setViewControllers`) as `showing`, with `hidesBottomBarWhenPushed` set first. The method checks the iOS version and the other conditions. It was added in 1.110.0. |
+| 有两种用法。方式一：使用 `CYLBaseNavigationController` 或它的子类；无需其他代码。 | There are two ways. Option 1: use `CYLBaseNavigationController` or a subclass of it; no other code is needed. |
+| 方式二：不使用该类时，用 `UIViewController` 的 `cylPerformStackChange(showing:animated:change:)`（Objective-C 为 `cyl_performStackChangeShowing:animated:change:`）包裹自己的 `pushViewController` 或 `setViewControllers`。在栈中的页面或导航控制器上调用；`showing` 传被 push 的页面（或 `setViewControllers` 的最后一个页面），并先设置它的 `hidesBottomBarWhenPushed`。iOS 版本等条件由该方法判断。该方法自 1.110.0 起提供。只 push 单个页面且需要隐藏 TabBar 时，也可以直接调用 `cylPush(_:animated:)`（`cyl_pushViewController:animated:`）：1.110.0 之后的版本中它已经过该方法，但必须在调用前设置页面的 `hidesBottomBarWhenPushed`；下面的 Swift 示例展示了顺序。它会忽略与栈顶同类型的页面，这种情况和 `setViewControllers` 仍需用上述方法包裹。未覆盖：`HBDNavigationController`（HBDNavigationBar）；在其中无论用 `cylPush` 还是 `cylPerformStackChange`，表格页面仍会放大（iOS 27.2 模拟器实测）。 | Option 2: without that class, wrap your own `pushViewController` or `setViewControllers` in the `UIViewController` method `cylPerformStackChange(showing:animated:change:)` (Objective-C `cyl_performStackChangeShowing:animated:change:`). Call it on a page of the stack or on the navigation controller; pass the pushed page (or the last one of `setViewControllers`) as `showing`, with `hidesBottomBarWhenPushed` set first. The method checks the iOS version and the other conditions. It was added in 1.110.0. To push a single page that hides the tab bar you can instead call `cylPush(_:animated:)` (`cyl_pushViewController:animated:`), which goes through that method in releases after 1.110.0; set the page's `hidesBottomBarWhenPushed` before calling it (see the Swift example below). It skips a page of the same class as the top one, so for that case, and for `setViewControllers`, keep the wrap. Not covered: `HBDNavigationController` (HBDNavigationBar); a table page still grows there with `cylPush` and with `cylPerformStackChange` (measured on the iOS 27.2 simulator). |
 
 ```swift
 // Option 1
 let navigationController = CYLBaseNavigationController(rootViewController: page)
 
 // Option 2, from a page
-detail.hidesBottomBarWhenPushed = true
-cylPerformStackChange(showing: detail, animated: false) {
-    navigationController?.pushViewController(detail, animated: false)
-}
+let page = MyPage()
+page.hidesBottomBarWhenPushed = true
+navigationController?.cylPush(page, animated: false)
 
 // Option 2, in your own UINavigationController subclass
 override func pushViewController(_ viewController: UIViewController, animated: Bool) {
@@ -699,11 +698,9 @@ override func pushViewController(_ viewController: UIViewController, animated: B
 ```
 
 ```objc
-// Option 2 in Objective-C, from a page (1.110.0 or later; @import CYLTabBarController;)
+// Option 2 in Objective-C, from a page (releases after 1.110.0; @import CYLTabBarController;)
 detail.hidesBottomBarWhenPushed = YES;
-[self cyl_performStackChangeShowing:detail animated:NO change:^{
-    [self.navigationController pushViewController:detail animated:NO];
-}];
+[self.navigationController cyl_pushViewController:detail animated:NO];
 ```
 
 ## [CN]9. 与第三方库的兼容
@@ -1045,8 +1042,8 @@ button.frame = CGRectMake(0.0, 0.0, w, h);
 | 中文 | English |
 |:---|:---|
 | 来源：[#561](https://github.com/ChenYilong/CYLTabBarController/issues/561)（未关闭） | Source: [#561](https://github.com/ChenYilong/CYLTabBarController/issues/561) (open) |
-| 现状：iPad 经典样式下系统使用横排（inline），已在 iPad iOS 17.5 验证。没有切换横排与竖排的接口：UIKit 按 size class 决定，`traitOverrides.horizontalSizeClass = .compact` 也不能切换（见 [Tab-Item-Positioning](Tab-Item-Positioning.md)）。另发现：iPad iOS 26.1 液态玻璃下玻璃会盖住 PlusButton。 | Today: on iPad the classic style uses the side-by-side (inline) layout, verified on iPad iOS 17.5. There is no API to switch between inline and stacked: UIKit decides by size class, and `traitOverrides.horizontalSizeClass = .compact` does not switch it (see [Tab-Item-Positioning](Tab-Item-Positioning.md)). Also found: on iPad iOS 26.1 Liquid Glass, the glass covers the PlusButton. |
-| 计划：增加配置键（自动 / 竖排 / 横排），竖排时把 `stackedLayoutAppearance` 复制到 inline 外观；修复 iPad 液态玻璃下 PlusButton 的层级；补 iPad 截图。 | Plan: a configuration key (automatic / stacked / inline); for stacked, copy `stackedLayoutAppearance` into the inline appearances; fix the z-order of the PlusButton on iPad Liquid Glass; add iPad screenshots. |
+| 现状：iPad 经典样式下系统使用横排（inline），已在 iPad iOS 17.5 验证。没有切换横排与竖排的接口：UIKit 按 size class 决定，`traitOverrides.horizontalSizeClass = .compact` 也不能切换（见 [Tab-Item-Positioning](Tab-Item-Positioning.md)）。另发现：iPad iOS 26.1 液态玻璃下玻璃会盖住 PlusButton（2026-12-27 已修复：按钮位于 platter 之上，已在 iPadOS 27.2 模拟器上验证；26.1 未复测）。 | Today: on iPad the classic style uses the side-by-side (inline) layout, verified on iPad iOS 17.5. There is no API to switch between inline and stacked: UIKit decides by size class, and `traitOverrides.horizontalSizeClass = .compact` does not switch it (see [Tab-Item-Positioning](Tab-Item-Positioning.md)). Also found: on iPad iOS 26.1 Liquid Glass, the glass covers the PlusButton (fixed on 2026-12-27: the button is above the platter, verified on an iPadOS 27.2 simulator; 26.1 not re-tested). |
+| 计划：增加配置键（自动 / 竖排 / 横排），竖排时把 `stackedLayoutAppearance` 复制到 inline 外观；修复 iPad 液态玻璃下 PlusButton 的层级；补 iPad 截图。 | Plan: a configuration key (automatic / stacked / inline); for stacked, copy `stackedLayoutAppearance` into the inline appearances; fix the z-order of the PlusButton on iPad Liquid Glass (done 2026-12-27); add iPad screenshots. |
 
 ### [CN]修改图标左右位置后，选中背景图片没有跟着移动
 ### [EN]Moving the icons left or right does not move the selected background image

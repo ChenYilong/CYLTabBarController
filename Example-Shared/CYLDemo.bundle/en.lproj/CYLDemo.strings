@@ -486,3 +486,6 @@
 "Flat: itemContentHorizontalInset unset" = "Flat: itemContentHorizontalInset unset";
 "Normal" = "Normal";
 "Liquid Glass: itemContentHorizontalInset unset" = "Liquid Glass: itemContentHorizontalInset unset";
+"可横向滚动的 Tab 与滑动切换" = "Scrolling tabs and page swipes";
+"页面 %ld" = "Page %ld";
+"发布" = "Post";

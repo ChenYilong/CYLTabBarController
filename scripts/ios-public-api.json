@@ -1,5 +1,5 @@
 {
- "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift).",
+ "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift; CYLTabCardItem with its members, CYLTabCardItemKind and the card supplier). 2026-12-23: the four tab order members of the \"More\" sheet and their delegate method, new in Swift. 2026-12-26: cyl_scrollMode, cyl_itemSpaceInScrollMode and their configuration keys, new in Swift.",
  "symbols": [
   {
    "header": "CYLTabBarController/CYLBadgeView/CAAnimation+CYLBadgeExtention.h",
@@ -1335,7 +1335,7 @@
    "owner": "CYLFlatDesignTabBar",
    "name": "0",
    "key": "CYLFlatDesignTabBar 0",
-   "comment": "The `UITabBarAppearance` of the flat design tab bar, like `-[UITabBar standardAppearance]`: one appearance object styles the system tab bar (Liquid Glass and the classic style) and this tab bar alike. Nil (the default) keeps the flat design look and the properties below. `CYLTabBarController` assigns `tabBarController.tabBar.standardAppearance` here when the app has set one, so setting the system tab bar's appearance is enough; assigning this property directly also works. When the selected item has its own `-[CYLFlatDesignTabBarItem standardAppearance]`, the whole bar uses that one while it is selected, as `UITabBar` does. Mapping (UITabBarAppearance → flat design tab bar): backgroundEffect → the background blur (nil: no blur) backgroundColor → the background color backgroundImage → the background image backgroundImageContentMode → the background image's content mode shadowImage → the top shadow line (its own height; tinted by shadowColor if template) shadowColor → a hairline at the top when there is no shadowImage (nil/clear: none) selectionIndicatorImage → drawn behind the selected item selectionIndicatorTintColor → tints the selection indicator image stackedItemPositioning → .centered lays the items out centered; .fill / .automatic fill the width stackedItemWidth → the item width when centered (0: equal share of the width) stackedItemSpacing → the spacing between items when centered stackedLayoutAppearance.normal / .selected / .disabled (UITabBarItemStateAppearance): titleTextAttributes → title font, color and other attributes (they override the item's own) titlePositionAdjustment → the title offset when the item has none (`CYLTabBarController.titlePositionAdjustment` wins, as on the system tab bar) iconColor → the icon tint color (template images) badgeBackgroundColor → the badge background color badgeTextAttributes → the badge font and text color badgePositionAdjustment → the badge center offset Not mapped: inline/compact inline layouts (the flat design bar is always stacked), scroll edge appearances, `badgeTitlePositionAdjustment` and the focused state. Badge values a state does not customize (equal to a new `UITabBarAppearance`) leave the badge's own settings and `CYLBadgeAppearance` in place."
+   "comment": "The `UITabBarAppearance` of the flat design tab bar, like `-[UITabBar standardAppearance]`: one appearance object styles the system tab bar (Liquid Glass and the classic style) and this tab bar alike. Nil (the default) keeps the flat design look and the properties below. `CYLTabBarController` assigns `tabBarController.tabBar.standardAppearance` here when the app has set one, so setting the system tab bar's appearance is enough; assigning this property directly also works. When the selected item has its own `-[CYLFlatDesignTabBarItem standardAppearance]`, the whole bar uses that one while it is selected, as `UITabBar` does. Mapping (UITabBarAppearance → flat design tab bar): backgroundEffect → the background blur (nil: no blur) backgroundColor → the background color backgroundImage → the background image backgroundImageContentMode → the background image's content mode shadowImage → the top shadow line (its own height; tinted by shadowColor if template) shadowColor → a hairline at the top when there is no shadowImage (nil/clear: none) selectionIndicatorImage → drawn behind the selected item selectionIndicatorTintColor → tints the selection indicator image stackedItemPositioning → .centered lays the items out centered; .fill / .automatic fill the width stackedItemWidth → the item width when centered (0: equal share of the width) stackedItemSpacing → the spacing between items when centered stackedLayoutAppearance.normal / .selected / .disabled (UITabBarItemStateAppearance): titleTextAttributes → title font, color and other attributes (they override the item's own) titlePositionAdjustment → the title offset when the item has none (`CYLTabBarController.titlePositionAdjustment` wins, as on the system tab bar) iconColor → the icon tint color (template images) badgeTextAttributes → the badge font only (badge colors come from the CYLBadge API, never from the appearance) badgePositionAdjustment → the badge center offset Not mapped: inline/compact inline layouts (the flat design bar is always stacked), scroll edge appearances, `badgeTitlePositionAdjustment` and the focused state. Badge values a state does not customize (equal to a new `UITabBarAppearance`) leave the badge's own settings and `CYLBadgeAppearance` in place."
   },
   {
    "header": "CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/CYLFlatDesignTabBar/CYLFlatDesignTabBar.h",
@@ -1944,6 +1944,14 @@
    "name": "+alignsTitleWithTabBarItemTitles",
    "key": "+alignsTitleWithTabBarItemTitles",
    "comment": ""
+  },
+  {
+   "header": "CYLTabBarController/CYLPlusButton.h",
+   "kind": "method",
+   "owner": "",
+   "name": "+keepsTabBarItemsSymmetric",
+   "key": "+keepsTabBarItemsSymmetric",
+   "comment": "Whether the tab bar keeps both sides of the plus button equal; default YES (docs/PlusButton-Symmetry.md)."
   },
   {
    "header": "CYLTabBarController/CYLPlusButton.h",
@@ -3103,7 +3111,15 @@
    "owner": "CYLTabBarController(CYLInteraction)",
    "name": "cyl_didLongPressControlBlock",
    "key": "CYLTabBarController(CYLInteraction) cyl_didLongPressControlBlock",
-   "comment": "Called on a long press on a tab button or the plus button, before `-tabBarController:didLongPressControl:`. With either of them, a long press no longer selects the tab when the finger lifts."
+   "comment": "Called on a long press on a tab button or the plus button, before `-tabBarController:didLongPressControl:`. With either of them, or with a tab card supplier (`cyl_itemsForLongPressControlBlock`), a long press no longer selects the tab when the finger lifts."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController+CYLInteraction.h",
+   "kind": "property",
+   "owner": "CYLTabBarController(CYLInteraction)",
+   "name": "cyl_itemsForLongPressControlBlock",
+   "key": "CYLTabBarController(CYLInteraction) cyl_itemsForLongPressControlBlock",
+   "comment": "The rows of the tab card for a long press; empty or unset: no card. While it is set, lifting after a long press never selects the tab."
   },
   {
    "header": "CYLTabBarController/CYLTabBarController+CYLInteraction.h",
@@ -3557,6 +3573,14 @@
    "header": "CYLTabBarController/CYLTabBarController.h",
    "kind": "constant",
    "owner": "",
+   "name": "CYLPlusButtonKeepsItemsSymmetric",
+   "key": "CYLPlusButtonKeepsItemsSymmetric",
+   "comment": ""
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "constant",
+   "owner": "",
    "name": "CYLPlusButtonKeepsTitleVisible",
    "key": "CYLPlusButtonKeepsTitleVisible",
    "comment": ""
@@ -3863,7 +3887,7 @@
    "owner": "",
    "name": "CYLTabBarItemIconRenderingMode",
    "key": "CYLTabBarItemIconRenderingMode",
-   "comment": "FIX: issue #787 (and #159, #465, #588). How a tab's icon takes its colors, after Kongzue Tabbar's `noDyeing` and `focusColor` / `normalColor`: - `CYLTabBarItemIconRenderingMode` (a tab) / `CYLTabBarControllerIconRenderingMode` (every tab without its own): \"template\": the icon is tinted, so one image serves both states (no selected image needed): unselected with `CYLTabBarItemIconColor`, selected with `CYLTabBarItemSelectedIconColor`, else the tab bar's tint colors. \"original\": the icon keeps its own colors, even when an icon color is set (the fix for gray icons, #465 / #588). \"automatic\" (default): as before: on iOS image names keep their colors and template images (SF Symbols) are tinted; on Android an icon is tinted when it has an icon color. - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`: the icon colors of every tab without its own (\"#RRGGBB\" in a file, or a UIColor), like Kongzue Tabbar's `normalColor` / `focusColor` for icons. iOS and Android (`CYLConstants`, same keys); React Native and Flutter are a TODO in docs/Tab-Item-Colors.md."
+   "comment": "FIX: issue #787 (and #159, #465, #588). How a tab's icon takes its colors, after Kongzue Tabbar's `noDyeing` and `focusColor` / `normalColor`: - `CYLTabBarItemIconRenderingMode` (a tab) / `CYLTabBarControllerIconRenderingMode` (every tab without its own): \"template\": the icon is tinted, so one image serves both states (no selected image needed): unselected with `CYLTabBarItemIconColor`, selected with `CYLTabBarItemSelectedIconColor`, else the tab bar's tint colors. \"original\": the icon keeps its own colors, even when an icon color is set (the fix for gray icons, #465 / #588). \"automatic\" (default): on iOS image names keep their colors and template images (SF Symbols) are tinted; on Android it goes by where the image came from: a name, path or URL keeps its colors, even with an icon color; a \"system:\" name is a template; a drawable passed as an object is a template on Default and Liquid Glass and original in FlatDesign; an icon set with `setTabBarItemIcon` is never tinted. - `CYLTabBarControllerIconColor` / `CYLTabBarControllerSelectedIconColor`: the icon colors of every tab without its own (\"#RRGGBB\" in a file, or a UIColor), like Kongzue Tabbar's `normalColor` / `focusColor` for icons. iOS and Android (`CYLConstants`, same keys); React Native and Flutter are a TODO in docs/Tab-Item-Colors.md."
   },
   {
    "header": "CYLTabBarController/CYLTabBarController.h",
@@ -4080,6 +4104,14 @@
    "name": "-tabBarController:didLongPressControl:",
    "key": "CYLTabBarControllerDelegate -tabBarController:didLongPressControl:",
    "comment": ""
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "method",
+   "owner": "CYLTabBarControllerDelegate",
+   "name": "-tabBarController:itemsForLongPressControl:",
+   "key": "CYLTabBarControllerDelegate -tabBarController:itemsForLongPressControl:",
+   "comment": "The rows of the tab card for a long press. While it is set, lifting after a long press never selects the tab."
   },
   {
    "header": "CYLTabBarController/CYLTabBarController.h",
@@ -11280,6 +11312,166 @@
    "name": "+configurationWithRemoteConfigValues:error:",
    "key": "CYLTabBarController(CYLConfiguration) +configurationWithRemoteConfigValues:error:",
    "comment": "A configuration from Firebase Remote Config values, without linking Firebase (docs/Configuration-File.md, \"Firebase Remote Config\")."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "class",
+   "owner": "CYLTabCardItem",
+   "name": "CYLTabCardItem",
+   "key": "CYLTabCardItem",
+   "comment": "One row of the tab card."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "identifier",
+   "key": "CYLTabCardItem identifier",
+   "comment": "A stable identifier."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "title",
+   "key": "CYLTabCardItem title",
+   "comment": "The title, one line."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "image",
+   "key": "CYLTabCardItem image",
+   "comment": "The icon, tinted with the row icon color; nil: no icon box."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "showsUnreadDot",
+   "key": "CYLTabCardItem showsUnreadDot",
+   "comment": "A trailing unread dot."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "isEnabled",
+   "key": "CYLTabCardItem isEnabled",
+   "comment": "A disabled row is dimmed and does nothing."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "kind",
+   "key": "CYLTabCardItem kind",
+   "comment": "A normal row or a creation row."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "action",
+   "key": "CYLTabCardItem action",
+   "comment": "Runs after the card is gone."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "method",
+   "owner": "CYLTabCardItem",
+   "name": "initWithIdentifier:title:image:action:",
+   "key": "CYLTabCardItem initWithIdentifier:title:image:action:",
+   "comment": "A row with a title, an optional icon and an action."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "enum",
+   "owner": "",
+   "name": "CYLTabCardItemKind",
+   "key": "CYLTabCardItemKind",
+   "comment": "What a row of the tab card is."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabBarController.swift",
+   "kind": "typedef",
+   "owner": "",
+   "name": "CYLTabBarControllerItemsForLongPressControlBlock",
+   "key": "CYLTabBarControllerItemsForLongPressControlBlock",
+   "comment": ""
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLMoreSheet.swift",
+   "kind": "property",
+   "owner": "CYLTabBarController(CYLMoreSheet)",
+   "name": "cyl_moreSheetReorderingEnabled",
+   "key": "CYLTabBarController(CYLMoreSheet) cyl_moreSheetReorderingEnabled",
+   "comment": "Whether the \"More\" sheet can reorder the tabs; default YES (docs/More-Sheet.md)."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLMoreSheet.swift",
+   "kind": "property",
+   "owner": "CYLTabBarController(CYLMoreSheet)",
+   "name": "cyl_tabOrderStorageKey",
+   "key": "CYLTabBarController(CYLMoreSheet) cyl_tabOrderStorageKey",
+   "comment": "The UserDefaults key of the saved tab order; nil stores nothing."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLMoreSheet.swift",
+   "kind": "property",
+   "owner": "CYLTabBarController(CYLMoreSheet)",
+   "name": "cyl_didReorderTabsBlock",
+   "key": "CYLTabBarController(CYLMoreSheet) cyl_didReorderTabsBlock",
+   "comment": "Called once after each change of the tab order."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLMoreSheet.swift",
+   "kind": "method",
+   "owner": "CYLTabBarController(CYLMoreSheet)",
+   "name": "-cyl_resetTabOrder",
+   "key": "CYLTabBarController(CYLMoreSheet) -cyl_resetTabOrder",
+   "comment": "Clears the saved tab order, shows the app order and reports it once."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabBarController.swift",
+   "kind": "method",
+   "owner": "CYLTabBarControllerDelegate",
+   "name": "-tabBarController:didReorderTabsWithIdentifiers:",
+   "key": "CYLTabBarControllerDelegate -tabBarController:didReorderTabsWithIdentifiers:",
+   "comment": "The tabs were reordered or the order was reset."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "property",
+   "owner": "CYLTabBarController",
+   "name": "cyl_scrollMode",
+   "key": "CYLTabBarController cyl_scrollMode",
+   "comment": "Whether the tabs that do not fit scroll sideways (CYLTabBarScrollMode). Default fixed. Only the FlatDesign tab bar scrolls."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "property",
+   "owner": "CYLTabBarController",
+   "name": "cyl_itemSpaceInScrollMode",
+   "key": "CYLTabBarController cyl_itemSpaceInScrollMode",
+   "comment": "The space between tabs in the scrollable mode, in points. Default 24."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "constant",
+   "owner": "",
+   "name": "CYLTabBarControllerScrollMode",
+   "key": "CYLTabBarControllerScrollMode",
+   "comment": "Configuration key of cyl_scrollMode: \"fixed\" (default) or \"scrollable\"."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "constant",
+   "owner": "",
+   "name": "CYLTabBarControllerItemSpaceInScrollMode",
+   "key": "CYLTabBarControllerItemSpaceInScrollMode",
+   "comment": "Configuration key of cyl_itemSpaceInScrollMode: a number of 0 or more. Default 24."
   }
  ]
 }

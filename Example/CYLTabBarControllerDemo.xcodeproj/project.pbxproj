@@ -12,7 +12,7 @@
 		18C9CF92D56B49E483F059AD /* CYLDemo.bundle in Resources */ = {isa = PBXBuildFile; fileRef = FF9F2AB372724E429E82DE06 /* CYLDemo.bundle */; };
 		2C39B11ED822C528F1E0FE46 /* CYLGalleryPlusButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF5CE123D67A231B582BEE5 /* CYLGalleryPlusButtons.swift */; };
 		2D6A5D836D92953A290358C3 /* CYLHomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8BDCD2C68335FCFB086C77 /* CYLHomeViewController.swift */; };
-		30F844E1260777C69B048E2C /* CYLPopPushDemoViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A951F354CA188B8C7F18C09 /* CYLPopPushDemoViewController.m */; };
+		30F844E1260777C69B048E2C /* CYLPopPushDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A951F354CA188B8C7F18C09 /* CYLPopPushDemoViewController.swift */; };
 		36B9C657EFCE37C7D1984B9F /* default_tint_one_color.json in Resources */ = {isa = PBXBuildFile; fileRef = ED0F6118CB2F73BC04245302 /* default_tint_one_color.json */; };
 		3AA9A8C1CFFED294DB877EAF /* CYLGalleryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A93305C6DEB3D45BD52B623 /* CYLGalleryViewController.swift */; };
 		439A8C48A1FFF9083E0EAC71 /* CYLMessageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76E0DB1C99546B75EE5AE647 /* CYLMessageViewController.swift */; };
@@ -22,15 +22,15 @@
 		65B0CB475B214ECEB59FABD0 /* Configurations in Resources */ = {isa = PBXBuildFile; fileRef = 683A69728D1A4BDBA50F0D5A /* Configurations */; };
 		8ABC9F699A90C4F661803F89 /* green_lottie_tab_news_dark.json in Resources */ = {isa = PBXBuildFile; fileRef = D2534A69F5FC89B62CD7252E /* green_lottie_tab_news_dark.json */; };
 		8BFA3AA7E7243BEFC8252DDD /* green_lottie_tab_discover_dark.json in Resources */ = {isa = PBXBuildFile; fileRef = 46E3ADC5FFB3DA1356B92E06 /* green_lottie_tab_discover_dark.json */; };
-		9A1559C81CB6D4D300CAB1AF /*  AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A1559C61CB6D4D300CAB1AF /*  AppDelegate.m */; };
+		9A1559C81CB6D4D300CAB1AF /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1559C61CB6D4D300CAB1AF /* AppDelegate.swift */; };
 		9A3865F62266FA3C008EE46F /* tab_message_animate.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A3865F22266FA3C008EE46F /* tab_message_animate.json */; };
 		9A3865F72266FA3C008EE46F /* tab_home_animate.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A3865F32266FA3C008EE46F /* tab_home_animate.json */; };
 		9A3865F82266FA3C008EE46F /* tab_search_animate.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A3865F42266FA3C008EE46F /* tab_search_animate.json */; };
 		9A3865F92266FA3C008EE46F /* tab_me_animate.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A3865F52266FA3C008EE46F /* tab_me_animate.json */; };
-		9A9180BD2FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A9180B72FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.m */; };
-		9A9180BE2FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A9180B22FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.m */; };
-		9A9180BF2FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A9180B52FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.m */; };
-		9A9180C32FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9A9180B92FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.m */; };
+		9A9180BD2FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9180B72FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.swift */; };
+		9A9180BE2FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9180B22FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.swift */; };
+		9A9180BF2FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9180B52FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.swift */; };
+		9A9180C32FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9180B92FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.swift */; };
 		9A98017D2461249F00E65289 /* green_lottie_tab_mine.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A9801792461249F00E65289 /* green_lottie_tab_mine.json */; };
 		9A98017E2461249F00E65289 /* green_lottie_tab_discover.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A98017A2461249F00E65289 /* green_lottie_tab_discover.json */; };
 		9A98017F2461249F00E65289 /* green_lottie_tab_news.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A98017B2461249F00E65289 /* green_lottie_tab_news.json */; };
@@ -46,11 +46,11 @@
 		9AD7F5BE22B7D695004BF0A0 /* img_tab_home_0.png in Resources */ = {isa = PBXBuildFile; fileRef = 9AD7F5B722B7D695004BF0A0 /* img_tab_home_0.png */; };
 		9AD7F5BF22B7D695004BF0A0 /* img_tab_message_1.png in Resources */ = {isa = PBXBuildFile; fileRef = 9AD7F5B822B7D695004BF0A0 /* img_tab_message_1.png */; };
 		9AD7F5C022B7D695004BF0A0 /* img_tab_me_0.png in Resources */ = {isa = PBXBuildFile; fileRef = 9AD7F5B922B7D695004BF0A0 /* img_tab_me_0.png */; };
-		9AE0BD3122303BA800302A35 /* CYLMainRootViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9AE0BD3022303BA800302A35 /* CYLMainRootViewController.m */; };
-		9AE51DDC2F90C9D000BB0831 /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 9AE51DDB2F90C9D000BB0831 /* SceneDelegate.m */; };
+		9AE0BD3122303BA800302A35 /* CYLMainRootViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AE0BD3022303BA800302A35 /* CYLMainRootViewController.swift */; };
+		9AE51DDC2F90C9D000BB0831 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AE51DDB2F90C9D000BB0831 /* SceneDelegate.swift */; };
 		9AE942E81BDC933E00354519 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9AE942CD1BDC933E00354519 /* LaunchScreen.storyboard */; };
 		9AE942EF1BDC933E00354519 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9AE942E31BDC933E00354519 /* Images.xcassets */; };
-		9AE942F11BDC933E00354519 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 9AE942E51BDC933E00354519 /* main.m */; };
+		9AE942F11BDC933E00354519 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AE942E51BDC933E00354519 /* main.swift */; };
 		9DBF497E8814437FB75F5629 /* CYLMineViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FF62BF1E029ACF3D4578C9 /* CYLMineViewController.swift */; };
 		9F683CC12AF7F4A5CB5652B4 /* green_lottie_tab_home_dark.json in Resources */ = {isa = PBXBuildFile; fileRef = 7F01DDCC6E3492E356050263 /* green_lottie_tab_home_dark.json */; };
 		A7D3C0DE5E1141F2B9A0C102 /* CYLDemoTagList.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D3C0DE5E1141F2B9A0C101 /* CYLDemoTagList.swift */; };
@@ -68,6 +68,7 @@
 		E143F4B55AC42D0382DAE953 /* CYLGalleryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED052EF3AA1764D2AF02D016 /* CYLGalleryModel.swift */; };
 		E31EE2F4156384AF7CC89DC2 /* CYLPlusButtonSubclass.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D9FC857B42A6A8854A4624 /* CYLPlusButtonSubclass.swift */; };
 		E86CDD18A373B09C64D8AF27 /* CYLDemoBadgeTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F239F99979BEEECA16CCD408 /* CYLDemoBadgeTableViewController.swift */; };
+		5C011B0D2A7E4F10B3C90021 /* CYLDemoScrollTabsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C011B0D2A7E4F10B3C90020 /* CYLDemoScrollTabsController.swift */; };
 		FC2645E143BEC2310AF550C3 /* CYLDemoPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3328D7F6D42DD55B99C24546 /* CYLDemoPlaceholder.swift */; };
 /* End PBXBuildFile section */
 
@@ -84,26 +85,21 @@
 		683A69728D1A4BDBA50F0D5A /* Configurations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Configurations; path = "../Example-Shared/Configurations"; sourceTree = SOURCE_ROOT; };
 		76E0DB1C99546B75EE5AE647 /* CYLMessageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLMessageViewController.swift; path = Classes/Module/Message/CYLMessageViewController.swift; sourceTree = SOURCE_ROOT; };
 		793BF7C11408C9EDC8AEB5DB /* default_tint_multi_color.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = default_tint_multi_color.json; path = "../CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/lottie/default_tint_multi_color.json"; sourceTree = SOURCE_ROOT; };
-		7A951F354CA188B8C7F18C09 /* CYLPopPushDemoViewController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = CYLPopPushDemoViewController.m; path = Classes/FlatDesignExample/CYLPopPushDemoViewController.m; sourceTree = SOURCE_ROOT; };
+		7A951F354CA188B8C7F18C09 /* CYLPopPushDemoViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CYLPopPushDemoViewController.swift; path = Classes/FlatDesignExample/CYLPopPushDemoViewController.swift; sourceTree = SOURCE_ROOT; };
 		7CF5CE123D67A231B582BEE5 /* CYLGalleryPlusButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLGalleryPlusButtons.swift; path = Classes/Gallery/CYLGalleryPlusButtons.swift; sourceTree = SOURCE_ROOT; };
 		7F01DDCC6E3492E356050263 /* green_lottie_tab_home_dark.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = green_lottie_tab_home_dark.json; path = Classes/Other/LottieResources/green_lottie_tab_home_dark.json; sourceTree = SOURCE_ROOT; };
 		7FD0F35BF0BC3FB2C2B07B49 /* CYLDetailsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDetailsViewController.swift; path = Classes/Module/SameCity/CYLDetailsViewController.swift; sourceTree = SOURCE_ROOT; };
 		843F0D16B7BD04597E8D60B2 /* CYLDefaultTintViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDefaultTintViewController.swift; path = Classes/Module/SameCity/CYLDefaultTintViewController.swift; sourceTree = SOURCE_ROOT; };
 		8A93305C6DEB3D45BD52B623 /* CYLGalleryViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = CYLGalleryViewController.swift; path = Classes/Gallery/CYLGalleryViewController.swift; sourceTree = SOURCE_ROOT; };
-		9A1559C61CB6D4D300CAB1AF /*  AppDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = " AppDelegate.m"; path = " AppDelegate.m"; sourceTree = SOURCE_ROOT; };
-		9A1559C71CB6D4D300CAB1AF /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = AppDelegate.h; sourceTree = SOURCE_ROOT; };
+		9A1559C61CB6D4D300CAB1AF /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = AppDelegate.swift; sourceTree = SOURCE_ROOT; };
 		9A3865F22266FA3C008EE46F /* tab_message_animate.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = tab_message_animate.json; path = Classes/Other/LottieResources/tab_message_animate.json; sourceTree = SOURCE_ROOT; };
 		9A3865F32266FA3C008EE46F /* tab_home_animate.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = tab_home_animate.json; path = Classes/Other/LottieResources/tab_home_animate.json; sourceTree = SOURCE_ROOT; };
 		9A3865F42266FA3C008EE46F /* tab_search_animate.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = tab_search_animate.json; path = Classes/Other/LottieResources/tab_search_animate.json; sourceTree = SOURCE_ROOT; };
 		9A3865F52266FA3C008EE46F /* tab_me_animate.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = tab_me_animate.json; path = Classes/Other/LottieResources/tab_me_animate.json; sourceTree = SOURCE_ROOT; };
-		9A9180B12FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = CYLFlatDesignSystemTabBarController.h; path = Classes/FlatDesignExample/MainVC/CYLFlatDesignSystemTabBarController.h; sourceTree = SOURCE_ROOT; };
-		9A9180B22FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = CYLFlatDesignSystemTabBarController.m; path = Classes/FlatDesignExample/MainVC/CYLFlatDesignSystemTabBarController.m; sourceTree = SOURCE_ROOT; };
-		9A9180B42FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = CYLFlatDesignModalViewController.h; path = Classes/FlatDesignExample/CYLFlatDesignModalViewController.h; sourceTree = SOURCE_ROOT; };
-		9A9180B52FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = CYLFlatDesignModalViewController.m; path = Classes/FlatDesignExample/CYLFlatDesignModalViewController.m; sourceTree = SOURCE_ROOT; };
-		9A9180B62FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = CYLFlatDesignTabBarDemoViewController.h; path = Classes/FlatDesignExample/CYLFlatDesignTabBarDemoViewController.h; sourceTree = SOURCE_ROOT; };
-		9A9180B72FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = CYLFlatDesignTabBarDemoViewController.m; path = Classes/FlatDesignExample/CYLFlatDesignTabBarDemoViewController.m; sourceTree = SOURCE_ROOT; };
-		9A9180B82FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = CYLFlatDesignTableViewController.h; path = Classes/FlatDesignExample/CYLFlatDesignTableViewController.h; sourceTree = SOURCE_ROOT; };
-		9A9180B92FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = CYLFlatDesignTableViewController.m; path = Classes/FlatDesignExample/CYLFlatDesignTableViewController.m; sourceTree = SOURCE_ROOT; };
+		9A9180B22FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLFlatDesignSystemTabBarController.swift; path = Classes/FlatDesignExample/MainVC/CYLFlatDesignSystemTabBarController.swift; sourceTree = SOURCE_ROOT; };
+		9A9180B52FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLFlatDesignModalViewController.swift; path = Classes/FlatDesignExample/CYLFlatDesignModalViewController.swift; sourceTree = SOURCE_ROOT; };
+		9A9180B72FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLFlatDesignTabBarDemoViewController.swift; path = Classes/FlatDesignExample/CYLFlatDesignTabBarDemoViewController.swift; sourceTree = SOURCE_ROOT; };
+		9A9180B92FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLFlatDesignTableViewController.swift; path = Classes/FlatDesignExample/CYLFlatDesignTableViewController.swift; sourceTree = SOURCE_ROOT; };
 		9A9801792461249F00E65289 /* green_lottie_tab_mine.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = green_lottie_tab_mine.json; path = Classes/Other/LottieResources/green_lottie_tab_mine.json; sourceTree = SOURCE_ROOT; };
 		9A98017A2461249F00E65289 /* green_lottie_tab_discover.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = green_lottie_tab_discover.json; path = Classes/Other/LottieResources/green_lottie_tab_discover.json; sourceTree = SOURCE_ROOT; };
 		9A98017B2461249F00E65289 /* green_lottie_tab_news.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = green_lottie_tab_news.json; path = Classes/Other/LottieResources/green_lottie_tab_news.json; sourceTree = SOURCE_ROOT; };
@@ -119,25 +115,23 @@
 		9AD7F5B722B7D695004BF0A0 /* img_tab_home_0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = img_tab_home_0.png; path = Classes/Other/LottieResources/img_tab_home_0.png; sourceTree = SOURCE_ROOT; };
 		9AD7F5B822B7D695004BF0A0 /* img_tab_message_1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = img_tab_message_1.png; path = Classes/Other/LottieResources/img_tab_message_1.png; sourceTree = SOURCE_ROOT; };
 		9AD7F5B922B7D695004BF0A0 /* img_tab_me_0.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = img_tab_me_0.png; path = Classes/Other/LottieResources/img_tab_me_0.png; sourceTree = SOURCE_ROOT; };
-		9AE0BD2F22303BA800302A35 /* CYLMainRootViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = CYLMainRootViewController.h; path = CYLMainRootViewController.h; sourceTree = SOURCE_ROOT; };
-		9AE0BD3022303BA800302A35 /* CYLMainRootViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = CYLMainRootViewController.m; path = CYLMainRootViewController.m; sourceTree = SOURCE_ROOT; };
-		9AE51DDA2F90C9D000BB0831 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = SceneDelegate.h; path = SceneDelegate.h; sourceTree = SOURCE_ROOT; };
-		9AE51DDB2F90C9D000BB0831 /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = SceneDelegate.m; path = SceneDelegate.m; sourceTree = SOURCE_ROOT; };
+		9AE0BD3022303BA800302A35 /* CYLMainRootViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLMainRootViewController.swift; path = CYLMainRootViewController.swift; sourceTree = SOURCE_ROOT; };
+		9AE51DDB2F90C9D000BB0831 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = SceneDelegate.swift; sourceTree = SOURCE_ROOT; };
 		9AE942741BDC91B800354519 /* CYLTabBarController.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CYLTabBarController.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9AE942CE1BDC933E00354519 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = SOURCE_ROOT; };
 		9AE942E31BDC933E00354519 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Images.xcassets; sourceTree = SOURCE_ROOT; };
 		9AE942E41BDC933E00354519 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Info.plist; sourceTree = SOURCE_ROOT; };
-		9AE942E51BDC933E00354519 /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = main.m; sourceTree = SOURCE_ROOT; };
+		9AE942E51BDC933E00354519 /* main.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = main.swift; path = main.swift; sourceTree = SOURCE_ROOT; };
 		A1D9FC857B42A6A8854A4624 /* CYLPlusButtonSubclass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLPlusButtonSubclass.swift; path = Classes/View/CYLPlusButtonSubclass.swift; sourceTree = SOURCE_ROOT; };
 		A7D3C0DE5E1141F2B9A0C101 /* CYLDemoTagList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoTagList.swift; path = "../Example-Shared/CYLDemoTagList.swift"; sourceTree = SOURCE_ROOT; };
 		AD8BDCD2C68335FCFB086C77 /* CYLHomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLHomeViewController.swift; path = Classes/Module/Home/CYLHomeViewController.swift; sourceTree = SOURCE_ROOT; };
-		B51813740A2588985D01B063 /* CYLPopPushDemoViewController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = CYLPopPushDemoViewController.h; path = Classes/FlatDesignExample/CYLPopPushDemoViewController.h; sourceTree = SOURCE_ROOT; };
 		C7A1D2E3F4051627384950A2 /* CYLDemoPlaybackControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoPlaybackControlsView.swift; path = "../Example-Shared/CYLDemoPlaybackControlsView.swift"; sourceTree = SOURCE_ROOT; };
 		D2534A69F5FC89B62CD7252E /* green_lottie_tab_news_dark.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = green_lottie_tab_news_dark.json; path = Classes/Other/LottieResources/green_lottie_tab_news_dark.json; sourceTree = SOURCE_ROOT; };
 		D7FF62BF1E029ACF3D4578C9 /* CYLMineViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLMineViewController.swift; path = Classes/Module/Mine/CYLMineViewController.swift; sourceTree = SOURCE_ROOT; };
 		ED052EF3AA1764D2AF02D016 /* CYLGalleryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLGalleryModel.swift; path = Classes/Gallery/CYLGalleryModel.swift; sourceTree = SOURCE_ROOT; };
 		ED0F6118CB2F73BC04245302 /* default_tint_one_color.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = default_tint_one_color.json; path = "../CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/lottie/default_tint_one_color.json"; sourceTree = SOURCE_ROOT; };
 		F239F99979BEEECA16CCD408 /* CYLDemoBadgeTableViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoBadgeTableViewController.swift; path = Classes/Module/CYLDemoBadgeTableViewController.swift; sourceTree = SOURCE_ROOT; };
+		5C011B0D2A7E4F10B3C90020 /* CYLDemoScrollTabsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoScrollTabsController.swift; path = Classes/Module/CYLDemoScrollTabsController.swift; sourceTree = SOURCE_ROOT; };
 		F3E654BFA1369475EF3AA4B5 /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MainTabBarController.swift; path = MainTabBarController.swift; sourceTree = SOURCE_ROOT; };
 		F5CC284A55CC0075A7D6910D /* CYLDemoLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoLocalization.swift; path = "../Example-Shared/CYLDemoLocalization.swift"; sourceTree = SOURCE_ROOT; };
 		FF9F2AB372724E429E82DE06 /* CYLDemo.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; name = CYLDemo.bundle; path = "../Example-Shared/CYLDemo.bundle"; sourceTree = SOURCE_ROOT; };
@@ -182,6 +176,7 @@
 			children = (
 				AD8BDCD2C68335FCFB086C77 /* CYLHomeViewController.swift */,
 				F239F99979BEEECA16CCD408 /* CYLDemoBadgeTableViewController.swift */,
+				5C011B0D2A7E4F10B3C90020 /* CYLDemoScrollTabsController.swift */,
 				A7D3C0DE5E1141F2B9A0C101 /* CYLDemoTagList.swift */,
 			);
 			path = Home;
@@ -264,8 +259,7 @@
 			isa = PBXGroup;
 			children = (
 				57F9475C281221A4E1B4F367 /* CYLFlatDesignMainTabBarController.swift */,
-				9A9180B12FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.h */,
-				9A9180B22FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.m */,
+				9A9180B22FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.swift */,
 			);
 			path = MainVC;
 			sourceTree = "<group>";
@@ -274,14 +268,10 @@
 			isa = PBXGroup;
 			children = (
 				9A9180B32FCACE6D002DC8F3 /* MainVC */,
-				9A9180B42FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.h */,
-				9A9180B52FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.m */,
-				9A9180B62FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.h */,
-				9A9180B72FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.m */,
-				9A9180B82FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.h */,
-				9A9180B92FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.m */,
-				B51813740A2588985D01B063 /* CYLPopPushDemoViewController.h */,
-				7A951F354CA188B8C7F18C09 /* CYLPopPushDemoViewController.m */,
+				9A9180B52FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.swift */,
+				9A9180B72FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.swift */,
+				9A9180B92FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.swift */,
+				7A951F354CA188B8C7F18C09 /* CYLPopPushDemoViewController.swift */,
 			);
 			path = FlatDesignExample;
 			sourceTree = "<group>";
@@ -320,13 +310,10 @@
 		9AE942C81BDC933E00354519 /* Example */ = {
 			isa = PBXGroup;
 			children = (
-				9A1559C71CB6D4D300CAB1AF /* AppDelegate.h */,
-				9A1559C61CB6D4D300CAB1AF /*  AppDelegate.m */,
-				9AE51DDA2F90C9D000BB0831 /* SceneDelegate.h */,
-				9AE51DDB2F90C9D000BB0831 /* SceneDelegate.m */,
+				9A1559C61CB6D4D300CAB1AF /* AppDelegate.swift */,
+				9AE51DDB2F90C9D000BB0831 /* SceneDelegate.swift */,
 				F3E654BFA1369475EF3AA4B5 /* MainTabBarController.swift */,
-				9AE0BD2F22303BA800302A35 /* CYLMainRootViewController.h */,
-				9AE0BD3022303BA800302A35 /* CYLMainRootViewController.m */,
+				9AE0BD3022303BA800302A35 /* CYLMainRootViewController.swift */,
 				9AE942CF1BDC933E00354519 /* Classes */,
 				9AE942CD1BDC933E00354519 /* LaunchScreen.storyboard */,
 				9AE942E31BDC933E00354519 /* Images.xcassets */,
@@ -335,7 +322,7 @@
 				5C32835C16354530A5737E3D /* CYLDemoLocalization.h */,
 				33E91BC228994983BD78F8C3 /* CYLDemoLocalization.m */,
 				9AE942E41BDC933E00354519 /* Info.plist */,
-				9AE942E51BDC933E00354519 /* main.m */,
+				9AE942E51BDC933E00354519 /* main.swift */,
 			);
 			path = Example;
 			sourceTree = "<group>";
@@ -510,26 +497,27 @@
 				DD7D6731A83F9197A0E2DB39 /* CYLDemoLocalization.swift in Sources */,
 				BB6CC09AA0154F56A950AF65 /* CYLDemoLocalization.m in Sources */,
 				439A8C48A1FFF9083E0EAC71 /* CYLMessageViewController.swift in Sources */,
-				9A9180BD2FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.m in Sources */,
-				9A9180BE2FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.m in Sources */,
-				9A9180BF2FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.m in Sources */,
+				9A9180BD2FCACE6D002DC8F3 /* CYLFlatDesignTabBarDemoViewController.swift in Sources */,
+				9A9180BE2FCACE6D002DC8F3 /* CYLFlatDesignSystemTabBarController.swift in Sources */,
+				9A9180BF2FCACE6D002DC8F3 /* CYLFlatDesignModalViewController.swift in Sources */,
 				B03E57F5201DA45B59A7AC33 /* CYLFlatDesignMainTabBarController.swift in Sources */,
-				9A9180C32FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.m in Sources */,
-				9AE0BD3122303BA800302A35 /* CYLMainRootViewController.m in Sources */,
+				9A9180C32FCACE6D002DC8F3 /* CYLFlatDesignTableViewController.swift in Sources */,
+				9AE0BD3122303BA800302A35 /* CYLMainRootViewController.swift in Sources */,
 				C63C581B21A7AF9B937CD46C /* CYLDetailsViewController.swift in Sources */,
 				E31EE2F4156384AF7CC89DC2 /* CYLPlusButtonSubclass.swift in Sources */,
 				AA6412D6C537B3A835C02181 /* CYLSameCityViewController.swift in Sources */,
 				46B09662B605629DFDD315EB /* CYLDefaultTintViewController.swift in Sources */,
 				2D6A5D836D92953A290358C3 /* CYLHomeViewController.swift in Sources */,
 				E86CDD18A373B09C64D8AF27 /* CYLDemoBadgeTableViewController.swift in Sources */,
+				5C011B0D2A7E4F10B3C90021 /* CYLDemoScrollTabsController.swift in Sources */,
 				A7D3C0DE5E1141F2B9A0C102 /* CYLDemoTagList.swift in Sources */,
-				9A1559C81CB6D4D300CAB1AF /*  AppDelegate.m in Sources */,
-				9AE51DDC2F90C9D000BB0831 /* SceneDelegate.m in Sources */,
+				9A1559C81CB6D4D300CAB1AF /* AppDelegate.swift in Sources */,
+				9AE51DDC2F90C9D000BB0831 /* SceneDelegate.swift in Sources */,
 				CEE46F807E08492265B99A7B /* MainTabBarController.swift in Sources */,
 				9DBF497E8814437FB75F5629 /* CYLMineViewController.swift in Sources */,
-				9AE942F11BDC933E00354519 /* main.m in Sources */,
+				9AE942F11BDC933E00354519 /* main.swift in Sources */,
 				9AC0181B1FE90AA1001EC2D6 /* CYLPlusDemoChildViewController.swift in Sources */,
-				30F844E1260777C69B048E2C /* CYLPopPushDemoViewController.m in Sources */,
+				30F844E1260777C69B048E2C /* CYLPopPushDemoViewController.swift in Sources */,
 				097BA5790ABC6FE0F936312C /* CYLGalleryProvider.swift in Sources */,
 				3AA9A8C1CFFED294DB877EAF /* CYLGalleryViewController.swift in Sources */,
 			);
@@ -671,7 +659,6 @@
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTS_UIKITFORMAC = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "CYLTabBarControllerDemo-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				USER_HEADER_SEARCH_PATHS = "$(SRCROOT)/** $(SRCROOT)/../Example-Shared";
@@ -696,7 +683,6 @@
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTS_UIKITFORMAC = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "CYLTabBarControllerDemo-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				USER_HEADER_SEARCH_PATHS = "$(SRCROOT)/** $(SRCROOT)/../Example-Shared";

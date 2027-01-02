@@ -21,7 +21,7 @@ CYLTabBarController uses the local package. Name the tag in the report. Only an 
 
 Every commit message carries the line `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written, two spaces after
 `By`) in its body, after the description and before trailers such as `Claude-Session:`. Check it before every push
-(`git log -1 --format=%B`); amend a commit that lacks it. AGENTS.md, tag `git` (`docs/instructions/git.md`).
+(`git log -1 --format=%B`); amend a commit that lacks it (not Gitar auto-apply commits). AGENTS.md, tag `git` (`docs/instructions/git.md`).
 
 ## Commit message style: `git cz`, English only
 
@@ -30,7 +30,7 @@ Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 
 
 ## Commit and push at the end of every turn
 
-**Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
+**Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see `docs/instructions/git.md`, "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
 
 ## Badge debugging: animations off
 
@@ -93,7 +93,7 @@ Before every local build, check the first line of `.github/workflows/ios.yml`, t
 (`# local-run-environment: macOS …, Xcode …`): run `scripts/local-run-environment.sh`, which adds it when missing, leaves it
 when the versions are unchanged and rewrites it when macOS or Xcode differs (Xcode of `/Applications/Xcode.app`).
 
-- **Screenshots (added 2026-11-12)**: every screenshot, from CI/CD and from local builds, is saved in the repository with the related document in `docs/` (create the document when none fits; images in `docs/assets/`) and committed to git. Use clear original screenshots: never scaled down or recompressed; a crop that keeps the original resolution is allowed. When the result looks as expected, also update `README.md` with the latest screenshots, in the related section (create it when there is none). Every screenshot, in the document and in the README, is labeled with: the platform (iOS, Android, Flutter, React Native, HarmonyOS, WeChat Mini Program); the environment: operating system version, simulator or emulator (device model and OS version), and the SDK version of that platform (iOS SDK / Xcode, Android SDK / API level, Flutter SDK, React Native, HarmonyOS SDK, WeChat Mini Program base library); this repository's version or commit (with its link); and the time it was taken.
+- **Screenshots (added 2026-11-12)**: every screenshot, from CI/CD and from local builds, is saved in the repository with the related document in `docs/` (create the document when none fits; images in `docs/assets/`) and committed to git (exception: Android example previews are run artifacts, see `docs/instructions/screenshots.md`). Use clear original screenshots: never scaled down or recompressed; a crop that keeps the original resolution is allowed. When the result looks as expected, also update `README.md` with the latest screenshots, in the related section (create it when there is none). Every screenshot, in the document and in the README, is labeled with: the platform (iOS, Android, Flutter, React Native, HarmonyOS, WeChat Mini Program); the environment: operating system version, simulator or emulator (device model and OS version), and the SDK version of that platform (iOS SDK / Xcode, Android SDK / API level, Flutter SDK, React Native, HarmonyOS SDK, WeChat Mini Program base library); this repository's version or commit (with its link); and the time it was taken.
 - **Screenshot moments and layout (added 2026-11-12)**: take and commit screenshots at key moments: when a TODO or Linux note can be removed, when a pull request can be merged, or when the result is judged as expected with no bug and no open issue. The README shows cropped key details, a full screen only when it is needed; several details go into one stitched image. Stitching order of preference (updated by the maintainer on 2026-11-18, second time): one column with several rows (top to bottom) first; two columns with several rows only when the one-column image would be taller than one screen of a common phone (height above about 2.17 times the width, a 19.5:9 phone shown at phone width); a matrix stays a grid; last, a single horizontal row, at most three images. `scripts/stitch-screenshots.py` chooses the columns this way by default (`--columns auto`). (Replaced: 2026-11-12 "a vertical stack first, then two columns"; 2026-11-18 morning "two columns first".)
 - **Screenshot header, captions and footer (added 2026-11-18)**: every stitched image (and every single screenshot committed) has a header band on top, a caption band above each cell and a footer band at the bottom, added around the screenshots and never overlapping or covering them; English only; white bands with bold red text (`#FF3B30`), about 2 % of the image width. Header, in order: platform and OS version, simulator / emulator / device model, host OS and version, IDE and version (build), SDK when not implied, app and repository commit (the change's commit in parentheses), branch, date, then `Purpose: …`. Captions: the state or step and its measurement (`launch, no play`; `11 s later, 0 changed pixels`). Footer: the result against the expectation and the method (`Result: … (expected: …). Method: …`), plus the test or document. Build it with `scripts/stitch-screenshots.py` (ffmpeg only; it marks the PNG), and run `python3 scripts/check-screenshot-labels.py` before every commit that adds a screenshot: it fails on any image added since 2026-11-18 without the marker. Enforced (added 2026-11-18): every clone runs `bash scripts/install-git-hooks.sh` once, so the pre-commit hook blocks a commit with an unlabeled screenshot (CI does not run it: removed by the maintainer on 2026-11-18). Never commit a screenshot made any other way, and never bypass the hook with `--no-verify`. Full rules and the reference example: [docs/Screenshot-Guidelines.md](../../../Screenshot-Guidelines.md); that document wins over any summary.
 
@@ -245,12 +245,12 @@ the last resort; a control that cannot be found that way is a bug: add the label
   - **Before every commit**, check that the current branch has an open pull request
     (`gh pr list --state open --head <branch>`). If it has none (never opened, closed or merged), open a new one right
     after pushing (`gh pr create --base <target> --head <branch>`).
-  - **Target branch**: the branch of the pull request that was active (open) before this one was created; only when
-    there is none, `master` (or `main`).
+  - **Target branch**: the head branch of the pull request it was cut from (the top pull request of its stack, or the
+    one it is chained to: see `docs/instructions/git.md`, "Stacked pull requests"); otherwise `master` (or `main`).
   - **More than two open pull requests: ask first.** When the repository already has more than two open pull requests,
     do not open another one on your own: ask the owner whether to create a new branch and pull request or to keep
     committing on the current branch. More than two open branches make merging hard and leave no sensible target for
-    each branch.
+    each branch. A pull request on a stack counts like any other open pull request.
   - Push only to branches that have an open pull request; do not recreate a branch that was deleted after its pull
     request was closed or merged.
 
@@ -289,7 +289,7 @@ Local first: run the CI job's own command on the commit to be pushed. If it cann
 
 ## Screenshot storage (added 2026-12-02)
 
-- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored" (exception: the CI previews named in docs/instructions/screenshots.md). All label and layout rules stay.**
 
 ## Waiting for a CI result (tag `ci-cd`, added 2026-12-02)
 
@@ -299,13 +299,18 @@ Whenever you wait for CI: do not idle. Run the local equivalent of each applicab
 After a push, watch the CI run for up to 1 hour and keep fixing CI errors as they appear (a monitor on `gh run list --commit <full head SHA>`,
 fix and push once per failure, watch the new head); a run still queued after the hour is reported as queued.
 
-Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow starts with the job `changes (documents only?)` (`scripts/ci-changes.sh`,
+On a pull request every workflow starts with the job `Merge conflicts` (`conflict-gate`); when it fails the other jobs are skipped, except
+`lint summary`, which still reports red (rule 25 of `docs/instructions/ci-cd.md`).
+
+Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow that runs on push or pull request, except `docs-navigation.yml`, `release.yml` and `publish-platforms.yml`, has the job `changes (documents only?)` (`scripts/ci-changes.sh`,
 per push, `before` to head); it runs the jobs unless every file changed since the nearest earlier commit with a green run of that workflow is a document (`*.md`, `docs/`, `LICENSE`). Concurrency is per job (never workflow-level), `cancel-in-progress: false`, so a documents run never cancels or waits behind a code run. A skipped documents head proves nothing about the code: read the last code commit's runs. Rule 10 of `docs/instructions/ci-cd.md`.
 No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.
 A failed job that has a `stop-<job>` job (14 jobs of `ios.yml` and `remote-config-example.yml`) cancels its run, so a
 `cancelled` run is not always a superseded one (rule 10). No stop job: the five matrix jobs (`language`, `test`, `self-test`,
-`screenshots`, `examples`), `publish-platforms.yml`, the one-job workflows (`release.yml`, `docs-navigation.yml`,
-`android.yml`, `animation-tests.yml`, `harmonyos.yml`) and `wechat-miniprogram.yml`.
+the `screenshots` job of `theme-screenshots.yml`, `examples`), `publish-platforms.yml`, `release.yml`
+(one job; no `conflict-gate`, no `changes` job), `docs-navigation.yml` (one job besides `conflict-gate`; no `changes` job),
+`animation-tests.yml` and `harmonyos.yml` (one job besides `conflict-gate` and `changes`), `android.yml` and `wechat-miniprogram.yml` (their jobs run one
+after the other).
 
 ## GitHub MCP first for every CI query (added 2026-12-02)
 

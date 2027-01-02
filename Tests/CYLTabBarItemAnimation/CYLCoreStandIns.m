@@ -71,7 +71,7 @@ NSURL *CYLTabBarAnimationURLWithOptions(NSURL *fileURL, NSDictionary<CYLTabBarAn
 /// [CN] `cylTabBarAnimationOptionsFromURLEntryPoint`（CYLUtils/Swift/CYLAnimationURLOptions.swift 及其私有的
 ///      `cylAnimationOptions(inText:)`）：fragment 先按 `&` 分开，再按不跟在 `=` 后面的 `#` 或 `?` 分开；键值对必须有名称；名称与值能解码时
 ///      百分号解码（否则保持原样）；空值被省略。
-NSDictionary *CYLTabBarAnimationOptionsFromURL(NSURL *URL) {
+NSDictionary *_CYLTabBarAnimationOptionsFromURLSwift(NSURL *URL) {
     NSString *fragment = URL ? [NSURLComponents componentsWithURL:URL resolvingAgainstBaseURL:YES].percentEncodedFragment : nil;
     if (fragment == nil) {
         return @{};
@@ -176,3 +176,17 @@ static NSString *CYLStyleKey(NSURL *URL) {
 }
 
 @end
+
+// [EN] The forwarders in CYLTabBarItemAnimationEngine.m need their Swift targets to link; no test here calls them.
+// [CN] CYLTabBarItemAnimationEngine.m 中的转发函数需要其 Swift 目标才能链接；本测试不调用它们。
+NSArray *_CYLTabBarItemsAttributesAddingLottieFilesSwift(NSArray *attributes, NSArray *lottieFileNames, NSBundle *_Nullable bundle) {
+    return attributes;
+}
+
+NSDictionary *_CYLTabBarItemAttributesAddingAnimationFileSwift(NSDictionary *attributes, NSString *fileName, NSBundle *_Nullable bundle) {
+    return attributes;
+}
+
+NSArray *_CYLTabBarItemsAttributesAddingAnimationFilesSwift(NSArray *attributes, NSArray *fileNames, NSBundle *_Nullable bundle) {
+    return attributes;
+}

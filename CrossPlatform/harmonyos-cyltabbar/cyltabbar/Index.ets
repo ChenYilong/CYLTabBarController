@@ -7,13 +7,14 @@ export {
   CYLTabBarItemIconColor, CYLTabBarItemSelectedIconColor, CYLTabBarItemIconRenderingMode,
   CYLTabBarItemBackgroundColor, CYLTabBarItemSelectedBackgroundColor, CYLTabBarItemImageInsets
 } from './src/main/ets/CYLTabBarItem';
+export { CYLTabCardItem, CYLTabCardItemKind } from './src/main/ets/CYLTabCardItem';
 export { CYLPlusButton, CYLPlusButtonInsets, cyl_plusButtonOverhang, cyl_liquidGlassContentDy } from './src/main/ets/CYLPlusButton';
 export {
   CYLTabBarController, CYLPlusButtonPageIndex, CYLEdgeInsets, CYLTabButtonTapAnimationType, CYLImpactFeedbackStyle, CYLColorModeStorageKey, cyl_updateColorMode,
   CYLTabBarMinimizeBehavior, CYLScrollStorageKey, cyl_reportScroll, cyl_reportScrollStarted, cyl_pausesAnimationsWhileUserScrolls, cyl_reportScrollStopped, cyl_restoreTabBar, CYLRestoreTabBarStorageKey, CYLBottomOverlayInsetStorageKey, CYLSelectRequestStorageKey,
   cyl_popSelectTabBarChildViewControllerAtIndex, cyl_popSelectTabBarChildViewControllerForTabBarItemIdentifier,
   cyl_pushViewController, cyl_pushOrPopToViewController, cyl_selectTabBarItemWithIdentifier, cyl_tabBarItemIdentifiers,
-  cyl_indexOfTabBarItemWithIdentifier, cyl_simulateMemoryWarning, CYLMemoryWarningStorageKey, cyl_addTabBarControllerDeallocCallback
+  cyl_indexOfTabBarItemWithIdentifier, cyl_resetTabOrder, cyl_simulateMemoryWarning, CYLMemoryWarningStorageKey, cyl_addTabBarControllerDeallocCallback
 } from './src/main/ets/CYLTabBarController';
 export { CYLBadgeSample, cylBadgeTitleForRow, cylBadgeStyleCount, cylApplyBadgeSample } from './src/main/ets/CYLBadgeSamples';
 export { CYLLottieIcon } from './src/main/ets/CYLLottieIcon';

@@ -37,7 +37,7 @@ final class CYLSystemBarsTests: XCTestCase {
     private func makeTabBarController() -> (CYLTabBarController, [CYLStatusBarStylePage]) {
         let pages = [CYLStatusBarStylePage(style: .darkContent), CYLStatusBarStylePage(style: .lightContent)]
         let controller = CYLTabBarController(viewControllers: pages,
-                                             tabBarItemsAttributes: [[CYLTabBarItemTitle: "First"], [CYLTabBarItemTitle: "Second"]])
+                                             tabBarItemsAttributes: [[cylTabBarItemTitle: "First"], [cylTabBarItemTitle: "Second"]])
         // [EN] The view is not loaded: loading it selects the first tab, and the bug is the state before that.
         // [CN] 不加载视图：加载视图会选中第一个 Tab，而该缺陷出现在此之前的状态。
         return (controller, pages)
@@ -81,7 +81,7 @@ final class CYLNavigationBarSeparatorTests: XCTestCase {
         let page = UIViewController()
         let navigation = UINavigationController(rootViewController: page)
         let controller = CYLTabBarController(viewControllers: [navigation, UIViewController()],
-                                             tabBarItemsAttributes: [[CYLTabBarItemTitle: "First"], [CYLTabBarItemTitle: "Second"]],
+                                             tabBarItemsAttributes: [[cylTabBarItemTitle: "First"], [cylTabBarItemTitle: "Second"]],
                                              styleType: style, context: "separator-\(UUID().uuidString)")
         XCTAssertTrue(page.tabBarController === controller, "the page is in the tab bar controller")
         page.cyl_hideNavigationBarSeparator = true
@@ -121,7 +121,7 @@ final class CYLNavigationBarSeparatorTests: XCTestCase {
 
 /// [EN] Records, while UIKit takes a list of tabs, what `viewControllers` answers and what UIKit's own list is then.
 /// [CN] 记录 UIKit 接收 Tab 列表期间 `viewControllers` 的返回值，以及当时 UIKit 自己的列表。
-private final class CYLTabListReads: CYLTabBarController {
+final class CYLTabListReads: CYLTabBarController {
     var reads: [(answered: [UIViewController]?, uiKit: [UIViewController]?)]?
 
     override var viewControllers: [UIViewController]? {
@@ -148,7 +148,7 @@ final class CYLTabHandOverTests: XCTestCase {
 
     func testViewControllersIsNotNilWhileUIKitTakesTheTabs() {
         let pages = { (count: Int) in (0..<count).map { _ in UIViewController() } }
-        let attributes = (0..<8).map { [CYLTabBarItemTitle: "T\($0)"] as [String: Any] }
+        let attributes = (0..<8).map { [cylTabBarItemTitle: "T\($0)"] as [String: Any] }
         for (before, after) in [(3, 8), (8, 8), (8, 6)] {
             let controller = CYLTabListReads(viewControllers: pages(before),
                                              tabBarItemsAttributes: Array(attributes.prefix(before)))
@@ -182,6 +182,7 @@ final class CYLReplacedTabsTests: XCTestCase {
         window = nil
         CYLUtils.liquidGlassActiveOverride = nil
         CYLPlusButton.remove()
+        CYLReplacedTabsPlusButton.keepsSymmetric = false
         super.tearDown()
     }
 
@@ -200,7 +201,7 @@ final class CYLReplacedTabsTests: XCTestCase {
 
     private func pages(_ count: Int) -> [UIViewController] { (0..<count).map { _ in UIViewController() } }
 
-    private func attributes(_ count: Int) -> [[String: Any]] { (0..<count).map { [CYLTabBarItemTitle: "T\($0)"] } }
+    private func attributes(_ count: Int) -> [[String: Any]] { (0..<count).map { [cylTabBarItemTitle: "T\($0)"] } }
 
     private func spin(_ controller: UIViewController) {
         controller.view.setNeedsLayout()
@@ -443,13 +444,13 @@ final class CYLReplacedTabsTests: XCTestCase {
     func testAReloadFollowsTheSelectedPage() {
         eachStyle { style in
             let tab = { (identifier: String) -> [String: Any] in
-                [CYLTabBarItemPageIdentifier: identifier, CYLTabBarItemTitle: identifier]
+                [cylTabBarItemPageIdentifier: identifier, cylTabBarItemTitle: identifier]
             }
             let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
             let controller = CYLTabBarController(configuration: [
-                CYLTabBarControllerContext: "cyl-replaced-tabs-\(style)",
-                CYLTabBarControllerTabBarItemsAttributes: [tab("home"), tab("me")],
-                CYLTabBarControllerPageResolver: resolver as AnyObject,
+                cylTabBarControllerContext: "cyl-replaced-tabs-\(style)",
+                cylTabBarControllerTabBarItemsAttributes: [tab("home"), tab("me")],
+                cylTabBarControllerPageResolver: resolver as AnyObject,
             ])
             show(controller)
             let home = controller.viewControllers?.first
@@ -463,9 +464,9 @@ final class CYLReplacedTabsTests: XCTestCase {
     private func pageController(_ identifiers: [String], context: String, selected: Int) -> CYLTabBarController {
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
         let controller = CYLTabBarController(configuration: [
-            CYLTabBarControllerContext: context,
-            CYLTabBarControllerTabBarItemsAttributes: identifiers.map(pageTab),
-            CYLTabBarControllerPageResolver: resolver as AnyObject,
+            cylTabBarControllerContext: context,
+            cylTabBarControllerTabBarItemsAttributes: identifiers.map(pageTab),
+            cylTabBarControllerPageResolver: resolver as AnyObject,
         ])
         show(controller)
         if selected > 0 {
@@ -476,7 +477,7 @@ final class CYLReplacedTabsTests: XCTestCase {
     }
 
     private func pageTab(_ identifier: String) -> [String: Any] {
-        [CYLTabBarItemPageIdentifier: identifier, CYLTabBarItemTitle: identifier]
+        [cylTabBarItemPageIdentifier: identifier, cylTabBarItemTitle: identifier]
     }
 
     func testAReloadWithoutAnEarlierTabFollowsTheSelectedPage() {
@@ -689,8 +690,8 @@ final class CYLReplacedTabsTests: XCTestCase {
                 deliver = completion
                 return nil
             }, forPageIdentifier: identifiers[1])
-            let items = identifiers.map { [CYLTabBarItemPageIdentifier: $0, CYLTabBarItemTitle: $0] as [String: Any] }
-            let controller = CYLTabBarController(configuration: [CYLTabBarControllerTabBarItemsAttributes: items])
+            let items = identifiers.map { [cylTabBarItemPageIdentifier: $0, cylTabBarItemTitle: $0] as [String: Any] }
+            let controller = CYLTabBarController(configuration: [cylTabBarControllerTabBarItemsAttributes: items])
             show(controller)
             let placeholder = try XCTUnwrap(controller.viewControllers?.last, style)
             let first = CYLReplacedTabsLoadingPage()
@@ -764,8 +765,8 @@ final class CYLReplacedTabsTests: XCTestCase {
                     return nil
                 }, forPageIdentifier: identifiers[0])
                 CYLTabBarPageRegistry.shared.register({ _, _ in UIViewController() }, forPageIdentifier: identifiers[1])
-                let items = identifiers.map { [CYLTabBarItemPageIdentifier: $0, CYLTabBarItemTitle: $0] as [String: Any] }
-                let failing = CYLTabBarController(configuration: [CYLTabBarControllerTabBarItemsAttributes: items])
+                let items = identifiers.map { [cylTabBarItemPageIdentifier: $0, cylTabBarItemTitle: $0] as [String: Any] }
+                let failing = CYLTabBarController(configuration: [cylTabBarControllerTabBarItemsAttributes: items])
                 show(failing)
                 let loading = (failing.viewControllers ?? []).first { !isSlot(failing, $0) }
                 failing.selectedViewController = loading
@@ -791,8 +792,8 @@ final class CYLReplacedTabsTests: XCTestCase {
             return nil
         }, forPageIdentifier: identifiers[0])
         CYLTabBarPageRegistry.shared.register({ _, _ in UIViewController() }, forPageIdentifier: identifiers[1])
-        let items = identifiers.map { [CYLTabBarItemPageIdentifier: $0, CYLTabBarItemTitle: $0] as [String: Any] }
-        let controller = CYLTabBarController(configuration: [CYLTabBarControllerTabBarItemsAttributes: items,
+        let items = identifiers.map { [cylTabBarItemPageIdentifier: $0, cylTabBarItemTitle: $0] as [String: Any] }
+        let controller = CYLTabBarController(configuration: [cylTabBarControllerTabBarItemsAttributes: items,
                                                              cylTabBarControllerStyleType: "flatDesign"])
         show(controller)
         let loading = try XCTUnwrap((controller.viewControllers ?? []).first { !isSlot(controller, $0) })
@@ -912,7 +913,7 @@ final class CYLReplacedTabsTests: XCTestCase {
             let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: 20)).image { _ in
                 // [EN] Nothing is drawn: only the width is checked. [CN] 不绘制任何内容：只检查宽度。
             }
-            return [CYLTabBarItemTitle: "T\(index)", CYLTabBarItemImage: image]
+            return [cylTabBarItemTitle: "T\(index)", cylTabBarItemImage: image]
         }
         let controller = CYLTabBarController(viewControllers: pages(count), tabBarItemsAttributes: entries)
         show(controller)
@@ -939,7 +940,7 @@ final class CYLReplacedTabsTests: XCTestCase {
             for (change, apply) in changes {
                 let name = "\(icon) icon, \(change)"
                 let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: (0..<3).map {
-                    [CYLTabBarItemTitle: "T\($0)", CYLTabBarItemImage: image]
+                    [cylTabBarItemTitle: "T\($0)", cylTabBarItemImage: image]
                 })
                 show(controller)
                 try XCTSkipUnless(views(controller.tabBar).contains { NSStringFromClass(type(of: $0)) == "UITabBarButton" },
@@ -1156,7 +1157,7 @@ final class CYLReplacedTabsTests: XCTestCase {
     }
 
     private func titled(_ count: Int, _ suffix: String) -> [[String: Any]] {
-        (0..<count).map { [CYLTabBarItemTitle: "T\($0)\(suffix)"] }
+        (0..<count).map { [cylTabBarItemTitle: "T\($0)\(suffix)"] }
     }
 
     private func titles(_ controller: CYLTabBarController) -> [String] { (controller.tabBar.items ?? []).map { $0.title ?? "" } }
@@ -1302,8 +1303,8 @@ final class CYLReplacedTabsTests: XCTestCase {
                 deliver = completion
                 return nil
             }, forPageIdentifier: identifiers[2])
-            let items = identifiers.map { [CYLTabBarItemPageIdentifier: $0, CYLTabBarItemTitle: $0] as [String: Any] }
-            let controller = CYLTabBarController(configuration: [CYLTabBarControllerTabBarItemsAttributes: items])
+            let items = identifiers.map { [cylTabBarItemPageIdentifier: $0, cylTabBarItemTitle: $0] as [String: Any] }
+            let controller = CYLTabBarController(configuration: [cylTabBarControllerTabBarItemsAttributes: items])
             show(controller)
             controller.selectedIndex = 2
             spin(controller)
@@ -1360,9 +1361,11 @@ final class CYLReplacedTabsTests: XCTestCase {
     func testNewPagesWithAPlusButtonAreOnTheBar() {
         CYLReplacedTabsPlusButton.register()
         eachStyle { style in
-            for count in [1, 2, 4] {
+            // [EN] One, two and four tabs fold nothing with the symmetric layout either. [CN] 一、二、四个 Tab 在对称布局下也不折叠。
+            for (count, symmetric) in [1, 2, 4].flatMap({ [($0, false), ($0, true)] }) {
                 for same in [false, true] {
-                    let name = "\(style), plus button, \(count), same \(same)"
+                    CYLReplacedTabsPlusButton.keepsSymmetric = symmetric
+                    let name = "\(style), plus button, \(count), same \(same), symmetric \(symmetric)"
                     let controller = shownController(count)
                     let items = controller.tabBar.items?.count ?? 0
                     XCTAssertGreaterThan(items, 0, name)
@@ -1435,8 +1438,14 @@ final class CYLReplacedTabsLoadingPage: UIViewController {
     }
 }
 
-/// [EN] A plus button without its own page. [CN] 没有自己页面的 PlusButton。
+/// [EN] A plus button without its own page. These tests are about the tabs UIKit replaces, so no tab folds into "More",
+///      unless a test sets `keepsSymmetric`.
+/// [CN] 没有自己页面的 PlusButton。这些用例测试由 UIKit 替换的 Tab，因此没有 Tab 收入「更多」，除非用例设置 `keepsSymmetric`。
 final class CYLReplacedTabsPlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
+    static var keepsSymmetric = false
+
+    static func keepsTabBarItemsSymmetric() -> Bool { keepsSymmetric }
+
     static func plusButton() -> Any {
         let button = CYLReplacedTabsPlusButton()
         button.frame = CGRect(x: 0, y: 0, width: 49, height: 49)
@@ -1446,6 +1455,8 @@ final class CYLReplacedTabsPlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
 
 /// [EN] A plus button with its own page. [CN] 有自己页面的 PlusButton。
 final class CYLReplacedTabsPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
+    static func keepsTabBarItemsSymmetric() -> Bool { false }
+
     static func plusButton() -> Any {
         let button = CYLReplacedTabsPagePlusButton()
         button.frame = CGRect(x: 0, y: 0, width: 49, height: 49)
@@ -1461,6 +1472,8 @@ final class CYLReplacedTabsPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassi
 
 /// [EN] A plus button with its own page and no index. [CN] 有自己页面、未声明下标的 PlusButton。
 final class CYLReplacedTabsUnplacedPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
+    static func keepsTabBarItemsSymmetric() -> Bool { false }
+
     static func plusButton() -> Any {
         let button = CYLReplacedTabsUnplacedPagePlusButton()
         button.frame = CGRect(x: 0, y: 0, width: 49, height: 49)
@@ -1474,6 +1487,8 @@ final class CYLReplacedTabsUnplacedPagePlusButton: CYLPlusButton, CYLPlusButtonS
 
 /// [EN] A plus button with its own page, on the first place. [CN] 有自己页面、位于第一个位置的 PlusButton。
 final class CYLReplacedTabsFirstPagePlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
+    static func keepsTabBarItemsSymmetric() -> Bool { false }
+
     static func plusButton() -> Any {
         let button = CYLReplacedTabsFirstPagePlusButton()
         button.frame = CGRect(x: 0, y: 0, width: 49, height: 49)
@@ -1520,8 +1535,8 @@ final class CYLTabCoverAppearanceTests: XCTestCase {
 
     private func check(_ makeCover: () -> UIButton, file: StaticString = #filePath, line: UInt = #line) {
         let pages = (0..<3).map { _ in UINavigationController(rootViewController: UIViewController()) }
-        let attributes = (0..<3).map { [CYLTabBarItemTitle: "Tab \($0)", CYLTabBarItemImage: disc(.gray),
-                                        CYLTabBarItemSelectedImage: disc(.gray)] as [String: Any] }
+        let attributes = (0..<3).map { [cylTabBarItemTitle: "Tab \($0)", cylTabBarItemImage: disc(.gray),
+                                        cylTabBarItemSelectedImage: disc(.gray)] as [String: Any] }
         let controller = CYLTabBarController(viewControllers: pages, tabBarItemsAttributes: attributes,
                                              styleType: .default, context: "cover-\(UUID().uuidString)")
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
@@ -1628,6 +1643,39 @@ final class CYLTabCoverAppearanceTests: XCTestCase {
 
 /// [EN] A table page, the shape of the gallery in the report: records how UIKit takes it into the stack (issue #906).
 /// [CN] 表格页面（与报告中的图库页面形态一致）：记录 UIKit 把它加入栈时的状态（issue #906）。
+/// [EN] Records whether animations are enabled when a stack change reaches the navigation controller.
+/// [CN] 记录栈变化到达导航控制器时动画是否开启。
+private final class CYLAnimationSpyNavigationController: UINavigationController {
+    private(set) var enabledAtPush: [Bool] = []
+    private(set) var enabledAtPopTo: [Bool] = []
+    private(set) var enabledAtPopToRoot: [Bool] = []
+    private(set) var barVisibleAtPush: [Bool] = []
+
+    /// [EN] Forgets what building the stack recorded. [CN] 清除构建导航栈时的记录。
+    func clearRecords() {
+        enabledAtPush = []
+        enabledAtPopTo = []
+        enabledAtPopToRoot = []
+        barVisibleAtPush = []
+    }
+
+    override func pushViewController(_ viewController: UIViewController, animated: Bool) {
+        enabledAtPush.append(UIView.areAnimationsEnabled)
+        barVisibleAtPush.append(tabBarController?.tabBar.isHidden == false)
+        super.pushViewController(viewController, animated: animated)
+    }
+
+    override func popToViewController(_ viewController: UIViewController, animated: Bool) -> [UIViewController]? {
+        enabledAtPopTo.append(UIView.areAnimationsEnabled)
+        return super.popToViewController(viewController, animated: animated)
+    }
+
+    override func popToRootViewController(animated: Bool) -> [UIViewController]? {
+        enabledAtPopToRoot.append(UIView.areAnimationsEnabled)
+        return super.popToRootViewController(animated: animated)
+    }
+}
+
 private final class CYLPushRecordingPage: UITableViewController {
     private(set) var animationsEnabledWhenAdded: Bool?
     private(set) var animationsEnabledAtViewWillAppear: Bool?
@@ -1844,26 +1892,23 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Without `CYLBaseNavigationController`: the app wraps its own push, from a page of the stack.
-    /// [CN] 不使用 `CYLBaseNavigationController`：App 在栈中的页面上包裹自己的 push。
-    func testStackChangeOfAPlainNavigationControllerRunsWithoutAnimations() throws {
+    /// [EN] `cylPush` from a page of a `CYLBaseNavigationController` stack.
+    /// [CN] 在 `CYLBaseNavigationController` 栈中的页面上调用 `cylPush`。
+    func testCylPushFromAPageOfTheBaseNavigationControllerRunsWithoutAnimations() throws {
         try skipBelowIOS27()
-        let navigation = UINavigationController(rootViewController: UIViewController())
-        let controller = makeTabBarController(with: navigation)
-        show(controller) {
+        withTabbedNavigation { _, navigation in
             let page = CYLPushRecordingPage(style: .insetGrouped)
             page.hidesBottomBarWhenPushed = true
-            navigation.viewControllers[0].cylPerformStackChange(showing: page, animated: false) {
-                navigation.pushViewController(page, animated: false)
-            }
+            navigation.viewControllers[0].cylPush(page, animated: false)
             XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+            XCTAssertEqual(navigation.viewControllers.count, 2)
             spin(1)
             XCTAssertEqual(page.animationsEnabledWhenAdded, false)
         }
     }
 
-    /// [EN] The same for `setViewControllers`, called on the navigation controller itself.
-    /// [CN] `setViewControllers` 同样如此，这次在导航控制器自身上调用。
+    /// [EN] Without `CYLBaseNavigationController`: the app wraps its own `setViewControllers`, called on the navigation controller.
+    /// [CN] 不使用 `CYLBaseNavigationController`：App 包裹自己的 `setViewControllers`，在导航控制器上调用。
     func testStackChangeSettingAPlainStackRunsWithoutAnimations() throws {
         try skipBelowIOS27()
         let navigation = UINavigationController(rootViewController: UIViewController())
@@ -1880,11 +1925,178 @@ final class CYLNonAnimatedPushTests: XCTestCase {
         }
     }
 
-    /// [EN] Pins a known gap, not a requirement: the library sets the flag only after the call, so this call is not covered.
-    /// [CN] 固定一个已知缺口而非需求：本库在调用之后才设置该属性，因此本调用未覆盖。
-    func testKnownGapSetViewControllersWithoutTheAppsFlagIsNotCovered() {
+    /// [EN] `cylPush` covers a plain `UINavigationController` without any wrapping by the app.
+    /// [CN] `cylPush` 覆盖普通 `UINavigationController`，App 无需自行包裹。
+    func testCylPushOnAPlainNavigationControllerRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        show(controller) {
+            let page = CYLPushRecordingPage(style: .insetGrouped)
+            page.hidesBottomBarWhenPushed = true
+            navigation.cylPush(page, animated: false)
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+            XCTAssertEqual(navigation.viewControllers.count, 2)
+            spin(1)
+            XCTAssertEqual(page.animationsEnabledWhenAdded, false)
+        }
+    }
+
+    /// [EN] `CYLBaseNavigationController` wraps the same push again: still exactly one push, whether the app or the library sets the flag.
+    /// [CN] `CYLBaseNavigationController` 会再包裹一次同一 push：无论由 App 还是本库设置该属性，都只 push 一次。
+    func testCylPushOnTheBaseNavigationControllerPushesOnce() throws {
+        try skipBelowIOS27()
+        for presetFlag in [true, false] {
+            withTabbedNavigation { _, navigation in
+                let page = CYLPushRecordingPage(style: .insetGrouped)
+                page.hidesBottomBarWhenPushed = presetFlag
+                navigation.cylPush(page, animated: false)
+                XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+                XCTAssertEqual(navigation.viewControllers.count, 2, "preset flag: \(presetFlag)")
+                spin(1)
+                XCTAssertEqual(page.animationsEnabledWhenAdded, false, "preset flag: \(presetFlag)")
+            }
+        }
+    }
+
+    /// [EN] The duplicate-page guard stays: a second page of the class on top is not pushed.
+    /// [CN] 防重复保护保持不变：与栈顶同类的第二个页面不会被 push。
+    func testCylPushStillSkipsAPageOfTheTopClass() {
         withTabbedNavigation { _, navigation in
-            XCTAssertEqual(setStack(navigation, hidingTheBar: false).animationsEnabledWhenAdded, true)
+            let page = CYLPushRecordingPage(style: .insetGrouped)
+            page.hidesBottomBarWhenPushed = true
+            navigation.cylPush(page, animated: false)
+            spin(1)
+            navigation.cylPush(CYLPushRecordingPage(style: .insetGrouped), animated: false)
+            XCTAssertEqual(navigation.viewControllers.count, 2)
+            XCTAssertTrue(navigation.topViewController === page)
+        }
+    }
+
+    /// [EN] A plain stack of `pages` under a root, with the tab bar visible. A test sets the flag of the page shown next afterwards.
+    /// [CN] 根页面之上放置 `pages` 的普通导航栈，TabBar 可见；随后要显示的页面由测试之后再设置该属性。
+    private func withSpiedNavigation(_ pages: [UIViewController], _ body: (CYLAnimationSpyNavigationController) -> Void) {
+        let navigation = CYLAnimationSpyNavigationController(rootViewController: UIViewController())
+        let controller = makeTabBarController(with: navigation)
+        show(controller) {
+            navigation.setViewControllers([navigation.viewControllers[0]] + pages, animated: false)
+            spin(0.5)
+            navigation.clearRecords()
+            body(navigation)
+        }
+    }
+
+    private func flaggedPage() -> UIViewController {
+        let page = CYLPushRecordingPage(style: .insetGrouped)
+        page.hidesBottomBarWhenPushed = true
+        return page
+    }
+
+    func testCylPushOrPopWithoutACallbackPushesWithoutAnimations() throws {
+        try skipBelowIOS27()
+        withSpiedNavigation([]) { navigation in
+            XCTAssertEqual(navigation.enabledAtPush, [])
+            navigation.viewControllers[0].cylPushOrPop(to: flaggedPage(), animated: false, callback: nil)
+            XCTAssertEqual(navigation.enabledAtPush, [false])
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+        }
+    }
+
+    func testCylPushOrPopThatPushesWithoutSelectingRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        withSpiedNavigation([]) { navigation in
+            XCTAssertEqual(navigation.enabledAtPush, [])
+            navigation.viewControllers[0].cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
+                completion(false, nil, false, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.enabledAtPush, [false])
+        }
+    }
+
+    func testCylPushOrPopThatPopsRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let target = CYLPushRecordingPage(style: .insetGrouped)
+        let top = UIViewController()
+        withSpiedNavigation([target, top]) { navigation in
+            target.hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopTo, [])
+            top.cylPushOrPop(to: CYLPushRecordingPage(style: .insetGrouped), animated: false) { pages, completion in
+                completion(true, pages.first, false, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.enabledAtPopTo, [false])
+            XCTAssertTrue(navigation.topViewController === target)
+        }
+    }
+
+    /// [EN] Selecting a tab pops to a root that hides the bar. [CN] 选中 Tab 时 pop 到隐藏 TabBar 的根页面。
+    func testCylPushOrPopThatSelectsATabPopsToARootThatHidesTheBarWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            navigation.viewControllers[0].hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
+            top.cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
+                completion(false, nil, true, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [false])
+            // [EN] The push after the pop keeps animations: the bar is already hidden, so no page grows.
+            // [CN] pop 之后的 push 保留动画：TabBar 已经隐藏，页面不会放大。
+            XCTAssertEqual(navigation.barVisibleAtPush, [false])
+            XCTAssertEqual(navigation.enabledAtPush, [true])
+        }
+    }
+
+    /// [EN] The root shows the bar, so the push after selecting the tab hides a visible bar.
+    /// [CN] 根页面显示 TabBar，因此选中 Tab 之后的 push 隐藏的是可见的 TabBar。
+    func testCylPushOrPopThatSelectsATabPushesFromAVisibleBarWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            XCTAssertFalse(navigation.viewControllers[0].hidesBottomBarWhenPushed)
+            XCTAssertEqual(navigation.enabledAtPush, [])
+            top.cylPushOrPop(to: flaggedPage(), animated: false) { _, completion in
+                completion(false, nil, true, 0)
+            }
+            spin(1)
+            XCTAssertEqual(navigation.barVisibleAtPush, [true])
+            XCTAssertEqual(navigation.enabledAtPush, [false])
+        }
+    }
+
+    func testCylPopSelectTabBarChildViewControllerPopsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            navigation.viewControllers[0].hidesBottomBarWhenPushed = true
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
+            top.cylPopSelectTabBarChildViewController(at: 0, animated: false)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [false])
+            XCTAssertTrue(UIView.areAnimationsEnabled, "the call restores animations")
+        }
+    }
+
+    /// [EN] A pop to a root that shows the bar keeps animations enabled.
+    /// [CN] pop 回显示 TabBar 的根页面时保留动画。
+    func testCylPopSelectToARootThatShowsTheBarKeepsAnimations() throws {
+        try skipBelowIOS27()
+        let top = UIViewController()
+        withSpiedNavigation([top]) { navigation in
+            XCTAssertFalse(navigation.viewControllers[0].hidesBottomBarWhenPushed)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [])
+            top.cylPopSelectTabBarChildViewController(at: 0, animated: false)
+            XCTAssertEqual(navigation.enabledAtPopToRoot, [true])
+        }
+    }
+
+    /// [EN] The app leaves the flag to the library, which sets it before the call.
+    /// [CN] App 把该属性交给本库设置，本库在调用之前设置它。
+    func testNonAnimatedSetViewControllersWithoutTheAppsFlagRunsWithoutAnimations() throws {
+        try skipBelowIOS27()
+        withTabbedNavigation { _, navigation in
+            XCTAssertEqual(setStack(navigation, hidingTheBar: false).animationsEnabledWhenAdded, false)
         }
     }
 
