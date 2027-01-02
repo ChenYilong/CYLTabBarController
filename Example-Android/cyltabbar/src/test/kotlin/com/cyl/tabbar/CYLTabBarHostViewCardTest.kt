@@ -392,6 +392,24 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
+     * [EN] A colour set on a tab that shows no badge survives a rebuild of the buttons. [CN] 在没有显示角标的 Tab 上设置的颜色，在重建按钮后保留。
+     */
+    @Test
+    fun aColourSetOnAHiddenBadgeSurvivesARebuild() = withActivity { activity ->
+        val host = hostView(activity)
+        host.configuration = configuration(listOf(tab("Home"), tab("Message"), tab("Me")), null)
+        val controller = waitForController(host)
+        settle()
+        fun colour(index: Int) = controller.tabBar.tabBarButtonArray[index].cylBadgeState.backgroundColor
+        host.badgeAttributes = listOf(null, mapOf("color" to "#00AA00"), null)
+        settle()
+        assertEquals(0xFF00AA00.toInt(), colour(1))
+        controller.tabBar.cyl_reloadTabButtons()
+        settle()
+        assertEquals("the colour of the hidden badge", 0xFF00AA00.toInt(), colour(1))
+    }
+
+    /**
      * [EN] A colour the app removes falls back to the tab's configured colour, then the badge's default, never the skin's, also on a rebuilt button.
      * [CN] App 移除颜色后回到 Tab 的配置颜色，其次是角标默认颜色，从不使用皮肤的颜色，重建的按钮上也一样。
      */
