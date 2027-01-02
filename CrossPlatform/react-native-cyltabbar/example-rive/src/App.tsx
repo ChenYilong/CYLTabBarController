@@ -319,6 +319,7 @@ function OnboardingPage() {
  * restart), a speed stepper (animationSpeed) and a loop switch (animationLoops), each with an accessibility label.
  */
 function EngineApiRow() {
+  const ink = useInk();
   const animation = useRef<CYLAnimationViewHandle>(null);
   const [speed, setSpeed] = useState(1);
   const [loops, setLoops] = useState(false);
