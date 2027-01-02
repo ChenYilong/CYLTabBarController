@@ -459,7 +459,7 @@ PlusButton.register()
 | 换肤 / Skins | [换肤](docs/Theme-Switching.md) |
 | 对称 PlusButton 与 "More" 排序页（iOS、Android 与小程序已实现、尚未在设备上验证；HarmonyOS 已实现、已在 API 21 模拟器运行）/ Symmetric PlusButton and the "More" reorder sheet (iOS, Android and the Mini Program built, unverified on a device; HarmonyOS written and run on the API 21 emulator) | [PlusButton Symmetry](docs/PlusButton-Symmetry.md)、[More sheet](docs/More-Sheet.md) |
 | 滚动时缩小或隐藏 TabBar / Minimize or hide the bar on scroll | [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md) |
-| iOS 27+：以 `animated: false` push 且隐藏 TabBar 的页面不再从左上角放大（`CYLBaseNavigationController` 或 `cylPerformStackChange`，限制见说明） / iOS 27+: a page pushed with `animated: false` that hides the tab bar no longer grows from the top left corner (`CYLBaseNavigationController` or `cylPerformStackChange`; limits in the note) | [说明 / note](docs/Subclassing-In-Swift.md) |
+| iOS 27+：以 `animated: false` push 且隐藏 TabBar 的页面不再从左上角放大（`CYLBaseNavigationController`、`cylPush` 或 `cylPerformStackChange`，限制见说明） / iOS 27+: a page pushed with `animated: false` that hides the tab bar no longer grows from the top left corner (`CYLBaseNavigationController`, `cylPush` or `cylPerformStackChange`; limits in the note) | [说明 / note](docs/Subclassing-In-Swift.md) |
 | 全部文档 / Every document | 见上方「文档索引」/ see the documentation index above |
 
 ## [CN]跨平台
