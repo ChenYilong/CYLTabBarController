@@ -197,6 +197,7 @@ export default function App() {
 | 需要新架构（Fabric）。 | Needs the New Architecture (Fabric). |
 | 原生页面中不能放 React Native 内容：组件只提供 TabBar。 | The native pages cannot hold React Native content: the component provides the bar only. |
 | 组件尚未发布到 npm。 | The component is not on npm yet. |
+| TODO（示例的 PlusButton 标题）：示例的 PlusButton 标题已设为与 Tab 标题相同的颜色（`#FF0000`）与字号（10 pt），Jest 46/46 通过；尚未在 iOS 27.2 上验证标题基线与颜色（owner 截图中标题偏低、为灰色）。iOS 核心在读不到 Tab 标题标签时回退为灰色（`cylTitleColors`），需要 Mac 会话在 iOS 27.2 上确认；Android 模拟器运行因重锁被占用而未执行。 | TODO (the example's plus button title): the example's plus title now uses the tab titles' color (`#FF0000`) and size (10 pt); Jest passes 46/46. Not yet verified on iOS 27.2 for the title baseline and color (the owner's screenshot shows it low and gray). The iOS core falls back to gray when it cannot read the tab title labels (`cylTitleColors`); a Mac session must confirm on iOS 27.2. The Android emulator run was not done because the heavy lock is held by another session. |
 
 ## [CN]测试与截图
 ## [EN]Testing and screenshots

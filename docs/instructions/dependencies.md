@@ -27,7 +27,8 @@ This rule replaces the commit pins below (the CocoaPods text stays as history).
    `cyl_tab_bar_controller`; the npm package does not ship the React Native examples, `package.json` `files`).
    Where another package in the same graph asks for the mirror (ClassifyMenu, CYLTableViewPlaceHolder, the React
    Native package), the path is the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift` (`-> ../..`), so that the local
-   package has the mirror's name and replaces it (SwiftPM warns "Conflicting identity"). Published manifests keep the mirror URL. A library without a
+   package has the mirror's name and replaces it (SwiftPM warns "Conflicting identity"; the React Native package avoids the warning: its `Package.swift`
+   uses the same local path when `example/ios/CYLTabBarTraits/Package.swift` sits next to it, a checkout only, and the mirror otherwise). Published manifests keep the mirror URL. A library without a
    mirror, or a non-iOS port that the mirror does not contain (the HarmonyOS and Mini Program folders that
    `scripts/fetch-classifymenu.sh` and `scripts/sync-cyldeallocblockexecutor.sh` copy), keeps its repository; say so in the
    script's comment. Never mix a mirror and its library repository in one package graph (SwiftPM: "multiple similar targets").

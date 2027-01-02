@@ -1,6 +1,6 @@
 // swift-tools-version:6.1
-// [EN] Only asks for the engine traits (Xcode projects cannot name traits). The local-path graph resolves in scripts/spm-trait-helpers-resolve.sh (2026-12-24); not built with Xcode since it took the local path.
-// [CN] 仅用于声明引擎 trait（Xcode 工程无法指定 trait）。本地路径的依赖图可由 scripts/spm-trait-helpers-resolve.sh 解析（2026-12-24）；改为本地路径后未用 Xcode 构建。
+// [EN] Only asks for the engine traits (Xcode projects cannot name traits). CI builds the local-path graph: "React Native example iOS (Firebase SDK)" built and ran the demo on macos-26 (run 53254661436, head 3c0378870, 2027-01-02); "iOS examples Swift package graph (Swift 6.3)" resolves it (scripts/spm-trait-helpers-resolve.sh).
+// [CN] 仅用于声明引擎 trait（Xcode 工程无法指定 trait）。CI 会构建本地路径的依赖图：“React Native example iOS (Firebase SDK)” 在 macos-26 上编译并运行了演示（运行 53254661436，head 3c0378870，2027-01-02）；“iOS examples Swift package graph (Swift 6.3)” 解析该依赖图（scripts/spm-trait-helpers-resolve.sh）。
 // [EN] The library is the local checkout, so it can be debugged from the example. The symlink gives the path package the
 //      mirror's name (CYLTabBarController-Swift), so it replaces the mirror that other packages in this graph ask for.
 // [CN] 库使用本地仓库源码，便于在示例中调试。软链接使本地包与镜像同名（CYLTabBarController-Swift），从而替代依赖图中其他包所要求的镜像。

@@ -1,15 +1,30 @@
 // swift-tools-version: 6.1
 // [EN] The React Native component for apps that use Swift Package Manager (`npx react-native spm add`). Started from
-//      `npx react-native spm scaffold` (React Native 0.88.0) and edited by hand: the tab bar comes from the published mirror.
+//      `npx react-native spm scaffold` (React Native 0.88.0) and edited by hand. In a checkout that pins the library locally (`example/ios/CYLTabBarTraits`),
+//      the tab bar comes from the local path; the npm package has no `example/` and uses the published mirror.
 //      The two relative paths are where React Native's autolinking links this folder (`build/generated/autolinking/libs/Cyltabbar`).
 //      `Cyltabbar.podspec` stays: React Native's CLI registers an iOS library only when a podspec exists.
-//      UNVERIFIED (2026-12-06, never built).
-// [CN] 供使用 Swift Package Manager 的 React Native App（`npx react-native spm add`）。由 `spm scaffold`（0.88.0）生成后手工修改：
-//      TabBar 取自已发布镜像。两个相对路径对应自动链接放置本目录的位置。保留 `Cyltabbar.podspec`：React Native CLI 只有找到 podspec
-//      才会注册 iOS 库。未验证（2026-12-06，从未编译）。
+//      Built by CI: "React Native example iOS (Firebase SDK)" built and ran the demo on macos-26 (run 53254661436, head 3c0378870, 2027-01-02).
+// [CN] 供使用 Swift Package Manager 的 React Native App（`npx react-native spm add`）。由 `spm scaffold`（0.88.0）生成后手工修改。
+//      在固定本地库的检出中（`example/ios/CYLTabBarTraits`），TabBar 取自本地路径；npm 包不含 `example/`，使用已发布镜像。
+//      两个相对路径对应自动链接放置本目录的位置。保留 `Cyltabbar.podspec`：React Native CLI 只有找到 podspec 才会注册 iOS 库。
+//      CI 已编译：“React Native example iOS (Firebase SDK)” 在 macos-26 上编译并运行了演示（运行 53254661436，head 3c0378870，2027-01-02）。
+import Foundation
 import PackageDescription
 
 let tabBar = "CYLTabBarController-Swift"
+// [EN] In this repository's checkout the example's `CYLTabBarTraits` links the library by the local path `Example-Swift/LocalPackages/CYLTabBarController-Swift`.
+//      The same local path is used here, so the graph has one `cyltabbarcontroller-swift` (no "Conflicting identity"). The npm package does not ship
+//      `example/`, so an app that installs it still gets the mirror below.
+// [CN] 在本仓库的检出中，示例的 `CYLTabBarTraits` 以本地路径 `Example-Swift/LocalPackages/CYLTabBarController-Swift` 引用库。这里使用同一本地路径，
+//      依赖图中只有一个 `cyltabbarcontroller-swift`（不再出现 “Conflicting identity”）。npm 包不含 `example/`，所以安装它的 App 仍使用下面的镜像。
+let packageFolder = URL(fileURLWithPath: Context.packageDirectory).resolvingSymlinksInPath()
+let localLibraryFolder = packageFolder.appendingPathComponent("../../Example-Swift/LocalPackages/\(tabBar)").standardized
+let examplePinsLocalLibrary = FileManager.default.fileExists(atPath: packageFolder.appendingPathComponent("example/ios/CYLTabBarTraits/Package.swift").path)
+    && FileManager.default.fileExists(atPath: localLibraryFolder.appendingPathComponent("Package.swift").path)
+let tabBarDependency: Package.Dependency = examplePinsLocalLibrary
+    ? .package(path: localLibraryFolder.path)
+    : .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6")
 let flags: [CSetting] = [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])]
 
 let package = Package(
@@ -19,7 +34,7 @@ let package = Package(
     dependencies: [
         .package(name: "ReactNative", path: "../../../../xcframeworks"),
         .package(name: "React-GeneratedCode", path: "../../../ios"),
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6"),
+        tabBarDependency,
     ],
     targets: [
         .target(

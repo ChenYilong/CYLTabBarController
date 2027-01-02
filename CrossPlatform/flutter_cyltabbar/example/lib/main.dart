@@ -123,7 +123,7 @@ CYLTabBarPlusButton _plusButton({
   selectedImage:
       selectedImage ?? const CYLTabBarImage.asset('assets/post_highlight.png'),
   selectedTitleColor: '#34C759',
-  titleFont: 9.5,
+  titleFont: 10,
   index: 2,
   size: const Size(55, 80),
   // A skin's image is drawn in the plus image's frame, aspect fit (`-updatePlusButtonWithAttributes:`).

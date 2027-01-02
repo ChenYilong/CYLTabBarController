@@ -242,7 +242,10 @@ function skinnedItems(skin: CYLSkin, riveIcons = false): CYLTabBarItem[] {
 
 /** The plus button in a skin (`cyl_plusButtonAttributesForTabBarController:`). 皮肤中的 PlusButton。 */
 function skinnedPlusButton(skin: CYLSkin): CYLTabBarPlusButton {
-  const plusButton = { ...PLUS_BUTTON, title: t(PLUS_BUTTON.title as string) };
+  // A skin with a tint colors the tab titles the same way (skinnedConfiguration), so the plus title follows it.
+  // 带 tint 的皮肤同样为 Tab 标题着色（skinnedConfiguration），因此 PlusButton 标题随之变化。
+  const tabColors = skin.tint ? { titleColor: skin.normal ?? '#8E8E93', selectedTitleColor: skin.tint } : {};
+  const plusButton = { ...PLUS_BUTTON, ...tabColors, title: t(PLUS_BUTTON.title as string) };
   if (skin.icons) {
     const icon = THEME_ICONS[skin.icons.at(-1)!]!.image;
     return { ...plusButton, image: icon, selectedImage: icon };
@@ -692,8 +695,11 @@ const PLUS_BUTTON: CYLTabBarPlusButton = {
   title: 'Post',
   image: require('./assets/post_normal.png'),
   selectedImage: require('./assets/post_highlight.png'),
+  // The tab titles' colors and font (CONFIGURATION's Default theme): an aligned title takes them, so the plus title matches.
+  // 与 Tab 标题相同的颜色与字体（CONFIGURATION 的 Default 主题）：标题对齐时使用它们，因此 PlusButton 标题与 Tab 一致。
+  titleColor: '#FF0000',
   selectedTitleColor: '#34C759',
-  titleFont: 9.5,
+  titleFont: 10,
   index: 2,
   size: [55, 80],
   // A skin's image is drawn in the plus image's frame, aspect fit (`-updatePlusButtonWithAttributes:`).
