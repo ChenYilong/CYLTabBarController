@@ -10,6 +10,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
+import 'gradient_page.dart';
 import 'playback_controls.dart';
 
 final bool _chinese = PlatformDispatcher.instance.locale.languageCode == 'zh';
@@ -17,7 +18,6 @@ final bool _chinese = PlatformDispatcher.instance.locale.languageCode == 'zh';
 // MARK: - Course styles (Styles/CustomFont.swift; the app is dark: Assets.xcassets/Colors) 课程样式
 
 const Color _background = Color(0xFF25254B);
-const Color _background2 = Color(0xFF17203A);
 const TextStyle _largeTitle = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 34, color: Colors.white);
 const TextStyle _title2 = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 24, color: Colors.white);
 const TextStyle _title3 = TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 20, color: Colors.white);
@@ -123,8 +123,7 @@ class _HomePage extends StatelessWidget {
   const _HomePage();
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: _background,
+  Widget build(BuildContext context) => GradientPage(
         child: Column(children: [
           const _NavigationBar('Chat'),
           Expanded(
@@ -265,8 +264,7 @@ class _SideMenuPageState extends State<_SideMenuPage> {
       );
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: _background2,
+  Widget build(BuildContext context) => GradientPage(
         child: Column(children: [
           const _NavigationBar('Search', color: _background),
           Expanded(
@@ -324,8 +322,7 @@ class _OnboardingPageState extends State<_OnboardingPage> {
   bool _pressed = false;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: _background,
+  Widget build(BuildContext context) => GradientPage(
         child: Stack(children: [
           Positioned(
             left: 200,
@@ -401,8 +398,7 @@ class _BellPageState extends State<_BellPage> {
   static const TextStyle _link = TextStyle(color: Color(0xFF0A84FF), fontSize: 17, fontWeight: FontWeight.w600);
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: Colors.black,
+  Widget build(BuildContext context) => GradientPage(
         child: Column(children: [
           const _NavigationBar('Bell'),
           Expanded(
@@ -519,8 +515,7 @@ class _SignInPageState extends State<_SignInPage> {
       );
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: _background,
+  Widget build(BuildContext context) => GradientPage(
         child: Column(children: [
           const _NavigationBar('User'),
           Expanded(

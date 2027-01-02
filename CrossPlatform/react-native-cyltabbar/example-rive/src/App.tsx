@@ -26,6 +26,7 @@ import {
 import { CYLAnimationView, CYLTabBar, type CYLAnimationViewHandle, type CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
 import { useSafeAreaInsetsTop } from './safeArea';
 import { PlaybackControls, type Playback } from './PlaybackControls';
+import { GradientPage } from './GradientPage';
 
 const locale: string =
   (Platform.OS === 'ios'
@@ -36,7 +37,6 @@ const chinese = locale.startsWith('zh');
 // MARK: - Course styles (Styles/CustomFont.swift; the app is dark: Assets.xcassets/Colors) 课程样式
 
 const BACKGROUND = '#25254B';
-const BACKGROUND_2 = '#17203A';
 const font = {
   largeTitle: { fontFamily: 'Poppins-Bold', fontSize: 34 },
   title2: { fontFamily: 'Poppins-Bold', fontSize: 24 },
@@ -237,7 +237,7 @@ function SideMenuPage() {
   const [selected, setSelected] = useState('Home');
   const [dark, setDark] = useState(true);
   return (
-    <View style={[styles.flex, { backgroundColor: BACKGROUND_2 }]}>
+    <View style={[styles.flex, { backgroundColor: 'transparent' }]}>
       <NavigationBar title="Search" />
       <ScrollView contentContainerStyle={styles.bottomRoom}>
         <View style={styles.profile}>
@@ -272,7 +272,7 @@ function SideMenuPage() {
 function OnboardingPage() {
   const [pressed, setPressed] = useState(false);
   return (
-    <View style={[styles.flex, { backgroundColor: BACKGROUND }]}>
+    <View style={[styles.flex, { backgroundColor: 'transparent' }]}>
       <Image source={IMAGES.spline!} style={styles.spline} blurRadius={50} />
       <CYLAnimationView file="shapes.riv" options={{ legacy: 1 }} playing style={StyleSheet.absoluteFill} />
       <NavigationBar title="Start" />
@@ -365,7 +365,7 @@ function BellPage({ styleIndex, onStyle, iconSource, onIconSource, playback }: R
   const [svgaPlaying, setSVGAPlaying] = useState(false);
   const source = ICON_SOURCES[iconSource]!;
   return (
-    <View style={[styles.flex, styles.black]}>
+    <View style={[styles.flex, { backgroundColor: 'transparent' }]}>
       <NavigationBar title="Bell" />
       <ScrollView contentContainerStyle={styles.bottomRoom}>
         <View style={styles.bellHeader}>
@@ -424,7 +424,7 @@ function SignInPage() {
     setTimeout(() => setConfetti(false), 4000);
   };
   return (
-    <View style={[styles.flex, { backgroundColor: BACKGROUND }]}>
+    <View style={[styles.flex, { backgroundColor: 'transparent' }]}>
       <NavigationBar title="User" />
       <ScrollView contentContainerStyle={[styles.padding20, styles.bottomRoom]}>
         <View style={styles.signIn}>
@@ -525,7 +525,8 @@ export default function App() {
 
   return (
     <View style={styles.black}>
-      <View style={styles.flex}>{page}</View>
+      {/* [EN] Every page sits on the moving gradient (examples.md); the pages below draw no solid background. [CN] 每个页面位于流动渐变之上，下列页面不绘制实心背景。 */}
+      <GradientPage>{page}</GradientPage>
       <CYLTabBar
         // [EN] A new source makes a new tab bar, as Example-Rive rebuilds its root view controller. [CN] 换来源时重建 TabBar，与 Example-Rive 重建根控制器相同。
         key={iconSource}
@@ -557,7 +558,7 @@ export default function App() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  dark: { flex: 1, backgroundColor: BACKGROUND },
+  dark: { flex: 1, backgroundColor: 'transparent' },
   black: { flex: 1, backgroundColor: '#000000' },
   white: { color: '#FFFFFF' },
   whiteDim: { color: '#FFFFFF', opacity: 0.7 },

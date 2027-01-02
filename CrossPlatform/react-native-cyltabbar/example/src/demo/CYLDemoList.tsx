@@ -8,6 +8,7 @@
  */
 import { Image, Pressable, SectionList, StyleSheet, Switch, Text, View, type ImageSourcePropType } from 'react-native';
 import { CYLBadgeView, type CYLBadgeSample } from './CYLBadgeView';
+import { GradientPage } from './CYLGradientPage';
 import { DEMO_ICONS } from './icons';
 import { SKINS, THEME_ICONS, type CYLSkin } from '../CYLSkins';
 import { CYLDemoLanguage, CYLFlaggedLanguageName, CYLLanguageName, t, tDevice } from './CYLLocalization';
@@ -176,7 +177,9 @@ export function CYLDemoList({ colors, tint, values, switches, currentSkin, badge
     }
   };
 
+  // [EN] The moving day / night gradient is the page background, behind the glass tab bar (examples.md). [CN] 页面背景是流动的日夜渐变，位于玻璃 TabBar 之后。
   return (
+    <GradientPage>
     <SectionList
       onScrollBeginDrag={() => onScrollingChanged?.(true)}
       onScrollEndDrag={(event) => {
@@ -185,7 +188,7 @@ export function CYLDemoList({ colors, tint, values, switches, currentSkin, badge
         if (!velocity || (Math.abs(velocity.x) < 0.05 && Math.abs(velocity.y) < 0.05)) onScrollingChanged?.(false);
       }}
       onMomentumScrollEnd={() => onScrollingChanged?.(false)}
-      style={{ backgroundColor: colors.background }}
+      style={{ backgroundColor: 'transparent' }}
       // [EN] The last rows scroll above the bar (UNVERIFIED, static 2026-12-05). [CN] 最后几行可滚到 TabBar 上方（未验证）。
       contentContainerStyle={[styles.content, bottomOverlayInset ? { paddingBottom: bottomOverlayInset } : null]}
       sections={sections}
@@ -245,6 +248,7 @@ export function CYLDemoList({ colors, tint, values, switches, currentSkin, badge
         );
       }}
     />
+    </GradientPage>
   );
 }
 
