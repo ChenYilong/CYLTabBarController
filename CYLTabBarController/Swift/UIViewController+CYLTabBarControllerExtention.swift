@@ -163,6 +163,12 @@ extension UIViewController {
     @objc(cyl_tabButton)
     public var cyl_tabButton: UIControl? {
         @objc(cyl_tabButton) get {
+            // [EN] A scrolling bar is the library's and shows every tab: the button is its item's, never one of UIKit's hidden bar.
+            // [CN] 滚动的栏是库自己的 TabBar 且显示所有 Tab：按钮取自其 item，而不是隐藏的系统 TabBar。
+            if cylTabBarController?.cylIsScrollModeActive == true,
+               let control = CYLFlatDesignLookup.object(CYLFlatDesignLookup.tabBarItem(of: self), "tabBarButton") as? UIControl {
+                return control
+            }
             let stored = objc_getAssociatedObject(self, CYLViewControllerTabBarKeys.tabButton) as? UIControl
             // FIX: issue #605
             // [EN] A stored button that left the tab bar was replaced by UIKit (the classic tab bar does that when a tab's
@@ -570,7 +576,7 @@ extension UIViewController {
     private func cylLookUpTabButton() -> UIControl? {
         // [EN] A tab folded into the library "More" has no button: its index would reach the button of "More".
         // [CN] 收入库「更多」的 Tab 没有按钮：按下标查找会取到「更多」的按钮。
-        if let more = cylTabBarController?.cylLibraryMore {
+        if let more = cylTabBarController?.cylLibraryMore, cylTabBarController?.cylIsScrollModeActive != true {
             let content = cylGetViewControllerInsteadOfNavigation()
             if more.tabs.contains(where: { $0.cylGetViewControllerInsteadOfNavigation() === content }) {
                 return nil
