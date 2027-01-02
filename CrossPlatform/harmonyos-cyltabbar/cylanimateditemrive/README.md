@@ -33,7 +33,7 @@ CYLAnimatedItemView({
 
 | Name | What it is |
 |:---|:---|
-| `CYLRiveIcon` | The Rive view. Props `path`, `iconSize`, `selected`, `replayToken`, `loops`, `loopPolicy`; callbacks `onLoaded`, `onEnded`, `onLoadError`, `registerReplay`. |
+| `CYLRiveIcon` | The Rive view. Props `path`, `iconSize`, `selected`, `replayToken`, `loops`, `loopPolicy`; callbacks `onLoaded`, `onEnded`, `onLoadError`, `registerReplay`, `registerHold` (stop and last frame: the icon rests). |
 | `CYLRiveLoopPolicy` | `WhileSelected` (default: loops only while selected, the tab bar) or `WhilePlaying` (tags, placeholders: plays at load and loops until `loops` goes off or the item is stopped); the pure rules `isActive`, `schedulesNextPass`, `updateAction`. |
 | `CYLRiveAnimationBuilder` | `animationBuilder` for `CYLAnimatedItemView`, loop policy `WhilePlaying`. |
 | `cylRegisterRiveEngine(context?)` | Registers `Rive` (needs `arm64-v8a`) with `CYLAnimatedItemEngines`; with a context, a HAP that carries the x86_64 debug engine kit plays Rive on the x86_64 emulator. |
