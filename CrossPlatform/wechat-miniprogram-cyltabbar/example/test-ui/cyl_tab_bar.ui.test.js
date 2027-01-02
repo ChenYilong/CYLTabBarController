@@ -22,10 +22,28 @@ const CYL_CLI = require('../scripts/cyl_devtools_cli').cylDevtoolsCli();
 const CYL_SETTLE_MS = 800;
 // [EN] A slower settle for the tests that wait for a page switch on a loaded machine (test 15). [CN] 在负载高的机器上等待页面切换的测试（第 15 项）使用更长的等待。
 const CYL_SETTLE_MS_SLOW = 2500;
+// [EN] The lens travel lasts 770 ms (cyl-glass-lens); the settle waits a little longer. [CN] 透镜移动持续 770 ms（cyl-glass-lens）；等待稳定时多留一点时间。
+const CYL_TRAVEL_SETTLE_MS = 1000;
 
 let miniProgram;
 
 const cylSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * [EN] Reads the state with `read` until `ready` accepts it, at most `timeoutMs` (checked every 200 ms), and returns the last state read.
+ *      A fixed wait after a tap can end before the simulator has applied it on a slow machine; the poll ends as soon as the state is right.
+ * [CN] 用 `read` 读取状态，直到 `ready` 接受为止，最多 `timeoutMs`（每 200 毫秒检查一次），返回最后读到的状态。在较慢的机器上，点击后的
+ *      固定等待可能早于模拟器应用该点击结束；轮询在状态正确时立即结束。
+ */
+async function cylUntil(read, ready, timeoutMs = 6000) {
+  const end = Date.now() + timeoutMs;
+  let value = await read();
+  while (!ready(value) && Date.now() < end) {
+    await cylSleep(200);
+    value = await read();
+  }
+  return value;
+}
 
 /**
  * [EN] A screenshot of the simulator (base64 PNG). On a slow machine (seen on Windows) DevTools sometimes answers
@@ -119,6 +137,20 @@ function cylTitleRects() {
   }));
 }
 
+/**
+ * [EN] The Liquid Glass lens expected for the slot at `index` (`.cyl-tab` slots, the plus button included). The slot's content is the
+ *      slot without its 10 pt end space (leading on the first slot, trailing on the last); the lens starts 10 pt before the content and is
+ *      20 pt wider than the content (the lens overhang of the Liquid Glass design).
+ * [CN] 第 `index` 个槽位（`.cyl-tab` 槽位，含 PlusButton）期望的液态玻璃透镜。槽位内容为去掉 10 pt 端部空白后的槽位（第一个槽位去掉
+ *      前端，最后一个槽位去掉后端）；透镜比内容前移 10 pt，并比内容宽 20 pt（液态玻璃的透镜外扩）。
+ */
+function cylExpectedLens(slots, index) {
+  const slot = slots[index];
+  const leading = index === 0 ? 10 : 0;
+  const trailing = index === slots.length - 1 ? 10 : 0;
+  return { left: slot.left + leading - 10, width: slot.width - leading - trailing + 20 };
+}
+
 before(async () => {
   miniProgram = process.env.CYL_AUTOMATOR_WS
     ? await automator.connect({ wsEndpoint: process.env.CYL_AUTOMATOR_WS })
@@ -208,6 +240,72 @@ test('the plus button title lines up with the tab titles (default and Liquid Gla
       assert.ok(Math.abs(tab.bottom - rects.plus[0].bottom) <= 1, `bottom ${tab.bottom} vs plus ${rects.plus[0].bottom} (${itemStyle || 'default'})`);
     });
   }
+  await cylSetState({ itemStyle: '' });
+});
+
+// [EN] The selection lens against the glass capsule: 4 px inside its top, bottom and (first tab) leading edge, the hairline border included.
+// [CN] 选中透镜与玻璃胶囊：上、下与（第一个 Tab 的）起始边均内缩 4 px，含细边框在内。
+test('the Liquid Glass lens sits 4 px inside the capsule', async () => {
+  await miniProgram.switchTab('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS);
+  await cylSetState({ itemStyle: 'liquidGlass' });
+  const [bar, lens, slots, icon] = await miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').createSelectorQuery()
+      .select('.cyl-tab-bar').boundingClientRect()
+      .select('.cyl-tab-item >>> .cyl-item-glass-lens').boundingClientRect()
+      .selectAll('.cyl-tab').boundingClientRect()
+      .select('.cyl-tab-item >>> .cyl-item-icon-box').boundingClientRect()
+      .exec(resolve);
+  }));
+  // [EN] Home is selected (the first slot): its lens sits 4 px inside the leading edge. [CN] Home 被选中（第一个槽位）：其透镜在起始边内缩 4 px。
+  for (const [edge, inset] of [['top', lens.top - bar.top], ['bottom', bar.bottom - lens.bottom], ['left', lens.left - bar.left]]) {
+    assert.ok(inset >= 3.5 && inset <= 4.5, `${edge} inset ${inset}`);
+  }
+  assert.ok(Math.abs((lens.top - bar.top) - (bar.bottom - lens.bottom)) <= 0.5, `not centered: top ${lens.top - bar.top}, bottom ${bar.bottom - lens.bottom}`);
+  // [EN] iOS: a 54 pt high capsule, as wide as its button (the button is the capsule). [CN] iOS：胶囊高 54 pt，与其按钮等宽（按钮即胶囊）。
+  assert.ok(Math.abs(lens.height - 54) <= 0.5, `height ${lens.height}`);
+  const expected = cylExpectedLens(slots, 0);
+  assert.ok(Math.abs(lens.left - expected.left) <= 0.5, `left ${lens.left}, expected ${expected.left}`);
+  assert.ok(Math.abs(lens.width - expected.width) <= 0.5, `width ${lens.width}, expected ${expected.width}`);
+  // [EN] The lens is centred on its icon. [CN] 透镜与其图标居中对齐。
+  assert.ok(Math.abs((lens.left + lens.width / 2) - (icon.left + icon.width / 2)) <= 1, `lens centre ${lens.left + lens.width / 2}, icon centre ${icon.left + icon.width / 2}`);
+  await cylSetState({ itemStyle: '' });
+});
+
+// [EN] A tap on a neighbouring tab moves the lens from the previous tab to the tapped one (0.77 s, cyl-glass-lens), then it sits on the tab.
+// [CN] 点击相邻 Tab 时，透镜从上一个 Tab 移动到被点击的 Tab（0.77 s，cyl-glass-lens），之后停在该 Tab 上。
+test('a tap on a neighbouring tab travels the lens from the previous tab and settles on the tapped one', async () => {
+  await cylSetState({ itemStyle: 'liquidGlass' });
+  const before = await cylTabBar();
+  const from = before.slots.findIndex((slot) => slot.selected);
+  const to = [from + 1, from - 1].find((index) => index >= 0 && index < before.slots.length && !before.slots[index].isPlusButton);
+  assert.ok(to !== undefined, 'a neighbouring tab exists');
+  const readSlots = () => miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').createSelectorQuery()
+      .selectAll('.cyl-tab').boundingClientRect()
+      .select('.cyl-tab-item >>> .cyl-item-glass-lens').boundingClientRect()
+      .exec((result) => resolve({ slots: result[0], lens: result[1] }));
+  }));
+  const tapKey = (key) => miniProgram.evaluate((tapped) => {
+    const pages = getCurrentPages();
+    pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').cylOnTap({ currentTarget: { dataset: { key: tapped } } });
+  }, key);
+  const start = await readSlots();
+  await tapKey(before.slots[to].key);
+  const during = await readSlots();
+  const lo = Math.min(start.slots[from].left, start.slots[to].left) - 6;
+  const hi = Math.max(start.slots[from].left, start.slots[to].left) + 6;
+  // [EN] Between the two tabs while it travels (the stretch moves the edges a little). [CN] 移动时位于两个 Tab 之间（形变使边缘略有移动）。
+  assert.ok(during.lens.left >= lo && during.lens.left <= hi, `lens ${during.lens.left} between ${lo} and ${hi}`);
+  await cylSleep(CYL_TRAVEL_SETTLE_MS);
+  const after = await readSlots();
+  const expected = cylExpectedLens(after.slots, to);
+  assert.ok(Math.abs(after.lens.left - expected.left) <= 0.5, `lens ${after.lens.left}, expected ${expected.left}`);
+  assert.ok(Math.abs(after.lens.width - expected.width) <= 0.5, `lens width ${after.lens.width}, expected ${expected.width}`);
+  await tapKey(before.slots[from].key);
+  await cylSleep(CYL_TRAVEL_SETTLE_MS);
   await cylSetState({ itemStyle: '' });
 });
 
@@ -751,7 +849,7 @@ test('the tabs and the launch sequence match the Objective-C example (docs/ObjC-
   // [EN] Item 55: on Liquid Glass a tap that selects a tab turns its badge into a dot of the same color.
   // [CN] 第 55 项：液态玻璃下选中 Tab 的点击把其角标变为同色红点。
   await cylTap('city');
-  state = await bar();
+  state = await cylUntil(bar, (value) => value.slots.some((slot) => slot.key === 'city' && slot.badge === '•'));
   assert.equal(byKey('city').selected, true);
   assert.deepEqual([byKey('city').badge, byKey('city').badgeItem.color], ['•', '#AF52DE']);
 
@@ -1138,12 +1236,15 @@ test('the plus button is at the bar centre within 1 px, also with long titles an
     const pages = getCurrentPages();
     const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
     setTimeout(() => {
-      bar.createSelectorQuery().select('.cyl-tab-bar').boundingClientRect().selectAll('.cyl-tab').boundingClientRect()
+      bar.createSelectorQuery().select('.cyl-tab-bar').boundingClientRect()
+        .selectAll('.cyl-tab-item >>> .cyl-item-icon-box').boundingClientRect()
         .select('.cyl-plus-button').boundingClientRect().exec((result) => {
-          const widths = result[1].map((rect) => rect.right - rect.left);
+          // [EN] The centres of the icons and of the plus button, in order: the steps between neighbours must be equal (1 px). [CN] 图标与 PlusButton 的中心按顺序排列：相邻中心的间距必须相等（1 px）。
+          const centres = result[1].map((rect) => (rect.left + rect.right) / 2).concat([(result[2].left + result[2].right) / 2]).sort((a, b) => a - b);
+          const steps = centres.slice(1).map((x, i) => x - centres[i]);
           resolve({
             offset: Math.abs((result[2].left + result[2].right) / 2 - (result[0].left + result[0].right) / 2),
-            spread: Math.max(...widths) - Math.min(...widths),
+            spread: Math.max(...steps) - Math.min(...steps),
           });
         });
     }, 600);

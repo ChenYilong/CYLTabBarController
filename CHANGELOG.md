@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: Mini Program Liquid Glass follows the iOS reference (fe07a6200) for the glass PlusButton badge, title size, glass inset, pressed countdown, light bar and tap travel / 修复：小程序液态玻璃按 iOS 参考（fe07a6200）调整玻璃 PlusButton 角标、标题字号、玻璃内缩、按下的倒计时、浅色栏与点击时的透镜移动
+
+- **[EN]** The glass PlusButton badge is 19 pt (radius 9.5, 9 pt Semibold). The animated item title is 15 pt (was 14). The unset glass inset is 14 pt. A pressed countdown fades its icon and title to 0.5. The light bar is `#F9F9F9` over white. A tap travels the lens 0.77 s to a neighbour and 1.5 s across three tabs. **Behaviour change:** an explicit `contentHorizontalInset` of `cyl-animated-item` is now the inset itself, where it used to add 4 px (20 renders as 20, was 24; 0 renders as 0). A countdown item now uses its resolved inset as the whole side padding (14 px by default on glass); when no inset variable is set, its side padding remains 12 px.
+- **[CN]** 玻璃上的 PlusButton 角标为 19 pt（圆角 9.5，9 pt Semibold）。动画项标题为 15 pt（原为 14）。未设置时的玻璃内缩为 14 pt。按下的倒计时把图标与标题淡到 0.5。浅色栏在白色上为 `#F9F9F9`。点击时透镜移到相邻 Tab 用 0.77 s，跨三个 Tab 用 1.5 s。**行为变化：** `cyl-animated-item` 显式设置的 `contentHorizontalInset` 即为内缩，原先再加 4 px（20 渲染为 20，原为 24；0 渲染为 0）。倒计时条目现在把解析后的内缩值作为完整侧向内边距（玻璃默认 14 px）；未设置内缩变量时，侧向内边距仍为 12 px。
+
 ### Changed: static icon tinting follows the iOS rules on Android, HarmonyOS and the Mini Program / 变更：Android、鸿蒙与小程序的静态图标着色改按 iOS 规则
 
 - **[EN]** These are visible changes, also for apps that never set a rendering mode. To tint a named image again, set `CYLTabBarItemIconRenderingMode` / `CYLTabBarControllerIconRenderingMode` to `"template"`. iOS is not changed.

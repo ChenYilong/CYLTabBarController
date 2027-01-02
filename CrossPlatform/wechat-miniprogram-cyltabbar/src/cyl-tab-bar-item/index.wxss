@@ -79,22 +79,98 @@
  * [EN] CYLTabBarItemStyle "flat": the rules above, unchanged (the item as it always was).
  *      CYLTabBarItemStyle "liquidGlass": the selected item sits on a frosted glass lens, a translucent tint with blur
  *      and saturation and an inner top highlight, sized and colored like the iOS lens. The lens
- *      springs in when the tab becomes selected, and any glass item presses in on touch. Design ideas from
+ *      springs in when the tab becomes selected, and grows while its item is pressed. Design ideas from
  *      tyfuser/chatnote-miniprogram (layered glass tokens), Akenaiai/sports-checkin-miniprogram (spring easing
  *      cubic-bezier(0.19, 1, 0.22, 1), scale-in); size and colors measured on the iOS example. No code copied.
  * [CN] CYLTabBarItemStyle "flat"：上面的规则，不变（Item 原有的样子）。
  *      CYLTabBarItemStyle "liquidGlass"：选中的 Item 位于磨砂玻璃透镜上：带模糊与饱和度的半透明底色、亮边、顶部内高光
- *      ，尺寸与颜色与 iOS 透镜一致。Tab 被选中时透镜弹入，玻璃 Item 按下时内缩。设计思路来自
+ *      ，尺寸与颜色与 iOS 透镜一致。Tab 被选中时透镜弹入，玻璃 Item 按下时放大。设计思路来自
  *      tyfuser/chatnote-miniprogram（分层玻璃变量）、Akenaiai/sports-checkin-miniprogram（弹性曲线
  *      cubic-bezier(0.19, 1, 0.22, 1)、缩放进入）；尺寸与颜色按 iOS 示例测量。未复制代码。
  */
+/* [EN] As on iOS, a held glass item grows its lens by 8 pt on each side and to 70 pt high (the iOS reference: 100.6 x 70 on Pond,
+ *      109.7 x 70 on Messages, the button plus 8 pt per side; the resting capsule is 54 pt high), centred on the bar. The icon keeps
+ *      its size. Duration and curve were not measured; they approximate the press springs in bilalgursen/liquid-glass, from
+ *      unzoid/liquid-glass (both MIT).
+ * [CN] 与 iOS 一致，按住时透镜每侧加宽 8 pt、高为 70 pt（iOS 参考：Pond 上 100.6 x 70，Messages 上 109.7 x 70：按钮加每侧 8 pt；
+ *      静止时胶囊高 54 pt），在 TabBar 中居中。图标尺寸不变。时长与曲线未测量，近似 bilalgursen/liquid-glass 中源自
+ *      unzoid/liquid-glass 的按压弹簧（均为 MIT）。 */
+/* [EN] The side padding is the button's, as on iOS: the Messages reference button is 93.73 pt and its title 47.7 pt (143 px at 3 px per pt),
+ *      so (93.73 - 47.7) / 2 = 23.0 pt per side. The slots share the bar equally (`.cyl-tab`, min-width 0, so the PlusButton stays centred), so a
+ *      button is its slot, narrower than the iOS Messages button; the lens fills the slot. The title may use the whole button, so a label that
+ *      fits is never cut.
+ * [CN] 侧边内边距属于按钮，与 iOS 一致：消息参考按钮 93.73 pt，其标题 47.7 pt（3 px/pt 下为 143 px），故 (93.73 - 47.7) / 2 = 23.0 pt（每侧）。
+ *      槽位等分（`.cyl-tab`，min-width 0，使 PlusButton 居中），因此按钮即槽位，比 iOS 的消息按钮窄；透镜充满槽位。标题可以占满整个按钮，
+ *      因此放得下的标题不会被截断。 */
 .cyl-item-style-liquidGlass {
   position: relative;
-  transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+  box-sizing: border-box;
+  --cyl-item-side-padding: 23px;
+  padding: 0 var(--cyl-item-side-padding);
+}
+.cyl-item-style-liquidGlass.cyl-item-pressed {
+  /* [EN] Held, the lens is clear and unblurred: the reference's held pictures show the colors behind it, not a white tint.
+   * [CN] 按住时透镜透明且不模糊：参考的按住图中透出背后的颜色，没有白色底色。 */
+  --cyl-lens-fill: transparent;
+  --cyl-lens-backdrop: none;
+}
+/* [EN] The lens reaches past its slot by the overhang the bar sets (`--cyl-lens-overhang-*`, 10 pt per side, the bar's ends included); the
+ *      item's own box stays the slot, so taps stay in the slot. A held lens adds 8 pt on each side.
+ * [CN] 透镜在槽位之外伸出 TabBar 设置的 overhang（`--cyl-lens-overhang-*`，每侧 10 pt，两端同样）；Item 自身的盒子仍是槽位，
+ *      因此点击只在槽位内。按住时透镜每侧再加宽 8 pt。 */
+.cyl-item-style-liquidGlass .cyl-item-glass-lens {
+  left: calc(-1 * var(--cyl-lens-overhang-left, 0px));
+  right: calc(-1 * var(--cyl-lens-overhang-right, 0px));
+}
+.cyl-item-style-liquidGlass.cyl-item-pressed .cyl-item-glass-lens {
+  top: -4px;
+  bottom: -4px;
+  left: calc(-8px - var(--cyl-lens-overhang-left, 0px));
+  right: calc(-8px - var(--cyl-lens-overhang-right, 0px));
+}
+.cyl-item-style-liquidGlass .cyl-item-glass-lens {
+  transition: top 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), bottom 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), right 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cyl-item-style-liquidGlass.cyl-item-pressed .cyl-item-glass-lens {
+  transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.25s cubic-bezier(0.22, 1, 0.36, 1), right 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cyl-item-style-liquidGlass.cyl-item-pressed {
-  transform: scale(0.92);
+/* [EN] Titles on glass (see cyl-tab-bar). [CN] 玻璃上的标题（见 cyl-tab-bar）。 */
+.cyl-item-style-liquidGlass .cyl-item-title {
+  color: #000000;
+}
+
+.cyl-item-style-liquidGlass.cyl-item-dark .cyl-item-title {
+  color: #ffffff;
+}
+
+.cyl-item-style-liquidGlass.cyl-item-selected .cyl-item-title {
+  color: #0088ff;
+}
+
+.cyl-item-style-liquidGlass.cyl-item-dark.cyl-item-selected .cyl-item-title {
+  color: #0091ff;
+}
+
+/* [EN] Glass titles are Medium, Semibold when selected (the iOS reference). A font weight from the configuration is an
+ *      inline style and still wins.
+ * [CN] 玻璃标题为 Medium，选中时为 Semibold（iOS 参考）。配置中的字重是内联样式，仍然优先。 */
+.cyl-item-style-liquidGlass .cyl-item-title {
+  font-weight: 500;
+}
+
+.cyl-item-style-liquidGlass.cyl-item-selected .cyl-item-title {
+  font-weight: 600;
+}
+
+/* [EN] The side padding above belongs to the button, not to the label: the title may use the whole button (content plus both paddings),
+ *      so a label that fits is never cut (on equal-width slots a title was cut to an ellipsis); a longer one ends in an ellipsis at the lens edge.
+ * [CN] 上面的侧边内边距属于按钮，不属于标题：标题可以占满整个按钮（内容加两侧内边距），因此放得下的标题不会被截断（等宽槽位下标题曾被省略）；
+ *      更长的标题在透镜边缘以省略号结束。 */
+.cyl-item-style-liquidGlass .cyl-item-title {
+  max-width: calc(100% + var(--cyl-item-side-padding) + var(--cyl-item-side-padding));
 }
 
 .cyl-item-style-liquidGlass .cyl-item-icon-box,

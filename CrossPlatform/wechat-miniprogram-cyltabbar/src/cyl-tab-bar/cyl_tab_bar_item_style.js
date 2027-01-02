@@ -2,14 +2,14 @@
  * [EN] CYLTabBarItemStyle: the look of a tab item, one enum for cyl-tab-bar-item and cyl-tab-bar. `flat` is the item as
  *      it always was (icon and title, the iOS CYLFlatDesignTabBarItem); `liquidGlass` puts the selected item on a
  *      frosted glass lens (translucent tint, blur and saturation, a light rim and an inner highlight) that springs in
- *      when the tab is selected and presses in on touch, and the bar becomes a floating glass capsule. cyl-tab-bar
+ *      when the tab is selected and grows while pressed, and the bar becomes a floating glass capsule. cyl-tab-bar
  *      takes the style at initialization (`item-style`, or from CYLTabBarControllerStyleType when it is not set),
  *      gives it to every item, and switches it at run time (`cylSetItemStyle`). The glass look follows the design
  *      ideas of tyfuser/chatnote-miniprogram, Akenaiai/sports-checkin-miniprogram and 1994Umbrella/mirror-landing; no
  *      code was copied.
  * [CN] CYLTabBarItemStyle：Tab Item 的外观，cyl-tab-bar-item 与 cyl-tab-bar 共用这一个枚举。`flat` 为 Item 原有的样子
  *      （图标与标题，对应 iOS 的 CYLFlatDesignTabBarItem）；`liquidGlass` 让选中的 Item 位于磨砂玻璃透镜上（半透明底色、
- *      模糊与饱和度、亮边与内高光），Tab 被选中时透镜弹入，按下时内缩，TabBar 变为悬浮的玻璃胶囊。cyl-tab-bar 在初始化
+ *      模糊与饱和度、亮边与内高光），Tab 被选中时透镜弹入，按下时透镜放大，TabBar 变为悬浮的玻璃胶囊。cyl-tab-bar 在初始化
  *      时接收样式（`item-style`，未设置时由 CYLTabBarControllerStyleType 推出），交给每个 Item，并可在运行时切换
  *      （`cylSetItemStyle`）。玻璃外观参考 tyfuser/chatnote-miniprogram、Akenaiai/sports-checkin-miniprogram 与
  *      1994Umbrella/mirror-landing 的设计思路；未复制代码。

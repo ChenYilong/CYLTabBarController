@@ -1,2 +1,2 @@
 <!-- [EN] The lens (decoration). [CN] 透镜（装饰）。 -->
-<view class="cyl-glass-lens cyl-glass-lens-{{lensStyle === 'skeuomorphic' ? 'skeuomorphic' : 'regular'}} {{isDark ? 'cyl-glass-lens-dark' : ''}} {{animated ? '' : 'cyl-glass-lens-still'}}" aria-hidden="true"></view>
+<view class="cyl-glass-lens cyl-glass-lens-{{lensStyle === 'skeuomorphic' ? 'skeuomorphic' : 'regular'}} {{isDark ? 'cyl-glass-lens-dark' : ''}} {{animated ? '' : 'cyl-glass-lens-still'}} {{travelX && animated ? 'cyl-glass-lens-travel' : ''}}" style="--cyl-travel-x: {{travelX}}px; --cyl-travel-ms: {{travelMs || 770}}ms;" aria-hidden="true"></view>

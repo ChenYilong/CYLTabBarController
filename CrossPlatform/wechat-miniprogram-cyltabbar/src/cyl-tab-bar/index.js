@@ -21,6 +21,7 @@ const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } 
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
+const { cylLensTravelOffset, cylLensTravelDuration } = require('./cyl_lens_travel');
 const { CylTapRecovery, touchId } = require('../cyl-utils/cyl_tap_recovery');
 const { createOrderSession, DEFAULT_ORDER_KEY } = require('../cyl-utils/cyl_more_sheet_session');
 const { createWxOrderStorage } = require('../cyl-utils/cyl_order_storage');
@@ -44,12 +45,19 @@ const CYL_LIQUID_GLASS_BAR_HEIGHT = 62;
 const CYL_ITEM_ICON_HEIGHT = 28;
 const CYL_ITEM_TITLE_HEIGHT = 14;
 const CYL_PLUS_TITLE_HEIGHT = 14;
+// [EN] The glass tab titles' move down to the iOS height (35.7 pt; master placed them 2.2 pt higher). [CN] 玻璃上 Tab 标题下移至 iOS 高度（35.7 pt；master 的位置高 2.2 pt）。
+const CYL_GLASS_TITLE_SHIFT = 2.2;
+// [EN] The 10 pt of end padding the first glass slot carries (index.wxss; the same 10 pt overhang at every end). [CN] 首个玻璃槽位带有的 10 pt 端部内边距（index.wxss；两端同为 10 pt 的 overhang）。
+const CYL_GLASS_END_SPACE = 10;
 
 /**
  * [EN] The line of the tab titles, from the first tab: its icon height (animation or image size, else 28 px, as
- *      cyl-tab-bar-item draws it) and the vertical offset of its title (CYLTabBarItemTitlePositionAdjustment).
- * [CN] Tab 标题所在的行，取自第一个 Tab：其图标高度（动画或图片尺寸，否则 28 px，与 cyl-tab-bar-item 的绘制一致）与其
- *      标题的垂直偏移（CYLTabBarItemTitlePositionAdjustment）。
+ *      cyl-tab-bar-item draws it) and the vertical offset of its title (CYLTabBarItemTitlePositionAdjustment). Glass tab
+ *      titles move down by CYL_GLASS_TITLE_SHIFT (2.2 pt) to the iOS reference (35.7 pt), added to their own offset in cylSlot.
+ *      The PlusButton title follows the same line.
+ * [CN] Tab 标题所在的行，取自第一个 Tab：其图标高度（动画或图片尺寸，否则 28 px，与 cyl-tab-bar-item 的绘制一致）与其标题的垂直偏移
+ *      （CYLTabBarItemTitlePositionAdjustment）。玻璃上的 Tab 标题下移 CYL_GLASS_TITLE_SHIFT（2.2 pt）至 iOS 参考（35.7 pt），
+ *      在 cylSlot 中加到其自身偏移上。PlusButton 标题跟随同一行。
  */
 /**
  * [EN] The classic bar's height: `tabBarHeight` when the app sets one (more than 0), else the system tab bar's 48 px.
@@ -76,6 +84,15 @@ function cylCatcherStyle(glass, tabBarHeight, slots) {
   return glass
     ? `height: calc(${CYL_LIQUID_GLASS_BAR_HEIGHT}px + max(8px, env(safe-area-inset-bottom)) + ${raise}px);`
     : `height: calc(${cylBarHeight(tabBarHeight)}px + env(safe-area-inset-bottom) + ${raise}px);`;
+}
+
+/**
+ * [EN] A glass tab's title offset: its own offset with CYL_GLASS_TITLE_SHIFT added to the vertical part.
+ * [CN] 玻璃 Tab 的标题偏移：自身偏移，其垂直分量加上 CYL_GLASS_TITLE_SHIFT。
+ */
+function cylGlassTitleOffset(offset) {
+  const own = offset || {};
+  return { horizontal: own.horizontal || 0, vertical: (own.vertical || 0) + CYL_GLASS_TITLE_SHIFT };
 }
 
 function cylTitleLine(slots) {
@@ -110,7 +127,7 @@ const CYL_PLAYBACK_WINDOW = 3000;
  * [CN] 最后被点击的 Tab，App 中所有 TabBar 共享（每个 Tab 页面都有自己的 TabBar）。被点击而显示的页面立即绘制这个选中项，
  *      而不是自己过期的选中项（之前透镜先停在上一个 Tab，随后才跳过去）。
  */
-const cylLastSelection = { context: '', key: '', time: 0 };
+const cylLastSelection = { context: '', key: '', time: 0, from: '', lefts: null, leftKeys: null };
 
 /**
  * [EN] Every attached bar of the app. A tap selects the tab in each bar of the same configuration context at once, so
@@ -538,13 +555,18 @@ function cylNoteTap(bar, key, isRow) {
 }
 
 /**
- * [EN] Select and play at once on the tapped bar; the page's own bar continues the playback (cylPlayback).
- * [CN] 在被点击的 TabBar 上立即选中并播放；页面自己的 TabBar 继续该播放（cylPlayback）。
+ * [EN] Select and play at once on the tapped bar; the page's own bar continues the playback (cylPlayback). The lens travels from `from`
+ *      (the tab selected before the tap) on the tapped bar and, on the other bars, from the same place.
+ * [CN] 在被点击的 TabBar 上立即选中并播放；页面自己的 TabBar 继续该播放（cylPlayback）。透镜从点击前选中的 `from` 移动；其他 TabBar
+ *      从同一位置移动。
  */
-function cylSelectTapped(tapped, context, key) {
+function cylSelectTapped(tapped, context, key, from) {
   cylLastSelection.context = context;
   cylLastSelection.key = key;
   cylLastSelection.time = Date.now();
+  cylLastSelection.from = from;
+  cylLastSelection.lefts = tapped.cylSlotLefts || null;
+  cylLastSelection.leftKeys = tapped.cylSlotLeftKeys || null;
   tapped.cylSelect(key, true);
   cylLiveBars.forEach((bar) => {
     if (bar !== tapped) {
@@ -684,6 +706,9 @@ Component({
     cylCardAnchor: null,
     cylCardMetrics: null,
     cylCardRtl: false,
+    // [EN] The bar reads right to left (its computed direction, cylMeasureDirection): the glass end spaces are mirrored (index.wxss, cyl-rtl).
+    // [CN] TabBar 是否从右到左（其计算方向，cylMeasureDirection）：玻璃的端部空白镜像（index.wxss，cyl-rtl）。
+    cylRtl: false,
     // [EN] The long press card (the same cyl-tab-card): open or not, its rows, and which rows the card shows ('more' or 'press'; kept while the card fades out).
     // [CN] 长按卡片（同一个 cyl-tab-card）：是否打开、各行，以及卡片显示哪一组行（'more' 或 'press'；淡出期间保持不变）。
     cylPressOpen: false,
@@ -720,6 +745,12 @@ Component({
     //      switch draws its lens at once. [CN] 玻璃透镜是否弹入：只在本实例上的点击时（见 cylSelect）。页面切换后显示的 TabBar
     //      立即绘制透镜。
     cylLensAnimated: false,
+    // [EN] The tab a tap travels its lens to, and the px offset it starts from (0 = no travel). [CN] 点击移动透镜到达的 Tab，以及透镜开始的 px 偏移（0 = 不移动）。
+    cylLensTravelKey: '',
+    cylLensTravelX: 0,
+    cylLensTravelMs: 0,
+    // [EN] The key of the tab or plus button a touch holds, '' when none: the lens moves to it (cyl-tab-bar-item `lens-on`). [CN] 被触摸按住的 Tab 或 PlusButton 的 key，没有时为 ''：透镜移到它上面（cyl-tab-bar-item 的 `lens-on`）。
+    cylHeldKey: '',
     cylTapAnimation: 'none',
     cylAnimationStyle: '',
   },
@@ -773,6 +804,7 @@ Component({
     resize(size) {
       // [EN] The card was placed for the old window. [CN] 卡片是按旧窗口定位的。
       this.cylCloseMore();
+      this.cylRemeasureSlots();
       if (this.cylLifecycle) this.cylLifecycle.onResize(size);
     },
   },
@@ -851,7 +883,10 @@ Component({
       //      does not get it, so the bar listens to the window itself. [CN] 窗口尺寸变化或旋转同样关闭卡片：页面自己的 `resize` 是页面的生命周期，
       //      custom-tab-bar 内的 TabBar 收不到它，因此 TabBar 自己监听窗口。
       if (typeof wx.onWindowResize === 'function') {
-        this.cylWindowResizeListener = () => this.cylCloseMore();
+        this.cylWindowResizeListener = () => {
+          this.cylCloseMore();
+          this.cylRemeasureSlots();
+        };
         wx.onWindowResize(this.cylWindowResizeListener);
         this.cylLifecycle.registry.addDeallocCallback((bar) => {
           if (typeof wx.offWindowResize === 'function') {
@@ -1027,12 +1062,122 @@ Component({
         cylFlipDirection: model.flipDirection,
         cylAnimationStyle: `animation-duration: ${model.animationDuration}ms;`,
         cylAnimationDuration: model.animationDuration,
-      }), () => this.cylSyncLottie(selected));
+      }), () => {
+        this.cylSyncLottie(selected);
+        this.cylMeasureSlots();
+      });
       // [EN] A sheet that is up follows the tabs (a badge, a title) without moving anything. [CN] 打开的面板跟随 Tab 的变化（角标、标题），但不移动任何东西。
       if (this.cylOrdering().isOpen()) {
         this.cylWriteData(this.cylChangedData(this.cylSheetData()));
       }
       this.cylCloseStaleCard(model);
+    },
+
+    /**
+     * [EN] The lens patch of a tap from one tab to another: the new tab's lens starts where the previous one was (the offset of
+     *      cyl_lens_travel.js) and travels to its own place. The plus button does not travel, and nothing travels before the slots are measured.
+     * [CN] 从一个 Tab 点击到另一个 Tab 时的透镜数据：新 Tab 的透镜从上一个透镜的位置开始（cyl_lens_travel.js 的偏移），移动到自己的位置。
+     *      PlusButton 不移动；槽位未测量前也不移动。
+     */
+    cylTravelPatch(fromKey, toKey, source) {
+      const slots = this.data.cylSlots || [];
+      const isPlus = (key) => slots.some((slot) => slot.key === key && slot.isPlusButton);
+      const leftKeys = source ? source.leftKeys : this.cylSlotLeftKeys;
+      const lefts = source ? source.lefts : this.cylSlotLefts;
+      const keys = leftKeys || [];
+      // [EN] A followed travel's origin was mapped where its tap was made (cylOnTap), so only a local origin is mapped here.
+      // [CN] 被跟随的移动，其起点已在点击处映射（cylOnTap），因此这里只映射本 TabBar 的起点。
+      const origin = source ? fromKey : this.cylLensOrigin(fromKey);
+      const x = isPlus(fromKey) || isPlus(toKey)
+        ? 0
+        : cylLensTravelOffset(lefts, keys.indexOf(origin), keys.indexOf(toKey));
+      if (x) {
+        return { cylLensTravelKey: toKey, cylLensTravelX: x, cylLensTravelMs: cylLensTravelDuration(Math.abs(keys.indexOf(origin) - keys.indexOf(toKey))) };
+      }
+      return this.data.cylLensTravelX ? { cylLensTravelX: 0 } : {};
+    },
+
+    /**
+     * [EN] Where a lens starts when its selected tab is `key`: a tab folded into "More" has no slot of its own, so its lens starts at the "More"
+     *      slot, where the folded tab's selected look is drawn. Any other key is its own origin.
+     * [CN] 选中 Tab 为 `key` 时透镜的起点：折叠进「More」的 Tab 没有自己的槽位，因此其透镜从「More」槽位开始，折叠 Tab 的选中外观绘制在那里。
+     *      其他 key 就是它自己的起点。
+     */
+    cylLensOrigin(key) {
+      const keys = this.cylSlotLeftKeys || [];
+      if (!key || keys.includes(key)) return key;
+      const more = (this.data.cylSlots || []).find((slot) => slot.isMore);
+      return more && keys.includes(more.key) ? more.key : key;
+    },
+
+    /**
+     * [EN] A resize changes every left edge: the slots are measured again now, not at the next render.
+     * [CN] 尺寸变化会改变每个左边缘：槽位立即重新测量，而不是等到下一次渲染。
+     */
+    cylRemeasureSlots() {
+      this.cylMeasuredSignature = null;
+      this.cylSlotLefts = null;
+      this.cylSlotLeftKeys = null;
+      this.cylMeasureLayoutGen = (this.cylMeasureLayoutGen || 0) + 1;
+      this.cylMeasureSlots();
+    },
+
+    /**
+     * [EN] Measures the left edge of every rendered slot, in slot order, for the travel of the next tap.
+     * [CN] 渲染之后按槽位顺序测量每个已渲染槽位的左边缘，供下一次点击的移动使用。
+     */
+    cylMeasureSlots() {
+      const keys = (this.data.cylSlots || []).map((slot) => slot.key);
+      // [EN] Only a mounted component can query its layout (the tests and a bar before attach have no query). [CN] 只有已挂载的组件能查询布局（测试与挂载前的 TabBar 没有查询）。
+      if (keys.length === 0 || typeof this.createSelectorQuery !== 'function') {
+        return;
+      }
+      // [EN] The left edges depend on the keys, on the style (its margins move every slot) and on the bar's width (a resize clears
+      //      cylMeasuredSignature), so a render with the same keys and style asks nothing new.
+      // [CN] 左边缘取决于 key、样式（其边距移动每个槽位）与 TabBar 宽度（尺寸变化会清空 cylMeasuredSignature），因此 key 与样式都不变的渲染不再发起测量。
+      // [EN] The titles join the signature: a language change keeps the keys but changes the direction (cyl-rtl), so it measures again. [CN] 标题计入签名：切换语言保持 key 不变，但会改变方向（cyl-rtl），因此需要重新测量。
+      const signature = `${this.data.cylStyleType || ''}\n${keys.join('\n')}\n${(this.data.cylSlots || []).map((slot) => slot.title || '').join('\n')}`;
+      if (this.cylMeasuredSignature === signature) {
+        return;
+      }
+      this.cylMeasureGen = (this.cylMeasureGen || 0) + 1;
+      const generation = this.cylMeasureGen;
+      const layoutGeneration = this.cylMeasureLayoutGen || 0;
+      const query = this.createSelectorQuery();
+      query.selectAll('.cyl-tab').boundingClientRect();
+      // [EN] The bar's direction comes with the slots (one query): right to left the glass end spaces change sides. [CN] 方向与槽位一起查询（同一次查询）：从右到左时玻璃的端部空白换边。
+      query.select('.cyl-tab-bar').fields({ computedStyle: ['direction'] });
+      query.exec((result) => {
+        const currentKeys = (this.data.cylSlots || []).map((slot) => slot.key);
+        const currentSignature = `${this.data.cylStyleType || ''}\n${currentKeys.join('\n')}\n${(this.data.cylSlots || []).map((slot) => slot.title || '').join('\n')}`;
+        if (layoutGeneration !== (this.cylMeasureLayoutGen || 0) || signature !== currentSignature) {
+          return;
+        }
+        const directionResult = result?.[1];
+        const rtl = directionResult && directionResult.direction
+          ? directionResult.direction === 'rtl'
+          : Boolean(this.data.cylRtl);
+        if (rtl !== Boolean(this.data.cylRtl)) {
+          // [EN] The class is drawn by setData: the slots are measured again after it, with the mirrored end spaces. [CN] 类由 setData 绘制：之后用镜像的端部空白重新测量槽位。
+          this.setData({ cylRtl: rtl }, () => {
+            this.cylMeasuredSignature = null;
+            this.cylMeasureSlots();
+          });
+          return;
+        }
+        const rects = result?.[0];
+        if (Array.isArray(rects) && rects.length === keys.length && generation >= (this.cylMeasuredGen || 0)) {
+          this.cylMeasuredGen = generation;
+          this.cylMeasuredSignature = signature;
+          this.cylSlotLeftKeys = keys;
+          // [EN] On glass the first slot carries 10 pt of end padding (index.wxss): its icon starts 10 pt in, so its content edge is the measured left plus 10.
+          // [CN] 玻璃样式下首个槽位带有 10 pt 的端部内边距（index.wxss）：其图标从左侧 10 pt 处开始，因此内容边缘是测得的左边缘加 10。
+          const endSpace = this.data.cylStyleType === "liquidGlass" ? CYL_GLASS_END_SPACE : 0;
+          // [EN] Right to left the first slot on the left is the last one (cyl-rtl): its end space is there. [CN] 从右到左时左侧的第一个槽位是最后一个（cyl-rtl）：其端部空白在那里。
+          const padded = this.data.cylRtl ? rects.length - 1 : 0;
+          this.cylSlotLefts = rects.map((rect, index) => rect.left + (index === padded ? endSpace : 0));
+        }
+      });
     },
 
     /**
@@ -1072,8 +1217,9 @@ Component({
     cylBuildSlots(model, selected, open = this.data.cylMoreOpen, expanded = this.data.cylMoreOpen) {
       const slots = model.items.slice(0, model.visibleCount).map((item) => this.cylSlot(item, selected));
       if (model.plusButton) {
+        const glass = this.cylTabBarItemStyle(model) === 'liquidGlass';
         slots.splice(model.plusButton.index, 0, this.cylPlusSlot(model.plusButton, selected,
-          this.cylTabBarItemStyle(model) === 'liquidGlass' ? CYL_LIQUID_GLASS_BAR_HEIGHT : cylBarHeight(this.data.tabBarHeight),
+          glass ? CYL_LIQUID_GLASS_BAR_HEIGHT : cylBarHeight(this.data.tabBarHeight),
           cylTitleLine(slots)));
       }
       if (model.more) {
@@ -1299,8 +1445,18 @@ Component({
       const color = selected ? item.selectedTitleColor : item.titleColor;
       const lottie = item.lottie;
       const isDarkBar = this.cylModel ? this.cylModel.isDark : false;
-      const iconTint = cylStateIconTint(item, false, isDarkBar);
-      const selectedIconTint = cylStateIconTint(item, true, isDarkBar);
+      // [EN] The iOS Liquid Glass colors (docs/iOS-Liquid-Glass-Look.md) are written inline, because the animated icons are tinted
+      //      with the title colors; flat keeps its own. [CN] 液态玻璃写入 iOS 的颜色（docs/iOS-Liquid-Glass-Look.md），因为动画图标
+      //      用标题颜色着色；扁平样式保持原值。
+      const glass = Boolean(this.cylModel) && this.cylTabBarItemStyle(this.cylModel) === 'liquidGlass';
+      const normalColor = glass ? (isDarkBar ? '#FFFFFF' : '#000000') : '#8E8E93';
+      let selectedColor = isDarkBar ? '#0A84FF' : '#007AFF';
+      if (glass) selectedColor = isDarkBar ? '#0091FF' : '#0088FF';
+      // [EN] A static template icon without its own color takes the title color the tab shows (the glass one on glass).
+      // [CN] 没有自身颜色的静态模板图标取 Tab 所显示的标题颜色（玻璃样式取玻璃颜色）。
+      const iconTitles = { ...item, titleColor: item.titleColor || normalColor, selectedTitleColor: item.selectedTitleColor || selectedColor };
+      const iconTint = cylStateIconTint(iconTitles, false, isDarkBar);
+      const selectedIconTint = cylStateIconTint(iconTitles, true, isDarkBar);
       // [EN] The tab is drawn by cyl-tab-bar-item, with the iOS CYLFlatDesignTabBarItem property names.
       // [CN] Tab 由 cyl-tab-bar-item 绘制，使用 iOS CYLFlatDesignTabBarItem 的属性名。
       const itemProperties = {
@@ -1312,14 +1468,16 @@ Component({
         ...cylAnimationProperties(lottie, isDarkBar),
         imageSize: item.imageSize ? `{${item.imageSize.width}, ${item.imageSize.height}}` : null,
         imageInsets: item.imageInsets,
-        titlePositionAdjustment: item.titleOffset,
+        // [EN] Glass titles move down by CYL_GLASS_TITLE_SHIFT to the iOS height; the PlusButton title follows (cylTitleLine reads this offset).
+        // [CN] 玻璃上的标题下移 CYL_GLASS_TITLE_SHIFT 至 iOS 高度；PlusButton 标题随之（cylTitleLine 读取此偏移）。
+        titlePositionAdjustment: glass ? cylGlassTitleOffset(item.titleOffset) : item.titleOffset,
         iconTint,
         selectedIconTint,
         backgroundColor: item.backgroundColor,
         selectedBackgroundColor: item.selectedBackgroundColor,
         titleTextAttributes: {
-          normal: { color: item.titleColor || '#8E8E93', font: cylTitleFont(item.titleFontStyle) },
-          selected: { color: item.selectedTitleColor || (isDarkBar ? '#0A84FF' : '#007AFF'), font: cylTitleFont(item.selectedTitleFontStyle) },
+          normal: { color: item.titleColor || normalColor, font: cylTitleFont(item.titleFontStyle) },
+          selected: { color: item.selectedTitleColor || selectedColor, font: cylTitleFont(item.selectedTitleFontStyle) },
         },
       };
       return {
@@ -1425,6 +1583,8 @@ Component({
       // [CN] CYLPlusButtonAlignsTitle（默认：有标题且没有背景图）：标题与 Tab 标题在同一行。Tab 的图标与标题在 TabBar
       //      中居中，因此其标题底边位于 TabBar 中线下方（图标 + 标题）的一半处，再加上其标题偏移；PlusButton 标题底边位于其图片下方
       //      CYL_PLUS_TITLE_HEIGHT。
+      // [EN] On glass the image keeps iOS's place, so this title sits below the tab titles (see cylTitleLine).
+      // [CN] 玻璃上图片保持 iOS 的位置，因此此标题低于 Tab 标题（见 cylTitleLine）。
       const alignedTop = barHeight / 2 + (titleLine.iconHeight + CYL_ITEM_TITLE_HEIGHT) / 2 + titleLine.titleOffset
         - CYL_PLUS_TITLE_HEIGHT - shownImageHeight;
       const top = plus.alignsTitle && titleHeight ? alignedTop : centerY - imageHeight / 2;
@@ -1473,6 +1633,12 @@ Component({
       }
       const key = event.currentTarget.dataset.key;
       const model = this.cylModel;
+      // [EN] More is not a tab: a press on it holds no lens, so the selected tab keeps its lens. [CN] More 不是 Tab：按住它不持有透镜，选中的 Tab 保留其透镜。
+      const holds = !(model && model.more && key === model.more.key);
+      // [EN] A hold on another tab ends the last lens travel: its lens is gone, so the held tab's lens must not replay that travel on release. [CN] 按住另一个 Tab 会结束上一次透镜移动：那个透镜已不在，因此松开时被按住 Tab 的透镜不得重放该移动。
+      if (holds && key !== this.data.cylHeldKey) {
+        this.setData(key === this.data.cylLensTravelKey ? { cylHeldKey: key } : { cylHeldKey: key, cylLensTravelX: 0 });
+      }
       clearTimeout(this.cylLongPressTimer);
       // [EN] A finished long press is still held by the finger that made it: a second finger that lands on another item (the first is still down) leaves its flag and its swallow timer, so the lift of the first finger is still the lift of a long press. [CN] 已完成的长按仍由做出它的手指持有：第二根手指落在另一个项上（第一根仍按着）时保留它的标记与吞掉计时器，因此第一根手指的抬起仍是长按的抬起。
       const held = this.cylLongPressed && this.cylLongPressKey !== undefined && key !== this.cylLongPressKey && Boolean(event.touches) && event.touches.length > 1;
@@ -1560,6 +1726,8 @@ Component({
         return;
       }
       clearTimeout(this.cylLongPressTimer);
+      // [EN] The lift gives a held tab's lens back to the selected tab (cylReleaseHold). [CN] 抬起把被按住的 Tab 的透镜交还给选中的 Tab（cylReleaseHold）。
+      this.cylReleaseHold();
       // [EN] The lift belongs to the finger that lifted: its own tab, not the tab of the last touchstart (two fingers). [CN] 抬起属于抬起的那根手指：它自己的 Tab，而不是最后一次 touchstart 的 Tab（双指）。
       const target = event?.currentTarget?.dataset;
       this.cylTapRecovery.end(target?.key, touchId(event));
@@ -1584,6 +1752,9 @@ Component({
       }
       this.cylTapRecovery.abort();
       this.cylCatcherRecovery.abort();
+      // [EN] The hold ends with the touch: the lens goes back to the selected tab even when no touch end reaches this page. A detached bar takes no setData.
+      // [CN] 按住随触摸结束：即使没有触摸结束事件到达此页面，透镜也交还给选中的 Tab。已 detached 的 TabBar 不再 setData。
+      if (!this.cylIsDetached()) this.cylReleaseHold();
     },
 
     /** [EN] Whether the bar was detached (no touch, tap or recovery then). [CN] TabBar 是否已 detached（此后不再处理触摸、tap 或补回）。 */
@@ -1621,6 +1792,15 @@ Component({
       clearTimeout(this.cylLongPressTimer);
       this.cylTapRecovery.cancel();
       this.cylLongPressed = false;
+      this.cylReleaseHold();
+    },
+
+    /**
+     * [EN] The touch ends or is cancelled: the held tab gives the lens back to the selected tab. A move keeps the hold (cylOnTouchMove).
+     * [CN] 触摸结束或被取消：被按住的 Tab 把透镜交还给选中的 Tab。移动不结束按住（cylOnTouchMove）。
+     */
+    cylReleaseHold() {
+      if (this.data.cylHeldKey) this.setData({ cylHeldKey: '' });
     },
 
     /**
@@ -1779,7 +1959,9 @@ Component({
         this.triggerEvent('reselect', detail);
         return;
       }
-      cylSelectTapped(this, model.context || '', key);
+      // [EN] The lens travels from `currentKey` on this bar and, on the other bars, from the same place (their own page may be shown next).
+      // [CN] 透镜从本 TabBar 的 `currentKey` 移动；其他 TabBar（之后可能显示的页面）从同一位置移动。
+      cylSelectTapped(this, model.context || '', key, this.cylLensOrigin(currentKey));
       this.triggerEvent('select', detail);
     },
 
@@ -1793,7 +1975,11 @@ Component({
         return;
       }
       if (cylTabOrder(model).includes(key)) {
-        this.cylSelect(key);
+        // [EN] A followed tap draws no spring-in, but its lens travels from the tapped bar's previous tab (cylLastSelection).
+        // [CN] 被跟随的点击不弹入，但透镜从被点击 TabBar 的上一个 Tab 移动过来（cylLastSelection）。
+        const followed = cylLastSelection.key === key && cylLastSelection.context === context && cylLastSelection.from
+          && Date.now() - cylLastSelection.time < CYL_PLAYBACK_WINDOW ? cylLastSelection : null;
+        this.cylSelect(key, false, followed);
       }
     },
 
@@ -2674,13 +2860,22 @@ Component({
       if (index < 0) {
         return false;
       }
+      // [EN] The page of a tap that was just made on another bar is shown with its lens travelling from the previous tab: the
+      //      bar already has this tab selected (its own page), so only the travel starts here, when the page is visible.
+      // [CN] 刚在另一个 TabBar 上点击的页面显示时，透镜从上一个 Tab 移动过来：本 TabBar 已选中该 Tab（它自己的页面），
+      //      因此只在页面可见时开始移动。
+      const followed = cylLastSelection.key === keys[index] && cylLastSelection.context === (model.context || '')
+        && cylLastSelection.from && Date.now() - cylLastSelection.time < CYL_PLAYBACK_WINDOW ? cylLastSelection : null;
       // [EN] A route sync is the truth now: a tap remembered for the other bars must not be applied over it by a later `show`.
       // [CN] 路由同步此刻就是事实：为其他 TabBar 记住的点击不能再被之后的 `show` 覆盖在它上面。
       if (cylLastSelection.key && cylLastSelection.context === (model.context || '') && cylLastSelection.key !== keys[index]) {
         cylLastSelection.key = keys[index];
         cylLastSelection.time = Date.now();
+        cylLastSelection.from = '';
+        cylLastSelection.lefts = null;
+        cylLastSelection.leftKeys = null;
       }
-      this.cylSelect(keys[index]);
+      this.cylSelect(keys[index], false, followed);
       this.cylPlayLottie(keys[index]);
       return true;
     },
@@ -2689,8 +2884,9 @@ Component({
      * [EN] Selects the tab with this key on this bar at once, and mirrors it to the public properties.
      * [CN] 在本 TabBar 上立即选中该 key 的 Tab，并同步到公开属性。
      */
-    cylSelect(key, animateLens) {
+    cylSelect(key, animateLens, followed) {
       const model = this.cylModel;
+      const fromKey = this.cylSelectedKey;
       // [EN] A selection changes what the card was asked for over. [CN] 选中项变化使正在请求的卡片失效。
       this.cylCancelCardRequest();
       this.cylSelectedKey = key;
@@ -2706,8 +2902,21 @@ Component({
         //      才能看到点击结果。随后播放图标。
         const slots = this.cylRendered && this.data.cylSlots?.length
           ? this.cylChangedData(this.cylBarData(model, key)) : null;
-        this.cylWriteData({ ...this.cylSelectionMirror(model, key), cylLensAnimated: animateLens === true, ...slots },
-          slots ? () => this.cylSyncLottie(key) : undefined);
+        // [EN] A tap on this instance travels the lens from the previous tab (cylTravelPatch); any other selection stops a travel.
+        // [CN] 本实例上的点击让透镜从上一个 Tab 移动过来（cylTravelPatch）；其他选中会停止移动。
+        const travel = animateLens === true
+          ? this.cylTravelPatch(fromKey, key)
+          : (followed ? this.cylTravelPatch(followed.from, key, followed)
+            // [EN] A route sync or show of the travelling tab itself keeps its travel; any other selection stops it.
+            // [CN] 正在移动的 Tab 自己的路由同步或 show 保留其移动；其他选中则停止移动。
+            : (this.data.cylLensTravelX && key !== this.data.cylLensTravelKey ? { cylLensTravelX: 0 } : {}));
+        this.cylWriteData({ ...this.cylSelectionMirror(model, key), cylLensAnimated: animateLens === true || Boolean(travel.cylLensTravelX), ...travel, ...slots },
+          () => {
+            if (slots) {
+              this.cylSyncLottie(key);
+            }
+            this.cylMeasureSlots();
+          });
         // [EN] A sheet that is up marks the row of the newly selected tab as selected for a screen reader (the app may select while it is open). [CN] 打开的面板把新选中 Tab 的行标记为已选中，供读屏使用（面板打开期间 App 也可能选中某个 Tab）。
         if (this.data.cylSheetOpen && this.cylOrdering().isOpen()) {
           this.cylWriteData(this.cylChangedData(this.cylSheetData()));

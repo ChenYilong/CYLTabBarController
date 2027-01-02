@@ -53,3 +53,29 @@
   height: 9px;
   border-radius: 5px;
 }
+
+/* [EN] The glass tab badge (cyl-tab-bar-item adds this class on glass only): 19 pt, radius 9.5, 9 pt Semibold white, as the iOS reference.
+ *      A size or font from the configuration is an inline style and still wins.
+ * [CN] 玻璃上的 Tab 角标（cyl-tab-bar-item 只在玻璃样式上添加此类）：19 pt，圆角 9.5，9 pt Semibold 白字，与 iOS 参考一致。
+ *      配置中的尺寸或字体是内联样式，仍然优先。 */
+.cyl-badge-glass.cyl-badge-tab {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 9.5px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+/* [EN] The glass PlusButton badge: the glass tab badge's size (cyl-tab-bar adds cyl-badge-glass on glass only, as for the tab items).
+ * [CN] 玻璃上的 PlusButton 角标：与玻璃 Tab 角标相同的尺寸（cyl-tab-bar 只在玻璃上添加 cyl-badge-glass，与 Tab item 相同）。 */
+.cyl-badge-glass.cyl-badge-plus {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 9.5px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 19px;
+}

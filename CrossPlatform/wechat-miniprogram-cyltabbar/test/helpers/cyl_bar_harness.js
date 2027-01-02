@@ -118,6 +118,10 @@ function cylMount(definition, configuration, properties, options) {
   }
   bar.cylLongPressed = false
   definition.lifetimes.attached.call(bar)
+  // [EN] The bar measures its slots when it mounts (the lens travel of the first tap). A device answers that before any tap can come, so the answer is
+  //      delivered here; the deferred answers that a test waits for are only those of its own requests. [CN] TabBar 挂载时测量槽位（第一次点击的透镜移动）。
+  //      真机在任何点击之前就已应答，因此这里送达该应答；测试等待的延迟应答只属于它自己的请求。
+  if (bar.cylTestDefer) bar.flushQueries()
   return bar
 }
 

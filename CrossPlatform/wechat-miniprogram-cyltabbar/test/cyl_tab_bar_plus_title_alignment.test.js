@@ -9,6 +9,7 @@
 //      只检查渲染数据：真实 TabBar 的布局由 example/test-ui 测量。
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 const path = require('node:path')
 
 const DIR = path.join(__dirname, '..', 'src', 'cyl-tab-bar')
@@ -20,7 +21,7 @@ function cylBar() {
   delete require.cache[require.resolve(file)]
   require(file)
   delete global.Component
-  const bar = { cylBadges: {}, cylBadgeAttributes: {}, cylCovers: {}, cylModel: null }
+  const bar = { data: {}, cylBadges: {}, cylBadgeAttributes: {}, cylCovers: {}, cylModel: null }
   Object.assign(bar, definition.methods)
   return bar
 }
@@ -43,4 +44,40 @@ test('the image shown while the plus page is selected decides', () => {
   const only = { image: 'plus.png', selectedImage: '' }
   assert.equal(topOf(only, 'home'), topOf({ image: 'plus.png', selectedImage: 'plus.png' }, 'home'))
   assert.equal(topOf(only, 'plus'), topOf({}, 'plus'))
+})
+
+// [EN] On glass the PlusButton image sits 23.3 pt above the bar top, as iOS draws it (docs/iOS-Liquid-Glass-Look.md at fe07a6200, line 108:
+//      55 × 55, top 23.3 above the bar top). With the demo's 62 pt bar, 22 pt Lottie icons and -3.5 pt title offset the image is at -23.5.
+// [CN] 玻璃上 PlusButton 图片位于栏顶上方 23.3 pt，与 iOS 绘制相同（fe07a6200 的 docs/iOS-Liquid-Glass-Look.md 第 108 行：55 × 55，顶部高出栏顶 23.3）。
+//      示例的 62 pt 栏、22 pt Lottie 图标与 −3.5 pt 标题偏移得到 −23.5。
+test('on glass the plus image is 23.3 pt above the bar top, as iOS draws it (fe07a6200 line 108)', () => {
+  const bar = cylBar()
+  bar.cylTabBarItemStyle = () => 'liquidGlass'
+  bar.cylSlot = (item) => ({ key: item.key, item: { animationSize: '{22, 22}', titlePositionAdjustment: { vertical: -3.5 } } })
+  const slots = bar.cylBuildSlots({
+    items: [{ key: 'home' }, { key: 'city' }, { key: 'message' }, { key: 'me' }],
+    plusButton: { ...PLUS, index: 2, width: 55, height: 55, imageWidth: 55, imageHeight: 55, image: 'plus.png', selectedImage: 'plus.png' },
+  }, 'home')
+  const top = Number(/top: (-?[\d.]+)px/.exec(slots.find((slot) => slot.isPlusButton).buttonStyle)[1])
+  assert.ok(Math.abs(top + 23.3) <= 0.5, `plus image top ${top} is not -23.3 (iOS line 108)`)
+})
+
+// [EN] Round 6 (B): the glass tab titles have no relative shift. They sit where master puts them, 2.2 pt above iOS's 35.7 pt, a known
+//      difference recorded in docs/WeChat-Mini-Program.md. The shift rule and its constant are removed.
+// [CN] 玻璃 Tab 标题没有相对位移，位置与 master 相同，比 iOS 的 35.7 pt 高 2.2 pt，已知差异记录于 docs/WeChat-Mini-Program.md。
+//      位移规则与其常量已移除。
+test('the glass tab titles have no relative shift, and the shift constant is gone', () => {
+  assert.equal(require(path.join(DIR, 'cyl_tab_bar_item_style')).CYL_GLASS_TITLE_TOP_SHIFT, undefined)
+  const itemCss = fs.readFileSync(path.join(DIR, '..', 'cyl-tab-bar-item', 'index.wxss'), 'utf8')
+  assert.doesNotMatch(itemCss, /\.cyl-item-style-liquidGlass \.cyl-item-title \{[^}]*(?<![\w-])top:/)
+})
+
+// [EN] Which demo keys move the plus image: with the title aligned (the demo) CYLPlusButtonCenterYMultiplier and Offset do nothing; with the
+//      alignment off they place it. [CN] 哪些示例键会移动 PlusButton 图片：标题对齐开启时（示例），CYLPlusButtonCenterYMultiplier 与 Offset 无效；
+//      关闭对齐后它们决定图片位置。
+test('the demo multiplier and offset do nothing while the title is aligned, and place the image when it is not', () => {
+  const at = (plus) => Number(/top: (-?[\d.]+)px/.exec(cylBar().cylPlusSlot({ ...PLUS, image: 'plus.png', selectedImage: 'plus.png', ...plus }, 'home', 62,
+    { iconHeight: 22, titleOffset: -3.5 }).buttonStyle)[1])
+  assert.equal(at({ centerYMultiplier: 0.5, centerYOffset: -14 }), at({ centerYMultiplier: 0.3, centerYOffset: -10 }))
+  assert.notEqual(at({ alignsTitle: false, centerYMultiplier: 0.5, centerYOffset: -14 }), at({ alignsTitle: false, centerYMultiplier: 0.3, centerYOffset: -10 }))
 })

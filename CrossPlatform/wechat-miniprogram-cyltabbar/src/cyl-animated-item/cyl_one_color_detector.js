@@ -2,19 +2,19 @@
  * [EN] ONE-COLOR DETECTION (tint spec v2, section 5): pure functions over the file data, the same algorithm and fixtures on every
  *      platform. The result is 'one' (exactly one color), 'multi' (more than one, a gradient or an image) or 'unknown' (not
  *      parseable, or no color at all: the file keeps its original colors).
- *      WHAT THE MINI PROGRAM DOES WITH IT: it can only tint Rive (canvas fill) and a playing GIF (CSS filter). So the automatic
- *      rendering mode NEVER tints Lottie, PAG or SVGA here (their engines cannot recolor); `cylLottieColorKind` is kept for parity
- *      with the other platforms and for the shared tests. Rive and PAG / SVGA are undetectable. Only a GIF is detected at run time
- *      (`cylGIFColorKind`, from the first frame, cached per URL).
+ *      WHAT THE MINI PROGRAM DOES WITH IT: it tints Rive (canvas fill), a playing GIF (CSS filter) and Lottie (the engine's color map, the `'**'`
+ *      keypath, see `cylAnimatedItemLottieColors`). So the automatic rendering mode tints a Lottie only when it is detected ONE color; PAG and SVGA
+ *      are never tinted (their engines cannot recolor). Rive, PAG and SVGA are undetectable. A GIF is detected at run time
+ *      (`cylGIFColorKind`, from the first frame, cached per URL), a Lottie from its JSON (`cylLottieColorKind`, cached per URL).
  *      Lottie: distinct RGB of fill (`fl`) and stroke (`st`) colors, static values and every keyframe value; the alpha of a color and fully
  *      transparent colors (a 4th channel of 0, or a static opacity of 0) are ignored; two colors within +-2/255 per channel are the
  *      same; gradient fills / strokes (`gf` / `gs`) and images (an image layer, `ty` 2, or an asset with `p`) are multi-color.
  *      GIF: pixels with alpha < 0.1 are ignored; the rest are quantized to 4 bits per channel; 98 % or more in ONE bucket is one color.
  * [CN] 单色检测（着色规范 v2 第 5 节）：作用于文件数据的纯函数，各平台算法与测试夹具相同。结果为 'one'（恰好一种颜色）、'multi'（多种颜色、
  *      渐变或图片）或 'unknown'（无法解析或没有任何颜色：保持原色）。
- *      小程序如何使用：小程序只能给 Rive（canvas 填充）与播放中的 GIF（CSS filter）改色，因此自动渲染模式在这里「从不」给 Lottie、PAG、SVGA
- *      着色（它们的引擎无法改色）；`cylLottieColorKind` 为与其他平台保持一致及共享测试而保留。Rive、PAG、SVGA 无法检测。运行时只检测 GIF
- *      （`cylGIFColorKind`，取第一帧，按 URL 缓存）。
+ *      小程序如何使用：小程序给 Rive（canvas 填充）、播放中的 GIF（CSS filter）与 Lottie（引擎颜色表的 `'**'` keypath，见 `cylAnimatedItemLottieColors`）改色，
+ *      因此自动渲染模式只在 Lottie 被检测为单色时给它着色；PAG、SVGA 从不着色（它们的引擎无法改色）。Rive、PAG、SVGA 无法检测。运行时检测 GIF
+ *      （`cylGIFColorKind`，取第一帧，按 URL 缓存）与 Lottie（`cylLottieColorKind`，读取其 JSON，按 URL 缓存）。
  */
 
 const CYL_ONE_COLOR_TOLERANCE = 2

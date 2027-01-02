@@ -7,8 +7,8 @@
   bindtap="cylOnTap"
   aria-hidden="true"
 >
-  <!-- [EN] Liquid Glass: the lens behind the selected icon and title (decoration). [CN] 液态玻璃：选中图标与标题后的透镜（装饰）。 -->
-  <cyl-glass-lens wx:if="{{cylItemStyle === 'liquidGlass' && m.selected}}" class="cyl-item-glass-lens" is-dark="{{isDark}}" lens-style="{{glassLensStyle}}" animated="{{lensAnimated}}" aria-hidden="true" />
+  <!-- [EN] Liquid Glass: the lens behind the selected icon and title, or behind the tab a touch holds (`lensOn`, set by the bar; decoration). [CN] 液态玻璃：选中图标与标题后的透镜，或被触摸按住的 Tab 后的透镜（`lensOn`，由 TabBar 设置；装饰）。 -->
+  <cyl-glass-lens wx:if="{{cylItemStyle === 'liquidGlass' && (lensOn === null ? m.selected : lensOn)}}" class="cyl-item-glass-lens" is-dark="{{isDark}}" lens-style="{{glassLensStyle}}" animated="{{lensAnimated}}" travel-x="{{lensTravelX}}" travel-ms="{{lensTravelMs}}" aria-hidden="true" />
   <view wx:if="{{m.image || m.animationPath}}" class="cyl-item-icon-box" style="{{m.iconBoxStyle}}">
     <!-- [EN] The icon is cyl-animated-item (docs/Animated-Item.md): every animation type it knows (Lottie, PAG, Rive,
          SVGA, GIF), and the static image or the placeholder when the engine is missing or fails.
@@ -44,7 +44,7 @@
     />
     <!-- [EN] The badge is cyl-badge (phase 1); the item keeps the position (top / left, the margins of the offset) on the host node. [CN] 角标是 cyl-badge（阶段 1）；item 在宿主节点上保留位置（top / left，偏移的外边距）。 -->
     <cyl-badge wx:if="{{m.showsBadge}}" class="{{m.badgeIsDot ? 'cyl-item-badge-host-dot' : 'cyl-item-badge-host'}}" style="{{m.badgeHostStyle}}"
-               variant="tab" dot="{{m.badgeIsDot}}" value-text="{{m.badgeText}}" style-text="{{m.badgeLookStyle}}" class-text="{{m.badgeClass}}" aria-hidden="true" />
+               variant="tab" dot="{{m.badgeIsDot}}" value-text="{{m.badgeText}}" style-text="{{m.badgeLookStyle}}" class-text="{{m.badgeClass}} {{cylItemStyle === 'liquidGlass' ? 'cyl-badge-glass' : ''}}" aria-hidden="true" />
   </view>
   <text wx:if="{{m.title}}" class="cyl-item-title" style="{{m.titleStyle}}">{{m.title}}</text>
 </view>

@@ -58,7 +58,10 @@ for (const styleType of ['default', 'flatDesign', 'liquidGlass']) {
   test(`${styleType}: template without icon colors takes the bar tint; originals stay original`, () => {
     assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'a.png', CYLTabBarItemIconRenderingMode: 'template', ...titles }), ['#333333', '#444444'])
     assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'system:house', ...titles }), ['#333333', '#444444'])
-    assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'system:house', CYLTabBarItemIconRenderingMode: 'template' }), ['#8E8E93', '#007AFF'])
+    // [EN] On glass the bar colors are the iOS glass ones (this branch, cyl_liquid_glass_look.test.js), so the icon takes those.
+    // [CN] 玻璃样式的栏色为 iOS 玻璃颜色（本分支，见 cyl_liquid_glass_look.test.js），图标取这些颜色。
+    const barTint = styleType === 'liquidGlass' ? ['#000000', '#0088FF'] : ['#8E8E93', '#007AFF']
+    assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'system:house', CYLTabBarItemIconRenderingMode: 'template' }), barTint)
     assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'a.png', ...titles }), ['', ''])
     assert.deepEqual(drawn(styleType, { CYLTabBarItemImage: 'a.png', CYLTabBarItemSelectedImage: 'https://example.com/a.png',
       CYLTabBarItemIconRenderingMode: 'template', ...titles }), ['#333333', ''])

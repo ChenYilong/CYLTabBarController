@@ -1,5 +1,5 @@
 <!-- [EN] The tab bar: a tab list with one tab per item and the raised plus button. [CN] TabBar：每项一个 Tab 的列表，以及凸起的 PlusButton。 -->
-<view class="cyl-tab-bar cyl-style-{{cylStyleType}} {{cylIsDark ? 'cyl-dark' : ''}} {{tabBarHidden ? 'cyl-tab-bar-hidden' : ''}}" style="{{cylBarStyle}}" aria-role="tablist" aria-hidden="{{tabBarHidden || cylMoreOpen || cylPressOpen || cylSheetOpen}}">
+<view class="cyl-tab-bar cyl-style-{{cylStyleType}} {{cylIsDark ? 'cyl-dark' : ''}} {{tabBarHidden ? 'cyl-tab-bar-hidden' : ''}} {{cylRtl ? 'cyl-rtl' : ''}}" style="{{cylBarStyle}}" aria-role="tablist" aria-hidden="{{tabBarHidden || cylMoreOpen || cylPressOpen || cylSheetOpen}}">
   <view
     wx:for="{{cylSlots}}"
     wx:key="key"
@@ -19,18 +19,18 @@
   >
     <block wx:if="{{item.isPlusButton}}">
       <!-- [EN] As iOS (CYLPlusButtonShowsSelection): the selection under the plus button exists on Liquid Glass only; it is the same cyl-glass-lens as a selected tab's. [CN] 与 iOS 一致（CYLPlusButtonShowsSelection）：PlusButton 下方的选中效果只在液态玻璃下出现。 -->
-      <cyl-glass-lens wx:if="{{item.showsSelection && cylStyleType === 'liquidGlass'}}" class="cyl-plus-selection" is-dark="{{cylIsDark}}" lens-style="{{cylGlassLensStyle}}" animated="{{cylLensAnimated}}" aria-hidden="true" />
+      <cyl-glass-lens wx:if="{{item.showsSelection && cylStyleType === 'liquidGlass' && (!cylHeldKey || cylHeldKey === item.key)}}" class="cyl-plus-selection" is-dark="{{cylIsDark}}" lens-style="{{cylGlassLensStyle}}" animated="{{cylLensAnimated}}" aria-hidden="true" />
       <view class="cyl-plus-button {{cylAnimatingIdentifier === item.key ? 'cyl-animate-' + cylAnimatingName + ' cyl-flip-' + cylFlipDirection : ''}}" style="{{item.buttonStyle}} {{cylAnimationStyle}}">
         <view wx:if="{{item.hitStyle}}" class="cyl-plus-hit" style="{{item.hitStyle}}" aria-hidden="true"></view>
         <image wx:if="{{item.backgroundImage}}" class="cyl-plus-background" src="{{item.backgroundImage}}" mode="aspectFit" aria-hidden="true" />
         <view class="cyl-plus-image-box">
           <image wx:if="{{item.image}}" class="cyl-plus-image" src="{{item.image}}" style="{{item.imageStyle}}" mode="aspectFit" aria-hidden="true" />
-          <cyl-badge wx:if="{{item.badge && !item.badgeOnTitle}}" class="{{item.badge.isDot ? 'cyl-plus-badge-dot' : 'cyl-plus-badge'}}" variant="plus" dot="{{item.badge.isDot}}" value-text="{{item.badge.text}}" style-text="{{item.badge.style}}" class-text="{{item.badge.className}}" aria-hidden="true" />
+          <cyl-badge wx:if="{{item.badge && !item.badgeOnTitle}}" class="{{item.badge.isDot ? 'cyl-plus-badge-dot' : 'cyl-plus-badge'}}" variant="plus" dot="{{item.badge.isDot}}" value-text="{{item.badge.text}}" style-text="{{item.badge.style}}" class-text="{{item.badge.className}} {{cylStyleType === 'liquidGlass' ? 'cyl-badge-glass' : ''}}" aria-hidden="true" />
         </view>
         <!-- [EN] A title-only plus button takes its badge on the title's top trailing corner. [CN] 只有标题的 PlusButton，角标位于标题右上角。 -->
         <view wx:if="{{item.title}}" class="cyl-plus-title-box">
           <text class="cyl-title" style="{{item.titleStyle}}" aria-hidden="true">{{item.title}}</text>
-          <cyl-badge wx:if="{{item.badgeOnTitle}}" class="{{item.badge.isDot ? 'cyl-plus-badge-dot' : 'cyl-plus-badge'}}" variant="plus" dot="{{item.badge.isDot}}" value-text="{{item.badge.text}}" style-text="{{item.badge.style}}" class-text="{{item.badge.className}}" aria-hidden="true" />
+          <cyl-badge wx:if="{{item.badgeOnTitle}}" class="{{item.badge.isDot ? 'cyl-plus-badge-dot' : 'cyl-plus-badge'}}" variant="plus" dot="{{item.badge.isDot}}" value-text="{{item.badge.text}}" style-text="{{item.badge.style}}" class-text="{{item.badge.className}} {{cylStyleType === 'liquidGlass' ? 'cyl-badge-glass' : ''}}" aria-hidden="true" />
         </view>
       </view>
     </block>
@@ -61,6 +61,7 @@
         image="{{item.item.image}}"
         selected-image="{{item.item.selectedImage}}"
         selected="{{item.item.selected}}"
+        lens-on="{{cylHeldKey ? cylHeldKey === item.key : item.item.selected}}"
         animation-path="{{item.item.animationPath}}"
         animation-size="{{item.item.animationSize}}"
         animation-colors="{{item.item.animationColors}}"
@@ -87,6 +88,8 @@
         item-style="{{cylItemStyle}}"
         glass-lens-style="{{cylGlassLensStyle}}"
         lens-animated="{{cylLensAnimated}}"
+        lens-travel-x="{{cylLensTravelKey === item.key ? cylLensTravelX : 0}}"
+        lens-travel-ms="{{cylLensTravelKey === item.key ? cylLensTravelMs : 0}}"
         animation-speed="{{animationSpeed}}"
         animation-loop="{{animationLoop}}"
         is-dark="{{cylIsDark}}"

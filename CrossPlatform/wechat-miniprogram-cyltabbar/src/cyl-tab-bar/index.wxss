@@ -173,34 +173,118 @@
 /* [EN] Liquid Glass: a floating translucent capsule; the selected tab shows a lens. [CN] 液态玻璃：悬浮的半透明胶囊；选中的 Tab 显示透镜。 */
 .cyl-style-liquidGlass {
   /* [EN] As the iOS example (measured in points on a 3x screenshot): 21 pt from the screen sides and from the bottom
-   *      edge (the bar sits inside the home indicator's safe area), 61 pt high, the tabs 4 pt inside the capsule.
+   *      edge (the bar sits inside the home indicator's safe area), 62 pt high, the tabs 4 pt inside the capsule.
    * [CN] 与 iOS 示例一致（在 3x 截图上按 pt 测量）：距屏幕两侧与底边 21 pt（TabBar 位于 Home 指示条的安全区内），
-   *      高 61 pt，Tab 位于胶囊内 4 pt。 */
+   *      高 62 pt，Tab 位于胶囊内 4 pt。 */
   left: 21px;
   right: 21px;
   bottom: max(8px, calc(env(safe-area-inset-bottom) - 13px));
   height: 62px;
   box-sizing: border-box;
-  padding: 0 4px;
-  border: 1rpx solid rgba(255, 255, 255, 0.6);
+  /* [EN] The buttons sit 4 pt inside the bar: the 1 px border plus this 3 px padding. The capsule is the button (see the tabs).
+   * [CN] 按钮位于 TabBar 内 4 pt：1 px 边框加上这 3 px 内边距。胶囊即按钮（见下方的 Tab）。 */
+  padding: 0 3px;
+  /* [EN] The glass, from the iOS screenshots: the page shows through a thin white tint and a light frost; a dark hairline
+   *      outside (a white one disappears on a light page), a bright rim inside at the top and bottom, a soft shadow. The
+   *      layers follow bilalgursen/liquid-glass `glass-tab-bar.tsx` (MIT); its WebGL refraction cannot run in a mini
+   *      program, and no code was copied.
+   * [CN] 玻璃按 iOS 截图取值：页面透过一层很淡的白色与轻度磨砂显现；外侧深色细线（白色细线在浅色页面上看不见）、上下内侧亮边、
+   *      柔和阴影。层次参考 bilalgursen/liquid-glass 的 `glass-tab-bar.tsx`（MIT）；其 WebGL 折射无法在小程序中运行，未复制代码。 */
+  border: 1rpx solid rgba(0, 0, 0, 0.08);
   border-radius: 31px;
-  background-color: rgba(250, 250, 250, 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  background-color: rgba(244, 244, 244, 0.55);
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.7), 0 6px 28px rgba(0, 0, 0, 0.1);
 }
 
 .cyl-style-liquidGlass.cyl-dark {
-  border-color: rgba(255, 255, 255, 0.12);
-  background-color: rgba(28, 28, 30, 0.72);
+  border-color: rgba(255, 255, 255, 0.15);
+  /* [EN] As iOS, the dark bar is lighter than what is behind it: #2B2B2B over black, as the iOS reference (0.17 white). A
+   *      configured CYLTabBarBackgroundColor is an inline style and still wins.
+   * [CN] 与 iOS 一致，深色 TabBar 比背后的内容更亮：黑色背景上为 #2B2B2B，与 iOS 参考一致（0.17 白色）。配置的
+   *      CYLTabBarBackgroundColor 是内联样式，仍然优先。 */
+  background-color: rgba(255, 255, 255, 0.17);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 6px 28px rgba(0, 0, 0, 0.25);
 }
 
-.cyl-style-liquidGlass .cyl-tab {
-  height: 62px;
+/* [EN] On glass a title has the label color, as on iOS (black, white in the dark), the selected one stays blue; the same for
+ *      the tabs' titles in cyl-tab-bar-item. A configured title color still wins.
+ * [CN] 玻璃上的标题使用标签色，与 iOS 一致（黑色，深色下白色），选中的仍为蓝色；cyl-tab-bar-item 中 Tab 的标题相同。配置的标题颜色仍然优先。 */
+.cyl-style-liquidGlass .cyl-title {
+  color: #000000;
 }
 
-/* [EN] The item fills its slot, so its lens can span the bar's height as on iOS. [CN] Item 填满其位置，透镜才能像 iOS 一样占满 TabBar 的高度。 */
+.cyl-style-liquidGlass .cyl-selected .cyl-title {
+  color: #0088ff;
+}
+
+.cyl-style-liquidGlass.cyl-dark .cyl-title {
+  color: #ffffff;
+}
+
+.cyl-style-liquidGlass.cyl-dark .cyl-selected .cyl-title {
+  color: #0091ff;
+}
+
+/* [EN] A tab spans its whole height, border included, so the lens is 54 pt high and centered. The slots meet without overlap: each
+ *      slot is (bar width - 20 pt) / n, and the first and last slots add 10 pt of padding on their outer side, so their tap area reaches
+ *      the bar edge while their icons stay centred on the slot (65.17 pt slots in a 345.85 pt bar: icons 42.6 pt from the capsule edge at
+ *      both ends and 65.17 pt apart). Each lens reaches 10 pt past its slot on each side, the ends included (85.17 pt wide on a 65.17 pt
+ *      slot; the first lens starts 4 pt from the bar edge). The lens takes no taps (pointer-events: none).
+ * [CN] Tab 占满胶囊高度（含边框），使透镜高 54 pt 且居中。槽位相接而不重叠：每个槽位为（TabBar 宽 - 20 pt）/ n，首尾槽位在外侧各加
+ *      10 pt 内边距，使其点击区域到达 TabBar 边缘，而图标仍居中于槽位（345.85 pt 宽的 TabBar 中为 65.17 pt 槽位：两端图标距胶囊边
+ *      42.6 pt，相距 65.17 pt）。每个透镜在槽位两侧各伸出 10 pt，两端同样（65.17 pt 槽位上为 85.17 pt 宽；首个透镜距 TabBar 边 4 pt）。
+ *      透镜不接收点击（pointer-events: none）。 */
+.cyl-style-liquidGlass > .cyl-tab {
+  --cyl-lens-overhang-left: 10px;
+  --cyl-lens-overhang-right: 10px;
+  --cyl-slot-pad-left: 0px;
+  --cyl-slot-pad-right: 0px;
+  height: auto;
+  margin: -1rpx 0;
+}
+.cyl-style-liquidGlass > .cyl-tab:first-child {
+  --cyl-slot-pad-left: 10px;
+  padding-left: 10px;
+}
+.cyl-style-liquidGlass > .cyl-tab:last-child {
+  --cyl-slot-pad-right: 10px;
+  padding-right: 10px;
+}
+/* [EN] Right to left (the bar's class cyl-rtl, set from its computed direction) the slot order is mirrored: the first slot is on the right,
+ *      so the outer end padding moves to the right of the first slot and to the left of the last one; the overhang follows the pad. [CN] 从右到左
+ *      （TabBar 的 cyl-rtl 类，由其计算方向设置）时槽位顺序镜像：第一个槽位在右侧，因此外端内边距移到第一个槽位的右侧、最后一个槽位的左侧；
+ *      透镜的 overhang 跟随内边距。 */
+.cyl-style-liquidGlass.cyl-rtl > .cyl-tab:first-child {
+  --cyl-slot-pad-left: 0px;
+  padding-left: 0px;
+  --cyl-slot-pad-right: 10px;
+  padding-right: 10px;
+}
+.cyl-style-liquidGlass.cyl-rtl > .cyl-tab:last-child {
+  --cyl-slot-pad-right: 0px;
+  padding-right: 0px;
+  --cyl-slot-pad-left: 10px;
+  padding-left: 10px;
+}
+/* [EN] The PlusButton and More lenses are slot-sized: they start at the slot content edge less the overhang (the containing block is the slot
+ *      padding box, so the end padding is added back). [CN] PlusButton 与 More 的透镜与槽位等宽：从槽位内容边缘减去 overhang 开始（包含块是槽位的
+ *      padding 盒，因此要加回两端的内边距）。 */
+.cyl-style-liquidGlass .cyl-plus-selection,
+.cyl-style-liquidGlass .cyl-more-lens {
+  left: calc(var(--cyl-slot-pad-left, 0px) - var(--cyl-lens-overhang-left, 0px));
+  right: calc(var(--cyl-slot-pad-right, 0px) - var(--cyl-lens-overhang-right, 0px));
+}
+
+/* [EN] The button is its slot: the slots share the bar's width equally (`.cyl-tab`, min-width 0), so the PlusButton stays centred. The glass
+ *      item fills its slot, so the lens is the button's width. Its height is the bar's, so its lens spans 54 pt, as iOS. On iOS the Messages
+ *      button is wider (its content); that is not reproduced (see cyl-tab-bar-item).
+ * [CN] 按钮即槽位：槽位等分 TabBar 宽度（`.cyl-tab`，min-width 0），使 PlusButton 居中。玻璃 Item 充满槽位，因此透镜宽即按钮宽。高度与 TabBar
+ *      相同，因此透镜高 54 pt，与 iOS 一致。iOS 的消息按钮取其内容宽，此处未复现（见 cyl-tab-bar-item）。 */
 .cyl-style-liquidGlass .cyl-tab:not(.cyl-plus-slot) .cyl-tab-item {
+  display: block;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
 }

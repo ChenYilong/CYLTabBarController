@@ -142,4 +142,16 @@ test('a route sync replaces the remembered tap, so a bar shown later cannot pain
   const shown = create({ configuration: {} })
   shown.setData({ configuration: CONFIG })
   assert.deepEqual(shown.data.cylSlots.map((slot) => Boolean(slot.selected)), [false, false, true])
+
+  const following = create({ configuration: CONFIG })
+  following.cylSelectIdentifier('home')
+  let travelCount = 0
+  const cylTravelPatch = following.cylTravelPatch
+  following.cylTravelPatch = function (...args) {
+    travelCount += 1
+    return cylTravelPatch.apply(this, args)
+  }
+  following.cylFollowSelection(synced.cylModel.context || '', 'me')
+  assert.equal(following.cylSelectedKey, 'me')
+  assert.equal(travelCount, 0, 'a route sync clears the stale travel origin')
 })

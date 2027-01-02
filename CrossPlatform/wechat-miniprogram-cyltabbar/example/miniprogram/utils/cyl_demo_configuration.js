@@ -101,7 +101,8 @@ const CYL_DEMO_PLUS_BUTTON = {
   CYLTabBarItemSelectedImage: CYL_DEMO_OBJC_IMAGE('post_highlight'),
   CYLTabBarItemIdentifier: 'plus',
   CYLTabBarItemPageIdentifier: 'publish',
-  CYLTabBarItemSelectedTitleColor: '#34C759',
+  // [EN] No selected colour here: the plus title takes the theme's (light #34C759, dark #30D158), as cyl_systemGreen does in the main iOS Example.
+  // [CN] 此处不设选中色：PlusButton 标题取主题的颜色（浅色 #34C759，深色 #30D158），与主 iOS 示例的 cyl_systemGreen 相同。
   CYLTabBarItemTitleFont: 9.5,
   // [EN] No CYLPlusButtonIndexInTabBar: with CYLPlusButtonKeepsItemsSymmetric (the default) no custom index acts, and four tabs put the plus button at 2 anyway. [CN] 不设置 CYLPlusButtonIndexInTabBar：
   //      在 CYLPlusButtonKeepsItemsSymmetric（默认）下自定义索引不生效，四个 Tab 本来也把 PlusButton 放在第 2 位。
@@ -245,7 +246,9 @@ function cylDemoLottieItems(items) {
       ...attributes,
       CYLTabBarLottieURL: `${name}.json`,
       CYLTabBarLottieDarkURL: `${name}_dark.json`,
-      CYLTabBarLottieSize: '{30, 30}',
+      // [EN] 22 x 22 as the Swift example's bar (no Lottie size there; the normal image's 22 x 22 applies).
+      // [CN] 与 Swift 示例栏一致为 22 x 22（该处没有 Lottie 尺寸，取普通图片的 22 x 22）。
+      CYLTabBarLottieSize: '{22, 22}',
       ...(colors ? { CYLTabBarAnimationColors: colors } : {}),
     } : attributes;
   });
@@ -387,8 +390,10 @@ function cylDemoConfiguration(overrides, skin) {
     CYLTabBarControllerThemes: {
       ...cylSharedConfiguration.CYLTabBarControllerThemes,
       light: { ...cylSharedConfiguration.CYLTabBarControllerThemes.light, ...CYL_DEMO_OBJC_COLORS },
+      // [EN] The green selected colour of the main iOS Example is UIColor.systemGreen (cyl_systemGreen): #34C759 in light, #30D158 in dark.
+      // [CN] 主 iOS 示例的绿色选中色是 UIColor.systemGreen（cyl_systemGreen）：浅色 #34C759，深色 #30D158。
       dark: { ...cylSharedConfiguration.CYLTabBarControllerThemes.dark, ...CYL_DEMO_DARK_ICON_COLORS,
-        ...CYL_DEMO_OBJC_COLORS },
+        ...CYL_DEMO_OBJC_COLORS, CYLTabBarItemSelectedTitleColor: '#30D158', CYLTabBarItemSelectedIconColor: '#30D158' },
       christmas: CYL_DEMO_CHRISTMAS_THEME,
     },
     // [EN] -[MainTabBarController tabBarController:didSelectControl:] scales the tapped icon. [CN] 点击的图标播放缩放动画。

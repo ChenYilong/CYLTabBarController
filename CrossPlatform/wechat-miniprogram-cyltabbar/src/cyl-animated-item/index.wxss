@@ -1,10 +1,12 @@
 /* [EN] Layout of cyl-animated-item. [CN] cyl-animated-item 的布局。 */
+/* [EN] A stand-alone item's default inset is 0 (as the bare and embedded layouts); a host sets --cyl-item-inset to change it.
+ * [CN] 独立 Item 的默认内缩为 0（与 bare 与 embedded 布局相同）；宿主设置 --cyl-item-inset 可改变它。 */
 .cyl-animated-item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 4px calc(4px + var(--cyl-item-inset, 0px));
+  padding: 4px var(--cyl-item-inset, 0px);
   box-sizing: border-box;
 }
 .cyl-animated-item-embedded {
@@ -105,7 +107,7 @@
   margin: 0 !important;
 }
 .cyl-animated-item-title {
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -139,7 +141,7 @@
 /* [EN] The countdown style (`itemStyle` "countdown"): a bordered, rounded button with a light background; the border is
         gray while it counts down. [CN] 倒计时样式（`itemStyle` 为 "countdown"）：带边框与圆角、浅色背景的按钮；倒计时中边框为灰色。 */
 .cyl-animated-item-countdown {
-  padding: 8px calc(12px + var(--cyl-item-inset, 0px));
+  padding: 8px var(--cyl-item-inset, 12px);
   border: 0.5px solid #07c160;
   border-radius: 6px;
   background-color: #f2f2f7;
@@ -153,4 +155,11 @@
   flex: none;
   min-height: 0;
   padding: 0;
+}
+
+/* [EN] A pressed countdown fades its icon and title to half, as the iOS reference (no pressed colour is needed).
+ * [CN] 按下的倒计时把图标与标题淡到一半，与 iOS 参考一致（不需要按下颜色）。 */
+.cyl-animated-item-countdown.cyl-animated-item-pressed .cyl-animated-item-icon,
+.cyl-animated-item-countdown.cyl-animated-item-pressed .cyl-animated-item-title {
+  opacity: 0.5;
 }
