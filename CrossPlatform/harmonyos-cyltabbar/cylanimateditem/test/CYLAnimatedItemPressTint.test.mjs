@@ -29,6 +29,13 @@ test('a pressed glass countdown keeps its pressed tint on the glass and does not
   assert.match(overlay, /this\.cylItemGlassDrawn\(\) && !this\.cylIsCountdown\(\)/);
 });
 
+test('numeric padding is negated on every edge of the pressed tint margin', async () => {
+  const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+  const start = view.indexOf('private cylPressedTintMargin()');
+  const margin = view.slice(start, view.indexOf('private cylPressedTintLayer()', start));
+  assert.match(margin, /if \(typeof padding === 'number'\) \{\s*return \{ top: -padding, bottom: -padding, left: -padding, right: -padding \};\s*\}/);
+});
+
 test('the decorative press layer is hidden from accessibility', async () => {
   const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
   const layer = view.slice(view.indexOf('private cylPressedTintLayer()'), view.indexOf('private cylPlacement()'));

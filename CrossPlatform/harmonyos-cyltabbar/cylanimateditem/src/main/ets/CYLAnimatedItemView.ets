@@ -2676,7 +2676,7 @@ export struct CYLAnimatedItemView {
   private cylPressedTintMargin(): Padding {
     const padding: Padding | number = this.cylPadding();
     if (typeof padding === 'number') {
-      return { top: 0, bottom: 0, left: 0, right: 0 };
+      return { top: -padding, bottom: -padding, left: -padding, right: -padding };
     }
     return {
       top: -(padding.top as number), bottom: -(padding.bottom as number),
