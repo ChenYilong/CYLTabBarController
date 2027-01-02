@@ -179,7 +179,7 @@ class CYLThemeValue internal constructor(val name: String, val raw: Any?, privat
 
     val drawable: Drawable? get() = when (val raw = raw) {
         is CYLThemeImage -> raw as? Drawable
-        is Drawable -> raw.constantState?.newDrawable(context.resources)?.mutate() ?: raw
+        is Drawable -> raw.constantState?.newDrawable(context.resources)?.mutate()?.also { CYLIconSource.copy(raw, it) } ?: raw
         is TypedValue -> if (raw.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) ColorDrawable(raw.data)
                          else if (raw.resourceId != 0) runCatching { androidx.core.content.res.ResourcesCompat.getDrawable(context.resources, raw.resourceId, theme) }.getOrNull() else null
         else -> color?.let { ColorDrawable(it) }

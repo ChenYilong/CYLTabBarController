@@ -694,35 +694,48 @@ function cylItem(attributes, environment, theme, defaults) {
     imageSize: cylSize(attributes.CYLTabBarItemImageURLSize),
     // [EN] The badge of the file, shown once per configuration by the component. [CN] 文件中的角标，由组件对每份配置显示一次。
     configurationBadge: cylConfigurationBadge(attributes, defaults.badgeAnimationType),
-    ...cylIconTint(attributes, theme, defaults),
+    ...cylIconTint(attributes, environment, theme, defaults),
   };
 }
 
 /**
  * [EN] The icon colors of a tab (#787): with "template" the image is tinted with the state's color, with "original"
- *      it keeps its colors, with "automatic" (or nothing) a "system:" image (a template image on iOS) is tinted when a
- *      color is given. Colors: the tab's
+ *      it keeps its colors, with "automatic" (or nothing) only a "system:" image (a template image on iOS) is a
+ *      template. An image from a URL is never tinted. Each state is decided by the image it shows (the dark one while
+ *      the bar is dark; the selected state falls back to the unselected image). A template without a color takes the bar
+ *      tint (`templateIcon` / `selectedTemplateIcon`, applied by the tab bar). Colors: the tab's
  *      CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor, then CYLTabBarControllerIconColor /
  *      CYLTabBarControllerSelectedIconColor, then the skin's values.
  * [CN] Tab 的图标颜色（#787）："template" 用当前状态的颜色给图片着色，"original" 保持原色，"automatic"（或未设置）
- *      在提供了颜色时给 "system:" 图片（iOS 上的模板图片）着色。颜色依次取 Tab 的 CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor，
+ *      只把 "system:" 图片（iOS 上的模板图片）当作模板。网络图片从不着色。每种状态按其实际显示的图片判定（TabBar 为深色时取深色图片；
+ *      选中状态没有图片时用未选中图片）。没有颜色的模板图标取 TabBar 着色（`templateIcon` / `selectedTemplateIcon`，由 TabBar 处理）。颜色依次取 Tab 的 CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor，
  *      CYLTabBarControllerIconColor / CYLTabBarControllerSelectedIconColor，以及皮肤中的值。
  */
-function cylIconTint(attributes, theme, defaults) {
+function cylIconTint(attributes, environment, theme, defaults) {
   const mode = cylRenderingMode(attributes.CYLTabBarItemIconRenderingMode) || defaults.iconRenderingMode || 'automatic';
   const iconColor = cylColor(attributes.CYLTabBarItemIconColor) || defaults.iconColor || cylColor(theme.CYLTabBarItemIconColor);
   const selectedIconColor = cylColor(attributes.CYLTabBarItemSelectedIconColor) || defaults.selectedIconColor
     || cylColor(theme.CYLTabBarItemSelectedIconColor);
-  // [EN] "automatic" tints only what iOS draws as a template: SF Symbols ("system:" images).
-  // [CN] "automatic" 只给 iOS 按模板绘制的图片着色：SF Symbol（"system:" 图片）。
-  const isTemplateImage = String(attributes.CYLTabBarItemImage || '').trim().startsWith('system:');
-  if (mode === 'original' || (mode === 'automatic' && !isTemplateImage)) {
-    return { iconRenderingMode: mode, iconTint: '', selectedIconTint: '' };
-  }
+  // [EN] "automatic" tints only what iOS draws as a template: SF Symbols ("system:" images). iOS keeps a URL icon original.
+  // [CN] "automatic" 只给 iOS 按模板绘制的图片着色：SF Symbol（"system:" 图片）。iOS 的网络图标保持原图。
+  const source = (light, dark) => String((environment.isDark && attributes[dark]) || attributes[light] || '').trim();
+  const image = source('CYLTabBarItemImage', 'CYLTabBarItemDarkImage');
+  const selectedImage = source('CYLTabBarItemSelectedImage', 'CYLTabBarItemSelectedDarkImage') || image;
+  const isTemplate = (name) => !/^[a-z][a-z0-9+.-]*:\/\//i.test(name)
+    && (mode === 'template' || (mode === 'automatic' && name.startsWith('system:')));
+  const templateIcon = isTemplate(image);
+  const selectedTemplateIcon = isTemplate(selectedImage);
   return {
     iconRenderingMode: mode,
-    iconTint: iconColor,
-    selectedIconTint: selectedIconColor || iconColor,
+    templateIcon,
+    selectedTemplateIcon,
+    iconTint: templateIcon ? iconColor : '',
+    // [EN] As iOS: without a selected color the selected state takes the bar tint, not the unselected color.
+    // [CN] 与 iOS 一致：没有选中颜色时，选中状态取 TabBar 着色，而不是未选中的颜色。
+    selectedIconTint: selectedTemplateIcon ? selectedIconColor : '',
+    // [EN] The icon colors in every rendering mode, for the placeholder. [CN] 任何渲染模式下的图标颜色，供占位图使用。
+    placeholderTint: iconColor,
+    selectedPlaceholderTint: selectedIconColor,
   };
 }
 
