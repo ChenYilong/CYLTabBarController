@@ -30,7 +30,7 @@ Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 
 
 ## Commit and push at the end of every turn
 
-**Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (see `docs/instructions/git.md`, "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
+**Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This rule never pushes to `master` or `main`: the code stays on a branch. A push to a lower stack member is pushed as usual, and **Rebase stack** follows it (the owner presses it or says who does; see `docs/instructions/git.md`, "Stacked pull requests"). The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
 
 ## Badge debugging: animations off
 
@@ -320,4 +320,4 @@ Observed in CYLSearchViewController: a background watcher that polled `api.githu
 - A background watcher (Monitor with an until loop) must not decide from a bare `curl` answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
 - In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
 - When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
-- Git downloads use HTTP/1.1 before HTTP/2 (added 2026-12-02): `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...`; HTTP/2 streams were cancelled while the large repository was downloaded. Rule 12 of `docs/instructions/ci-cd.md`; also in `docs/instructions/git.md`.
+- Git downloads use HTTP/1.1 before HTTP/2 (added 2026-12-02): `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...`; HTTP/2 streams were cancelled while the large repository was downloaded. Rule 12 of `docs/instructions/ci-cd.md`; also in `docs/instructions/git.md`. On a clone that holds a stack member use `git fetch`, never `git pull`; see Stacked pull requests in git.md.
