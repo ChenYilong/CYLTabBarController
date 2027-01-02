@@ -2575,7 +2575,10 @@ export struct CYLAnimatedItemView {
   }
 
   private cylGlassTouch(event: TouchEvent): void {
-    if (!this.cylGlassPressable() || event.touches.length === 0) {
+    if (event.touches.length === 0) {
+      return;
+    }
+    if (!this.cylGlassPressable() && !this.cylGlassHeld) {
       return;
     }
     const touch: TouchObject = event.touches[0];
