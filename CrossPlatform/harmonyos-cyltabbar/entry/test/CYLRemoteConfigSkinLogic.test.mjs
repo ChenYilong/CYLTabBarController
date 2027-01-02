@@ -76,3 +76,10 @@ test('the plate goes from the bar toward the tint, and the text reads on it', ()
   assert.equal(logic.cylTextOn(['#000000', '#101010']), '#FFFFFF');
   assert.equal(logic.cylTextOn(['#FFFFFF']), '#1C1C1E');
 });
+
+test('a skin without a bar color gets the dark plate in dark mode, with white text on it', () => {
+  const dark = logic.cylPlateColors(undefined, undefined, true);
+  assert.deepEqual(dark, ['#00033F', '#002F55', '#005B6B']);
+  assert.equal(logic.cylTextOn(dark), '#FFFFFF');
+  assert.deepEqual(logic.cylPlateColors('#000000', '#FFFFFF', true), logic.cylPlateColors('#000000', '#FFFFFF'), 'a skin with colors keeps them');
+});
