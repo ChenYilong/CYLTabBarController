@@ -22,7 +22,6 @@ card of the folded tabs on "More" (run on iOS simulators,
 [record](PlusButton-Symmetry.md#runs-of-2026-12-28-flutter-on-ios-simulators)) and have no card supplier for other tabs
 yet. Android: implemented, run on the API 37 emulator, parts again on API 34; its host view: implemented, unverified. HarmonyOS: implemented, run on the API 21 emulator only. Mini Program:
 the long press card is implemented, unverified on a device, run in the simulator on `fb1ab1681` (record `320a708b4`): the static rows, D2, D4, D10, D13 (the card of "More"; the 340 to 499 ms hold on "More" not run), D15 (a disabled row; keyboard not run) and closing by outside tap, tab, PlusButton, row and reload passed; D1 geometry measured only; D3 callback order not checked; D9 dark card shown, colors not sampled; D8 (rotation, background, escape), D12, D16, D17 and D18 not run; D19 and D20 need a phone and a screen reader;
-Rows: the iOS native code reads `CYLTabBarItemLongPressItems`, the host view shows the static rows and sends `onTabLongPressItemSelect` on React Native and Flutter; compile checks only, not run in an app.
 a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
 PlusButton); a long press on "More" opens the card of the folded tabs (built, D13 as above). What ran in the
@@ -34,6 +33,7 @@ The last changes to the recovery (the window that keeps a tap, the abort of a he
 of 340 to 354 ms and of 447 to 499 ms are covered by unit tests only. Not run on any device. A reused session
 or a loaded machine adds flaky failures. The Close button could not be measured there, and the simulator gave no answer
 to a selector query inside the card, so the UI test reads the card from its data.
+The static rows and the iOS event of the React Native and Flutter host views (`CYLTabBarItemLongPressItems`, `onTabLongPressItemSelect`): the Swift parser, the Objective-C emitter and the Flutter forwarder are written; checked by a Swift syntax parse, the TypeScript check and the wrapper-name check only, not built or run in an app.
 
 Tags: **[M]** a design value measured on a 390 x 844 pt window in light mode at one text size (pixel distances divided
 by the display scale), **[E]** a design value estimated from the pixels of that window, **[I]** inferred, to confirm on a
@@ -66,7 +66,6 @@ rounding. A pixel is the smallest tolerance any check can use.
 | [Limits of the iOS code](#limits-of-the-ios-code) | [Limits of the iOS code](#limits-of-the-ios-code) |
 | [Limits of the Mini Program code](#limits-of-the-mini-program-code) | [Limits of the Mini Program code](#limits-of-the-mini-program-code) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Accepted limits](#accepted-limits) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Accepted limits](#accepted-limits) |
 | [Open questions](#open-questions) | [Open questions](#open-questions) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 
@@ -322,7 +321,7 @@ on the state at press time.
 | Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (implemented, unit tests only) |
 | Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (implemented, unverified) |
 | Event, React Native and Flutter | (name approved; the iOS native code sends it, not run in an app) `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
-| React Native codegen (iOS emitter written, not built; it needs this spec, which is not in this change) | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
+| React Native codegen (spec in `CrossPlatform/react-native-cyltabbar/src/CyltabbarViewNativeComponent.ts`, TypeScript check only; iOS emitter written, not built) | `TabLongPressItemSelectEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, prop `onTabLongPressItemSelect` |
 | Flutter method channel (iOS sends it, checked for syntax only; the Dart handler is not written) | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
 | Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` |
 
