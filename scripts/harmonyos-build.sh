@@ -4,6 +4,7 @@
 #   --ohos-test      also builds the ohosTest HAP for the x86_64 emulator (-p buildMode=emulatorTest, cylanimateditem/README.md)
 #   --run-ohos-test  also installs it on the device and runs the hypium tests (`hdc shell aa test ... OpenHarmonyTestRunner`); env HDC_TARGET picks
 #                    the device (e.g. 127.0.0.1:5555), HDC the hdc binary. The exit code is 0 only when the build and, with this flag, every test pass.
+# Every run first removes <build dir>/.hvigor and the build folder of entry and of every module, so each build is a clean one.
 # Env: DEVECO_HOME, PYTHON (the interpreter that fetches the PAG sample; default python3, python or py).
 # Exit code 0 only when the build succeeds.
 set -uo pipefail
@@ -48,8 +49,13 @@ MODULES=()
 for dir in "$SRC"/cyl*/; do
   [[ -d "$dir" ]] && MODULES+=("$(basename "$dir")")
 done
+# [EN] Remove the build output and the hvigor cache too, not only src: an incremental build kept compiled resource IDs of an earlier build,
+#      so an ID in code pointed at another resource (the tag list's tail chevron, cyl_fold_chevron, drew as an empty pill).
+# [CN] 除 src 外，同时删除构建产物和 hvigor 缓存：增量构建会保留上一次编译的资源 ID，代码里的 ID 因而指向另一个资源（标签列表末尾的
+#      箭头 cyl_fold_chevron 显示为空白胶囊）。
+rm -rf "$DST/.hvigor"
 for d in AppScope entry hvigor "${MODULES[@]}"; do
-  rm -rf "$DST/$d/src"
+  rm -rf "$DST/$d/src" "$DST/$d/build"
   # [EN] `._*` are macOS AppleDouble files on an external drive; ArkTS compiles `._X.ets` and fails ("Invalid character").
   # [CN] `._*` 是外置磁盘上的 macOS AppleDouble 文件；ArkTS 会编译 `._X.ets` 并报错（"Invalid character"）。
   (cd "$SRC" && find "$d" -path "*/oh_modules" -prune -o -path "*/build" -prune -o -path "*/.preview" -prune -o -name "._*" -prune -o -type f -print) |
