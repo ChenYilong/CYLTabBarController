@@ -327,12 +327,13 @@ export function cylMix(color: string, other: string, amount: number): string {
 
 /**
  * [EN] The page plate behind the glass, as Skins.kt `plateColors`: from the skin's bar color toward its tint; a skin without colors gets the demo's
- *      mint-gray gradient.
- * [CN] 玻璃背后的页面背板，与 Skins.kt 的 `plateColors` 相同：由皮肤的 TabBar 色向强调色渐变；没有颜色的皮肤使用演示的薄荷灰渐变。
+ *      mint-gray gradient, or the dark one of the other example pages when `dark` (`cyl_plate_*` of resources/dark).
+ * [CN] 玻璃背后的页面背板，与 Skins.kt 的 `plateColors` 相同：由皮肤的 TabBar 色向强调色渐变；没有颜色的皮肤使用演示的薄荷灰渐变，`dark` 时使用其他示例页面的
+ *      深色渐变（resources/dark 中的 `cyl_plate_*`）。
  */
-export function cylPlateColors(bar: string | undefined, tint: string | undefined): string[] {
+export function cylPlateColors(bar: string | undefined, tint: string | undefined, dark: boolean = false): string[] {
   if (bar === undefined || cylChannels(bar) === undefined) {
-    return ['#A6FFE8', '#AFDCD9', '#B8B8C9'];
+    return dark ? ['#00033F', '#002F55', '#005B6B'] : ['#A6FFE8', '#AFDCD9', '#B8B8C9'];
   }
   const to = tint !== undefined && cylChannels(tint) !== undefined ? tint : bar;
   return [cylHex(cylChannels(bar) as number[]), cylMix(bar, to, 0.45), cylMix(bar, to, 0.8)];

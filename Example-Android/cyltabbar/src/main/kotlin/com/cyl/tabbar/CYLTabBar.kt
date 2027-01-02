@@ -7,18 +7,23 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.Color
+import android.graphics.PorterDuff
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import com.chenyilong.cyldeallocblockexecutor.LifecycleCenter
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * [EN] One tab's button (`UITabBarButton` / `CYLFlatDesignTabBarItem`): an icon above a title, with the per-tab
@@ -136,9 +141,24 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     private var lastTapTime = 0L
     private var downX = 0f
     private var longPressed = false
+    /**
+     * [EN] Whether the long press of this button is the library's now (null: always): a listener, a supplier or a card that is showing for a
+     *      tab, and for "More" also a symmetric bar. When it says no, the hold works as it did in the previous release: nothing fires, the
+     *      lift is not a tap, and a slide of more than 48 dp still switches the tab by its swipe.
+     * [CN] 此刻该按钮的长按是否由库处理（null：总是）：对 Tab 来说是有监听者、提供者或正在显示的卡片，对「更多」还要 TabBar 对称。回答否时，按住的表现与
+     *      上一个版本相同：不触发任何东西，抬起不是点击，滑动超过 48 dp 仍按滑动切换 Tab。
+     */
+    internal var longPressApplies: (() -> Boolean)? = null
+    private var longPressTookOver = false
+
+    /**
+     * [EN] Whether a long press takes the lift from the swipe, asked before and after the callbacks. Null: always. [CN] 长按是否使抬起不再算作滑动，在回调前后各询问一次。null：总是。
+     */
+    internal var longPressSwallows: (() -> Boolean)? = null
     private val longPressRunnable = Runnable {
         longPressed = true
-        onLongPress?.invoke()
+        if (longPressApplies?.invoke() == false) return@Runnable
+        runLongPress()
     }
 
     init {
@@ -154,10 +174,56 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         titleLabel.textSize = 10f
         // [EN] A disabled tab is not dimmed, as before. [CN] 不可用的 Tab 不变暗，与之前一致。
         disabledAlpha = 1f
+        // [EN] A rebuilt button takes its tab's state. [CN] 重建的按钮沿用其 Tab 的状态。
+        isEnabled = item.isEnabled
         isClickable = true
         isFocusable = true
         contentDescription = item.accessibilityLabel ?: item.title
         item.cyl_visiableTabButton = this
+        // [EN] For a held Enter or D-pad centre key and an accessibility service; `onTouchEvent` runs its own hold and never calls the
+        //      framework's, so a touch does not run this too. [CN] 供按住 Enter 或方向键中键与无障碍服务使用；`onTouchEvent` 自行计时且从不调用框架的长按，因此触摸不会再次执行它。
+        setOnLongClickListener {
+            removeCallbacks(longPressRunnable)
+            val applies = longPressApplies?.invoke() != false
+            if (applies) {
+                runLongPress()
+                // [EN] The library plays its own haptics when they are on: the framework's, which follows this `true`, is off for this click only
+                //      (`performLongClick` restores it). The app's callbacks ran before and can still play one. [CN] 触感反馈开启时由库自己播放：
+                //      紧随此 `true` 的框架触感仅在本次长按中关闭（`performLongClick` 会恢复）。App 的回调在此之前已执行，仍可播放触感。
+                isHapticFeedbackEnabled = false
+            }
+            applies
+        }
+        isLongClickable = false
+    }
+
+    override fun performLongClick(): Boolean {
+        val haptics = isHapticFeedbackEnabled
+        try {
+            return super.performLongClick()
+        } finally {
+            isHapticFeedbackEnabled = haptics
+        }
+    }
+
+    /**
+     * [EN] A button is long clickable while its long press is the library's. [CN] 长按由库处理时按钮可长按。
+     */
+    internal fun cyl_syncLongClickable() {
+        isLongClickable = onLongPress != null && longPressApplies?.invoke() != false
+    }
+
+    private fun runLongPress() {
+        val before = longPressSwallows?.invoke() ?: true
+        onLongPress?.invoke()
+        longPressTookOver = before || longPressSwallows?.invoke() ?: true
+        // [EN] A card that opened takes over: the tab looks pressed no longer, and no view above the bar takes the touch away. [CN] 打开的卡片接管：Tab 不再呈按下外观，TabBar 之上的视图也不会抢走触摸。
+        val bar = parent as? CYLTabBar ?: return
+        val controller = bar.tabBarController ?: return
+        if (!controller.cyl_isTabCardShowing) return
+        isPressed = false
+        controller.cyl_tabButtonTouchUp(this)
+        bar.parent?.requestDisallowInterceptTouchEvent(true)
     }
 
     /**
@@ -167,8 +233,8 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     override fun updateIcon() { /* [EN] See apply. [CN] 见 apply。 */ }
 
     /**
-     * [EN] The tab tints its own icon (`apply`, D2), so the component's static rendering mode stays off.
-     * [CN] Tab 自行为图标着色（`apply`，D2），所以组件的静态渲染方式关闭。
+     * [EN] The tab tints its own icon (`apply`), so the component's static rendering mode stays off.
+     * [CN] Tab 自行为图标着色（`apply`），所以组件的静态渲染方式关闭。
      */
     override val tintsStaticImageAutomatically: Boolean get() = false
 
@@ -300,32 +366,40 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         item.cyl_viewDidLayoutSubviewsBlock?.let { block -> tabBar?.let { block(it, item, index) } }
     }
 
+    // [EN] Measured against the bar, not against this button: a row that moves under a still finger is no swipe. [CN] 相对 TabBar 而非本按钮测量：静止手指下移动的整行不算滑动。
+    private fun cyl_barX(event: MotionEvent): Float = event.x - ((parent as? View)?.scrollX ?: 0)
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 (parent as? CYLTabBar)?.tabBarController?.cyl_tabButtonTouchDown(this)
                 downTime = event.eventTime
-                downX = event.x
+                downX = cyl_barX(event)
                 longPressed = false
+                longPressTookOver = false
                 postDelayed(longPressRunnable, (longPressDuration * 1000).toLong())
                 isPressed = true
             }
-            MotionEvent.ACTION_MOVE -> if (abs(event.x - downX) > 24 * resources.displayMetrics.density) removeCallbacks(longPressRunnable)
+            MotionEvent.ACTION_MOVE -> if (abs(cyl_barX(event) - downX) > 24 * resources.displayMetrics.density) removeCallbacks(longPressRunnable)
             MotionEvent.ACTION_UP -> {
                 removeCallbacks(longPressRunnable)
                 isPressed = false
                 (parent as? CYLTabBar)?.tabBarController?.cyl_tabButtonTouchUp(this)
-                val dx = event.x - downX
-                if (abs(dx) > 48 * resources.displayMetrics.density) {
-                    onSwipe?.invoke(dx < 0)
-                } else if (!longPressed) {
-                    val now = event.eventTime
-                    if (now - lastTapTime <= doubleTapInterval * 1000) {
-                        lastTapTime = 0
-                        onDoubleTap?.invoke()
-                    } else {
-                        lastTapTime = now
-                        performClick()
+                val dx = cyl_barX(event) - downX
+                // [EN] The lift after a long press the library took over is neither a swipe nor a tap, however far the finger went; after a hold it did not take over, a
+                //      slide still swipes and a lift in place does nothing, as before. [CN] 库接管的长按之后，抬起既不是滑动也不是点击，无论手指移动多远；库没有接管的按住之后，滑动仍是滑动，原地抬起什么也不做，与之前相同。
+                when {
+                    longPressTookOver -> Unit // nothing
+                    abs(dx) > 48 * resources.displayMetrics.density -> onSwipe?.invoke(dx < 0)
+                    !longPressed -> {
+                        val now = event.eventTime
+                        if (now - lastTapTime <= doubleTapInterval * 1000) {
+                            lastTapTime = 0
+                            onDoubleTap?.invoke()
+                        } else {
+                            lastTapTime = now
+                            performClick()
+                        }
                     }
                 }
             }
@@ -375,7 +449,47 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         val animationShows = cyl_isTabBarItemAnimationReady() && !CYLTabBarItemAnimationFailure.isLoading(cyl_tabBarItemAnimationView)
         if (item.image != null || item.selectedImage != null || animationShows) return null
         if (CYLTabBarItemAnimationURLOfAttributes(item.attributes).isNullOrBlank()) return null
-        return com.cyl.animateditem.CYLAnimatedItemView.defaultPlaceholderImage(context)?.mutate()
+        return com.cyl.animateditem.CYLAnimatedItemView.defaultPlaceholderImage(context)?.mutate()?.also { ownIcons.add(it) }
+    }
+
+    // [EN] The images that are the tab's own (the ones apply() shows, and the placeholder). Anything else on the icon view (a tap
+    //      animation frame, a theme `src`) is someone else's image and keeps the tint it always had. Weak: nothing is kept alive.
+    // [CN] 属于本 Tab 自身的图片（apply() 显示的图片与占位图）。图标视图上的其他图片（点击动画帧、主题 `src`）不是本 Tab 的，沿用原有着色。弱引用。
+    private val ownIcons: MutableSet<Drawable> = java.util.Collections.newSetFromMap(java.util.WeakHashMap<Drawable, Boolean>())
+    private var tintedIcon: Drawable? = null
+
+    // [EN] Frames and theme values set the image directly on the view, so the tint is checked before each draw.
+    // [CN] 动画帧与主题值直接给视图设置图片，因此在每次绘制前检查着色。
+    private val followShownIcon = ViewTreeObserver.OnPreDrawListener {
+        val shown = iconView.drawable
+        val tabBar = parent as? CYLTabBar
+        // [EN] Only on a change of image: a new filter on every draw would redraw forever, and would undo a swipe blend.
+        // [CN] 仅在图片变化时处理：每次绘制都设置新滤镜会无限重绘，并覆盖滑动渐变。
+        if (shown !== tintedIcon && tabBar != null) {
+            tintedIcon = shown
+            applyIconTint(if (showsInPlaceIcon()) null else iconColor(isSelected, tabBar, showsOwnIcon()))
+        }
+        true
+    }
+
+    private fun showsOwnIcon(): Boolean = iconView.drawable.let { it == null || it in ownIcons }
+
+    // [EN] An icon set with `setTabBarItemIcon` is never tinted, also when a tap frame or a theme `src` shows it. [CN] 用 `setTabBarItemIcon` 设置过的图标从不着色，作为点击动画帧或主题 `src` 显示时也一样。
+    private fun showsInPlaceIcon(): Boolean = iconView.drawable?.let { it in item.cyl_setInPlaceIcons } == true
+
+    // [EN] As an iOS template image: the tint through the icon's own alpha (source-in). [CN] 与 iOS 模板图片相同：按图标自身 alpha 合成着色（source-in）。
+    private fun applyIconTint(color: Int?) {
+        if (color != null) iconView.setColorFilter(color, PorterDuff.Mode.SRC_IN) else iconView.clearColorFilter()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnPreDrawListener(followShownIcon)
+    }
+
+    override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnPreDrawListener(followShownIcon)
+        super.onDetachedFromWindow()
     }
 
     /**
@@ -386,6 +500,21 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         val url = CYLTabBarItemAnimationURLOfAttributes(item.attributes) ?: return
         com.cyl.animateditem.CYLAnimationEngines.warnMissingEngine(context, item.attributes, url)
     }
+
+    private val tintCopies = java.util.WeakHashMap<Drawable, Drawable>()
+
+    /**
+     * [EN] This button's own copy of an image it tints. A color filter belongs to the `Drawable` object, so two tabs given one object
+     *      would both show the last color (an iOS `UIImage` is tinted per image view). The copy is kept, so a state change reuses it.
+     *      An image that cannot be copied (no constant state) or that plays (`Animatable`) is used as it is.
+     * [CN] 本按钮要着色的图片的独立副本。颜色滤镜属于 `Drawable` 对象，两个 Tab 使用同一个对象时会都显示最后一次的颜色（iOS 的 `UIImage`
+     *      按图片视图分别着色）。副本会保留，状态切换时复用。无法复制（没有 constant state）或会播放（`Animatable`）的图片直接使用。
+     */
+    private fun tintCopy(source: Drawable): Drawable = if (source is android.graphics.drawable.Animatable) source.mutate()
+        else tintCopies.getOrPut(source) {
+            if (source is CYLDynamicDrawable) CYLDynamicDrawable(context, tintCopy(source.light), tintCopy(source.dark))
+            else source.constantState?.newDrawable(resources)?.mutate() ?: source
+        }
 
     /**
      * [EN] Hands the tab's normal and selected title colors to the component (`hostIconColor` / `hostSelectedIconColor`), which resolves
@@ -410,7 +539,11 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         isSelected = selected
         if (selectionChanged && cyl_iconViewProvider != null) cyl_applyIconViewProvider()
         titleLabel.text = if (selected) item.cyl_selectedTitle ?: item.title ?: "" else item.title ?: ""
-        iconView.setImageDrawable((if (selected) item.selectedImage ?: item.image else item.image)?.mutate() ?: cyl_animationPlaceholder())
+        val iconColor = iconColor(selected, tabBar)
+        val icon = (if (selected) item.selectedImage ?: item.image else item.image)?.let { if (iconColor != null) tintCopy(it) else it.mutate() }
+        icon?.let { ownIcons.add(it) }
+        iconView.setImageDrawable(icon ?: cyl_animationPlaceholder())
+        tintedIcon = iconView.drawable
         cyl_warnMissingAnimationEngine()
         val controller = tabBar.tabBarController
         titleLabel.setTextColor(titleColor(selected, tabBar))
@@ -422,8 +555,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
             titleLabel.textSize = font.size
             titleLabel.typeface = font.typeface ?: if (font.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
-        val iconColor = iconColor(selected, tabBar)
-        if (iconColor != null) iconView.colorFilter = CYLTabIconTint.filter(iconView.drawable, iconColor) else iconView.clearColorFilter()
+        applyIconTint(iconColor)
         val background = if (selected) item.cyl_selectedBackgroundColor else item.cyl_backgroundColor
         setBackgroundColor(background ?: Color.TRANSPARENT)
         contentDescription = item.accessibilityLabel ?: titleLabel.text
@@ -450,19 +582,52 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     }
 
     /**
-     * [EN] The icon's tint, or null to draw it as it is. FIX: issue #787 — "original" never tints; "template" always tints,
-     *      with the bar's tint colors when no icon color is set. FlatDesign (owner decision D2, 2026-11-27): with no mode set, an UNSELECTED icon without an
-     *      icon color takes `unselectedTintColor` (as iOS flat); the selected one keeps its own colors.
-     * [CN] 图标的着色；null 表示按原图绘制。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的着色。
-     *      扁平样式（负责人决定 D2，2026-11-27）：未设置模式时，没有图标颜色的未选中图标取 `unselectedTintColor`（与 iOS 扁平样式相同）；选中图标保持自身颜色。
+     * [EN] The icon's tint, or null to draw it as it is, by the iOS rule. An icon set with `setTabBarItemIcon` (also a URL icon) is never tinted. FIX: issue #787 — "original" never tints; "template" always tints, with
+     *      the bar's tint colors when no icon color is set. "automatic" depends on where the image came from (`CYLIconSource`): an image named by a
+     *      name, path or URL stays original, even with an icon color; a "system:" name is a template; a drawable the app passed as an object is a
+     *      template on the Default and Liquid Glass styles and original in FlatDesign. The placeholder of an unplayable animation is a template in every style and mode, "original" too.
+     *      An icon a theme gives (a drawable or a name, "system:" too) is never tinted, in any mode, as iOS sets theme icons.
+     *      Images from `cyl_lightOrDarkModeImageWithOwner` (names), `cyl_assetImageName` and `imageForName` (a plain name) count as objects.
+     *      A name given as the tab image with an icon color is therefore NOT tinted in "automatic": intended, iOS loads those names `alwaysOriginal`
+     *      (`UIImage+CYLTabBarControllerExtention.swift`, `cylGetImage`; the host view too). Set "template" to tint it. The helpers above are different:
+     *      iOS loads their names `.automatic`, so they are tinted as objects.
+     *      All of this is for the tab's own image; while the icon view shows anything else (a tap animation frame, a theme `src`),
+     *      only the rendering mode, the icon color and the FlatDesign unselected tint count (`own` false).
+     * [CN] 按 iOS 规则返回图标的着色；null 表示按原图绘制。由 `setTabBarItemIcon` 设置的图标（含网络图标）从不着色。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的
+     *      着色。"automatic" 取决于图片来源（`CYLIconSource`）：按名称、路径或 URL 给出的图片保持原图，即使设置了图标颜色；"system:" 名称为模板；
+     *      App 以对象传入的 drawable 在 Default 与液态玻璃样式为模板，在扁平样式为原图。无法播放的动画的占位图在任何样式、任何模式下都是模板，"original" 也一样。
+     *      主题给出的图标（drawable 或名称，含 "system:"）在任何模式下都不着色，与 iOS 设置主题图标的方式一致。
+     *      `cyl_lightOrDarkModeImageWithOwner`（按名称）、`cyl_assetImageName` 与 `imageForName`（普通名称）得到的图片按对象处理。
+     *      因此 "automatic" 下作为 Tab 图片给出的名称即使设置了图标颜色也不着色：这是有意为之，iOS 按 `alwaysOriginal` 加载这类名称（宿主视图同样）。需要着色时设为
+     *      "template"。上述辅助方法不同：iOS 按 `.automatic` 加载其名称，因此按对象着色。
+     *      以上仅针对本 Tab 自身的图片；图标视图显示其他内容（点击动画帧、主题 `src`）时，只看渲染模式、图标颜色与扁平样式的未选中着色（`own` 为 false）。
      */
-    private fun iconColor(selected: Boolean, tabBar: CYLTabBar): Int? {
+    private fun iconColor(selected: Boolean, tabBar: CYLTabBar, own: Boolean = true): Int? {
         val controller = tabBar.tabBarController
         val color = if (selected) item.cyl_selectedIconColor ?: controller?.cyl_tabBarItemSelectedImageColor else item.cyl_iconColor ?: controller?.cyl_tabBarItemImageColor
+        val templateColor = color ?: if (selected) tabBar.selectedTintColor else tabBar.unselectedTintColor
+        // [EN] Not the tab's own image on screen: the rule from before the image sources were told apart.
+        // [CN] 屏幕上不是本 Tab 自身的图片：沿用区分图片来源之前的规则。
+        if (!own) return when (item.cyl_iconRenderingMode) {
+            CYLTabBarConfiguration.ICON_RENDERING_ORIGINAL -> null
+            CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> templateColor
+            else -> color ?: if (!selected && tabBar.styleRenderer is CYLFlatDesignTabBarStyle) tabBar.unselectedTintColor else null
+        }
+        // [EN] The placeholder of an unplayable animation, before the mode: iOS returns it `alwaysTemplate`, whatever the item's mode.
+        // [CN] 无法播放的动画的占位图，在渲染模式之前判断：iOS 无论条目的模式如何都以 `alwaysTemplate` 返回它。
+        // [EN] Unlike `cyl_animationPlaceholder`, no `animationShows` check: `iconView` is INVISIBLE while the animation shows, so nothing changes on screen.
+        // [CN] 与 `cyl_animationPlaceholder` 不同，这里不判断 `animationShows`：动画显示时 `iconView` 为 INVISIBLE，屏幕上没有变化。
+        if (item.image == null && item.selectedImage == null && !CYLTabBarItemAnimationURLOfAttributes(item.attributes).isNullOrBlank()) return templateColor
+        val image = if (selected) item.selectedImage ?: item.image else item.image
+        val kind = image?.let { CYLIconSource.kindOf(it) }
+        if (image != null && (image in item.cyl_setInPlaceIcons || item.cyl_themeIcons.any { it === image })) return null
         return when (item.cyl_iconRenderingMode) {
             CYLTabBarConfiguration.ICON_RENDERING_ORIGINAL -> null
-            CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> color ?: if (selected) tabBar.selectedTintColor else tabBar.unselectedTintColor
-            else -> color ?: if (!selected && tabBar.styleRenderer is CYLFlatDesignTabBarStyle) tabBar.unselectedTintColor else null
+            CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> templateColor
+            else -> {
+                val template = image == null || kind == CYLIconSource.Kind.SYMBOL || (kind == null && tabBar.styleRenderer !is CYLFlatDesignTabBarStyle)
+                if (template) templateColor else null
+            }
         }
     }
 
@@ -473,9 +638,11 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      */
     internal fun cyl_setSelectionFraction(fraction: Float, tabBar: CYLTabBar) {
         titleLabel.setTextColor(CYLTabBarIndicator.blend(titleColor(false, tabBar), titleColor(true, tabBar), fraction))
-        val normal = iconColor(false, tabBar)
-        val selected = iconColor(true, tabBar)
-        if (normal != null && selected != null) iconView.colorFilter = CYLTabIconTint.filter(iconView.drawable, CYLTabBarIndicator.blend(normal, selected, fraction))
+        if (showsInPlaceIcon()) return
+        val own = showsOwnIcon()
+        val normal = iconColor(false, tabBar, own)
+        val selected = iconColor(true, tabBar, own)
+        if (normal != null && selected != null) iconView.setColorFilter(CYLTabBarIndicator.blend(normal, selected, fraction), PorterDuff.Mode.SRC_IN)
     }
 
     /**
@@ -485,6 +652,56 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         val title = titleLabel.text
         if (title.isNotEmpty()) return kotlin.math.ceil(titleLabel.paint.measureText(title.toString())).toInt() + titleLabel.paddingLeft + titleLabel.paddingRight
         return if (iconView.width > 0) iconView.width else ((item.cyl_iconSize?.width ?: CYLConstants.CYLTabBarItemImagePlaceholderWidth) * resources.displayMetrics.density).toInt()
+    }
+
+    /**
+     * [EN] W1 of docs/Tab-Bar-Scroll.md, in px: the wider of the title (one line; the normal and the selected one, with either font)
+     *      and the icon, custom view or animation. Badges do not count. Read from the item and its configuration, not from what is
+     *      on screen now, so it does not change with the selection (W5).
+     * [CN] docs/Tab-Bar-Scroll.md 的 W1（像素）：标题（单行；普通与选中标题、两种字体中最宽者）与图标、自定义视图或动画中较宽者。不计角标。
+     *      取自 item 与其配置而非当前屏幕内容，因此不随选中状态变化（W5）。
+     */
+    internal fun cyl_slotContentWidth(tabBar: CYLTabBar): Int {
+        val controller = tabBar.tabBarController
+        val density = resources.displayMetrics.density
+        var width = 0f
+        val normal = item.cyl_titleFont ?: controller?.cyl_tabBarItemTitleFont
+        val selected = item.cyl_selectedTitleFont ?: controller?.cyl_tabBarItemSelectedTitleFont
+        val paints = mutableListOf(titleLabel.paint as Paint)
+        fun paint(size: Float, typeface: Typeface) = Paint(titleLabel.paint).also {
+            it.textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, size, resources.displayMetrics)
+            it.typeface = typeface
+        }
+        for (font in listOfNotNull(normal, selected)) paints += paint(font.size, font.typeface ?: if (font.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT)
+        // [EN] Without a normal font the unselected title has the default look, also while the selected one shows. [CN] 没有普通字体时未选中标题为默认外观，选中时同样计入。
+        if (normal == null) paints += paint(10f, Typeface.DEFAULT)
+        var titles = emptyList<CharSequence>()
+        if (titleLabel.visibility == View.VISIBLE) {
+            titles = listOfNotNull(item.title, item.cyl_selectedTitle, titleLabel.text).filter { it.isNotEmpty() }
+            for (title in titles) for (each in paints) width = maxOf(width, each.measureText(title.toString()) + titleLabel.paddingLeft + titleLabel.paddingRight)
+        }
+        val animated = cyl_tabBarItemAnimationView != null
+        if (animated || cyl_customIconView != null || iconView.drawable != null || item.image != null || item.selectedImage != null) {
+            val insets = controller?.imageInsets
+            val placeholder = CYLConstants.CYLTabBarItemImagePlaceholderWidth - (insets?.top ?: 0f) - (insets?.bottom ?: 0f)
+            var icon = (item.cyl_iconSize?.height ?: placeholder) * density
+            // [EN] No more than is drawn: the item's height less the smallest title, which does not change with the selection (W5).
+            // [CN] 不超过实际绘制尺寸：项高度减去最小标题高度（不随选中变化，W5）。
+            if (controller?.adjustTabBarItemImageViewSizeDependOnSuperView != false) {
+                val itemHeight = tabBar.cyl_itemsFrame.height() - (tabBar.cyl_itemEdgeInsets.top + tabBar.cyl_itemEdgeInsets.bottom) * density
+                val titleHeight = if (titles.isEmpty()) 0 else paints.minOf { it.fontMetricsInt.run { bottom - top } }
+                if (itemHeight > titleHeight) icon = minOf(icon, itemHeight - titleHeight)
+            }
+            width = maxOf(width, icon)
+        }
+        // [EN] The app's own views are drawn at their own size: a cover view and a replacement view. [CN] App 自己的视图按自身尺寸绘制：覆盖视图与替换视图。
+        for (view in listOfNotNull(cyl_coverView, cyl_tabButtonReplacement()?.view)) {
+            if (view.visibility == View.GONE) continue
+            view.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            width = maxOf(width, view.measuredWidth.toFloat())
+        }
+        if (animated) width = maxOf(width, (item.cyl_tabBarItemAnimationSizeValue?.width ?: 0f) * density)
+        return kotlin.math.ceil(width).toInt()
     }
 }
 
@@ -500,6 +717,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         com.cyl.animateditem.cyl_noteWindowBackground(this)
+        // [EN] A badge shown or cleared on a tab under "More" moves its dot: one listener on the badge events, while the bar is attached.
+        // [CN] 「更多」下的 Tab 显示或清除角标时，其圆点随之变化：在 TabBar 附加期间监听角标事件。
+        moreBadgeEvents.forEach { name -> LifecycleCenter.addCustomCallback<Any>(name, key = moreBadgeEventKey + name) { _, _, _ -> cyl_syncMoreBadge() } }
+        cyl_syncMoreBadge()
     }
 
     /**
@@ -576,9 +797,13 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     val cyl_plusButtonWidth: Float get() = plusButton?.let { it.width / resources.displayMetrics.density } ?: 0f
     val cyl_tabBarItemWidth: Float get() = tabBarItemWidth
     /**
-     * [EN] `tabBarItemWidth`: the width of one tab, in dp. [CN] 一个 Tab 的宽度（dp）。
+     * [EN] `tabBarItemWidth`: the width of one tab, in dp. In the scrollable mode the slots differ: the mean width of the laid out
+     *      slots, the plus button's included.
+     * [CN] 一个 Tab 的宽度（dp）。滚动模式下各 slot 宽度不同：为已布局 slot（含 PlusButton）的平均宽度。
      */
-    val tabBarItemWidth: Float get() = if (slotCount() == 0) 0f else width / slotCount().toFloat() / resources.displayMetrics.density
+    val tabBarItemWidth: Float get() = if (slotCount() == 0) 0f
+        else if (cyl_scrollMode != CYLTabBarScrollMode.Fixed && slotWidths.isNotEmpty()) slotWidths.average().toFloat() / resources.displayMetrics.density
+        else width / slotCount().toFloat() / resources.displayMetrics.density
     /**
      * [EN] The selected tint; by default the style's (blue, or the Liquid Glass accent). [CN] 选中颜色；默认使用样式的颜色（蓝色，或液态玻璃的强调色）。
      */
@@ -715,7 +940,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     internal fun cyl_nearestTabSlot(position: Float): Int {
         val plusIndex = plusButtonIndex()
-        val selectable = (0 until slotCount()).filter { it != plusIndex || hasPlusChildViewController() }
+        // [EN] P2, P4: the plus button takes the lens when a swipe could stop there, or while its page shows. [CN] P2、P4：滑动可停靠或其页面正在显示时，PlusButton 才接收透镜。
+        val plusSelectable = plusButtonActive || (plusButton?.isEnabled == true && tabBarController?.cyl_plusButtonHasSelectablePage() == true)
+        val selectable = (0 until slotCount()).filter { it != plusIndex || plusSelectable }
         return selectable.minByOrNull { abs(it - position) } ?: 0
     }
 
@@ -725,6 +952,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     internal fun cyl_selectSlot(slot: Int) {
         val plusIndex = plusButtonIndex()
         if (slot == plusIndex) { plusButton?.performClick(); return }
+        if (tabBarController?.cyl_closesOnly() == true) return
         val index = if (plusIndex in 0 until slot) slot - 1 else slot
         val button = slotButtons.getOrNull(index) ?: return
         val controller = tabBarController ?: return
@@ -738,14 +966,71 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     // MARK: - More (as UIKit's moreNavigationController) 更多（对应 UIKit 的 moreNavigationController）
 
     /**
-     * [EN] The "More" button, shown in place of the tabs past the fourth when there are more than five (as UIKit does on
-     *      iOS); null when every tab fits (or `CYLTabBarController.cyl_showsAllTabs`). Its page is
-     *      `CYLTabBarController.cyl_moreViewController`. `tabBarButtonArray` still holds a button for every tab.
-     * [CN] 「更多」按钮：超过 5 个 Tab 时代替第四个之后的 Tab 显示（与 iOS 上的 UIKit 一致）；所有 Tab 都放得下（或 `CYLTabBarController.cyl_showsAllTabs`）
-     *      时为 null。其页面为 `CYLTabBarController.cyl_moreViewController`。`tabBarButtonArray` 仍包含每个 Tab 的按钮。
+     * [EN] The "More" button, shown in place of the tabs that do not fit. Without a plus button, or with
+     *      `keepsTabBarItemsSymmetric()` false, it takes over past the fourth tab when there are more than five (as UIKit does on iOS).
+     *      With a plus button that keeps the bar symmetric (the default) and no plus page, six or more tabs show three tabs and
+     *      "More", and five tabs fold too; the tabs that do not split evenly fold into "More", never a single tab, so the two sides of
+     *      the bar show the same number of items. Null
+     *      when every tab shows. `tabBarButtonArray` still holds a button for
+     *      every tab. It shows a dot while a tab under it has a badge.
+     *      With `cyl_showsAllTabs` only an odd count folds; in the scrollable mode every tab is in the row and there is no "More". On a symmetric bar a tap opens the More sheet; on any
+     *      other bar its page is `CYLTabBarController.cyl_moreViewController`.
+     * [CN] 「更多」按钮，代替放不下的 Tab 显示。没有 PlusButton，或 `keepsTabBarItemsSymmetric()` 返回 false 时，超过 5 个 Tab 时代替第四个之后的 Tab
+     *      （与 iOS 上的 UIKit 一致）。有保持 TabBar 对称的 PlusButton（默认）且没有 PlusButton 页面时，6 个及以上的 Tab 显示三个 Tab 与「更多」，
+     *      5 个 Tab 同样折叠；不能平分的 Tab 折叠进「更多」，不会只折叠一个 Tab，使 TabBar 两侧显示的项数相同。所有 Tab 都显示时为 null。
+     *      有 `cyl_showsAllTabs` 时只有奇数个会折叠；滚动模式下所有 Tab 都在整行中，没有「更多」。对称栏上点击弹出「更多」面板；其他栏上其页面为 `CYLTabBarController.cyl_moreViewController`。`tabBarButtonArray`
+     *      仍包含每个 Tab 的按钮。其下的 Tab 有角标时显示一个圆点。
      */
     var cyl_moreButton: CYLTabBarItemButton? = null
         private set
+    /**
+     * [EN] Whether the bar has a plus button that keeps it symmetric (the plus button's own answer). Only then a long press on "More" can
+     *      mean anything and a host's list of "More" is held selected while it is open; without a plus button, or with false, "More" is the previous
+     *      release's, unchanged.
+     * [CN] TabBar 是否有保持其对称的 PlusButton（PlusButton 自己的答案）。只有这时长按「更多」才可能有意义，宿主中「更多」的列表打开期间才保持选中；
+     *      没有 PlusButton 或返回 false 时，「更多」是上一个版本的，保持不变。
+     */
+    internal fun cyl_keepsItemsSymmetric(): Boolean = cyl_moreButton != null && plusButton?.cyl_keepsTabBarItemsSymmetric() == true
+
+    /**
+     * [EN] The colors of the tab card (docs/Tab-Card.md, "Colors"): fixed system roles, the light or the dark values by the app's mode: fill,
+     *      primary text (also the check mark and the create icon), row icon, border, pressed row, and the page's background color of the veil.
+     *      Only the dot follows the app: its tint color (`selectedTintColor` when the app set one, else the theme's `colorPrimary`, else
+     *      `#007AFF`), never the skin or the style. Skins do not change the card. The hex values are proposals marked [I] (inferred) in
+     *      docs/Tab-Card.md, to confirm on a device: icon `#616161` / `#A9A9AA`, border `#C6C6C8` / `#38383A`, fill `#FFFFFF` / `#1C1C1E`,
+     *      text `#000000` / `#FFFFFF`. The veil's 76 % is an estimate ([E]), and the pressed row `rgba(120,120,128,0.20)` /
+     *      `0.36` was resolved from UIKit.
+     * [CN] Tab 卡片的颜色（docs/Tab-Card.md，「Colors」）：固定的系统角色，按应用的模式取浅色或深色值：填充、主要文字（也用于对勾与 create 图标）、行图标、边框、按下的行，
+     *      以及蒙层所用的页面背景色。只有圆点跟随应用：它的着色（App 设置过 `selectedTintColor` 就用它，否则用主题的 `colorPrimary`，再否则 `#007AFF`），
+     *      绝不跟随皮肤或样式。皮肤不会改变卡片。十六进制值是 docs/Tab-Card.md 中标记为 [I]（推断）的建议值，有待在设备上确认：图标 `#616161` / `#A9A9AA`，
+     *      边框 `#C6C6C8` / `#38383A`，填充 `#FFFFFF` / `#1C1C1E`，文字 `#000000` / `#FFFFFF`。蒙层的 76 % 由图片估计（[E]），按下的行
+     *      `rgba(120,120,128,0.20)` / `0.36` 取自 UIKit。
+     */
+    internal fun cyl_cardColors(): CYLTabCardColors {
+        // [EN] The app's mode: a skin does not change the card. [CN] 取应用的模式：皮肤不改变卡片。
+        val dark = CYLUserInterface.isDark(context)
+        return CYLTabCardColors(
+            surface = if (dark) 0xFF1C1C1E.toInt() else Color.WHITE,
+            text = if (dark) Color.WHITE else Color.BLACK,
+            accent = customSelectedTintColor ?: themeTint() ?: 0xFF007AFF.toInt(),
+            page = if (dark) Color.BLACK else Color.WHITE,
+            border = if (dark) 0xFF38383A.toInt() else 0xFFC6C6C8.toInt(),
+            icon = if (dark) 0xFFA9A9AA.toInt() else 0xFF616161.toInt(),
+            pressed = if (dark) 0x5C787880 else 0x33787880,
+        )
+    }
+
+    /**
+     * [EN] The theme's primary color (`colorPrimary` of AppCompat, else of the framework), or null when the theme has none. [CN] 主题的主色（AppCompat 的 `colorPrimary`，否则为框架的），主题没有时为 null。
+     */
+    private fun themeTint(): Int? {
+        val value = android.util.TypedValue()
+        for (attribute in intArrayOf(androidx.appcompat.R.attr.colorPrimary, android.R.attr.colorPrimary)) {
+            if (context.theme.resolveAttribute(attribute, value, true) && value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT && value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) return value.data
+        }
+        return null
+    }
+
     /**
      * [EN] How many tabs the bar shows before "More" (all of them without "More"). [CN] TabBar 在「更多」之前显示的 Tab 数（没有「更多」时为全部）。
      */
@@ -756,6 +1041,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     private val slotButtons: List<CYLTabBarItemButton> get() = cyl_moreButton?.let { more -> buttons.take(cyl_visibleTabCount) + more } ?: buttons
 
+    // [EN] The buttons a plus title may be aligned to: on a symmetric bar those on the bar, never a tab folded under "More", which is not laid
+    //      out; else every tab's, as in the previous release. [CN] PlusButton 标题可对齐的按钮：对称栏上为栏中的按钮，绝不是折叠在「更多」下、未布局的 Tab；否则为所有 Tab 的按钮，与上一个版本相同。
+    private fun cyl_titledButtons(): List<CYLTabBarItemButton> = if (cyl_keepsItemsSymmetric()) slotButtons else buttons
+
     /**
      * [EN] The bar button that stands for tab `index`: its own button, or "More" for a tab under it. [CN] 代表第 `index` 个 Tab 的 TabBar 按钮：其自身按钮，或其所在的「更多」。
      */
@@ -763,14 +1052,45 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         if (cyl_moreButton != null && index >= cyl_visibleTabCount) cyl_moreButton else buttons.getOrNull(index)
 
     /**
-     * [EN] Shows "More" when the controller asks for it (more than five tabs, see `CYLTabBarController.cyl_visibleTabCount`)
-     *      and hides the tabs under it; without it, every tab shows again. Keeps the buttons (and their badges).
-     * [CN] 控制器需要时显示「更多」（超过 5 个 Tab，见 `CYLTabBarController.cyl_visibleTabCount`）并隐藏其下的 Tab；不需要时所有 Tab 重新显示。按钮（及其角标）保持不变。
+     * [EN] The layout of the bar (`CYLPlusButtonLayout`): the tabs it shows, the tabs under "More" and the plus button's index, from the
+     *      number of tabs, whether the plus button has a page, whether the fold is lifted (`cyl_showsAllTabs`, a scroll mode) and the
+     *      plus button's `keepsTabBarItemsSymmetric()`. Every reader of the plus index and of the fold goes through here.
+     * [CN] TabBar 的布局（`CYLPlusButtonLayout`）：显示的 Tab、「更多」下的 Tab 以及 PlusButton 的下标，由 Tab 数、PlusButton 是否有页面、
+     *      折叠是否被取消（`cyl_showsAllTabs`、滚动模式）与 PlusButton 的 `keepsTabBarItemsSymmetric()` 得出。所有读取 PlusButton 下标与折叠的地方都经过这里。
+     */
+    internal fun cyl_layout(): CYLPlusButtonLayout.Result {
+        val plus = plusButton
+        val rule = cyl_foldRule(plus?.cyl_keepsTabBarItemsSymmetric() ?: true)
+        val symmetric = rule.symmetric
+        val requested = if (plus != null && !symmetric) CYLPlusButton.requestedPlusIndex(context_) else CYLPlusButton.INDEX_NOT_SET
+        val result = CYLPlusButtonLayout.layout(buttons.size, plus != null, plus != null && hasPlusChildViewController(), rule.liftsTheFold, symmetric, requested)
+        if (plus != null && !symmetric) CYLPlusButton.warnIfPlusIndexIsMissing(context_, requested, result.slotCount)
+        return result
+    }
+
+    /**
+     * [EN] Whether the limit on the tabs is lifted and whether the symmetric layout is used. Both are decided here and nowhere else
+     *      (docs/Tab-Bar-Scroll.md, F1: a scroll mode lifts the limit and does not use the symmetric layout, so there is no "More"
+     *      and the plus button stays at its own index).
+     * [CN] 是否取消 Tab 数量限制、是否使用对称布局。两者只在此处决定（docs/Tab-Bar-Scroll.md 的 F1：滚动模式取消限制且不使用对称布局，因此没有「更多」，
+     *      PlusButton 位于其自身下标）。
+     */
+    internal class CYLFoldRule(val liftsTheFold: Boolean, val symmetric: Boolean)
+
+    internal fun cyl_foldRule(keepsSymmetric: Boolean): CYLFoldRule {
+        val scrolls = cyl_scrollMode != CYLTabBarScrollMode.Fixed
+        return CYLFoldRule(scrolls || tabBarController?.cyl_showsAllTabs == true, keepsSymmetric && !scrolls)
+    }
+
+    /**
+     * [EN] Shows "More" when the layout folds tabs (see [cyl_layout]) and hides the tabs under it; without it, every tab shows again. Keeps
+     *      the buttons (and their badges). When "More" goes away or its tabs change, its list goes away or reloads.
+     * [CN] 布局折叠了 Tab（见 [cyl_layout]）时显示「更多」并隐藏其下的 Tab；不需要时所有 Tab 重新显示。按钮（及其角标）保持不变。
+     *      「更多」消失或其下的 Tab 变化时，其列表随之关闭或重新加载。
      */
     internal fun cyl_updateMoreButton() {
         val controller = tabBarController ?: return
-        val plusHasPage = plusButton != null && hasPlusChildViewController()
-        val visible = controller.cyl_visibleTabCount(buttons.size, plusHasPage)
+        val visible = cyl_layout().visibleTabs
         cyl_visibleTabCount = visible
         buttons.forEachIndexed { index, button -> button.visibility = if (index < visible) View.VISIBLE else View.GONE }
         if (visible < buttons.size) {
@@ -784,6 +1104,11 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
                 }
                 val more = CYLTabBarItemButton(context, item, -1)
                 more.onTap = { controller.cyl_moreButtonTapped(more) }
+                // [EN] A long press on the "More" of a symmetric bar opens the card of the folded tabs; on any other bar the hold does nothing, as in the previous release.
+                // [CN] 对称 TabBar 上长按「更多」打开折叠 Tab 的卡片；其他 TabBar 上按住什么也不做，与上一个版本相同。
+                more.onLongPress = { controller.cyl_moreButtonLongPressed(more) }
+                more.longPressApplies = { cyl_keepsItemsSymmetric() }
+                more.longPressDuration = controller.cyl_moreLongPressDuration()
                 addView(more)
                 cyl_moreButton = more
             }
@@ -791,10 +1116,152 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             cyl_moreButton?.let { removeView(it) }
             cyl_moreButton = null
         }
+        // [EN] The list of "More" must not outlive its button, and lists the tabs under it now. [CN] 「更多」的列表不能比其按钮存活更久，并列出其下当前的 Tab。
+        controller.cyl_moreDidChange(cyl_moreButton != null)
+        cyl_syncLongClickable()
         refreshSelection()
         requestLayout()
         updateGlobals()
     }
+
+    private fun cyl_syncLongClickable() {
+        buttons.forEach { it.cyl_syncLongClickable() }
+        cyl_moreButton?.cyl_syncLongClickable()
+    }
+
+    /**
+     * [EN] The dot on "More": shown while a tab under it shows a badge, cleared otherwise. A paused badge (`cyl_hidesBadgeOfSelectedTab`
+     *      on the selected tab) is hidden, so it does not count; the dot follows the next selection change (`refreshSelection`).
+     * [CN] 「更多」上的圆点：其下有 Tab 显示角标时显示，否则清除。暂停的角标（`cyl_hidesBadgeOfSelectedTab` 作用于选中的 Tab）是隐藏的，
+     *      因此不计入；圆点在下一次选中变化（`refreshSelection`）时跟随。
+     */
+    internal fun cyl_syncMoreBadge() {
+        val more = cyl_moreButton ?: return
+        // [EN] Only the "More" of a bar that keeps symmetric: without a plus button, or with false, it is the previous release's, unchanged. [CN] 只处理保持对称的 TabBar 的「更多」：没有 PlusButton 或返回 false 时，它是上一个版本的，保持不变。
+        if (plusButton?.cyl_keepsTabBarItemsSymmetric() != true) return
+        val folded = buttons.drop(cyl_visibleTabCount).any { it.cylIsShowBadge() }
+        if (folded == more.cylIsShowBadge()) return
+        if (folded) more.cylShowBadge() else more.cylClearBadge()
+    }
+
+    private val moreBadgeEventKey = "cyl.tabbar.more.${System.identityHashCode(this)}."
+    private val moreBadgeEvents = listOf(BadgeEvents.didShow, BadgeEvents.didClear)
+
+    /**
+     * [EN] Installs the plus button's long press while the controller has a rows block or a delegate (`cyl_plusLongPressWired`) and takes
+     *      it away otherwise, so without either the plus button's touch handling is the base's. Only the library's own [PlusLongPress] is ever
+     *      replaced or removed, the one of this bar or of another bar that shared the plus button: the touch listener of the app stays,
+     *      and runs first when the long press is installed over it. Called when the supplier or the delegate changes and after a reload;
+     *      a plus button that is not in this bar is left alone.
+     * [CN] 控制器有 rows block 或代理（`cyl_plusLongPressWired`）时安装 PlusButton 的长按，否则移除，因此两者都没有时 PlusButton 的触摸处理与基线相同。
+     *      只有库自己的 [PlusLongPress]（本 TabBar 的，或共用该 PlusButton 的另一个 TabBar 留下的）会被替换或移除：App 自己的触摸监听器保留，
+     *      并且在长按装在它之上时先执行。提供者或代理变化时、重新加载之后调用；不在本 TabBar 中的 PlusButton 不处理。
+     */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    internal fun cyl_syncPlusLongPress() {
+        cyl_syncLongClickable()
+        val plus = plusButton ?: return
+        if (plus.parent !== this) return
+        val controller = tabBarController
+        val current = plus.cyl_touchListener()
+        val ours = current as? PlusLongPress
+        if (controller != null && controller.cyl_plusLongPressWired()) {
+            if (ours != null && ours.controller === controller) return
+            // [EN] Another bar's long press is replaced, not wrapped: what is under it stays. [CN] 替换而非包裹另一个 TabBar 的长按：其下的监听器保留。
+            plus.setOnTouchListener(PlusLongPress(plus, controller, if (ours != null) ours.next else current))
+        } else if (ours != null && !(ours.touching && ours.controller === controller)) {
+            plus.setOnTouchListener(ours.next)
+        }
+    }
+
+    /**
+     * [EN] The long press of the plus button (docs/Tab-Card.md): installed only while a rows block or a delegate is set (`cyl_plusLongPressWired`), it fires after
+     *      `cyl_tabBarItemLongPressDuration` unless the finger moved past the touch slop or lifted. The lift that follows is swallowed when
+     *      the controller says so (a rows block, or a list of rows from the delegate); otherwise the plus button is clicked as before. `next` is the
+     *      touch listener of the app that was there first.
+     * [CN] PlusButton 的长按（docs/Tab-Card.md）：只有设置了 rows block 或代理时（`cyl_plusLongPressWired`）才安装，在 `cyl_tabBarItemLongPressDuration` 之后触发，
+     *      除非手指移动超过触摸容差或已抬起。随后的抬起在控制器要求时被吞掉（设置了 rows block，或代理返回了各行列表）；否则照旧点击 PlusButton。`next` 是原先就在
+     *      那里的 App 的触摸监听器。
+     */
+    internal class PlusLongPress(
+        private val plus: CYLPlusButton,
+        val controller: CYLTabBarController,
+        val next: View.OnTouchListener? = null,
+    ) : View.OnTouchListener {
+        private var downX = 0f
+        private var downY = 0f
+        private var fired = false
+        private var swallow = false
+
+        /**
+         * [EN] A finger is on the button: this listener stays until it is gone. [CN] 手指正在按钮上：此监听器保留到手指离开。
+         */
+        var touching = false
+            private set
+        private val runnable = Runnable {
+            fired = true
+            swallow = controller.cyl_plusButtonLongPressed(plus)
+        }
+
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        override fun onTouch(view: View, event: MotionEvent): Boolean {
+            val handledByTheApp = next?.onTouch(view, event) == true
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    touching = true
+                    fired = false
+                    swallow = false
+                    downX = event.x
+                    downY = event.y
+                    if (controller.cyl_plusLongPressWired()) view.postDelayed(runnable, (controller.cyl_tabBarItemLongPressDuration * 1000).toLong())
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val slop = android.view.ViewConfiguration.get(view.context).scaledTouchSlop
+                    if (abs(event.x - downX) > slop || abs(event.y - downY) > slop) view.removeCallbacks(runnable)
+                }
+                MotionEvent.ACTION_UP -> {
+                    view.removeCallbacks(runnable)
+                    finished()
+                    if (fired && swallow) {
+                        view.isPressed = false
+                        return true
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    view.removeCallbacks(runnable)
+                    finished()
+                }
+            }
+            return handledByTheApp
+        }
+
+        // [EN] The touch is over: a listener whose supplier went away during it is removed now. [CN] 触摸结束：期间提供者已消失的监听器现在移除。
+        private fun finished() {
+            touching = false
+            controller.tabBar.cyl_syncPlusLongPress()
+        }
+    }
+
+    /**
+     * [EN] Whether the card of a long press on "More" is open: "More" looks selected while it is. [CN] 长按「更多」的卡片是否打开：打开期间「更多」显示为选中。
+     */
+    internal var cyl_moreCardOpen: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            refreshSelection()
+        }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        moreBadgeEvents.forEach { name -> LifecycleCenter.cancelCallback(key = moreBadgeEventKey + name) }
+        // [EN] A bar that leaves the window takes its card with it, at once. [CN] 离开窗口的 TabBar 会立即带走它的卡片。
+        tabBarController?.cyl_dismissTabCard(animated = false)
+        // [EN] And the sheet of "More", which hangs in the activity's window and would otherwise stay over the app.
+        // [CN] 「更多」面板挂在 Activity 的窗口上，否则会留在 App 之上，因此一并带走。
+        tabBarController?.cyl_discardMoreSheet()
+    }
+
     private val shadow = View(context)
 
     // MARK: - Indicator and scroll mode (Android only, adapted from QMUITabSegment) 指示器与滚动模式（仅 Android，改编自 QMUITabSegment）
@@ -812,7 +1279,15 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      * [EN] Android only: `Fixed` (default) or `Scrollable` (`CYLTabBarScrollMode`). [CN] 仅 Android：`Fixed`（默认）或 `Scrollable`（`CYLTabBarScrollMode`）。
      */
     var cyl_scrollMode: CYLTabBarScrollMode = CYLTabBarScrollMode.Fixed
-        set(value) { field = value; scrollTo(0, 0); cyl_updateMoreButton(); requestLayout() }
+        set(value) {
+            if (field == value) return
+            cyl_stopScrolling()
+            field = value
+            scrollTo(0, 0)
+            cyl_updateMoreButton()
+            requestLayout()
+            tabBarController?.cyl_refreshTabOrder()
+        }
     /**
      * [EN] Android only: the room added to each tab's content in the scrollable mode, in dp (default 24). [CN] 仅 Android：滚动模式下每个 Tab 内容之外的空间（dp，默认 24）。
      */
@@ -856,7 +1331,40 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     private var dragStartX = 0f
     private var lastDragX = 0f
     private var dragging = false
-    private val maxScrollX: Int get() = maxOf(0, contentWidth - (cyl_itemsFrame.width().takeIf { it > 0 } ?: width))
+    private val rowWidth: Int get() = cyl_itemsFrame.width().takeIf { it > 0 } ?: width
+    // [EN] How much wider the row is than the bar; only the scrollable mode scrolls. [CN] 整行比 TabBar 宽出的部分；只有滚动模式会滚动。
+    private val overflow: Int get() = if (cyl_scrollMode == CYLTabBarScrollMode.Fixed) 0 else maxOf(0, contentWidth - rowWidth)
+    // [EN] The row starts at its start: right to left the tabs beyond the edge are on the left. [CN] 整行从起始端开始：从右到左时超出部分在左侧。
+    private val minScrollX: Int get() = if (cyl_isRightToLeftLayout) -overflow else 0
+    private val maxScrollX: Int get() = if (cyl_isRightToLeftLayout) 0 else overflow
+
+    /**
+     * [EN] The row is wider than the bar and scrolls. [CN] 整行比 TabBar 宽并可滚动。
+     */
+    internal val cyl_rowScrolls: Boolean get() = overflow > 0
+
+    /**
+     * [EN] A finger or a fling is moving the row. [CN] 手指或惯性正在移动整行。
+     */
+    internal val cyl_isScrolling: Boolean get() = dragging || scrollRunning
+
+    /**
+     * [EN] Told on every move of the row, with `settled` true once it stands still. [CN] 整行每次移动时通知；静止后 `settled` 为 true。
+     */
+    internal var cyl_scrollListener: ((settled: Boolean) -> Unit)? = null
+
+    private var scrollRunning = false
+    private var flinging = false
+    private var routedStartX = 0f
+    private var routedDragging = false
+    private var outsideRow = false
+    private var shownSelection: Any? = null
+    private var placement: List<Any?>? = null
+    private var pendingReveal = false
+    private var pendingJump = false
+    // [EN] The running scroll is the move to a selection (S1); a finger on the plus button holds that move. [CN] 正在进行的是移向选中项的滚动（S1）；按在 PlusButton 上的手指使其暂停。
+    private var revealing = false
+    private var heldForPlus = false
     private var titleAlignedPlusLabel: TextView? = null
 
     // MARK: - UITabBar (CYLBarBackground) 背景
@@ -938,9 +1446,11 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     fun hasPlusChildViewController(): Boolean = CYLPlusButton.hasPlusChildViewControllerForTabBarContext(context_)
 
     /**
-     * [EN] `-plusButtonIndex`: the slot of the plus button among the tabs, or -1. [CN] PlusButton 在 Tab 中的 slot 下标，没有则为 -1。
+     * [EN] `-plusButtonIndex`: the slot of the plus button among the tabs, or -1: the number of items on its left, "More" counted. An output of
+     *      [cyl_layout], never computed from all tabs. [CN] PlusButton 在 Tab 中的 slot 下标，没有则为 -1：其左侧的项数（含「更多」）。
+     *      是 [cyl_layout] 的输出，从不由全部 Tab 计算。
      */
-    fun plusButtonIndex(): Int = if (plusButton == null) -1 else CYLPlusButton.indexForTabbarItemsCount(slotButtons.size, context_)
+    fun plusButtonIndex(): Int = if (plusButton == null) -1 else cyl_layout().plusIndex
 
     /**
      * [EN] `-isPlusButtonLayoutCentered`. [CN] PlusButton 是否居中布局。
@@ -948,6 +1458,27 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     fun isPlusButtonLayoutCentered(): Boolean = plusButton?.isLayoutCentered() ?: false
 
     private fun slotCount(): Int = slotButtons.size + (if (plusButton != null) 1 else 0)
+
+    /**
+     * [EN] P3 of docs/Tab-Bar-Scroll.md: the stops of a swipe in the bar's order, the tabs under "More" in its place; "More" is
+     *      no stop. `tabs` is the number of tabs.
+     * [CN] docs/Tab-Bar-Scroll.md 的 P3：按 TabBar 顺序排列的滑动停靠点，「更多」下的 Tab 位于其位置；「更多」本身不是停靠点。`tabs` 为 Tab 数。
+     */
+    internal fun cyl_swipeOrder(tabs: Int): List<Int> {
+        val plusIndex = plusButtonIndex()
+        val onBar = slotButtons
+        var button = 0
+        val order = mutableListOf<Int>()
+        for (slot in 0 until slotCount()) {
+            if (slot == plusIndex) {
+                order += CYLTabBarScrollLayout.PLUS_STOP
+                continue
+            }
+            val next = onBar.getOrNull(button++) ?: continue
+            if (next === cyl_moreButton) order += cyl_visibleTabCount until tabs else order += next.index
+        }
+        return order
+    }
 
     // MARK: - A tab bar used on its own (CYLFlatDesignTabBar) 单独使用的 TabBar
 
@@ -1007,8 +1538,15 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     }
 
     /**
+     * [EN] While the controller rebuilds tabs that moved: the old place of each new button, or -1.
+     * [CN] 控制器重建移动过的 Tab 时：每个新按钮对应的旧位置，-1 表示没有。
+     */
+    internal var cyl_previousPlaces: IntArray? = null
+
+    /**
      * [EN] `-cyl_reloadTabButtons`: builds the buttons again from the controller's items. [CN] 根据控制器的 item 重新创建按钮。
      */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     fun cyl_reloadTabButtons() {
         val controller = tabBarController ?: return
         // [EN] A cover belongs to its tab, not to one button view: it moves to the rebuilt button, as iOS puts it back. [CN] 封面属于 Tab 而非某个按钮视图：随重建移到新按钮上，与 iOS 放回封面一致。
@@ -1025,27 +1563,42 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             val button = CYLTabBarItemButton(context, item, index)
             button.doubleTapInterval = controller.cyl_tabBarItemDoubleTapInterval
             button.longPressDuration = controller.cyl_tabBarItemLongPressDuration
-            button.onTap = { controller.cyl_tabButtonTapped(button) }
+            button.onTap = { if (!controller.cyl_closesOnly()) controller.cyl_tabButtonTapped(button) }
             button.onDoubleTap = { controller.cyl_tabButtonDoubleTapped(button) }
             button.onLongPress = { controller.cyl_tabButtonLongPressed(button) }
-            button.onSwipe = { toLeft -> controller.cyl_tabButtonSwiped(button, toLeft) }
+            button.longPressApplies = { controller.cyl_hasLongPressListener() || controller.cyl_card.isShowing }
+            // [EN] Only rows or a card take the lift: callbacks alone leave the slide after a hold a swipe, as in the previous release.
+            // [CN] 只有各行或卡片会接管抬起：仅有回调时，按住后的滑动仍是滑动，与上一个版本相同。
+            button.longPressSwallows = { controller.cyl_itemsForLongPressControlBlock != null || controller.cyl_card.isShowing }
+            button.onSwipe = { toLeft -> if (!controller.cyl_closesOnly()) controller.cyl_tabButtonSwiped(button, toLeft) }
             addView(button)
             buttons.add(button)
         }
         val plus = CYLPlusButton.plusButtonForTabBarContext(context_, context)
         if (plus != null) {
             (plus.parent as? ViewGroup)?.removeView(plus)
-            plus.setOnClickListener { plus.plusChildViewControllerButtonClicked() }
+            plus.setOnClickListener { if (tabBarController?.cyl_closesOnly() != true) plus.plusChildViewControllerButtonClicked() }
             addView(plus)
             plusButton = plus
+            cyl_syncPlusLongPress()
         }
         cyl_moreButton?.let { removeView(it) }
         cyl_moreButton = null
         cyl_updateMoreButton()
-        covers.forEachIndexed { index, cover -> if (cover != null) buttons.getOrNull(index)?.cyl_coverView = cover }
-        replacements.forEachIndexed { index, replacement -> if (replacement != null) buttons.getOrNull(index)?.cyl_attachTabButtonReplacement(replacement) }
+        // [EN] A moved tab keeps its item: what the app put on its button follows it. New items: by position.
+        // [CN] 移动的 Tab 保留其 item：App 放在按钮上的内容随之移动。新的 item 按位置对应。
+        buttons.forEachIndexed { index, button ->
+            val old = cyl_previousPlaces?.getOrNull(index) ?: oldButtons.indexOfFirst { it.item === button.item }.takeIf { it >= 0 } ?: index
+            covers.getOrNull(old)?.let { button.cyl_coverView = it }
+            replacements.getOrNull(old)?.let { button.cyl_attachTabButtonReplacement(it) }
+        }
         if (plusReplacement != null) plusButton?.cyl_attachTabButtonReplacement(plusReplacement)
         cyl_carryBadgesOver(oldButtons, oldPlus)
+        // [EN] "More" is a new button and the carried badges are on new buttons now: its dot is worked out again. [CN] 「更多」是新按钮，转移过来的角标也在新按钮上：重新计算其圆点。
+        cyl_syncMoreBadge()
+        // [EN] The list of "More" shows the badges of the new buttons: it reloads once more, now that they carry the badges (the reload in `cyl_updateMoreButton` ran on buttons without them).
+        // [CN] 「更多」的列表显示新按钮上的角标：角标转移完成后再重新加载一次（`cyl_updateMoreButton` 中的重新加载发生在按钮还没有角标时）。
+        tabBarController?.cyl_moreDidChange(cyl_moreButton != null)
     }
 
     /**
@@ -1059,11 +1612,16 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val byIdentifier = oldButtons.filter { it.item.cyl_tabBarItemIdentifier != null }.associateBy { it.item.cyl_tabBarItemIdentifier }
         buttons.forEachIndexed { index, button ->
             val identifier = button.item.cyl_tabBarItemIdentifier
-            val old = (if (identifier != null) byIdentifier[identifier] else null) ?: oldButtons.takeIf { it.size == buttons.size }?.getOrNull(index) ?: return@forEachIndexed
+            val places = cyl_previousPlaces
+            val old = (if (identifier != null) byIdentifier[identifier] else null)
+                ?: (if (places != null) oldButtons.getOrNull(places.getOrNull(index) ?: -1) else oldButtons.takeIf { it.size == buttons.size }?.getOrNull(index))
+                ?: return@forEachIndexed
             if (old === button) return@forEachIndexed
+            CYLConfigurationBadges.carryAppliedKeys(old, button)
+            // [EN] Before the badge moves: setting the attributes of a button without a `badgeValue` clears the badge it shows. [CN] 在移动角标之前：给没有 `badgeValue` 的按钮设置属性会清除其角标。
+            old.badgeAttributes?.let { button.badgeAttributes = it }
             val value = old.badgeValue
             if (value != null) {
-                button.badgeAttributes = old.badgeAttributes
                 button.badgeValue = value
             } else {
                 old.cylMoveBadgeTo(button)
@@ -1071,7 +1629,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             }
         }
         val plus = plusButton
-        if (oldPlus != null && plus != null && plus !== oldPlus) oldPlus.cylMoveBadgeTo(plus)
+        if (oldPlus != null && plus != null && plus !== oldPlus) {
+            CYLConfigurationBadges.carryAppliedKeys(oldPlus, plus)
+            oldPlus.cylMoveBadgeTo(plus)
+        }
     }
 
     /**
@@ -1135,17 +1696,19 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val controller = tabBarController ?: run {
             // [EN] A bar used on its own (`items`): the selected item is `selectedItem`. [CN] 单独使用的 TabBar（`items`）：选中的 item 是 `selectedItem`。
             buttons.forEach { button -> button.apply(button.item === selectedItem, this) }
+            cyl_noteSelection()
             invalidate()
             return
         }
         val moreSelected = controller.cyl_isMoreSelected
         buttons.forEachIndexed { index, button -> button.apply(index == controller.selectedIndex && !plusButtonActive && !moreSelected, this) }
         // [EN] "More" is selected while its list or a tab under it shows. [CN] 显示其列表或其下的 Tab 时，「更多」为选中状态。
-        cyl_moreButton?.apply(!plusButtonActive && (moreSelected || controller.selectedIndex >= cyl_visibleTabCount), this)
+        cyl_moreButton?.apply(cyl_moreCardOpen || (!plusButtonActive && (moreSelected || controller.selectedIndex >= cyl_visibleTabCount)), this)
         plusButton?.let { refreshPlusButtonTitle(it, controller) }
+        cyl_syncMoreBadge()
         shadow.setBackgroundColor(cyl_shadowColor ?: Color.TRANSPARENT)
         layoutIndicator(animated = true)
-        scrollSelectedTabIntoView()
+        cyl_noteSelection()
         styleRenderer.onSelectionChanged(this, animated = true)
         invalidate()
     }
@@ -1157,25 +1720,32 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         plus.isSelected = plusButtonActive
         if (plus.cyl_alignsTitleWithTabBarItemTitles()) {
             alignPlusButtonTitle(plus, controller)
-        } else if (!plusButtonActive || plus.cyl_selectedTitleColor == null) {
-            plus.titleLabel.setTextColor(unselectedTintColor)
+        } else {
+            plus.titleLabel.setTextColor(if (plusButtonActive) selectedPlusTitleColor(plus, controller) else unselectedTintColor)
         }
     }
 
     /**
-     * [EN] The tab titles' font and colors for an aligned plus button title (the selected tab's color while the plus
-     *      button is selected).
-     * [CN] 对齐的 PlusButton 标题使用 Tab 标题的字体与颜色（PlusButton 选中时用选中 Tab 的颜色）。
+     * [EN] The title color of a selected plus button: its own, else the selected tab title color, else the tint.
+     * [CN] 选中的 PlusButton 的标题颜色：自己的颜色，否则为选中 Tab 标题颜色，否则为着色。
+     */
+    private fun selectedPlusTitleColor(plus: CYLPlusButton, controller: CYLTabBarController): Int =
+        plus.cyl_selectedTitleColor ?: controller.cyl_tabBarItemSelectedTitleColor ?: selectedTintColor
+
+    /**
+     * [EN] The tab titles' colors and font for an aligned plus button title; while the plus button is selected, its own
+     *      selected color wins over the tab's.
+     * [CN] 对齐的 PlusButton 标题使用 Tab 标题的颜色与字体；PlusButton 选中时，它自己的选中颜色优先于 Tab 的颜色。
      */
     private fun alignPlusButtonTitle(plus: CYLPlusButton, controller: CYLTabBarController) {
-        val reference = buttons.firstOrNull { it.titleLabel.text.isNotEmpty() && it.titleLabel.visibility == View.VISIBLE } ?: return
-        plus.titleLabel.typeface = reference.titleLabel.typeface
-        plus.titleLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, reference.titleLabel.textSize)
-        val selectedColor = controller.cyl_tabBarItemSelectedTitleColor ?: selectedTintColor
         // [EN] Liquid Glass: unselected in the system color, as the tab titles. [CN] 液态玻璃：未选中时与 Tab 标题一样使用系统颜色。
         val normalColor = if (styleRenderer is CYLLiquidGlassTabBarStyle) unselectedTintColor
                           else controller.cyl_tabBarItemTitleColor ?: unselectedTintColor
-        plus.titleLabel.setTextColor(if (plusButtonActive) selectedColor else normalColor)
+        // [EN] The color is set even when no tab shows a title to take the font from. [CN] 即使没有显示标题的 Tab 可提供字体，也设置颜色。
+        plus.titleLabel.setTextColor(if (plusButtonActive) selectedPlusTitleColor(plus, controller) else normalColor)
+        val reference = cyl_titledButtons().firstOrNull { it.titleLabel.text.isNotEmpty() && it.titleLabel.visibility == View.VISIBLE } ?: return
+        plus.titleLabel.typeface = reference.titleLabel.typeface
+        plus.titleLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, reference.titleLabel.textSize)
     }
 
     private fun indicatorTarget(): Int = when {
@@ -1239,31 +1809,141 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      *      `offsetPercent` 在 (0, 1] 时移向 `index + 1`，在 [-1, 0) 时移向 `index - 1`；0 时回到 `index`。
      *      `CYLTabBarController.cyl_swipesBetweenPages` 会自行调用。
      */
-    fun cyl_updateIndicatorPosition(index: Int, offsetPercent: Float) {
-        val from = barButtonOfTab(index) ?: return
+    fun cyl_updateIndicatorPosition(index: Int, offsetPercent: Float) =
+        cyl_blendIndicator(index, if (offsetPercent < 0) index - 1 else index + 1, offsetPercent)
+
+    /**
+     * [EN] As `cyl_updateIndicatorPosition`, towards tab `target`, which a swipe over a disabled tab brings in. [CN] 同 `cyl_updateIndicatorPosition`，目标为第 `target` 个 Tab（越过禁用 Tab 的滑动带入的 Tab）。
+     */
+    internal fun cyl_blendIndicator(index: Int, target: Int, offsetPercent: Float) {
+        // [EN] The plus button is a stop of a swipe but has no tab look: only the tab on the other side blends.
+        // [CN] PlusButton 是滑动的停靠点但没有 Tab 外观：只有另一侧的 Tab 渐变。
+        val from = if (index == CYLTabBarScrollLayout.PLUS_STOP) null else barButtonOfTab(index) ?: return
         indicatorAnimator?.cancel()
         if (offsetPercent == 0f) {
             refreshSelection()
             return
         }
-        val to = barButtonOfTab(if (offsetPercent < 0) index - 1 else index + 1) ?: return
+        val to = if (target == CYLTabBarScrollLayout.PLUS_STOP) null else barButtonOfTab(target) ?: return
         val fraction = kotlin.math.abs(offsetPercent).coerceAtMost(1f)
-        from.cyl_setSelectionFraction(1 - fraction, this)
-        to.cyl_setSelectionFraction(fraction, this)
-        layoutIndicatorInTransition(from, to, fraction)
+        from?.cyl_setSelectionFraction(1 - fraction, this)
+        to?.cyl_setSelectionFraction(fraction, this)
+        if (from != null && to != null) layoutIndicatorInTransition(from, to, fraction)
+    }
+
+    // MARK: - Scrolling (docs/Tab-Bar-Scroll.md) 滚动
+
+    // [EN] The slot that shows the selection, or -1. [CN] 显示选中状态的 slot，没有时为 -1。
+    private fun cyl_shownSlot(): Int {
+        if (tabBarController != null) return cyl_selectedSlot()
+        return buttons.indexOfFirst { it.item === selectedItem }
     }
 
     /**
-     * [EN] In the scrollable mode, scrolls the selected tab to the middle when it can. [CN] 滚动模式下，尽量把选中 Tab 滚动到中间。
+     * [EN] S1: only another selection (a tab, "More", the plus button's page) moves the row; a badge, a colour or a theme does
+     *      not (S2).
+     * [CN] S1：只有选中项改变（Tab、「更多」、PlusButton 页面）才移动整行；角标、颜色或主题不会（S2）。
      */
-    private fun scrollSelectedTabIntoView() {
-        if (maxScrollX <= 0) return
-        val button = barButtonOfTab(indicatorTarget()) ?: return
-        if (button.width == 0) return
-        val target = (button.left + button.width / 2 - width / 2).coerceIn(0, maxScrollX)
+    private fun cyl_noteSelection() {
+        val controller = tabBarController
+        val key: Any? = when {
+            controller == null -> selectedItem
+            plusButtonActive -> plusButton?.let { PLUS_KEY }
+            cyl_moreButton != null && (controller.cyl_isMoreSelected || controller.selectedIndex >= cyl_visibleTabCount) -> MORE_KEY
+            else -> controller.viewControllers.getOrNull(controller.selectedIndex)
+        }
+        if (key == shownSelection) return
+        shownSelection = key
+        pendingReveal = true
+        // [EN] With a layout pending the slots are not where they will be: the layout moves the row. [CN] 尚有待处理的布局时 slot 位置未定：由布局来移动。
+        if (!isLayoutRequested && placement != null) cyl_reveal()
+    }
+
+    // [EN] S5: the row does not move under an open card or sheet or while the bar is hidden. [CN] S5：卡片或面板打开或 TabBar 隐藏时整行不移动。
+    private val mayScroll: Boolean
+        get() {
+            val controller = tabBarController ?: return true
+            return !controller.cyl_isOverlayShowing && !controller.cyl_isTabBarHiddenByScroll &&
+                !controller.cyl_isHidingTabBar && visibility == View.VISIBLE
+        }
+
+    // [EN] Puts the selected slot in the middle, as far as the ends allow; a selection that could not move waits. [CN] 把选中 slot 移到中间（以两端为限）；暂时不能移动时保留请求。
+    private fun cyl_reveal() {
+        // [EN] A request made during a drag or a held plus button waits for its end. [CN] 拖动或按住 PlusButton 期间的请求在其结束后处理。
+        if (!mayScroll || dragging || heldForPlus) return
+        val animated = !pendingJump
+        pendingReveal = false
+        pendingJump = false
+        val slot = cyl_shownSlot()
+        if (!cyl_rowScrolls || slot < 0 || slot >= slotWidths.size) return
+        val from = CYLTabBarScrollLayout.offset(DoubleArray(slotWidths.size) { slotWidths[it].toDouble() }, rowWidth.toDouble(), slot)
+        cyl_scrollRowTo(if (cyl_isRightToLeftLayout) -from.roundToInt() else from.roundToInt(), animated)
+        revealing = animated && scrollRunning
+    }
+
+    // [EN] S4: the plus button does not move away under the finger; the move goes on when the finger lifts, unless it dragged. [CN] S4：PlusButton 不从手指下移走；手指抬起后继续移动，拖动过则取消。
+    private fun cyl_holdForPlus(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> if (revealing) {
+                heldForPlus = true
+                pendingReveal = true
+                revealing = false
+                scroller.forceFinished(true)
+                if (scrollRunning) cyl_scrollEnded()
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (heldForPlus) {
+                heldForPlus = false
+                // [EN] After the plus button has had its event. [CN] 在 PlusButton 处理完事件之后。
+                post { if (pendingReveal) cyl_reveal() }
+            }
+        }
+    }
+
+    private fun cyl_scrollRowTo(x: Int, animated: Boolean) {
+        val target = x.coerceIn(minScrollX, maxScrollX)
         scroller.forceFinished(true)
-        scroller.startScroll(scrollX, 0, target - scrollX, 0, 250)
-        startScrollStep()
+        flinging = false
+        revealing = false
+        if (target == scrollX) {
+            cyl_scrollEnded()
+            return
+        }
+        if (animated) {
+            scroller.startScroll(scrollX, 0, target - scrollX, 0, SCROLL_TO_SELECTION_MILLIS)
+            startScrollStep()
+        } else {
+            scrollTo(target, 0)
+            cyl_scrollEnded()
+        }
+    }
+
+    /**
+     * [EN] A card opened or the bar is hidden: a moving row stops where it is. [CN] 卡片打开或 TabBar 隐藏：移动中的整行就地停下。
+     */
+    internal fun cyl_stopScrolling() {
+        val moving = scrollRunning || dragging
+        // [EN] An interrupted move to the selection is made again when the row may move. [CN] 被打断的移向选中项操作在允许移动时重新执行。
+        if (revealing) pendingReveal = true
+        revealing = false
+        heldForPlus = false
+        scroller.forceFinished(true)
+        flinging = false
+        dragging = false
+        routedDragging = false
+        if (moving) cyl_scrollEnded()
+    }
+
+    /**
+     * [EN] What kept the row still is gone: a selection made meanwhile is brought into view. [CN] 阻止移动的原因已消失：把期间选中的项移入视野。
+     */
+    internal fun cyl_resumeScrolling() {
+        if (pendingReveal && cyl_rowScrolls) requestLayout()
+    }
+
+    private fun cyl_scrollEnded() {
+        scrollRunning = false
+        revealing = false
+        if (!dragging) cyl_scrollListener?.invoke(true)
     }
 
     /**
@@ -1272,12 +1952,17 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     private val scrollStep = Runnable { stepScroll() }
 
     private fun stepScroll() {
-        if (!scroller.computeScrollOffset()) return
-        scrollTo(scroller.currX.coerceIn(0, maxScrollX), 0)
+        if (!scroller.computeScrollOffset()) {
+            flinging = false
+            if (scrollRunning) cyl_scrollEnded()
+            return
+        }
+        scrollTo(scroller.currX.coerceIn(minScrollX, maxScrollX), 0)
         postOnAnimation(scrollStep)
     }
 
     private fun startScrollStep() {
+        scrollRunning = true
         removeCallbacks(scrollStep)
         postOnAnimation(scrollStep)
     }
@@ -1285,42 +1970,160 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
         super.onScrollChanged(l, t, oldl, oldt)
         layoutFixedChildren()
+        cyl_scrollListener?.invoke(false)
+    }
+
+    private fun cyl_track(event: MotionEvent) {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) velocityTracker?.clear()
+        (velocityTracker ?: android.view.VelocityTracker.obtain().also { velocityTracker = it }).addMovement(event)
+    }
+
+    // [EN] The finger has passed the touch slop: it drags the row from here. [CN] 手指已超过 touch slop：从此处开始拖动整行。
+    private fun cyl_startDrag(x: Float) {
+        scroller.forceFinished(true)
+        flinging = false
+        scrollRunning = false
+        revealing = false
+        // [EN] The user's drag replaces the held move. [CN] 用户的拖动取代暂停的移动。
+        if (heldForPlus) {
+            heldForPlus = false
+            pendingReveal = false
+            pendingJump = false
+        }
+        dragging = true
+        lastDragX = x
+        parent?.requestDisallowInterceptTouchEvent(true)
+    }
+
+    private fun cyl_dragTo(x: Float) {
+        val moved = (lastDragX - x).roundToInt()
+        if (moved == 0) return
+        lastDragX -= moved
+        scrollTo((scrollX + moved).coerceIn(minScrollX, maxScrollX), 0)
+    }
+
+    // [EN] When the first of two fingers lifts, the other becomes the one read: the row goes on from it without a jump. [CN] 两指中第一指抬起后改读另一指：整行从其位置继续，不跳动。
+    private fun cyl_followRemainingFinger(event: MotionEvent) {
+        if (event.actionIndex != 0 || event.pointerCount < 2) return
+        dragStartX = event.getX(1)
+        lastDragX = event.getX(1)
+        routedStartX = event.getX(1)
+    }
+
+    // [EN] S3: the row goes on after a fast release and stops at the ends. [CN] S3：快速松手后整行继续滑动，并在两端停下。
+    private fun cyl_endDrag(fling: Boolean) {
+        val tracker = velocityTracker
+        velocityTracker = null
+        val wasDragging = dragging
+        dragging = false
+        if (wasDragging && fling && tracker != null) {
+            val configuration = android.view.ViewConfiguration.get(context)
+            val limit = configuration.scaledMaximumFlingVelocity.toFloat()
+            tracker.computeCurrentVelocity(1000, limit)
+            val velocity = tracker.xVelocity
+            if (abs(velocity) >= configuration.scaledMinimumFlingVelocity) {
+                scroller.fling(scrollX, 0, -velocity.toInt(), 0, minScrollX, maxScrollX, 0, 0)
+                flinging = true
+                startScrollStep()
+            }
+        }
+        tracker?.recycle()
+        if (wasDragging && !scrollRunning) cyl_scrollEnded()
+        // [EN] A new width or order, or a selection, that came during the drag. [CN] 拖动期间发生的宽度或顺序变化或选中变化。
+        if (wasDragging && (pendingJump || (pendingReveal && !flinging))) cyl_reveal()
     }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-        if (styleRenderer.onInterceptTouchEvent(this, event)) return true
-        if (maxScrollX <= 0) return false
+        // [EN] S3: the glass lens is dragged only while the row does not scroll. [CN] S3：只有整行不滚动时才拖动玻璃透镜。
+        if (!cyl_rowScrolls && styleRenderer.onInterceptTouchEvent(this, event)) return true
+        // [EN] Under an open card nothing moves: a drift of the finger that opened it does not scroll the bar. [CN] 卡片打开时下面的内容不移动：打开卡片的手指偏移不会滚动 TabBar。
+        if (tabBarController?.cyl_isTabCardShowing == true) { dragging = false; return false }
+        if (!cyl_rowScrolls) return false
+        cyl_track(event)
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { dragStartX = event.x; lastDragX = event.x; dragging = !scroller.isFinished; scroller.forceFinished(true) }
-            MotionEvent.ACTION_MOVE -> if (abs(event.x - dragStartX) > touchSlop) { dragging = true; lastDragX = event.x }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dragging = false
+            MotionEvent.ACTION_DOWN -> {
+                dragStartX = event.x
+                lastDragX = event.x
+                // [EN] S4: stopping a fling does only that. A tap during the move to a selection is a tap, so it goes on. [CN] S4：按停惯性滑动只做这一件事。移向选中项期间的点击仍是点击。
+                dragging = flinging && !scroller.isFinished
+                if (dragging) cyl_startDrag(event.x)
+            }
+            MotionEvent.ACTION_MOVE -> if (!dragging && mayScroll && abs(event.x - dragStartX) > touchSlop) cyl_startDrag(event.x)
+            MotionEvent.ACTION_POINTER_UP -> cyl_followRemainingFinger(event)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> cyl_endDrag(false)
         }
-        if (dragging) parent?.requestDisallowInterceptTouchEvent(true)
         return dragging
     }
 
     @android.annotation.SuppressLint("ClickableViewAccessibility") // [EN] Dragging scrolls; taps go to the tab buttons. [CN] 拖动用于滚动；点击交给 Tab 按钮。
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (styleRenderer.onTouchEvent(this, event)) return true
-        if (maxScrollX <= 0) return super.onTouchEvent(event)
-        val tracker = velocityTracker ?: android.view.VelocityTracker.obtain().also { velocityTracker = it }
-        tracker.addMovement(event)
+        if (!cyl_rowScrolls && styleRenderer.onTouchEvent(this, event)) return true
+        if (!cyl_rowScrolls) return super.onTouchEvent(event)
+        cyl_track(event)
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { lastDragX = event.x; scroller.forceFinished(true) }
+            MotionEvent.ACTION_DOWN -> { dragStartX = event.x; lastDragX = event.x }
             MotionEvent.ACTION_MOVE -> {
-                scrollTo((scrollX + (lastDragX - event.x)).toInt().coerceIn(0, maxScrollX), 0)
-                lastDragX = event.x
+                if (!dragging && mayScroll && abs(event.x - dragStartX) > touchSlop) cyl_startDrag(event.x)
+                if (dragging) cyl_dragTo(event.x)
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                tracker.computeCurrentVelocity(1000)
-                scroller.fling(scrollX, 0, -tracker.xVelocity.toInt(), 0, 0, maxScrollX, 0, 0)
-                startScrollStep()
-                tracker.recycle()
-                velocityTracker = null
-                dragging = false
-            }
+            MotionEvent.ACTION_POINTER_UP -> cyl_followRemainingFinger(event)
+            MotionEvent.ACTION_UP -> cyl_endDrag(true)
+            MotionEvent.ACTION_CANCEL -> cyl_endDrag(false)
         }
         return true
+    }
+
+    // MARK: - Reaching hidden tabs (S7) 访问隐藏的 Tab
+
+    override fun computeHorizontalScrollRange(): Int = if (cyl_rowScrolls) width + overflow else super.computeHorizontalScrollRange()
+    override fun computeHorizontalScrollExtent(): Int = if (cyl_rowScrolls) width else super.computeHorizontalScrollExtent()
+    override fun computeHorizontalScrollOffset(): Int = if (cyl_rowScrolls) scrollX - minScrollX else super.computeHorizontalScrollOffset()
+
+    override fun canScrollHorizontally(direction: Int): Boolean =
+        cyl_rowScrolls && if (direction < 0) scrollX > minScrollX else scrollX < maxScrollX
+
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        if (!cyl_rowScrolls || !mayScroll) return
+        info.isScrollable = true
+        val rtl = cyl_isRightToLeftLayout
+        if (canScrollHorizontally(if (rtl) -1 else 1)) info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        if (canScrollHorizontally(if (rtl) 1 else -1)) info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: android.os.Bundle?): Boolean {
+        val step = when (action) {
+            android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> 1
+            android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> -1
+            else -> 0
+        }
+        if (step == 0 || !cyl_rowScrolls || !mayScroll) return super.performAccessibilityAction(action, arguments)
+        val direction = if (cyl_isRightToLeftLayout) -step else step
+        if (!canScrollHorizontally(direction)) return false
+        cyl_scrollRowTo(scrollX + direction * rowWidth, animated = true)
+        return true
+    }
+
+    // [EN] Scrolls just far enough to show `left` to `right`, in the row's own coordinates. [CN] 滚动到恰好显示整行坐标中的 `left` 到 `right`。
+    private fun cyl_showSpan(left: Int, right: Int, immediate: Boolean): Boolean {
+        if (!cyl_rowScrolls || !mayScroll) return false
+        val start = scrollX + cyl_itemsFrame.left
+        val end = scrollX + cyl_itemsFrame.left + rowWidth
+        val target = when {
+            left < start -> scrollX - (start - left)
+            right > end -> scrollX + (right - end)
+            else -> return false
+        }
+        cyl_scrollRowTo(target, !immediate)
+        return true
+    }
+
+    override fun requestChildRectangleOnScreen(child: View, rectangle: Rect, immediate: Boolean): Boolean =
+        cyl_showSpan(child.left + rectangle.left, child.left + rectangle.right, immediate)
+
+    override fun requestChildFocus(child: View, focused: View?) {
+        super.requestChildFocus(child, focused)
+        cyl_showSpan(child.left, child.right, immediate = false)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -1330,8 +2133,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         styleRenderer.itemsFrame(this, width, barHeight, tabBarHeight, cyl_safeAreaBottom, cyl_itemsFrame)
         val height = cyl_itemsFrame.height()
         plusButton?.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-        slotWidths = computeSlotWidths(cyl_itemsFrame.width())
-        contentWidth = slotWidths.sum()
+        cyl_setSlotWidths(computeSlotWidths(cyl_itemsFrame.width()))
         val plusIndex = plusButtonIndex()
         var slot = 0
         for ((index, button) in slotButtons.withIndex()) {
@@ -1348,19 +2150,62 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      * [CN] 每个 slot 的宽度：固定模式下等宽（滚动模式下内容放得下时也等宽），否则为每个 Tab 的内容加 `cyl_itemSpaceInScrollMode`（QMUI 的 `MODE_SCROLLABLE`）。
      */
     private fun computeSlotWidths(width: Int): IntArray {
+        val widths = computeUnmirroredSlotWidths(width)
+        if (!cyl_mirrorsSlots()) return widths
+        // [EN] Integer division leaves a few pixels at the right edge: they go to the plus button's slot, so both sides keep the same width
+        //      and the plus button's center is the bar's. The scrollable mode is never mirrored (docs/Tab-Bar-Scroll.md, F1).
+        // [CN] 整数除法会在右边缘留下几个像素：把它们给 PlusButton 的 slot，使两侧宽度相同，PlusButton 的中心就是 TabBar 的中心。滚动模式从不镜像
+        //      （docs/Tab-Bar-Scroll.md 的 F1）。
+        val leftover = width - styleRenderer.itemSpacing(this) * maxOf(widths.size - 1, 0) - widths.sum()
+        if (leftover > 0) widths[plusButtonIndex()] += leftover
+        return widths
+    }
+
+    /**
+     * [EN] Whether the slots are mirrored around the plus button: it keeps the bar symmetric and sits in the middle of an even number of
+     *      items (rules 2 and 3 of docs/PlusButton-Symmetry.md; with one tab or none there is nothing to mirror).
+     * [CN] 各 slot 是否以 PlusButton 为中心镜像：它保持 TabBar 对称，且位于偶数个项的中间（docs/PlusButton-Symmetry.md 的规则 2 与 3；只有一个 Tab 或没有时无需镜像）。
+     */
+    private fun cyl_mirrorsSlots(): Boolean {
+        val plus = plusButton ?: return false
+        if (!cyl_foldRule(plus.cyl_keepsTabBarItemsSymmetric()).symmetric) return false
+        val layout = cyl_layout()
+        return layout.slotCount % 2 == 0 && layout.plusIndex * 2 == layout.slotCount
+    }
+
+    private fun computeUnmirroredSlotWidths(width: Int): IntArray {
         val slots = slotCount()
         val spacing = styleRenderer.itemSpacing(this)
         val equal = IntArray(slots) { (width - spacing * maxOf(slots - 1, 0)) / maxOf(slots, 1) }
         cyl_weightedSlotWidths(slots, equal)?.let { return it }
         if (cyl_scrollMode == CYLTabBarScrollMode.Fixed || slots == 0) return equal
-        val space = (cyl_itemSpaceInScrollMode * resources.displayMetrics.density).toInt()
+        return cyl_scrollableSlotWidths(width, slots)
+    }
+
+    private fun cyl_setSlotWidths(widths: IntArray) {
+        slotWidths = widths
+        contentWidth = widths.sum() + styleRenderer.itemSpacing(this) * maxOf(widths.size - 1, 0)
+    }
+
+    /**
+     * [EN] W1 to W4: a tab needs its content, its insets and the space; the plus button its own width, at least half an equal
+     *      share. Around a symmetric plus button a tab and its mirror tab take the larger need, while the row still fits so.
+     * [CN] W1 至 W4：Tab 需要内容、边距与间距；PlusButton 需要自身宽度，且至少为均分值的一半。以对称 PlusButton 为中心时，Tab 与其镜像 Tab 取
+     *      较大的需求（仅当这样整行仍放得下）。
+     */
+    private fun cyl_scrollableSlotWidths(width: Int, slots: Int): IntArray {
+        val density = resources.displayMetrics.density
+        val space = (cyl_itemSpaceInScrollMode * density).toInt()
         val plusIndex = plusButtonIndex()
+        val inset = (cyl_itemEdgeInsets.left * density).toInt() + (cyl_itemEdgeInsets.right * density).toInt()
         var button = 0
-        val widths = IntArray(slots) { slot ->
-            if (slot == plusIndex) maxOf(plusButton?.measuredWidth ?: 0, width / maxOf(slots, 1) / 2)
-            else slotButtons[button++].cyl_contentWidth() + space
+        val need = DoubleArray(slots) { slot ->
+            if (slot == plusIndex) maxOf(plusButton?.measuredWidth ?: 0, width / slots / 2).toDouble()
+            else (slotButtons[button++].cyl_slotContentWidth(this) + inset + space).toDouble()
         }
-        return if (widths.sum() <= width) equal else widths
+        val widths = CYLTabBarScrollLayout.widths((width - styleRenderer.itemSpacing(this) * (slots - 1)).toDouble(), need)
+        // [EN] Whole pixels, rounded down, so equal shares stay equal and the row never gets wider than the bar. [CN] 向下取整到整像素：均分的 slot 保持相等，整行不会超出 TabBar。
+        return IntArray(slots) { (widths[it] + 1e-6).toInt() }
     }
 
     /**
@@ -1375,7 +2220,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val plusIndex = plusButtonIndex()
         val share = equal.firstOrNull() ?: 0
         val available = equal.sum() - (if (plusIndex >= 0) share else 0)
-        val tabWeights = slotButtons.indices.map { index -> weights.getOrNull(index)?.takeIf { it.isFinite() && it > 0f } ?: 1f }
+        val ownWeights = slotButtons.indices.map { index -> weights.getOrNull(index)?.takeIf { it.isFinite() && it > 0f } ?: 1f }
+        // [EN] Mirrored around the plus button: tab `i` and tab `n - 1 - i` take the larger of their two weights, before the shares are solved.
+        // [CN] 以 PlusButton 为中心镜像：第 `i` 个与第 `n - 1 - i` 个 Tab 在分配宽度之前取两者中较大的权重。
+        val tabWeights = if (cyl_mirrorsSlots()) ownWeights.indices.map { maxOf(ownWeights[it], ownWeights[ownWeights.size - 1 - it]) } else ownWeights
         val total = tabWeights.sum()
         var button = 0
         return IntArray(slots) { slot -> if (slot == plusIndex) share else (available * tabWeights[button++] / total).toInt() }
@@ -1404,23 +2252,67 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         return cyl_itemsFrame.left + cyl_itemsFrame.right - left - slotWidths.getOrElse(slot) { 0 }
     }
 
+    /**
+     * [EN] M4: the centre (in the bar as seen, not scrolled) and the width of the slot at `position`, which may lie between two
+     *      slots. False in the plain fixed mode, where the slots are equal and the style computes them itself.
+     * [CN] M4：`position`（可介于两个 slot 之间）处 slot 的中心（TabBar 可见坐标）与宽度。普通固定模式返回 false：slot 等宽，由样式自行计算。
+     */
+    internal fun cyl_slotFrame(position: Float, out: FloatArray): Boolean {
+        val count = slotWidths.size
+        if (count == 0 || count != slotCount() || (cyl_scrollMode == CYLTabBarScrollMode.Fixed && cyl_itemWidthWeights == null)) return false
+        val first = kotlin.math.floor(position).toInt().coerceIn(0, count - 1)
+        val second = minOf(first + 1, count - 1)
+        val part = (position - first).coerceIn(0f, 1f)
+        val from = slotCenter(first)
+        out[0] = from + (slotCenter(second) - from) * part
+        out[1] = slotWidths[first] + (slotWidths[second] - slotWidths[first]) * part
+        return true
+    }
+
+    private fun slotCenter(slot: Int): Float = slotStart(slot) + slotWidths[slot] / 2f - scrollX
+
+    /**
+     * [EN] The position, in slots, whose centre is at `x` in the bar as seen. [CN] 中心位于可见坐标 `x` 处的位置（以 slot 为单位）。
+     */
+    internal fun cyl_slotPositionAt(x: Float): Float {
+        val count = slotWidths.size
+        for (slot in 0 until count - 1) {
+            val from = slotCenter(slot)
+            val to = slotCenter(slot + 1)
+            if (x >= minOf(from, to) && x <= maxOf(from, to)) return slot + (x - from) / (to - from)
+        }
+        return if (count == 0 || abs(x - slotCenter(0)) <= abs(x - slotCenter(count - 1))) 0f else count - 1f
+    }
+
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val density = resources.displayMetrics.density
         styleRenderer.itemsFrame(this, width, height, ((tabBarController?.tabBarHeight ?: CYLConstants.CYLDefaultTabBarHeight) * density).toInt(), cyl_safeAreaBottom, cyl_itemsFrame)
-        if (slotWidths.size != slotCount()) slotWidths = computeSlotWidths(cyl_itemsFrame.width())
+        if (slotWidths.size != slotCount()) cyl_setSlotWidths(computeSlotWidths(cyl_itemsFrame.width()))
         val plusIndex = plusButtonIndex()
+        // [EN] Mirrored slots take the larger side inset on both sides, so every tab sits in its slot as its mirror tab does. The plus button is
+        //      placed on its slot's center and does not read the item insets.
+        // [CN] 镜像的 slot 两侧都取较大的边距，使每个 Tab 在其 slot 中的位置与其镜像 Tab 一致。PlusButton 位于其 slot 的中心，不读取 Item 边距。
+        val mirrored = cyl_mirrorsSlots()
+        val insetLeft = if (mirrored) maxOf(cyl_itemEdgeInsets.left, cyl_itemEdgeInsets.right) else cyl_itemEdgeInsets.left
+        val insetRight = if (mirrored) maxOf(cyl_itemEdgeInsets.left, cyl_itemEdgeInsets.right) else cyl_itemEdgeInsets.right
         var slot = 0
         for ((index, button) in slotButtons.withIndex()) {
             if (index == plusIndex) slot++
             val slotStart = slotStart(slot)
-            val left = slotStart + (cyl_itemEdgeInsets.left * density).toInt()
+            val left = slotStart + (insetLeft * density).toInt()
             val itemsTop = cyl_itemsFrame.top
-            button.layout(left, itemsTop + (cyl_itemEdgeInsets.top * density).toInt(), slotStart + slotWidths.getOrElse(slot) { 0 } - (cyl_itemEdgeInsets.right * density).toInt(), itemsTop + itemsHeight - (cyl_itemEdgeInsets.bottom * density).toInt())
+            button.layout(left, itemsTop + (cyl_itemEdgeInsets.top * density).toInt(), slotStart + slotWidths.getOrElse(slot) { 0 } - (insetRight * density).toInt(), itemsTop + itemsHeight - (cyl_itemEdgeInsets.bottom * density).toInt())
             slot++
         }
         plusButton?.let { plus -> val plusWidth = slotWidths.getOrElse(plusIndex) { 0 }; layoutPlusButton(plus, slotStart(plusIndex) + plusWidth / 2, plusWidth, density) }
-        if (scrollX > maxScrollX) scrollTo(maxScrollX, 0)
+        if (scrollX < minScrollX || scrollX > maxScrollX) {
+            scroller.forceFinished(true)
+            scrollTo(scrollX.coerceIn(minScrollX, maxScrollX), 0)
+        }
+        // [EN] A row that stopped overflowing during a drag or a scroll: it ends here. [CN] 拖动或滚动期间整行不再超出：在此结束。
+        if (!cyl_rowScrolls && cyl_isScrolling) cyl_stopScrolling()
         layoutFixedChildren()
+        cyl_placeRow()
         if (changed || indicatorAnimator == null) layoutIndicator(animated = false)
         for (child in 0 until childCount) {
             // [EN] Badges of the plus button (or any direct child) follow their host after a layout. [CN] PlusButton（或任何直接子视图）的角标在布局后跟随宿主。
@@ -1429,6 +2321,22 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         }
         updateGlobals()
         didLayoutSubViewsBlock?.invoke(this)
+    }
+
+    /**
+     * [EN] S1: after the first layout, a new width, a new order, other tabs or a changed direction the selected slot is put in the
+     *      middle without animation; a selection that changed moves there.
+     * [CN] S1：首次布局、宽度改变、顺序改变、Tab 改变或方向改变后，无动画地把选中 slot 放到中间；选中项改变时移动过去。
+     */
+    private fun cyl_placeRow() {
+        val tabs: List<Any> = tabBarController?.viewControllers ?: items
+        val current = listOf(width, cyl_itemsFrame.width(), cyl_isRightToLeftLayout, cyl_scrollMode, plusButtonIndex(), ArrayList(tabs))
+        if (current != placement) {
+            placement = current
+            pendingReveal = true
+            pendingJump = true
+        }
+        if (pendingReveal) cyl_reveal()
     }
 
     /**
@@ -1461,7 +2369,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             //      higher than on iOS.
             // [CN] 与 iOS 相同（`-[CYLPlusButton cyl_alignedCenterForCenter:]`）：PlusButton 标题中心线与 Tab 标题对齐，图片紧贴在其标题上方，
             //      因此图片按标题定位，而不是按高度方法，与 iOS 位置相同。此前按钮保持顶部不动并向下延伸到该线，图片比 iOS 高。
-            val reference = buttons.firstOrNull { it.titleLabel.text.isNotEmpty() && it.titleLabel.visibility == View.VISIBLE }
+            val reference = cyl_titledButtons().firstOrNull { it.titleLabel.text.isNotEmpty() && it.titleLabel.visibility == View.VISIBLE }
             if (reference != null) {
                 val titleCenter = reference.top + (reference.titleLabel.top + reference.titleLabel.bottom) / 2
                 val titleHeight = plus.titleLabel.measuredHeight.takeIf { it > 0 } ?: reference.titleLabel.height
@@ -1490,7 +2398,73 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
         if (child === plusButton && !drawingPlusButtonLast) return false
-        return super.drawChild(canvas, child, drawingTime)
+        if (!cyl_rowScrolls || (child !== plusButton && child !is CYLTabBarItemButton && child !is CYLBadgeView)) return super.drawChild(canvas, child, drawingTime)
+        canvas.save()
+        cyl_clipToRow(canvas, sidesOnly = child === plusButton)
+        val more = super.drawChild(canvas, child, drawingTime)
+        canvas.restore()
+        return more
+    }
+
+    private val rowRect = android.graphics.RectF()
+    private val rowPath = android.graphics.Path()
+
+    // [EN] The visible row in the bar as seen: the whole width, or the Liquid Glass capsule. [CN] TabBar 可见坐标中的可见区域：整个宽度，或液态玻璃胶囊。
+    private fun cyl_visibleRow(): android.graphics.RectF {
+        rowRect.set(0f, 0f, width.toFloat(), height.toFloat())
+        styleRenderer.visibleRow(this, rowRect)
+        return rowRect
+    }
+
+    /**
+     * [EN] M3: cuts at the two ends of the row, on Liquid Glass inside the capsule. Nothing is cut above the bar, so a raised plus
+     *      button and badges stay whole; the plus button is cut at the sides only.
+     * [CN] M3：在整行两端裁切，液态玻璃下在胶囊内裁切。TabBar 上方不裁切，凸起的 PlusButton 与角标保持完整；PlusButton 只在两侧裁切。
+     */
+    private fun cyl_clipToRow(canvas: Canvas, sidesOnly: Boolean) {
+        val row = cyl_visibleRow()
+        row.offset(scrollX.toFloat(), 0f)
+        val far = height * 4f + 1000f
+        val radius = styleRenderer.rowRadius(this)
+        if (sidesOnly && radius <= 0f) {
+            canvas.clipRect(row.left, -far, row.right, far)
+            return
+        }
+        rowPath.rewind()
+        if (sidesOnly) {
+            // [EN] Only the two lower corners of the capsule are cut off the plus button. [CN] PlusButton 只被裁掉胶囊的两个下角。
+            val direction = android.graphics.Path.Direction.CW
+            rowPath.addRoundRect(row, radius, radius, direction)
+            rowPath.addRect(row.left, -far, row.right, row.centerY(), direction)
+            rowPath.addRect(row.left + radius, -far, row.right - radius, far, direction)
+        } else if (radius > 0f) {
+            rowPath.addRoundRect(row, radius, radius, android.graphics.Path.Direction.CW)
+            rowPath.addRect(row.left, -far, row.right, row.top, android.graphics.Path.Direction.CW)
+        } else {
+            rowPath.addRect(row.left, -far, row.right, far, android.graphics.Path.Direction.CW)
+        }
+        canvas.clipPath(rowPath)
+    }
+
+    /**
+     * [EN] M3: whether `x`, in the bar as seen, is on the visible row; what is cut off takes no touch. [CN] M3：可见坐标 `x` 是否在可见区域内；被裁掉的部分不接收触摸。
+     */
+    internal fun cyl_inVisibleRow(x: Float): Boolean {
+        if (!cyl_rowScrolls) return true
+        val row = cyl_visibleRow()
+        return x >= row.left && x < row.right
+    }
+
+    /**
+     * [EN] The ends of the visible row, in the bar as seen. [CN] 可见区域的左右两端（可见坐标）。
+     */
+    internal fun cyl_visibleRowEnds(): Pair<Int, Int> = cyl_visibleRow().let { it.left.toInt() to it.right.toInt() }
+
+    // [EN] Whether a scrolling row shows nothing of `view`. [CN] 滚动整行是否已完全看不到 `view`。
+    private fun cyl_isCutOff(view: View): Boolean {
+        if (!cyl_rowScrolls) return false
+        val (left, right) = cyl_visibleRowEnds()
+        return view.right - scrollX <= left || view.left - scrollX >= right
     }
 
     /**
@@ -1503,10 +2477,22 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      *      （`CYLTabBarControllerView.dispatchTouchEvent`，#91）。
      */
     override fun dispatchDraw(canvas: Canvas) {
+        // [EN] M1: the canvas comes shifted by the scroll; the surface of the bar is drawn where the bar is. [CN] M1：画布已按滚动量平移；TabBar 表面绘制在 TabBar 自身位置。
+        canvas.save()
+        canvas.translate(scrollX.toFloat(), 0f)
         styleRenderer.drawBehindItems(this, canvas)
+        canvas.restore()
         super.dispatchDraw(canvas)
+        canvas.save()
+        canvas.translate(scrollX.toFloat(), 0f)
         styleRenderer.drawAboveItems(this, canvas)
-        cyl_indicator?.draw(canvas, cyl_itemsFrame.top + paddingTop, cyl_itemsFrame.top + itemsHeight - paddingBottom, resources.displayMetrics.density)
+        canvas.restore()
+        cyl_indicator?.let { indicator ->
+            canvas.save()
+            if (cyl_rowScrolls) cyl_clipToRow(canvas, sidesOnly = false)
+            indicator.draw(canvas, cyl_itemsFrame.top + paddingTop, cyl_itemsFrame.top + itemsHeight - paddingBottom, resources.displayMetrics.density)
+            canvas.restore()
+        }
         val plus = plusButton ?: return
         if (plus.visibility == View.VISIBLE || plus.animation != null) {
             drawingPlusButtonLast = true
@@ -1523,17 +2509,62 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     /**
      * [EN] Whether a touch (in this bar's coordinates) falls in the plus button's touchable rect, inside or outside the bar (#91). [CN] 触摸（本 TabBar 坐标）是否落在 PlusButton 的可点击矩形内，无论在 TabBar 内外（#91）。
      */
-    fun cyl_plusButtonTouchable(x: Float, y: Float): Boolean = plusButton?.touchableRect()?.contains((x + scrollX).toInt(), y.toInt()) ?: false
+    fun cyl_plusButtonTouchable(x: Float, y: Float): Boolean = cyl_inVisibleRow(x) && plusButton?.touchableRect()?.contains((x + scrollX).toInt(), y.toInt()) ?: false
 
     /**
      * [EN] Sends a touch (in this bar's coordinates) to the plus button. [CN] 把触摸（本 TabBar 坐标）交给 PlusButton。
      */
     fun cyl_dispatchTouchToPlusButton(event: MotionEvent): Boolean {
         val plus = plusButton ?: return false
+        cyl_holdForPlus(event)
+        if (cyl_routedDrag(event, plus)) return true
         val forwarded = MotionEvent.obtain(event).apply { offsetLocation(scrollX - plus.left.toFloat(), -plus.top.toFloat()) }
+        // [EN] M3: a button the row has moved out of sight under a resting finger is not tapped. A drag still goes on. [CN] M3：手指按住期间整行把按钮移出可见范围时，不触发点击；拖动照常进行。
+        if (event.actionMasked == MotionEvent.ACTION_UP && cyl_isCutOff(plus)) forwarded.action = MotionEvent.ACTION_CANCEL
         val handled = plus.dispatchTouchEvent(forwarded)
         forwarded.recycle()
         return handled
+    }
+
+    /**
+     * [EN] S3 on the raised part of the plus button, whose touches are handed to it: a sideways drag cancels the press and scrolls
+     *      the row. True: the event was used for that.
+     * [CN] PlusButton 凸起部分（触摸被转交给它）上的 S3：横向拖动取消按压并滚动整行。返回 true 表示事件已用于此。
+     */
+    private fun cyl_routedDrag(event: MotionEvent, plus: CYLPlusButton): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            routedDragging = false
+            if (!cyl_rowScrolls) return false
+            routedStartX = event.x
+            cyl_track(event)
+            if (flinging && !scroller.isFinished) {
+                routedDragging = true
+                cyl_startDrag(event.x)
+            }
+            return routedDragging
+        }
+        if (!routedDragging && (!cyl_rowScrolls || !mayScroll)) return false
+        cyl_track(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                if (!routedDragging) {
+                    if (abs(event.x - routedStartX) <= touchSlop) return false
+                    val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+                    plus.dispatchTouchEvent(cancel)
+                    cancel.recycle()
+                    routedDragging = true
+                    cyl_startDrag(event.x)
+                }
+                cyl_dragTo(event.x)
+            }
+            MotionEvent.ACTION_POINTER_UP -> cyl_followRemainingFinger(event)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (!routedDragging) return false
+                routedDragging = false
+                cyl_endDrag(event.actionMasked == MotionEvent.ACTION_UP)
+            }
+        }
+        return routedDragging || event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -1545,6 +2576,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) plusRoutedTouch = false
             return handled
         }
+        // [EN] M3: a touch on the part that is cut off reaches no tab. [CN] M3：落在被裁掉部分的触摸不会到达任何 Tab。
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) outsideRow = !cyl_inVisibleRow(event.x)
+        if (outsideRow) return true
+        if (event.actionMasked != MotionEvent.ACTION_DOWN || cyl_plusButtonTouchable(event.x, event.y)) cyl_holdForPlus(event)
         return super.dispatchTouchEvent(event)
     }
 
@@ -1556,6 +2591,11 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     fun cyl_tabBarButtonWithTabIndex(index: Int): CYLTabBarItemButton? = buttons.getOrNull(index)
 
     companion object {
+        private const val SCROLL_TO_SELECTION_MILLIS = 250
+        // [EN] The selection keys that are no page. [CN] 不是页面的选中标识。
+        private val PLUS_KEY = Any()
+        private val MORE_KEY = Any()
+
         /**
          * [EN] The iOS globals (`CYLTabBarController.h`), updated by the latest tab bar layout. [CN] iOS 的全局变量，由最近一次 TabBar 布局更新。
          */

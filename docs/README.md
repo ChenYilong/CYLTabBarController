@@ -58,6 +58,7 @@
 | [macOS CI/CD 调研报告：用 Mac 服务器构建本项目](Mac-CI-CD.md) | [macOS CI/CD research: building this project on Mac servers](Mac-CI-CD.md) |
 | [交给 macOS 会话的未满分项与待办（Windows 会话 chen-yilong-b6）](Mac-Handoff.md) | [Hand-off to macOS sessions: missing points and TODOs of Windows session chen-yilong-b6](Mac-Handoff.md) |
 | [合并到 master 的评估](Merge-To-Master.md) | [Merge to master readiness](Merge-To-Master.md) |
+| [More sheet: the page of a tap on "More", with reordering](More-Sheet.md) | [More sheet: the page of a tap on "More", with reordering](More-Sheet.md) |
 | [PAG 动画 Tab 图标（与 Lottie 用法相同）](PAG-Animation.md) | [PAG animated tab icons (used like Lottie)](PAG-Animation.md) |
 | [只有部分 Tab 有动画（Lottie 或 PAG）](Per-Tab-Animation.md) | [Only some tabs animated (Lottie or PAG)](Per-Tab-Animation.md) |
 | [PlusButton 子控制器换肤测试](Plus-Child-Theme-Switching-Test.md) | [Plus child theme switching test](Plus-Child-Theme-Switching-Test.md) |
@@ -67,6 +68,7 @@
 | [调研：配置文件与页面注册表中的 PlusButton 注册](PlusButton-Registration-Research.md) | [Research: registering the PlusButton through configurations and the page registry](PlusButton-Registration-Research.md) |
 | [PlusButton 的 slot：占位与数量一致](PlusButton-Slot.md) | [The PlusButton Slot: Placeholders and Matching Counts](PlusButton-Slot.md) |
 | [PlusButton 子控件响应各自的点击事件](PlusButton-Subview-Touches.md) | [Subviews of the PlusButton receive their own touches](PlusButton-Subview-Touches.md) |
+| [PlusButton Symmetry](PlusButton-Symmetry.md) | [PlusButton Symmetry](PlusButton-Symmetry.md) |
 | [PlusButton 点击范围：扩大、按倍数放大与调试显示](PlusButton-Touchable-Area.md) | [PlusButton touchable area: grow it, scale it, and see it](PlusButton-Touchable-Area.md) |
 | [PlusButton 的实现：真实按钮、液态玻璃替身与选中态图片](PlusButton.md) | [How the PlusButton works: the real button, its Liquid Glass stand-in and selected images](PlusButton.md) |
 | [谁在使用？已上架 App 列表](Published-Apps.md) | [Who is using it? Published apps](Published-Apps.md) |
@@ -91,9 +93,12 @@
 | [Tab 的无障碍与 UI 测试](Tab-Accessibility.md) | [Tab Accessibility and UI Tests](Tab-Accessibility.md) |
 | [TabBar 图库](Tab-Bar-Gallery.md) | [Tab Bar Gallery](Tab-Bar-Gallery.md) |
 | [Tab 图标动画共用子库：CYLTabBarItemAnimation（面向协议，可扩展任意动画库）](Tab-Bar-Item-Animation.md) | [The shared tab icon animation subspec: CYLTabBarItemAnimation (protocol-oriented, open to any library)](Tab-Bar-Item-Animation.md) |
+| [Tab bar: tabs that scroll sideways, and swiping to another tab](Tab-Bar-Scroll.md) | [Tab bar: tabs that scroll sideways, and swiping to another tab](Tab-Bar-Scroll.md) |
+| [Tab card: the long-press popup](Tab-Card.md) | [Tab card: the long-press popup](Tab-Card.md) |
 | [自定义 Tab 点击操作](Tab-Custom-Action.md) | [Custom Tab Actions](Tab-Custom-Action.md) |
 | [Tab 动画接入指南：Lottie、PAG、Rive](Tab-Icon-Animation-Quick-Start.md) | [Tab icon animation quick start: Lottie, PAG and Rive](Tab-Icon-Animation-Quick-Start.md) |
 | [Tab 交互：点击动画、长按、滑动切换及其他](Tab-Interactions.md) | [Tab interactions: tap animations, long press, swipe, and more](Tab-Interactions.md) |
+| [评分标准：鸿蒙动画条目按 iOS 表现（PR 899）](Tab-Item-Animated-Rubric.md) | [Rubric: HarmonyOS animated items behave like iOS (PR 899)](Tab-Item-Animated-Rubric.md) |
 | [单个 Tab 的颜色](Tab-Item-Colors.md) | [Per-tab Colors](Tab-Item-Colors.md) |
 | [Tab 的排列方式](Tab-Item-Positioning.md) | [Tab Item Positioning](Tab-Item-Positioning.md) |
 | [评审：页面注册表的实现是否符合最初的架构设计](Tab-Page-Registry-Review.md) | [Review: does the page registry implementation match the original design](Tab-Page-Registry-Review.md) |
@@ -176,6 +181,9 @@ docs/
 ├── Mac-CI-CD.md
 ├── Mac-Handoff.md
 ├── Merge-To-Master.md
+├── More-Sheet-Cases.check.js
+├── More-Sheet-Cases.json
+├── More-Sheet.md
 ├── ObjC-Example-Parity/
 │   └── README.md
 ├── PAG-Animation.md
@@ -187,6 +195,10 @@ docs/
 ├── PlusButton-Registration-Research.md
 ├── PlusButton-Slot.md
 ├── PlusButton-Subview-Touches.md
+├── PlusButton-Symmetry-Cases.check.js
+├── PlusButton-Symmetry-Cases.json
+├── PlusButton-Symmetry-Previous-Release-iOS.tsv
+├── PlusButton-Symmetry.md
 ├── PlusButton-Touchable-Area.md
 ├── PlusButton.md
 ├── Published-Apps.md
@@ -212,9 +224,14 @@ docs/
 ├── Tab-Accessibility.md
 ├── Tab-Bar-Gallery.md
 ├── Tab-Bar-Item-Animation.md
+├── Tab-Bar-Scroll-Cases.check.js
+├── Tab-Bar-Scroll-Cases.json
+├── Tab-Bar-Scroll.md
+├── Tab-Card.md
 ├── Tab-Custom-Action.md
 ├── Tab-Icon-Animation-Quick-Start.md
 ├── Tab-Interactions.md
+├── Tab-Item-Animated-Rubric.md
 ├── Tab-Item-Colors.md
 ├── Tab-Item-Positioning.md
 ├── Tab-Page-Registry-Review.md
@@ -930,6 +947,11 @@ docs/
 │   │   └── Early-Stop-Of-Failed-CI-Runs.md
 │   ├── 20261207/
 │   │   └── Handover-Verify-Remote-Config-Demos-On-iOS-HarmonyOS-MiniProgram-ReactNative-Flutter.md
+│   ├── 20261226/
+│   │   ├── Icon-Tint-Android-MiniProgram.md
+│   │   ├── Icon-Tint-Follow-Up.md
+│   │   ├── Icon-Tint-MiniProgram-Fix.md
+│   │   └── Icon-Tint-iOS-Table.md
 │   ├── 20261230/
 │   │   ├── Disk-Cache-Delete-Result-Check.md
 │   │   ├── Tab-Switch-Settle-Run-Plan.md

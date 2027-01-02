@@ -7,6 +7,7 @@
  *      纯函数，不调用任何 wx API，因此可以在 Node 中测试（test/cyl_configuration.test.js）。取值按 iOS 库的方式校验：
  *      无效值被丢弃，使用默认值。
  */
+const { resolvePlusLayout, CYL_MINIPROGRAM_STYLE_ROW } = require('./cyl_plus_layout');
 
 /**
  * [EN] The platform names this component answers to in `CYLTabBarItemPlatforms`.
@@ -621,6 +622,30 @@ function cylOffsetText(value) {
 }
 
 /**
+ * [EN] The rows of the long press card of a tab or the plus button (key `CYLTabBarItemLongPressItems`, the alias `longPressItems` is also read and the
+ *      key wins when both are set; docs/Tab-Card.md "Item model"): the plain objects with an identifier and a title (strings, empty ones too), in order; a row lacking either is dropped. The title is localized as a tab's, the image resolved as a tab's; `kind` is 'create' or else 'normal'; `enabled` is
+ *      true unless false. Anything that is no list leaves no row (an index-keyed object counts as a list, as the base library hands nested arrays over).
+ * [CN] Tab 或 PlusButton 的长按卡片的行（键为 `CYLTabBarItemLongPressItems`，别名 `longPressItems` 同样会被读取，两者同时设置时以键为准；docs/Tab-Card.md「Item model」）：带 identifier 与 title 的普通对象（字符串，空字符串也算），按顺序保留，缺少其一的行被丢弃。标题与 Tab 一样本地化，
+ *      图片与 Tab 一样解析；`kind` 为 'create' 否则为 'normal'；除非为 false，`enabled` 为 true。不是列表的值不产生任何行（以索引为键的对象算作列表，基础库会这样传递嵌套数组）。
+ */
+function cylLongPressItems(value, environment) {
+  const list = cylArray(value);
+  if (!list) {
+    return [];
+  }
+  return list
+    .filter((entry) => entry && typeof entry === 'object' && !Array.isArray(entry) && typeof entry.title === 'string' && typeof entry.identifier === 'string')
+    .map((entry) => ({
+      identifier: entry.identifier,
+      title: cylLocalizedTitle(entry.title, environment),
+      image: cylImagePath(entry.image, environment),
+      showsUnreadDot: entry.showsUnreadDot === true,
+      kind: entry.kind === 'create' ? 'create' : 'normal',
+      enabled: entry.enabled !== false,
+    }));
+}
+
+/**
  * [EN] One tab, or the plus button, as render data.
  * [CN] 一个 Tab 或 PlusButton 的渲染数据。
  */
@@ -647,6 +672,7 @@ function cylItem(attributes, environment, theme, defaults) {
       : null,
     title,
     selectedTitle,
+    longPressItems: cylLongPressItems(attributes.CYLTabBarItemLongPressItems !== undefined ? attributes.CYLTabBarItemLongPressItems : attributes.longPressItems, environment),
     image,
     selectedImage: styled('CYLTabBarItemSelectedImage', 'CYLTabBarItemSelectedDarkImage') || image,
     titleColor: cylColor(attributes.CYLTabBarItemTitleColor) || cylColor(theme.CYLTabBarItemTitleColor),
@@ -670,35 +696,48 @@ function cylItem(attributes, environment, theme, defaults) {
     imageSize: cylSize(attributes.CYLTabBarItemImageURLSize),
     // [EN] The badge of the file, shown once per configuration by the component. [CN] 文件中的角标，由组件对每份配置显示一次。
     configurationBadge: cylConfigurationBadge(attributes, defaults.badgeAnimationType),
-    ...cylIconTint(attributes, theme, defaults),
+    ...cylIconTint(attributes, environment, theme, defaults),
   };
 }
 
 /**
  * [EN] The icon colors of a tab (#787): with "template" the image is tinted with the state's color, with "original"
- *      it keeps its colors, with "automatic" (or nothing) a "system:" image (a template image on iOS) is tinted when a
- *      color is given. Colors: the tab's
+ *      it keeps its colors, with "automatic" (or nothing) only a "system:" image (a template image on iOS) is a
+ *      template. An image from a URL is never tinted. Each state is decided by the image it shows (the dark one while
+ *      the bar is dark; the selected state falls back to the unselected image). A template without a color takes the bar
+ *      tint (`templateIcon` / `selectedTemplateIcon`, applied by the tab bar). Colors: the tab's
  *      CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor, then CYLTabBarControllerIconColor /
  *      CYLTabBarControllerSelectedIconColor, then the skin's values.
  * [CN] Tab 的图标颜色（#787）："template" 用当前状态的颜色给图片着色，"original" 保持原色，"automatic"（或未设置）
- *      在提供了颜色时给 "system:" 图片（iOS 上的模板图片）着色。颜色依次取 Tab 的 CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor，
+ *      只把 "system:" 图片（iOS 上的模板图片）当作模板。网络图片从不着色。每种状态按其实际显示的图片判定（TabBar 为深色时取深色图片；
+ *      选中状态没有图片时用未选中图片）。没有颜色的模板图标取 TabBar 着色（`templateIcon` / `selectedTemplateIcon`，由 TabBar 处理）。颜色依次取 Tab 的 CYLTabBarItemIconColor / CYLTabBarItemSelectedIconColor，
  *      CYLTabBarControllerIconColor / CYLTabBarControllerSelectedIconColor，以及皮肤中的值。
  */
-function cylIconTint(attributes, theme, defaults) {
+function cylIconTint(attributes, environment, theme, defaults) {
   const mode = cylRenderingMode(attributes.CYLTabBarItemIconRenderingMode) || defaults.iconRenderingMode || 'automatic';
   const iconColor = cylColor(attributes.CYLTabBarItemIconColor) || defaults.iconColor || cylColor(theme.CYLTabBarItemIconColor);
   const selectedIconColor = cylColor(attributes.CYLTabBarItemSelectedIconColor) || defaults.selectedIconColor
     || cylColor(theme.CYLTabBarItemSelectedIconColor);
-  // [EN] "automatic" tints only what iOS draws as a template: SF Symbols ("system:" images).
-  // [CN] "automatic" 只给 iOS 按模板绘制的图片着色：SF Symbol（"system:" 图片）。
-  const isTemplateImage = String(attributes.CYLTabBarItemImage || '').trim().startsWith('system:');
-  if (mode === 'original' || (mode === 'automatic' && !isTemplateImage)) {
-    return { iconRenderingMode: mode, iconTint: '', selectedIconTint: '' };
-  }
+  // [EN] "automatic" tints only what iOS draws as a template: SF Symbols ("system:" images). iOS keeps a URL icon original.
+  // [CN] "automatic" 只给 iOS 按模板绘制的图片着色：SF Symbol（"system:" 图片）。iOS 的网络图标保持原图。
+  const source = (light, dark) => String((environment.isDark && attributes[dark]) || attributes[light] || '').trim();
+  const image = source('CYLTabBarItemImage', 'CYLTabBarItemDarkImage');
+  const selectedImage = source('CYLTabBarItemSelectedImage', 'CYLTabBarItemSelectedDarkImage') || image;
+  const isTemplate = (name) => !/^[a-z][a-z0-9+.-]*:\/\//i.test(name)
+    && (mode === 'template' || (mode === 'automatic' && name.startsWith('system:')));
+  const templateIcon = isTemplate(image);
+  const selectedTemplateIcon = isTemplate(selectedImage);
   return {
     iconRenderingMode: mode,
-    iconTint: iconColor,
-    selectedIconTint: selectedIconColor || iconColor,
+    templateIcon,
+    selectedTemplateIcon,
+    iconTint: templateIcon ? iconColor : '',
+    // [EN] As iOS: without a selected color the selected state takes the bar tint, not the unselected color.
+    // [CN] 与 iOS 一致：没有选中颜色时，选中状态取 TabBar 着色，而不是未选中的颜色。
+    selectedIconTint: selectedTemplateIcon ? selectedIconColor : '',
+    // [EN] The icon colors in every rendering mode, for the placeholder. [CN] 任何渲染模式下的图标颜色，供占位图使用。
+    placeholderTint: iconColor,
+    selectedPlaceholderTint: selectedIconColor,
   };
 }
 
@@ -714,8 +753,13 @@ function cylTranslateStyle(x, y) {
 }
 
 /**
- * [EN] The plus button of `CYLTabBarControllerPlusButton`, or null when there is none.
- * [CN] `CYLTabBarControllerPlusButton` 中的 PlusButton；没有时返回 null。
+ * [EN] The plus button of `CYLTabBarControllerPlusButton`, or null when there is none. Its `index` is the output of the layout function
+ *      (cyl_plus_layout.js): while `CYLPlusButtonKeepsItemsSymmetric` is true (the default, also for an invalid value) no custom
+ *      `CYLPlusButtonIndexInTabBar` acts, and the index is the middle of the shown items for `tabCount` tabs; with false it is the previous
+ *      release's: the custom index when it is a whole number from 0 to `tabCount`, else floor(tabCount / 2).
+ * [CN] `CYLTabBarControllerPlusButton` 中的 PlusButton；没有时返回 null。其 `index` 是布局函数（cyl_plus_layout.js）的输出：
+ *      `CYLPlusButtonKeepsItemsSymmetric` 为 true（默认，值无效时也是）时，`CYLPlusButtonIndexInTabBar` 不会生效，索引是 `tabCount` 个
+ *      Tab 的显示项的中间；为 false 时与上一个版本相同：自定义索引是 0 至 `tabCount` 的整数时取它，否则为 floor(tabCount / 2)。
  */
 function cylPlusButton(configuration, environment, theme, defaults, tabCount) {
   const attributes = configuration.CYLTabBarControllerPlusButton;
@@ -724,17 +768,20 @@ function cylPlusButton(configuration, environment, theme, defaults, tabCount) {
   }
   const item = cylItem(attributes, environment, theme, defaults);
   const requestedIndex = Number.parseInt(attributes.CYLPlusButtonIndexInTabBar, 10);
+  const keepsItemsSymmetric = cylBool(attributes.CYLPlusButtonKeepsItemsSymmetric, true);
+  const hasPage = Boolean(String(attributes.CYLTabBarItemPageIdentifier || ''));
   const size = cylSize(attributes.CYLPlusButtonSize);
   const imageSize = cylSize(attributes.CYLPlusButtonImageSize);
   const multiplier = Number(attributes.CYLPlusButtonCenterYMultiplier);
   const offset = Number(attributes.CYLPlusButtonCenterYOffset);
   return Object.assign(item, {
     isPlusButton: true,
-    hasPage: Boolean(String(attributes.CYLTabBarItemPageIdentifier || '')),
+    hasPage,
     backgroundImage: cylImagePath(attributes.CYLPlusButtonBackgroundImage, environment),
-    index: Number.isInteger(requestedIndex) && requestedIndex >= 0 && requestedIndex <= tabCount
-      ? requestedIndex
-      : Math.floor(tabCount / 2),
+    index: resolvePlusLayout(tabCount, CYL_MINIPROGRAM_STYLE_ROW, hasPage, requestedIndex, keepsItemsSymmetric).plusIndex,
+    // [EN] CYLPlusButtonKeepsItemsSymmetric (default true): the plus button in the middle, tabs that do not fit in pairs fold into "More". [CN] 默认 true：PlusButton 居中，
+    //      凑不成对的 Tab 折叠进「More」。
+    keepsItemsSymmetric,
     width: size ? size.width : 0,
     height: size ? size.height : 0,
     imageWidth: imageSize ? imageSize.width : 0,
@@ -833,6 +880,8 @@ function cylReadConfiguration(configuration, environment) {
     doubleTapInterval: cylPositive(source.CYLTabBarControllerTabBarItemDoubleTapInterval, 0.35),
     loginRequiredIdentifiers: cylStringList(source.CYLTabBarControllerLoginRequiredTabBarItemIdentifiers),
     isDark,
+    // [EN] What the card follows: the system theme and the app-wide style, never a skin's own style (docs/Tab-Card.md: skins and bar styles do not change the card). [CN] 卡片所跟随的：系统主题与应用全局样式，绝不跟随皮肤自己的样式（docs/Tab-Card.md：皮肤与 TabBar 样式不改变卡片）。
+    cardIsDark: followsDark,
     themeIdentifier,
     themeIdentifiers: Object.keys(themes).sort((a, b) => String(a).localeCompare(String(b))),
     backgroundColor: themeValues.CYLTabBarBackgroundColor,

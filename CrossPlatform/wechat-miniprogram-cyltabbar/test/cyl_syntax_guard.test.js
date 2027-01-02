@@ -3,11 +3,11 @@
  *      and every component that requires it fails to load (2026-11-24: `this.onRegister?.(event)` in the vendored
  *      cyl-dealloc-block-executor/registry.js; the optional CALL `?.(` was the only one in the code base). Node accepts all of
  *      these, so no other test sees it. This guard fails on syntax the Mini Program compiler may not handle, in every source
- *      file of the library, its vendored copies and the example: `?.(`, `#private` fields, `??=`, `||=`, `&&=`.
+ *      file of the library, its vendored copies, the example and the example's UI tests (their `evaluate` callbacks run in the Mini Program): `?.(`, `#private` fields, `??=`, `||=`, `&&=`.
  *      Comments and string literals are ignored. Run: `npm test` (no setup needed).
  * [CN] 微信开发者工具遇到无法编译的 JavaScript 文件时不会在该文件上报错：模块只是"未定义"，所有引用它的组件都加载失败（2026-11-24：
  *      内置的 cyl-dealloc-block-executor/registry.js 中的 `this.onRegister?.(event)`；可选调用 `?.(` 是代码库中唯一的一处）。Node
- *      全都接受这些写法，因此其他测试发现不了。本测试在库的所有源码、内置副本与示例中，遇到小程序编译器可能不支持的语法即失败：
+ *      全都接受这些写法，因此其他测试发现不了。本测试在库的所有源码、内置副本、示例与示例的 UI 测试（其 `evaluate` 回调在小程序中运行）中，遇到小程序编译器可能不支持的语法即失败：
  *      `?.(`、`#private` 字段、`??=`、`||=`、`&&=`。注释与字符串字面量被忽略。运行：`npm test`（无需准备）。
  */
 const test = require('node:test')
@@ -16,7 +16,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const ROOT = path.join(__dirname, '..')
-const SCAN = ['src', 'example/miniprogram']
+const SCAN = ['src', 'example/miniprogram', 'example/test-ui']
 const SKIP = new Set(['node_modules', 'miniprogram_npm', 'cyl_components', 'engines', '.deps'])
 const NL = String.fromCharCode(10)
 

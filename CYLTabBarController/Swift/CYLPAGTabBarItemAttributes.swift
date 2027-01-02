@@ -29,7 +29,11 @@ import CYLBadge
  *      not a non-empty string becomes "", which leaves its item as it is.
  * [CN] 使用「名称.pag」调用通用工具函数：文件相同，使用 PAG key 所对应的通用 key。不是非空字符串的名称变为 ""，其 item 保持不变。
  */
-@_cdecl("CYLTabBarItemsAttributesAddingPAGFiles")
+// [EN] FIX: the C name is an Objective-C forwarder to this symbol (CYLTabBarItemAnimationEngine.m); a `@_cdecl` array return under the
+//      C name crashes the Swift 6.2 compiler in a module that imports the header.
+// [CN] FIX：C 名称是转发到本符号的 Objective-C 函数（CYLTabBarItemAnimationEngine.m）；以 C 名称直接导出返回数组的 `@_cdecl`，会使
+//      导入该头文件的模块在 Swift 6.2 编译器上崩溃。
+@_cdecl("_CYLTabBarItemsAttributesAddingPAGFilesSwift")
 public func cylTabBarItemsAttributesAddingPAGFilesEntryPoint(_ attributes: NSArray, _ pagFileNames: NSArray,
                                                              _ bundle: Bundle?) -> NSArray {
     let fileNames = pagFileNames.map { name -> String in

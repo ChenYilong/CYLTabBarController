@@ -223,3 +223,11 @@ test('countdown on one controller, then playback on another: the second attach d
   assert.deepEqual([c1.cylStartCountdown, c1.cylResetCountdown, c1.cylRefreshCountdown], [start, reset, refresh], 'detach left c1 as it was');
   assert.deepEqual(c1.calls, [], 'the readout of c1 is untouched');
 });
+
+test('an attach marks the readout, so later calls on the detached controller are not kept', () => {
+  const controller = stubController();
+  const link = new Link();
+  attachItem(link, controller);
+  link.detach();
+  assert.equal(controller.cylReadout.attachedOnce, true);
+});

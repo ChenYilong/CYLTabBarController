@@ -2,4 +2,6 @@
 <resources>
     <!-- [EN] The other texts are in cyl_demo_strings.xml (scripts/android-demo-strings.py). [CN] 其他文字在 cyl_demo_strings.xml 中（scripts/android-demo-strings.py）。 -->
     <string name="language_chinese" translatable="false">简体中文</string>
+    <!-- [EN] The symmetry demo page shows the row a long press chose; the iOS example has no such text, so it is one plain string like the other words of that page. [CN] 对称演示页显示长按所选的行；iOS 示例没有这段文字，所以和该页其他文字一样是一个普通字符串。 -->
+    <string name="symmetry_demo_chosen" translatable="false">Chosen: %1$s</string>
 </resources>

@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ missatges nous";
 "加号按钮" = "Botó més";
 "更多" = "Més";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Arrossega les nanses per canviar l’ordre. Les files sobre la línia ocupen els llocs de la barra.";
+"未显示在标签栏" = "Fora de la barra";
+"已固定" = "Fixat";
+"还原顺序" = "Restaura l’ordre";
 "模拟内存警告" = "Simula un avís de memòria";
 "卸载未选中的 Tab，切换时重新加载" = "Descarrega les pestanyes no seleccionades; es tornen a carregar en seleccionar-les";
 "内存警告" = "Avís de memòria";
