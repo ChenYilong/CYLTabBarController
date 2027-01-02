@@ -71,6 +71,7 @@ class CYLAnimatedItemView extends HTMLElement {
   #dark = window.matchMedia('(prefers-color-scheme: dark)');
   #still = window.matchMedia('(prefers-reduced-motion: reduce)');
   #parts;
+  #titleLabel = false;
 
   constructor() {
     super();
@@ -83,7 +84,7 @@ class CYLAnimatedItemView extends HTMLElement {
       image: root.querySelector('img'),
       title: root.querySelector('.cyl-title'),
     };
-    this.addEventListener('click', (event) => { if (!this.enabled) event.stopImmediatePropagation(); });
+    this.addEventListener('click', (event) => { if (!this.enabled) event.stopImmediatePropagation(); }, { capture: true });
     this.addEventListener('pointerdown', (event) => this.#down(event));
     this.addEventListener('pointerenter', (event) => this.#hover(event.pointerType === 'mouse'));
     this.addEventListener('pointerleave', () => this.#hover(false));
@@ -157,7 +158,10 @@ class CYLAnimatedItemView extends HTMLElement {
     }
     if (source && !image.isConnected) title.before(image);
     title.textContent = this.title;
-    this.setAttribute('aria-label', this.title);
+    // [EN] Only a title names the item: an icon-only item keeps the label the page set. [CN] 只有标题才作为条目的名称；仅图标的条目保留页面设置的标签。
+    if (this.title) this.setAttribute('aria-label', this.title);
+    else if (this.#titleLabel) this.removeAttribute('aria-label');
+    this.#titleLabel = !!this.title;
     this.#mirror('aria-disabled', !this.enabled);
     this.#mirror('aria-current', this.selected);
     if (!this.#pressable()) this.#stop();
